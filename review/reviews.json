@@ -1,6 +1,35 @@
 {
- "next": 213,
+ "next": 215,
  "items": [
+  {
+   "id": 214,
+   "title": "Darkness BA: แขนไม่หมุนเอง / ไม่ค้างตัว T",
+   "text": "บั๊กแขนหมุน: ท่อนแขนล่างขวาหมุนเองตลอด เพราะโค้ดข้อศอกกับท่า Darkness ตีกันจนงอศอกสะสมทุกเฟรม แก้แล้ว • แขนลดลงหลังฟัน 0.6–1.05 วิ (เดิมค้างกาง ~2 วิ) • แก้เกมค้าง error caN • ฟันไปซ้าย: บิดตัวมากขึ้น (~85°) และค้างท่าจบนิดนึงก่อนคลาย • หัวหันตามตัว • มือซ้ายขยับ: ง้างพับเข้า ฟันแล้วกางออก/ดึงไปข้างหลัง ค้างแล้วค่อยงอศอกกลับ • มือขวาไม่ทะลุหัวแล้ว (ท่าง้าง/ท่าจบต่ำกว่าหัว) • หัวมองหน้าตลอดตอนตัวบิด • ฟันซ้าย: แขนซ้ายเหวี่ยงไปข้างหลังเกือบตรง ไม่พับศอกแปลก ตอนกลับไม่สะบัดศอก ท่าง้างมือซ้ายต่ำลง",
+   "kind": "ท่าทาง / แอนิเมชัน",
+   "who": "สาย Darkness",
+   "status": "wait",
+   "created": "2026-11-29T12:00:00",
+   "updated": "2026-11-29T12:00:00",
+   "imgs": [],
+   "links": [
+    "/designs/darkness_vfx/ba_head_front.gif",
+    "/designs/darkness_vfx/ba_head_lefthand_back.gif",
+    "/designs/darkness_vfx/ba_relax_front.gif",
+    "/designs/darkness_vfx/ba_relax_back.gif",
+    "/designs/darkness_vfx/ba_left_twist_back.gif",
+    "/designs/darkness_vfx/ba_lefthand_q34.gif"
+   ],
+   "checks": [
+    {
+     "t": "กดค้างคลิกซ้ายด้วย Darkness",
+     "ok": false
+    },
+    {
+     "t": "ดูว่าแขนลงหลังฟันแล้วดูเป็นธรรมชาติไหม",
+     "ok": false
+    }
+   ]
+  },
   {
    "id": 212,
    "title": "Storm rework ในเกม",

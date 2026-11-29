@@ -71,9 +71,10 @@ function rayTerr(o,d,t0,t1){
   for(let t=a+0.5;t<=t1;t+=0.5){if(solid(t)){let lo=t-0.5,hi=t;for(let i=0;i<6;i++){const m=(lo+hi)/2;if(solid(m))hi=m;else lo=m;}return hi;}}
   return 1e9;
 }
+const CAMAIM={on:false,p:new THREE.Vector3(),q:new THREE.Quaternion()};
 function aimFromCrosshair(me,P,E){
-  cam.getWorldDirection(_aimD);
-  const o=cam.position,dx=_aimD.x,dy=_aimD.y,dz=_aimD.z,hDir=dx*dx+dz*dz;
+  if(CAMAIM.on)_aimD.set(0,0,-1).applyQuaternion(CAMAIM.q);else cam.getWorldDirection(_aimD);
+  const o=CAMAIM.on?CAMAIM.p:cam.position,dx=_aimD.x,dy=_aimD.y,dz=_aimD.z,hDir=dx*dx+dz*dz;
   const px=tx(me.x),pz=tz(me.y),gm=GY(me.x,me.y),chest=gm+(me.z||0)+1.3;
   // ไม่นับสิ่งที่อยู่ระหว่างกล้องกับตัวผู้เล่น (กล้องล้ำเข้าไปในกำแพงได้)
   const tMin=Math.max(0.5,(px-o.x)*dx+(pz-o.z)*dz);
@@ -275,7 +276,8 @@ function updateCamera(me,dt){
   if(shakeA>0)cam.position.add(new THREE.Vector3(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(shakeA*0.02));
   camLook.set(focus.x+fx*8*cp,focus.y+gyo-8*sp+1.2*sp,focus.z+fz*8*cp);
   cam.lookAt(camLook);
-  if(window.WD&&window.WD.camHook)window.WD.camHook(cam);
+  // test camera hook (headless captures): aim keeps using the real game camera, else the crosshair ray comes from the test camera
+  if(window.WD&&window.WD.camHook){CAMAIM.p.copy(cam.position);CAMAIM.q.copy(cam.quaternion);CAMAIM.on=true;window.WD.camHook(cam);}else CAMAIM.on=false;
 }
 function menuCamera(now){
   const t=now/9000,rx=MW*S3*0.36,rz=MH*S3*0.36;

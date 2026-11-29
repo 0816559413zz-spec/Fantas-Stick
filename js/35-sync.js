@@ -873,6 +873,7 @@ function syncPlayers(P,mode,now,dt){
     const isMe=p.id===NET.myId,detail=isMe||viewDetailAt(x,o.zs+1,z,6);
     {const A=broomHead(o,p,dt);g.rotation.y=Math.atan2(Math.cos(A),Math.sin(A));}   // บิน = หันตามไม้กวาด (js/69)
     const v=localVel(o,x,z,dt,g.rotation.y);
+    o.darkScythe?.resetLiveHandPose();   // undo the Darkness BA overlay first (applied last): after the elbow restore it baked the elbow bend in every frame = forearm spun
     clearJumpArms(o);
     if(o.caER?.on)caElbowR(o,0);
     if(o.caEL?.on)caElbowL(o,0);
@@ -881,7 +882,6 @@ function syncPlayers(P,mode,now,dt){
       if(h.quaternion.equals(o.readyHeadAfter))h.quaternion.copy(o.readyHeadBefore);
       o.readyHeadApplied=false;
     }
-    o.darkScythe?.resetLiveHandPose();
     if(!p.al){natHandGearTick(o,false,dt,now);o.jumpLegs=null;jumpCloakPose(o,0);const l=LGV.st.get(p.id);if(l)lgClear(l);if(o.natureWhipView)natureWhipView(o,null);if(ragTick(o,p,v,dt,now))ragHideDead(o,p,now);continue;}   // ตาย = ragdoll ค้างจนเกิดใหม่ (js/48)
     o.hitT=Math.max(0,(o.hitT||0)-dt);
     o.b.position.set(0,0,0);o.b.rotation.set(0,0,0);   // one-frame pose offsets must not build up (body drifted back / stayed tilted)

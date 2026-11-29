@@ -95,7 +95,7 @@ function studioDarkRework(kind,me,home,foe,L){
   const P=new THREE.Vector3(),Q=new THREE.Quaternion(),Q2=new THREE.Quaternion(),V=new THREE.Vector3(),V2=new THREE.Vector3();
   let casterZ=0,casterY=0,bladeAt=()=>sample,update=()=>{},cleanup=()=>{};
   const fired={},markApi={};
-  const trigger=(o,key,at,t)=>{if(t<at-.001){fired[key]=0;return;}if(!fired[key]){fired[key]=1;o.caN=key;o.caT=Math.max(0,t-at);o.cpT=0;}};
+  const trigger=(o,key,at,t)=>{if(!o)return;if(t<at-.001){fired[key]=0;return;}if(!fired[key]){fired[key]=1;o.caN=key;o.caT=Math.max(0,t-at);o.cpT=0;}};
   const finish=(pos,q,size=1)=>{sample.pos.copy(pos).sub(V.copy(DKR_CENTER).multiplyScalar(size).applyQuaternion(q));sample.QB.copy(q);return sample;};
   const idleAt=(z,y,pos,q)=>{pos.copy(DKR_IDLE.p);pos.z+=z;pos.y+=y;q.copy(DKR_IDLE.q);};
   const _tipO=new THREE.Vector3();   // own temp: callers pass V2 as pos

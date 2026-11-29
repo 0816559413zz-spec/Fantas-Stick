@@ -442,7 +442,9 @@ function stCreateScythePreview(root,args,lifetime){
     if(t>=SW0){
       const k=args.liveBA?0:Math.min(NSW-1,Math.floor((t-SW0)/GAP)),u=t-SW0-k*GAP,from=side0*(k%2?-1:1),to=-from;
       const R1=[1.3,0,0.3,0,0],L1=[0.05,0.5,-0.3,args.bend??1.65,args.twist??-1.57];   // ปลายสะบัด: ขวา = แขนกางกว้าง • ซ้าย = ศอกยื่นไปหน้า ท่อนแขนล่างพับไปทางซ้าย (คทาอยู่มือขวาตลอด)
-      const hold=to>0?R1:L1,back=from>0?[1.65,0.12,0.1,0,0]:[0.02,0.6,-0.22,1.7,-1.57];
+      // live swing to the left (user 2026-11-29: the hand went through the head): wind-up and end pose stay below the head, hand ends out to the left, elbow folds less
+      if(args.liveBA&&to<0){L1[0]=-.42;L1[1]=-.45;L1[3]=.35;}
+      const hold=to>0?R1:L1,back=from>0?[1.65,args.liveBA?-.18:0.12,0.1,0,0]:args.liveBA?[-.2,-.2,-0.22,1.2,-1.57]:[0.02,0.6,-0.22,1.7,-1.57];
       const prev=k===0?(entry?[entry.gh,entry.el,entry.by,entry.bd,entry.tw]:[IG,IE,0,0,0]):(from>0?R1:L1);
       const loaded=back.slice();
       loaded[0]+=from*.2;
@@ -469,7 +471,7 @@ function stCreateScythePreview(root,args,lifetime){
   const updAura=T=>{tAura.forEach((sp,i)=>{const p=0.5+0.5*Math.sin(T*(2.1+i*0.9)+i*2);const sz=(0.22+0.1*i)*(0.85+0.3*p);sp.scale.set(sz,sz,1);sp.material.opacity=[0.75,0.45,0.28][i]*(0.75+0.25*p);});
     tMotes.forEach((sp,i)=>{const a=T*(2.4+i*0.3)+i*1.26,r=0.11+0.04*Math.sin(T*3+i);sp.position.set(Math.cos(a)*r,Math.sin(a*1.3)*0.06+((T*0.6+i*0.2)%1)*0.12-0.04,Math.sin(a)*r);const z=0.045*(1-((T*0.6+i*0.2)%1)*0.6);sp.scale.set(z,z,1);sp.material.opacity=0.85;});};
   const _d=new THREE.Vector3(),_qb=new THREE.Quaternion(),_dn=new THREE.Vector3(0,-1,0),_tp=new THREE.Vector3();
-  const handTurn=new THREE.Quaternion(),bodyInverse=new THREE.Quaternion();
+  const handTurn=new THREE.Quaternion(),bodyInverse=new THREE.Quaternion(),_lD=new THREE.Vector3(),_lB=new THREE.Vector3(),_lQ=new THREE.Quaternion();
   function orientHand(H,bodyRotation,out){
     _d.set(-Math.sin(H.gh)*Math.cos(H.el),Math.sin(H.el),Math.cos(H.gh)*Math.cos(H.el));
     _d.applyQuaternion(bodyInverse.copy(bodyRotation).invert());
@@ -485,8 +487,8 @@ function stCreateScythePreview(root,args,lifetime){
       if(!caster.fa){const bn=caster.g.getObjectByName('forearm_R'),hd=caster.g.getObjectByName('hand_R');if(bn&&hd){caster.fa={bn,rest:bn.quaternion.clone()};caster.g.updateWorldMatrix(true,true);hd.attach(tipBall);}}   // ปลายคทาติดมือโมเดล (ตามศอกที่งอ)
       if(caster.fa)caster.fa.bn.quaternion.copy(caster.fa.rest).multiply(_qb.setFromAxisAngle(new THREE.Vector3(1,0,0),-H.bd));}
     return H;};
-  let liveModel,forearm,spine,head,hips;
-  const overlays=Array.from({length:4},()=>({bone:null,base:new THREE.Quaternion(),posed:new THREE.Quaternion()}));
+  let liveModel,forearm,forearmL,spine,head,hips;
+  const overlays=Array.from({length:5},()=>({bone:null,base:new THREE.Quaternion(),posed:new THREE.Quaternion()}));
   const spineTurn=new THREE.Quaternion(),bodyWorld=new THREE.Quaternion(),boneParent=new THREE.Quaternion();
   const headWorld=new THREE.Quaternion(),headRest=new THREE.Quaternion(),aimWorld=new THREE.Quaternion();
   let headRestReady=false;
@@ -506,12 +508,17 @@ function stCreateScythePreview(root,args,lifetime){
   function liveBodyPose(T,side){
     const u=T-SW0,cut=WU+SWP;
     const easeIn=ez(0,.14,u);
-    const settle=1-ez(ST_DARK_LIVE_BA.idleAfter,ST_DARK_LIVE_BA.idleAfter+ST_DARK_LIVE_BA.returnTime,u/ST_DARK_LIVE_BA.rate);
+    // body/arms relax ~0.6-1.05 s after the swing (was held ~2 s, arms stuck out like a T while the scythe flew back)
+    // swing to the left (side 1, user 2026-11-29): hold the twisted end pose a beat longer before relaxing
+    const rel=side===1?[.88,1.4]:[.62,1.05];
+    const settle=Math.min(1-ez(ST_DARK_LIVE_BA.idleAfter,ST_DARK_LIVE_BA.idleAfter+ST_DARK_LIVE_BA.returnTime,u/ST_DARK_LIVE_BA.rate),1-ez(rel[0],rel[1],u/ST_DARK_LIVE_BA.rate));
     const load=(.8*ez(0,.15,u)+.2*ez(.065,.22,u))*(1-ez(.205,cut-.055,u));
     const carry=ez(.285,cut+.062,u)*settle;
     const brace=ez(.30,cut+.025,u)*(1-.72*ez(cut+.07,cut+.41,u))*settle;
     const lean=side===-1?1-.22*ez(cut+.025,cut+.25,u):1;
-    return {side,weight:easeIn*settle,
+    // free left hand (user 2026-11-29: must move, open out and bend back, not sit still): recoil after the fling, elbow bends while relaxing
+    const recoil=ez(cut+.05,cut+.75,u)*settle,relax=4*settle*(1-settle)*ez(cut,cut+.1,u);
+    return {side,weight:easeIn*settle,recoil,relax,
       load,carry,drive:ez(.202,cut-.013,u)*settle,
       pitch:(.13*load+.24*brace)*lean,roll:side*(.16*load-.22*carry)*lean};
   }
@@ -524,7 +531,7 @@ function stCreateScythePreview(root,args,lifetime){
     const weight=current.weight+(1-current.weight)*(old?.weight??0)*handoff;
     if(liveModel!==actor.fileModel){
       liveModel=actor.fileModel;
-      forearm=liveModel?.getObjectByName('forearm_R');
+      forearm=liveModel?.getObjectByName('forearm_R');forearmL=liveModel?.getObjectByName('forearm_L');
       spine=liveModel?.getObjectByName('spine');hips=liveModel?.getObjectByName('hips');
       head=liveModel?.getObjectByName('head');
       headRestReady=false;
@@ -539,10 +546,21 @@ function stCreateScythePreview(root,args,lifetime){
     }
     if(weight<=0||!actor.armR)return;
     const side=current.side,load=mixPose('load'),drive=mixPose('drive'),carry=mixPose('carry');
-    const turn=lerp(side*(-.83*current.load+.62*current.drive+.29*current.carry),
-      old?old.side*(-.83*old.load+.62*old.drive+.29*old.carry):0,handoff);
-    actor.armL.rotation.x-=.50*load+.96*drive-.28*carry;
-    actor.armL.rotation.z+=.28*load+.95*carry;   // round 2 (user): both hands fling out wider on the swing
+    // left swing twists the body much further round (user 2026-11-29: ~85° chest turn, was ~57°)
+    const twist=P=>P.side*(-.83*P.load+(P.side===1?1.5:1)*(.62*P.drive+.29*P.carry));
+    const turn=lerp(twist(current),old?twist(old):0,handoff);
+    const recoil=mixPose('recoil'),relax=mixPose('relax');
+    // left hand (user 2026-11-29: must open out and bend back, not sit still). Aimed like the right hand, body space (+x = left, +z = front):
+    //   wind-up = tucks in front of the chest, elbow bent • swing right = opens out left (counterbalance) • swing left = pulls back to the left hip
+    //   hold = drifts down a little, elbow softens • relax = blends back to the stance with the elbow bending on the way
+    const open=Math.min(1,.35*drive+carry);
+    _lD.set(-.3,-.45,.85).lerp(side===1?_lB.set(.5,-.58,-.65):_lB.set(.95,.2,-.45),open)
+      .lerp(side===1?_lB.set(.62,-.62,-.42):_lB.set(.72,-.3,.1),recoil*.6).normalize();
+    _lD.applyQuaternion(bodyInverse.copy(actor.b.quaternion).invert());
+    actor.armL.quaternion.slerp(_lQ.setFromUnitVectors(_dn,_lD),Math.min(1,Math.max(load,open,recoil)*weight*1.1));
+    // user 2026-11-29 (left swing: elbow bent oddly): wind-up tuck lower (hand at chest, not face), swing left = arm almost straight
+    //   behind (stance bend undone), small bend in the hold, no big elbow flick on the way back (relax was .9 = 109° bend)
+    const bendL=.7*load*(1-open)+(side===1?-.55*open*(1-.5*recoil)+.25*recoil:.4*recoil)+.35*relax;
     const H=handState(T,side,old?handState(previous.clock,previous.side):null);
     actor.armR.quaternion.slerp(orientHand(H,actor.b.quaternion,handTurn),weight);
     actor.armR.rotation.z-=.55*carry*weight;   // right hand flings out wider too
@@ -565,8 +583,8 @@ function stCreateScythePreview(root,args,lifetime){
     }
     if(head){
       const posed=saveBonePose(1,head);
-      // Hold the gaze in aim space while the torso twists underneath it.
-      spineTurn.setFromEuler(spineEuler.set(-aimPitch,aimYaw,0));
+      // user 2026-11-29 (final): head keeps looking at the front (the aim) while the body twists; only a slight follow
+      spineTurn.setFromEuler(spineEuler.set(-aimPitch,aimYaw+.1*turn,0));
       headWorld.slerp(aimWorld.multiply(spineTurn).multiply(headRest),weight);
       head.quaternion.copy(head.parent.getWorldQuaternion(boneParent).invert().multiply(headWorld));
       posed.copy(head.quaternion);
@@ -582,6 +600,11 @@ function stCreateScythePreview(root,args,lifetime){
       const posed=saveBonePose(2,forearm);
       forearm.rotateX(-H.bd*weight);
       posed.copy(forearm.quaternion);
+    }
+    if(forearmL&&Math.abs(bendL)>.001){
+      const posed=saveBonePose(4,forearmL);
+      forearmL.rotateX(-bendL);
+      posed.copy(forearmL.quaternion);
     }
   }
   const tipAt=(T,out)=>{poseCaster(T);
