@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-11-30 Pyro: shield leftovers removed (spirit orbs, flick values, shield text); menu hides the shield button for shieldless classes.
 - 2026-11-30 Pyro: in-game texts and designs/pyro.md synced with the real numbers (Burning 6 stacks 0.3/s, Heat from damage, Blazeform 8 s +25% taken, Inferno Nova).
 - 2026-11-30 Pyro fire arm: flame coat covers the whole hand (cuff hidden), no hand orb.
 - 2026-11-30 — **Fire class arm: new fire coat.** The left arm is wrapped in one thin sheet of fire that follows the arm and sleeve, with flame streaks rising and ragged edges, instead of a row of big fire balls. Lighter to draw (1 mesh instead of ~20).

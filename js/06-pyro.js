@@ -1,20 +1,17 @@
-// ---------- สายไฟ: ยิงปกติ 2 โหมด / โล่ระเบิด / พุ่งชาร์จ ----------
-// ตัวเลขทั้งหมดของสายไฟอยู่ใน PYV (ยิงปกติ/โล่/พุ่ง) และ v:{...} ของแต่ละสกิล — ปรับได้ในเครื่องมือ tune.html / F8 (js/73-tune.js)
-const PYV=PATHS[0].v={flN:3,flCd:6,flR:180,flDmg:10,flSlow:0.2,flMax:2,flSlowT:2,flLow:0.35,flGap:0.5,flGrow:0.5,sparkDmg:5,sparkCd:0.3,sparkN:3,chargeT:1.6,ballDmg:20,ballCd:0.5,orbMax:0,orbParry:2,orbBlockN:3,orbBlock:2,orbDmg:4,orbSpd:1300,
+// ---------- สายไฟ: ยิงปกติ 2 โหมด / พุ่งชาร์จ (ไม่มีโล่) ----------
+// ตัวเลขทั้งหมดของสายไฟอยู่ใน PYV (ยิงปกติ/พุ่ง) และ v:{...} ของแต่ละสกิล — ปรับได้ในเครื่องมือ tune.html / F8 (js/73-tune.js)
+const PYV=PATHS[0].v={sparkDmg:5,sparkCd:0.3,sparkN:3,chargeT:1.6,ballDmg:20,ballCd:0.5,
   dashT:4,dashD0:150,dashD1:950,dashSp:2000,dashCd:3,pathT:3,pathW:15,pathDps:8};
 PATHS[0].vn={sparkDmg:'ประกายไฟ (แตะ) • ดาเมจ',sparkN:'ประกายไฟ • โดนกี่นัดได้ Burning',sparkCd:'ประกายไฟ • เว้นยิง (วิ)',chargeT:'ลูกไฟชาร์จ • เวลาชาร์จ (วิ)',ballDmg:'ลูกไฟชาร์จ • ดาเมจ',ballCd:'ลูกไฟชาร์จ • เว้นยิง (วิ)',
-  orbMax:'โล่ • ลูกไฟวิญญาณสูงสุด',orbParry:'โล่ • ได้ลูกไฟตอน Parry',orbBlockN:'โล่ • บล็อกกี่ครั้งได้ลูกไฟ',orbBlock:'โล่ • ได้ลูกไฟตอนบล็อกครบ',orbDmg:'ลูกไฟวิญญาณ • ดาเมจต่อลูก',orbSpd:'ลูกไฟวิญญาณ • ความเร็ว',
   dashT:'พุ่ง • ชาร์จนานสุด (วิ)',dashD0:'พุ่ง • ระยะต่ำสุด',dashD1:'พุ่ง • ระยะเพิ่มเมื่อชาร์จเต็ม',dashSp:'พุ่ง • ความเร็ว',dashCd:'พุ่ง • คูลดาวน์ (วิ)',pathT:'ทางไฟ • อยู่นาน (วิ)',pathW:'ทางไฟ • ความกว้าง',pathDps:'ทางไฟ • ดาเมจ/วิ'};
-SPELLS.pyroball={id:'pyroball',hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');addBurn(t,1,pr.owner);const o=G.players[pr.owner];if(o)launchOrbs(o,t);}};
+SPELLS.pyroball={id:'pyroball',hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');addBurn(t,1,pr.owner);}};
 // ลูกไฟใหญ่ (Kindle): ระเบิดวง ~90 ตอนโดนตัวหรือพื้น — ทุกคนในวงโดน 20 +1 Burning
 SPELLS.pyrobig={id:'pyrobig',hit(pr,t){}};
 function pyroBigBoom(pr){
   const V=KINDLE.v;emit({k:'efx',z:'bigboom',x:pr.x,y:pr.y,h:pr.h,r:V.r});
   damageEnv(pr.x,pr.y,V.r,V.env,pr.owner,'fireblast',pr.h);
   const o=G.players[pr.owner];if(!o)return;
-  let best=null,bd=1e9;
-  for(const t of foesIn(pr.team,pr.x,pr.y,V.r,pr.h+3.5,pr.h-3.5)){aoeHit(o,t,V.dmg,t=>addBurn(t,1,pr.owner));const d=Math.hypot(t.x-pr.x,t.y-pr.y);if(d<bd){bd=d;best=t;}}
-  if(best)launchOrbs(o,best);
+  for(const t of foesIn(pr.team,pr.x,pr.y,V.r,pr.h+3.5,pr.h-3.5)){aoeHit(o,t,V.dmg,t=>addBurn(t,1,pr.owner));}
 }
 function pyroBall(p){shoot(p,'pfire',{sp:'pyroball',dmg:PYV.ballDmg,hand:1});}   // 2026-11-14: 12→20, charge 1.9→1.6 s
 function pyroBasic(p,inp,dt,setCd){
@@ -44,16 +41,7 @@ function pyroHeatGain(p,amt){if(p.pathIdx!==0||!(amt>0))return;p.fheat=Math.min(
 function pyroHeatTick(p,dt){if(p.fheat>0&&G.time-(p.fheatT||0)>PHEAT.hold)p.fheat=Math.max(0,p.fheat-PHEAT.per/PHEAT.decay*dt);}
 function pyroHeatDmg(p){return PHEAT.dmg[pyroHeatLv(p)];}
 function pyroHeatSpd(p){return PHEAT.spd[pyroHeatLv(p)];}
-function addOrbs(p,n){const was=p.orbs|0;p.orbs=Math.min(PYV.orbMax,was+n);if(p.orbs>was)emit({k:'efx',z:'orbget',x:p.x,y:p.y,h:p.z+1.2,id:p.id,n:p.orbs});}
-function pyroParry(p){addOrbs(p,PYV.orbParry);}
-function pyroBlock(p){p.orbBlk=(p.orbBlk|0)+1;if(p.orbBlk>=PYV.orbBlockN){p.orbBlk=0;addOrbs(p,PYV.orbBlock);}}
-// ลูกไฟ (ชาร์จ/Kindle) โดนศัตรู = ปล่อยลูกไฟวิญญาณทั้งหมดพุ่งใส่เป้านั้น ลูกละ 10 • ทุก 2 ลูก = +1 Burning
-function launchOrbs(p,t){
-  const n=p.orbs|0;if(!n||!t)return;p.orbs=0;
-  const d=Math.hypot(t.x-p.x,t.y-p.y),tt=Math.max(0.15,d/PYV.orbSpd);
-  emit({k:'efx',z:'orbshot',x:p.x,y:p.y,h:p.z+1.3,x2:t.x,y2:t.y,h2:cH(t),n,t:Math.round(tt*100)/100});
-  G.strikes.push({t:tt,fn:()=>{if(t.dead||(!t.isE&&!t.isM&&(!t.alive||t.downed)))return;aoeHit(p,t,PYV.orbDmg*n);emit({k:'efx',z:'orbhit',x:t.x,y:t.y,h:cH(t),n});}});
-}
+// Pyro has no shield (user 2026-11-30): spirit orbs + shield flick removed
 // คืนค่า true = กำลังชาร์จ (ขยับ/ยิง/ร่ายไม่ได้)
 function pyroDash(p,inp,pr,dt,setCd){
   if(p.dchgOn){
@@ -148,7 +136,7 @@ const RINGE=defSpell(0,{id:'ringofembers',v:{range:400,r:170,time:4,inSlow:0.8,d
     const rz=surfH(p,q.x,q.y);(G.erings||(G.erings=[])).push({x:q.x,y:q.y,z:rz,r:V.r,t:V.time,del:V.delay,owner:p.id,team:p.team,in:new Set(),cd:new Map(),ed:new Map()});
     emit({k:'efx',z:'ermet',x:q.x,y:q.y,h:rz+0.2,r:V.r,t:V.delay,id:p.id});
   }});
-const BLAZEF=defSpell(0,{id:'blazeform',v:{time:8,heatSec:0.03,heatAct:0.05,dmgUp:1.15,spdUp:1.25,taken:1.25,r:200,aura:1.05,burn:1},vn:{time:'อยู่นาน (วิ)',heatSec:'Heat ขึ้นเองต่อวิ (สัดส่วนแถบเต็ม)',heatAct:'Heat ต่อการตี/โดนตีตอนกางโล่ (สัดส่วนแถบเต็ม)',dmgUp:'ดาเมจเรา (เท่า)',spdUp:'เดินเร็ว (เท่า)',taken:'รับดาเมจ (เท่า)',r:'รัศมีออร่า',aura:'ออร่า • ดาเมจทุก 0.5 วิ',burn:'ออร่า • Burning ครั้งแรก'},role:'utility',n:'Blazeform',ic:'🔥',cd:20,d:'กลายร่างเปลวไฟ 8 วิ: ดาเมจทุกสกิล (รวมเผา Burning) +15% • เดินเร็ว +25% • ออร่าไฟรอบตัว (รัศมี ~200) เผา ~2/วิ • ศัตรูที่โดนออร่าครั้งแรก +1 Burning (คนละ 1 ชั้นต่อการใช้ 1 ครั้ง) • ระหว่างร่าง Heat ขึ้นเอง 3%/วิ และตี/โดนตีตอนกางโล่ +5% ต่อครั้ง (บัฟซ้อนกับ Heat) • แลกกับ: โดนดาเมจเพิ่ม 25% ระหว่างร่าง',fx:'ผลเสีย: เรารับดาเมจ +25% ระหว่างนั้น',
+const BLAZEF=defSpell(0,{id:'blazeform',v:{time:8,heatSec:0.03,heatAct:0.05,dmgUp:1.15,spdUp:1.25,taken:1.25,r:200,aura:1.05,burn:1},vn:{time:'อยู่นาน (วิ)',heatSec:'Heat ขึ้นเองต่อวิ (สัดส่วนแถบเต็ม)',heatAct:'Heat ต่อการตี/โดนตีตอนกางโล่ (สัดส่วนแถบเต็ม)',dmgUp:'ดาเมจเรา (เท่า)',spdUp:'เดินเร็ว (เท่า)',taken:'รับดาเมจ (เท่า)',r:'รัศมีออร่า',aura:'ออร่า • ดาเมจทุก 0.5 วิ',burn:'ออร่า • Burning ครั้งแรก'},role:'utility',n:'Blazeform',ic:'🔥',cd:20,d:'กลายร่างเปลวไฟ 8 วิ: ดาเมจทุกสกิล (รวมเผา Burning) +15% • เดินเร็ว +25% • ออร่าไฟรอบตัว (รัศมี ~200) เผา ~2/วิ • ศัตรูที่โดนออร่าครั้งแรก +1 Burning (คนละ 1 ชั้นต่อการใช้ 1 ครั้ง) • ระหว่างร่าง Heat ขึ้นเอง 3%/วิ (บัฟซ้อนกับ Heat) • แลกกับ: โดนดาเมจเพิ่ม 25% ระหว่างร่าง',fx:'ผลเสีย: เรารับดาเมจ +25% ระหว่างนั้น',
   cast(p,S){p.blaze=S.v.time;p.blzTk=0;p.blzN=0;p.blzHit=new Set();emit({k:'efx',z:'blaze',x:p.x,y:p.y,h:p.z+1,id:p.id});}});
 // Blazeform: ตีโดนศัตรู / โดนตีตอนกางโล่ ระหว่างร่าง = Heat +5% ของแถบต่อครั้ง
 function pyroBlazeAct(p){if(p&&p.blaze>0)pyroHeatGain(p,PHEAT.per*PHEAT.max*BLAZEF.v.heatAct);}
