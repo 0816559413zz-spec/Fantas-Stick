@@ -469,7 +469,7 @@ iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
 makeIceCrown:63 frostCrown:68 FW_MID:74 FSW:76 _fsV:78 _fsW:78 _fsC:78 _fsD:78 _fsEase:79 frostSwapPose:81 fsShards:101 frostSwapLate:106 FWS:127 FWA:127 _fwM:128 _fwM2:128 _fwX:128 _fwY:128 _fwZ:128 _fwP:128 _fwS:128 _fwQ:128 _eo:129 _ei:129 _ss:129 fwAim:131 fwWeapons:132 FWP:134 FWT:134 fwChop:135 fwSweep:136 FF_RISE:137 fwIdle:138 fwSwing:141 FWL_N:153 fwLink:154 fwMat:157 SLIDE_POSE:160 _slQ:162 frostSlideHead:163 _slAx:169 frostWandLink:170 frostFX:178
 
-## js/35-sync.js (1446) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
+## js/35-sync.js (1445) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
 CPOSE_T:7 _ce:7 _cs:7 _cb:7 _caJ:9 _caJ0:9 CTWIST:12 counterArm:13 AMP_B:14 AMP_S:14 CP_BEND:15 CPOSE:17 _cpT:26 _cpR:26 CP_STEP:27 CPCOL:28 castStyle:29 castStart:30
 §31 ท่าร่ายสกิล / อัลติ / โล่ (ผู้ใช้ 2026-10-22: "เกือบทุกสกิลควรมีการเห…
@@ -481,9 +481,9 @@ STANCE_STYLE:341 STANCES:342 STANCE_PICK:371 stanceOf:372 _stQ:373 _stX:373 _stZ
 §415 Class look (always-on small VFX that tell the class, STANCES[..].fx)
 stBone:417 stLoc:418 stArmPt:419 ST_TEX:422 stTex:423 ST_MAT:431 stMat:432 stMatNew:436 stRibbon:450 stRibbonSet:452 FIRE_TONGUES:453 ST_ARC:456 _stArG:459 stArcBatch:461 stArcWrite:482 stArcFinish:492
 §500 Storm gold hands (user 2026-11-25)
-ST_GOLD:502 _stGT:503 stGoldMat:507 _sgGA:509 _sgGB:509 _sgGC:509 _sgY:509 stTube:510 stormGold:511 _stArA:537 _stArB:537 _stArC:537 _stArD:537 _stArE:537 ST_GEO:538 FCOAT:543 fireCoatMat:544 fireCoatMesh:563 _fcA:568 _fcB:568 _fcD:568 _fcN:568 _fcM:568 _fcUp:568 fireCoatBend:569 stBuild:578 _stF:616 _stH:616 stCyc:617 stanceFX:618 classStance:747 natureReadyEuler:769 natureReadyArm:769 readyStance:770 jumpShoulders:813 CBLOCK:829 CBLOCK_PATH:830 blockPose:831 poseMirror:839 castPose:844 lateSkillPose:850 castPose0:851 clearCharacterCast:880 hitRecoilPose:885 syncPlayers:894 syncEnemies:1087 projGeo:1127 tailGeo:1128 _t1:1129 makeProj:1130 _a:1151 _b:1151 PJFX:1153 syncProj:1154 _awT:1255 animateWorld:1256
-§1297 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
-_v:1298 toScreen:1299 BURNC:1307 burnNum:1308 NAMETAG:1322 nameTag:1323 _hsO:1329 _hsQ:1329 _hsLo:1329 _hsHi:1329 hudSight:1330 SIGHT:1344 sightA:1345 drawLabels:1349 TEXTAG:1384 textTag:1385 drawTexts:1389 HITM:1401 DIRI:1401 drawXh:1403 drawCrosshair:1413
+ST_GOLD:502 _stGT:503 stGoldMat:507 _sgGA:509 _sgGB:509 _sgGC:509 _sgY:509 stTube:510 stormGold:511 _stArA:537 _stArB:537 _stArC:537 _stArD:537 _stArE:537 ST_GEO:538 FCOAT:543 fireCoatMat:544 fireCoatMesh:563 _fcA:568 _fcB:568 _fcD:568 _fcN:568 _fcM:568 _fcUp:568 fireCoatBend:569 stBuild:578 _stF:616 _stH:616 stCyc:617 stanceFX:618 classStance:746 natureReadyEuler:768 natureReadyArm:768 readyStance:769 jumpShoulders:812 CBLOCK:828 CBLOCK_PATH:829 blockPose:830 poseMirror:838 castPose:843 lateSkillPose:849 castPose0:850 clearCharacterCast:879 hitRecoilPose:884 syncPlayers:893 syncEnemies:1086 projGeo:1126 tailGeo:1127 _t1:1128 makeProj:1129 _a:1150 _b:1150 PJFX:1152 syncProj:1153 _awT:1254 animateWorld:1255
+§1296 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
+_v:1297 toScreen:1298 BURNC:1306 burnNum:1307 NAMETAG:1321 nameTag:1322 _hsO:1328 _hsQ:1328 _hsLo:1328 _hsHi:1328 hudSight:1329 SIGHT:1343 sightA:1344 drawLabels:1348 TEXTAG:1383 textTag:1384 drawTexts:1388 HITM:1400 DIRI:1400 drawXh:1402 drawCrosshair:1412
 
 ## js/36-modes-view.js (171) — 
 ROLE:4 KC:4 roleShowT:4 onPriv:5 MO:10 BREATHS:11 clearModeObjs:12 ITEMC:21 healTex:22 makeItem:23 syncModeObjs:39
@@ -1007,4 +1007,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(123 files, 39076 lines)
+(123 files, 39075 lines)

@@ -540,7 +540,7 @@ for(const geo of [...Object.values(ST_GEO),ST_GOLD.tube])geo.userData.keep=true;
 // Fire arm coat v2 (user 2026-11-30: fire should cover the arm, thinner, only burning on the arm, nicer, less lag):
 // ONE tube mesh wrapped round shoulder→elbow→hand (14 rings, CPU-bent each frame) + a flame shader (3D value noise
 // scrolling up in arm space: ragged flame edge, tongues lick upward, yellow core → red tips). Replaces 10 fire balls + 9 tongues.
-const FCOAT={RS:10,RG:14,mat:null};
+const FCOAT={RS:10,RG:18,mat:null};
 function fireCoatMat(){if(FCOAT.mat)return FCOAT.mat;
   const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,uniforms:{uT:{value:0}},
     vertexShader:`uniform float uT;varying vec3 vP;varying vec3 vN;varying vec3 vV;varying float vU;
@@ -567,18 +567,18 @@ function fireCoatMesh(){const {RS,RG}=FCOAT,n=(RG+1)*(RS+1),g=new THREE.BufferGe
   g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(I);return new THREE.Mesh(g,fireCoatMat());}
 const _fcA=new THREE.Vector3(),_fcB=new THREE.Vector3(),_fcD=new THREE.Vector3(),_fcN=new THREE.Vector3(),_fcM=new THREE.Vector3(),_fcUp=new THREE.Vector3(0,1,0);
 function fireCoatBend(m,shoulder,elbow,hand){const {RS,RG}=FCOAT,P=m.geometry.attributes.position.array,N=m.geometry.attributes.normal.array;
-  for(let j=0;j<=RG;j++){const u=.1+.98*j/RG;stArmPt(shoulder,elbow,hand,Math.min(1,u),_fcA);
-    if(u>1)_fcA.addScaledVector(_fcD.copy(hand).sub(elbow).normalize(),(u-1)*.55);   // run a little past the wrist round the hand
+  for(let j=0;j<=RG;j++){const u=.1+1.2*j/RG;stArmPt(shoulder,elbow,hand,Math.min(1,u),_fcA);
+    if(u>1)_fcA.addScaledVector(_fcD.copy(hand).sub(elbow).normalize(),(u-1)*.62);   // user 2026-11-30: coat runs on over the whole hand
     stArmPt(shoulder,elbow,hand,Math.min(1,u+.04),_fcB);stArmPt(shoulder,elbow,hand,Math.max(0,u-.04),_fcD);_fcD.subVectors(_fcB,_fcD).normalize();
     _fcN.crossVectors(_fcD,Math.abs(_fcD.y)>.9?_fcB.set(1,0,0):_fcUp).normalize();_fcM.crossVectors(_fcD,_fcN);
-    const r=(.095+.08*Math.pow(Math.min(u,.92),1.3))*(u>.96?Math.max(.35,1-(u-.96)*6):1);   // follows the sleeve: thin at the shoulder, wide round the cuff
+    const sl=.095+.08*Math.pow(Math.min(u,.92),1.3),r=u<1.03?sl*(u>.92?1.08:1):u<1.08?sl*1.08+(.08-sl*1.08)*(u-1.03)/.05:u<1.2?.08-.012*(u-1.08)/.12:.068*Math.max(.25,1-(u-1.2)*9);   // sleeve, swallows the cuff, then shrinks onto the hand, closed fingertips
     for(let i=0;i<=RS;i++){const a=i/RS*6.2832,c=Math.cos(a),sn=Math.sin(a),k=(j*(RS+1)+i)*3,nx=_fcN.x*c+_fcM.x*sn,ny=_fcN.y*c+_fcM.y*sn,nz=_fcN.z*c+_fcM.z*sn;
       P[k]=_fcA.x+nx*r;P[k+1]=_fcA.y+ny*r;P[k+2]=_fcA.z+nz*r;N[k]=nx;N[k+1]=ny;N[k+2]=nz;}}
   m.geometry.attributes.position.needsUpdate=m.geometry.attributes.normal.needsUpdate=true;}
 function stBuild(o,kind){
   const g=new THREE.Group();g.name='Class look '+kind;g.userData={kind,parts:{}};const P=g.userData.parts;
   const add=(m,list)=>{m.renderOrder=3;m.frustumCulled=false;g.add(m);(P[list]||(P[list]=[])).push(m);return m;};
-  if(kind==='fireArm'){add(fireCoatMesh(),'coat');add(new THREE.Mesh(ST_GEO.ball,fireMat({mode:'ball',disp:.5,flow:[0,1,0],scale:[2,2,2],speed:1.9,int:1.2,op:.9,seed:3.1})),'hand');
+  if(kind==='fireArm'){add(fireCoatMesh(),'coat');   // no separate hand orb (user 2026-11-30): the coat itself covers the hand
     for(let i=0;i<4;i++)add(new THREE.Sprite(new THREE.SpriteMaterial({map:stTex('soft'),color:'#ffb347',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})),'ember');}
   else if(kind==='fireTorch'){const torch=true,n=9;   // user 2026-11-25: the whole arm under fire (sleeve hidden), flames short
     for(let i=0;i<n;i++)add(new THREE.Mesh(ST_GEO.ball,fireMat({mode:'ball',disp:.42,flow:[0,1,0],scale:[2.4,2.4,2.4],speed:1.7,int:1.05,op:.92,seed:i*7.3})),'arm');
@@ -632,7 +632,6 @@ function stanceFX(o,p,now,dt,detail){
   if(kind==='fireArm'){const shoulder=stLoc(o,'upper_arm_L',_stV2),elbow=stLoc(o,'forearm_L',_stV3),h=stLoc(o,'hand_L',_stH);
     if(!shoulder||!elbow||!h){g.visible=false;return;}
     fireCoatBend(P.coat[0],shoulder,elbow,h);FCOAT.mat.uniforms.uT.value=t%120;   // small time = no float precision loss in the noise
-    P.hand[0].position.copy(h).y+=.05;const s=.06;P.hand[0].scale.set(s,s*1.7*(1+.12*Math.sin(t*9)),s);
     P.ember.forEach((m,i)=>{const a=stCyc(t,1.2,i,4);m.position.copy(h).lerp(elbow,(i*.29)%1);m.position.x+=Math.sin(i*2.1+t)*.08*a;m.position.z+=Math.cos(i*1.3+t)*.08*a;m.position.y+=.08+a*.45;
       m.scale.setScalar(.03*(1-a*.6));m.material.opacity=Math.sin(a*Math.PI);});
   }else if(kind==='fireTorch'){const torch=true,full=personal||g.getWorldPosition(_stV).distanceToSquared(cam.position)<64;
