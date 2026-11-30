@@ -537,10 +537,50 @@ function stormGold(o,S,P,dt,t){
 const _stArA=new THREE.Vector3(),_stArB=new THREE.Vector3(),_stArC=new THREE.Vector3(),_stArD=new THREE.Vector3(),_stArE=new THREE.Vector3();
 const ST_GEO={ball:new THREE.SphereGeometry(1,20,14),drop:new THREE.SphereGeometry(1,10,8),plane:new THREE.PlaneGeometry(1,1),shard:new THREE.OctahedronGeometry(1,0)};
 for(const geo of [...Object.values(ST_GEO),ST_GOLD.tube])geo.userData.keep=true;
+// Fire arm coat v2 (user 2026-11-30: fire should cover the arm, thinner, only burning on the arm, nicer, less lag):
+// ONE tube mesh wrapped round shoulder→elbow→hand (14 rings, CPU-bent each frame) + a flame shader (3D value noise
+// scrolling up in arm space: ragged flame edge, tongues lick upward, yellow core → red tips). Replaces 10 fire balls + 9 tongues.
+const FCOAT={RS:10,RG:14,mat:null};
+function fireCoatMat(){if(FCOAT.mat)return FCOAT.mat;
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,uniforms:{uT:{value:0}},
+    vertexShader:`uniform float uT;varying vec3 vP;varying vec3 vN;varying vec3 vV;varying float vU;
+float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void main(){vec3 p=position;float n=n3(p*11.+vec3(0.,-uT*3.4,0.));float up=clamp(normal.y*.5+.5,0.,1.);
+  p+=normal*(.006+.022*n)+vec3(0.,1.,0.)*(.055*n*n*(.35+up));vU=uv.y;vP=position;
+  vec4 mv=modelViewMatrix*vec4(p,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:`uniform float uT;varying vec3 vP;varying vec3 vN;varying vec3 vV;varying float vU;
+float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void main(){vec3 q=vP*vec3(17.,5.5,17.)+vec3(0.,-uT*3.6,0.);   // stretched up = flame streaks
+  float f=n3(q)*.6+n3(q*2.3+vec3(3.1,-uT*2.,1.7))*.4;
+  float rim=1.-abs(dot(normalize(vN),normalize(vV)));
+  float k=f+.22*(1.-rim)-.08*smoothstep(.85,1.,vU)-.18*smoothstep(.12,0.,vU);   // thinner at the shoulder root
+  float a=smoothstep(.3,.5,k);if(a<.03)discard;
+  vec3 c=mix(vec3(.85,.12,.02),vec3(1.,.45,.06),smoothstep(.38,.6,k));c=mix(c,vec3(1.,.78,.3),smoothstep(.7,.92,k));
+  gl_FragColor=vec4(c*1.45,a*(.55+.4*smoothstep(.3,.7,k)));}`});
+  m.userData.keep=true;FCOAT.mat=m;return m;}
+function fireCoatMesh(){const {RS,RG}=FCOAT,n=(RG+1)*(RS+1),g=new THREE.BufferGeometry(),uv=[],I=[];
+  for(let j=0;j<=RG;j++)for(let i=0;i<=RS;i++)uv.push(i/RS,j/RG);
+  for(let j=0;j<RG;j++)for(let i=0;i<RS;i++){const a=j*(RS+1)+i,b=a+RS+1;I.push(a,b,a+1,a+1,b,b+1);}
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(n*3),3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(I);return new THREE.Mesh(g,fireCoatMat());}
+const _fcA=new THREE.Vector3(),_fcB=new THREE.Vector3(),_fcD=new THREE.Vector3(),_fcN=new THREE.Vector3(),_fcM=new THREE.Vector3(),_fcUp=new THREE.Vector3(0,1,0);
+function fireCoatBend(m,shoulder,elbow,hand){const {RS,RG}=FCOAT,P=m.geometry.attributes.position.array,N=m.geometry.attributes.normal.array;
+  for(let j=0;j<=RG;j++){const u=.1+.98*j/RG;stArmPt(shoulder,elbow,hand,Math.min(1,u),_fcA);
+    if(u>1)_fcA.addScaledVector(_fcD.copy(hand).sub(elbow).normalize(),(u-1)*.55);   // run a little past the wrist round the hand
+    stArmPt(shoulder,elbow,hand,Math.min(1,u+.04),_fcB);stArmPt(shoulder,elbow,hand,Math.max(0,u-.04),_fcD);_fcD.subVectors(_fcB,_fcD).normalize();
+    _fcN.crossVectors(_fcD,Math.abs(_fcD.y)>.9?_fcB.set(1,0,0):_fcUp).normalize();_fcM.crossVectors(_fcD,_fcN);
+    const r=(.095+.08*Math.pow(Math.min(u,.92),1.3))*(u>.96?Math.max(.35,1-(u-.96)*6):1);   // follows the sleeve: thin at the shoulder, wide round the cuff
+    for(let i=0;i<=RS;i++){const a=i/RS*6.2832,c=Math.cos(a),sn=Math.sin(a),k=(j*(RS+1)+i)*3,nx=_fcN.x*c+_fcM.x*sn,ny=_fcN.y*c+_fcM.y*sn,nz=_fcN.z*c+_fcM.z*sn;
+      P[k]=_fcA.x+nx*r;P[k+1]=_fcA.y+ny*r;P[k+2]=_fcA.z+nz*r;N[k]=nx;N[k+1]=ny;N[k+2]=nz;}}
+  m.geometry.attributes.position.needsUpdate=m.geometry.attributes.normal.needsUpdate=true;}
 function stBuild(o,kind){
   const g=new THREE.Group();g.name='Class look '+kind;g.userData={kind,parts:{}};const P=g.userData.parts;
   const add=(m,list)=>{m.renderOrder=3;m.frustumCulled=false;g.add(m);(P[list]||(P[list]=[])).push(m);return m;};
-  if(kind==='fireArm'||kind==='fireTorch'){const torch=kind==='fireTorch',n=torch?9:10;   // user 2026-11-25: the whole arm under fire (sleeve hidden), flames short
+  if(kind==='fireArm'){add(fireCoatMesh(),'coat');add(new THREE.Mesh(ST_GEO.ball,fireMat({mode:'ball',disp:.5,flow:[0,1,0],scale:[2,2,2],speed:1.9,int:1.2,op:.9,seed:3.1})),'hand');
+    for(let i=0;i<4;i++)add(new THREE.Sprite(new THREE.SpriteMaterial({map:stTex('soft'),color:'#ffb347',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})),'ember');}
+  else if(kind==='fireTorch'){const torch=true,n=9;   // user 2026-11-25: the whole arm under fire (sleeve hidden), flames short
     for(let i=0;i<n;i++)add(new THREE.Mesh(ST_GEO.ball,fireMat({mode:'ball',disp:.42,flow:[0,1,0],scale:[2.4,2.4,2.4],speed:1.7,int:1.05,op:.92,seed:i*7.3})),'arm');
     add(new THREE.Mesh(ST_GEO.ball,fireMat({mode:'ball',disp:.5,flow:[0,1,0],scale:[2,2,2],speed:1.9,int:1.35,op:.95,seed:3.1})),'hand');
     if(torch)add(new THREE.Mesh(ST_GEO.ball,fireMat({mode:'ball',disp:.6,flow:[0,1,0],scale:[1.6,1.6,1.6],speed:2.2,int:1.2,op:.85,seed:9.4})),'hand');
@@ -589,7 +629,13 @@ function stanceFX(o,p,now,dt,detail){
   if(!kind)return;const g=o.stLk||(o.stLk=stBuild(o,kind)),P=g.userData.parts,t=now/1000;g.visible=true;
   const B=S.br||{T:3.5},ph=(o.readyBreath||0)*6.283;
   const fwd=_stF.set(0,0,1).applyQuaternion(o.b.quaternion);fwd.y=0;fwd.normalize();   // facing in o.g space
-  if(kind==='fireArm'||kind==='fireTorch'){const torch=kind==='fireTorch',full=personal||g.getWorldPosition(_stV).distanceToSquared(cam.position)<64;
+  if(kind==='fireArm'){const shoulder=stLoc(o,'upper_arm_L',_stV2),elbow=stLoc(o,'forearm_L',_stV3),h=stLoc(o,'hand_L',_stH);
+    if(!shoulder||!elbow||!h){g.visible=false;return;}
+    fireCoatBend(P.coat[0],shoulder,elbow,h);FCOAT.mat.uniforms.uT.value=t%120;   // small time = no float precision loss in the noise
+    P.hand[0].position.copy(h).y+=.05;const s=.06;P.hand[0].scale.set(s,s*1.7*(1+.12*Math.sin(t*9)),s);
+    P.ember.forEach((m,i)=>{const a=stCyc(t,1.2,i,4);m.position.copy(h).lerp(elbow,(i*.29)%1);m.position.x+=Math.sin(i*2.1+t)*.08*a;m.position.z+=Math.cos(i*1.3+t)*.08*a;m.position.y+=.08+a*.45;
+      m.scale.setScalar(.03*(1-a*.6));m.material.opacity=Math.sin(a*Math.PI);});
+  }else if(kind==='fireTorch'){const torch=true,full=personal||g.getWorldPosition(_stV).distanceToSquared(cam.position)<64;
     const shoulder=stLoc(o,'upper_arm_L',_stV2),elbow=stLoc(o,'forearm_L',_stV3),h=stLoc(o,'hand_L',_stH);
     if(!shoulder||!elbow||!h){g.visible=false;return;}
     P.arm.forEach((m,i)=>{m.visible=full||i%2===0||i===P.arm.length-1;if(!m.visible)return;
