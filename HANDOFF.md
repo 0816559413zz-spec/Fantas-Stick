@@ -8,6 +8,8 @@
 
 ## Latest notes (newest first)
 
+**Pyro text sync (2026-11-30):** in-game Pyro texts (path d/combo js/03, b_pyro Heat line + shield text, Dragonfall/Ring/Blazeform d in js/06) now match the code numbers; `designs/pyro.md` header + Heat section fixed and a "สถานะในเกมตอนนี้" section added. Open: Pyro shield is still a plain block in code (spirit orbs off, flick `PYV.fl*` unused) — waiting on the user to decide removal.
+
 **Fire arm coat v3 (2026-11-30, review #196):** coat now runs over the whole left hand to closed fingertips (18 rings, u .1→1.3, wider at the cuff so the dark sleeve cuff is hidden); separate hand orb removed (user: no fire orb on the hand, fire covers to the hand).
 
 **Fire arm coat v2 (2026-11-30, review #196):** `fireArm` stance FX (js/35-sync.js) is now ONE tube mesh (`fireCoatMesh`, 14×10 rings bent each frame by `fireCoatBend` along shoulder→elbow→hand, radius follows the sleeve 0.095→0.175) with a flame shader (`fireCoatMat`: sine-free hash value noise, streaks scroll up, ragged alpha edge, red→orange→yellow) + a small hand flame + 4 embers. Replaces 10 fire-shader balls + 9 tongues (~20 meshes). Shader time is `t%120` (large time broke the noise). `fireTorch` unchanged.
