@@ -38,6 +38,7 @@ rips to the target), the big result on the release.
   small stagger (right foot forward) and spread. Poses with an authored `SKFEET` keep their thighs, still get knees/elbow.
 - Stand **staggered and a bit wide**, not feet parallel (user 2026-11-24).
 - Skill → pose name: `SKANIM` in `js/35-sync.js`.
+- **Free arm is alive** (user 2026-11-30): never leave the free (left) arm on one fixed value through a cast. Key a wind-up reach (forward/up toward the target) and a pull-back on the strike (counter to the wand). The shared spring `freeArmSpring` (`FARM`) adds lag + overshoot and `freeElbow` bends the elbow; check range with `tools/probe-larm-skills.js` (free-arm key range < 0.6 rad while the wand arm swings > 1.5 = stiff).
 - **Shared ready stance** (`readyStance` in `js/35-sync.js`): torso at 40° with the right shoulder and foot leading,
   left foot back, and soft knees. Keep the right elbow low with the wand grip near the chin. The free arm follows
   breathing at rest and swings gently with the stride. A forward run lean keeps the wand up.
@@ -66,3 +67,4 @@ rips to the target), the big result on the release.
 - **Earth Terra Isle cast `islecast`** (2026-11-24): d 0.9 s. Wand pulled back low + knees 0.5 (0.1 s) → thrust at the spot, ease `'i'`, lands at 0.15 s with the ground crack (gold streak from the caster rides an ease-in, arriving with the crack) → hold pointed, left palm low, knees 0.85, tremble `tm` → both hands scoop up with `'o'` as the isle emerges at 0.5 s, knees straighten → settle. Defined in js/47 (`CANIM.islecast`).
   v2 side-on: body twist key 0.8 (×1.6 AMP ≈ 1.28 rad) with the right arm out to the side (`armR.x` −0.2, `armR.z` −1.18) so it points forward; head turned back to the target via `frostSlideHead` with `o.slHead = −cpb[2]×0.9` (use the smoothed pose value `o.cpb`, `o.b.rotation.y` is reset earlier in the frame).
   v3 (2026-11-24, user: the wall came up too soon after the slam): `rampcast.d` 1.4 s (override in js/47) → slam 0.28 s, hold + gold line 0.3→0.72 s, wall at `lift` 0.75 s. Lesson: leave ~0.4 s of visible hold between the impact and the result.
+- **Free arm round** (2026-11-30): spring k 150 / damping ratio .55 reads as natural follow-through without wobble; CTWIST .85/.32. Crouch keys: body y below about -0.2 together with lean ≥ .4 lays the character flat (Mud Swamp, Permafrost were -0.3/-0.35) — keep impact dips around -0.15 to -0.2.

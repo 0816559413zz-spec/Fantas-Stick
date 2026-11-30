@@ -31,7 +31,11 @@ if(MXC){const P=THREE.Object3D.prototype,add0=P.add;
     if(this.matrixWorldNeedsUpdate||force){if(this.parent===null)this.matrixWorld.copy(this.matrix);else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);
       this.matrixWorldNeedsUpdate=false;force=true;}
     const ch=this.children;for(let i=0,l=ch.length;i<l;i++){const o=ch[i];if(o.matrixWorldAutoUpdate===true||force===true)o.updateMatrixWorld(force);}};
-  P.add=function(){for(let i=0;i<arguments.length;i++){const a=arguments[i];if(a&&a.isObject3D)a.matrixWorldNeedsUpdate=true;}return add0.apply(this,arguments);};}
+  P.add=function(){for(let i=0;i<arguments.length;i++){const a=arguments[i];if(a&&a.isObject3D)a.matrixWorldNeedsUpdate=true;}return add0.apply(this,arguments);};
+  // three's own updateMatrix (lookAt / updateWorldMatrix call it) composes without our cache: drop the cache so the next pass
+  // recomposes. Without this a camera aimed by lookAt kept a stale rotation whenever its values matched the cache (2026-11-30:
+  // Studio + headless test cameras moved but never turned).
+  const um0=P.updateMatrix;P.updateMatrix=function(){um0.call(this);this._mx=undefined;};}
 // ชิ้นเล็กหลายชิ้นที่ใช้ geometry + วัสดุเดียวกัน (หนามน้ำแข็ง, อักษรวงสายฟ้า) → วาดรวมเป็น InstancedMesh ก้อนเดียว (ผู้ใช้ 2026-11-07 "ไฟต์นัวๆกระตุก": ฉากมี ~1,500 draw ตอนอัลติ)
 // instz(meshes,host) คืนตัวแทน (Object3D) ตำแหน่งเดิม ลูกเดิม → โค้ดเดิมขยับ/ซ่อนตัวแทนได้เหมือนเดิม • instzTick() ก่อน render ลอกตำแหน่งลงก้อนรวม • ?noinstz = ปิด
 // ใช้ได้กับวัสดุ three มาตรฐานเท่านั้น (ShaderMaterial ที่เขียน vertex เองไม่รู้จัก instanceMatrix)

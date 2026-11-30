@@ -1,6 +1,22 @@
 {
- "next": 215,
+ "next": 216,
  "items": [
+  {
+   "id": 215,
+   "title": "มือซ้าย (มือว่าง) ขยับตามท่าสกิลมากขึ้น",
+   "text": "ทุกสาย (ยกเว้นธรรมชาติ ท่าสองมือ และท่าโยนมือไฟ): มือซ้ายมีแรงเหวี่ยงตามตัว (ตามไปช้านิดแล้วเลยนิดก่อนนิ่ง) • ศอกงอตอนดึงกลับ เหยียดตอนยื่น • บิดตัวแล้วแขนซ้ายสวนแรงขึ้น • ตั้งท่าใหม่ให้ 7 ท่าที่มือซ้ายแทบไม่ขยับ: Glacier Rend, Mud Swamp, Frostforge, Speed Siphon, Ignition Snap, Storm Orbs/Sky Call แบบเก่า • Mud Swamp กับ Permafrost ไม่ย่อตัวแบนติดพื้นแล้ว. วิธีดู: studio.html?fx=stance/larm_water หรือเล่นจริงในห้องฝึก",
+   "kind": "Animation",
+   "who": "ทุกสาย",
+   "status": "wait",
+   "created": "2026-11-30T12:00:00",
+   "updated": "2026-11-30T12:00:00",
+   "imgs": [],
+   "links": [
+    "/shots/larm_water.gif"
+   ],
+   "feedback": "",
+   "reply": ""
+  },
   {
    "id": 214,
    "title": "Darkness BA: แขนไม่หมุนเอง / ไม่ค้างตัว T",

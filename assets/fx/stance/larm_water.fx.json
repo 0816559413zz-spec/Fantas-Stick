@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "desc": "Left-arm check: Water skills (temp preview)",
+  "tags": ["stance", "preview"],
+  "dur": 6.0,
+  "layers": [
+    {"id": "anchor", "t": "mesh", "shape": "disc", "mat": "black", "op": 0, "at": 0, "life": 6.0},
+    {"id": "stance", "t": "code", "fn": "studio_class_stance", "at": 0, "life": 6.0, "args": {"layer":"anchor","cls":"water","style":"a","run":[99,99],"acts":[{"t":0.4,"a":"skill","id":"riptide"},{"t":2.0,"a":"skill","id":"aquacage"},{"t":3.6,"a":"skill","id":"tidecaller"}]}}
+  ]
+}
