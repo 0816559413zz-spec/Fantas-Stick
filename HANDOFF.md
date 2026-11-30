@@ -8,6 +8,8 @@
 
 ## Latest notes (newest first)
 
+**Blazeform Heat (2026-11-30, user):** Heat still comes from damage dealt (`pyroHeatGain`, burn excluded). Blazeform cast now fills Heat by 1.5 levels over 1.5 s (`p.blzFill`, js/11-host.js), and while in Blazeform every Heat gain is ×1.5 (`BLAZEF.v.heatMul` in `pyroHeatGain`). Removed: passive 3%/s (`heatSec`) and `pyroBlazeAct` (+5% per hit). Headless: Heat 0→60 (1.5 levels) in 1.5 s, then flat.
+
 **Pyro shield removed (2026-11-30, user "เอาออกเลย"):** Pyro was already shieldless in play (`SHIELD_OFF` allows only Frost + Light); now the leftovers are gone: spirit orbs (`addOrbs`/`launchOrbs`/`pyroParry`/`pyroBlock`), unused flick values `PYV.fl*`, `shd` text; `b_pyro` has `noShield:()=>true`. Menu kit (js/39-menu.js) hides the shield button for shieldless classes, same rule as the skill wheel. efx `orbget/orbshot/orbhit` views left in js/25 (unused). Blazeform `heatAct` now never fires (was shield-only).
 
 **Pyro text sync (2026-11-30):** in-game Pyro texts (path d/combo js/03, b_pyro Heat line + shield text, Dragonfall/Ring/Blazeform d in js/06) now match the code numbers; `designs/pyro.md` header + Heat section fixed and a "สถานะในเกมตอนนี้" section added. 

@@ -37,7 +37,7 @@ function pyroBasic(p,inp,dt,setCd){
 // No heat gained for 4 s = lose 1 stack every 1.5 s. Any Snap empties the bar.
 const PHEAT={per:40,max:4,hold:8,decay:3,dmg:[1,1,1.1,1.15,1.2],spd:[1,1,1.1,1.2,1.3],snapDmg:30,snapHeal:20};
 function pyroHeatLv(p){return p.pathIdx===0?Math.min(PHEAT.max,Math.floor((p.fheat||0)/PHEAT.per)):0;}
-function pyroHeatGain(p,amt){if(p.pathIdx!==0||!(amt>0))return;p.fheat=Math.min(PHEAT.per*PHEAT.max,(p.fheat||0)+amt);p.fheatT=G.time;}
+function pyroHeatGain(p,amt){if(p.pathIdx!==0||!(amt>0))return;if(p.blaze>0)amt*=BLAZEF.v.heatMul;p.fheat=Math.min(PHEAT.per*PHEAT.max,(p.fheat||0)+amt);p.fheatT=G.time;}   // Blazeform: attacks give more Heat
 function pyroHeatTick(p,dt){if(p.fheat>0&&G.time-(p.fheatT||0)>PHEAT.hold)p.fheat=Math.max(0,p.fheat-PHEAT.per/PHEAT.decay*dt);}
 function pyroHeatDmg(p){return PHEAT.dmg[pyroHeatLv(p)];}
 function pyroHeatSpd(p){return PHEAT.spd[pyroHeatLv(p)];}
@@ -136,10 +136,8 @@ const RINGE=defSpell(0,{id:'ringofembers',v:{range:400,r:170,time:4,inSlow:0.8,d
     const rz=surfH(p,q.x,q.y);(G.erings||(G.erings=[])).push({x:q.x,y:q.y,z:rz,r:V.r,t:V.time,del:V.delay,owner:p.id,team:p.team,in:new Set(),cd:new Map(),ed:new Map()});
     emit({k:'efx',z:'ermet',x:q.x,y:q.y,h:rz+0.2,r:V.r,t:V.delay,id:p.id});
   }});
-const BLAZEF=defSpell(0,{id:'blazeform',v:{time:8,heatSec:0.03,heatAct:0.05,dmgUp:1.15,spdUp:1.25,taken:1.25,r:200,aura:1.05,burn:1},vn:{time:'อยู่นาน (วิ)',heatSec:'Heat ขึ้นเองต่อวิ (สัดส่วนแถบเต็ม)',heatAct:'Heat ต่อการตี/โดนตีตอนกางโล่ (สัดส่วนแถบเต็ม)',dmgUp:'ดาเมจเรา (เท่า)',spdUp:'เดินเร็ว (เท่า)',taken:'รับดาเมจ (เท่า)',r:'รัศมีออร่า',aura:'ออร่า • ดาเมจทุก 0.5 วิ',burn:'ออร่า • Burning ครั้งแรก'},role:'utility',n:'Blazeform',ic:'🔥',cd:20,d:'กลายร่างเปลวไฟ 8 วิ: ดาเมจทุกสกิล (รวมเผา Burning) +15% • เดินเร็ว +25% • ออร่าไฟรอบตัว (รัศมี ~200) เผา ~2/วิ • ศัตรูที่โดนออร่าครั้งแรก +1 Burning (คนละ 1 ชั้นต่อการใช้ 1 ครั้ง) • ระหว่างร่าง Heat ขึ้นเอง 3%/วิ (บัฟซ้อนกับ Heat) • แลกกับ: โดนดาเมจเพิ่ม 25% ระหว่างร่าง',fx:'ผลเสีย: เรารับดาเมจ +25% ระหว่างนั้น',
-  cast(p,S){p.blaze=S.v.time;p.blzTk=0;p.blzN=0;p.blzHit=new Set();emit({k:'efx',z:'blaze',x:p.x,y:p.y,h:p.z+1,id:p.id});}});
-// Blazeform: ตีโดนศัตรู / โดนตีตอนกางโล่ ระหว่างร่าง = Heat +5% ของแถบต่อครั้ง
-function pyroBlazeAct(p){if(p&&p.blaze>0)pyroHeatGain(p,PHEAT.per*PHEAT.max*BLAZEF.v.heatAct);}
+const BLAZEF=defSpell(0,{id:'blazeform',v:{time:8,heatCast:1.5,heatFill:1.5,heatMul:1.5,dmgUp:1.15,spdUp:1.25,taken:1.25,r:200,aura:1.05,burn:1},vn:{time:'อยู่นาน (วิ)',heatCast:'ร่ายแล้วได้ Heat (ขั้น)',heatFill:'Heat ที่ได้ค่อย ๆ ขึ้นใน (วิ)',heatMul:'ระหว่างร่าง ตีโดนได้ Heat (เท่า)',dmgUp:'ดาเมจเรา (เท่า)',spdUp:'เดินเร็ว (เท่า)',taken:'รับดาเมจ (เท่า)',r:'รัศมีออร่า',aura:'ออร่า • ดาเมจทุก 0.5 วิ',burn:'ออร่า • Burning ครั้งแรก'},role:'utility',n:'Blazeform',ic:'🔥',cd:20,d:'กลายร่างเปลวไฟ 8 วิ: ดาเมจทุกสกิล (รวมเผา Burning) +15% • เดินเร็ว +25% • ออร่าไฟรอบตัว (รัศมี ~200) เผา ~2/วิ • ศัตรูที่โดนออร่าครั้งแรก +1 Burning (คนละ 1 ชั้นต่อการใช้ 1 ครั้ง) • ร่ายแล้ว Heat ค่อย ๆ ขึ้น 1.5 ขั้นใน 1.5 วิ • ระหว่างร่าง ตีโดนศัตรูได้ Heat x1.5 (บัฟซ้อนกับ Heat) • แลกกับ: โดนดาเมจเพิ่ม 25% ระหว่างร่าง',fx:'ผลเสีย: เรารับดาเมจ +25% ระหว่างนั้น',
+  cast(p,S){p.blaze=S.v.time;p.blzFill=S.v.heatFill;p.blzTk=0;p.blzN=0;p.blzHit=new Set();emit({k:'efx',z:'blaze',x:p.x,y:p.y,h:p.z+1,id:p.id});}});
 const SNAP=defSpell(0,{id:'ignitionsnap',v:{range:500,windup:0.6,dmg:15,heal:8},vn:{range:'ระยะ',windup:'ท่าเตรียม (วิ)',dmg:'ดาเมจต่อชั้น Burning',heal:'ฮีลต่อชั้น Burning'},role:'finisher',n:'Ignition Snap',ic:'🫰',cd:15,d:'ท่าเตรียม 0.6 วิ แล้วดีดนิ้ว: ศัตรูทุกคนที่มี Burning ในระยะ 500 ระเบิดพร้อมกัน ชั้นละ 15 ดาเมจ ฮีลเรา 8 (Heat เต็ม: 30 / 20) แล้ว Heat หมด (ไม่ต้องเล็ง)',fx:'15 ดาเมจต่อ 1 ชั้น Burning (5 ชั้น = 75) และฮีลเรา 8 ต่อชั้น แล้วใช้ Burning หมด • ไม่มีใครติดไฟในระยะ = ไม่เสียคูลดาวน์',
   cast(p,S){
     if(!foesOf(p.team).some(t=>t.brn>0&&Math.hypot(t.x-p.x,t.y-p.y)<S.v.range))return false;

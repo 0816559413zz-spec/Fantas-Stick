@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-11-30 Pyro Blazeform: cast fills 1.5 Heat levels over 1.5 s; Heat from attacks x1.5 while transformed; passive Heat removed.
 - 2026-11-30 Pyro: shield leftovers removed (spirit orbs, flick values, shield text); menu hides the shield button for shieldless classes.
 - 2026-11-30 Pyro: in-game texts and designs/pyro.md synced with the real numbers (Burning 6 stacks 0.3/s, Heat from damage, Blazeform 8 s +25% taken, Inferno Nova).
 - 2026-11-30 Pyro fire arm: flame coat covers the whole hand (cuff hidden), no hand orb.
