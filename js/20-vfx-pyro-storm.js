@@ -905,7 +905,7 @@ function stormFX(o,p,pz,now,dt){
 // UI Storm: ไอคอน Lightning stack ขนาดใหญ่ขึ้นอยู่ใต้เป้าเล็ง; Dash gauge แยกไปทางขวา
 const STHUD={prev:0,fl:[0,0,0,0,0],flow:[],t:performance.now(),dprev:3,dfl:[0,0,0]};
 // ---- Lightning Mark target pick HUD (user 2026-12-01) ----
-// While picking (me.sta = tenths of a second left): above the skill card = [friend icon / LMB] [self icon / RMB] + time bar, card glows
+// While picking (me.sta = tenths of a second left): above the skill card = [ALLY / LMB] [SELF / RMB] [CANCEL / skill key] + time bar, card glows
 // yellow • aim assist: the friend nearest the crosshair (within SMKP.R px, in range) gets 4 yellow chevrons + "READY" under them, and its id
 // goes to the host as INPUT.mkT (js/08 stormAllyMarkAim uses it on left click)
 const SMKP={el:null,card:null,tgt:null,R:150};
@@ -922,28 +922,29 @@ function smkPickDraw(x,y,me){
   const chev=(px,py,dx,dy)=>{const ox=-dy,oy=dx;cx.beginPath();cx.moveTo(px+ox*c-dx*c,py+oy*c-dy*c);cx.lineTo(px,py);cx.lineTo(px-ox*c-dx*c,py-oy*c-dy*c);cx.stroke();};   // tip points outward
   chev(cX-w*k,cY,-1,0);chev(cX+w*k,cY,1,0);chev(cX,cY-h*k,0,-1);chev(cX,cY+h*k,0,1);
   cx.font='600 12px Kanit,sans-serif';cx.textAlign='center';cx.fillStyle='#ffd21a';cx.fillText('READY',cX,cY+h*k+c+14);cx.restore();}   // READY under the brackets (the name tag sits on top)
-const SMKP_ICO={
-  mL:'<svg width="22" height="30" viewBox="0 0 22 30"><path d="M11 2.6A8.4 8.4 0 0 0 2.6 11v1.6H11z" fill="#ffd21a"/><rect x="1.5" y="1.5" width="19" height="27" rx="9.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M11 1.5v11.1M1.5 12.6h19" stroke="#fff" stroke-width="1.6"/></svg>',
-  mR:'<svg width="22" height="30" viewBox="0 0 22 30"><path d="M11 2.6A8.4 8.4 0 0 1 19.4 11v1.6H11z" fill="#ffd21a"/><rect x="1.5" y="1.5" width="19" height="27" rx="9.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M11 1.5v11.1M1.5 12.6h19" stroke="#fff" stroke-width="1.6"/></svg>',
-  fr:'<svg width="32" height="26" viewBox="0 0 32 26"><circle cx="22" cy="8" r="3.8" fill="#fff" opacity=".55"/><path d="M17.5 15.4a10 10 0 0 1 4.5-1c4.4 0 8 3.2 8 9.1h-7.5z" fill="#fff" opacity=".55"/><circle cx="12" cy="7" r="4.6" fill="#fff"/><path d="M2.5 24c0-6.1 4.2-9.6 9.5-9.6s9.5 3.5 9.5 9.6z" fill="#fff"/></svg>',
-  me:'<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="7" r="4.8" fill="#fff"/><path d="M3.5 24c0-6.2 4.3-9.8 9.5-9.8s9.5 3.6 9.5 9.8z" fill="#fff"/><path d="M13 .6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill="#ffd21a"/></svg>'};
+const SMKP_ICO={   // small line icons: ally = a person inside the same yellow < > brackets you see on the friend • self = you with a bolt • X = cancel
+  mL:'<svg width="15" height="20" viewBox="0 0 22 30"><path d="M11 2.6A8.4 8.4 0 0 0 2.6 11v1.6H11z" fill="#ffd21a"/><rect x="1.5" y="1.5" width="19" height="27" rx="9.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M11 1.5v11.1M1.5 12.6h19" stroke="#fff" stroke-width="1.8"/></svg>',
+  mR:'<svg width="15" height="20" viewBox="0 0 22 30"><path d="M11 2.6A8.4 8.4 0 0 1 19.4 11v1.6H11z" fill="#ffd21a"/><rect x="1.5" y="1.5" width="19" height="27" rx="9.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M11 1.5v11.1M1.5 12.6h19" stroke="#fff" stroke-width="1.8"/></svg>',
+  al:'<svg width="24" height="22" viewBox="0 0 34 30"><g fill="none" stroke="#ffd21a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11l-4 4 4 4M28 11l4 4-4 4M13 4l4-3 4 3M13 26l4 3 4-3"/></g><circle cx="17" cy="10.5" r="3.6" fill="#fff"/><path d="M10.5 22.5c0-4.6 2.9-7.2 6.5-7.2s6.5 2.6 6.5 7.2z" fill="#fff"/></svg>',
+  me:'<svg width="22" height="22" viewBox="0 0 30 30"><circle cx="15" cy="8" r="5" fill="#fff"/><path d="M4.5 28c0-7 4.7-11 10.5-11s10.5 4 10.5 11z" fill="#fff"/><path d="M16.6 16.5l-4.2 6h3.2l-1.6 5.3 5-6.8h-3.3l1.9-4.5z" fill="#ffd21a" stroke="#3a2a00" stroke-width=".6"/></svg>',
+  x:'<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.6" fill="none" stroke="#fff" stroke-width="1.8" opacity=".7"/><path d="M6.4 6.4l7.2 7.2M13.6 6.4l-7.2 7.2" stroke="#ff6a5a" stroke-width="2.4" stroke-linecap="round"/></svg>'};
 function smkPickDom(me){
   const S=STMARK,on=!!(me&&me.sta);let ci=null;
-  if(on){const s=mySlots(me).find(s=>s[1]&&s[1].id===S.id);ci=s?s[3]:null;}
+  let key='';if(on){const s=mySlots(me).find(s=>s[1]&&s[1].id===S.id);ci=s?s[3]:null;key=s?h4Key(s[0]):'';}
   const card=ci!=null?[...document.querySelectorAll(`.h4Cd[data-ci="${ci}"],.hmS[data-ci="${ci}"]`)].find(e=>e.offsetParent):null;
   if(SMKP.card&&SMKP.card!==card)SMKP.card.classList.remove('smkOn');
   if(!on){INPUT.mkT=0;SMKP.tgt=null;}
   if(!on||!card){if(SMKP.el)SMKP.el.hidden=true;SMKP.card=null;return;}
   let el=SMKP.el;
-  if(!el){const st=document.createElement('style');st.textContent=`#smkPick{position:fixed;transform:translate(-50%,-100%);z-index:30;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:5px;font:600 12px Kanit,sans-serif;color:#fff;text-shadow:0 1px 3px #000}
-#smkPick .row{display:flex;gap:16px;padding:8px 14px 6px;background:rgba(10,12,24,.6);border:1px solid rgba(255,210,26,.55);border-radius:10px}
-#smkPick .col{display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.85}#smkPick svg{display:block}
+  if(!el){const st=document.createElement('style');st.textContent=`#smkPick{position:fixed;transform:translate(-50%,-100%);z-index:30;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 9px Kanit,sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 1px 2px #000}
+#smkPick .row{display:flex;gap:10px;padding:5px 9px 4px;background:rgba(10,12,24,.6);border:1px solid rgba(255,210,26,.5);border-radius:8px}
+#smkPick .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;opacity:.85}#smkPick svg{display:block}#smkPick .key{min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border:1.5px solid #fff;border-radius:3px;font:700 9px/12px Kanit,sans-serif;text-align:center}
 #smkPick.hasT .cF{opacity:1;color:#ffd21a}#smkPick .tb{width:100%;height:3px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden}#smkPick .tb i{display:block;height:100%;background:#ffd21a}
 .smkOn{outline:2px solid #ffd21a;outline-offset:3px;box-shadow:0 0 18px rgba(255,210,26,.8)!important;border-radius:10px}`;document.head.appendChild(st);
     el=document.createElement('div');el.id='smkPick';
-    el.innerHTML=`<div class="row"><div class="col cF">${SMKP_ICO.fr}${SMKP_ICO.mL}<span>เพื่อน</span></div><div class="col cM">${SMKP_ICO.me}${SMKP_ICO.mR}<span>ตัวเอง</span></div></div><div class="tb"><i></i></div>`;
+    el.innerHTML=`<div class="row"><div class="col cF">${SMKP_ICO.al}${SMKP_ICO.mL}<span>ALLY</span></div><div class="col cM">${SMKP_ICO.me}${SMKP_ICO.mR}<span>SELF</span></div><div class="col cX">${SMKP_ICO.x}<b class="key"></b><span>CANCEL</span></div></div><div class="tb"><i></i></div>`;
     document.body.appendChild(el);SMKP.el=el;}
-  card.classList.add('smkOn');SMKP.card=card;el.hidden=false;
+  card.classList.add('smkOn');SMKP.card=card;el.hidden=false;{const kb=el.querySelector('.key');if(kb.textContent!==key)kb.textContent=key;}
   const r=card.getBoundingClientRect();el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.top-10)+'px';
   el.querySelector('.tb i').style.width=clamp(me.sta/(S.v.wait*10)*100,0,100).toFixed(1)+'%';
   el.classList.toggle('hasT',!!SMKP.tgt);}

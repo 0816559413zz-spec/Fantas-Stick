@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-01 Lightning Mark pick HUD v2: smaller, English, cancel by pressing the skill again, cooldown starts only on apply.
 - 2026-12-01 Lightning Mark: target pick HUD above the card (friend/LMB, self/RMB, time bar), card glow, aim assist brackets + READY on the friend (v123).
 - 2026-12-01 Lightning Mark range 200 → 135.
 - 2026-12-01 Lightning Mark VFX v3: yellow-only 3D bolts, yellow outline on the carrier, range ring, bolts to enemies in range.

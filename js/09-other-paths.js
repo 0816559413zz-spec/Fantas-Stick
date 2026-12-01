@@ -164,12 +164,13 @@ function castSlot(p,i){
   if(S.toggle&&S.toggle(p)){emit({k:'sk',id:p.id,s:S.id+'_2'});return true;}   // กดครั้งที่ 2 (เช่น Tectonic Crush บีบ) → ท่าร่าย
   if(S.melee&&p.fmode===1)return false;
   if(p.cryo>0&&S.id!=='frostaura')return false;
+  if(p.stMarkAim&&S.id==='railgun'){p.stMarkAim=null;emit({k:'efx',z:'stmkx',x:p.x,y:p.y,h:p.z+1.3,id:p.id});return false;}   // Lightning Mark: press again = cancel (no cooldown)
   if(p.grT>0||p.dfall||p.sdome||p.stMarkAim||p.slnT>0||p.stPulse>0||p.sdW>0)return false;
   if(p.cd[k]>0||p.sil>0)return false;
   if(p.shieldOn&&p.pathIdx===LIGHTP)return false;   // Crystal Aegis: ระหว่างกางโล่ใช้สกิลไม่ได้
   if(G.mode==='br'&&!(p.unl&&p.unl[BRMAP[k]]))return false;
   if(S.cast(p,S,i)===false){if(S.id!=='crystalbond'){p.cd[k]=0.5;p.cdMax[k]=0.5;}return false;}
-  const cd=S.cd*p.buffs.cdr;p.cd[k]=cd;p.cdMax[k]=cd;
+  if(!S.cdLater){const cd=S.cd*p.buffs.cdr;p.cd[k]=cd;p.cdMax[k]=cd;}   // cdLater: the spell starts its own cooldown later (Lightning Mark: on apply)
   if(S.role!=='support')darkReveal(p);
   emit({k:'sk',id:p.id,s:S.id,...(S.id==='stormdome'&&p.sdome?.god?{g:1}:null)});   // ภาพ: ท่าร่ายสกิล (js/35 skAnim)
   return true;

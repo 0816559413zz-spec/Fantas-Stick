@@ -198,8 +198,8 @@ function stormOrbLaunch(p,x,y,tg){
 Object.assign(PDEF,{swave:{spd:1500,r:16,dmg:25,life:.47,col:'#8fd8ff'}});
 // Lightning Mark v2 (user 2026-12-01): no mark/burst — a lightning area rides on the chosen ally (or self) and shocks every enemy around them each tick
 const STMARK=defSpell(2,{id:'railgun',v:{cost:3,wait:3,len:700,time:5,r:135,dmg:10,tick:0.5},vn:{cost:'ใช้ stack',wait:'เวลาเลือกเป้า (วิ)',len:'ระยะส่งให้เพื่อน',time:'อยู่นาน (วิ)',r:'รัศมีช็อต',dmg:'ดาเมจต่อครั้ง',tick:'ช็อตทุก (วิ)'},
-  n:'Lightning Mark',d:'ใช้ 3 stacks • คลิกซ้ายเล็งเพื่อน หรือคลิกขวาใส่ตัวเอง',fx:'สายฟ้าเกาะตัวคนนั้น 5 วิ ช็อตศัตรูรอบตัว (รัศมี 135) ทุก 0.5 วิ ครั้งละ 10 ดาเมจ',ic:'⚡',role:'support',cd:8,
-  cast(p,S){if(p.stMarkAim||p.lst<S.v.cost)return false;p.stMarkAim={until:G.time+S.v.wait,fire:!!p.inp?.fire,sh:!!p.inp?.sh};}});
+  n:'Lightning Mark',d:'ใช้ 3 stacks • คลิกซ้ายเล็งเพื่อน หรือคลิกขวาใส่ตัวเอง',fx:'สายฟ้าเกาะตัวคนนั้น 5 วิ ช็อตศัตรูรอบตัว (รัศมี 135) ทุก 0.5 วิ ครั้งละ 10 ดาเมจ',ic:'⚡',role:'support',cd:8,cdLater:true,
+  cast(p,S,i){if(p.stMarkAim||p.lst<S.v.cost)return false;p.stMarkAim={until:G.time+S.v.wait,fire:!!p.inp?.fire,sh:!!p.inp?.sh,k:SLOTK[i|0]};}});
 function stormAllyMarkAim(p){
   const V=STMARK.v,R=p.stMarkAim,inp=p.inp||{};
   if(!p.alive||p.downed||p.stun>0||p.frz>0||G.time>=R.until){p.stMarkAim=null;return;}
@@ -239,6 +239,7 @@ function stormAllyMarkAim(p){
   if(!target||target.stAllyMark)return;
   p.stMarkAim=null;
   if(!stSpend(p,V.cost))return;
+  {const cd=STMARK.cd*p.buffs.cdr;p.cd[R.k]=cd;p.cdMax[R.k]=cd;}   // cooldown starts now (user 2026-12-01: not while picking)
   const g=p.god>0?1:0,ally=target!==p;
   target.stAllyMark={owner:p.id,team:p.team,until:G.time+V.time,next:G.time+V.tick,g,ally};
   emit({k:'efx',z:'stallymark',x:p.x,y:p.y,h:p.z+1.3,id:p.id,target:target.id,
