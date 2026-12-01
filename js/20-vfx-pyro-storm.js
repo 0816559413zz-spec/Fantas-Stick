@@ -927,7 +927,7 @@ const SMKP_ICO={   // small line icons: ally = a person inside the same yellow <
   mR:'<svg width="15" height="20" viewBox="0 0 22 30"><path d="M11 2.6A8.4 8.4 0 0 1 19.4 11v1.6H11z" fill="#ffd21a"/><rect x="1.5" y="1.5" width="19" height="27" rx="9.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M11 1.5v11.1M1.5 12.6h19" stroke="#fff" stroke-width="1.8"/></svg>',
   al:'<svg width="24" height="22" viewBox="0 0 34 30"><g fill="none" stroke="#ffd21a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11l-4 4 4 4M28 11l4 4-4 4M13 4l4-3 4 3M13 26l4 3 4-3"/></g><circle cx="17" cy="10.5" r="3.6" fill="#fff"/><path d="M10.5 22.5c0-4.6 2.9-7.2 6.5-7.2s6.5 2.6 6.5 7.2z" fill="#fff"/></svg>',
   me:'<svg width="22" height="22" viewBox="0 0 30 30"><circle cx="15" cy="8" r="5" fill="#fff"/><path d="M4.5 28c0-7 4.7-11 10.5-11s10.5 4 10.5 11z" fill="#fff"/><path d="M16.6 16.5l-4.2 6h3.2l-1.6 5.3 5-6.8h-3.3l1.9-4.5z" fill="#ffd21a" stroke="#3a2a00" stroke-width=".6"/></svg>',
-  x:'<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.6" fill="none" stroke="#fff" stroke-width="1.8" opacity=".7"/><path d="M6.4 6.4l7.2 7.2M13.6 6.4l-7.2 7.2" stroke="#ff6a5a" stroke-width="2.4" stroke-linecap="round"/></svg>'};
+  x:'<svg width="13" height="13" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9.5" fill="#e8352b"/><path d="M6.4 6.4l7.2 7.2M13.6 6.4l-7.2 7.2" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>'};
 function smkPickDom(me){
   const S=STMARK,on=!!(me&&me.sta);let ci=null;
   let key='';if(on){const s=mySlots(me).find(s=>s[1]&&s[1].id===S.id);ci=s?s[3]:null;key=s?h4Key(s[0]):'';}
@@ -942,7 +942,7 @@ function smkPickDom(me){
 #smkPick.hasT .cF{opacity:1;color:#ffd21a}#smkPick .tb{width:100%;height:3px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden}#smkPick .tb i{display:block;height:100%;background:#ffd21a}
 .smkOn{outline:2px solid #ffd21a;outline-offset:3px;box-shadow:0 0 18px rgba(255,210,26,.8)!important;border-radius:10px}`;document.head.appendChild(st);
     el=document.createElement('div');el.id='smkPick';
-    el.innerHTML=`<div class="row"><div class="col cF">${SMKP_ICO.al}${SMKP_ICO.mL}<span>ALLY</span></div><div class="col cM">${SMKP_ICO.me}${SMKP_ICO.mR}<span>SELF</span></div><div class="col cX">${SMKP_ICO.x}<b class="key"></b><span>CANCEL</span></div></div><div class="tb"><i></i></div>`;
+    el.innerHTML=`<div class="row"><div class="col cF">${SMKP_ICO.al}${SMKP_ICO.mL}</div><div class="col cM">${SMKP_ICO.me}${SMKP_ICO.mR}</div><div class="col cX">${SMKP_ICO.x}<b class="key"></b></div></div><div class="tb"><i></i></div>`;
     document.body.appendChild(el);SMKP.el=el;}
   card.classList.add('smkOn');SMKP.card=card;el.hidden=false;{const kb=el.querySelector('.key');if(kb.textContent!==key)kb.textContent=key;}
   const r=card.getBoundingClientRect();el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.top-10)+'px';
