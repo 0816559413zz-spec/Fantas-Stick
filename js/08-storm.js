@@ -196,8 +196,9 @@ function stormOrbLaunch(p,x,y,tg){
 }
 // Keep the legacy ID and spell index for saved Storm kits.
 Object.assign(PDEF,{swave:{spd:1500,r:16,dmg:25,life:.47,col:'#8fd8ff'}});
-const STMARK=defSpell(2,{id:'railgun',v:{cost:3,wait:3,len:700,time:3,r:300,selfDmg:35,allyDmg:50,selfShock:.3,allyShock:.7,haste:1.25},vn:{cost:'ใช้ stack',wait:'เวลาเลือกเป้า (วิ)',len:'ระยะส่งให้เพื่อน',time:'ระเบิดหลัง (วิ)',r:'รัศมี',selfDmg:'ดาเมจ • ใส่ตัวเอง',allyDmg:'ดาเมจ • ใส่เพื่อน',selfShock:'Shock • ใส่ตัวเอง (วิ)',allyShock:'Shock • ใส่เพื่อน (วิ)',haste:'ความเร็วเพื่อน (เท่า)'},
-  n:'Lightning Mark',d:'ใช้ 3 stacks • คลิกซ้ายเล็งเพื่อน หรือคลิกขวาใส่ตัวเอง',fx:'ระเบิดหลัง 3 วิ รัศมี 300 • เพื่อนได้ความเร็ว +25% และระเบิดแรงขึ้น',ic:'⚡',role:'support',cd:8,
+// Lightning Mark v2 (user 2026-12-01): no mark/burst — a lightning area rides on the chosen ally (or self) and shocks every enemy around them each tick
+const STMARK=defSpell(2,{id:'railgun',v:{cost:3,wait:3,len:700,time:5,r:200,dmg:10,tick:0.5},vn:{cost:'ใช้ stack',wait:'เวลาเลือกเป้า (วิ)',len:'ระยะส่งให้เพื่อน',time:'อยู่นาน (วิ)',r:'รัศมีช็อต',dmg:'ดาเมจต่อครั้ง',tick:'ช็อตทุก (วิ)'},
+  n:'Lightning Mark',d:'ใช้ 3 stacks • คลิกซ้ายเล็งเพื่อน หรือคลิกขวาใส่ตัวเอง',fx:'สายฟ้าเกาะตัวคนนั้น 5 วิ ช็อตศัตรูรอบตัว (รัศมี 200) ทุก 0.5 วิ ครั้งละ 10 ดาเมจ',ic:'⚡',role:'support',cd:8,
   cast(p,S){if(p.stMarkAim||p.lst<S.v.cost)return false;p.stMarkAim={until:G.time+S.v.wait,fire:!!p.inp?.fire,sh:!!p.inp?.sh};}});
 function stormAllyMarkAim(p){
   const V=STMARK.v,R=p.stMarkAim,inp=p.inp||{};
@@ -237,22 +238,24 @@ function stormAllyMarkAim(p){
   p.stMarkAim=null;
   if(!stSpend(p,V.cost))return;
   const g=p.god>0?1:0,ally=target!==p;
-  target.stAllyMark={owner:p.id,team:p.team,until:G.time+V.time,g,ally};
+  target.stAllyMark={owner:p.id,team:p.team,until:G.time+V.time,next:G.time+V.tick,g,ally};
   emit({k:'efx',z:'stallymark',x:p.x,y:p.y,h:p.z+1.3,id:p.id,target:target.id,
     x2:target.x,y2:target.y,h2:target.z+1.25,T:V.time,g,ally});
 }
 function updateStormAllyMark(t){
   const M=t.stAllyMark;
   if(!t.alive||t.downed||t.team!==M.team){t.stAllyMark=null;return;}
-  if(G.time+1e-6<M.until)return;
-  t.stAllyMark=null;
   const V=STMARK.v,p=G.players[M.owner];
-  if(!p||p.team!==M.team)return;
-  emit({k:'efx',z:'stallyburst',x:t.x,y:t.y,h:t.z,r:V.r,id:t.id,g:M.g});
-  for(const foe of foesIn(M.team,t.x,t.y,V.r,t.z+5,t.z-1.5)){
-    if(!aimLineH({x:t.x,y:t.y},t.z+1.1,foe,5))continue;
-    aoeHit({id:p.id,x:t.x,y:t.y,z:t.z},foe,M.ally?V.allyDmg:V.selfDmg,hit=>shock(hit,p.id,M.ally?V.allyShock:V.selfShock,true,M.g));
+  if(!p||p.team!==M.team){t.stAllyMark=null;return;}
+  while(G.time+1e-6>=M.next&&M.next<=M.until+1e-6){M.next+=V.tick;   // shock tick: every enemy in range at body level
+    const hits=[];
+    for(const foe of foesIn(M.team,t.x,t.y,V.r,t.z+3,t.z-1.5)){
+      if(!aimLineH({x:t.x,y:t.y},t.z+1.1,foe,5))continue;
+      if(aoeHit({id:p.id,x:t.x,y:t.y,z:t.z},foe,V.dmg))hits.push([Math.round(foe.x),Math.round(foe.y),Math.round(cH(foe)*100)/100]);
+    }
+    if(hits.length)emit({k:'efx',z:'stzap',x:t.x,y:t.y,h:t.z+1.1,id:t.id,hits,g:M.g});
   }
+  if(G.time+1e-6>=M.until)t.stAllyMark=null;
 }
 // ----- อัลติ: ร่างเทพสายฟ้า 10 วิ -----
 const GODL=defSpell(2,{id:'godlightning',v:{time:10,xhp:75,dashRc:1,dashDmg:15,c1:15,c2:15,gap:0.2,clawCd:0.3,lunge:40,clawR:160,clawArc:0.96,bigR:200,bigArc:1.13,bigDmg:30,bigWin:1.5,slamR:150,slamDmg:80},vn:{time:'อยู่นาน (วิ)',xhp:'HP เสริม',dashRc:'Dash ฟื้นชาร์จละ (วิ)',dashDmg:'Dash • ดาเมจทะลุ',c1:'กรงเล็บ • จังหวะ 1',c2:'กรงเล็บ • จังหวะ 2',gap:'กรงเล็บ • ห่างระหว่าง 2 ที (วิ)',clawCd:'กรงเล็บ • คูล (วิ)',lunge:'กรงเล็บ • พุ่ง',clawR:'กรงเล็บ • ระยะ',clawArc:'กรงเล็บ • ครึ่งมุม (rad)',bigR:'กรงเล็บพิเศษ • ระยะ',bigArc:'กรงเล็บพิเศษ • ครึ่งมุม (rad)',bigDmg:'กรงเล็บพิเศษ • ดาเมจ',bigWin:'กรงเล็บพิเศษ • เวลากด (วิ)',slamR:'ลูกสายฟ้าโดม (อัลติ) • รัศมีทุบ',slamDmg:'ลูกสายฟ้าโดม (อัลติ) • ดาเมจทุบ'},role:'ult',n:'ร่างเทพสายฟ้า',ic:'⚡',cd:0,ult:true,d:'แปลงร่างเทพสายฟ้า 10 วิ: HP เสริม 75 • Dash ฟื้นชาร์จละ 1 วิ ทะลุ 15 ดาเมจ • โจมตีปกติพุ่งสั้นแล้วข่วน 2 จังหวะ (15/15) • Dash โดนศัตรู = โจมตีครั้งถัดไปภายใน 1.5 วิ ฟันกวาดทีเดียว ระยะ 200 ดาเมจ 30 + Shock • ใช้โล่ไม่ได้',fx:'สกิลเก่งขึ้น: ออร์บพุ่งพร้อมกัน • ลูกสายฟ้าโดมเป็นทุบลงแบบ Dragonfall 80 ดาเมจ ใช้ 3 stacks ในร่างเทพ',

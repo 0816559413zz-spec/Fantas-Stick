@@ -748,15 +748,7 @@ function stormAllyMarkGlyph(o,p,now){
 }
 const STBEAM={twist:.4,rz:-.47,pk:1};window.STBEAM=STBEAM;   // Storm beam pose (rz = arm swing that puts the hand on the aim line; tune with a studio probe)
 function stormFX(o,p,pz,now,dt){
-  stormAllyMarkGlyph(o,p,now);stormMarkArea(o,p,pz,now);
-  if(p.stam?.[0]>0&&now>=(o.stAllySpark||0)){
-    const [left,cyan]=p.stam,a=rnd(0,Math.PI*2),h=pz+.95;
-    o.stAllySpark=now+(left<.45?42:87);
-    const k=left<.45?1.45:1,col=cyan?'#41e9ff':'#ffe700',fn=cyan?tboltB:tbolt;
-    fn(p.x+Math.cos(a)*8,p.y+Math.sin(a)*8,h+.40,p.x-Math.cos(a)*12,p.y-Math.sin(a)*12,h-.25,.12,0,.08*k,1);
-    const H=left<.45?pz+.12:h;
-    FX.flashSprite(p.x,p.y,H,col,.26,k*.61,.12,1.1);
-  }
+  if(o.stAllyGlyph)o.stAllyGlyph.visible=false;stormMarkArea(o,p,pz,now);   // Lightning Mark v2: no chest glyph, crackle round the body
 
   stBashLean(o,p,now);
   if((p.fm|0)&16){o.b.rotation.z+=Math.sin(now/22)*0.2;o.b.rotation.x+=Math.sin(now/31)*0.08;}
@@ -1035,12 +1027,13 @@ function stormDomeMuzzle(ev,near){   // Storm Dome shot: hard muzzle blast — b
 function stormMarkArea(o,p,pz,now){
   const M=p.stam;
   if(!M){if(o.stArea)o.stArea.visible=false;return;}
-  const col=M[1]?'#41e9ff':'#ffe700',R=100;
-  if(!o.stArea){const m=new THREE.Mesh(new THREE.RingGeometry(R*S3-.07,R*S3+.07,96),new THREE.MeshBasicMaterial({color:col,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
-    m.rotation.x=-Math.PI/2;scene.add(m);o.stArea=m;}
-  const A=o.stArea,left=M[0];A.visible=true;A.material.color.set(col);
-  A.position.set(tx(p.x),pz+.07,tz(p.y));A.material.opacity=.45+.25*Math.sin(now/(left<.7?45:120));
-  if(now>=(o.stAreaT||0)){o.stAreaT=now+32;const fn=M[1]?tboltB:tbolt,sp=left<.7?5:3;
-    for(let k=0;k<3;k++){const a1=now/1000*sp+k*2.094,a0=a1-.55;
-      fn(p.x+Math.cos(a0)*R,p.y+Math.sin(a0)*R,pz-GY(p.x,p.y)+.25,p.x+Math.cos(a1)*R,p.y+Math.sin(a1)*R,pz-GY(p.x,p.y)+.25+rnd(0,.5),.08,0,.075,0);}}
+  if(o.stArea)o.stArea.visible=false;   // v2 (user 2026-12-01): no ground ring — lightning crackles round the body at body height
+  const R=STMARK.v.r,hb=pz-GY(p.x,p.y),fn=M[1]?tboltB:tbolt;
+  if(now>=(o.stAreaT||0)){o.stAreaT=now+70;
+    {const a=rnd(0,6.283),r0=rnd(6,12),r1=rnd(.12,.4)*R,h0=hb+rnd(.8,1.4),h1=hb+rnd(.6,1.6);   // short arc out from the body
+      fn(p.x+Math.cos(a)*r0,p.y+Math.sin(a)*r0,h0,p.x+Math.cos(a+rnd(-.3,.3))*r1,p.y+Math.sin(a+rnd(-.3,.3))*r1,h1,.07,0,.05,0);}
+    if(now>=(o.stAreaL||0)){o.stAreaL=now+260;const a=rnd(0,6.283),r1=rnd(.7,.95)*R;   // now and then a long one out to the edge of the range
+      fn(p.x+Math.cos(a)*10,p.y+Math.sin(a)*10,hb+1.1,p.x+Math.cos(a)*r1,p.y+Math.sin(a)*r1,hb+rnd(.7,1.4),.09,0,.06,1);}
+    const a=now/160,b=a+rnd(1.2,2);   // short arc wrapping the body
+    fn(p.x+Math.cos(a)*16,p.y+Math.sin(a)*16,hb+rnd(.6,1.5),p.x+Math.cos(b)*16,p.y+Math.sin(b)*16,hb+rnd(.6,1.5),.07,0,.06,0);}
 }

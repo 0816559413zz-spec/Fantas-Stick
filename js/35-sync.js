@@ -1361,7 +1361,7 @@ function drawLabels(P,E,v,me,spk){
   if(!SET.names){const team=teamOn(v);P=P.filter(p=>team&&me&&p.tm===me.tm);}
   cx.textAlign='center';
   for(const e of E){if(!e.br)continue;const o=EM3.get(e.id);if(!o)continue;const s=toScreen(e.x,(o.hs||0)+(o.h||2)*0.5,e.y);if(s)burnNum(s[0],s[1],e.br);}
-  for(const p of P){if(!p.br||!p.al||p.id===NET.myId)continue;const s=toScreen(p.x,(p.z||0)+1.2,p.y);if(s)burnNum(s[0]-(p.stam?26:0),s[1],p.br);}   // Lightning Mark on the body too: number moves left
+  for(const p of P){if(!p.br||!p.al||p.id===NET.myId)continue;const s=toScreen(p.x,(p.z||0)+1.2,p.y);if(s)burnNum(s[0],s[1],p.br);}
   cx.textAlign='center';
   for(const e of E){
     const o=EM3.get(e.id);if(!o)continue;
