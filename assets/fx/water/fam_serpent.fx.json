@@ -1282,7 +1282,7 @@
   {
    "id": "puddle",
    "t": "mesh",
-   "at": 1.3,
+   "at": 0.35,
    "life": 1,
    "att": "feet",
    "shape": "disc",
@@ -1306,7 +1306,7 @@
   {
    "id": "footwave0",
    "t": "mesh",
-   "at": 1.3,
+   "at": 0.35,
    "life": 1,
    "att": "feet",
    "shape": "glb",
@@ -1335,7 +1335,7 @@
   {
    "id": "footwave1",
    "t": "mesh",
-   "at": 1.3,
+   "at": 0.35,
    "life": 1,
    "att": "feet",
    "shape": "glb",
@@ -1364,7 +1364,7 @@
   {
    "id": "footfoam",
    "t": "mesh",
-   "at": 1.3,
+   "at": 0.35,
    "life": 1,
    "att": "feet",
    "shape": "model",
@@ -1388,7 +1388,7 @@
   {
    "id": "footswish",
    "t": "emit",
-   "at": 1.3,
+   "at": 0.35,
    "life": 1,
    "att": "feet",
    "pos": [
@@ -1423,7 +1423,7 @@
   {
    "id": "footsplash",
    "t": "emit",
-   "at": 1.3,
+   "at": 0.35,
    "life": 1,
    "att": "feet",
    "pos": [

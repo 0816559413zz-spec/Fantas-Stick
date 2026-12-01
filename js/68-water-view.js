@@ -91,8 +91,9 @@ function wtLoop(s,k,name,o){if(!wtAlive(s[k]))s[k]=fxPlay(name,o);return s[k];}
 
 // Tidecaller เรียกออกมา (ผู้ใช้ 2026-11-01): ตัวงูน้ำบินวงกว้างจากเท้าขึ้นไหล่แบบอัลติ แล้วโมเดลงูใน water/fam_serpent รับช่วงต่อ • ทางเดียวกับ tools/water-fam-rise-gen.py
 const WT_FR={u0:.16,T:1.3,R:44,N:8,len:.42,end:[-.42,1.95,.55]};WT_FR.a=Math.atan2(WT_FR.end[2],WT_FR.end[0]);WT_FR.rr=Math.hypot(WT_FR.end[0],WT_FR.end[2]);
-// coil the serpent rests in (approx. of mesh_water_serpent): 1 turn round the body, feet → right shoulder
-function wtFrCoil(u,v){const c=Math.min(u,.86)/.86,a=WT_FR.a-(1-c)*6.283,y=u<.86?.05+(WT_FR.end[1]-.4)*c:WT_FR.end[1]-.35+.35*(u-.86)/.14;return v.set(WT_FR.rr*Math.cos(a),y,WT_FR.rr*Math.sin(a));}   // last 14%: the head rises straight up at the shoulder (as the resting coil)
+// coil the serpent rests in = the exact body line of mesh_water_serpent (PATH in tools/water-serpent-gen.py, tail at the hip → head at the right shoulder)
+const WT_COIL=new THREE.CatmullRomCurve3([[.35,-.1,.2],[.4,.2,0],[.52,.62,-.3],[.3,1.0,-.55],[-.12,1.3,-.55],[-.45,1.62,-.35],[-.55,1.9,-.02],[-.5,1.98,.3],[-.45,1.9,.55]].map(a=>new THREE.Vector3(-a[0],a[1],a[2])));   // fx x is mirrored vs this local frame
+function wtFrCoil(u,v){return WT_COIL.getPointAt(Math.min(1,Math.max(0,u)),v);}
 const _wtFc=new THREE.Vector3();
 function wtFrPathB(u,v,B){wtFrPath(u,v);if(B>0)v.lerp(wtFrCoil(u,_wtFc),B);return v;}   // B: flight → coil blend at the end (user 2026-12-01: no snap into place)
 function wtFrPath(u0,v){const u=WT_FR.u0+(1-WT_FR.u0)*u0,e=u*u*(3-2*u),q=e*0.6+u*0.4,r=1.5*Math.pow(Math.sin(Math.PI*Math.min(1,q*1.05)),0.8)*(1-0.25*q)+0.3+(WT_FR.rr-0.3)*q*q*q,a=WT_FR.a-(1-q)*1.75*6.283;
