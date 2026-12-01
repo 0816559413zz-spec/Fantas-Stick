@@ -258,16 +258,22 @@ function whlMats(){if(WHL.ringMat)return;
   WHL.ringMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,uniforms:{uT:{value:0},uR:{value:1}},
     vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:`uniform float uT,uR;varying vec2 vP;
-void main(){float r=length(vP)/uR,a=atan(vP.y,vP.x);
-  float rip=.5+.5*sin(r*46.-uT*4.+sin(a*5.+uT)*1.2);   // ripples running out
-  float edge=smoothstep(.94,.985,r)*(1.-smoothstep(.99,1.,r));   // bright rim
-  float body=smoothstep(.55,1.,r)*(1.-smoothstep(.985,1.,r));
-  float al=edge*.9+body*(.10+.22*rip*rip);if(al<.01)discard;
-  vec3 c=mix(vec3(.10,.55,1.),vec3(.55,.95,1.),rip*.6+edge*.6);
-  gl_FragColor=vec4(c*1.25,al);}`});
-  WHL.lineCore=new THREE.MeshBasicMaterial({color:new THREE.Color('#bff4ff').multiplyScalar(1.4),transparent:true,opacity:.95,depthWrite:false,toneMapped:false});
-  WHL.lineGlow=new THREE.MeshBasicMaterial({color:new THREE.Color('#2aa8ff').multiplyScalar(1.2),transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
-  WHL.orbC=new THREE.MeshBasicMaterial({color:new THREE.Color('#e6fbff').multiplyScalar(1.5),transparent:true,depthWrite:false,toneMapped:false});
+float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+void main(){vec2 q=vP/uR;float r=length(q),a=atan(q.y,q.x);
+  float rr=r+.014*sin(a*7.+uT*1.3)+.008*sin(a*13.-uT*2.);   // wavy edge
+  float n=n2(q*6.+vec2(uT*.22,-uT*.16))*.6+n2(q*13.-vec2(uT*.35,uT*.28))*.4;
+  float wave=.5+.5*sin(rr*26.-uT*2.+n*2.4);   // soft ripple running out
+  float t=n*.62+wave*.38;
+  vec3 c=t<.4?vec3(.12,.45,.88):(t<.6?vec3(.21,.72,.96):vec3(.62,.96,1.));
+  float foam=1.-smoothstep(0.,.025,abs(t-.6));
+  float rim=smoothstep(.9,.95,rr)*(1.-smoothstep(.98,1.,rr));
+  c=mix(c,vec3(1.25),max(foam*.75,rim));
+  float al=(smoothstep(.5,.86,rr)*.5+rim*.45)*(1.-smoothstep(.985,1.,rr));if(al<.01)discard;
+  gl_FragColor=vec4(c,al);}`});
+  WHL.lineCore=fxToonWaterMat('#9ff4ff','#36b8f5',.6,3,1,0,0);WHL.lineCore.side=THREE.DoubleSide;
+  WHL.lineGlow=new THREE.MeshBasicMaterial({color:new THREE.Color('#5fd8ff'),transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+  WHL.orbC=fxToonWaterMat('#bff8ff','#36b8f5',1,2,1.5,0,1);
   WHL.orbG=new THREE.MeshBasicMaterial({color:new THREE.Color('#3ab8ff').multiplyScalar(1.3),transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
   WHL.outMat=new THREE.MeshBasicMaterial({color:'#5fd2ff',side:THREE.BackSide,depthWrite:false,toneMapped:false});
   WHL.outMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=normalize(normal)*.045;');};
@@ -282,17 +288,17 @@ function whlLine(L,A,B,t,ph){   // wavy water line A→B, rebuilt each frame (8 
   const P=[],n=8,up=new THREE.Vector3(0,1,0),side=new THREE.Vector3().subVectors(B,A).cross(up).normalize();
   for(let i=0;i<=n;i++){const u=i/n,e=Math.sin(u*Math.PI),w=Math.sin(u*9-t*7+ph)*.07*e;P.push(new THREE.Vector3().lerpVectors(A,B,u).addScaledVector(side,w).add(new THREE.Vector3(0,-.25*e+Math.cos(u*7-t*5+ph)*.04*e,0)));}
   const cur=new THREE.CatmullRomCurve3(P);
-  if(L.c){L.c.geometry.dispose();L.g.geometry.dispose();L.c.geometry=new THREE.TubeGeometry(cur,20,.022,5,false);L.g.geometry=new THREE.TubeGeometry(cur,20,.06,6,false);}
-  else{L.c=new THREE.Mesh(new THREE.TubeGeometry(cur,20,.022,5,false),WHL.lineCore);L.g=new THREE.Mesh(new THREE.TubeGeometry(cur,20,.06,6,false),WHL.lineGlow);L.c.renderOrder=6;L.g.renderOrder=5;L.c.frustumCulled=L.g.frustumCulled=false;scene.add(L.g,L.c);}}
+  if(L.c){L.c.geometry.dispose();L.g.geometry.dispose();L.c.geometry=new THREE.TubeGeometry(cur,20,.045,8,false);L.g.geometry=new THREE.TubeGeometry(cur,20,.085,8,false);}
+  else{L.c=new THREE.Mesh(new THREE.TubeGeometry(cur,20,.045,8,false),WHL.lineCore);L.g=new THREE.Mesh(new THREE.TubeGeometry(cur,20,.085,8,false),WHL.lineGlow);L.c.renderOrder=6;L.g.renderOrder=5;L.c.frustumCulled=L.g.frustumCulled=false;scene.add(L.g,L.c);}}
 function whlLineDrop(L){if(!L.c)return;scene.remove(L.c,L.g);L.c.geometry.dispose();L.g.geometry.dispose();L.c=L.g=null;}
 function waterHealFX(o,p,pz,now){
   // cast orb on the bare left hand: small while the hand rises, much brighter once it points up, fades as the hand comes back
   const anim=o.caN==='healingtide'?o.caT/CANIM.healingtide.d:-1;
   if(anim>=0&&anim<1){whlMats();
-    if(!o.whlOrb){const g=new THREE.Group(),c=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12),WHL.orbC),gl=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),WHL.orbG);g.add(gl,c);scene.add(g);o.whlOrb={g,c,gl};}
-    const b=stBone(o,'hand_L');if(b){b.getWorldPosition(_whA);o.whlOrb.g.position.copy(_whA).add(_whB.set(0,.1,0));}
+    if(!o.whlOrb){const g=new THREE.Group(),c=new THREE.Mesh(new THREE.SphereGeometry(.05,16,12),WHL.orbC),gl=new THREE.Mesh(new THREE.SphereGeometry(.08,16,12),WHL.orbG);g.add(gl,c);scene.add(g);o.whlOrb={g,c,gl};}
+    const b=stBone(o,'hand_L');if(b){b.getWorldPosition(_whA);o.whlOrb.g.position.copy(_whA).add(_whB.set(0,.13,0));}
     const k=anim<.28?.35*anim/.28:anim<.62?1:Math.max(0,1-(anim-.62)/.3),pul=1+.08*Math.sin(now/60);
-    o.whlOrb.g.visible=k>.01;o.whlOrb.c.scale.setScalar((.6+.7*k)*pul);o.whlOrb.gl.scale.setScalar((.5+1.3*k)*pul);WHL.orbG.opacity=.2+.5*k;
+    o.whlOrb.g.visible=k>.01;o.whlOrb.c.scale.setScalar((.75+.3*k)*pul);o.whlOrb.gl.scale.setScalar((.7+.9*k)*pul);WHL.orbG.opacity=.12+.6*k;WHL.orbC.uniforms.uInt.value=1+1.2*k;
   }else if(o.whlOrb){scene.remove(o.whlOrb.g);o.whlOrb.c.geometry.dispose();o.whlOrb.gl.geometry.dispose();o.whlOrb=null;}
   // area on the caster: water outline, ripple ring on the floor at the heal radius, water lines to every ally in range
   const on=(p.whl|0)>0&&p.al!==false;whlOutline(o,on&&!!WHL.outMat);
@@ -306,4 +312,4 @@ function waterHealFX(o,p,pz,now){
     const qo=PM3.get(q.id);if(!qo)continue;seen.add(q.id);let e=L.get(q.id);if(!e){e={};L.set(q.id,e);}
     _whA.set(tx(p.x),pz+1.15,tz(p.y));_whB.set(tx(q.x),qo.zs!=null?qo.zs+1.15:GY(q.x,q.y)+(q.z||0)+1.15,tz(q.y));whlLine(e,_whA,_whB,now/1000,q.id.length||0);}
   for(const [id,e] of L)if(!seen.has(id)){whlLineDrop(e);L.delete(id);}
-  WHL.lineCore.opacity=.95*fade;WHL.lineGlow.opacity=.35*fade;}
+  WHL.lineCore.uniforms.uOp.value=fade;WHL.lineGlow.opacity=.18*fade;}
