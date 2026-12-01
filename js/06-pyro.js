@@ -129,11 +129,11 @@ function dragonfallBoom(p,x,y,gh){
   for(const t of foesIn(p.team,x,y,V.r,gh+4,gh-1.5))aoeHit(p,t,V.dmg,t=>{addBurn(t,V.burn,p.id);});   // ไม่มีช้าแล้ว (ผู้ใช้ 2026-11-18)
   damageEnv(x,y,V.r,V.env,p.id,'fireblast',gh);
 }
-const RINGE=defSpell(0,{id:'ringofembers',v:{range:400,r:170,time:4,inSlow:0.8,delay:0.3,dmg:10,hitCd:0.5,edgeSlow:0.6,edgeT:0.4,push:280,wallH:3.6},vn:{range:'ระยะวาง',r:'รัศมีวง',time:'อยู่นาน (วิ)',inSlow:'คนในวง • ความเร็ว (เท่า)',delay:'อุกกาบาตตก (วิ)',dmg:'ดาเมจตอนพยายามออก',hitCd:'โดนซ้ำได้ทุก (วิ)',edgeSlow:'แตะขอบ • ความเร็ว (เท่า)',edgeT:'แตะขอบ • ช้านาน (วิ)',push:'แรงผลักกลับ',wallH:'ความสูงกำแพง (ม.)'},role:'control',n:'Ring of Embers',ic:'⭕',cd:14,d:'อุกกาบาตไฟตกลงที่จุดเล็ง (ระยะ ~400) ไม่มีดาเมจ แล้วกลายเป็นวงเพลิง (รัศมี ~170) นาน 4 วิ — คนข้างในเดินออกไม่ได้และช้าลง 20% • พยายามเดินออก = โดน 10 ดาเมจ และถูกผลักกลับ',fx:'พยายามเดินออก = 10 ดาเมจ + ผลักกลับเข้าวง • ใครแตะขอบวงไฟ = ช้าลง 40% • คนข้างนอกเดินเข้าได้ • กำแพงมีความสูง: บินสูงกว่ากำแพงออกได้',
+const RINGE=defSpell(0,{id:'ringofembers',v:{range:400,r:170,time:4,delay:0.3,fire:3,fireEv:1,slow:0.7,slowT:2,hitCd:1,wallH:3.6},vn:{range:'ระยะวาง',r:'รัศมีวง',time:'อยู่นาน (วิ)',delay:'อุกกาบาตตก (วิ)',fire:'เดินทะลุขอบ • ติดไฟ (วิ)',fireEv:'ติดไฟ • เพิ่ม Burn ทุก (วิ)',slow:'เดินทะลุขอบ • ความเร็ว (เท่า)',slowT:'เดินทะลุขอบ • ช้านาน (วิ)',hitCd:'โดนซ้ำได้ทุก (วิ)',wallH:'ความสูงกำแพง (ม.)'},role:'control',n:'Ring of Embers',ic:'⭕',cd:14,d:'อุกกาบาตไฟตกลงที่จุดเล็ง (ระยะ ~400) ไม่มีดาเมจ แล้วกลายเป็นวงเพลิง (รัศมี ~170) นาน 4 วิ — เดินทะลุกำแพงไฟได้ แต่ศัตรูที่เดินผ่าน (ออกหรือเข้า) ติดไฟ 3 วิ (Burn เพิ่มทุก 1 วิ) และช้าลง 30% 2 วิ',fx:'เดินผ่านกำแพงไฟ (ออกหรือเข้า) = ติดไฟ 3 วิ + ช้าลง 30% 2 วิ • โดนซ้ำได้ทุก 1 วิ • กำแพงมีความสูง: บินสูงกว่ากำแพงผ่านได้ไม่โดน',
   cast(p,S){
     const V=S.v,q=aimPoint(p,V.range);
     // อุกกาบาตไฟตกลงจุดที่วาง ~0.3 วิ → ตกถึงพื้น = 10 ดาเมจครั้งเดียว (ผู้เล่นสั่ง 2026-10-19) แล้ววงไฟค่อยเริ่ม (กับดักเริ่มช้าลง 0.3 วิ)
-    const rz=surfH(p,q.x,q.y);(G.erings||(G.erings=[])).push({x:q.x,y:q.y,z:rz,r:V.r,t:V.time,del:V.delay,owner:p.id,team:p.team,in:new Set(),cd:new Map(),ed:new Map()});
+    const rz=surfH(p,q.x,q.y);(G.erings||(G.erings=[])).push({x:q.x,y:q.y,z:rz,r:V.r,t:V.time,del:V.delay,owner:p.id,team:p.team,side:new Map(),cd:new Map()});
     emit({k:'efx',z:'ermet',x:q.x,y:q.y,h:rz+0.2,r:V.r,t:V.delay,id:p.id});
   }});
 const BLAZEF=defSpell(0,{id:'blazeform',v:{time:8,heatCast:1.5,heatFill:1.5,heatMul:1.5,dmgUp:1.15,spdUp:1.25,taken:1.25,r:200,aura:1.05,burn:1},vn:{time:'อยู่นาน (วิ)',heatCast:'ร่ายแล้วได้ Heat (ขั้น)',heatFill:'Heat ที่ได้ค่อย ๆ ขึ้นใน (วิ)',heatMul:'ระหว่างร่าง ตีโดนได้ Heat (เท่า)',dmgUp:'ดาเมจเรา (เท่า)',spdUp:'เดินเร็ว (เท่า)',taken:'รับดาเมจ (เท่า)',r:'รัศมีออร่า',aura:'ออร่า • ดาเมจทุก 0.5 วิ',burn:'ออร่า • Burning ครั้งแรก'},role:'utility',n:'Blazeform',ic:'🔥',cd:20,d:'กลายร่างเปลวไฟ 8 วิ: ดาเมจทุกสกิล (รวมเผา Burning) +15% • เดินเร็ว +25% • ออร่าไฟรอบตัว (รัศมี ~200) เผา ~2/วิ • ศัตรูที่โดนออร่าครั้งแรก +1 Burning (คนละ 1 ชั้นต่อการใช้ 1 ครั้ง) • ร่ายแล้ว Heat ค่อย ๆ ขึ้น 1.5 ขั้นใน 1.5 วิ • ระหว่างร่าง ตีโดนศัตรูได้ Heat x1.5 (บัฟซ้อนกับ Heat) • แลกกับ: โดนดาเมจเพิ่ม 25% ระหว่างร่าง',fx:'ผลเสีย: เรารับดาเมจ +25% ระหว่างนั้น',
@@ -189,20 +189,16 @@ function updateERings(dt){
   if(!G.erings||!G.erings.length)return;
   const V=RINGE.v;for(const R of G.erings){
     if(R.del>0){R.del-=dt;if(R.del>0)continue;
-      // อุกกาบาตไม่มีดาเมจแล้ว (ผู้ใช้ 2026-10-27) — ดาเมจมีแค่ตอนพยายามเดินออก (10)
+      // meteor has no damage; the wall burns + slows whoever walks through it
       emit({k:'efx',z:'ering',x:R.x,y:R.y,h:R.z+0.2,r:R.r,t:R.t});continue;}
     R.t-=dt;
     for(const t of foesOf(R.team)){
-      const dx=t.x-R.x,dy=t.y-R.y,d=Math.hypot(dx,dy)||1,tr=t.r||PR;
-      // วงไฟมีผลแค่ระดับพื้น: สูงเกินกำแพง = ไม่โดนและหลุดจากการกักขัง (ผู้ใช้ 2026-11-09)
-      {const dz=(t.isE?(t.h||0):(t.z||0))-R.z;if(dz>=V.wallH||dz<-1.5){R.in.delete(t);continue;}}   // above the wall or below the ring's floor
-      // แตะขอบวงไฟ: ช้าลง (ไม่ใส่ Burning แล้ว — ผู้เล่นปรับ 2026-10-18)
-         // ขอบวงไม่ทำให้ช้าแล้ว (ผู้ใช้ 2026-11-18)
-      if(d<R.r-tr*0.5){R.in.add(t);continue;}   // ในวงไม่ช้าแล้ว (ผู้ใช้ 2026-11-18)
-      if(!R.in.has(t))continue;
-      // อยู่ข้างในแล้วพยายามออก: ผลักกลับเข้าวง
-      const m=R.r-tr*0.5-4;t.x=R.x+dx/d*m;t.y=R.y+dy/d*m;t.vx=-dx/d*V.push;t.vy=-dy/d*V.push;if(t.dash>0)t.dash=0;
-      if(!(R.cd.get(t)>G.time)&&!(!t.isE&&!t.isM&&t.inv>0)){R.cd.set(t,G.time+V.hitCd);damage(t,V.dmg,R.owner,'zone');emit({k:'efx',z:'eringhit',x:t.x,y:t.y,h:cH(t)});}
+      const d=Math.hypot(t.x-R.x,t.y-R.y);
+      {const dz=(t.isE?(t.h||0):(t.z||0))-R.z;if(dz>=V.wallH||dz<-1.5){R.side.delete(t);continue;}}   // above the wall or below the ring floor: no effect
+      const ins=d<R.r,was=R.side.get(t);R.side.set(t,ins);
+      if(was===undefined||was===ins)continue;   // walked through the fire wall (out or in; user 2026-12-01)
+      if(R.cd.get(t)>G.time||(!t.isE&&!t.isM&&t.inv>0))continue;R.cd.set(t,G.time+V.hitCd);
+      addOnFire(t,V.fire,V.fireEv,R.owner);addSlow(t,V.slow,V.slowT);emit({k:'efx',z:'eringhit',x:t.x,y:t.y,h:cH(t)});
     }
   }
   G.erings=G.erings.filter(R=>R.t>0);

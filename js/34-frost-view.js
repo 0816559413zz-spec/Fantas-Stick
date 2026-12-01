@@ -68,8 +68,9 @@ function makeIceCrown(){const g=new THREE.Group(),m=iceMat(0.9,'#3a8ac0'),mg=ice
 function frostCrown(o,on,dt,now){
   if(on&&!o.iceCrown){o.iceCrown=makeIceCrown();o.iceCrown.scale.setScalar(0.01);o.g.add(o.iceCrown);o.crownK=0;}
   if(!o.iceCrown)return;o.crownK=Math.max(0,Math.min(1,(o.crownK||0)+(on?dt*3:-dt*4)));const C=o.iceCrown;C.visible=o.crownK>0.01;if(!C.visible)return;
-  const hd=o.fileModel&&(o.hdBone||(o.hdBone=o.fileModel.getObjectByName('head')));let y=2.35;if(hd){hd.updateWorldMatrix(true,false);hd.getWorldPosition(_tv1);o.g.worldToLocal(_tv1);y=_tv1.y+0.55;}
-  const e=1-Math.pow(1-o.crownK,3);C.position.set(0,y+0.06*Math.sin(now/420),0);C.rotation.y=now/1400;C.rotation.z=0.06*Math.sin(now/900);C.scale.setScalar(Math.max(0.01,e*1.5));
+  const hd=o.fileModel&&(o.hdBone||(o.hdBone=o.fileModel.getObjectByName('head')));const bob=0.06*Math.sin(now/420),Q=frostCrown.q||(frostCrown.q=new THREE.Quaternion()),Qg=frostCrown.g||(frostCrown.g=new THREE.Quaternion());   // crown sits on the head's own up axis, so it tilts with lean/slide
+  if(hd){hd.updateWorldMatrix(true,false);hd.getWorldPosition(_tv1);o.g.worldToLocal(_tv1);hd.getWorldQuaternion(Q);o.g.getWorldQuaternion(Qg);Q.premultiply(Qg.invert());}else{_tv1.set(0,1.8,0);Q.identity();}
+  const e=1-Math.pow(1-o.crownK,3);C.position.copy(_tv1).add(_tv2.set(0,0.55+bob,0).applyQuaternion(Q));C.quaternion.copy(Q).multiply(Qg.setFromEuler(frostCrown.eu||(frostCrown.eu=new THREE.Euler()).set(0,now/1400,0.06*Math.sin(now/900),'YXZ')));C.scale.setScalar(Math.max(0.01,e*1.5));
   if(on&&Math.random()<0.25){C.getWorldPosition(_tv2);const q=simOf(_tv2);PARTS.push({x:q.x+rnd(-8,8),y:q.y+rnd(-8,8),h:q.h+rnd(0,0.2),vx:0,vy:0,vh:rnd(-0.6,-0.2),life:0.6,max:0.6,col:Math.random()<0.5?'#ffffff':'#9fe0ff',size:1.4,g:0});}}
 const FW_MID=.6;   // blade centre (local units from the handle)
 // swap beats (seconds into FROST_SWAP_T). out = sword -> wand, back = wand -> sword
