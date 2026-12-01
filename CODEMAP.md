@@ -314,14 +314,14 @@ SMOKE_K:150 burst:151 smoke:164 ring:165 floatText:166 shake:167 weaponContactAg
 §225 เอฟเฟกต์คาถาใหม่
 ZV:226 COLB:226 WVV:226 GLV:226 ICEV:226 SLV:226 ULTV:226 OBV:226 _iceDisc:228 _iceEdge:229 _iceSpk:230 iceFloorMat:231 _icePlane:232 _icePathMat:233 _iceWvM:233 iceWvMat:235 _iceShardGeo:248 _isM:251 _isQ:251 _isP:251 _isS:251 _isY:251 iceShardTrail:252 _iceShardMat:257 makeIceFloor:258 ICE_WV:293 updateIceFloors:294 FLASHM:306 FLASHING:307 flashModel:308 endFlash:321 tickFlash:322 GHOSTM:324 SOLIDM:324 ghostOf:325 setGhost:331 hitSparks:339
 
-## js/20-vfx-pyro-storm.js (1039) — Dragonfall (ภาพ)
+## js/20-vfx-pyro-storm.js (1063) — Dragonfall (ภาพ)
 makeDfCircle:3 stormCircleCyan:21 DFV:26 dfCracks:27 updateDfCracks:37 _domeAim:38 domeChargeOrb:39 _spearUp:47 _spearDir:47 _spearA:47 _spearB:47 DOME_SPEAR_LEN:48 stormDomePath:49 stormDomeSpearFX:53 stormDomeHoverFX:84 stormDomeReadyFX:108 stormDomeGroundPoint:129 stormDomeFracture:132 stormDomeFloorPullFX:178 stormDomeFieldFX:205 SDOME_POSE:242 stormDomePose:243 dragonfallFX:307
 §377 สายฟ้า (ภาพ)
 TBN:380 TBA:380 TBF:380 TBMAX:380 _tv:381 _tt:381 _ts:381 _tw:381 tbFalloff:384 tbLayer:387 TBL:393 TBO_MAX:395 tbOrbLayer:396 TBC:399 _tcc:400 domeCyan:401 domeGold:402 tbGet:403 TBLUE:406 TBFIRE:406 tboltB:407 tbolt:408 tboltP:420 _tbW:423 _tbA:423 _tbC:423 _tbS:423 _tbF:423 tbWrite4:424 tbSet:432 updateBolts:433 LATER:464 STV:464 SBV:464 SDV:464 TSV:464 CLV:464 stTgPos:466 STCLAW:470
 §474 รอยกรงเล็บ (อัลติสายฟ้า): รอยข่วน 3 เส้นโค้งปลายแหลมขนานกัน ตั้งขวางห…
 clawGeo:477 clawRakes:482 updateClaws:496 later:504 stFade:505 stBeam:506 STHIT:512 STBASH:512 stBashLean:514 shellPt:521 stormReworkField:522 stormAllyBranchFx:550 updateStormV:568 _ev:616 GODPTS:618 bWorld:620 stormClawStop:624 CLAWFX:630 stormClawRangeFX:631 updateClawFX:661 stormClawSwipe:674 stormAllyMarkTexture:722 stormAllyMarkGlyph:734 STBEAM:749 stormFX:750 STHUD:906 drawStormHud:907
 §954 Storm round 2 (user 2026-11-28): Thunderbomb charge/burst, Storm Dome…
-STORM_BOMB_CAM:955 stShellMat:956 stBranches:962 STRING:971 stRing:972 stRingTick:976 STSHELL:979 stShell:980 stShellTick:986 stormPulseCharge:991 stormPulseBurst:1003 stormDomeAim:1011 stormDomeMuzzle:1018 stormMarkArea:1027
+STORM_BOMB_CAM:955 stShellMat:956 stBranches:962 STRING:971 stRing:972 stRingTick:976 STSHELL:979 stShell:980 stShellTick:986 stormPulseCharge:991 stormPulseBurst:1003 stormDomeAim:1011 stormDomeMuzzle:1018 SMK3:1029 smkMats:1030 smkBolt:1035 smkOutMat:1042 smkOutline:1044 stormMarkArea:1049
 
 ## js/21-vfx-frost.js (228) — น้ำแข็ง (ภาพ): ชิ้นผลึก/หนาม/แผ่นน้ำแข็งชั่วคราว (โผล่ → ค้าง → หด) •…
 FRV:2 _cryG:3 _spkG:3 _plateG:3 _hexG:3 _iceFxM:4 _frostM:4 iceFxM:5 frostM:6 ICEP:8 _im4:8 _iq:8 _ie:8 _ip:8 _is:8 icePool:9 iceBit:10 iceChips:13 updateFRV:14 iceRing:24 chillFX:25 makeSlash:41 _wbGeo:49 crescentGeo:51 makeWaveBlade:54 WGH:68 updateSlashes:69 _glGeo:82 _glMat:82 _glMat2:82 makeGlacier:83 updateGlacierVis:114 updateOrbShots:123
@@ -1007,4 +1007,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(123 files, 39076 lines)
+(123 files, 39100 lines)

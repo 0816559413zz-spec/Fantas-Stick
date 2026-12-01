@@ -1024,16 +1024,40 @@ function stormDomeMuzzle(ev,near){   // Storm Dome shot: hard muzzle blast — b
   if(near&&ev.id===NET.myId)shake(3);
 }
 // Lightning Mark: a lightning ring runs round the marked player (~100 px), the glyph sits on the chest beside a Burning number
+// Lightning Mark v3 (user 2026-12-01): yellow only • 3D tube bolts (a bit thick, not flat ribbons) • yellow outline on the carrier
+// • thin range ring (STMARK.v.r) • small arcs on the body • a bolt to every enemy in range
+const SMK3={core:null,glow:null,ring:null};
+function smkMats(){if(SMK3.core)return;
+  SMK3.core=new THREE.MeshBasicMaterial({color:new THREE.Color('#fff4a8').multiplyScalar(1.6),transparent:true,depthWrite:false,toneMapped:false});
+  SMK3.glow=new THREE.MeshBasicMaterial({color:new THREE.Color('#ffcc00').multiplyScalar(1.3),transparent:true,opacity:.32,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+  SMK3.ring=new THREE.MeshBasicMaterial({color:'#ffd21a',transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
+  for(const m of [SMK3.core,SMK3.glow,SMK3.ring])m.userData.keep=true;}
+function smkBolt(x1,y1,h1,x2,y2,h2,life,r){smkMats();
+  const A=new THREE.Vector3(tx(x1),h1+GY(x1,y1),tz(y1)),B=new THREE.Vector3(tx(x2),h2+GY(x2,y2),tz(y2)),L=A.distanceTo(B);if(L<.05)return;
+  const n=Math.max(3,Math.min(9,Math.round(L*2))),amp=Math.min(.3,L*.12),path=new THREE.CurvePath();let prev=A;
+  for(let i=1;i<=n;i++){const q=i===n?B:A.clone().lerp(B,i/n).add(new THREE.Vector3(rnd(-amp,amp),rnd(-amp,amp),rnd(-amp,amp)));path.add(new THREE.LineCurve3(prev,q));prev=q;}
+  const g=new THREE.Group(),mg=new THREE.Mesh(new THREE.TubeGeometry(path,n*2,r*2.6,6,false),SMK3.glow),mc=new THREE.Mesh(new THREE.TubeGeometry(path,n*2,r,5,false),SMK3.core);
+  mg.renderOrder=4;mc.renderOrder=5;mg.frustumCulled=mc.frustumCulled=false;g.add(mg,mc);scene.add(g);
+  later(life||.1,()=>{scene.remove(g);mg.geometry.dispose();mc.geometry.dispose();});}
+const smkOutMat=new THREE.MeshBasicMaterial({color:'#ffd21a',side:THREE.BackSide,depthWrite:false,toneMapped:false});smkOutMat.userData.keep=true;
+smkOutMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=normalize(normal)*.045;');};
+function smkOutline(o,on){
+  if(on&&!o.smkOut){const hulls=[];(o.fileModel||o.b).traverse(m=>{if(m.isMesh&&!m.userData.natOutline&&!m.userData.blzOut&&!m.userData.smkOut)hulls.push(m);});
+    o.smkOut=hulls.map(m=>{const c=m.isSkinnedMesh?new THREE.SkinnedMesh(m.geometry,smkOutMat):new THREE.Mesh(m.geometry,smkOutMat);if(m.isSkinnedMesh)c.bind(m.skeleton,m.bindMatrix);c.userData.smkOut=true;c.renderOrder=996;m.parent.add(c);return {m,c};});}
+  for(const {m,c} of o.smkOut||[]){c.visible=on&&m.visible;c.position.copy(m.position);c.quaternion.copy(m.quaternion);c.scale.copy(m.scale);}
+  if(on)smkOutMat.color.setRGB(1,.78+.1*Math.sin(performance.now()/80),.12);}
 function stormMarkArea(o,p,pz,now){
-  const M=p.stam;
-  if(!M){if(o.stArea)o.stArea.visible=false;return;}
-  if(o.stArea)o.stArea.visible=false;   // v2 (user 2026-12-01): no ground ring — lightning crackles round the body at body height
-  const R=STMARK.v.r,hb=pz-GY(p.x,p.y),fn=M[1]?tboltB:tbolt;
-  if(now>=(o.stAreaT||0)){o.stAreaT=now+70;
-    {const a=rnd(0,6.283),r0=rnd(6,12),r1=rnd(.12,.4)*R,h0=hb+rnd(.8,1.4),h1=hb+rnd(.6,1.6);   // short arc out from the body
-      fn(p.x+Math.cos(a)*r0,p.y+Math.sin(a)*r0,h0,p.x+Math.cos(a+rnd(-.3,.3))*r1,p.y+Math.sin(a+rnd(-.3,.3))*r1,h1,.07,0,.05,0);}
-    if(now>=(o.stAreaL||0)){o.stAreaL=now+260;const a=rnd(0,6.283),r1=rnd(.7,.95)*R;   // now and then a long one out to the edge of the range
-      fn(p.x+Math.cos(a)*10,p.y+Math.sin(a)*10,hb+1.1,p.x+Math.cos(a)*r1,p.y+Math.sin(a)*r1,hb+rnd(.7,1.4),.09,0,.06,1);}
-    const a=now/160,b=a+rnd(1.2,2);   // short arc wrapping the body
-    fn(p.x+Math.cos(a)*16,p.y+Math.sin(a)*16,hb+rnd(.6,1.5),p.x+Math.cos(b)*16,p.y+Math.sin(b)*16,hb+rnd(.6,1.5),.07,0,.06,0);}
+  const M=p.stam,on=!!(M&&M[0]>0)&&p.al!==false;smkOutline(o,on);
+  if(!on){if(o.stArea)o.stArea.visible=false;return;}
+  smkMats();const R=STMARK.v.r,hb=pz-GY(p.x,p.y);
+  if(!o.stArea||o.stArea.userData.R!==R){if(o.stArea){scene.remove(o.stArea);o.stArea.geometry.dispose();}
+    const m=new THREE.Mesh(new THREE.RingGeometry(R*S3-.05,R*S3+.05,96),SMK3.ring);m.rotation.x=-Math.PI/2;m.userData.R=R;scene.add(m);o.stArea=m;}
+  const A=o.stArea;A.visible=true;A.position.set(tx(p.x),pz+.06,tz(p.y));   // range ring
+  if(now>=(o.stAreaT||0)){o.stAreaT=now+80;
+    const a=rnd(0,6.283),b=a+rnd(.8,1.8),r0=rnd(5,9),r1=rnd(8,14);   // small arc on the body
+    smkBolt(p.x+Math.cos(a)*r0,p.y+Math.sin(a)*r0,hb+rnd(.5,1.5),p.x+Math.cos(b)*r1,p.y+Math.sin(b)*r1,hb+rnd(.5,1.6),.08,.012);
+    const V=VIEW.cur,team=V&&MODES[V.mode]&&MODES[V.mode].team;   // bolt to every enemy in range (the host shocks them every tick)
+    if(V)for(const t of [...(V.P||[]).filter(q=>q.id!==p.id&&q.al&&(!team||q.tm!==p.tm)),...(V.E||[])]){
+      if(Math.hypot(t.x-p.x,t.y-p.y)>R+(t.r||PR))continue;
+      smkBolt(p.x,p.y,hb+1.1,t.x,t.y,(t.z||t.h||0)+1.1,.07,.018);}}
 }

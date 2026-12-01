@@ -149,8 +149,8 @@ const an=a+rnd(-1.05,1.05),rr=R*rnd(0.55,1.05);PARTS.push({x:px+Math.cos(an)*rr,
       if(near)snd('zap',ev);
       break;}
     case 'stallyburst':stormAllyBranchFx(ev);if(near){snd('zap',ev);shake(2.2);}break;
-    case 'stzap':{const fn=ev.g?tboltB:tbolt,col=ev.g?'#41e9ff':'#ffe700';   // Lightning Mark tick: bolt from the carrier's body to each enemy hit
-      for(const [X,Y,Hh] of ev.hits||[]){fn(x,y,H,X,Y,Hh,.16,0,.11,1);FX.flashSprite(X,Y,Hh,col,.18,.8,.1,1.1);}
+    case 'stzap':{   // Lightning Mark tick: a brighter yellow 3D bolt to each enemy hit
+      for(const [X,Y,Hh] of ev.hits||[]){smkBolt(x,y,H,X,Y,Hh,.14,.026);FX.flashSprite(X,Y,Hh,'#ffd21a',.16,.6,.1,1.1);}
       if(near)snd('zap',ev);break;}
     case 'stdomeshot':{
       stormDomeMuzzle(ev,near);
