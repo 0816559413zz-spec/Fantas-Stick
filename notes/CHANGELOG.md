@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-01 Water: new skill Healing Tide (6th): healing area on the caster 5 s, r 135, 6 HP per 0.5 s to self + allies; hand-up water orb cast, water outline, ripple ring, water lines (v125).
 - 2026-12-01 Nature Vine Hook aim assist: green 4-way brackets on the exact target (host pick in snapshot) instead of thorn markers on every ally (v124).
 - 2026-12-01 Lightning Mark pick HUD: icons only, small red X.
 - 2026-12-01 Lightning Mark pick HUD v2: smaller, English, cancel by pressing the skill again, cooldown starts only on apply.

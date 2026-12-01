@@ -142,24 +142,24 @@ MIND:45 summonMin:51 minTarget:60 minShoot:67 updateMins:72 aimTarget:112 SDOME:
 §159 ร่ายคาถา
 castSlot:160 castUlt:178
 
-## js/09-water.js (255) — สายน้ำ 💧 (ผู้ใช้ออกแบบทั้งหมด — designs/water.md) • ฝั่งโฮสต์ • รอบแรก: ระบบเกมก่อน ภาพช…
+## js/09-water.js (267) — สายน้ำ 💧 (ผู้ใช้ออกแบบทั้งหมด — designs/water.md) • ฝั่งโฮสต์ • รอบแรก: ระบบเกมก่อน ภาพช…
 WATERP:7 WAV:11 wtOn:17 WT_BEAM_H:18 waterBeamPitch:19 waterBeamTarget:25 waterBeamWindLimit:32
 §38 ทุกเฟรมของผู้เล่นสายน้ำ (เรียกจาก updatePlayer หลังส่วนโล่)
-waterTick:39 waterSpd:58 waterCageBusy:59 waterReset:60 waterCageLaunch:62 waterCageSteer:70
-§102 BA: สะบัดไม้ → ยิงเข็มน้ำ 3 นัดทันที ห่างกันนิดเดียว ตามเมาส์ (ผู้ใช้…
-WT_BA_SIDE:103 WT_BA_H:103 waterBasic:104 waterLineTick:111 waterMoonBeam:121
-§126 Dash: จมดิน ทิ้งร่างโคลน → โผล่ห่าง 300 ทิศที่หัน • 6 วิกดอีกที = กลั…
-waterDash:127 waterSinkTick:137
-§143 ดาเมจใดๆ ของเรา → ลูกผู้ช่วยยิงตาม (เรียกจาก damage() ใน js/12)
-waterOnHit:144 waterFamTick:146
-§151 Riptide: คลื่นยักษ์วิ่งไปข้างหน้า พัดศัตรูติดไปจนสุดทาง
-waterWaveTick:152
-§160 Abyssal Beam: ร่าย 1.5 วิ → ยิงลำน้ำ 2.2 วิ (ยืนนิ่ง ลอยนิดหน่อย หมุน…
-waterBeamStop:162 waterBeamTick:172 waterMBTick:194
-§202 อัลติ Dragon of the Deep
-waterDragonTick:203
-§217 ทุกเฟรม (ทั้งเกม)
-updateWater:218 waterSnapP:224 waterSnapW:228 WT_RP:231 WT_FM:234 WT_CG:236 WT_AB:241 WT_MW:244 WT_UL:246
+waterTick:39 waterSpd:59 waterCageBusy:60 waterReset:61 waterCageLaunch:63 waterCageSteer:71
+§103 BA: สะบัดไม้ → ยิงเข็มน้ำ 3 นัดทันที ห่างกันนิดเดียว ตามเมาส์ (ผู้ใช้…
+WT_BA_SIDE:104 WT_BA_H:104 waterBasic:105 waterLineTick:112 waterMoonBeam:122
+§127 Dash: จมดิน ทิ้งร่างโคลน → โผล่ห่าง 300 ทิศที่หัน • 6 วิกดอีกที = กลั…
+waterDash:128 waterSinkTick:138
+§144 ดาเมจใดๆ ของเรา → ลูกผู้ช่วยยิงตาม (เรียกจาก damage() ใน js/12)
+waterOnHit:145 waterFamTick:147
+§152 Riptide: คลื่นยักษ์วิ่งไปข้างหน้า พัดศัตรูติดไปจนสุดทาง
+waterWaveTick:153
+§161 Abyssal Beam: ร่าย 1.5 วิ → ยิงลำน้ำ 2.2 วิ (ยืนนิ่ง ลอยนิดหน่อย หมุน…
+waterBeamStop:163 waterBeamTick:173 waterMBTick:195
+§203 อัลติ Dragon of the Deep
+waterDragonTick:204
+§218 ทุกเฟรม (ทั้งเกม)
+updateWater:219 waterSnapP:225 waterSnapW:229 WT_RP:232 WT_HEAL:237 waterHealTick:240 WT_FM:246 WT_CG:248 WT_AB:253 WT_MW:256 WT_UL:258
 
 ## js/09-wind.js (602) — สายลม 🌪️ (ผู้ใช้ออกแบบทั้งหมด — designs/wind.md "คอนเซ็ปต์ใหม่") • ฝั่งโฮสต์ • ขั้นที่ 1…
 WINDP:8 WNV:12
@@ -472,7 +472,7 @@ iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
 makeIceCrown:63 frostCrown:68 FW_MID:74 FSW:76 _fsV:78 _fsW:78 _fsC:78 _fsD:78 _fsEase:79 frostSwapPose:81 fsShards:101 frostSwapLate:106 FWS:127 FWA:127 _fwM:128 _fwM2:128 _fwX:128 _fwY:128 _fwZ:128 _fwP:128 _fwS:128 _fwQ:128 _eo:129 _ei:129 _ss:129 fwAim:131 fwWeapons:132 FWP:134 FWT:134 fwChop:135 fwSweep:136 FF_RISE:137 fwIdle:138 fwSwing:141 FWL_N:153 fwLink:154 fwMat:157 SLIDE_POSE:160 _slQ:162 frostSlideHead:163 _slAx:169 frostWandLink:170 frostFX:178
 
-## js/35-sync.js (1457) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
+## js/35-sync.js (1458) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
 CPOSE_T:7 _ce:7 _cs:7 _cb:7 _caJ:9 _caJ0:9 CTWIST:12 counterArm:13 FARM:17 freeArmSpring:18 freeElbow:21 AMP_B:22 AMP_S:22 CP_BEND:23 CPOSE:25 _cpT:34 _cpR:34 CP_STEP:35 CPCOL:36 castStyle:37 castStart:38
 §39 ท่าร่ายสกิล / อัลติ / โล่ (ผู้ใช้ 2026-10-22: "เกือบทุกสกิลควรมีการเห…
@@ -484,9 +484,9 @@ STANCE_STYLE:351 STANCES:352 STANCE_PICK:381 stanceOf:382 _stQ:383 _stX:383 _stZ
 §425 Class look (always-on small VFX that tell the class, STANCES[..].fx)
 stBone:427 stLoc:428 stArmPt:429 ST_TEX:432 stTex:433 ST_MAT:441 stMat:442 stMatNew:446 stRibbon:460 stRibbonSet:462 FIRE_TONGUES:463 ST_ARC:466 _stArG:469 stArcBatch:471 stArcWrite:492 stArcFinish:502
 §510 Storm gold hands (user 2026-11-25)
-ST_GOLD:512 _stGT:513 stGoldMat:517 _sgGA:519 _sgGB:519 _sgGC:519 _sgY:519 stTube:520 stormGold:521 _stArA:547 _stArB:547 _stArC:547 _stArD:547 _stArE:547 ST_GEO:548 FCOAT:553 fireCoatMat:554 fireCoatMesh:573 _fcA:578 _fcB:578 _fcD:578 _fcN:578 _fcM:578 _fcUp:578 fireCoatBend:579 stBuild:588 _stF:626 _stH:626 stCyc:627 stanceFX:628 classStance:756 natureReadyEuler:778 natureReadyArm:778 readyStance:779 jumpShoulders:822 CBLOCK:838 CBLOCK_PATH:839 blockPose:840 poseMirror:848 castPose:853 lateSkillPose:859 castPose0:860 clearCharacterCast:891 hitRecoilPose:896 syncPlayers:905 syncEnemies:1098 projGeo:1138 tailGeo:1139 _t1:1140 makeProj:1141 _a:1162 _b:1162 PJFX:1164 syncProj:1165 _awT:1266 animateWorld:1267
-§1308 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
-_v:1309 toScreen:1310 BURNC:1318 burnNum:1319 NAMETAG:1333 nameTag:1334 _hsO:1340 _hsQ:1340 _hsLo:1340 _hsHi:1340 hudSight:1341 SIGHT:1355 sightA:1356 drawLabels:1360 TEXTAG:1395 textTag:1396 drawTexts:1400 HITM:1412 DIRI:1412 drawXh:1414 drawCrosshair:1424
+ST_GOLD:512 _stGT:513 stGoldMat:517 _sgGA:519 _sgGB:519 _sgGC:519 _sgY:519 stTube:520 stormGold:521 _stArA:547 _stArB:547 _stArC:547 _stArD:547 _stArE:547 ST_GEO:548 FCOAT:553 fireCoatMat:554 fireCoatMesh:573 _fcA:578 _fcB:578 _fcD:578 _fcN:578 _fcM:578 _fcUp:578 fireCoatBend:579 stBuild:588 _stF:626 _stH:626 stCyc:627 stanceFX:628 classStance:756 natureReadyEuler:778 natureReadyArm:778 readyStance:779 jumpShoulders:822 CBLOCK:838 CBLOCK_PATH:839 blockPose:840 poseMirror:848 castPose:853 lateSkillPose:859 castPose0:860 clearCharacterCast:891 hitRecoilPose:896 syncPlayers:905 syncEnemies:1099 projGeo:1139 tailGeo:1140 _t1:1141 makeProj:1142 _a:1163 _b:1163 PJFX:1165 syncProj:1166 _awT:1267 animateWorld:1268
+§1309 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
+_v:1310 toScreen:1311 BURNC:1319 burnNum:1320 NAMETAG:1334 nameTag:1335 _hsO:1341 _hsQ:1341 _hsLo:1341 _hsHi:1341 hudSight:1342 SIGHT:1356 sightA:1357 drawLabels:1361 TEXTAG:1396 textTag:1397 drawTexts:1401 HITM:1413 DIRI:1413 drawXh:1415 drawCrosshair:1425
 
 ## js/36-modes-view.js (171) — 
 ROLE:4 KC:4 roleShowT:4 onPriv:5 MO:10 BREATHS:11 clearModeObjs:12 ITEMC:21 healTex:22 makeItem:23 syncModeObjs:39
@@ -882,7 +882,7 @@ NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 nat
 ## js/68-storm-bow.js (285) — 
 SB_FULL:2 _sbShard:3 sbShard:4 sbMat:5 sbJag:6 SB_TIP:8 _sbBlade:9 sbBlade:10 sbMake:11 SB_START:33 SB_ANCHOR:33 SB_POLE:33 stormBowView:34 _ikS:90 _ikE:90 _ikH:90 _ikT:90 _ikP:90 _ikD:90 _ikA:90 _ikQ:90 _ikQ2:90 sbAim:91 stormBowForearm:94 stormBowFx:106 sbStaffAxis:122 sbStaffMake:123 stormStaffView:140 stormStaffCast:152 stormStaffSwing:155 _sbWaveG:157 sbWaveGeo:158 SB_WAVE_F:159 stormWaveMake:169 stormWaveTick:173 SMK:181 SWAVE_BURSTS:182 WAVE_BURST_CYAN:183 stormWaveBurst:184 stormWaveBurstTick:209 _smkEye:239 _smkRot:239 stormMarkSet:240 stormMarkClear:262 stormMarkTick:266
 
-## js/68-water-view.js (250) — สายน้ำ 💧 — ภาพฝั่งผู้เล่น • VFX = assets/fx/water/* (tools/water-vfx-gen.py, สไตล์ desig…
+## js/68-water-view.js (309) — สายน้ำ 💧 — ภาพฝั่งผู้เล่น • VFX = assets/fx/water/* (tools/water-vfx-gen.py, สไตล์ desig…
 WTV:5 WTC:6 WT_BODY:8 WMB_POSE:14 waterMoonPose:15 waterCharacterPose:19 wtState:49 wtStop:50 wtMesh:51 _wtV:53 _wtP:53 wtBakeClone:54 wtLineMat:65 _wtOlMat:72 wtOutline:74 WT_SINKD:80 wtSinkOffset:81 wtAlive:88 wtLoop:90 WT_FR:93 wtFrPath:94 _wtFa:96 _wtFb:96 _wtFs:96 _wtFn:96 wtFamRiseMesh:97 WT_POOL:102 wtFamRise:103 wtFamRiseOff:110 _wtTube:112 WT_BEAM_V:113 WT_BEAM_F:116 WT_BEAM_O:120 wtBeamMesh:123 wtBeamSync:127 wtBeamOff:137
 §139 ต่อผู้เล่น: โล่ฟองน้ำ/ฮีล • ลูกผู้ช่วยที่ไหล่ • ร่างโคลน + เส้นน้ำ • …
 waterFX:140
@@ -892,6 +892,8 @@ WT_MOUTH:190 _wtA:191 _wtB:191 wtMouth:192 _wtCyl:195 wtBeam:197 syncWater:200 w
 waterEfx:216
 §245 HUD: เกจฮีลโล่ (โค้งซ้ายรอบเป้าเล็ง)
 drawWaterHud:246
+§251 Healing Tide (user 2026-12-01)
+WHL:256 whlMats:257 whlOutline:275 _whA:280 _whB:280 whlLine:281 whlLineDrop:287 waterHealFX:288
 
 ## js/68-wind-view.js (505) — 
 WV:6 WN_BODY:8 WN_AIR_FEET:8 WF_POSE:12 WF_FEET:12 WF_REF:12 WF_ROLL:12 _wfP:13 _wfF:13 windFlyPose:14 WTLF:24 windTailDraw:25 windTailFeel:31 windCharacterPose:33 wvState:50 wvAlive:51
@@ -1010,4 +1012,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(123 files, 39162 lines)
+(123 files, 39234 lines)

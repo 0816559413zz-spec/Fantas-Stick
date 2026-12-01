@@ -37,6 +37,7 @@ function waterBeamWindLimit(b,len){
 
 // ---------- ทุกเฟรมของผู้เล่นสายน้ำ (เรียกจาก updatePlayer หลังส่วนโล่) ----------
 function waterTick(p,dt){
+  waterHealTick(p);
   if(p.wcCharge){
     if(p.stun>0||p.sil>0)p.wcCharge=0;
     else if((p.wcCharge+=dt)>=WT_CG.charge)waterCageLaunch(p);
@@ -57,7 +58,7 @@ function waterTick(p,dt){
 // ยืนนิ่ง: จมดิน / ร่าย-ยิง Abyssal Beam
 function waterSpd(p){return p.wtsk||p.wab?0:p.wmsT>0?WT_MW.slow:1;}
 const waterCageBusy=p=>!!(p.wcCharge||p.wcOrb&&!p.wcOrb.dead);
-function waterReset(p){if(p.wcOrb)p.wcOrb.dead=true;p.wcOrb=null;p.wcCharge=0;p.wln=null;p.wtsk=null;p.wcl=null;p.wfam=0;p.wmw=0;p.wmb=null;p.wab=null;p.wdg=null;p.wmsT=0;p.whg=WAV.shGauge;p.whA=0;}
+function waterReset(p){p.wHeal=null;if(p.wcOrb)p.wcOrb.dead=true;p.wcOrb=null;p.wcCharge=0;p.wln=null;p.wtsk=null;p.wcl=null;p.wfam=0;p.wmw=0;p.wmb=null;p.wab=null;p.wdg=null;p.wmsT=0;p.whg=WAV.shGauge;p.whA=0;}
 
 function waterCageLaunch(p){
   p.wcCharge=0;
@@ -231,6 +232,17 @@ function waterSnapW(){const o={};if(G.wtw&&G.wtw.length)o.WV=G.wtw.map(w=>[w.id,
 const WT_RP=defSpell(WATERP,{id:'riptide',v:{len:480,t:0.8,w:100,dmg:20,out:300},vn:{len:'คลื่น • ระยะ',t:'คลื่น • เวลาวิ่ง (วิ)',w:'คลื่น • ครึ่งความกว้าง',dmg:'ดาเมจ',out:'จบคลื่น • ความเร็วไถลต่อ'},role:'control',n:'Riptide',ic:'🌊',cd:10,d:'กวาดไม้ → คลื่นน้ำยักษ์สูง ~4 ม. วิ่งไปข้างหน้า กว้าง 200 ไกล 480 • ศัตรูที่โดนถูกพัดติดไปกับคลื่นจนสุดทาง 20 ดาเมจ',
   cast(p){const a=p.ang;(G.wtw||(G.wtw=[])).push({id:++G.zid,o:p.id,team:p.team,x:p.x,y:p.y,h:p.z,a,t:0,c:new Map()});
     emit({k:'efx',z:'wtwave',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(a*100)/100,id:p.id});}}).v;
+// Healing Tide (user 2026-12-01, 6th Water skill): free hand points up with a water orb (wind .45 s), then a healing area sits on
+// the caster 5 s — every 0.5 s the caster and every ally within r heal 6 (full for the caster too). Works like Lightning Mark's area.
+const WT_HEAL=defSpell(WATERP,{id:'healingtide',v:{wind:.45,time:5,r:135,heal:6,tick:.5},vn:{wind:'ท่าชูมือก่อนเริ่ม (วิ)',time:'อยู่นาน (วิ)',r:'รัศมี',heal:'ฮีลต่อครั้ง',tick:'ฮีลทุก (วิ)'},
+  role:'support',n:'Healing Tide',ic:'💧',cd:14,d:'ชูมือขึ้น ลูกน้ำบนมือสว่างขึ้น แล้วรอบตัวเราเป็นวงน้ำ 5 วิ (รัศมี 135) • ทุก 0.5 วิ ฮีลเราและเพื่อนในวง 6 (รวมสูงสุด 60) • เส้นน้ำต่อไปหาเพื่อนที่อยู่ในวง',
+  cast(p,S){const V=S.v,t0=G.time+V.wind;p.wHeal={start:t0,until:t0+V.time,next:t0+V.tick};}});
+function waterHealTick(p){const W=p.wHeal;if(!W)return;
+  if(!p.alive||p.downed){p.wHeal=null;return;}
+  const V=WT_HEAL.v;
+  while(G.time+1e-6>=W.next&&W.next<=W.until+1e-6){W.next+=V.tick;
+    for(const q of plist())if(q.team===p.team&&q.alive&&!q.downed&&dist2(q,p)<=V.r*V.r&&Math.abs((q.z||0)-(p.z||0))<3)healT(q,V.heal);}
+  if(G.time+1e-6>=W.until)p.wHeal=null;}
 const WT_FM=defSpell(WATERP,{id:'tidecaller',v:{t:8,dmg:5,spd:4000},vn:{t:'ลูกผู้ช่วยอยู่ (วิ)',dmg:'ยิงตาม • ดาเมจ',spd:'ยิงตาม • ความเร็ว'},role:'utility',n:'Tidecaller Orb',ic:'🔵',cd:15,d:'เสกลูกน้ำลอยที่ไหล่ 8 วิ • ทุกครั้งที่เราทำดาเมจใส่ศัตรู (การโจมตีอะไรก็ได้) ลูกยิงตามล็อกเป้า โดน 100% ครั้งละ 5',
   cast(p){p.wfam=WT_FM.t;emit({k:'efx',z:'wtfam',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});}}).v;
 const WT_CG=defSpell(WATERP,{id:'aquacage',v:{charge:1,spd:400,range:2500,response:0.14,turn:2.4,r:14,dmg:0,t:2,lift:0.6},vn:{charge:'ชาร์จ (วิ)',spd:'ฟอง • ความเร็ว',range:'ฟอง • ระยะ',response:'หน่วงการเลี้ยว (วิ)',turn:'ความเร็วเลี้ยวสูงสุด (เรเดียน/วิ)',r:'ฟอง • ขนาดลูก',dmg:'ฟอง • ดาเมจ',t:'ขังนาน (วิ)',lift:'ลอยสูง (ม.)'},role:'control',n:'Aqua Cage',ic:'🫧',cd:14,d:'ชาร์จลูกน้ำข้างตัว 1 วิ ลูกน้ำลอยตามตัว • กดคลิกซ้ายค้างเพื่อเหวี่ยงและคุมทิศตามเมาส์ ระยะ 2500 • ปล่อย = พุ่งตรงไปทางเมาส์ตอนนั้น • ช่วงชาร์จและคุมลูกทำได้แค่เดินกับเล็ง • โดน = ขังเป้า 2 วิ ไม่มีดาเมจ',

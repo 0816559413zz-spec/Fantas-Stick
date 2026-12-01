@@ -1001,6 +1001,7 @@ function syncPlayers(P,mode,now,dt){
     const pz=o.zs;
     pyroFX(o,p,pz,now,dt);
     stormFX(o,p,pz,now,dt);
+    waterHealFX(o,p,pz,now);
     chillFX(o,p,pz,now,dt);
     frostFX(o,p,pz,now,dt);
     earthFX(o,p,pz,now,dt);

@@ -248,3 +248,62 @@ function drawWaterHud(x,y,A,me){return;   // shield heal gauge gone with the shi
   cx.lineCap='round';cx.lineWidth=5;cx.strokeStyle='rgba(0,0,0,0.45)';cx.beginPath();cx.arc(x,y,R,a0,a1);cx.stroke();
   if(g>0){cx.strokeStyle=WTC.main;cx.lineWidth=3.5;cx.beginPath();cx.arc(x,y,R,a1-(a1-a0)*g,a1);cx.stroke();}
   cx.lineCap='butt';cx.font='600 12px Kanit,sans-serif';cx.textAlign='right';cx.fillStyle='#bfeaff';cx.fillText('+'+Math.floor(A[0]),x-R-8,y+4);}
+// ---------- Healing Tide (user 2026-12-01) ----------
+// cast pose: the free (left) hand points straight up with a water orb on the bare hand, holds, then comes back slowly.
+// [u, R arm x, R arm z, twist, lean, L arm x, L arm z, side tilt, crouch, ease] — L x -3 = straight up
+CANIM.healingtide={d:1.6,st:0,k:[[.12,-.9,-.1,.05,-.04,-1.5,.12,0,.04,'s'],[.28,-.85,-.1,-.06,-.12,-3.12,-.06,.04,-.05,'o'],[.36,-.85,-.1,-.05,-.1,-2.98,0,.03,-.03,'s'],[.62,-.85,-.1,-.04,-.1,-2.95,.02,.03,-.03,'s'],[1,-1.0,-.1,0,0,-.4,.3,0,0,'s']]};
+SKANIM.healingtide='healingtide';
+const WHL={mat:null,ringMat:null,lineCore:null,lineGlow:null,orbC:null,orbG:null,outMat:null};
+function whlMats(){if(WHL.ringMat)return;
+  WHL.ringMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,uniforms:{uT:{value:0},uR:{value:1}},
+    vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`uniform float uT,uR;varying vec2 vP;
+void main(){float r=length(vP)/uR,a=atan(vP.y,vP.x);
+  float rip=.5+.5*sin(r*46.-uT*4.+sin(a*5.+uT)*1.2);   // ripples running out
+  float edge=smoothstep(.94,.985,r)*(1.-smoothstep(.99,1.,r));   // bright rim
+  float body=smoothstep(.55,1.,r)*(1.-smoothstep(.985,1.,r));
+  float al=edge*.9+body*(.10+.22*rip*rip);if(al<.01)discard;
+  vec3 c=mix(vec3(.10,.55,1.),vec3(.55,.95,1.),rip*.6+edge*.6);
+  gl_FragColor=vec4(c*1.25,al);}`});
+  WHL.lineCore=new THREE.MeshBasicMaterial({color:new THREE.Color('#bff4ff').multiplyScalar(1.4),transparent:true,opacity:.95,depthWrite:false,toneMapped:false});
+  WHL.lineGlow=new THREE.MeshBasicMaterial({color:new THREE.Color('#2aa8ff').multiplyScalar(1.2),transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+  WHL.orbC=new THREE.MeshBasicMaterial({color:new THREE.Color('#e6fbff').multiplyScalar(1.5),transparent:true,depthWrite:false,toneMapped:false});
+  WHL.orbG=new THREE.MeshBasicMaterial({color:new THREE.Color('#3ab8ff').multiplyScalar(1.3),transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+  WHL.outMat=new THREE.MeshBasicMaterial({color:'#5fd2ff',side:THREE.BackSide,depthWrite:false,toneMapped:false});
+  WHL.outMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=normalize(normal)*.045;');};
+  for(const m of [WHL.ringMat,WHL.lineCore,WHL.lineGlow,WHL.orbC,WHL.orbG,WHL.outMat])m.userData.keep=true;}
+function whlOutline(o,on){
+  if(on&&!o.whlOut){const hulls=[];(o.fileModel||o.b).traverse(m=>{if(m.isMesh&&!m.userData.natOutline&&!m.userData.blzOut&&!m.userData.smkOut&&!m.userData.whlOut)hulls.push(m);});
+    o.whlOut=hulls.map(m=>{const c=m.isSkinnedMesh?new THREE.SkinnedMesh(m.geometry,WHL.outMat):new THREE.Mesh(m.geometry,WHL.outMat);if(m.isSkinnedMesh)c.bind(m.skeleton,m.bindMatrix);c.userData.whlOut=true;c.renderOrder=995;m.parent.add(c);return {m,c};});}
+  for(const {m,c} of o.whlOut||[]){c.visible=on&&m.visible;c.position.copy(m.position);c.quaternion.copy(m.quaternion);c.scale.copy(m.scale);}
+  if(on)WHL.outMat.color.setRGB(.3,.78+.08*Math.sin(performance.now()/140),1);}
+const _whA=new THREE.Vector3(),_whB=new THREE.Vector3();
+function whlLine(L,A,B,t,ph){   // wavy water line A→B, rebuilt each frame (8 points, a ripple runs along it)
+  const P=[],n=8,up=new THREE.Vector3(0,1,0),side=new THREE.Vector3().subVectors(B,A).cross(up).normalize();
+  for(let i=0;i<=n;i++){const u=i/n,e=Math.sin(u*Math.PI),w=Math.sin(u*9-t*7+ph)*.07*e;P.push(new THREE.Vector3().lerpVectors(A,B,u).addScaledVector(side,w).add(new THREE.Vector3(0,-.25*e+Math.cos(u*7-t*5+ph)*.04*e,0)));}
+  const cur=new THREE.CatmullRomCurve3(P);
+  if(L.c){L.c.geometry.dispose();L.g.geometry.dispose();L.c.geometry=new THREE.TubeGeometry(cur,20,.022,5,false);L.g.geometry=new THREE.TubeGeometry(cur,20,.06,6,false);}
+  else{L.c=new THREE.Mesh(new THREE.TubeGeometry(cur,20,.022,5,false),WHL.lineCore);L.g=new THREE.Mesh(new THREE.TubeGeometry(cur,20,.06,6,false),WHL.lineGlow);L.c.renderOrder=6;L.g.renderOrder=5;L.c.frustumCulled=L.g.frustumCulled=false;scene.add(L.g,L.c);}}
+function whlLineDrop(L){if(!L.c)return;scene.remove(L.c,L.g);L.c.geometry.dispose();L.g.geometry.dispose();L.c=L.g=null;}
+function waterHealFX(o,p,pz,now){
+  // cast orb on the bare left hand: small while the hand rises, much brighter once it points up, fades as the hand comes back
+  const anim=o.caN==='healingtide'?o.caT/CANIM.healingtide.d:-1;
+  if(anim>=0&&anim<1){whlMats();
+    if(!o.whlOrb){const g=new THREE.Group(),c=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12),WHL.orbC),gl=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),WHL.orbG);g.add(gl,c);scene.add(g);o.whlOrb={g,c,gl};}
+    const b=stBone(o,'hand_L');if(b){b.getWorldPosition(_whA);o.whlOrb.g.position.copy(_whA).add(_whB.set(0,.1,0));}
+    const k=anim<.28?.35*anim/.28:anim<.62?1:Math.max(0,1-(anim-.62)/.3),pul=1+.08*Math.sin(now/60);
+    o.whlOrb.g.visible=k>.01;o.whlOrb.c.scale.setScalar((.6+.7*k)*pul);o.whlOrb.gl.scale.setScalar((.5+1.3*k)*pul);WHL.orbG.opacity=.2+.5*k;
+  }else if(o.whlOrb){scene.remove(o.whlOrb.g);o.whlOrb.c.geometry.dispose();o.whlOrb.gl.geometry.dispose();o.whlOrb=null;}
+  // area on the caster: water outline, ripple ring on the floor at the heal radius, water lines to every ally in range
+  const on=(p.whl|0)>0&&p.al!==false;whlOutline(o,on&&!!WHL.outMat);
+  if(!on){if(o.whlRing)o.whlRing.visible=false;if(o.whlLines){for(const L of o.whlLines.values())whlLineDrop(L);o.whlLines.clear();}return;}
+  whlMats();whlOutline(o,true);
+  const R=WT_HEAL.v.r*S3,fade=Math.min(1,(p.whl|0)/6);
+  if(!o.whlRing){const m=new THREE.Mesh(new THREE.RingGeometry(R*.5,R,128,1),WHL.ringMat);m.rotation.x=-Math.PI/2;m.renderOrder=2;scene.add(m);o.whlRing=m;}
+  o.whlRing.visible=true;o.whlRing.position.set(tx(p.x),pz+.05,tz(p.y));WHL.ringMat.uniforms.uT.value=(now/1000)%120;WHL.ringMat.uniforms.uR.value=R;o.whlRing.scale.setScalar(.85+.15*Math.min(1,(50-(p.whl|0))/3));
+  const V=VIEW.cur,L=o.whlLines||(o.whlLines=new Map()),seen=new Set();
+  if(V)for(const q of V.P){if(q.id===p.id||!q.al||q.dn||q.tm!==p.tm)continue;if(Math.hypot(q.x-p.x,q.y-p.y)>WT_HEAL.v.r)continue;
+    const qo=PM3.get(q.id);if(!qo)continue;seen.add(q.id);let e=L.get(q.id);if(!e){e={};L.set(q.id,e);}
+    _whA.set(tx(p.x),pz+1.15,tz(p.y));_whB.set(tx(q.x),qo.zs!=null?qo.zs+1.15:GY(q.x,q.y)+(q.z||0)+1.15,tz(q.y));whlLine(e,_whA,_whB,now/1000,q.id.length||0);}
+  for(const [id,e] of L)if(!seen.has(id)){whlLineDrop(e);L.delete(id);}
+  WHL.lineCore.opacity=.95*fade;WHL.lineGlow.opacity=.35*fade;}
