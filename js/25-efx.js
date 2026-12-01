@@ -330,9 +330,9 @@ const an=a+rnd(-1.05,1.05),rr=R*rnd(0.55,1.05);PARTS.push({x:px+Math.cos(an)*rr,
     case 'ering':{const own=zoneFx('ering',x,y,ev.r,ev.t,'#ff6a2a',H-0.2),zv={x,y,r:ev.r,t:ev.t,kind:'ering',col:'#ff6a2a',file:own};ZV.push(zv);if(own){if(near)snd('boom',{x,y,vol:0.5});break;}
       // กำแพงไฟ 3 มิติ (shader เปลวเลียขึ้น 3 ชั้น) ปะทุขึ้นจากพื้น
       zv.wall=makeFireWall(ev.r*S3,3.6,{thick:1});zv.wall.position.set(tx(x),GY(x,y)+H-0.2,tz(y));zv.wall.scale.y=0.01;scene.add(zv.wall);}ring(x,y,'#ffb347',ev.r,0.4,0.2);
-      // ข้างในวง: วงเวทไฟ + พื้นไหม้ + พื้นแตกมีลาวาเรือง (ทึบ เห็นบนพื้นขาว) • อุกกาบาตกระแทก: ระเบิดเล็ก + เศษหิน + ควัน
-      const hb=H-0.2;fireRune(x,y,hb,ev.r*0.9,ev.t+0.3);scorch(x,y,hb,ev.r*1.02,ev.t+0.6);fireCrackWeb(x,y,hb,ev.r*0.88,ev.t+0.5,{n:10,hot:ev.t});   // hb = ring floor (high ground)
-      fireBlast(x,y,hb+0.5,2.4,0.45);FX.flashSprite(x,y,hb+0.8,'#ffb347',0.3,4,0.12,1.5);rockChunks(x,y,hb,10,7,{r:15,s:0.8});smoke(x,y,hb+0.3,8,'#3a2a24',0.9,7,70);if(near)shake(3);
+      // inside: fire rune + scorch (no cracks / rock chunks) • meteor impact: small blast + smoke
+      const hb=H-0.2;fireRune(x,y,hb,ev.r*0.9,ev.t+0.3);scorch(x,y,hb,ev.r*1.02,ev.t+0.6);   // no ground cracks (user 2026-12-01)   // hb = ring floor (high ground)
+      fireBlast(x,y,hb+0.5,2.4,0.45);FX.flashSprite(x,y,hb+0.8,'#ffb347',0.3,4,0.12,1.5);smoke(x,y,hb+0.3,8,'#3a2a24',0.9,7,70);if(near)shake(3);
       // กำแพงไฟปะทุขึ้นจากพื้นตอนวาง
       for(let i=0;i<48;i++){const a=i/48*6.283;flame(x+Math.cos(a)*ev.r,y+Math.sin(a)*ev.r,hb+0.05,{vh:rnd(9,13),life:rnd(0.35,0.5),size:rnd(10,13),g:-1,fb:'-'});}
       FX.flashLight(x,y,2,'#ff8a3a',6,20,0.35);if(near)snd('boom',{x,y,vol:0.5});break;
