@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-01 Tidecaller Orb summon: flight coils round the body before the resting serpent takes over (no snap).
 - 2026-12-01 Healing Tide icon: aura rings + plus.
 - 2026-12-01 Healing Tide look: smaller palm orb, toon water floor with foam rim, toon water lines.
 - 2026-12-01 Water: new skill Healing Tide (6th): healing area on the caster 5 s, r 135, 6 HP per 0.5 s to self + allies; hand-up water orb cast, water outline, ripple ring, water lines (v125).

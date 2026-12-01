@@ -91,6 +91,10 @@ function wtLoop(s,k,name,o){if(!wtAlive(s[k]))s[k]=fxPlay(name,o);return s[k];}
 
 // Tidecaller เรียกออกมา (ผู้ใช้ 2026-11-01): ตัวงูน้ำบินวงกว้างจากเท้าขึ้นไหล่แบบอัลติ แล้วโมเดลงูใน water/fam_serpent รับช่วงต่อ • ทางเดียวกับ tools/water-fam-rise-gen.py
 const WT_FR={u0:.16,T:1.3,R:44,N:8,len:.42,end:[-.42,1.95,.55]};WT_FR.a=Math.atan2(WT_FR.end[2],WT_FR.end[0]);WT_FR.rr=Math.hypot(WT_FR.end[0],WT_FR.end[2]);
+// coil the serpent rests in (approx. of mesh_water_serpent): 1 turn round the body, feet → right shoulder
+function wtFrCoil(u,v){const c=Math.min(u,.86)/.86,a=WT_FR.a-(1-c)*6.283,y=u<.86?.05+(WT_FR.end[1]-.4)*c:WT_FR.end[1]-.35+.35*(u-.86)/.14;return v.set(WT_FR.rr*Math.cos(a),y,WT_FR.rr*Math.sin(a));}   // last 14%: the head rises straight up at the shoulder (as the resting coil)
+const _wtFc=new THREE.Vector3();
+function wtFrPathB(u,v,B){wtFrPath(u,v);if(B>0)v.lerp(wtFrCoil(u,_wtFc),B);return v;}   // B: flight → coil blend at the end (user 2026-12-01: no snap into place)
 function wtFrPath(u0,v){const u=WT_FR.u0+(1-WT_FR.u0)*u0,e=u*u*(3-2*u),q=e*0.6+u*0.4,r=1.5*Math.pow(Math.sin(Math.PI*Math.min(1,q*1.05)),0.8)*(1-0.25*q)+0.3+(WT_FR.rr-0.3)*q*q*q,a=WT_FR.a-(1-q)*1.75*6.283;
   return v.set(r*Math.cos(a),-0.2+(WT_FR.end[1]+0.2)*q+0.35*Math.sin(q*Math.PI),r*Math.sin(a));}
 const _wtFa=new THREE.Vector3(),_wtFb=new THREE.Vector3(),_wtFs=new THREE.Vector3(),_wtFn=new THREE.Vector3();
@@ -103,7 +107,8 @@ const WT_POOL={fr:[],bm:[]};
 function wtFamRise(S,o){const k=S.famT/WT_FR.T;if(k>=1){wtFamRiseOff(S);return;}const R=WT_FR.R,N=WT_FR.N;
   if(!S.fr){S.fr=WT_POOL.fr.pop()||wtFamRiseMesh();scene.add(S.fr);}
   const M=S.fr,P=M.geometry.attributes.position.array;M.position.copy(o.g.position);M.rotation.y=o.g.rotation.y;
-  for(let i=0;i<=R;i++){const w=i/R,u=Math.max(0,k-WT_FR.len*(1-w));wtFrPath(u,_wtFa);wtFrPath(Math.min(1,u+0.006),_wtFb);_wtFb.sub(_wtFa).normalize();_wtFs.set(_wtFb.z,0,-_wtFb.x);if(_wtFs.lengthSq()<1e-4)_wtFs.set(1,0,0);_wtFs.normalize();_wtFn.crossVectors(_wtFb,_wtFs);
+  const B=Math.max(0,Math.min(1,(k-.66)/.3)),Bs=B*B*(3-2*B),len=WT_FR.len+(1-WT_FR.len)*Bs;M.material.uniforms.uOp.value=1-Math.max(0,(k-.9)/.1)*.85;   // last 0.45 s: the tail lays itself round the body, then hands over to the coil mesh
+  for(let i=0;i<=R;i++){const w=i/R,u=Math.max(0,k-len*(1-w));wtFrPathB(u,_wtFa,Bs);wtFrPathB(Math.min(1,u+0.006),_wtFb,Bs);_wtFb.sub(_wtFa).normalize();_wtFs.set(_wtFb.z,0,-_wtFb.x);if(_wtFs.lengthSq()<1e-4)_wtFs.set(1,0,0);_wtFs.normalize();_wtFn.crossVectors(_wtFb,_wtFs);
     const r=(0.015+0.15*Math.pow(Math.sin(Math.min(1,w*1.08)*Math.PI*0.5),1.4))*(w>0.93?1+(w-0.93)*7:1)*(w>0.985?0.45:1);
     for(let j=0;j<=N;j++){const t=j/N*6.283,c=Math.cos(t)*r,s=Math.sin(t)*r,n=(i*(N+1)+j)*3;P[n]=_wtFa.x+_wtFs.x*c+_wtFn.x*s;P[n+1]=_wtFa.y+_wtFs.y*c+_wtFn.y*s;P[n+2]=_wtFa.z+_wtFs.z*c+_wtFn.z*s;}}
   M.geometry.attributes.position.needsUpdate=true;M.geometry.computeVertexNormals();}
