@@ -914,6 +914,13 @@ function smkPickTarget(me,cxX,cxY){const V=VIEW.cur;if(!V)return null;let best=n
     if(Math.hypot(q.x-me.x,q.y-me.y)>STMARK.v.len)continue;
     const s=toScreen(q.x,(q.z||0)+1.1,q.y);if(!s)continue;const d=Math.hypot(s[0]-cxX,s[1]-cxY);if(d<bd){bd=d;best={q,s};}}
   return best;}
+// 4-way < > brackets round a body at (x,y,h): shared by Lightning Mark (yellow) and Nature's Vine Hook aim assist (green)
+function aimBrackets(X,Y,H,col,txt){const top=toScreen(X,H+1,Y),bot=toScreen(X,H-1.1,Y),s=toScreen(X,H,Y);if(!s)return;
+  const h=clamp(top&&bot?Math.abs(bot[1]-top[1])*.62:40,18,140),w=h*.62,k=1+.05*Math.sin(performance.now()/120),c=Math.max(6,h*.16);
+  cx.save();cx.lineWidth=2.6;cx.lineJoin=cx.lineCap='round';cx.shadowColor='rgba(0,0,0,.7)';cx.shadowBlur=4;cx.strokeStyle=col;
+  const chev=(px,py,dx,dy)=>{const ox=-dy,oy=dx;cx.beginPath();cx.moveTo(px+ox*c-dx*c,py+oy*c-dy*c);cx.lineTo(px,py);cx.lineTo(px-ox*c-dx*c,py-oy*c-dy*c);cx.stroke();};
+  chev(s[0]-w*k,s[1],-1,0);chev(s[0]+w*k,s[1],1,0);chev(s[0],s[1]-h*k,0,-1);chev(s[0],s[1]+h*k,0,1);
+  if(txt){cx.font='600 12px Kanit,sans-serif';cx.textAlign='center';cx.fillStyle=col;cx.fillText(txt,s[0],s[1]+h*k+c+14);}cx.restore();}
 function smkPickDraw(x,y,me){
   const T=smkPickTarget(me,x,y);SMKP.tgt=T?T.q.id:null;INPUT.mkT=SMKP.tgt||0;
   if(!T)return;const q=T.q,top=toScreen(q.x,(q.z||0)+2.1,q.y),bot=toScreen(q.x,(q.z||0),q.y);

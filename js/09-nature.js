@@ -229,11 +229,8 @@ function natureHookCandidates(p){
 // Dash: 2 charges, 6 s each; hooking an enemy refills that charge in 3 s (user 2026-11-14).
 const NAT_DASH={n:2,cd:6,hitCd:3,root:1.5,empT:4};
 function natureDashCharge(p,dt){if(p.ndN===undefined){p.ndN=NAT_DASH.n;p.ndT=0;}if(p.ndN<NAT_DASH.n){p.ndT-=dt;if(p.ndT<=0){p.ndN++;p.ndT=p.ndN<NAT_DASH.n?NAT_DASH.cd:0;}}p.cd.dodge=p.ndN>0?0:Math.max(0,p.ndT);p.cdMax.dodge=NAT_DASH.cd;}
-function natureDash(p,inp,pr,dt,setCd){
-  natureDashCharge(p,dt);
-  if(p.natureHook)return true;
-  if(!pr.sp||p.ndN<=0)return false;
-  if(p.ndN===NAT_DASH.n)p.ndT=NAT_DASH.cd;p.ndN--;p.cd.dodge=p.ndN>0?0:p.ndT;p.shieldOn=false;
+// Vine Hook target pick (shared by the Dash and the aim-assist HUD, nt[10]): crosshair ray + wider cone for allies/plants
+function natureHookPick(p,inp){
   const az=p.ang,h=p.z+1.35,pitch=Number.isFinite(inp.ah)
     ?Math.atan2((inp.ah-h)*20,Math.max(1,Math.hypot(inp.ax-p.x,inp.ay-p.y))) : (inp.ap||0);
   const dx=Math.cos(az)*Math.cos(pitch),dy=Math.sin(az)*Math.cos(pitch),dz=Math.sin(pitch);
@@ -247,6 +244,14 @@ function natureDash(p,inp,pr,dt,setCd){
     const value=miss/radius+d/2000;
     if(value<score){score=value;best=t;}
   }
+  return {az,h,pitch,dx,dy,dz,best};
+}
+function natureDash(p,inp,pr,dt,setCd){
+  natureDashCharge(p,dt);
+  if(p.natureHook)return true;
+  if(!pr.sp||p.ndN<=0)return false;
+  if(p.ndN===NAT_DASH.n)p.ndT=NAT_DASH.cd;p.ndN--;p.cd.dodge=p.ndN>0?0:p.ndT;p.shieldOn=false;
+  const {az,h,pitch,dx,dy,dz,best}=natureHookPick(p,inp);
   const goal=best||{x:p.x+dx*NAT.hookRange,y:p.y+dy*NAT.hookRange};
   const goalH=best?cH(best):h+dz*NAT.hookRange/20;
   const wall=best?null:natureTrace(p,goal,h,goalH,p.team,true);
@@ -455,7 +460,8 @@ function natureSnapP(p){
   const A=p.natAim,aim=A?[A.k==='wall'?1:A.k==='lotus'?3:2,A.spot.x,A.spot.y,A.spot.h||0,A.a]:0;
   const nwc=p.nwc??NAT_WALLS,nwr=nwc<NAT_WALLS?Math.round((p.nwr||0)/SPELLS.thornburst.cd*100)/100:0;
   const emp=p.natureEmp&&p.natureEmp.until>G.time?(p.natureEmp.k==='slam'?1:2):0;
-  return p.pathIdx===NATUREP||swing||spores||coil||zone||aim?[swing,spores,coil,tree?.id||0,zone,aim,nwc,nwr,emp,p.ndN??NAT_DASH.n]:0;
+  let hk=0;if(p.pathIdx===NATUREP&&natureLive(p)&&!p.natureHook&&(p.ndN??NAT_DASH.n)>0&&p.inp){const t=natureHookPick(p,p.inp).best;if(t&&(t.natKind||t.team===p.team))hk=[Math.round(t.x),Math.round(t.y),Math.round(cH(t)*100)/100];}   // aim assist preview: allies + own plants (as the old markers)
+  return p.pathIdx===NATUREP||swing||spores||coil||zone||aim?[swing,spores,coil,tree?.id||0,zone,aim,nwc,nwr,emp,p.ndN??NAT_DASH.n,hk]:0;
 }
 function natureLotusCooldown(p){
   const lotus=p.pathIdx===NATUREP&&naturePlants(p,'lotus')[0];

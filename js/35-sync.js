@@ -1442,6 +1442,7 @@ function drawCrosshair(){
   if(_me&&_me.ea&&_me.al)drawEarthHud(x,y,_me.ea,_me);
   if(_me&&_me.wn&&_me.al)drawWindHud(x,y,_me.wn,_me);
   if(_me&&_me.nt&&_me.nt.length>6&&_me.al)drawNatureHud(x,y,_me.nt);
+  if(_me&&_me.al&&_me.nt&&_me.nt[10])aimBrackets(_me.nt[10][0],_me.nt[10][1],_me.nt[10][2],'#6dff6a');   // Nature Vine Hook aim assist (green, like Lightning Mark)
   if(_me&&_me.wt&&_me.al)drawWaterHud(x,y,_me.wt,_me);
   if(_me&&_me.lt&&_me.al)drawLightHud(x,y,_me);
   if(_me?.dk&&_me.al&&getKit(_me.id).path===DARKP)drawDarknessHud(x,y,_me.dk);

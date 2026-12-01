@@ -265,7 +265,8 @@ function natMarker(){
   g.traverse(o=>{if(o.isMesh)o.renderOrder=30;});g.userData.halo=halo;
   return natAdd(g);
 }
-function natMarks(v,P,me){
+function natMarks(v,P,me){   // replaced 2026-12-01 by green < > brackets on the real hook target (nt[10], js/35 aimBrackets); this only clears old markers
+  for(const [id,g] of NAT_MARKS){disposeObj(g);NAT_MARKS.delete(id);}if(NAT_MARKS)return;
   const seen=new Set();
   if(me?.al&&!me.dn&&!me.fl&&getKit(me.id).path===NATUREP){
     const targets=[...P.filter(q=>q.id!==me.id&&q.al&&!q.dn&&q.tm===me.tm),
