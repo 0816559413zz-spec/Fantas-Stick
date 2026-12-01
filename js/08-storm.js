@@ -197,8 +197,8 @@ function stormOrbLaunch(p,x,y,tg){
 // Keep the legacy ID and spell index for saved Storm kits.
 Object.assign(PDEF,{swave:{spd:1500,r:16,dmg:25,life:.47,col:'#8fd8ff'}});
 // Lightning Mark v2 (user 2026-12-01): no mark/burst — a lightning area rides on the chosen ally (or self) and shocks every enemy around them each tick
-const STMARK=defSpell(2,{id:'railgun',v:{cost:3,wait:3,len:700,time:5,r:200,dmg:10,tick:0.5},vn:{cost:'ใช้ stack',wait:'เวลาเลือกเป้า (วิ)',len:'ระยะส่งให้เพื่อน',time:'อยู่นาน (วิ)',r:'รัศมีช็อต',dmg:'ดาเมจต่อครั้ง',tick:'ช็อตทุก (วิ)'},
-  n:'Lightning Mark',d:'ใช้ 3 stacks • คลิกซ้ายเล็งเพื่อน หรือคลิกขวาใส่ตัวเอง',fx:'สายฟ้าเกาะตัวคนนั้น 5 วิ ช็อตศัตรูรอบตัว (รัศมี 200) ทุก 0.5 วิ ครั้งละ 10 ดาเมจ',ic:'⚡',role:'support',cd:8,
+const STMARK=defSpell(2,{id:'railgun',v:{cost:3,wait:3,len:700,time:5,r:135,dmg:10,tick:0.5},vn:{cost:'ใช้ stack',wait:'เวลาเลือกเป้า (วิ)',len:'ระยะส่งให้เพื่อน',time:'อยู่นาน (วิ)',r:'รัศมีช็อต',dmg:'ดาเมจต่อครั้ง',tick:'ช็อตทุก (วิ)'},
+  n:'Lightning Mark',d:'ใช้ 3 stacks • คลิกซ้ายเล็งเพื่อน หรือคลิกขวาใส่ตัวเอง',fx:'สายฟ้าเกาะตัวคนนั้น 5 วิ ช็อตศัตรูรอบตัว (รัศมี 135) ทุก 0.5 วิ ครั้งละ 10 ดาเมจ',ic:'⚡',role:'support',cd:8,
   cast(p,S){if(p.stMarkAim||p.lst<S.v.cost)return false;p.stMarkAim={until:G.time+S.v.wait,fire:!!p.inp?.fire,sh:!!p.inp?.sh};}});
 function stormAllyMarkAim(p){
   const V=STMARK.v,R=p.stMarkAim,inp=p.inp||{};
