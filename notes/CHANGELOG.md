@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-01 Lightning Mark: target pick HUD above the card (friend/LMB, self/RMB, time bar), card glow, aim assist brackets + READY on the friend (v123).
 - 2026-12-01 Lightning Mark range 200 → 135.
 - 2026-12-01 Lightning Mark VFX v3: yellow-only 3D bolts, yellow outline on the carrier, range ring, bolts to enemies in range.
 - 2026-12-01 Storm Lightning Mark v2: lightning area rides on ally/self 5 s, 10 dmg per 0.5 s to enemies within 200; no burst, no haste, no ground ring (v122).

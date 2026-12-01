@@ -1436,10 +1436,9 @@ function drawCrosshair(){
   if(!(_me&&_me.ea&&_me.al&&_me.sh&&!(_me.ea[0]>0)))drawXh(x,y,hot);   // สายดินถือโล่: ซ่อนเป้าเล็ง (โชว์โค้ง HP โล่ + ตัวเลขแทน ใน drawEarthHud)
   if(_me&&_me.sm&&_me.al){
     drawStormHud(x,y,_me.sm);
-    if(_me.sta){
-      cx.save();cx.strokeStyle='#ffe261';cx.lineWidth=1.5;cx.beginPath();cx.arc(x,y,14,0,Math.PI*2);cx.stroke();cx.restore();
-    }
+    if(_me.sta)smkPickDraw(x,y,_me);
   }
+  smkPickDom(_me&&_me.al&&_me.sta?_me:null);   // Lightning Mark target pick: 4 icons above the card
   if(_me&&_me.ea&&_me.al)drawEarthHud(x,y,_me.ea,_me);
   if(_me&&_me.wn&&_me.al)drawWindHud(x,y,_me.wn,_me);
   if(_me&&_me.nt&&_me.nt.length>6&&_me.al)drawNatureHud(x,y,_me.nt);

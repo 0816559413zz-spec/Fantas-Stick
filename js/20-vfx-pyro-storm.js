@@ -904,6 +904,49 @@ function stormFX(o,p,pz,now,dt){
 }
 // UI Storm: ไอคอน Lightning stack ขนาดใหญ่ขึ้นอยู่ใต้เป้าเล็ง; Dash gauge แยกไปทางขวา
 const STHUD={prev:0,fl:[0,0,0,0,0],flow:[],t:performance.now(),dprev:3,dfl:[0,0,0]};
+// ---- Lightning Mark target pick HUD (user 2026-12-01) ----
+// While picking (me.sta = tenths of a second left): above the skill card = [friend icon / LMB] [self icon / RMB] + time bar, card glows
+// yellow • aim assist: the friend nearest the crosshair (within SMKP.R px, in range) gets 4 yellow chevrons + "READY" under them, and its id
+// goes to the host as INPUT.mkT (js/08 stormAllyMarkAim uses it on left click)
+const SMKP={el:null,card:null,tgt:null,R:150};
+function smkPickTarget(me,cxX,cxY){const V=VIEW.cur;if(!V)return null;let best=null,bd=SMKP.R;   // tm = real team (same rule as the host)
+  for(const q of V.P){if(q.id===me.id||!q.al||q.dn||q.tm!==me.tm||q.stam)continue;
+    if(Math.hypot(q.x-me.x,q.y-me.y)>STMARK.v.len)continue;
+    const s=toScreen(q.x,(q.z||0)+1.1,q.y);if(!s)continue;const d=Math.hypot(s[0]-cxX,s[1]-cxY);if(d<bd){bd=d;best={q,s};}}
+  return best;}
+function smkPickDraw(x,y,me){
+  const T=smkPickTarget(me,x,y);SMKP.tgt=T?T.q.id:null;INPUT.mkT=SMKP.tgt||0;
+  if(!T)return;const q=T.q,top=toScreen(q.x,(q.z||0)+2.1,q.y),bot=toScreen(q.x,(q.z||0),q.y);
+  const h=clamp(top&&bot?Math.abs(bot[1]-top[1])*.62:40,18,140),w=h*.62,cX=T.s[0],cY=T.s[1],k=1+.05*Math.sin(performance.now()/120),c=Math.max(6,h*.16);
+  cx.save();cx.lineWidth=2.6;cx.lineJoin=cx.lineCap='round';cx.shadowColor='rgba(0,0,0,.7)';cx.shadowBlur=4;cx.strokeStyle='#ffd21a';
+  const chev=(px,py,dx,dy)=>{const ox=-dy,oy=dx;cx.beginPath();cx.moveTo(px+ox*c-dx*c,py+oy*c-dy*c);cx.lineTo(px,py);cx.lineTo(px-ox*c-dx*c,py-oy*c-dy*c);cx.stroke();};   // tip points outward
+  chev(cX-w*k,cY,-1,0);chev(cX+w*k,cY,1,0);chev(cX,cY-h*k,0,-1);chev(cX,cY+h*k,0,1);
+  cx.font='600 12px Kanit,sans-serif';cx.textAlign='center';cx.fillStyle='#ffd21a';cx.fillText('READY',cX,cY+h*k+c+14);cx.restore();}   // READY under the brackets (the name tag sits on top)
+const SMKP_ICO={
+  mL:'<svg width="22" height="30" viewBox="0 0 22 30"><path d="M11 2.6A8.4 8.4 0 0 0 2.6 11v1.6H11z" fill="#ffd21a"/><rect x="1.5" y="1.5" width="19" height="27" rx="9.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M11 1.5v11.1M1.5 12.6h19" stroke="#fff" stroke-width="1.6"/></svg>',
+  mR:'<svg width="22" height="30" viewBox="0 0 22 30"><path d="M11 2.6A8.4 8.4 0 0 1 19.4 11v1.6H11z" fill="#ffd21a"/><rect x="1.5" y="1.5" width="19" height="27" rx="9.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M11 1.5v11.1M1.5 12.6h19" stroke="#fff" stroke-width="1.6"/></svg>',
+  fr:'<svg width="32" height="26" viewBox="0 0 32 26"><circle cx="22" cy="8" r="3.8" fill="#fff" opacity=".55"/><path d="M17.5 15.4a10 10 0 0 1 4.5-1c4.4 0 8 3.2 8 9.1h-7.5z" fill="#fff" opacity=".55"/><circle cx="12" cy="7" r="4.6" fill="#fff"/><path d="M2.5 24c0-6.1 4.2-9.6 9.5-9.6s9.5 3.5 9.5 9.6z" fill="#fff"/></svg>',
+  me:'<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="7" r="4.8" fill="#fff"/><path d="M3.5 24c0-6.2 4.3-9.8 9.5-9.8s9.5 3.6 9.5 9.8z" fill="#fff"/><path d="M13 .6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill="#ffd21a"/></svg>'};
+function smkPickDom(me){
+  const S=STMARK,on=!!(me&&me.sta);let ci=null;
+  if(on){const s=mySlots(me).find(s=>s[1]&&s[1].id===S.id);ci=s?s[3]:null;}
+  const card=ci!=null?[...document.querySelectorAll(`.h4Cd[data-ci="${ci}"],.hmS[data-ci="${ci}"]`)].find(e=>e.offsetParent):null;
+  if(SMKP.card&&SMKP.card!==card)SMKP.card.classList.remove('smkOn');
+  if(!on){INPUT.mkT=0;SMKP.tgt=null;}
+  if(!on||!card){if(SMKP.el)SMKP.el.hidden=true;SMKP.card=null;return;}
+  let el=SMKP.el;
+  if(!el){const st=document.createElement('style');st.textContent=`#smkPick{position:fixed;transform:translate(-50%,-100%);z-index:30;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:5px;font:600 12px Kanit,sans-serif;color:#fff;text-shadow:0 1px 3px #000}
+#smkPick .row{display:flex;gap:16px;padding:8px 14px 6px;background:rgba(10,12,24,.6);border:1px solid rgba(255,210,26,.55);border-radius:10px}
+#smkPick .col{display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.85}#smkPick svg{display:block}
+#smkPick.hasT .cF{opacity:1;color:#ffd21a}#smkPick .tb{width:100%;height:3px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden}#smkPick .tb i{display:block;height:100%;background:#ffd21a}
+.smkOn{outline:2px solid #ffd21a;outline-offset:3px;box-shadow:0 0 18px rgba(255,210,26,.8)!important;border-radius:10px}`;document.head.appendChild(st);
+    el=document.createElement('div');el.id='smkPick';
+    el.innerHTML=`<div class="row"><div class="col cF">${SMKP_ICO.fr}${SMKP_ICO.mL}<span>เพื่อน</span></div><div class="col cM">${SMKP_ICO.me}${SMKP_ICO.mR}<span>ตัวเอง</span></div></div><div class="tb"><i></i></div>`;
+    document.body.appendChild(el);SMKP.el=el;}
+  card.classList.add('smkOn');SMKP.card=card;el.hidden=false;
+  const r=card.getBoundingClientRect();el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.top-10)+'px';
+  el.querySelector('.tb i').style.width=clamp(me.sta/(S.v.wait*10)*100,0,100).toFixed(1)+'%';
+  el.classList.toggle('hasT',!!SMKP.tgt);}
 function drawStormHud(x,y,M){
   const now=performance.now(),dt=Math.min(0.1,(now-STHUD.t)/1000);STHUD.t=now;
   const god=!!(M[3]&4),color=(gold,cyan)=>god?cyan:gold;

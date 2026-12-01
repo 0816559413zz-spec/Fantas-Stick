@@ -218,6 +218,8 @@ function stormAllyMarkAim(p){
       if(count>=Math.max(1,score)){target=q;score=count;}
     }
   }
+  if(!target&&left&&inp.mkT){const q=G.players[inp.mkT];   // aim assist: the client sends the friend its brackets are on (js/20 smkPickTarget)
+    if(q&&q!==p&&q.team===p.team&&q.alive&&!q.downed&&!q.stAllyMark&&dist2(q,p)<=V.len*V.len&&!bldRay(p.x,p.y,p.z+1.3,q.x,q.y,q.z+1.15))target=q;}
   if(!target){
     const h=p.z+1.3,ray=aimRay3(p,h,V.len);
     const a=p.ang,ap=clamp(inp.ap||0,-1.5,1.5);
