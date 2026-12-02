@@ -1,0 +1,14 @@
+{
+ "v": 1,
+ "desc": "Storm wave mark (notes/storm-mark-design.md): col 0 side bolt (right, mirrored for left) / col 1 middle arrow down • row 0 gold / row 1 cyan / row 2 off • tools/storm-mark-gen.py",
+ "gen": "image",
+ "seed": 1,
+ "px": 256,
+ "cols": 2,
+ "rows": 3,
+ "kind": "loop",
+ "fps": 4,
+ "ramp": "white",
+ "add": false,
+ "p": {}
+}

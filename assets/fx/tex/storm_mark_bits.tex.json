@@ -1,0 +1,16 @@
+{
+ "v": 1,
+ "desc": "Storm mark burst pieces (cyan side bolt / middle arrow) • tools/storm-mark-gen.py",
+ "gen": "image",
+ "seed": 1,
+ "px": 256,
+ "cols": 2,
+ "rows": 1,
+ "kind": "loop",
+ "fps": 4,
+ "ramp": "white",
+ "add": false,
+ "rand": true,
+ "spin": 6,
+ "p": {}
+}

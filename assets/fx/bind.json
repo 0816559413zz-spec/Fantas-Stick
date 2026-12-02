@@ -404,5 +404,19 @@
       "r": "ev.r/20",
       "hh": "ev.hh"
     }
+  },
+  "efx:smark": {
+    "fx": "storm/mark_charge",
+    "mode": "add",
+    "follow": "ev.id",
+    "p": {
+      "t": "ev.prime"
+    },
+    "if": "ev.prime>0"
+  },
+  "efx:smkboom": {
+    "fx": "storm/mark_burst",
+    "mode": "add",
+    "follow": "ev.id"
   }
 }
