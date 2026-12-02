@@ -81,7 +81,7 @@ stormDomeCost:267 stormDomeLaunch:268 stormDomeTick:277 stormDomeFire:297 stormD
 ## js/09-darkness.js (481) — 
 DARKP:2 DARK_V:6 DARK_BA:7 DARK_LONG_DASH:8 DARK_CHASE_FLOW:9 DARK_MAW:10 DARK_VEIL_PULL_CLEAR:11 DARK_NF:13 DARK_CHASE_T:14 DARK_LIFT:16 darkNFRoute:18 DARK_WALTZ_ORB:26 darkFlow:27 darkOrbImmune:28 darkAlive:36 darkReset:37 darkState:38 darkEvent:39 darkAim:42 darkTarget:49 darkCone:53 darkBAFloor:60 darkBATargets:64 darkMoveHeading:81 darkClearCooldown:84 darkMark:88 darkReveal:95 darkQueue:96 darkGainFlow:97 darkKill:103 darkTick:106 darkShieldTick:140 darkShieldCrossAt:157 darkShieldCross:166 darkBeamStop:167 darkDash:176 darkBasic:199 DARK_MARK:229 darkWaveTick:247 DARK_CHASE:272 darkMoveWaltz:324 DARK_WALTZ:349 DARK_WARD:371 DARK_VEIL:386 DARK_ULT:394 darkUltBite:409 darkMoveChase:419 darkSnap:459 darkMarked:478
 
-## js/09-earth.js (424) — สายดิน ⛰️ (ผู้ใช้ออกแบบทั้งหมด — designs/earth.md §0 FINAL SPEC) • ฝั่งโฮสต์
+## js/09-earth.js (442) — สายดิน ⛰️ (ผู้ใช้ออกแบบทั้งหมด — designs/earth.md §0 FINAL SPEC) • ฝั่งโฮสต์
 §8 Tectonic Crush: Stand ดันช้า (TECT.v.push) แล้วกำแพงปิดเร็ว (TECT.v.s…
 EARTH:9 ERV:12
 §24 ตัวช่วย
@@ -89,31 +89,31 @@ eOn:25 eStand:26 eNoStand:27 eSegD:29 eAdd:30 eCollide:32 eProjHit:53 eKill:56
 §58 ทุกเฟรมของผู้เล่นสายดิน (เรียกจาก updatePlayer หลังส่วนโล่)
 earthTick:59 earthSpd:84 earthShHit:86 earthBreak:87 earthReset:89
 §91 ท่าพื้นฐาน (คลิกซ้าย)
-EROCK:94 earthRockTick:95 earthRockSplash:96 earthBasic:101 earthFistStart:114 earthCBStart:115 earthFistAim:116 earthFistFire:117 earthFistBreak:124
-§136 Dash: Stand Rampage / Rock Boost Escape
-EKICK:137 earthDash:139 earthRampEnd:174
-§179 สกิล 1: Stonebreaker
-earthStoneAim:180 STONEB:190
-§191 สกิล 1: Stone Mark — ชาร์จไม้สั้น ๆ แล้วยิงเส้นสเปลหัก ๆ ถึงทันที (ไม…
-SMARK:193 earthMarkFire:199 earthStoneHit:208 earthStoneSnap:213
-§215 สกิล 2: Mud Swamp
-MUDS:216
-§220 สกิล 3: Tectonic Crush
-TECT:223
-§224 สกิล 3: Stone Barrage — ปาหินทั้งวงหลังตัวออกไปรัว ๆ (ไม่ตรงเป้า 100%…
-BARRAGE:225 earthBarrageTick:230 earthCrush:236
-§247 สกิล 4: Dust Burst
-DUSTB:249
-§250 สกิล 4: Terra Isle — Stand ต่อยจุ่มลงพื้นตรงจุดเล็งแล้วยกเกาะหินลอยขึ…
-ISLE:252 earthIsleTick:262
-§272 สกิล 5: Terra Auger
-AUGER:275
-§276 สกิล 5: Rampart (ผู้ใช้ 2026-11-23 v2) — เลือกจุด (โฮโลแกรม) แล้วคลิก…
-RAMPART:278 earthRampAimUpd:283 earthRampAimTick:285 earthRampPlace:291 eAugAim:303 earthAugFire:304 earthMound:315
-§318 อัลติ: Wrath — ชาร์จบนพื้น หินดันผู้เล่นขึ้นฟ้า Stand ปาเสาลงจุดเล็ง
-WRATH_READY_T:319 WRATH_THROW_SWING_T:320 WRATH_DRAW_T:321 WRATH_HEAD:322 WRATH:323 earthWrathAim:329 earthWrathFlightAngles:330 earthPillarThrow:336 earthPillarImpact:342 earthWrathTick:350 earthWrathEnd:374 E_WRS:378 earthSpikeTick:379
-§385 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
-updateEarth:386 earthSnapP:400 earthSnapW:416
+EROCK:96 earthRockTick:97 earthRockUsed:101 earthRockFan:103 earthRockSplash:111 earthBasic:116 earthFistStart:132 earthCBStart:133 earthFistAim:134 earthFistFire:135 earthFistBreak:142
+§154 Dash: Stand Rampage / Rock Boost Escape
+EKICK:155 earthDash:157 earthRampEnd:192
+§197 สกิล 1: Stonebreaker
+earthStoneAim:198 STONEB:208
+§209 สกิล 1: Stone Mark — ชาร์จไม้สั้น ๆ แล้วยิงเส้นสเปลหัก ๆ ถึงทันที (ไม…
+SMARK:211 earthMarkFire:217 earthStoneHit:226 earthStoneSnap:231
+§233 สกิล 2: Mud Swamp
+MUDS:234
+§238 สกิล 3: Tectonic Crush
+TECT:241
+§242 สกิล 3: Stone Barrage — ปาหินทั้งวงหลังตัวออกไปรัว ๆ (ไม่ตรงเป้า 100%…
+BARRAGE:243 earthBarrageTick:248 earthCrush:254
+§265 สกิล 4: Dust Burst
+DUSTB:267
+§268 สกิล 4: Terra Isle — Stand ต่อยจุ่มลงพื้นตรงจุดเล็งแล้วยกเกาะหินลอยขึ…
+ISLE:270 earthIsleTick:280
+§290 สกิล 5: Terra Auger
+AUGER:293
+§294 สกิล 5: Rampart (ผู้ใช้ 2026-11-23 v2) — เลือกจุด (โฮโลแกรม) แล้วคลิก…
+RAMPART:296 earthRampAimUpd:301 earthRampAimTick:303 earthRampPlace:309 eAugAim:321 earthAugFire:322 earthMound:333
+§336 อัลติ: Wrath — ชาร์จบนพื้น หินดันผู้เล่นขึ้นฟ้า Stand ปาเสาลงจุดเล็ง
+WRATH_READY_T:337 WRATH_THROW_SWING_T:338 WRATH_DRAW_T:339 WRATH_HEAD:340 WRATH:341 earthWrathAim:347 earthWrathFlightAngles:348 earthPillarThrow:354 earthPillarImpact:360 earthWrathTick:368 earthWrathEnd:392 E_WRS:396 earthSpikeTick:397
+§403 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
+updateEarth:404 earthSnapP:418 earthSnapW:434
 
 ## js/09-light.js (582) — 
 LIGHTP:8 LTV:12 lgOn:19 lightShieldPitch:20 lightShieldGauge:21 lightClearBond:22 lightReset:26 lightAlly:32 lightLinkPos:33 lightUnlink:34 lightReleaseAlly:52 lightBondTarget:59 lightBondTap:79 lightRecall:94
@@ -201,7 +201,7 @@ windUltCast:505 windUltTick:508 windUltSweep:533 windFloatZ:541 windShieldPitch:
 §552 สกิล (ผู้ใช้ 2026-11-08: รีดีไซน์ทั้งชุด — id เดิมไว้ให้ชุดสกิล/tune/…
 W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 
-## js/10-net.js (210) — 
+## js/10-net.js (210) — เครือข่าย (PeerJS / WebRTC)
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:198 leaveRoom:200
 
 ## js/11-host.js (498) — 
@@ -627,7 +627,7 @@ WB:298 wbInit:299 wbBegin:309 wbEnd:310 fxWarpMake:311 fxWarpTick:324
 §332 ไฟ 3 มิติจากการจำลอง (ชั้น vol) — ไฟล์รูปแบบเดียวกับที่เพื่อน bake จา…
 FXVOL:335 fxVolLoad:336 fxVolTex:340 fxVolSet:343 fxVolReady:344 fxVolMake:345 fxVolTick:348 fxPreAssets:353 fxAssetsWait:355
 
-## js/47-earth-view.js (1218) — 
+## js/47-earth-view.js (1256) — 
 ECOL:9 EGUARD_BIG:14 EGUARD:14 EV:15 eW:16 EARTH_FIST_SCALE:17 eYaw:18
 §19 ลายผิว (วาดเองบน canvas: หิน/ทราย + รอยร้าว + ขอบบล็อกแบบ Roblox)
 ETEX:20 eTex:21 eFadeTex:35 eMat:37 eTMat:38 rockGeo:39 ROCKU:45 rockMesh:46 coneMesh:48 _eChunkM:50 eChunks:51
@@ -650,13 +650,13 @@ earthClear:656 eMergePartial:664 eMergeKids:669 eMakeSO:677
 §696 Rampart wall (user 2026-11-23 v2): fused rounded boulders, uneven top…
 ERAMP:697 eRng:698 eBlock:701 eRampGeo:716 eRampMats:732 eRampMesh:743 eRampHolo:747 eRampPlace:748 eRampTick:750
 §768 Terra Isle (user 2026-11-24, ref: floating island chunk): earthy top …
-ESTN:796 eCoatMat:797 eCoatMake:808 earthStoneVis:815 eStoneUpd:816 eStoneCrust:832 ERING:840 earthRockRing:844 EISLE:861 eIsleGeo:862 eIsleTint:882 eIsleMesh:884 eIsleTick:888 syncEarth:896 earthFog:950 eMudScreen:953 _eOlMat:960 eOutlines:962 _eCamT:967 eAnim:968 eDebris:969 eWave:971 eAirWave:973 esbImpact:976
-§983 event "efx" ของสายดิน (เรียกจากต้น efxFX) — คืน true = จัดการแล้ว
-earthEfx:984 eWindOut:1134 eAirCone:1140 eDrillFly:1142
-§1146 บึงโคลน (Mud Swamp + บึงจากเสาอัลติ): คลื่นกระเพื่อมจากกลางไปขอบ แล้ว…
-earthMudZone:1147 earthMudSink:1154
-§1155 HUD ใต้เป้าเล็ง
-ESM:1157 eSmooth:1158 ESF:1161 eShieldFx:1162 eChips:1167 eShieldSegs:1170 eShieldNum:1184 eShieldArc:1188 drawEarthHud:1201
+_erv:797 _erv2:797 eReloadFx:798 ESTN:831 eCoatMat:832 eCoatMake:843 earthStoneVis:850 eStoneUpd:851 eStoneCrust:867 ERING:875 earthRockRing:879 EISLE:896 eIsleGeo:897 eIsleTint:917 eIsleMesh:919 eIsleTick:923 syncEarth:931 earthFog:985 eMudScreen:988 _eOlMat:995 eOutlines:997 _eCamT:1002 eAnim:1003 eDebris:1004 eWave:1006 eAirWave:1008 esbImpact:1011
+§1018 event "efx" ของสายดิน (เรียกจากต้น efxFX) — คืน true = จัดการแล้ว
+earthEfx:1019 eWindOut:1172 eAirCone:1178 eDrillFly:1180
+§1184 บึงโคลน (Mud Swamp + บึงจากเสาอัลติ): คลื่นกระเพื่อมจากกลางไปขอบ แล้ว…
+earthMudZone:1185 earthMudSink:1192
+§1193 HUD ใต้เป้าเล็ง
+ESM:1195 eSmooth:1196 ESF:1199 eShieldFx:1200 eChips:1205 eShieldSegs:1208 eShieldNum:1222 eShieldArc:1226 drawEarthHud:1239
 
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
@@ -1012,4 +1012,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(123 files, 39251 lines)
+(123 files, 39307 lines)

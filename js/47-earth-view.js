@@ -12,7 +12,7 @@ const ECOL={stone:'#8f7a5c',dark:'#5e4d38',dust:'#b39a74',glow:'#ffcf6a',mud:'#5
 // แขนกัน (R) พับศอกบังหน้า: fist = จุดกำปั้น [หน้า px, ขวา px, สูง] • elbow = ทิศศอก [ซ้าย, หน้า, ลง]
 // larm = แขน L (จาง) ง้างหมัดเก็บไว้ข้างเอว แบบนักสู้ [ต้นแขน x (+ = ศอกไปหลัง), กาง z, ศอก x] • lo = ท่อนล่างจางเป็นทราย [สูง (คูณ), ตำแหน่ง y] ให้หายเร็วขึ้น
 const EGUARD_BIG=/[?&]eshield=big/.test(location.search),EGUARD=EGUARD_BIG?{sc:1.8,back:80,side:14,z:0.05,lean:0.8,fist:[14,12,1.95],elbow:[0.8,1,0.3],larm:[-0.4,0.1,-1.97],lo:[0.5,1.37]}:{sc:1.55,back:69,side:12,z:0.2,lean:0.8,fist:[14,12,1.85],elbow:[0.8,1,0.3],larm:[-0.4,0.1,-1.97],lo:[0.5,1.37]};
-var EV={st:new Map(),es:new Map(),anims:[],fog:null,crush:[],rcall:[],rholo:null,icall:[],rsink:[]};
+var EV={st:new Map(),es:new Map(),anims:[],fog:null,crush:[],rcall:[],rholo:null,icall:[],rsink:[],rl:new Map()};
 const eW=(x,y,h)=>new THREE.Vector3(tx(x),(h||0)+GY(x,y),tz(y));
 const EARTH_FIST_SCALE=1.9;
 const eYaw=(x1,y1,x2,y2)=>Math.atan2(x2-x1,y2-y1);
@@ -382,7 +382,7 @@ function earthFistForearm(o){
 // ---------- ทุกเฟรม: ผู้เล่นสายดิน (เรียกจาก syncPlayers) ----------
 function earthFX(o,p,pz,now,dt){
   o.eFistBend=null;
-  if(o.caN==='ekick'){o.vsp=0;o.wsl=1;o.ekickL=1;}else if(o.ekickL){o.wsl=0;o.ekickL=0;}earthRockRing(o,p,now,dt);
+  if(o.caN==='ekick'){o.vsp=0;o.wsl=1;o.ekickL=1;}else if(o.ekickL){o.wsl=0;o.ekickL=0;}earthRockRing(o,p,now,dt);eReloadFx(o,p,dt);
   {const side=o.caN==='islecast'||o.caN==='rampcast';if(side||o.isleHd){o.slHead=side?-(o.cpb?o.cpb[2]:0)*0.9:0;o.isleHd=side;frostSlideHead(o);}}   // side-on cast: head stays on the target
   const A=p.ea;if(!A){if(EV.st.has(p.id)){const s=EV.st.get(p.id);eStonePrep(s,null);eFistCharge(s,null,null,0);s.sbFollow=null;for(const k of ['stand','giant','cgiant'])if(s[k])standOp(s[k],0);for(const k of ['drill','augW','pil','wrWarn','wrRock'])if(s[k])s[k].visible=false;}return;}
   const s=eState(p.id),S=eStandOf(s),G2=eGiantOf(s),t=now/1000,fx=Math.cos(p.a),fy=Math.sin(p.a),rx=-fy,ry=fx,broken=A[0]>0,z0=(pz||0)-GY(p.x,p.y);   // ความสูงที่วาดจริงเหนือพื้น (snapshot ไม่มี p.z)
@@ -776,6 +776,41 @@ SKANIM.terraisle='islecast';
 // Earth BA throw (user 2026-11-24): quick wand flick toward the aim — tiny wind-up, accelerating snap, short follow-through
 CANIM.erockthrow={d:0.36,st:0,tr:[0.25,0.6],k:[[0.25,-0.55,-0.35,0.18,0.02,-0.45,0.35,0,-0.02,'s'],[0.5,-1.55,-0.1,-0.12,0.1,-0.5,0.4,0,-0.04,'i'],[1,-1.25,-0.15,-0.05,0.04,-0.45,0.35,0,0,'s']]};
 SKANIM.erockthrow='erockthrow';
+// Earth right click (user 2026-12-02): the free (left) hand pushes forward — 3 different pushes, used in turn. Each: cock the
+// arm back with the elbow bent and the left shoulder turned away → accelerating push, arm straightens, left shoulder leads →
+// short hold → settle. Keys are pre-divided by AMP_S (×1.4 arm, ×1.6 twist); nc = no counter-arm/spring so the free arm lands exactly. 0 = straight palm thrust at chest height • 1 = rising push up-forward from a crouch • 2 = wide side sweep
+CANIM.erpush0={nc:1,d:0.55,st:0,tr:null,k:[[0.2,-0.45,-0.3,0.19,0,-0.64,0.49,0,-0.03,'s'],[0.42,-0.45,-0.3,-0.13,0.08,-1.21,0.09,0,-0.06,'i'],[0.7,-0.45,-0.3,-0.12,0.07,-1.18,0.1,0,-0.05,'s'],[1,-0.4,-0.25,0,0.02,-0.4,0.25,0,0,'s']],
+  j:[[0.2,0.3,0.25,1.4,-0.1,0.1,0.12,-0.12],[0.42,0.45,0.2,0.08,-0.3,0.15,0.14,-0.14],[0.7,0.4,0.2,0.12,-0.28,0.12,0.14,-0.14],[1,0.15,0.12,0.5,-0.05,0.05,0.1,-0.1]]};
+CANIM.erpush1={nc:1,d:0.55,st:0,tr:null,k:[[0.2,-0.4,-0.3,0.15,0.08,-0.36,0.69,0,-0.08,'s'],[0.42,-0.4,-0.3,-0.1,-0.08,-1.67,0.16,0,0.02,'i'],[0.7,-0.4,-0.3,-0.09,-0.06,-1.6,0.17,0,0.01,'s'],[1,-0.4,-0.25,0,0,-0.4,0.25,0,0,'s']],
+  j:[[0.2,0.6,0.5,1.25,-0.3,0.2,0.14,-0.14],[0.42,0.15,0.12,0.1,-0.05,0.05,0.12,-0.12],[0.7,0.18,0.14,0.14,-0.06,0.05,0.12,-0.12],[1,0.15,0.12,0.5,-0.05,0.05,0.1,-0.1]]};
+CANIM.erpush2={nc:1,d:0.6,st:0,tr:null,k:[[0.2,-0.4,-0.3,0.25,0.02,-1.03,1.1,0.05,-0.04,'s'],[0.42,-0.45,-0.3,-0.22,0.08,-1.1,-0.3,-0.05,-0.08,'i'],[0.7,-0.45,-0.3,-0.2,0.07,-1.07,-0.27,-0.04,-0.07,'s'],[1,-0.4,-0.25,0,0.02,-0.4,0.25,0,0,'s']],
+  j:[[0.2,0.35,0.3,0.45,-0.15,0.12,0.14,-0.14],[0.42,0.55,0.3,0.15,-0.35,0.1,0.16,-0.16],[0.7,0.5,0.3,0.18,-0.32,0.1,0.16,-0.16],[1,0.15,0.12,0.5,-0.05,0.05,0.1,-0.1]]};
+SKANIM.erpush0='erpush0';SKANIM.erpush1='erpush1';SKANIM.erpush2='erpush2';
+// Earth reload (user 2026-12-02): ring empty → the free hand opens out to the side and pulls up slowly with a strained
+// tremble (rocks rise from the ground into the ring) → when full (1.5 s = u 0.75) it snaps shut into a fist in front of the
+// chest (elbow bent hard so the fist stays in front, not inside the body) → hold → settle. Knees bend while pulling.
+CANIM.erreload={nc:1,d:2.0,st:0,tr:null,tm:[0.08,0.68],tmA:0.08,k:[[0.1,-0.5,-0.35,0,-0.04,-0.36,0.77,0,-0.04,'s'],[0.4,-0.5,-0.35,0.03,-0.06,-1.17,0.74,0,-0.02,'s'],[0.68,-0.5,-0.35,0.03,-0.1,-1.96,0.63,0,0.02,'s'],[0.75,-0.5,-0.3,-0.1,0.05,-1.14,-0.3,0,-0.03,'o'],[0.86,-0.5,-0.3,-0.09,0.04,-1.12,-0.28,0,-0.03,'s'],[1,-0.4,-0.25,0,0,-0.4,0.25,0,0,'s']],
+  j:[[0.1,0.35,0.3,0.25,-0.15,0.1,0.14,-0.14],[0.68,0.2,0.15,0.2,-0.08,0.05,0.14,-0.14],[0.75,0.3,0.25,1.85,-0.12,0.08,0.12,-0.12],[0.86,0.3,0.25,1.85,-0.12,0.08,0.12,-0.12],[1,0.12,0.1,0.5,0,0,0.1,-0.1]]};
+SKANIM.erreload='erreload';
+// reload VFX: gold magic sparks round the open hand, pebbles + dust rise off the ground and fly into the ring behind the back;
+// at full a stone shell snaps round the fist (gold flash) and crumbles away
+const _erv=new THREE.Vector3(),_erv2=new THREE.Vector3();
+function eReloadFx(o,p,dt){const R=EV.rl.get(p.id);if(!R)return;R.t+=dt;const t=R.t,T=EROCK.reload;
+  if(t>T+0.7||!p.al){if(R.fist){scene.remove(R.fist);R.fist.material.dispose();}EV.rl.delete(p.id);return;}
+  const hb=stBone(o,'hand_L');if(!hb)return;hb.getWorldPosition(_erv);const H=simOf(_erv),g=simOf(o.g.getWorldPosition(_erv2));
+  let C=null;if(o.eRing){o.eRing.g.getWorldPosition(_erv2);C=simOf(_erv2);}
+  if(t<T){const k=t/T;
+    for(let i=0;i<2;i++)PARTS.push({x:H.x+rnd(-4,4),y:H.y+rnd(-4,4),h:H.h+rnd(-0.08,0.08),vx:rnd(-25,25),vy:rnd(-25,25),vh:rnd(0.4,1.8),life:0.35,max:0.35,col:Math.random()<0.5?'#ffd27a':'#fff2c0',size:rnd(1.5,2.5),g:-1,drag:2});
+    if((R.fl=(R.fl||0)-dt)<=0){R.fl=0.12;FX.flashSprite(H.x,H.y,H.h,'#ffcf6a',0.12,0.5,0.14,1.4);}
+    if(C&&Math.random()<0.5+0.4*k){const a=rnd(0,6.283),r=rnd(30,70),x=g.x+Math.cos(a)*r,y=g.y+Math.sin(a)*r,l=rnd(0.35,0.55);
+      PARTS.push({x,y,h:g.h+0.05,vx:(C.x-x)/l,vy:(C.y-y)/l,vh:(C.h-g.h)/l,life:l,max:l,col:Math.random()<0.6?'#a88a62':'#c9ad80',size:rnd(2.2,3.4),g:0,drag:0});
+      if(Math.random()<0.4)burst(x,y,ECOL.dust,1,40,0.45,2.4,{h:g.h+0.05,vh:[0.5,1.5],g:-0.5});}}
+  else{if(!R.fist){const m=new THREE.Mesh(ERING.geo||new THREE.IcosahedronGeometry(0.17,0),new THREE.MeshStandardMaterial({color:'#9c8466',roughness:1,flatShading:true,transparent:true}));scene.add(m);R.fist=m;
+      burst(H.x,H.y,'#ffd27a',10,140,0.3,2.2,{h:H.h,vh:[-1,2],g:0});burst(H.x,H.y,ECOL.dust,6,90,0.4,2.6,{h:H.h,vh:[-0.5,1],g:1});
+      FX.flashSprite(H.x,H.y,H.h,'#fff2c0',0.2,1.1,0.18,1.6);if(p.id===NET.myId)shake(0.15);if(typeof snd==='function')snd('boom',{x:H.x,y:H.y,vol:0.25});}
+    const u=t-T,s=u<0.08?1.4*u/0.08:u<0.16?1.4-0.4*(u-0.08)/0.08:Math.max(0,1-(u-0.4)/0.3);R.fist.position.copy(_erv.set(0,0,0));hb.getWorldPosition(R.fist.position);
+    R.fist.scale.setScalar(0.75*s);R.fist.rotation.set(u*3,u*2,0);R.fist.material.opacity=Math.min(1,s*1.5);
+    if(u>0.4&&!R.crum){R.crum=1;eChunks(H.x,H.y,H.h,4,90,3,0.08);}}}
 // Stone Barrage cast (user 2026-11-24): short wind-up, both hands thrust forward (accelerating), held with a tremble while
 // the ring empties in a rapid volley, then settle
 CANIM.stonebarrage={d:0.95,st:0,tr:null,tm:[0.25,0.62],k:[[0.15,-0.6,-0.4,0.25,0.04,-0.7,0.6,0,-0.05,'s'],[0.25,-1.55,-0.1,-0.08,0.14,-1.5,0.1,0,-0.1,'i'],[0.62,-1.5,-0.1,-0.08,0.15,-1.45,0.12,0,-0.1,'s'],[1,-1.1,-0.15,0,0.03,-0.8,0.3,0,0,'s']]};
@@ -1064,6 +1099,9 @@ function earthEfx(ev){
       {const g=rockMesh(0.9,2.2,0.9,0.12,3,eTMat('cliff','#c9b394'));g.position.copy(eW(x,y,-2.2));scene.add(g);eAnim({g,life:0.9,fn(a){const t=a.t;const u=Math.min(1,t/0.18);g.position.y=GY(x,y)+(t<0.18?-2.2+2.6*u*u:t<0.5?0.4:0.4-2.8*((t-0.5)/0.4));}});}
       if(near)snd('boom',{x,y,vol:0.5});shake(0.3);return true;}
     case 'erockthrow':{if(near)snd('whoosh',{x,y,vol:0.35});return true;}
+    case 'erockfan':{if(near)snd('whoosh',{x,y,vol:0.45});const c=Math.cos(ev.a||0),sn=Math.sin(ev.a||0);burst(x-c*8,y-sn*8,ECOL.dust,6,110,0.35,2.4,{h:H+1.5,vh:[-0.5,1],g:1});
+      FX.flashSprite(x+c*22,y+sn*22,H+1.35,'#ffe6b0',0.12,0.9,0.1,1.4);if(mine)shake(0.08);return true;}
+    case 'erreload':{EV.rl.set(ev.id,{t:0});ring(x,y,'#e3c690',60,0.45,Math.max(0.1,H));dfCracks(x,y,0.06,40,'#a98a62',0.5);if(near)snd('buff',{x,y,vol:0.4});return true;}
     case 'erockbar':{if(near)snd('buff',{x,y,vol:0.4});burst(x,y,ECOL.dust,8,120,0.4,2.2,{h:1.4,vh:[0,2],g:2});return true;}
     case 'erockboom':{burst(x,y,ECOL.dust,10,170,0.4,2.6,{h:Math.max(0.2,H),vh:[1,3],g:6});eChunks(x,y,Math.max(0.2,H),5,170,6,0.16);ring(x,y,'#e3c690',34,0.25,Math.max(0.15,H));if(H<0.6)dfCracks(x,y,0.06,26,'#a98a62',0.6);if(near)snd('boom',{x,y,vol:0.35});return true;}
     case 'eislecall':EV.icall.push({t:0,x,y,a:ev.a,id:ev.id});if(near)snd('buff',{x,y,vol:0.5});return true;   // Terra Isle: Stand punch

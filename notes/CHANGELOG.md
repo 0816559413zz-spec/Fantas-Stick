@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-02 Earth: ring 9 rocks; +1 rock / 0.5 s when not throwing; empty = 1.5 s reload (open-hand pull-up animation + VFX, can move/Dash/cast). New right click: 3 inaccurate rocks from the ring, 15 each, 3 rotating push poses. Rampart 400 HP 12 s cd 25. Terra Isle 150 HP.
 - 2026-12-02 Earth texts match the game: no Stand/shield mentions, basic rock numbers, Shift kick/launch, Wrath thrown by the wand; removed the old 'hold = charged slam' HUD hint.
 - 2026-12-02 Earth: rocks hit harder and come back faster (dmg 10→15, throw every 0.5 s, refill 1 s per rock).
 - 2026-12-02 Storm fix: clicking fast no longer makes the lightning beam hit every frame.
