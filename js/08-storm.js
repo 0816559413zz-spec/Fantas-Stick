@@ -136,9 +136,9 @@ function stormLine(p){
   emit({k:'efx',z:'sline',x:p.x,y:p.y,h,a,len,id:p.id,g,T:TLINE.v.travel});
 }
 // ----- สกิล 2 (1 stack): ดูดความเร็ว -----
-const SIPH=defSpell(2,{id:'speedsiphon',v:{cost:1,dmg:20,spd:1500,range:700,marks:3,markT:6,primeT:1,boom:15,shockT:0.7,refund:2},vn:{cost:'ใช้ stack',dmg:'ดาเมจคลื่น',spd:'ความเร็วคลื่น',range:'ระยะคลื่น',marks:'เครื่องหมายที่ใช้ระเบิด',markT:'เครื่องหมายอยู่นาน (วิ)',primeT:'เวลารอก่อนระเบิด (วิ)',boom:'ระเบิด • ดาเมจเพิ่ม',shockT:'ระเบิด • Shock (วิ)',refund:'ระเบิด • stack ที่คืน'},role:'damage',n:'คลื่นสายฟ้า',ic:'⚡',cd:2,d:'ใช้ 1 stack: ยิงคลื่นทะลุ ดาเมจ 20 ระยะ 700 ติดเครื่องหมาย 6 วิ • คลื่นหรือ Dash ร่างปกติผ่านเป้าเพิ่มเครื่องหมาย • ครบ 3 รอ 1 วิ แล้วระเบิด 15 ดาเมจ + Shock 0.7 วิ คืน 2 stacks ให้คนที่เติมขีดสุดท้าย',
+const SIPH=defSpell(2,{id:'speedsiphon',v:{cost:1,dmg:20,spd:1900,range:850,marks:3,markT:6,primeT:1,boom:15,shockT:0.7,refund:2},vn:{cost:'ใช้ stack',dmg:'ดาเมจคลื่น',spd:'ความเร็วคลื่น',range:'ระยะคลื่น',marks:'เครื่องหมายที่ใช้ระเบิด',markT:'เครื่องหมายอยู่นาน (วิ)',primeT:'เวลารอก่อนระเบิด (วิ)',boom:'ระเบิด • ดาเมจเพิ่ม',shockT:'ระเบิด • Shock (วิ)',refund:'ระเบิด • stack ที่คืน'},role:'damage',n:'คลื่นสายฟ้า',ic:'⚡',cd:2,d:'ใช้ 1 stack: ยิงคลื่นทะลุ ดาเมจ 20 ระยะ 850 ติดเครื่องหมาย 6 วิ • คลื่นหรือ Dash ร่างปกติผ่านเป้าเพิ่มเครื่องหมาย • ครบ 3 รอ 1 วิ แล้วระเบิด 15 ดาเมจ + Shock 0.7 วิ คืน 2 stacks ให้คนที่เติมขีดสุดท้าย',
   cast(p,S){if(!stSpend(p,S.v.cost))return false;p.stSide=-(p.stSide||1);emit({k:'efx',z:'sswing',x:Math.round(p.x),y:Math.round(p.y),h:p.z+1.2,n:p.stSide,id:p.id});stormWaveShoot(p);}});   // ผู้ใช้ 2026-11-10: เลิกโหมดไม้เท้า 6 วิ → คลื่นทันที 1 stack
-function stormWaveShoot(p){const V=SIPH.v;Object.assign(PDEF.swave,{spd:V.spd,life:V.range/V.spd,dmg:V.dmg});const pr=shoot(p,'swave',{sp:'b_storm',dmg:V.dmg,quiet:1});pr.pierce=1;pr.hs=new Set();pr.hw=40;pr.stGod=p.god>0?1:0;}
+function stormWaveShoot(p){const V=SIPH.v;Object.assign(PDEF.swave,{spd:V.spd,life:V.range/V.spd,dmg:V.dmg});const pr=shoot(p,'swave',{sp:'b_storm',dmg:V.dmg,quiet:1});pr.pierce=1;pr.sd=p.stSide||1;pr.hs=new Set();pr.hw=40;pr.stGod=p.god>0?1:0;}
 function stormWaveTargetLive(t){
   if(t.natKind)return G.nature.includes(t)&&natureLive(t);
   if(t.isE)return !t.dead&&G.en.includes(t);
@@ -195,7 +195,7 @@ function stormOrbLaunch(p,x,y,tg){
   emit({k:'efx',z:'sorbgo',x:p.x,y:p.y,h:p.z+1.8,x2:Math.round(x),y2:Math.round(y),n:k,id:p.id,g:god,T:SORBS.v.fly,tg:tg?(tg.isE?'e'+tg.id:tg.id):undefined});
 }
 // Keep the legacy ID and spell index for saved Storm kits.
-Object.assign(PDEF,{swave:{spd:1500,r:16,dmg:25,life:.47,col:'#8fd8ff'}});
+Object.assign(PDEF,{swave:{spd:1900,r:16,dmg:25,life:.45,col:'#8fd8ff'}});
 // Lightning Mark v2 (user 2026-12-01): no mark/burst — a lightning area rides on the chosen ally (or self) and shocks every enemy around them each tick
 const STMARK=defSpell(2,{id:'railgun',v:{cost:3,wait:3,len:700,time:5,r:135,dmg:10,tick:0.5},vn:{cost:'ใช้ stack',wait:'เวลาเลือกเป้า (วิ)',len:'ระยะส่งให้เพื่อน',time:'อยู่นาน (วิ)',r:'รัศมีช็อต',dmg:'ดาเมจต่อครั้ง',tick:'ช็อตทุก (วิ)'},
   n:'Lightning Mark',d:'ใช้ 3 stacks • คลิกซ้ายเล็งเพื่อน หรือคลิกขวาใส่ตัวเอง',fx:'สายฟ้าเกาะตัวคนนั้น 5 วิ ช็อตศัตรูรอบตัว (รัศมี 135) ทุก 0.5 วิ ครั้งละ 10 ดาเมจ',ic:'⚡',role:'support',cd:8,cdLater:true,
