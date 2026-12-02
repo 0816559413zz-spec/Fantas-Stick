@@ -241,7 +241,7 @@ function waterHealTick(p){const W=p.wHeal;if(!W)return;
   if(!p.alive||p.downed){p.wHeal=null;return;}
   const V=WT_HEAL.v;
   while(G.time+1e-6>=W.next&&W.next<=W.until+1e-6){W.next+=V.tick;
-    for(const q of plist())if(q.team===p.team&&q.alive&&!q.downed&&dist2(q,p)<=V.r*V.r&&Math.abs((q.z||0)-(p.z||0))<3)healT(q,V.heal);}
+    for(const q of plist())if(q.team===p.team&&q.alive&&!q.downed&&dist2(q,p)<=V.r*V.r&&Math.abs((q.z||0)-(p.z||0))<3)healT(q,V.heal,p);}
   if(G.time+1e-6>=W.until)p.wHeal=null;}
 const WT_FM=defSpell(WATERP,{id:'tidecaller',v:{t:8,dmg:5,spd:4000},vn:{t:'ลูกผู้ช่วยอยู่ (วิ)',dmg:'ยิงตาม • ดาเมจ',spd:'ยิงตาม • ความเร็ว'},role:'utility',n:'Tidecaller Orb',ic:'🔵',cd:15,d:'เสกลูกน้ำลอยที่ไหล่ 8 วิ • ทุกครั้งที่เราทำดาเมจใส่ศัตรู (การโจมตีอะไรก็ได้) ลูกยิงตามล็อกเป้า โดน 100% ครั้งละ 5',
   cast(p){p.wfam=WT_FM.t;emit({k:'efx',z:'wtfam',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});}}).v;

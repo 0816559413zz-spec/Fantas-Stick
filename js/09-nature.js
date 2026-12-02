@@ -186,7 +186,7 @@ function natureStatus(t){
   }
   const wrap=t.natureWrap;
   if(wrap&&G.time>=wrap.next&&natureLive(t)){
-    if(wrap.next<=wrap.end+1e-7){healT(t,10);wrap.next+=.5;}
+    if(wrap.next<=wrap.end+1e-7){healT(t,10,G.players[wrap.by]);wrap.next+=.5;}
     else t.natureWrap=null;
   }
 }
@@ -272,7 +272,7 @@ function natureHookMove(p,dt){
     hook.latched=true;
     if(!t.natKind){
       t.natureCoilEnd=G.time+3;
-      if(t.team===p.team)t.natureWrap={end:G.time+3,next:G.time+.5};
+      if(t.team===p.team)t.natureWrap={end:G.time+3,next:G.time+.5,by:p.id};
       else{addRoot(t,(hook.end-G.time)+NAT_DASH.root);t.natureCoilEnd=G.time+(hook.end-G.time)+NAT_DASH.root;if(p.ndN<NAT_DASH.n)p.ndT=Math.min(p.ndT,NAT_DASH.hitCd);}   // enemy: bound in thorns, pulled to us
       natureEmit('coil',{...t,h:cH(t)},{id:t.isE||t.isM?null:t.id,ally:t.team===p.team});
     }
@@ -358,7 +358,7 @@ function natureDamage(o,amt,owner){
 function natureEnd(o,broke){
   if(o.dead)return;
   o.dead=true;
-  if(o.natKind==='tree'&&broke)for(const p of plist())if(p.team===o.team&&natureLive(p)&&natureTreeReach(o,p))healT(p,125);
+  if(o.natKind==='tree'&&broke)for(const p of plist())if(p.team===o.team&&natureLive(p)&&natureTreeReach(o,p))healT(p,125,G.players[o.owner]);
   natureEmit('plant_end',o,{kind:o.natKind,broke,wall:o.wall,a:o.a,mode:o.mode});
 }
 function natureTurret(o,p){
@@ -403,7 +403,7 @@ function naturePeaSplash(pr){
 // then roots burst there 0.6 s later: 10 damage + 30% slow for 1 s to anyone still inside the 50-unit mark.
 const NAT_TREE={heal:5,rootEvery:3,warn:.6,rootR:50,rootDmg:10,slow:.7,slowT:1};
 function natureTreeTick(o,p){
-  if(G.time>=(o.healAt||0)){o.healAt=G.time+1;for(const t of plist())if(t.team===o.team&&natureLive(t)&&natureTreeReach(o,t))healT(t,NAT_TREE.heal);}
+  if(G.time>=(o.healAt||0)){o.healAt=G.time+1;for(const t of plist())if(t.team===o.team&&natureLive(t)&&natureTreeReach(o,t))healT(t,NAT_TREE.heal,G.players[o.owner]);}
   if(!o.rootAt)o.rootAt=G.time+1;
   if(G.time>=o.rootAt){o.rootAt+=NAT_TREE.rootEvery;
     for(const t of foesOf(o.team)){if(!natureLive(t)||!natureTreeReach(o,t))continue;const h=groundH(t.x,t.y,t.z??t.h);(o.roots||(o.roots=[])).push({x:t.x,y:t.y,h,at:G.time+NAT_TREE.warn});natureEmit('rootwarn',{x:t.x,y:t.y,h},{r:NAT_TREE.rootR,t:NAT_TREE.warn});}}
@@ -439,7 +439,7 @@ function natureUpdate(dt){
     o.healAt+=1;
     if(o.mode)continue;
     for(const t of [...plist().filter(q=>q.team===o.team),...naturePlants(p,'turret'),o]){
-      if(natureLive(t)&&natureDist(o,t)<=NAT.lotusRange&&natureSight(o,t,natureHead(o),cH(t)))healT(t,5);
+      if(natureLive(t)&&natureDist(o,t)<=NAT.lotusRange&&natureSight(o,t,natureHead(o),cH(t)))healT(t,5,G.players[o.owner]);
     }
   }
   G.nature=G.nature.filter(o=>!o.dead);

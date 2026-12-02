@@ -277,6 +277,7 @@ function updatePlayer(p,dt,acting){
   if(p.frostCut)frostCutTick(p,dt);
   if(p.hover>0){p.hover-=dt;if(p.hover<=0||!(p.kindle>0))p.hover=0;}
   if(p.slideT>0)p.slideT-=dt;
+  if(p.alive&&!p.downed)ultPts(p,ULTG.time*dt);   // ult gauge fills slowly by itself
   if(p.cryo>0){p.cryo-=dt;p.inv=Math.max(p.inv,0.05);p.cryoTk-=dt;if(p.cryoTk<=0){p.cryoTk=0.5;healT(p,CRYO.v.heal);}if(p.cryo<=0){p.inv=0;emit({k:'efx',z:'cryoend',x:p.x,y:p.y,h:p.z+1,id:p.id});}}
   if(p.blzFill>0){const BV=BLAZEF.v,d=Math.min(dt,p.blzFill);p.blzFill-=dt;if(p.blaze>0&&p.alive&&!p.downed){p.fheat=Math.min(PHEAT.per*PHEAT.max,(p.fheat||0)+PHEAT.per*BV.heatCast*d/BV.heatFill);p.fheatT=G.time;}}   // Blazeform cast: Heat fills up over heatFill s (user 2026-11-30)
   if(p.blaze>0&&p.alive&&!p.downed){p.blzTk=(p.blzTk||0)-dt;if(p.blzTk<=0){p.blzTk=0.5;p.blzN=(p.blzN|0)+1;const BV=BLAZEF.v;for(const t of foesIn(p.team,p.x,p.y,BV.r,p.z+3)){damage(t,BV.aura,p.id,'burn');if(!p.blzHit)p.blzHit=new Set();if(!p.blzHit.has(t)){p.blzHit.add(t);addBurn(t,BV.burn,p.id);}}}}
