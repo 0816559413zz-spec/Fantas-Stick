@@ -227,12 +227,13 @@ function darkBasic(p,inp,dt,setCd){
   });
 }
 const DARK_MARK=defSpell(DARKP,{id:'darkmark',n:'Death Sentence',ic:'✖',role:'builder',cd:10,
-  v:{range:700,speed:1600,height:150,width:70},d:'ชาร์จแล้วฟันคลื่นเคียวแนวนอนเพื่อติดตราเงา พลาด = คูลดาวน์ครึ่งเดียว',
+  v:{range:700,speed:1600,height:150,width:70},d:'เดินที่ความเร็ว 50% ระหว่างชาร์จ แล้วฟันคลื่นเคียวแนวนอนเพื่อติดตราเงา พลาด = คูลดาวน์ครึ่งเดียว',
   cast(p,S){
-    const d=darkState(p),flow=darkFlow(p);
+    const d=darkState(p),flow=darkFlow(p),prep=flow?0:DARK_V.markPrep;
+    d.markWindUntil=G.time+prep;
     darkReveal(p);
     darkEvent(p,'darkmarkwind',{flow});
-    darkQueue(p,flow?0:DARK_V.markPrep,()=>{
+    darkQueue(p,prep,()=>{
       const aim=darkAim(p);
       const cast=G.time;
       for(const [index,offset] of (flow?[-.26,0,.26]:[0]).entries()){

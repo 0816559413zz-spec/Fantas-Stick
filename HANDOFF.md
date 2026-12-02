@@ -18,6 +18,8 @@
 
 **Healing Tide look v2 (2026-12-01, review #219):** smaller orb just above the palm (toon water ball + glow that brightens), floor = toon water shader (flowing cel bands blue/cyan/light, thin white foam lines, wavy white rim, soft ripple), water lines use the Water skills' `fxToonWaterMat` on a thicker tube.
 
+**Darkness Death Sentence: walk at 50% while charging (2026-12-02):** `DARK_MARK.cast` sets `p.dark.markWindUntil` = end of the charge (`DARK_V.markPrep`, 0 in flow); `updatePlayer` (js/11-host.js) walks at 0.5 speed until then (not while flying); reset with the other dark state on death/kit change.
+
 **NEXT: Storm ult Thunder Flash (2026-12-01, designed, NOT coded yet):** the user replaced God Lightning with a new ult. Full spec + code plan: `designs/storm.md` section "อัลติใหม่ Thunder Flash". Summary: 6 instant 3D zigzag blinks in a front cone (300 long, 90°) over 0.8 s, 4 hits × 15, invulnerable, return to start, Dash refilled to 3, 2 charges at 20 s each, every 20 damage dealt = -1 s, yellow lightning body + yellow tail. No ragdoll. Start here next session.
 
 **Ring of Embers = walk-through wall (2026-12-01, review wait):** `RINGE` (js/06-pyro.js) no longer traps anyone. `updateERings` keeps `R.side` (inside or not) per foe; when it flips (walk out OR in) the foe gets `addOnFire(t,3,1)` (+1 Burn every 1 s for 3 s) and `addSlow(0.7,2)`, at most once per 1 s (`R.cd`). Push-back, 10 dmg and in-ring slow removed. Above the wall height still ignored. Landing VFX (js/25-efx.js `ering`): no ground cracks (`fireCrackWeb`) and no rock chunks any more, only rune + scorch. Headless: out = slow 30% 2 s + on fire 3 s; re-cross within 1 s = nothing; after cd = again.
