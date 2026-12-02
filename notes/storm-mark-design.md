@@ -1,6 +1,6 @@
 # Storm wave mark — design (2026-12-02)
 
-User picked this direction in chat ("ชิด 2 almost good"). Not final: polish pass still open.
+User picked this direction in chat ("ชิด 2 almost good") and approved the in-game v3 ("ok approve", 2026-12-02).
 
 Reference picture: `notes/storm-mark-ref.svg` (explanation, not the game asset).
 
