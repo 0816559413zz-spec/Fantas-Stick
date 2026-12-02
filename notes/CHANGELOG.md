@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-02 Earth: rocks hit harder and come back faster (dmg 10→15, throw every 0.5 s, refill 1 s per rock).
 - 2026-12-02 Storm fix: clicking fast no longer makes the lightning beam hit every frame.
 - 2026-12-02 Storm ult stores 2 charges (40 points each).
 - 2026-12-02 Ult gauge: same points for every class (time, damage dealt, ally heals, capture zone, kills, assists); each ult has its own cost (Darkness 60 … Nature/Light 130, Storm 40). No more gauge from taking damage.

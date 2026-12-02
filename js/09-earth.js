@@ -91,7 +91,7 @@ function earthReset(p){p.ehp=ERV.sh;p.stdB=0;p.eShT=0;p.epn=null;p.esb=null;p.au
 // ---------- ท่าพื้นฐาน (คลิกซ้าย) ----------
 // BA (user 2026-11-24): no Stand. A ring of rocks floats behind the back; each shot throws one (splash), the ring refills
 // one rock at a time. Hold = keep throwing every `rate` s while rocks last. No charged attack any more.
-const EROCK={max:8,rate:0.7,refill:1.8,splash:34,dmg:10};
+const EROCK={max:8,rate:0.5,refill:1.0,splash:34,dmg:15};   // TTK pass 2026-12-02: dmg 10→15, rate 0.7→0.5, refill 1.8→1.0
 function earthRockTick(p,dt){if(p.erk===undefined)p.erk=EROCK.max;if(p.erk<EROCK.max&&!p.erBar)p.erk=Math.min(EROCK.max,p.erk+dt/(p.erkFast>G.time?BARRAGE.v.refill/EROCK.max:EROCK.refill));}
 function earthRockSplash(pr){if(pr.splashed)return;pr.splashed=1;const o=G.players[pr.owner];if(!o)return;
   for(const t of foesIn(o.team,pr.x,pr.y,EROCK.splash,pr.h+3,pr.h-3)){const z=t.isE?(t.h||0):(t.z||0);if(Math.abs(z+1-pr.h)<2.6&&aoeHit(o,t,EROCK.dmg))earthStoneHit(t);}

@@ -7,7 +7,7 @@ await HL.solo({kit:'0'});const G=WD.G;
 for(let i=0;i<160;i++){HL.step(1);await HL.sleep(20);if(i>30&&!WD.warm.busy&&!WD.warm.q.length)break;}
 const ONLY=(new URLSearchParams(location.search).get('only')||'').split(',').filter(Boolean);
 const P=WD.PATHS.map((p,i)=>p.off?-1:i).filter(i=>i>=0&&WD.SPELL_LIST.some(s=>s.path===i&&!s.ult)&&(!ONLY.length||ONLY.includes(WD.PATHS[i].id)));
-const q0=new URLSearchParams(location.search);const SCRIPT=q0.get('ttk')!=='bot',DIST=+(q0.get('dist')||150);const a=G.players.ttkA||WD.addPlayer('ttkA','A',null,null,'0'),b=G.players.ttkB||WD.addPlayer('ttkB','B',null,null,'0');
+const q0=new URLSearchParams(location.search);const SK=(q0.get('skills')||'').split(',').filter(Boolean),HOLD=q0.has('hold'),SCRIPT=q0.get('ttk')!=='bot',DIST=+(q0.get('dist')||150);const a=G.players.ttkA||WD.addPlayer('ttkA','A',null,null,'0'),b=G.players.ttkB||WD.addPlayer('ttkB','B',null,null,'0');
 const keep=G.order.slice();G.order=[a.id,b.id];WD.balArena(true);
 const RUNS=3,MAXT=20,out={};
 for(const pi of P){const id=WD.PATHS[pi].id,ts=[];let dealt=0;G.balDmg={};G.balWho={};
@@ -17,7 +17,7 @@ for(const pi of P){const id=WD.PATHS[pi].id,ts=[];let dealt=0;G.balDmg={};G.balW
     a.team=0;b.team=1;a.bot=SCRIPT?false:true;a.ai=null;b.bot=true;b.ai=null;const me=HL.me();b.x=me.x+DIST;b.y=me.y;a.x=me.x;a.y=me.y;a.inp=a.inp||{};a.inp.c=a.inp.c||{};
     const cx=G.W?G.W/2:2000,cy=G.H?G.H/2:2000;
     G.proj=[];G.zones=[];G.strikes=[];G.walls=[];G.chan=[];G.mins=[];G.nature=[];G.wdb=[];G.wtl=[];G.erings=[];G.ices=[];G.waves=[];G.glac=[];G.eso=[];G.edust=[];G.en=[];G.sballs=[];G.sdomes=[];G.slines=[];G.sorbs=[];G.ph='play';
-    let t=0,f=0;while(t<MAXT){b.stun=0.2;b.vx=b.vy=0;b.inv=0;a.ult=0;b.x=me.x+DIST;b.y=me.y;if(SCRIPT){const I=a.inp;I.ax=b.x;I.ay=b.y;I.ah=1.1;I.mx=I.my=0;a.ang=Math.atan2(b.y-a.y,b.x-a.x);I.fire=(f++&1);if(f%6===0)for(const k of ['q','e','r','f'])if(!(a.cd[k]>0))I.c[k]=(I.c[k]|0)+1;}WD.hostTick(1/60);t+=1/60;if(!b.alive||b.hp<=0)break;}
+    let t=0,f=0;while(t<MAXT){b.stun=0.2;b.vx=b.vy=0;b.inv=0;a.ult=0;b.x=me.x+DIST;b.y=me.y;if(SCRIPT){const I=a.inp;I.ax=b.x;I.ay=b.y;I.ah=1.1;I.mx=I.my=0;a.ang=Math.atan2(b.y-a.y,b.x-a.x);I.fire=HOLD?1:(f++&1);if(f%6===0)['q','e','r','f'].forEach((k,ki)=>{if(SK.length&&!SK.includes(a.kitIds[ki]))return;if(!(a.cd[k]>0))I.c[k]=(I.c[k]|0)+1;});}WD.hostTick(1/60);t+=1/60;if(!b.alive||b.hp<=0)break;}
     ts.push(b.alive&&b.hp>0?null:+t.toFixed(2));dealt+=200-Math.max(0,b.alive?b.hp:0);
   }
   const ok=ts.filter(x=>x!==null),avg=ok.length?ok.reduce((s,x)=>s+x,0)/ok.length:null;

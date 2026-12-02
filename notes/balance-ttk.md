@@ -19,3 +19,9 @@ Run 2 (after the Storm beam click-spam fix, ult blocked):
 | Earth | — | 13.9 | **13.9** | rock basic splash |
 
 Run 1 had Storm at 2.0 s: bug — clicking fast restarted the beam tick so it hit every other frame. Fixed in js/08-storm.js (`stormBasic` keeps `bTk` across clicks).
+
+## Rule (user 2026-12-02)
+Not every class must hit 4 s. Playmaker/control classes (Earth) are meant to kill slower.
+
+## Earth pass (2026-12-02, user: stop here)
+Basic rock (`EROCK`, js/09-earth.js; Stone Barrage uses the same rocks): dmg 10→15, rate 0.7→0.5 s, refill 1.8→1.0 s per rock. TTK 13.9 → script (Barrage + held basic) 5.6 s (best 4.2), bot 6.9 s. Tool flags used: `&hold&skills=stonebarrage`.
