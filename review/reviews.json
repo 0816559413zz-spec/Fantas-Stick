@@ -4555,6 +4555,24 @@
    ],
    "feedback": "",
    "reply": "ทำแล้ว รอดู"
+  },
+  {
+   "id": 225,
+   "title": "Storm: เครื่องหมายคลื่นแบบใหม่ (รูป PNG + ไฟช็อตก่อนระเบิด)",
+   "text": "รูปจากไฟล์ assets/fx/tex/storm_mark.png (ไม่วาดด้วยโค้ด): สายฟ้าซ้าย-ขวาเฉียงลงชิดลูกศรกลางที่ชี้ลงหัว สีขาวกลาง→ทองขอบ ติดไฟซ้าย→กลาง→ขวา • ครบ 3: ทองค่อยๆ เป็นฟ้า สั่นแรงขึ้น ไฟช็อตถี่ขึ้น 1 วิ แล้วแตกกระจาย (VFX Studio: storm/mark_charge, storm/mark_burst) • ดูได้: โหมดฝึก Storm ยิงคลื่นใส่หุ่น 3 ครั้ง",
+   "kind": "VFX",
+   "who": "Storm",
+   "status": "ok",
+   "created": "2026-12-02T16:00:00",
+   "updated": "2026-12-02T16:30:00",
+   "imgs": [],
+   "links": [
+    "/shots/storm_mark3_zoom.gif",
+    "/shots/storm_mark3_crop.jpg",
+    "/shots/storm_mark_atlas.jpg"
+   ],
+   "feedback": "ok approve (ผู้ใช้อนุมัติในแชต 2026-12-02)",
+   "reply": "ทำแล้ว รอดู"
   }
  ]
 }

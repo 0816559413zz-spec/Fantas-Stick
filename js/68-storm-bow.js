@@ -237,41 +237,46 @@ function stormWaveBurstTick(dt){
   }
 }
 const _smkEye=new THREE.Vector3(),_smkRot=new THREE.Quaternion();
-// Wave marks v2 (user 2026-12-02): always 3 slots above the head, apart (no links): left chevron, middle bolt (bigger,
-// different symbol), right chevron. Each mark lights the next slot left -> middle -> right; unlit slots stay dim.
-const SMK_TEX={};
-function smkTex(k){if(SMK_TEX[k])return SMK_TEX[k];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.strokeStyle='#fff';x.lineJoin='round';x.lineCap='round';
-  const path=()=>{x.beginPath();if(k==='bolt'){x.moveTo(38,6);x.lineTo(17,36);x.lineTo(30,36);x.lineTo(25,58);x.lineTo(47,26);x.lineTo(34,26);x.closePath();}else{const d=k==='L'?1:-1;x.moveTo(32+11*d,12);x.lineTo(32-9*d,32);x.lineTo(32+11*d,52);}};
-  x.strokeStyle='#000';x.lineWidth=k==='bolt'?9:19;path();x.stroke();   // dark outline: readable on a bright sky (colour tint keeps it black)
-  x.strokeStyle='#fff';x.lineWidth=10;path();if(k==='bolt')x.fill();else x.stroke();
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return SMK_TEX[k]=t;}
-const SMK_SLOT=[{k:'L',x:-.6,s:.42},{k:'bolt',x:0,s:.6},{k:'R',x:.6,s:.42}];
+// Wave marks v3 (user 2026-12-02, notes/storm-mark-design.md): picture asset assets/fx/tex/storm_mark.png (tools/storm-mark-gen.py),
+// not drawn in code. 3 pieces above the head lighting left -> middle -> right: side bolts (right one mirrored for the left) strike
+// down toward a middle arrowhead that points at the head. Full (primed): gold fades to cyan and shakes harder; fx storm/mark_charge
+// crackles round it (bind.json efx:smark) and storm/mark_burst blows it apart on the boom (efx:smkboom).
+const SMK_ATLAS={tex:null,cells:{}};
+function smkCell(col,row,flip){const k=col+'_'+row+(flip?'f':'');if(SMK_ATLAS.cells[k])return SMK_ATLAS.cells[k];
+  if(!SMK_ATLAS.tex){const t=new THREE.TextureLoader().load('assets/fx/tex/storm_mark.png?v='+(((FXR.index.tex||{}).storm_mark||{}).v||''));t.colorSpace=THREE.SRGBColorSpace;t.userData.keep=true;SMK_ATLAS.tex=t;}
+  const t=SMK_ATLAS.tex.clone();t.repeat.set(flip?-1/2:1/2,1/3);t.offset.set((col+(flip?1:0))/2,1-(row+1)/3);   // flip = mirrored in the UVs (a negative sprite scale gets culled)
+  t.userData.keep=true;return SMK_ATLAS.cells[k]=t;}
+const SMK_S=1.4,SMK_SLOT=[{c:0,x:-.32,y:-.01,s:.77,flip:-1},{c:1,x:0,y:0,s:.71,flip:1},{c:0,x:.32,y:-.01,s:.77,flip:1}];
+function smkSprite(col,row,flip){const m=new THREE.SpriteMaterial({map:smkCell(col,row,flip),transparent:true,depthWrite:false,depthTest:false,toneMapped:false});const sp=new THREE.Sprite(m);sp.renderOrder=20;return sp;}
 function stormMarkSet(id,n,prime=0,god=false){
   const o=PM3.get(id)||EM3.get(id)||MM3.get(id)||NAT_VIEW.get(id);if(!o?.g)return;
   let M=SMK.get(id);
   if(!M){const g=new THREE.Group();
-    const slots=SMK_SLOT.map(S=>{const glow=new THREE.Sprite(glowMat('#ffd23a',.8));glow.visible=false;
-      const sym=new THREE.Sprite(new THREE.SpriteMaterial({map:smkTex(S.k),transparent:true,depthWrite:false,depthTest:false,toneMapped:false}));sym.renderOrder=20;sym.position.x=glow.position.x=S.x;g.add(glow,sym);return {glow,sym,S};});
+    const slots=SMK_SLOT.map(S=>{const f=S.flip<0,gold=smkSprite(S.c,0,f),cyan=smkSprite(S.c,1,f),off=smkSprite(S.c,2,f);g.add(off,gold,cyan);return {gold,cyan,off,S};});
     o.g.add(g);M={g,slots};SMK.set(id,M);}
-  M.god=!!god;M.n=n;M.prime=prime;M.until=FIRE_U.time.value+(prime?prime+.25:SIPH.v.markT);M.pop=.22;
-  for(const q of M.slots)q.glow.material=glowMat(god?'#22d9ff':'#ffd23a',.8);
+  const now=FIRE_U.time.value;
+  M.god=!!god;M.n=n;M.prime=prime;M.t0=now;M.until=now+(prime?prime+.25:SIPH.v.markT);M.pop=.22;
 }
 function stormMarkClear(id){
   const M=SMK.get(id);if(!M)return;
-  M.g.removeFromParent();for(const q of M.slots)q.sym.material.dispose();SMK.delete(id);
+  M.g.removeFromParent();for(const q of M.slots)for(const sp of [q.gold,q.cyan,q.off])sp.material.dispose();SMK.delete(id);
 }
-const _smkOn=new THREE.Color(),_smkOff=new THREE.Color('#8a93a3');
 function stormMarkTick(dt){
   const now=FIRE_U.time.value;
   for(const [id,M] of SMK){
     const parent=M.g.parent;
     if(now>M.until||!parent?.parent){stormMarkClear(id);continue;}
-    M.pop=Math.max(0,M.pop-dt);M.g.position.set(0,2.6,0);   // above the head, sprites face the camera
-    const pulse=M.prime?(.5+.5*Math.sin(now*26)):(M.until-now<1?.35+.65*Math.abs(Math.sin(now*12)):0);
-    _smkOn.set(M.god?'#6ff0ff':'#ffe14a').multiplyScalar(2.2+pulse*1.2);
-    M.slots.forEach((q,i)=>{const on=i<M.n,top=on&&i===M.n-1;
-      q.sym.material.color.copy(on?_smkOn:_smkOff);q.sym.material.opacity=on?1:.7;
-      q.sym.scale.setScalar(q.S.s*(1+(top?M.pop*2.2:0)+(on?.12*pulse:0)));
-      q.glow.visible=on;q.glow.scale.setScalar(q.S.s*1.5*(1+.25*pulse));});
+    M.pop=Math.max(0,M.pop-dt);
+    const u=M.prime?clamp((now-M.t0)/M.prime,0,1):0;   // 0..1 through the charge before the boom
+    const sh=M.prime?(.015+.07*u*u):0;                  // shake grows toward the burst
+    M.g.position.set(rnd(-sh,sh),2.85+rnd(-sh,sh),rnd(-sh,sh));
+    const blink=!M.prime&&M.until-now<1?.35+.65*Math.abs(Math.sin(now*12)):1;   // about to expire
+    const cy=M.god?1:M.prime?Math.min(1,u*1.4):0;     // gold -> cyan while charging (god = cyan)
+    const flick=M.prime?1+(.06+.18*u)*Math.sin(now*(40+50*u)):1;
+    M.slots.forEach((q,i)=>{const on=i<M.n,top=on&&i===M.n-1,S=q.S;
+      const sc=S.s*SMK_S*(1+(top?M.pop*2.2:0)+(M.prime?.12*u:0))*flick;
+      for(const sp of [q.gold,q.cyan,q.off]){sp.position.set(S.x*SMK_S,S.y*SMK_S,0);sp.scale.set(sc,sc,1);}
+      q.off.visible=!on;q.gold.visible=on&&cy<1;q.cyan.visible=on&&cy>0;
+      q.gold.material.opacity=blink*(1-cy);q.cyan.material.opacity=blink*cy;});
   }
 }
