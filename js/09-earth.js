@@ -7,8 +7,8 @@
 // =====================================================================
 // Tectonic Crush: Stand ดันช้า (TECT.v.push) แล้วกำแพงปิดเร็ว (TECT.v.slide) • ERV.env = ตัวคูณความแรงพังบ้าน/ของของทุกสกิลสายดิน (ผู้ใช้ 2026-10-21)
 const EARTH=6;   // ตัวเลขของสายดิน: ERV (ท่าพื้นฐาน/โล่/Dash) + v:{...} ของแต่ละสกิล — ปรับได้ใน tune.html / F8
-PATHS.push({id:'earth',n:'สายดิน',ic:'⛰️',col:'#c9a36a',d:'สถาปนิกสนามรบ — Stand หินต่อยแทนเรา ถือโล่ 300 สร้างกำแพง/เสา/เนิน แล้วผลักศัตรูให้ชนของแข็ง',
-  combo:'Stonebreaker ผลักศัตรูชนกำแพง (กำแพงแผนที่ / Tectonic Crush / เสา Wrath / กำแพงโดเมน) = +20 ดาเมจ สตัน 2 วิ • Mud Swamp ช้า 50% ห้าม Dash แล้ว Crush กำแพงหนีบ 80 • Dust Burst บังสายตาศัตรู • Terra Auger ชาร์จ 3 ระดับ • โล่แตก = Stand หาย 10 วิ'});
+PATHS.push({id:'earth',n:'สายดิน',ic:'⛰️',col:'#c9a36a',d:'สถาปนิกสนามรบ (playmaker) — ปาหินจากวงหิน 8 ก้อน สร้างกำแพง เกาะลอย บ่อโคลน คุมพื้นที่เปิดเกมให้ทีม (ฆ่าช้ากว่าสายตี)',
+  combo:'Stone Mark มาร์คศัตรู → ปาหิน (BA / Stone Barrage) ใส่จนครบ 5 ชั้น = กลายเป็นหิน 1 วิ • Mud Swamp ช้า 50% ห้าม Dash • Rampart กำแพงบังกระสุน • Terra Isle เกาะลอยยืนยิงจากที่สูง • Wrath ปาเสา 100 + บึงโคลน'});
 const ERV=PATHS[EARTH].v={sh:300,shDelay:3,shRegen:4.5,standOff:10,punch:10,punchR:500,punchCd:0.8,punchDelay:0.34,rockCd:0.35,cbHold:0.25,cbCharge:2,cbDmg:50,cbR:180,cbShardDmg:20,cbStun:0,cbKnock:300,cbCd:6,cbSlow:0.6,
   rampT:1.2,rampSp:500,rampDmg:15,rampStun:0,rampKnock:350,rampCd:8,slamR:150,slamDmg:20,slamStun:0,slamKnock:300,boostDist:400,boostR:120,boostKnock:900,boostCd:6,env:2.5};
 PATHS[EARTH].vn={sh:'โล่ Stand • HP',shDelay:'โล่ • เริ่มฟื้นหลังไม่ใช้ (วิ)',shRegen:'โล่ • ฟื้นต่อวิ',standOff:'โล่แตก • Stand หาย (วิ)',punch:'หมัด Stand • ดาเมจ',punchR:'หมัด Stand • ระยะล็อก',punchCd:'หมัด Stand • เว้น (วิ)',punchDelay:'หมัด Stand • หน่วงก่อนโดน (วิ)',rockCd:'หินเล็ก (Stand แตก) • เว้นยิง (วิ)',
@@ -213,7 +213,7 @@ function earthStoneHit(t){if(!(t.stMk>G.time)||!t.alive&&t.alive!==undefined)ret
 function earthStoneSnap(t){const m=t.stMk>G.time,s=t.stoneT>G.time;if(!m&&!s)return 0;return (m?1+(t.stnS||[]).filter(x=>G.time-x<SMARK.v.win).length:0)+(s?10:0);}
 
 // ---------- สกิล 2: Mud Swamp ----------
-const MUDS=defSpell(EARTH,{id:'mudswamp',v:{range:600,r:120,warn:0.5,time:5,slow:0.5},vn:{range:'ระยะเล็ง',r:'รัศมี',warn:'วงเตือน (วิ)',time:'อยู่นาน (วิ)',slow:'ศัตรู • ความเร็ว (เท่า)'},role:'control',n:'Mud Swamp',ic:'🟤',cd:12,d:'เล็งพื้นระยะ 600 วงเตือน 0.5 วิ แล้วเป็นบ่อโคลนรัศมี 120 นาน 5 วิ (โดนเฉพาะศัตรู)',fx:'ศัตรูในโคลน: ช้าลง 50% ใช้ Dash/กระโดดไม่ได้ ขาจมโคลน • ไม่มีดาเมจ • ใช้ได้แม้ Stand แตก',
+const MUDS=defSpell(EARTH,{id:'mudswamp',v:{range:600,r:120,warn:0.5,time:5,slow:0.5},vn:{range:'ระยะเล็ง',r:'รัศมี',warn:'วงเตือน (วิ)',time:'อยู่นาน (วิ)',slow:'ศัตรู • ความเร็ว (เท่า)'},role:'control',n:'Mud Swamp',ic:'🟤',cd:12,d:'เล็งพื้นระยะ 600 วงเตือน 0.5 วิ แล้วเป็นบ่อโคลนรัศมี 120 นาน 5 วิ (โดนเฉพาะศัตรู)',fx:'ศัตรูในโคลน: ช้าลง 50% ใช้ Dash/กระโดดไม่ได้ ขาจมโคลน • ไม่มีดาเมจ',
   cast(p,S){if(p.aug||p.ramp)return false;const V=S.v,o=aimPoint(p,V.range),mh=surfH(p,o.x,o.y);
     addStrike({x:o.x,y:o.y,r:V.r,t:V.warn,col:'#8a6a3a',fn(){addZone({x:o.x,y:o.y,h:mh,r:V.r,t:V.time,tick:0.15,owner:p.id,team:p.team,kind:'mud',hit(t){addSlow(t,V.slow,0.3);t.mudT=Math.max(t.mudT||0,0.3);}});}});}});
 
@@ -224,7 +224,7 @@ const TECT={v:{len:300,gap:240,hp:200,crush2:80,crush1:40,push:1.0,slide:0.06,kn
 // ---------- สกิล 3: Stone Barrage — ปาหินทั้งวงหลังตัวออกไปรัว ๆ (ไม่ตรงเป้า 100% ส่ายนิด ๆ) แล้ววงเติมเต็มเร็วในไม่กี่วิ
 const BARRAGE=defSpell(EARTH,{id:'stonebarrage',v:{gap:0.045,spread:0.09,wob:1.6,refill:1.0},
   vn:{gap:'ห่างระหว่างก้อน (วิ)',spread:'กระจาย (เรเดียน)',wob:'ส่ายกลางอากาศ',refill:'เติมเต็มวงใน (วิ)'},
-  role:'finisher',n:'Stone Barrage',ic:'🪨',cd:9,d:'ปาหินทั้งวงหลังตัวออกไปรัว ๆ ตามจุดเล็ง (ส่ายนิด ๆ ไม่ตรงเป้าทุกก้อน) ก้อนละ 10 ระเบิดกระจาย • แล้ววงหินเติมเต็มใน ~1 วิ',
+  role:'finisher',n:'Stone Barrage',ic:'🪨',cd:9,d:'ปาหินทั้งวงหลังตัวออกไปรัว ๆ ตามจุดเล็ง (ส่ายนิด ๆ ไม่ตรงเป้าทุกก้อน) ก้อนละ 15 ระเบิดกระจาย • แล้ววงหินเติมเต็มใน ~1 วิ',
   cast(p,S){if(p.aug||p.ramp||p.ecb||p.wr||p.erBar)return false;earthRockTick(p,0);const n=Math.max(1,Math.floor(p.erk||0));p.erBar={left:n,t:0};
     emit({k:'efx',z:'erockbar',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n,id:p.id});}});
 function earthBarrageTick(p,dt){const B=p.erBar;if(!B)return;B.t-=dt;
@@ -320,7 +320,7 @@ const WRATH_READY_T=.24;
 const WRATH_THROW_SWING_T=.16;
 const WRATH_DRAW_T=1.6;
 const WRATH_HEAD=5;   // pillar height above the caster (m)
-const WRATH=defSpell(EARTH,{id:'wrath',v:{charge:.65,lift:.58,aimT:5,height:12,side:240,wind:WRATH_DRAW_T+WRATH_THROW_SWING_T,drop:.14,settle:.30,range:700,maxRange:900,r:400,hit:100,knock:900,pilHp:300,mud:8,mudSlow:0.5,every:2,spk:30,warn:0.5,sr:55,env:50},vn:{charge:'ชาร์จบนพื้น (วิ)',lift:'หินดันขึ้น (วิ)',aimT:'เวลาเลือกจุด (วิ)',height:'ความสูงจากจุดเริ่ม',side:'ขยับด้านข้าง • ความเร็ว',wind:'ง้าง (วิ)',drop:'เสาบิน (วิ)',settle:'คืนท่า (วิ)',range:'ระยะปาเสา (บอท)',maxRange:'ระยะปาเสาไกลสุด',r:'รัศมีบึงโคลน/แรงกระแทก',hit:'แรงกระแทก • ดาเมจ',knock:'แรงกระแทก • กระเด็น',pilHp:'เสา • HP',mud:'บึงโคลน • นาน (วิ)',mudSlow:'บึงโคลน • ความเร็วศัตรู (เท่า)',every:'หินแหลม • ทุก (วิ)',spk:'หินแหลม • ดาเมจ',warn:'หินแหลม • เตือน (วิ)',sr:'หินแหลม • รัศมี',env:'เสาตก • พังบ้าน/ของ (×ตัวคูณ)'},role:'ult',ult:true,n:'Wrath',ic:'🗿',cd:0,d:'ชาร์จบนพื้น แล้วหินดันขึ้นฟ้า • เล็งพื้นและคลิกให้ Stand ปาเสาลงจุดที่เลือก • เสาปักพื้น (HP 300) กระแทก 100 ดาเมจในรัศมี 400 แล้วเกิดบึงโคลน 8 วิ พร้อมหนามตามศัตรู',fx:'แรงกระแทก 100 + กระเด็น • บึงโคลนทำให้ศัตรูช้า 50% และใช้ Dash ไม่ได้ • หนามมีวงเตือน 0.5 วิ • ใช้ได้แม้ Stand แตก (Stand กลับมาทันที โล่เต็ม)',
+const WRATH=defSpell(EARTH,{id:'wrath',v:{charge:.65,lift:.58,aimT:5,height:12,side:240,wind:WRATH_DRAW_T+WRATH_THROW_SWING_T,drop:.14,settle:.30,range:700,maxRange:900,r:400,hit:100,knock:900,pilHp:300,mud:8,mudSlow:0.5,every:2,spk:30,warn:0.5,sr:55,env:50},vn:{charge:'ชาร์จบนพื้น (วิ)',lift:'หินดันขึ้น (วิ)',aimT:'เวลาเลือกจุด (วิ)',height:'ความสูงจากจุดเริ่ม',side:'ขยับด้านข้าง • ความเร็ว',wind:'ง้าง (วิ)',drop:'เสาบิน (วิ)',settle:'คืนท่า (วิ)',range:'ระยะปาเสา (บอท)',maxRange:'ระยะปาเสาไกลสุด',r:'รัศมีบึงโคลน/แรงกระแทก',hit:'แรงกระแทก • ดาเมจ',knock:'แรงกระแทก • กระเด็น',pilHp:'เสา • HP',mud:'บึงโคลน • นาน (วิ)',mudSlow:'บึงโคลน • ความเร็วศัตรู (เท่า)',every:'หินแหลม • ทุก (วิ)',spk:'หินแหลม • ดาเมจ',warn:'หินแหลม • เตือน (วิ)',sr:'หินแหลม • รัศมี',env:'เสาตก • พังบ้าน/ของ (×ตัวคูณ)'},role:'ult',ult:true,n:'Wrath',ic:'🗿',cd:0,d:'ชาร์จบนพื้น แล้วหินดันขึ้นฟ้า • เสาหินเกิดเหนือตัว เล็งพื้นแล้วคลิก = เหวี่ยงไม้ปาเสาลงจุดที่เลือก • เสาปักพื้น (HP 300) กระแทก 100 ดาเมจในรัศมี 400 แล้วเกิดบึงโคลน 8 วิ พร้อมหนามตามศัตรู',fx:'แรงกระแทก 100 + กระเด็น • บึงโคลนทำให้ศัตรูช้า 50% และใช้ Dash ไม่ได้ • หนามมีวงเตือน 0.5 วิ',
   cast(p){if(p.fly||p.z>groundH(p.x,p.y,p.z)+.10)return false;
     if(p.aug)p.aug=null;if(p.ramp)earthRampEnd(p,true);p.crush=null;p.ecb=null;p.epn=null;p.esb=null;p.eHold=0;
     if(p.stdB>0){p.stdB=0;p.ehp=ERV.sh;emit({k:'efx',z:'estdon',x:p.x,y:p.y,h:p.z,id:p.id});}
@@ -417,8 +417,8 @@ function earthSnapW(){return {ES:(G.eso||[]).map(w=>[w.id,{tec:0,pil:1,mound:2,d
   ED:(G.edust||[]).map(d=>[d.id,Math.round(d.x),Math.round(d.y),d.r,Math.round(d.t*10)/10,d.team,d.boom?1:0,d.boom?d.ids:0])};}
 
 // ท่าพื้นฐาน + โล่ + Dash ของสาย (PBASIC ต้องอยู่ช่องที่ 6 = ลำดับใน PATHS)
-PBASIC.push({id:'b_earth',type:'erock',n:'วงหินปา',d:'วงหิน 8 ก้อนลอยหลังตัว • คลิก/ค้าง = ปาหินทีละก้อนทุก 0.7 วิ ระเบิดกระจาย 10 ดาเมจ (รัศมี ~1.7 ม.) • หินเติมเองทีละก้อน ~1.8 วิ • เดิม: คลิก = Stand เล็กด้านหน้าส่งกำปั้นหินตามแนวเล็ง 3 มิติ ระยะ 500 ดาเมจ 10 ทุก 0.8 วิ • กดค้าง = Stand ใหญ่ด้านหลังง้างชาร์จ 2 วิ แล้วยิงหมัดใหญ่ ดาเมจตรง 50 + ผลักถอยเล็กน้อย เศษหินพุ่งเป็นกรวยด้านหลังเป้า ดาเมจ 20 ต่อเป้า คูลดาวน์ 6 วิ เดินช้า 40% • Stand แตก = ยิงหินเล็ก 5 ดาเมจ ทุก 0.35 วิ',
-  shd:'โล่ Stand Barrier: Stand ยกโล่หินใหญ่ กันได้รอบตัว 300 HP (มากที่สุดในทุกสาย) • ไม่ได้ใช้ 3 วิ ฟื้น 20/วิ • โล่แตก = Stand หาย 10 วิ (ยิงหินเล็กแทนหมัด, Dash เป็น Rock Boost, สกิลที่ใช้ Stand ใช้ไม่ได้) แล้วกลับมาพร้อมโล่เต็ม 300',
-  dsd:'Stand Rampage (Shift): ขี่ Stand วิ่งชาร์จตามทิศเล็ง 1.2 วิ (~600) กด Shift อีกครั้งหยุดก่อน • ชนศัตรู 15 + กระเด็นเล็กน้อย • จบด้วยทุบพื้น 20 + ผลักเล็กน้อย รัศมี 150 • ทะลุกำแพง/เสาของเรา พังของศัตรู • คูลดาวน์ 8 วิ • Stand แตก = Rock Boost Escape: หินดันพุ่ง ~400 ศัตรูรอบจุดเริ่ม (120) กระเด็น คูลดาวน์ 6 วิ',
+PBASIC.push({id:'b_earth',type:'erock',n:'วงหินปา',d:'วงหิน 8 ก้อนลอยหลังตัว • คลิก/ค้าง = ปาหินทีละก้อนทุก 0.5 วิ ระเบิดกระจาย 15 ดาเมจ (รัศมี ~1.7 ม.) • หินเติมเองทีละก้อน ~1 วิ',
+  shd:'ไม่มีโล่',
+  dsd:'Shift บนพื้น (กดค้าง) = เสาหินดันตัวพุ่งขึ้นสูง (ถึง Terra Isle ได้) ศัตรูรอบตัวกระเด็น คูลดาวน์ 8 วิ • Shift กลางอากาศ = เตะหินไปข้างหน้า 20 ดาเมจ ตัวเราถอยหลัง คูลดาวน์ 5 วิ',
   hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');},tick:earthBasic,dash:earthDash});
 SPELLS.b_earth=PBASIC[EARTH];
