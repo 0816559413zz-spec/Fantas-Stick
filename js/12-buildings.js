@@ -225,8 +225,13 @@ function breakShield(p){
 }
 // อัลติ (ผู้ใช้ 2026-10-22): ชาร์จช้าลง 30% ทุกสาย (ULT_RATE) + ระหว่างอัลติยังทำงานอยู่ไม่ได้ชาร์จเพิ่ม (นับใหม่หลังอัลติจบ)
 const ULT_RATE=0.7;
-function ultActive(p){return p.colos>0||p.god>0||!!p.wr||p.mirror>0||!!p.lgUlt||p.dark?.ultBiteUntil>G.time||p.pathIdx===NATUREP&&naturePlants(p,'tree').length>0;}
-function gainUlt(p,v){if(ultActive(p)||p.ultId==='thunderflash')return;p.ult=Math.min(100,p.ult+v*0.5*ULT_RATE*p.buffs.ult);}
+function ultActive(p){return !!p.tfU||p.colos>0||p.god>0||!!p.wr||p.mirror>0||!!p.lgUlt||p.dark?.ultBiteUntil>G.time||p.pathIdx===NATUREP&&naturePlants(p,'tree').length>0;}
+// Ult gauge (user 2026-12-02): every class earns the same points; each ult needs its own amount (ULT_COST, default 100)
+const ULT_COST={colossus:80,mirrorlegion:100,worldtree:130,wrath:70,dragondeep:90,darkrift:60,eyeofheaven:70,radiantsovereign:130,godlightning:40,thunderflash:40};
+const ULTG={time:0.8,dmg:0.2,heal:0.25,zone:1,kill:10,assist:5,assistT:5};   // per second / per damage / per HP healed on an ally / per second in a capture zone / per kill / per assist
+const ULT_CHG={godlightning:2,thunderflash:2};   // ults that store charges: p.ult runs 0..100×charges, each cast spends 100 (Storm: 40 points per charge, 2 charges)
+function ultMax(p){return 100*(ULT_CHG[p.ultId]||1);}
+function ultPts(p,pts){if(!p||!(pts>0)||ultActive(p))return;p.ult=Math.min(ultMax(p),p.ult+pts*100/(ULT_COST[p.ultId]||100)*p.buffs.ult);}
 function lifesteal(p,amt){if(p.buffs.life&&p.alive&&!p.downed)healT(p,amt*p.buffs.life);}
 
 let impactProjectile=null;
@@ -252,7 +257,7 @@ function damage(t,amt,srcId,kind,noFlash=false,impact){
     if(t.frz>0)amt*=1.15;
     if(t.mrk>0&&kind!=='burn')amt*=1.12;
     t.hp-=amt;emit({k:'hit',x:t.x,y:t.y,h:(t.h||0)+1.4,n:Math.round(amt),nf:noFlash?1:undefined,mn:t.id,s:srcId||undefined,m:melee,ms:swing,mc:impact?.chase,ns:src&&src.baHit?1:undefined,b:kind==='burn'?1:undefined,kl:t.hp<=0?1:undefined,a:(kind==='aoe'||kind==='zone')?1:undefined});
-    if(src&&src.alive)gainUlt(src,amt*0.3);
+    if(src&&src.alive)ultPts(src,amt*ULTG.dmg);
     if(t.hp<=0){t.dead=true;emit({k:'die',x:t.x,y:t.y,h:(t.h||0)+0.8,c:'#9fd0ff',t:'min'});}
     return;
   }
@@ -262,7 +267,7 @@ function damage(t,amt,srcId,kind,noFlash=false,impact){
     if(t.mrk>0&&kind!=='burn')amt*=1.12;
     t.hp-=amt;
     emit({k:'hit',x:t.x,y:t.y,h:cH(t)+vR(t)+0.4,n:Math.round(amt),nf:noFlash?1:undefined,e:t.id,s:srcId||undefined,m:melee,ms:swing,mc:impact?.chase,ns:src&&src.baHit?1:undefined,b:kind==='burn'?1:undefined,kl:t.hp<=0?1:undefined,a:(kind==='aoe'||kind==='zone')?1:undefined});
-    if(src){src.cbT=G.time;gainUlt(src,amt);tfDealt(src,amt);lifesteal(src,amt);src.dmgDealt+=amt;if(kind!=='burn')pyroHeatGain(src,amt);}
+    if(src){src.cbT=G.time;ultPts(src,amt*ULTG.dmg);lifesteal(src,amt);src.dmgDealt+=amt;if(kind!=='burn')pyroHeatGain(src,amt);}
     if(t.hp<=0){t.dead=true;t.lastHit=srcId;if(src){src.kills++;darkKill(src);}emit({k:'die',x:t.x,y:t.y,h:cH(t),c:EDEF[t.type].col,t:t.type});}
     return;
   }
@@ -302,8 +307,7 @@ function damage(t,amt,srcId,kind,noFlash=false,impact){
   t.hp-=amt;t.lastHit=srcId;t.dmgTaken=(t.dmgTaken||0)+real;t.cbT=G.time;if(src&&src!==t)src.cbT=G.time;
   if(G.balDmg&&src&&src!==t){const k=src.pathIdx+':'+kind+(src.z>1.5?':air':'');G.balDmg[k]=(G.balDmg[k]||0)+real;if(G.balWho){const w=G.balWho;w[k]=w[k]||{};const st=(new Error().stack||'').split('\n').slice(2,6).map(l=>(l.match(/at (\S+)/)||[])[1]).filter(f=>f&&!/aoeHit|damage|Array|forEach/.test(f)),id=st.slice(0,2).join('<');w[k][id]=(w[k][id]||0)+real;}}   // ดีบัก balance (WD.G.balDmg={})   // สรุปจบเกม: ดาเมจที่รับ
   if(G.mode==='ffa')ffaDmgLog(t,srcId,real,kind);   // assist + จอตอนตาย (js/54)
-  if(src&&src!==t){gainUlt(src,amt*0.7);tfDealt(src,real);lifesteal(src,amt);src.dmgDealt+=amt;if(kind!=='burn')pyroHeatGain(src,real);}
-  gainUlt(t,amt*0.25);
+  if(src&&src!==t){ultPts(src,real*ULTG.dmg);(t.uHit||(t.uHit={}))[src.id]=G.time;lifesteal(src,amt);src.dmgDealt+=amt;if(kind!=='burn')pyroHeatGain(src,real);}
   emit({k:'hit',x:t.x,y:t.y,h:t.z+2.4,n:Math.round(amt),nf:noFlash?1:undefined,id:t.id,s:srcId||undefined,m:melee,ms:swing,mc:impact?.chase,ns:src&&src.baHit?1:undefined,b:kind==='burn'?1:undefined,kl:t.hp<=0?1:undefined,sx:src&&src!==t?Math.round(src.x):undefined,sy:src&&src!==t?Math.round(src.y):undefined,a:(kind==='aoe'||kind==='zone')?1:undefined,dir:(t.hp<=0||melee)?force:undefined,quietKill:t.hp<=0&&kind==='zone'?1:undefined});
   if(t.hp<=0){t.hp=0;playerDown(t,srcId);}
 }
@@ -324,6 +328,8 @@ function playerDown(t,srcId){
   if(G.mode==='br')emit({k:'brout',x:t.x,y:t.y});
   const k=G.players[srcId]||G.players[t.lastHit];
   if(k&&k!==t&&['ffa','tdm','quid'].includes(G.mode))t.respawn=7.5;   // กล้องตอนตาย 3+4 วิ + จอดำ แล้วค่อยเกิด (js/58)
+  if(k&&k!==t){ultPts(k,ULTG.kill);for(const id in (t.uHit||{}))if(id!==k.id&&G.time-t.uHit[id]<=ULTG.assistT){const q=G.players[id];if(q&&q.team!==t.team)ultPts(q,ULTG.assist);}}
+  t.uHit=null;
   if(k&&k!==t){k.kills++;darkKill(k);if(G.mode==='tdm')G.teamScore[k.team]++;feed(`${k.name} ⚡ ${t.name}`);}
   else feed(`💀 ${t.name}`);
   if(G.mode==='ffa')ffaKill(k&&k!==t?k:null,t);   // ฆ่าต่อเนื่อง/ค่าหัว/แก้แค้น/assist/ขวดดรอป (js/54)
@@ -421,7 +427,6 @@ function projStep(pr,dt,ps){
         if(G.time-p.shieldT<0.28){
           // Perfect Parry: ปัดกระสุนทิ้ง (ไม่สะท้อนกลับแล้ว) ไม่เสียพลังโล่ + ผลพิเศษของแต่ละสาย
           pr.dead=true;pyroHeatGain(p,pr.dmg);
-          if(!ultActive(p))p.ult=Math.min(100,p.ult+12*ULT_RATE);
           emit({k:'parry',x:p.x,y:p.y,h:p.z+1.3,id:p.id});
           {const B=PBASIC[p.pathIdx|0];if(B&&B.onParry&&!p.shPar){p.shPar=1;B.onParry(p);}}
         }else{

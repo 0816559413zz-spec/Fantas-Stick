@@ -174,7 +174,7 @@ function skillPose(o,p,dt,now){
   counterArm(o,_caT,rest,w,!!A.two||!!A.nc||/^nat/.test(o.caN));
   _caT[0]=Math.max(-3.35,_caT[0]);_caT[4]=Math.max(-3.35,_caT[4]);
   if(A.ci&&u>A.ci[0]&&u<A.ci[1]){const q=(u-A.ci[0])/(A.ci[1]-A.ci[0])*Math.PI*2;_caT[0]+=0.32*Math.sin(q)*w;_caT[1]+=0.32*(Math.cos(q)-1)*w;}   // วนไม้เป็นวง
-  if(A.tm&&u>A.tm[0]&&u<A.tm[1]){const tr=(Math.sin(now/23)+Math.sin(now/37))*0.03*w;_caT[0]+=tr;_caT[4]+=tr;_caT[3]+=tr*0.3;}   // เกร็งสั่น (ออกแรง)
+  if(A.tm&&u>A.tm[0]&&u<A.tm[1]){const tr=(Math.sin(now/23)+Math.sin(now/37))*(A.tmA||0.03)*w;if(!A.tmL){_caT[0]+=tr;_caT[3]+=tr*0.3;}_caT[4]+=tr;}   // เกร็งสั่น (ออกแรง)
   const r=1-Math.exp(-dt*(K[9]==='o'?60:K[9]==='i'?90:34));for(let i=0;i<8;i++)c[i]+=(_caT[i]-c[i])*r;
   const freeLive=!A.two&&!A.nc&&!/^nat/.test(o.caN)&&o.posePath!==NATUREP;
   if(freeLive){const fs=freeArmSpring(o,'faS',_caT,dt);c[4]=Math.max(-3.35,fs.x);c[5]=Math.max(FARM.zMin,fs.z);}

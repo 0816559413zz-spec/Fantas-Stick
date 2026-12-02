@@ -114,7 +114,7 @@ function hud4Draw(me,v){
     H4.rdy[S.ci]=ok;}
   // อัลติ
   const u=Math.min(100,me.u|0),full=u>=100;
-  h4Set('u',me.tf?u+':'+me.tf:u,x=>{x=u;Q.uc.style.setProperty('--p',(x/100).toFixed(3));Q.up.textContent=me.tf?tfUltTxt(me.tf):x+'%';Q.ubar.style.width=x+'%';});
+  h4Set('u',u,x=>{Q.uc.style.setProperty('--p',(x/100).toFixed(3));Q.up.textContent=x+'%';Q.ubar.style.width=x+'%';});
   h4Set('ud',!!slotState(me,v,-2).dim,x=>Q.uc.classList.toggle('dim',x));
   if(full!==H4.uFull){if(H4.uFull&&!full)h4UltUse();H4.uFull=full;Q.uc.classList.toggle('full',full);if(full){Q.uc.classList.remove('burst');void Q.uc.offsetWidth;Q.uc.classList.add('burst');}}
   // รายชื่อทีม: โหมดทีม = คนทีมเดียวกัน • ดันเจียน = ทุกคน • อื่น ๆ = ว่าง (ระบบ Squad ยังไม่มี — แสดงเส้นว่าง)

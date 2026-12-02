@@ -123,10 +123,10 @@ function addFear(t,d,x,y){d*=ccScale(t);if(d<0.1)return;t.fear=Math.max(t.fear||
 function addBlind(t,d){d*=ccScale(t);if(d<0.1)return;t.bld=Math.max(t.bld||0,d);ccTouch(t);}
 function addMark(t,d){t.mrk=Math.max(t.mrk||0,d);}
 // รักษาเลือด: พิษและตรามรณะลดผลการรักษา
-function healT(t,amt){
+function healT(t,amt,src){
   amt*=Math.max(0,1-0.15*(t.psn|0))*(t.mrk>0?0.5:1);
   if(amt<0.5||t.hp>=t.maxHp)return;
-  const a=Math.min(amt,t.maxHp-t.hp);t.hp+=a;emit({k:'heal',x:t.x,y:t.y,h:(t.z||0)+2.2,n:Math.round(a),id:t.id});
+  const a=Math.min(amt,t.maxHp-t.hp);t.hp+=a;if(src&&src!==t&&src.team===t.team&&G.players[src.id])ultPts(src,a*ULTG.heal);emit({k:'heal',x:t.x,y:t.y,h:(t.z||0)+2.2,n:Math.round(a),id:t.id});
 }
 function tickStatus(t,dt){
   if(t.naturePoison||t.natureWrap)natureStatus(t);

@@ -112,7 +112,7 @@ function sgTick(dt){
   if(S.cs===1)S.cp[i]=Math.min(1,S.cp[i]+sgCapMul(k,atkIn)/T*dt);
   else if(S.cs===3)S.cp[i]=Math.max(0,S.cp[i]-sgCapBack(k)/T*dt);
   S.atk=S.cs===1?1:0;S.def=def>0?1:0;
-  for(const p of ps)p.sgc=S.cs===1&&p.team===0&&p.sgz?1:0;
+  for(const p of ps){p.sgc=S.cs===1&&p.team===0&&p.sgz?1:0;if(p.sgz)ultPts(p,ULTG.zone*dt);}   // standing in the zone fills the ult gauge
   if(S.cp[i]>=1){sgCoreDown();return;}
   // เวลา / ต่อเวลา
   if(!S.ot){

@@ -61,7 +61,7 @@ function hudMinDraw(me,v,lay){
     HM.rdy[S.ci]=ok;}
   // ultimate: % + thin bar • full = accent border
   const u=Math.min(100,me.u|0);
-  hmSet('u',me.tf?u+':'+me.tf:u,x=>{x=u;Q.up.textContent=me.tf?tfUltTxt(me.tf):x>=100?'READY':x+'%';Q.ub.style.width=x+'%';Q.u.style.setProperty('--r',(1-x/100).toFixed(3));Q.u.classList.toggle('full',x>=100);});
+  hmSet('u',u,x=>{Q.up.textContent=x>=100?'READY':x+'%';Q.ub.style.width=x+'%';Q.u.style.setProperty('--r',(1-x/100).toFixed(3));Q.u.classList.toggle('full',x>=100);});
   hmSet('ud',!!slotState(me,v,-2).dim,x=>Q.u.classList.toggle('dim',x));
   // team list (same rule as HUD round 4) — only rows that exist, no empty placeholders
   {const tm=teamOn(v)||v.mode==='tdm'||v.mode==='quid',L=(v.P||[]).filter(p=>p.id!==me.id&&(v.mode==='coop'||tm&&p.tm===me.tm)).slice(0,5);

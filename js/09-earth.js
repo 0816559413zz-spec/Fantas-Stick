@@ -7,8 +7,8 @@
 // =====================================================================
 // Tectonic Crush: Stand ดันช้า (TECT.v.push) แล้วกำแพงปิดเร็ว (TECT.v.slide) • ERV.env = ตัวคูณความแรงพังบ้าน/ของของทุกสกิลสายดิน (ผู้ใช้ 2026-10-21)
 const EARTH=6;   // ตัวเลขของสายดิน: ERV (ท่าพื้นฐาน/โล่/Dash) + v:{...} ของแต่ละสกิล — ปรับได้ใน tune.html / F8
-PATHS.push({id:'earth',n:'สายดิน',ic:'⛰️',col:'#c9a36a',d:'สถาปนิกสนามรบ — Stand หินต่อยแทนเรา ถือโล่ 300 สร้างกำแพง/เสา/เนิน แล้วผลักศัตรูให้ชนของแข็ง',
-  combo:'Stonebreaker ผลักศัตรูชนกำแพง (กำแพงแผนที่ / Tectonic Crush / เสา Wrath / กำแพงโดเมน) = +20 ดาเมจ สตัน 2 วิ • Mud Swamp ช้า 50% ห้าม Dash แล้ว Crush กำแพงหนีบ 80 • Dust Burst บังสายตาศัตรู • Terra Auger ชาร์จ 3 ระดับ • โล่แตก = Stand หาย 10 วิ'});
+PATHS.push({id:'earth',n:'สายดิน',ic:'⛰️',col:'#c9a36a',d:'สถาปนิกสนามรบ (playmaker) — ปาหินจากวงหิน 9 ก้อน สร้างกำแพง เกาะลอย บ่อโคลน คุมพื้นที่เปิดเกมให้ทีม (ฆ่าช้ากว่าสายตี)',
+  combo:'Stone Mark มาร์คศัตรู → ปาหิน (BA / Stone Barrage) ใส่จนครบ 5 ชั้น = กลายเป็นหิน 1 วิ • Mud Swamp ช้า 50% ห้าม Dash • Rampart กำแพงบังกระสุน • Terra Isle เกาะลอยยืนยิงจากที่สูง • Wrath ปาเสา 100 + บึงโคลน'});
 const ERV=PATHS[EARTH].v={sh:300,shDelay:3,shRegen:4.5,standOff:10,punch:10,punchR:500,punchCd:0.8,punchDelay:0.34,rockCd:0.35,cbHold:0.25,cbCharge:2,cbDmg:50,cbR:180,cbShardDmg:20,cbStun:0,cbKnock:300,cbCd:6,cbSlow:0.6,
   rampT:1.2,rampSp:500,rampDmg:15,rampStun:0,rampKnock:350,rampCd:8,slamR:150,slamDmg:20,slamStun:0,slamKnock:300,boostDist:400,boostR:120,boostKnock:900,boostCd:6,env:2.5};
 PATHS[EARTH].vn={sh:'โล่ Stand • HP',shDelay:'โล่ • เริ่มฟื้นหลังไม่ใช้ (วิ)',shRegen:'โล่ • ฟื้นต่อวิ',standOff:'โล่แตก • Stand หาย (วิ)',punch:'หมัด Stand • ดาเมจ',punchR:'หมัด Stand • ระยะล็อก',punchCd:'หมัด Stand • เว้น (วิ)',punchDelay:'หมัด Stand • หน่วงก่อนโดน (วิ)',rockCd:'หินเล็ก (Stand แตก) • เว้นยิง (วิ)',
@@ -86,13 +86,28 @@ function earthSpd(p){return p.aug?AUGER.v.slow:p.ecb?ERV.cbSlow:p.wr?(p.wr.ph===
 function earthShHit(p,amt){p.ehp=(p.ehp===undefined?ERV.sh:p.ehp)-amt;p.shBlk=(p.shBlk|0)+1;if(p.ehp<=0)earthBreak(p);else p.shieldE=p.ehp/ERV.sh*100;}
 function earthBreak(p){p.ehp=0;p.stdB=ERV.standOff;p.shieldOn=false;p.shieldE=0;p.crush=null;if(p.ecb){p.ecb=null;emit({k:'efx',z:'ecboff',x:p.x,y:p.y,h:p.z,id:p.id});}if(p.tec)p.tec.ok=false;if(p.ramp)earthRampEnd(p,true);
   emit({k:'efx',z:'estdbreak',x:p.x,y:p.y,h:p.z+1.3,id:p.id});}
-function earthReset(p){p.ehp=ERV.sh;p.stdB=0;p.eShT=0;p.epn=null;p.esb=null;p.aug=null;p.ramp=null;p.crush=null;p.ecb=null;p.ecbCd=0;p.eHold=0;p.mudT=0;p.eRamp=null;if(p.wr)earthWrathEnd(p);}
+function earthReset(p){p.erRl=0;p.erk=EROCK.max;p.erBar=null;p.ehp=ERV.sh;p.stdB=0;p.eShT=0;p.epn=null;p.esb=null;p.aug=null;p.ramp=null;p.crush=null;p.ecb=null;p.ecbCd=0;p.eHold=0;p.mudT=0;p.eRamp=null;if(p.wr)earthWrathEnd(p);}
 
 // ---------- ท่าพื้นฐาน (คลิกซ้าย) ----------
 // BA (user 2026-11-24): no Stand. A ring of rocks floats behind the back; each shot throws one (splash), the ring refills
 // one rock at a time. Hold = keep throwing every `rate` s while rocks last. No charged attack any more.
-const EROCK={max:8,rate:0.7,refill:1.8,splash:34,dmg:10};
-function earthRockTick(p,dt){if(p.erk===undefined)p.erk=EROCK.max;if(p.erk<EROCK.max&&!p.erBar)p.erk=Math.min(EROCK.max,p.erk+dt/(p.erkFast>G.time?BARRAGE.v.refill/EROCK.max:EROCK.refill));}
+// user 2026-12-02: 9 rocks • not shooting = +1 rock every `regen` s • ring empty = reload (open-hand pull-up) refills all in `reload` s,
+// can walk/Dash/cast meanwhile but not throw • right click = fan of 3 rocks (inaccurate) from the ring, 15 each, no ragdoll
+const EROCK={max:9,rate:0.5,regen:0.5,reload:1.5,splash:34,dmg:15,fan:{n:3,cd:0.75,spread:0.15,jit:0.07}};
+function earthRockTick(p,dt){if(p.erk===undefined)p.erk=EROCK.max;
+  if(p.erRl>0){p.erRl-=dt;p.erk=p.erRl<=0?EROCK.max:EROCK.max*(1-p.erRl/EROCK.reload);if(p.erRl<=0){p.erRl=0;p.erRlEnd=G.time+0.3;}return;}   // reload fills the ring gradually • then 0.3 s for the fist-to-chest pull
+  if(p.erk>=EROCK.max||p.erBar)return;const fast=p.erkFast>G.time;
+  if(fast||G.time-(p.erkShot??-9)>=EROCK.regen)p.erk=Math.min(EROCK.max,p.erk+dt/(fast?BARRAGE.v.refill/EROCK.max:EROCK.regen));}
+function earthRockUsed(p){p.erkShot=G.time;if(p.erk<1){p.erk=0;p.erRl=EROCK.reload;emit({k:'efx',z:'erreload',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});emit({k:'sk',id:p.id,s:'erreload'});}}
+// right click: the free hand pushes forward (3 poses in turn) and up to 3 rocks fly out of the ring behind the back in a loose fan
+function earthRockFan(p,setCd){const F=EROCK.fan,n=Math.min(F.n,Math.floor(p.erk)),a=p.ang,c=Math.cos(a),s=Math.sin(a),pose=p.erPush=((p.erPush|0)+1)%3;
+  p.erk-=n;p.erRc=G.time+F.cd;setCd('basic',EROCK.rate);
+  for(let i=0;i<n;i++){const side=n===1?0:i/(n-1)*2-1,off=side*F.spread+(Math.random()-0.5)*2*F.jit;
+    const pr=shoot(p,'erock',{sp:'erockb',hand:1,quiet:1});if(!pr)continue;
+    const cc=Math.cos(off),sn=Math.sin(off),vx=pr.vx;pr.vx=vx*cc-pr.vy*sn;pr.vy=vx*sn+pr.vy*cc;pr.vh+=(Math.random()-0.5)*2.4;
+    pr.x=p.x-c*8-s*side*13;pr.y=p.y-s*8+c*side*13;pr.h=p.z+1.5+0.3*(1-Math.abs(side));pr.life+=0.08;}
+  emit({k:'efx',z:'erockfan',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(a*100)/100,n:pose,id:p.id});emit({k:'sk',id:p.id,s:'erpush'+pose});
+  earthRockUsed(p);}
 function earthRockSplash(pr){if(pr.splashed)return;pr.splashed=1;const o=G.players[pr.owner];if(!o)return;
   for(const t of foesIn(o.team,pr.x,pr.y,EROCK.splash,pr.h+3,pr.h-3)){const z=t.isE?(t.h||0):(t.z||0);if(Math.abs(z+1-pr.h)<2.6&&aoeHit(o,t,EROCK.dmg))earthStoneHit(t);}
   damageEnv(pr.x,pr.y,EROCK.splash,6*ERV.env,pr.owner,'rock',Math.max(0.3,pr.h));
@@ -100,11 +115,14 @@ function earthRockSplash(pr){if(pr.splashed)return;pr.splashed=1;const o=G.playe
 SPELLS.erockb={hit(pr){earthRockSplash(pr);}};
 function earthBasic(p,inp,dt,setCd){
   const prev=p.eFirePrv;p.eFirePrv=inp.fire;earthRockTick(p,dt);earthBarrageTick(p,dt);if(p.erBar||p.esm||p.esmPost>G.time)return;
-  if(p.rmpAim)return;if(p.rmpNoFire){if(inp.fire)return;p.rmpNoFire=0;}   // Rampart placing click must not punch
+  if(p.rmpAim){p.eRcLock=1;return;}if(p.rmpNoFire){if(inp.fire)return;p.rmpNoFire=0;}   // Rampart placing click must not punch
+  if(p.eRcLock&&!inp.sh)p.eRcLock=0;   // right click that cancelled Rampart must be released first
   if(p.aug||p.ramp||p.ecb)return;
   if(p.wr){if(p.wr.ph==='aim'&&p.wr.t>=WRATH_READY_T&&inp.fire&&!prev)earthPillarThrow(p);return;}
+  if(p.erRl>0||p.erRlEnd>G.time)return;   // reloading (and the fist pull right after): no throwing
+  if(inp.sh&&!p.eRcLock&&p.cd.basic<=0&&!(p.erRc>G.time)&&p.erk>=1){earthRockFan(p,setCd);return;}
   if(inp.fire&&p.cd.basic<=0&&p.erk>=1){p.erk-=1;const slot=Math.floor(p.erk);shoot(p,'erock',{sp:'erockb',hand:1});setCd('basic',EROCK.rate);
-    emit({k:'efx',z:'erockthrow',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n:slot,id:p.id});emit({k:'sk',id:p.id,s:'erockthrow'});}
+    emit({k:'efx',z:'erockthrow',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n:slot,id:p.id});emit({k:'sk',id:p.id,s:'erockthrow'});earthRockUsed(p);}
   return;
   // (old Stand punch / charged slam below kept dormant)
   // มี Stand: แตะ (ปล่อยก่อน 0.25 วิ) = หมัด Stand • ค้าง 0.25 วิ = เริ่มชาร์จทุบ (ถ้าคูลดาวน์ 6 วิ ยังไม่ครบ ปล่อยแลวเป็นหมัดปกติ)
@@ -213,7 +231,7 @@ function earthStoneHit(t){if(!(t.stMk>G.time)||!t.alive&&t.alive!==undefined)ret
 function earthStoneSnap(t){const m=t.stMk>G.time,s=t.stoneT>G.time;if(!m&&!s)return 0;return (m?1+(t.stnS||[]).filter(x=>G.time-x<SMARK.v.win).length:0)+(s?10:0);}
 
 // ---------- สกิล 2: Mud Swamp ----------
-const MUDS=defSpell(EARTH,{id:'mudswamp',v:{range:600,r:120,warn:0.5,time:5,slow:0.5},vn:{range:'ระยะเล็ง',r:'รัศมี',warn:'วงเตือน (วิ)',time:'อยู่นาน (วิ)',slow:'ศัตรู • ความเร็ว (เท่า)'},role:'control',n:'Mud Swamp',ic:'🟤',cd:12,d:'เล็งพื้นระยะ 600 วงเตือน 0.5 วิ แล้วเป็นบ่อโคลนรัศมี 120 นาน 5 วิ (โดนเฉพาะศัตรู)',fx:'ศัตรูในโคลน: ช้าลง 50% ใช้ Dash/กระโดดไม่ได้ ขาจมโคลน • ไม่มีดาเมจ • ใช้ได้แม้ Stand แตก',
+const MUDS=defSpell(EARTH,{id:'mudswamp',v:{range:600,r:120,warn:0.5,time:5,slow:0.5},vn:{range:'ระยะเล็ง',r:'รัศมี',warn:'วงเตือน (วิ)',time:'อยู่นาน (วิ)',slow:'ศัตรู • ความเร็ว (เท่า)'},role:'control',n:'Mud Swamp',ic:'🟤',cd:12,d:'เล็งพื้นระยะ 600 วงเตือน 0.5 วิ แล้วเป็นบ่อโคลนรัศมี 120 นาน 5 วิ (โดนเฉพาะศัตรู)',fx:'ศัตรูในโคลน: ช้าลง 50% ใช้ Dash/กระโดดไม่ได้ ขาจมโคลน • ไม่มีดาเมจ',
   cast(p,S){if(p.aug||p.ramp)return false;const V=S.v,o=aimPoint(p,V.range),mh=surfH(p,o.x,o.y);
     addStrike({x:o.x,y:o.y,r:V.r,t:V.warn,col:'#8a6a3a',fn(){addZone({x:o.x,y:o.y,h:mh,r:V.r,t:V.time,tick:0.15,owner:p.id,team:p.team,kind:'mud',hit(t){addSlow(t,V.slow,0.3);t.mudT=Math.max(t.mudT||0,0.3);}});}});}});
 
@@ -224,8 +242,8 @@ const TECT={v:{len:300,gap:240,hp:200,crush2:80,crush1:40,push:1.0,slide:0.06,kn
 // ---------- สกิล 3: Stone Barrage — ปาหินทั้งวงหลังตัวออกไปรัว ๆ (ไม่ตรงเป้า 100% ส่ายนิด ๆ) แล้ววงเติมเต็มเร็วในไม่กี่วิ
 const BARRAGE=defSpell(EARTH,{id:'stonebarrage',v:{gap:0.045,spread:0.09,wob:1.6,refill:1.0},
   vn:{gap:'ห่างระหว่างก้อน (วิ)',spread:'กระจาย (เรเดียน)',wob:'ส่ายกลางอากาศ',refill:'เติมเต็มวงใน (วิ)'},
-  role:'finisher',n:'Stone Barrage',ic:'🪨',cd:9,d:'ปาหินทั้งวงหลังตัวออกไปรัว ๆ ตามจุดเล็ง (ส่ายนิด ๆ ไม่ตรงเป้าทุกก้อน) ก้อนละ 10 ระเบิดกระจาย • แล้ววงหินเติมเต็มใน ~1 วิ',
-  cast(p,S){if(p.aug||p.ramp||p.ecb||p.wr||p.erBar)return false;earthRockTick(p,0);const n=Math.max(1,Math.floor(p.erk||0));p.erBar={left:n,t:0};
+  role:'finisher',n:'Stone Barrage',ic:'🪨',cd:9,d:'ปาหินทั้งวงหลังตัวออกไปรัว ๆ ตามจุดเล็ง (ส่ายนิด ๆ ไม่ตรงเป้าทุกก้อน) ก้อนละ 15 ระเบิดกระจาย • แล้ววงหินเติมเต็มใน ~1 วิ',
+  cast(p,S){if(p.aug||p.ramp||p.ecb||p.wr||p.erBar)return false;earthRockTick(p,0);p.erRl=0;const n=Math.max(1,Math.floor(p.erk||0));p.erBar={left:n,t:0};
     emit({k:'efx',z:'erockbar',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n,id:p.id});}});
 function earthBarrageTick(p,dt){const B=p.erBar;if(!B)return;B.t-=dt;
   if(B.left>0&&B.t<=0){B.t=BARRAGE.v.gap;B.left--;p.erk=Math.max(0,(p.erk||0)-1);const V=BARRAGE.v,off=(Math.random()-0.5)*2*V.spread;
@@ -249,9 +267,9 @@ function earthCrush(p){const T=p.tec;p.crush=null;if(!T)return;
 const DUSTB={v:{range:500,r:350,time:5,rWeak:200,timeWeak:3,delay:0.6,cloud:3}};
 // ---------- สกิล 4: Terra Isle — Stand ต่อยจุ่มลงพื้นตรงจุดเล็งแล้วยกเกาะหินลอยขึ้นมา (ลอยต่ำ กระโดดขึ้นได้)
 // มีคนยืนบน = เกาะค่อย ๆ ลอยสูงขึ้น • ทุกคนยืนได้ • มี HP • อยู่ 12 วิ
-const ISLE=defSpell(EARTH,{id:'terraisle',v:{range:600,r:72,h0:1.25,hMax:6.5,acc:34,vMax:15,hp:350,life:12,punch:0.15,lift:0.5,env:20},
+const ISLE=defSpell(EARTH,{id:'terraisle',v:{range:600,r:72,h0:1.25,hMax:6.5,acc:34,vMax:15,hp:150,life:12,punch:0.15,lift:0.5,env:20},
   vn:{range:'ระยะเล็ง',r:'เกาะ • รัศมี',h0:'เกาะ • ลอยตอนเกิด (ม.)',hMax:'เกาะ • สูงสุด (ม.)',acc:'มีคนยืน • เร่ง/เบรก (ม./วิ²)',vMax:'มีคนยืน • ความเร็วสูงสุด (ม./วิ)',hp:'เกาะ • HP',life:'อยู่นาน (วิ)'},
-  role:'utility',n:'Terra Isle',ic:'🏝',cd:14,d:'ชี้จุด: พื้นแตกสั่นแป๊บนึงแล้วเกาะหินลอยขึ้นมาเอง (ลอยต่ำ กระโดดขึ้นได้) • มีคนยืนบนเกาะ = ค่อย ๆ ลอยสูงขึ้น (สูงสุด ~6.5 ม.) • ทุกคนยืนได้ บังกระสุนด้านล่าง • HP 350 อยู่ 12 วิ',
+  role:'utility',n:'Terra Isle',ic:'🏝',cd:14,d:'ชี้จุด: พื้นแตกสั่นแป๊บนึงแล้วเกาะหินลอยขึ้นมาเอง (ลอยต่ำ กระโดดขึ้นได้) • มีคนยืนบนเกาะ = ค่อย ๆ ลอยสูงขึ้น (สูงสุด ~6.5 ม.) • ทุกคนยืนได้ บังกระสุนด้านล่าง • HP 150 อยู่ 12 วิ',
   cast(p,S){if(p.aug||p.ramp||p.ecb||p.wr)return false;const V=S.v,o=aimPoint(p,V.range),x=o.x,y=o.y,seed=(Math.random()*1e6)|0,team=p.team,id=p.id,bz=surfH(p,x,y);
     if(p.isle){const old=(G.eso||[]).find(q=>q.id===p.isle);if(old)eKill(old);}
     emit({k:'efx',z:'eislecall',x:Math.round(x),y:Math.round(y),h:bz,a:Math.round(Math.atan2(y-p.y,x-p.x)*100)/100,n:seed,id});
@@ -275,9 +293,9 @@ function earthIsleTick(dt){if(!G.eso)return;const V=ISLE.v;
 const AUGER={cd:14,v:{range:600,t2:2,t3:4.5,d1:20,d2:50,d3:120,r1:80,r2:110,r3:150,slow:0.15,cdCancel:7}};
 // ---------- สกิล 5: Rampart (ผู้ใช้ 2026-11-23 v2) — เลือกจุด (โฮโลแกรม) แล้วคลิกวาง: Stand ใหญ่โผล่ยื้อยกพื้น ~1 วิ
 // แล้วดึงกำแพงหินก้อนกลมเรียงต่อกันขึ้นมาทีเดียว (กว้าง ~10 ม. สูง ~4 ม.) บังกระสุน • ไม่มีดันแล้ว
-const RAMPART=defSpell(EARTH,{id:'rampart',v:{range:520,len:360,r:30,hgt:5.6,hp:700,life:5,lift:0.75,env:30},
+const RAMPART=defSpell(EARTH,{id:'rampart',v:{range:520,len:360,r:30,hgt:5.6,hp:400,life:12,lift:0.75,env:30},
   vn:{range:'เลือกจุด • ไกลสุด',len:'กำแพง • กว้าง',hp:'กำแพง • HP',life:'กำแพง • อยู่นาน (วิ)',lift:'หน่วงก่อนกำแพงขึ้น (วิ)'},
-  role:'control',n:'Rampart',ic:'🧱',cd:12,d:'เลือกจุดวางกำแพง (เห็นโฮโลแกรม) คลิกซ้าย = วาง • คลิกขวา/กดซ้ำ = ยกเลิก • พื้นสั่นแป๊บนึงแล้วกำแพงหินกว้าง ~18 ม. ดันขึ้นเอง สูง ~5.5 ม. ขึ้นมา บังกระสุน (HP 700, 5 วิ)',
+  role:'control',n:'Rampart',ic:'🧱',cd:25,d:'เลือกจุดวางกำแพง (เห็นโฮโลแกรม) คลิกซ้าย = วาง • คลิกขวา/กดซ้ำ = ยกเลิก • พื้นสั่นแป๊บนึงแล้วกำแพงหินกว้าง ~18 ม. ดันขึ้นเอง สูง ~5.5 ม. ขึ้นมา บังกระสุน (HP 400, 12 วิ)',
   cast(p,S,i){if(p.aug||p.ramp||p.ecb||p.wr)return false;if(p.rmpAim){p.rmpAim=null;return false;}
     p.rmpAim={k:SLOTK[i],t:G.time,armed:!p.inp?.fire,s0:!!p.inp?.sh,seed:(Math.random()*1e6)|0};earthRampAimUpd(p);return false;}});
 function earthRampAimUpd(p){const A=p.rmpAim,o=aimPoint(p,RAMPART.v.range);let x=o.x,y=o.y;const d=Math.hypot(x-p.x,y-p.y);
@@ -320,7 +338,7 @@ const WRATH_READY_T=.24;
 const WRATH_THROW_SWING_T=.16;
 const WRATH_DRAW_T=1.6;
 const WRATH_HEAD=5;   // pillar height above the caster (m)
-const WRATH=defSpell(EARTH,{id:'wrath',v:{charge:.65,lift:.58,aimT:5,height:12,side:240,wind:WRATH_DRAW_T+WRATH_THROW_SWING_T,drop:.14,settle:.30,range:700,maxRange:900,r:400,hit:100,knock:900,pilHp:300,mud:8,mudSlow:0.5,every:2,spk:30,warn:0.5,sr:55,env:50},vn:{charge:'ชาร์จบนพื้น (วิ)',lift:'หินดันขึ้น (วิ)',aimT:'เวลาเลือกจุด (วิ)',height:'ความสูงจากจุดเริ่ม',side:'ขยับด้านข้าง • ความเร็ว',wind:'ง้าง (วิ)',drop:'เสาบิน (วิ)',settle:'คืนท่า (วิ)',range:'ระยะปาเสา (บอท)',maxRange:'ระยะปาเสาไกลสุด',r:'รัศมีบึงโคลน/แรงกระแทก',hit:'แรงกระแทก • ดาเมจ',knock:'แรงกระแทก • กระเด็น',pilHp:'เสา • HP',mud:'บึงโคลน • นาน (วิ)',mudSlow:'บึงโคลน • ความเร็วศัตรู (เท่า)',every:'หินแหลม • ทุก (วิ)',spk:'หินแหลม • ดาเมจ',warn:'หินแหลม • เตือน (วิ)',sr:'หินแหลม • รัศมี',env:'เสาตก • พังบ้าน/ของ (×ตัวคูณ)'},role:'ult',ult:true,n:'Wrath',ic:'🗿',cd:0,d:'ชาร์จบนพื้น แล้วหินดันขึ้นฟ้า • เล็งพื้นและคลิกให้ Stand ปาเสาลงจุดที่เลือก • เสาปักพื้น (HP 300) กระแทก 100 ดาเมจในรัศมี 400 แล้วเกิดบึงโคลน 8 วิ พร้อมหนามตามศัตรู',fx:'แรงกระแทก 100 + กระเด็น • บึงโคลนทำให้ศัตรูช้า 50% และใช้ Dash ไม่ได้ • หนามมีวงเตือน 0.5 วิ • ใช้ได้แม้ Stand แตก (Stand กลับมาทันที โล่เต็ม)',
+const WRATH=defSpell(EARTH,{id:'wrath',v:{charge:.65,lift:.58,aimT:5,height:12,side:240,wind:WRATH_DRAW_T+WRATH_THROW_SWING_T,drop:.14,settle:.30,range:700,maxRange:900,r:400,hit:100,knock:900,pilHp:300,mud:8,mudSlow:0.5,every:2,spk:30,warn:0.5,sr:55,env:50},vn:{charge:'ชาร์จบนพื้น (วิ)',lift:'หินดันขึ้น (วิ)',aimT:'เวลาเลือกจุด (วิ)',height:'ความสูงจากจุดเริ่ม',side:'ขยับด้านข้าง • ความเร็ว',wind:'ง้าง (วิ)',drop:'เสาบิน (วิ)',settle:'คืนท่า (วิ)',range:'ระยะปาเสา (บอท)',maxRange:'ระยะปาเสาไกลสุด',r:'รัศมีบึงโคลน/แรงกระแทก',hit:'แรงกระแทก • ดาเมจ',knock:'แรงกระแทก • กระเด็น',pilHp:'เสา • HP',mud:'บึงโคลน • นาน (วิ)',mudSlow:'บึงโคลน • ความเร็วศัตรู (เท่า)',every:'หินแหลม • ทุก (วิ)',spk:'หินแหลม • ดาเมจ',warn:'หินแหลม • เตือน (วิ)',sr:'หินแหลม • รัศมี',env:'เสาตก • พังบ้าน/ของ (×ตัวคูณ)'},role:'ult',ult:true,n:'Wrath',ic:'🗿',cd:0,d:'ชาร์จบนพื้น แล้วหินดันขึ้นฟ้า • เสาหินเกิดเหนือตัว เล็งพื้นแล้วคลิก = เหวี่ยงไม้ปาเสาลงจุดที่เลือก • เสาปักพื้น (HP 300) กระแทก 100 ดาเมจในรัศมี 400 แล้วเกิดบึงโคลน 8 วิ พร้อมหนามตามศัตรู',fx:'แรงกระแทก 100 + กระเด็น • บึงโคลนทำให้ศัตรูช้า 50% และใช้ Dash ไม่ได้ • หนามมีวงเตือน 0.5 วิ',
   cast(p){if(p.fly||p.z>groundH(p.x,p.y,p.z)+.10)return false;
     if(p.aug)p.aug=null;if(p.ramp)earthRampEnd(p,true);p.crush=null;p.ecb=null;p.epn=null;p.esb=null;p.eHold=0;
     if(p.stdB>0){p.stdB=0;p.ehp=ERV.sh;emit({k:'efx',z:'estdon',x:p.x,y:p.y,h:p.z,id:p.id});}
@@ -417,8 +435,8 @@ function earthSnapW(){return {ES:(G.eso||[]).map(w=>[w.id,{tec:0,pil:1,mound:2,d
   ED:(G.edust||[]).map(d=>[d.id,Math.round(d.x),Math.round(d.y),d.r,Math.round(d.t*10)/10,d.team,d.boom?1:0,d.boom?d.ids:0])};}
 
 // ท่าพื้นฐาน + โล่ + Dash ของสาย (PBASIC ต้องอยู่ช่องที่ 6 = ลำดับใน PATHS)
-PBASIC.push({id:'b_earth',type:'erock',n:'วงหินปา',d:'วงหิน 8 ก้อนลอยหลังตัว • คลิก/ค้าง = ปาหินทีละก้อนทุก 0.7 วิ ระเบิดกระจาย 10 ดาเมจ (รัศมี ~1.7 ม.) • หินเติมเองทีละก้อน ~1.8 วิ • เดิม: คลิก = Stand เล็กด้านหน้าส่งกำปั้นหินตามแนวเล็ง 3 มิติ ระยะ 500 ดาเมจ 10 ทุก 0.8 วิ • กดค้าง = Stand ใหญ่ด้านหลังง้างชาร์จ 2 วิ แล้วยิงหมัดใหญ่ ดาเมจตรง 50 + ผลักถอยเล็กน้อย เศษหินพุ่งเป็นกรวยด้านหลังเป้า ดาเมจ 20 ต่อเป้า คูลดาวน์ 6 วิ เดินช้า 40% • Stand แตก = ยิงหินเล็ก 5 ดาเมจ ทุก 0.35 วิ',
-  shd:'โล่ Stand Barrier: Stand ยกโล่หินใหญ่ กันได้รอบตัว 300 HP (มากที่สุดในทุกสาย) • ไม่ได้ใช้ 3 วิ ฟื้น 20/วิ • โล่แตก = Stand หาย 10 วิ (ยิงหินเล็กแทนหมัด, Dash เป็น Rock Boost, สกิลที่ใช้ Stand ใช้ไม่ได้) แล้วกลับมาพร้อมโล่เต็ม 300',
-  dsd:'Stand Rampage (Shift): ขี่ Stand วิ่งชาร์จตามทิศเล็ง 1.2 วิ (~600) กด Shift อีกครั้งหยุดก่อน • ชนศัตรู 15 + กระเด็นเล็กน้อย • จบด้วยทุบพื้น 20 + ผลักเล็กน้อย รัศมี 150 • ทะลุกำแพง/เสาของเรา พังของศัตรู • คูลดาวน์ 8 วิ • Stand แตก = Rock Boost Escape: หินดันพุ่ง ~400 ศัตรูรอบจุดเริ่ม (120) กระเด็น คูลดาวน์ 6 วิ',
+PBASIC.push({id:'b_earth',type:'erock',n:'วงหินปา',d:'วงหิน 9 ก้อนลอยหลังตัว • คลิกซ้าย/ค้าง = ปาหินทีละก้อนทุก 0.5 วิ ระเบิดกระจาย 15 ดาเมจ (รัศมี ~1.7 ม.) • คลิกขวา = มือผลักไปหน้า หินจากวง 3 ก้อนพุ่งกระจาย (ไม่แม่น) ก้อนละ 15 • ไม่ยิง = หินเติมก้อนละ 0.5 วิ • หินหมด = กางมือดึงหินขึ้นมาใหม่เต็มวงใน 1.5 วิ (เดิน/Dash/ใช้สกิลได้ แต่ปาหินไม่ได้)',
+  shd:'ไม่มีโล่',
+  dsd:'Shift บนพื้น (กดค้าง) = เสาหินดันตัวพุ่งขึ้นสูง (ถึง Terra Isle ได้) ศัตรูรอบตัวกระเด็น คูลดาวน์ 8 วิ • Shift กลางอากาศ = เตะหินไปข้างหน้า 20 ดาเมจ ตัวเราถอยหลัง คูลดาวน์ 5 วิ',
   hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');},tick:earthBasic,dash:earthDash});
 SPELLS.b_earth=PBASIC[EARTH];

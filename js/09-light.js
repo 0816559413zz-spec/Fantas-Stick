@@ -243,7 +243,7 @@ function lightSkillsTick(p,dt){
       Z.k-=0.5;Z.e=(Z.e|0)+1;
       const radius=LT_SC.r+LT_SC.rUp*(Z.n-1),healed=Z.healed||(Z.healed=new Set());
       for(const q of plist())if(q.team===p.team&&q.alive&&!q.downed&&Math.hypot(q.x-Z.x,q.y-Z.y)<=radius){
-        const hp=q.hp;healT(q,LT_SC.heal*Z.n*0.5);
+        const hp=q.hp;healT(q,LT_SC.heal*Z.n*0.5,p);
         if(q.hp>hp)healed.add(q.id);
       }
       if(Z.e%2===0){   // รวมคนที่ฟื้น HP จากทั้งสองจังหวะ ให้ประกายขึ้นทุก 1 วิ

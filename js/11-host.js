@@ -277,6 +277,7 @@ function updatePlayer(p,dt,acting){
   if(p.frostCut)frostCutTick(p,dt);
   if(p.hover>0){p.hover-=dt;if(p.hover<=0||!(p.kindle>0))p.hover=0;}
   if(p.slideT>0)p.slideT-=dt;
+  if(p.alive&&!p.downed)ultPts(p,ULTG.time*dt);   // ult gauge fills slowly by itself
   if(p.cryo>0){p.cryo-=dt;p.inv=Math.max(p.inv,0.05);p.cryoTk-=dt;if(p.cryoTk<=0){p.cryoTk=0.5;healT(p,CRYO.v.heal);}if(p.cryo<=0){p.inv=0;emit({k:'efx',z:'cryoend',x:p.x,y:p.y,h:p.z+1,id:p.id});}}
   if(p.blzFill>0){const BV=BLAZEF.v,d=Math.min(dt,p.blzFill);p.blzFill-=dt;if(p.blaze>0&&p.alive&&!p.downed){p.fheat=Math.min(PHEAT.per*PHEAT.max,(p.fheat||0)+PHEAT.per*BV.heatCast*d/BV.heatFill);p.fheatT=G.time;}}   // Blazeform cast: Heat fills up over heatFill s (user 2026-11-30)
   if(p.blaze>0&&p.alive&&!p.downed){p.blzTk=(p.blzTk||0)-dt;if(p.blzTk<=0){p.blzTk=0.5;p.blzN=(p.blzN|0)+1;const BV=BLAZEF.v;for(const t of foesIn(p.team,p.x,p.y,BV.r,p.z+3)){damage(t,BV.aura,p.id,'burn');if(!p.blzHit)p.blzHit=new Set();if(!p.blzHit.has(t)){p.blzHit.add(t);addBurn(t,BV.burn,p.id);}}}}
@@ -338,7 +339,7 @@ function updatePlayer(p,dt,acting){
         p.dark.ultUntil=p.dark.ultBiteUntil=p.dark.ultCamUntil=0;
       }
       p.dark.waltz=null;p.dark.waltzUntil=0;
-      p.dark.actions.length=0;p.dark.dashStart=null;p.dark.chase=null;p.dark.chaseOrb=null;p.dark.longUntil=0;p.dark.chaseUntil=0;p.dark.chaseBAUntil=0;
+      p.dark.actions.length=0;p.dark.markWindUntil=0;p.dark.dashStart=null;p.dark.chase=null;p.dark.chaseOrb=null;p.dark.longUntil=0;p.dark.chaseUntil=0;p.dark.chaseBAUntil=0;
       if(p.pathIdx===DARKP)p.dash=0;
     }
     darkTick(p,dt);
@@ -397,7 +398,8 @@ function updatePlayer(p,dt,acting){
   if(!canAct||p.root>0||p.dchgOn||p.cryo>0||mawBrace||p.dark?.waltzUntil>G.time){mx=my=0;}
   else if(p.fear>0){const fa=Math.atan2(p.y-p.fearY,p.x-p.fearX);mx=Math.cos(fa);my=Math.sin(fa);}
   const shieldSlows=p.shieldOn&&p.pathIdx!==WATERP&&p.pathIdx!==DARKP;
-  const spd=(p.fly?(p.wfo?W_FW.fastSpd:PLAY.fly)*p.buffs.spd:PLAY.walk*p.buffs.spd*(shieldSlows?PLAY.shSlow:1))*(p.boost>0?1.45:1)*moveMul(p)*(p.wr||p.aug||p.ecb?earthSpd(p):1)*(p.wdr||p.wfw||p.wgs?windSpd(p):1)*(p.wsk||p.wab||p.wmsT>0?waterSpd(p):1)*(p.dfall?(p.dfall.ph===2?0.45:0):p.sdome?(p.sdome.ph===2?0.45:0):(p.kindle>0&&p.hover>0)?0.35:p.breath>0?0.7:(p.snapT>0||p.colos>0||p.grT>0)?0.5:1)*(p.slideT>0?1.8:1+(p.iceB||0))*(p.lgBeam?LTV.baMove:1)*(darkFlow(p)?1.25:1);
+  const markWalk=!p.fly&&p.dark?.markWindUntil>G.time?0.5:1;
+  const spd=(p.fly?(p.wfo?W_FW.fastSpd:PLAY.fly)*p.buffs.spd:PLAY.walk*markWalk*p.buffs.spd*(shieldSlows?PLAY.shSlow:1))*(p.boost>0?1.45:1)*moveMul(p)*(p.wr||p.aug||p.ecb?earthSpd(p):1)*(p.wdr||p.wfw||p.wgs?windSpd(p):1)*(p.wsk||p.wab||p.wmsT>0?waterSpd(p):1)*(p.dfall?(p.dfall.ph===2?0.45:0):p.sdome?(p.sdome.ph===2?0.45:0):(p.kindle>0&&p.hover>0)?0.35:p.breath>0?0.7:(p.snapT>0||p.colos>0||p.grT>0)?0.5:1)*(p.slideT>0?1.8:1+(p.iceB||0))*(p.lgBeam?LTV.baMove:1)*(darkFlow(p)?1.25:1);
   p.wSpd=(p.dash>0||p.slideT>0||p.slip>0||!canAct||p.root>0||p.dchgOn||p.cryo>0||p.fear>0||p.gh||p.fly)?0:Math.round(spd);   // ความเร็วเดินตอนนี้ → ลูกข่ายใช้ทำนายตัวเอง (0 = อย่าทำนาย)
   if(p.natureHook&&!canAct)p.natureHook=null;
   if(p.natureHook&&natureHookMove(p,dt)){p.wSpd=0;p.vx=p.vy=0;}
