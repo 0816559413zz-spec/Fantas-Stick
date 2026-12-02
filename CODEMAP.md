@@ -627,7 +627,7 @@ WB:298 wbInit:299 wbBegin:309 wbEnd:310 fxWarpMake:311 fxWarpTick:324
 §332 ไฟ 3 มิติจากการจำลอง (ชั้น vol) — ไฟล์รูปแบบเดียวกับที่เพื่อน bake จา…
 FXVOL:335 fxVolLoad:336 fxVolTex:340 fxVolSet:343 fxVolReady:344 fxVolMake:345 fxVolTick:348 fxPreAssets:353 fxAssetsWait:355
 
-## js/47-earth-view.js (1258) — 
+## js/47-earth-view.js (1259) — 
 ECOL:9 EGUARD_BIG:14 EGUARD:14 EV:15 eW:16 EARTH_FIST_SCALE:17 eYaw:18
 §19 ลายผิว (วาดเองบน canvas: หิน/ทราย + รอยร้าว + ขอบบล็อกแบบ Roblox)
 ETEX:20 eTex:21 eFadeTex:35 eMat:37 eTMat:38 rockGeo:39 ROCKU:45 rockMesh:46 coneMesh:48 _eChunkM:50 eChunks:51
@@ -650,13 +650,13 @@ earthClear:658 eMergePartial:666 eMergeKids:671 eMakeSO:679
 §698 Rampart wall (user 2026-11-23 v2): fused rounded boulders, uneven top…
 ERAMP:699 eRng:700 eBlock:703 eRampGeo:718 eRampMats:734 eRampMesh:745 eRampHolo:749 eRampPlace:750 eRampTick:752
 §770 Terra Isle (user 2026-11-24, ref: floating island chunk): earthy top …
-_erv:799 _erv2:799 eReloadFx:800 ESTN:833 eCoatMat:834 eCoatMake:845 earthStoneVis:852 eStoneUpd:853 eStoneCrust:869 ERING:877 earthRockRing:881 EISLE:898 eIsleGeo:899 eIsleTint:919 eIsleMesh:921 eIsleTick:925 syncEarth:933 earthFog:987 eMudScreen:990 _eOlMat:997 eOutlines:999 _eCamT:1004 eAnim:1005 eDebris:1006 eWave:1008 eAirWave:1010 esbImpact:1013
-§1020 event "efx" ของสายดิน (เรียกจากต้น efxFX) — คืน true = จัดการแล้ว
-earthEfx:1021 eWindOut:1174 eAirCone:1180 eDrillFly:1182
-§1186 บึงโคลน (Mud Swamp + บึงจากเสาอัลติ): คลื่นกระเพื่อมจากกลางไปขอบ แล้ว…
-earthMudZone:1187 earthMudSink:1194
-§1195 HUD ใต้เป้าเล็ง
-ESM:1197 eSmooth:1198 ESF:1201 eShieldFx:1202 eChips:1207 eShieldSegs:1210 eShieldNum:1224 eShieldArc:1228 drawEarthHud:1241
+_erv:800 _erv2:800 eReloadFx:801 ESTN:834 eCoatMat:835 eCoatMake:846 earthStoneVis:853 eStoneUpd:854 eStoneCrust:870 ERING:878 earthRockRing:882 EISLE:899 eIsleGeo:900 eIsleTint:920 eIsleMesh:922 eIsleTick:926 syncEarth:934 earthFog:988 eMudScreen:991 _eOlMat:998 eOutlines:1000 _eCamT:1005 eAnim:1006 eDebris:1007 eWave:1009 eAirWave:1011 esbImpact:1014
+§1021 event "efx" ของสายดิน (เรียกจากต้น efxFX) — คืน true = จัดการแล้ว
+earthEfx:1022 eWindOut:1175 eAirCone:1181 eDrillFly:1183
+§1187 บึงโคลน (Mud Swamp + บึงจากเสาอัลติ): คลื่นกระเพื่อมจากกลางไปขอบ แล้ว…
+earthMudZone:1188 earthMudSink:1195
+§1196 HUD ใต้เป้าเล็ง
+ESM:1198 eSmooth:1199 ESF:1202 eShieldFx:1203 eChips:1208 eShieldSegs:1211 eShieldNum:1225 eShieldArc:1229 drawEarthHud:1242
 
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
@@ -1012,4 +1012,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(123 files, 39309 lines)
+(123 files, 39310 lines)

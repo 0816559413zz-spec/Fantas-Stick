@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-02 Earth reload/right-click poses: staggered legs (no more both knees dipping to the middle).
 - 2026-12-02 Earth reload: head turns to look at the open left hand; the wand hand no longer trembles.
 - 2026-12-02 Earth reload pose v2: hand spreads out to the left (a little back) and trembles in place, then snaps fast to a fist at the chest when full; 0.3 s no-throw after reload so the fist shows.
 - 2026-12-02 Earth: ring 9 rocks; +1 rock / 0.5 s when not throwing; empty = 1.5 s reload (open-hand pull-up animation + VFX, can move/Dash/cast). New right click: 3 inaccurate rocks from the ring, 15 each, 3 rotating push poses. Rampart 400 HP 12 s cd 25. Terra Isle 150 HP.

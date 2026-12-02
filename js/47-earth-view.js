@@ -780,19 +780,20 @@ CANIM.erockthrow={d:0.36,st:0,tr:[0.25,0.6],k:[[0.25,-0.55,-0.35,0.18,0.02,-0.45
 SKANIM.erockthrow='erockthrow';
 // Earth right click (user 2026-12-02): the free (left) hand pushes forward — 3 different pushes, used in turn. Each: cock the
 // arm back with the elbow bent and the left shoulder turned away → accelerating push, arm straightens, left shoulder leads →
-// short hold → settle. Keys are pre-divided by AMP_S (×1.4 arm, ×1.6 twist); nc = no counter-arm/spring so the free arm lands exactly. 0 = straight palm thrust at chest height • 1 = rising push up-forward from a crouch • 2 = wide side sweep
+// short hold → settle. Legs: staggered stance, left foot lunges forward on the push (user: not both knees dipping
+// into the middle together). Keys are pre-divided by AMP_S (×1.4 arm, ×1.6 twist); nc = no counter-arm/spring so the free arm lands exactly. 0 = straight palm thrust at chest height • 1 = rising push up-forward from a crouch • 2 = wide side sweep
 CANIM.erpush0={nc:1,d:0.55,st:0,tr:null,k:[[0.2,-0.45,-0.3,0.19,0,-0.64,0.49,0,-0.03,'s'],[0.42,-0.45,-0.3,-0.13,0.08,-1.21,0.09,0,-0.06,'i'],[0.7,-0.45,-0.3,-0.12,0.07,-1.18,0.1,0,-0.05,'s'],[1,-0.4,-0.25,0,0.02,-0.4,0.25,0,0,'s']],
-  j:[[0.2,0.3,0.25,1.4,-0.1,0.1,0.12,-0.12],[0.42,0.45,0.2,0.08,-0.3,0.15,0.14,-0.14],[0.7,0.4,0.2,0.12,-0.28,0.12,0.14,-0.14],[1,0.15,0.12,0.5,-0.05,0.05,0.1,-0.1]]};
+  j:[[0.2,0.4,0.3,1.4,-0.3,0.15,0.2,-0.2],[0.42,0.45,0.45,0.08,0.25,-0.5,0.22,-0.22],[0.7,0.42,0.42,0.12,0.22,-0.46,0.22,-0.22],[1,0.15,0.12,0.5,-0.05,0.05,0.12,-0.12]]};
 CANIM.erpush1={nc:1,d:0.55,st:0,tr:null,k:[[0.2,-0.4,-0.3,0.15,0.08,-0.36,0.69,0,-0.08,'s'],[0.42,-0.4,-0.3,-0.1,-0.08,-1.67,0.16,0,0.02,'i'],[0.7,-0.4,-0.3,-0.09,-0.06,-1.6,0.17,0,0.01,'s'],[1,-0.4,-0.25,0,0,-0.4,0.25,0,0,'s']],
-  j:[[0.2,0.6,0.5,1.25,-0.3,0.2,0.14,-0.14],[0.42,0.15,0.12,0.1,-0.05,0.05,0.12,-0.12],[0.7,0.18,0.14,0.14,-0.06,0.05,0.12,-0.12],[1,0.15,0.12,0.5,-0.05,0.05,0.1,-0.1]]};
+  j:[[0.2,0.6,0.5,1.25,-0.35,0.2,0.2,-0.2],[0.42,0.3,0.35,0.1,0.2,-0.45,0.22,-0.22],[0.7,0.3,0.35,0.14,0.18,-0.42,0.22,-0.22],[1,0.15,0.12,0.5,-0.05,0.05,0.12,-0.12]]};
 CANIM.erpush2={nc:1,d:0.6,st:0,tr:null,k:[[0.2,-0.4,-0.3,0.25,0.02,-1.03,1.1,0.05,-0.04,'s'],[0.42,-0.45,-0.3,-0.22,0.08,-1.1,-0.3,-0.05,-0.08,'i'],[0.7,-0.45,-0.3,-0.2,0.07,-1.07,-0.27,-0.04,-0.07,'s'],[1,-0.4,-0.25,0,0.02,-0.4,0.25,0,0,'s']],
-  j:[[0.2,0.35,0.3,0.45,-0.15,0.12,0.14,-0.14],[0.42,0.55,0.3,0.15,-0.35,0.1,0.16,-0.16],[0.7,0.5,0.3,0.18,-0.32,0.1,0.16,-0.16],[1,0.15,0.12,0.5,-0.05,0.05,0.1,-0.1]]};
+  j:[[0.2,0.4,0.3,0.45,-0.3,0.15,0.2,-0.2],[0.42,0.5,0.5,0.15,0.25,-0.5,0.24,-0.24],[0.7,0.47,0.47,0.18,0.22,-0.46,0.24,-0.24],[1,0.15,0.12,0.5,-0.05,0.05,0.12,-0.12]]};
 SKANIM.erpush0='erpush0';SKANIM.erpush1='erpush1';SKANIM.erpush2='erpush2';
 // Earth reload (user 2026-12-02): ring empty → the free hand opens out to the side and pulls up slowly with a strained
 // tremble (rocks rise from the ground into the ring) → when full (1.5 s = u 0.75) it snaps shut into a fist in front of the
 // chest (elbow bent hard so the fist stays in front, not inside the body) → hold → settle. Knees bend while pulling.
 CANIM.erreload={nc:1,d:2.3,st:0,tr:null,tm:[0.06,0.65],tmA:0.07,tmL:1,k:[[0.08,-0.5,-0.35,0.08,0.04,0.3,0.75,0,-0.05,'s'],[0.65,-0.5,-0.35,0.08,0.05,0.32,0.77,0,-0.05,'s'],[0.7,-0.5,-0.3,-0.1,0.04,-1.14,-0.3,0,-0.02,'o'],[0.8,-0.5,-0.3,-0.09,0.03,-1.12,-0.28,0,-0.02,'s'],[1,-0.4,-0.25,0,0,-0.4,0.25,0,0,'s']],
-  j:[[0.08,0.35,0.3,0.25,-0.15,0.1,0.14,-0.14],[0.65,0.35,0.3,0.25,-0.15,0.1,0.14,-0.14],[0.7,0.25,0.2,1.85,-0.1,0.06,0.12,-0.12],[0.8,0.25,0.2,1.85,-0.1,0.06,0.12,-0.12],[1,0.12,0.1,0.5,0,0,0.1,-0.1]]};
+  j:[[0.08,0.35,0.55,0.25,-0.45,0.25,0.22,-0.22],[0.65,0.35,0.55,0.25,-0.45,0.25,0.22,-0.22],[0.7,0.3,0.45,1.85,-0.4,0.2,0.2,-0.2],[0.8,0.3,0.45,1.85,-0.4,0.2,0.2,-0.2],[1,0.12,0.1,0.5,0,0,0.1,-0.1]]};
 SKANIM.erreload='erreload';
 // reload VFX: gold magic sparks round the open hand, pebbles + dust rise off the ground and fly into the ring behind the back;
 // at full a stone shell snaps round the fist (gold flash) and crumbles away
