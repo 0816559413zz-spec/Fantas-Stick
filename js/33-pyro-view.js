@@ -101,7 +101,7 @@ function fireShieldFX(o,p,on,dt,detail=true){
   u.outer.rotation.y+=dt*0.5;u.inner.rotation.y-=dt*0.8;u.m1.uniforms.uHeat.value=-0.08+(u.age<0.3?0.2*(1-u.age/0.3):0);
   if(detail&&Math.random()<0.5){const an=rnd(0,6.283);PARTS.push({x:p.x+Math.cos(an)*26,y:p.y+Math.sin(an)*26,h:(o.zs||0)+rnd(1.6,2.6),vx:Math.cos(an)*rnd(5,20),vy:Math.sin(an)*rnd(5,20),vh:rnd(1.5,3),life:0.5,max:0.5,col:'#ffc04a',size:1.3,g:-0.6});}
 }
-const KINDLE_AIM={yaw:-1.1,lx:-1.35,lz:1.0,rx:.45,rz:-.5,l0:-.45,l1:.28};   // Kindle hover aim with the fire hand (tune: WD.KINDLE_AIM)
+const KINDLE_AIM={yaw:-1.38,lx:-1.32,lz:1.2,rx:.6,rz:-.55,l0:-.62,l1:.22,kr:.95,kl:.45,head:1.1,zR:-.5,zL:.22,el:.04,er:.85,lean:-.16,bob:.06};   // user 2026-12-02: more side-on, fire hand reaching far, bent knees/elbow, gentle float sway (tune: WD.KINDLE_AIM)   // Kindle hover aim with the fire hand (tune: WD.KINDLE_AIM)
 function pyroFX(o,p,pz,now,dt){
   const a=p.a||0,ca=Math.cos(a),sa=Math.sin(a);
   o.pyroOn=getKit(p.id).path===0;
@@ -217,12 +217,14 @@ function pyroFX(o,p,pz,now,dt){
   {const on=p.hv&&p.kd>0;o.kAimK=(o.kAimK||0)+((on?1:0)-(o.kAimK||0))*Math.min(1,dt*12);const k=o.kAimK;
     if(o.cloak)o.cloak.kick=k>0.01?k:0;
     if(k>0.01){const K=KINDLE_AIM,fh=o.pyHand;   // fire-hand aim: legs hang loose (front knee a little up, back leg trailing) - the folded kick leg looked broken side-on (user 2026-11-25)
-      o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,fh?K.l0:-1.45,k);o.legs[0].scale.y=lerp(1,fh?1:0.6,k);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,fh?K.l1:0.12,k);o.legs[1].scale.y=lerp(1,fh?1:1.08,k);o.b.rotation.x=lerp(o.b.rotation.x,-0.12,k);
-      if(fh){o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,0,k);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,0,k);}
-      if(o.pyHand){const K=KINDLE_AIM;o.b.rotation.y=lerp(o.b.rotation.y,K.yaw,k);o.armL.rotation.x=lerp(o.armL.rotation.x,K.lx,k);o.armL.rotation.z=lerp(o.armL.rotation.z,K.lz,k);
+      const sw=Math.sin(now/420),sw2=Math.sin(now/330+1.3);   // slow float sway so the hover never looks frozen
+      o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,fh?K.l0+K.bob*sw:-1.45,k);o.legs[0].scale.y=lerp(1,fh?1:0.6,k);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,fh?K.l1-K.bob*sw2:0.12,k);o.legs[1].scale.y=lerp(1,fh?1:1.08,k);o.b.rotation.x=lerp(o.b.rotation.x,fh?K.lean+.03*sw:-0.12,k);
+      o.kdP=fh?{k,kr:K.kr+.12*sw,kl:K.kl-.1*sw2,el:K.el,er:K.er+.08*sw2,a:p.ang||0,pt:clamp((p.kp||0)/100,-0.7,0.9),head:K.head}:null;   // knees, elbows, arm-to-cursor + head + fireball: after the rig sync (js/35 kindleAimLate)
+      if(fh){o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,K.zR+.03*sw,k);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,K.zL-.03*sw2,k);}   // uneven spread, a little out to the sides
+      if(o.pyHand){const K=KINDLE_AIM;o.b.rotation.y=lerp(o.b.rotation.y,K.yaw,k);o.armL.rotation.x=lerp(o.armL.rotation.x,K.lx+.03*sw2,k);o.armL.rotation.z=lerp(o.armL.rotation.z,K.lz,k);
         o.armR.rotation.x=lerp(o.armR.rotation.x,K.rx,k);o.armR.rotation.z=lerp(o.armR.rotation.z,K.rz,k);}   // user 2026-11-24: side-on while floating, burning left hand aims, wand arm back
       else{o.armR.rotation.x=lerp(o.armR.rotation.x,-1.55,k);o.armR.rotation.z=lerp(o.armR.rotation.z,-0.06,k);o.armL.rotation.x=lerp(o.armL.rotation.x,-1.3,k);o.armL.rotation.z=lerp(o.armL.rotation.z,0.55,k);}}
-    else if(o.legs[0].scale.y!==1){o.legs[0].scale.y=o.legs[1].scale.y=1;}}
+    else{o.kdP=null;if(o.legs[0].scale.y!==1){o.legs[0].scale.y=o.legs[1].scale.y=1;}}}
   // Kindle ลอยกลางอากาศ: ไฟพ่นลงจากใต้เท้า
   if(p.hv){for(let i=0;i<4;i++)PARTS.push({x:p.x+rnd(-8,8),y:p.y+rnd(-8,8),h:pz+rnd(-0.1,0.2),vx:rnd(-20,20),vy:rnd(-20,20),vh:rnd(-5,-2.5),life:rnd(0.25,0.4),max:0.4,col:i?'#ff8a2a':'#ffe08a',size:rnd(2.4,3.6),g:2,drag:2,smoke:i===3});LREQ.push({x:tx(p.x),y:pz,z:tz(p.y),col:'#ff8a3a',int:2,dist:8});}
   // Blazeform: ออร่าไฟรอบตัว + ขอบวงบอกระยะ (~180)
@@ -381,3 +383,16 @@ function blazeVignette(dt){
   if(!BLZV.el){const d=document.createElement('div');d.id='blzVig';d.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;transition:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(255,90,20,.35) 82%,rgba(200,20,0,.6) 100%)';document.body.appendChild(d);BLZV.el=d;}
   BLZV.t=Math.max(0,BLZV.t-dt);const k=BLZV.t>0?1:0;BLZV.cur=(BLZV.cur||0)+(k*(.75+.25*Math.sin(performance.now()/160))-(BLZV.cur||0))*Math.min(1,dt*8);
   BLZV.el.style.opacity=BLZV.cur.toFixed(3);}
+
+// Kindle hover, after the rig sync (js/35): turn the whole left arm so shoulder -> hand points at the cursor (yaw + pitch),
+// turn the head back toward the target, and put the fireball on the hand where it really is now (user 2026-12-02)
+const _kdS=new THREE.Vector3(),_kdH=new THREE.Vector3(),_kdD=new THREE.Vector3(),_kdQ=new THREE.Quaternion(),_kdP=new THREE.Quaternion(),_kdW=new THREE.Quaternion();
+function kindleAimLate(o){const P=o.kdP,m=o.fileModel;if(!P||!m)return;
+  const up=m.getObjectByName('upper_arm_L'),hd=m.getObjectByName('hand_L');if(!up||!hd)return;
+  o.slHead=(P.head||0)*P.k;frostSlideHead(o);
+  up.updateWorldMatrix(true,true);up.getWorldPosition(_kdS);hd.getWorldPosition(_kdH);
+  const cp=Math.cos(P.pt);_kdD.set(Math.cos(P.a)*cp,Math.sin(P.pt),Math.sin(P.a)*cp).normalize();
+  _kdQ.setFromUnitVectors(_kdH.sub(_kdS).normalize(),_kdD);_kdQ.slerp(_kdW.identity(),1-P.k);   // world delta, faded by the pose weight
+  up.getWorldQuaternion(_kdW);up.parent.getWorldQuaternion(_kdP);
+  up.quaternion.copy(_kdP.invert().multiply(_kdQ.multiply(_kdW)));up.updateWorldMatrix(false,true);
+  if(o.fball&&o.fball.visible){hd.getWorldPosition(_kdH);o.fball.position.copy(_kdH).addScaledVector(_kdD,.12);o.fball.position.y+=.05;}}
