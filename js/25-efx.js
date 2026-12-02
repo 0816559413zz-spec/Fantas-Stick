@@ -262,6 +262,9 @@ const an=a+rnd(-1.05,1.05),rr=R*rnd(0.55,1.05);PARTS.push({x:px+Math.cos(an)*rr,
       for(let i=0;i<4;i++)later(i*0.05,()=>{const b=tboltB(x+rnd(-18,18),y+rnd(-18,18),H+18,x+rnd(-4,4),y+rnd(-4,4),H+1.2,0.35,0,0.3,3);if(b)b.gk=0.55;});   // ผู้ใช้ 2026-11-12: เปิดอัลติไม่ขาวทั้งจอ
       later(0.12,()=>{FX.flashSprite(x,y,H+1.2,'#38dfff',0.3,2.6,0.18,1.4);FX.flashLight(x,y,H+2,'#4cd0ff',2.6,14,0.4);ring(x,y,'#3fdcff',140,0.5,H+0.1);burst(x,y,'#3fdcff',60,320,0.6,2.6,{h:H+1,vh:[0,6],g:1});burst(x,y,'#9fd8ff',20,260,0.5,2,{h:H+1,g:1});
         if(near){snd('nova',ev);snd('zap',ev);shake(6);}});}finally{TBLUE=0;}break;}
+    case 'tflash':tfView(ev);break;   // Storm ult Thunder Flash (js/20)
+    case 'tfhit':FX.flashSprite(x,y,H,'#ffe88a',.3,1.2,.1,2);burst(x,y,'#ffd21a',8,140,.22,1.6,{h:H,g:2});if(near)snd('zap',ev);break;
+    case 'tflashe':{const o=PM3.get(ev.id);if(o?.tfl)o.tfl.t=Math.max(o.tfl.t,tfTime(TFLASH.v)-.02);break;}   // no impact on the way back (user round 8)
     case 'godoff':burst(x,y,'#3fdcff',24,160,0.5,2,{h:H,vh:[0,2],g:0});break;
     case 'sclawgo':{const o=PM3.get(ev.id);if(o)o.clLunge=0.12;if(near)snd('whoosh',ev);break;}
     case 'sclaw':{

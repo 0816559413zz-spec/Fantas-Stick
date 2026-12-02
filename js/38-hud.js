@@ -329,6 +329,8 @@ const BR_LOCK={1:'fire',2:'stun',3:'push',4:'pull'};
 // ตำแหน่งช่องคาถา: เพชร 4 ทิศ (Q ซ้าย / E บน / R ขวา / F ล่าง) + แถวเล็ก (ยิง / โล่ / หลบ / เวทโบราณ / ไม้กวาด)
 const CLUSTER={1:[-1,0],2:[0,-1],3:[1,0],4:[0,1]};
 const E_NEEDSTAND={stonebreaker:1,tectoniccrush:1};
+// Thunder Flash ult (stored charges): '×2' full, '×1 · 12s' refilling, '12s' empty
+function tfUltTxt(tf){return tf[0]>=2?'×2':tf[0]>0?'×'+tf[0]+' · '+tf[1]+'s':tf[1]+'s';}
 function slotState(me,v,ci){
   const st={ratio:0,txt:'',ready:true,hl:false,dim:false};
   const locked=v&&v.mode==='br'&&BR_LOCK[ci]&&!(me.ul||'').split(',').includes(BR_LOCK[ci]);
@@ -337,7 +339,7 @@ function slotState(me,v,ci){
   else if(ci===-3){st.ready=true;st.hl=!!me.fl;}
   else if(ci===-4){const A=me.ea||[],c=eSmooth('cb',A[10]|0);   // BA ชาร์จสายดิน: ชาร์จอยู่ = เรือง • คูลดาวน์ 6 วิ (ค่าปัดขึ้นจาก snapshot → นับถอยเองให้ลื่น)
     if(A[9]>0)st.hl=true;else if(A[0]>0){st.ready=false;st.ratio=1;}else if(c>0){st.ready=false;st.ratio=c/6;st.txt=c<1?c.toFixed(1):String(Math.ceil(c));}}
-  else{st.ready=me.u>=100;st.hl=st.ready;if(!st.ready){st.ratio=1-me.u/100;st.txt=me.u+'%';}}
+  else{st.ready=me.u>=100;st.hl=st.ready;if(!st.ready){st.ratio=1-me.u/100;st.txt=me.u+'%';}if(me.tf)st.txt=tfUltTxt(me.tf);}
   const flyOk=v&&(v.mode==='quid'||v.mode==='race');
   if(me.fl&&ci!==-3&&!flyOk){st.dim=true;st.txt=st.txt||'🚫';}
   if(ci>=1&&ci<=4&&me.fr&&me.fr[0]===1){const S=SPELL_LIST[getKit(me.id).ids[ci-1]];if(S&&S.melee){st.ratio=1;st.txt='🔒';st.ready=false;st.hl=false;}}

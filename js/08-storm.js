@@ -106,6 +106,7 @@ function stormShieldBlast(p,broken=false){
 }
 // ทุกเฟรม (สายฟ้า): เวลาโล่ / อัลติ / ร่ายเส้นสายฟ้า / Thunderbomb / Lightning Mark / ออร์บ / Dash
 function stormTick(p,dt){
+  tfCharge(p,dt);   // Thunder Flash charges (js/09-storm-flash.js)
   if(p.stBn>0){p.stBn-=dt;if(p.stBn<=0){p.stBn=0;p.vx=p.vy=0;}}
   if(p.stS){p.stS.t-=dt;if(p.stS.t<=0)stormShieldBlast(p);}
   else if(p.stCd>0)p.stCd-=dt;
@@ -261,7 +262,7 @@ function updateStormAllyMark(t){
   if(G.time+1e-6>=M.until)t.stAllyMark=null;
 }
 // ----- อัลติ: ร่างเทพสายฟ้า 10 วิ -----
-const GODL=defSpell(2,{id:'godlightning',v:{time:10,xhp:75,dashRc:1,dashDmg:15,c1:15,c2:15,gap:0.2,clawCd:0.3,lunge:40,clawR:160,clawArc:0.96,bigR:200,bigArc:1.13,bigDmg:30,bigWin:1.5,slamR:150,slamDmg:80},vn:{time:'อยู่นาน (วิ)',xhp:'HP เสริม',dashRc:'Dash ฟื้นชาร์จละ (วิ)',dashDmg:'Dash • ดาเมจทะลุ',c1:'กรงเล็บ • จังหวะ 1',c2:'กรงเล็บ • จังหวะ 2',gap:'กรงเล็บ • ห่างระหว่าง 2 ที (วิ)',clawCd:'กรงเล็บ • คูล (วิ)',lunge:'กรงเล็บ • พุ่ง',clawR:'กรงเล็บ • ระยะ',clawArc:'กรงเล็บ • ครึ่งมุม (rad)',bigR:'กรงเล็บพิเศษ • ระยะ',bigArc:'กรงเล็บพิเศษ • ครึ่งมุม (rad)',bigDmg:'กรงเล็บพิเศษ • ดาเมจ',bigWin:'กรงเล็บพิเศษ • เวลากด (วิ)',slamR:'ลูกสายฟ้าโดม (อัลติ) • รัศมีทุบ',slamDmg:'ลูกสายฟ้าโดม (อัลติ) • ดาเมจทุบ'},role:'ult',n:'ร่างเทพสายฟ้า',ic:'⚡',cd:0,ult:true,d:'แปลงร่างเทพสายฟ้า 10 วิ: HP เสริม 75 • Dash ฟื้นชาร์จละ 1 วิ ทะลุ 15 ดาเมจ • โจมตีปกติพุ่งสั้นแล้วข่วน 2 จังหวะ (15/15) • Dash โดนศัตรู = โจมตีครั้งถัดไปภายใน 1.5 วิ ฟันกวาดทีเดียว ระยะ 200 ดาเมจ 30 + Shock • ใช้โล่ไม่ได้',fx:'สกิลเก่งขึ้น: ออร์บพุ่งพร้อมกัน • ลูกสายฟ้าโดมเป็นทุบลงแบบ Dragonfall 80 ดาเมจ ใช้ 3 stacks ในร่างเทพ',
+const GODL=defSpell(2,{id:'godlightning',retired:1,v:{time:10,xhp:75,dashRc:1,dashDmg:15,c1:15,c2:15,gap:0.2,clawCd:0.3,lunge:40,clawR:160,clawArc:0.96,bigR:200,bigArc:1.13,bigDmg:30,bigWin:1.5,slamR:150,slamDmg:80},vn:{time:'อยู่นาน (วิ)',xhp:'HP เสริม',dashRc:'Dash ฟื้นชาร์จละ (วิ)',dashDmg:'Dash • ดาเมจทะลุ',c1:'กรงเล็บ • จังหวะ 1',c2:'กรงเล็บ • จังหวะ 2',gap:'กรงเล็บ • ห่างระหว่าง 2 ที (วิ)',clawCd:'กรงเล็บ • คูล (วิ)',lunge:'กรงเล็บ • พุ่ง',clawR:'กรงเล็บ • ระยะ',clawArc:'กรงเล็บ • ครึ่งมุม (rad)',bigR:'กรงเล็บพิเศษ • ระยะ',bigArc:'กรงเล็บพิเศษ • ครึ่งมุม (rad)',bigDmg:'กรงเล็บพิเศษ • ดาเมจ',bigWin:'กรงเล็บพิเศษ • เวลากด (วิ)',slamR:'ลูกสายฟ้าโดม (อัลติ) • รัศมีทุบ',slamDmg:'ลูกสายฟ้าโดม (อัลติ) • ดาเมจทุบ'},role:'ult',n:'ร่างเทพสายฟ้า',ic:'⚡',cd:0,ult:true,d:'แปลงร่างเทพสายฟ้า 10 วิ: HP เสริม 75 • Dash ฟื้นชาร์จละ 1 วิ ทะลุ 15 ดาเมจ • โจมตีปกติพุ่งสั้นแล้วข่วน 2 จังหวะ (15/15) • Dash โดนศัตรู = โจมตีครั้งถัดไปภายใน 1.5 วิ ฟันกวาดทีเดียว ระยะ 200 ดาเมจ 30 + Shock • ใช้โล่ไม่ได้',fx:'สกิลเก่งขึ้น: ออร์บพุ่งพร้อมกัน • ลูกสายฟ้าโดมเป็นทุบลงแบบ Dragonfall 80 ดาเมจ ใช้ 3 stacks ในร่างเทพ',
   cast(p,S){p.god=S.v.time;p.xhp=S.v.xhp;p.dch=STORMV.dashN;p.cEmp=0;p.cEmpT=0;p.clQ=null;p.clT=0;emit({k:'efx',z:'godon',x:p.x,y:p.y,h:p.z,id:p.id,g:1});}});
 // ----- ลูกสายฟ้าโดม: รวมไฟที่พื้น → ทะยานขึ้น → เล็ง → ฟาดไม้ยิงและค้างชี้เป้า -----
 function stormDomeCost(p){return p.god>0?SDOME.v.godCost:SDOME.v.cost;}

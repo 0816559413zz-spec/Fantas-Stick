@@ -1112,3 +1112,109 @@ function stormMarkArea(o,p,pz,now){
       if(Math.hypot(t.x-p.x,t.y-p.y)>R+(t.r||PR))continue;
       smkBolt(p.x,p.y,hb+1.1,t.x,t.y,(t.z||t.h||0)+1.1,.07,.018);}}
 }
+// ----- Thunder Flash (Storm ult, js/09-storm-flash.js): the body vanishes and blinks 6 times in a 3D zigzag inside the
+//  front cone (300 long, 90°), then back to the start; host keeps the caster still, this only draws the blinks.
+// user 2026-12-01 round 2: faster, no body (comic impact star at each blink, user ref), flat yellow bar tail that stays a moment.
+// zigzag keys [distance, side angle (× mirror s), height m]: first out to the far end, then back-and-forth up/down, last one centre-low at the far end
+// round 8: star-like crossing path (user): right-far, left-middle, right-near, left-far near centre, left-near near centre,
+// then up over the cone middle (slamD), charge, slam, back home. Per-cast jitter + random heights feet..above head (host seed ev.r)
+// keys [forward, side (+ = right of the facing)], game units; heights are bar heights -1 (feet) .. 1.3 (above head)
+const TF_KEYS={pts:[[290,150],[160,-130],[70,80],[270,-70],[235,125],[145,-145]],jit:14,hLo:-.9,hHi:1.3,gap:22},TF_UP=7;   // 6 blinks + slam = 7 (user round 10); gap: bars stop short of the lightning copy
+function tfRng(seed){let a=seed>>>0||1;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function tfPath(x,y,a,s,seed){const K=TF_KEYS,R=tfRng(seed||1),c=Math.cos(a),sn=Math.sin(a),P=[[x,y,0]];
+  for(const [f,r] of K.pts){const F=f+(R()*2-1)*K.jit,S=r+(R()*2-1)*K.jit;P.push([x+c*F-sn*S,y+sn*F+c*S,K.hLo+R()*(K.hHi-K.hLo)]);}   // right of facing = (-sin, cos)
+  const D=TFLASH.v.slamD,ex=x+c*D,ey=y+sn*D;P.push([ex,ey,TF_UP],[ex,ey,-1],[x,y,0]);return P;}   // -1: slam bar ends at the ground (bar heights are +1 m)
+// lightning copy of the caster left at the start in a ready-to-dash pose (DPOSE.tfReady, js/72): flat yellow copies on the same skeleton
+let TF_MAT=null;
+function tfCoat(o,on){
+  if(!TF_MAT){TF_MAT=new THREE.MeshLambertMaterial({color:'#ffd21a',emissive:'#b07a00',toneMapped:false});TF_MAT.userData.keep=true;}
+  if(on&&!o.tfCoat){const L=[],body=[];o.g.updateMatrixWorld(true);
+    o.g.traverse(m=>{if(!m.isMesh||!m.visible||m.userData.tfc||!m.geometry?.attributes.normal)return;const M=m.material;if(Array.isArray(M)||M.transparent||M.blending===THREE.AdditiveBlending)return;body.push(m);});
+    for(const m of body){let c;
+      if(m.isSkinnedMesh){c=new THREE.SkinnedMesh(m.geometry,TF_MAT);c.bindMode=m.bindMode;c.bind(m.skeleton,m.bindMatrix);}else c=new THREE.Mesh(m.geometry,TF_MAT);
+      c.position.copy(m.position);c.quaternion.copy(m.quaternion);c.scale.copy(m.scale);m.parent.add(c);   // sibling: a child of a hidden mesh would hide too
+      c.userData.tfc=1;c.frustumCulled=false;c.castShadow=false;L.push({c,m});}
+    o.tfCoat=L;}
+  if(!o.tfCoat)return;
+  for(const e of o.tfCoat){e.m.visible=!on;e.c.visible=on;}
+}
+const TF_TAIL={w:.42,core:.45,hold:.22,fade:.1,col:'#ffd21a',coreCol:'#fff8cf'};   // bar width m (+ pale core × w); bars + stars stay, all gone at 0.8 s (user: move .45 + hold + fade)
+let TF_BOX=null;const TF_TAILS=[],TF_POPS=[],TF_STAR=[];
+function tfBar(){if(!TF_BOX)TF_BOX=new THREE.BoxGeometry(1,1,1);const mk=(c,o)=>{const m=new THREE.Mesh(TF_BOX,new THREE.MeshBasicMaterial({color:c,toneMapped:false,transparent:true,depthWrite:false}));m.frustumCulled=false;m.renderOrder=o;return m;};
+  const m=mk(TF_TAIL.col,1),c=mk(TF_TAIL.coreCol,2);c.scale.set(1.01,TF_TAIL.core,TF_TAIL.core);m.add(c);scene.add(m);return m;}
+// comic impact star at each blink (own shape: uneven spikes, white centre -> yellow, no outline, HDR bright: user round 4); 3 random variants
+function tfStarTex(){const S=128,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),n=11+Math.floor(Math.random()*4);
+  x.beginPath();for(let i=0;i<n*2;i++){const a=i/(n*2)*Math.PI*2+(Math.random()-.5)*.18,r=i%2?S*(.17+Math.random()*.07):S*(.33+Math.random()*.15);i?x.lineTo(S/2+Math.cos(a)*r,S/2+Math.sin(a)*r):x.moveTo(S/2+Math.cos(a)*r,S/2+Math.sin(a)*r);}x.closePath();
+  const g=x.createRadialGradient(S/2,S/2,0,S/2,S/2,S*.45);g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#fffbe0');g.addColorStop(1,'#ffe24a');
+  x.fillStyle=g;x.fill();const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.userData.keep=true;return t;}
+function tfStar(x,y,h,sz,T){if(!TF_STAR.length)for(let i=0;i<3;i++)TF_STAR.push(tfStarTex());
+  const m=new THREE.Sprite(new THREE.SpriteMaterial({map:TF_STAR[Math.floor(Math.random()*3)],color:hdr('#fff6c8',1.7),toneMapped:false,transparent:true,depthWrite:false,rotation:Math.random()*6.28}));
+  m.position.set(tx(x),h+GY(x,y),tz(y));m.renderOrder=3;scene.add(m);TF_POPS.push({m,t:0,life:.17,sz:sz||2.4,T});}
+const _tfA=new THREE.Vector3(),_tfB=new THREE.Vector3(),_tfX=new THREE.Vector3(1,0,0);
+function tfSetBar(m,a,b,w){const d=_tfB.copy(b).sub(a),L=d.length();if(L<1e-3){m.visible=false;return;}m.visible=true;
+  m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(_tfX,d.multiplyScalar(1/L));m.scale.set(L,w,w);}
+// per frame (js/35): tails linger then thin out and fade
+function tfTails(dt){
+  for(const T of TF_TAILS)if((T.f??1)>.3)tfTailZap(T,dt);
+  for(let i=TF_POPS.length-1;i>=0;i--){const P=TF_POPS[i];P.t+=dt;const u=P.T?Math.min(.5,P.t/P.life):P.t/P.life;if(u>=1||P.T&&P.T.gone){scene.remove(P.m);P.m.material.dispose();TF_POPS.splice(i,1);continue;}
+    P.m.scale.setScalar(P.sz*(.35+.65*Math.min(1,u*3)));P.m.material.opacity=P.T?P.T.f??1:u<.55?1:1-(u-.55)/.45;}   // tail stars stay with their tail
+  for(let i=TF_TAILS.length-1;i>=0;i--){const T=TF_TAILS[i];if(!T.done)continue;T.t+=dt;
+  const f=T.f=T.t<TF_TAIL.hold?1:1-(T.t-TF_TAIL.hold)/TF_TAIL.fade;
+  if(f<=0){for(const m of T.bars){scene.remove(m);m.material.dispose();m.children[0].material.dispose();}T.gone=true;TF_TAILS.splice(i,1);continue;}
+  for(const m of T.bars){m.material.opacity=m.children[0].material.opacity=f;m.scale.y=m.scale.z=TF_TAIL.w*(.3+.7*f);}}}
+function tfView(ev){const o=PM3.get(ev.id);if(!o)return;
+  const T={bars:[],t:0,done:false};TF_TAILS.push(T);
+  o.tfl={t:0,P:tfPath(ev.x,ev.y,ev.a,ev.s||1,ev.r),h:ev.h||0,T,me:ev.id===NET.myId};
+  FX.flashSprite(ev.x,ev.y,(ev.h||0)+1.1,'#ffd21a',.35,1.3,.14,1.3);
+  snd('zap',ev);}
+// small lightning (yellow with its cyan twin, plus some pure cyan: user round 4) around a point
+function tfZap(x,y,h,n){for(let j=0;j<n;j++){const b=rnd(0,6.283),r=rnd(16,34),c=Math.random()<.5?'#9fd8ff':0;tbolt(x,y,h+rnd(-.4,.4),x+Math.cos(b)*r,y+Math.sin(b)*r,h+rnd(-1.2,1.2),.09,c,.12,1);}}
+// lightning crawling along the bars while they stay
+function tfTailZap(T,dt){for(const m of T.bars){const S=m.userData.s;if(!S||Math.random()>dt*30)continue;
+  const L=Math.hypot(S[3]-S[0],S[4]-S[1]),k=rnd(0,1),k2=Math.min(1,k+rnd(35,70)/Math.max(L,1)),o=()=>rnd(-10,10);
+  tbolt(lerp(S[0],S[3],k)+o(),lerp(S[1],S[4],k)+o(),lerp(S[2],S[5],k)+rnd(-.25,.25),lerp(S[0],S[3],k2)+o(),lerp(S[1],S[4],k2)+o(),lerp(S[2],S[5],k2)+rnd(-.5,.5),.1,Math.random()<.5?'#9fd8ff':0,.12,1);}}
+function tfPop(x,y,h,T){tfStar(x,y,h,2.4,T);FX.flashSprite(x,y,h,'#ffe03a',.3,1.2,.1,1.2);}   // impact: comic star + small glow (user ref 2026-12-01)
+// per frame from syncPlayers (js/35): body hidden, bars grow along the zigzag
+// per frame from syncPlayers (js/35): body hidden, bars grow along the path; phases follow TFLASH.v (host js/09)
+const TF_CAM={w:0,t:0,S:new THREE.Vector3(),E:new THREE.Vector3()};   // caster camera: lifts to watch the rise + slam, back on the return (js/31)
+function tfGap(A,B,g){const d=Math.hypot(B[0]-A[0],B[1]-A[1])||1,k=Math.min(.45,g/d);return [lerp(A[0],B[0],k),lerp(A[1],B[1],k),A[2]];}   // A moved g toward B
+function tfBarTo(T,P,i,k,gh){let A=P[i],B=P[i+1];const g=TF_KEYS.gap;if(i===0)A=tfGap(A,B,g);if(i===P.length-2)B=tfGap(B,A,g);   // tail never runs through the copy (user round 9)
+  const ha=A[2]+gh+1,hb=B[2]+gh+1,x=lerp(A[0],B[0],k),y=lerp(A[1],B[1],k),h=lerp(ha,hb,k);
+  _tfA.set(tx(A[0]),ha+GY(A[0],A[1]),tz(A[1]));const m=T.bars[i]||(T.bars[i]=tfBar());
+  _tfB.set(tx(x),h+GY(x,y),tz(y));tfSetBar(m,_tfA,_tfB.clone(),TF_TAIL.w);m.userData.s=[A[0],A[1],ha,x,y,h];return [x,y,h];}
+function tfBody(o,p,dt){const F=o.tfl,V=TFLASH.v;F.t+=dt;const T=F.T,P=F.P,t=F.t,gh=o.zs-GY(p.x,p.y);
+  const D=V.dash,seg=D/TF_KEYS.pts.length,R0=D,C0=D+V.rise,SL=tfSlamAt(V),B0=SL+V.boom+V.hold,END=tfTime(V),nK=TF_KEYS.pts.length;
+  if(F.me){TF_CAM.t=t;TF_CAM.R0=R0;TF_CAM.SL=SL;TF_CAM.B0=B0;   // pose per phase: js/31 tfCamBlend
+    const w=t<R0?0:t<SL?Math.min(1,(t-R0)/((SL-R0)*.8)):t<B0?1:Math.max(0,1-(t-B0)/(V.back+.2));TF_CAM.w=t<SL?1-(1-w)*(1-w)*(1-w):w*w*(3-2*w);   // rise: slow ease-out over the charge; back: ease out
+    TF_CAM.S.set(tx(P[0][0]),GY(P[0][0],P[0][1])+gh,tz(P[0][1]));const E=P[nK+1];TF_CAM.E.set(tx(E[0]),GY(E[0],E[1])+gh,tz(E[1]));}
+  if(t>=END+.03){o.tfl=null;T.done=true;if(F.me)TF_CAM.w=0;if(F.glow){scene.remove(F.glow);F.glow.material.dispose();}tfCoat(o,false);if(F.rs)o.ring.scale.copy(F.rs);return;}   // back: no impact pop (user round 8)
+  tfCoat(o,true);if(o.ring&&!F.rs){F.rs=o.ring.scale.clone();o.ring.scale.setScalar(1e-4);}
+  TF_MAT.emissive.setHSL(.12,1,.3+.12*Math.random());   // lightning copy flickers
+  if(Math.random()<.7){const b=rnd(0,6.283),h0=rnd(.2,1.8);tbolt(p.x+rnd(-6,6),p.y+rnd(-6,6),gh+h0,p.x+Math.cos(b)*rnd(10,20),p.y+Math.sin(b)*rnd(10,20),gh+h0+rnd(-.7,.7),.07,Math.random()<.5?'#9fd8ff':0,.07,0);}   // shocking on the copy
+  if(t<seg*.6){const A=tfGap(P[0],P[1],TF_KEYS.gap);tbolt(p.x,p.y,gh+1,A[0],A[1],gh+1,.06,Math.random()<.5?'#9fd8ff':0,.1,1);}   // leaving: spark jumps copy -> tail start
+  if(t<D){const i=Math.min(nK-1,Math.floor(t/seg)),u=Math.min(1,(t-i*seg)/(seg*.5)),k=u*u*(3-2*u);
+    for(let j=0;j<i;j++)if(!T.bars[j]||T.bars[j].userData.full!==1){tfBarTo(T,P,j,1,gh);T.bars[j].userData.full=1;}
+    const q=tfBarTo(T,P,i,k,gh);if(u<1)tfZap(q[0],q[1],q[2],3);
+    if(u>=1&&F.arr!==i){F.arr=i;tfPop(P[i+1][0],P[i+1][1],P[i+1][2]+gh+1,T);}
+    return;}
+  if(F.arr!==nK-1){F.arr=nK-1;tfBarTo(T,P,nK-1,1,gh);tfPop(P[nK][0],P[nK][1],P[nK][2]+gh+1,T);}
+  const top=P[nK+1],gx=top[0],gy=top[1],hTop=TF_UP+gh+1;
+  if(t<C0){const u=(t-R0)/V.rise,q=tfBarTo(T,P,nK,1-(1-u)*(1-u),gh);tfZap(q[0],q[1],q[2],3);return;}   // rise up over the slam point
+  if(t<SL){if(!F.up){F.up=1;tfBarTo(T,P,nK,1,gh);}   // charge: glow swells, lightning pulls in
+    const u=(t-C0)/V.charge;
+    if(!F.glow){F.glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:hdr('#ffe060',2.2),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));F.glow.position.set(tx(gx),hTop+GY(gx,gy),tz(gy));scene.add(F.glow);}
+    F.glow.scale.setScalar(1+3.2*u*u+.25*Math.sin(t*90));
+    for(let j=0;j<2;j++){const b=rnd(0,6.283),r=rnd(40,80)*(1-.5*u),c=Math.random()<.5?'#9fd8ff':0;tbolt(gx+Math.cos(b)*r,gy+Math.sin(b)*r,hTop+rnd(-2,2),gx,gy,hTop,.06,c,.1,0);}
+    return;}
+  if(!F.sl){F.sl=1;if(F.glow){scene.remove(F.glow);F.glow.material.dispose();F.glow=null;}   // SLAM: instant bar down, star, ground wave, dome pop
+    tfBarTo(T,P,nK+1,1,gh);const H=gh+.15,R=V.slamR;
+    tfStar(gx,gy,gh+1.2,5,T);FX.flashSprite(gx,gy,gh+1,'#ffd84a',.8,3.2,.14,1.3);FX.flashLight(gx,gy,gh+2,'#ffd23a',5,26,.3);   // small: wide glows white out
+    ring(gx,gy,'#ffe23a',R,.3,H);ring(gx,gy,'#9fe8ff',R*.7,.25,H+.02);ring(gx,gy,'#ffffff',R*.4,.2,H+.04);
+    SHAPES_Q.push({k:'dome',x:gx,y:gy,h:gh,col:'#ffb800',s0:.5,s1:R*S3,life:V.boom*.8,op:.16,full:1});SHAPES_Q.push({k:'dome',x:gx,y:gy,h:gh,col:'#3fd0ff',s0:.3,s1:R*S3*.75,life:V.boom*.7,op:.12,full:1});   // dome pops out and is gone fast
+    burst(gx,gy,'#ffe24a',40,R*2.4,.4,2.4,{h:H+.3,vh:[1,6],g:8});
+    for(let j=0;j<8;j++){const b=j/8*6.283+rnd(-.25,.25),r=R*rnd(.6,1);tbolt(gx,gy,.2+gh,gx+Math.cos(b)*r,gy+Math.sin(b)*r,.15+gh,.16,j%2?'#9fd8ff':0,.14,1);}
+    const me=VIEW.cur?.P?.find(q=>q.id===NET.myId);if(F.me||me&&Math.hypot(me.x-gx,me.y-gy)<R*3)shake(F.me?9:5);snd('boom',{x:gx,y:gy});}
+  if(t>=B0){const u=Math.min(1,(t-B0)/V.back),q=tfBarTo(T,P,nK+2,u*u*(3-2*u),gh);if(u<1)tfZap(q[0],q[1],q[2],3);   // back home
+    if(u>.7)for(let j=0;j<3;j++)tbolt(q[0],q[1],q[2],p.x+rnd(-5,5),p.y+rnd(-5,5),gh+rnd(.4,1.6),.07,j%2?'#9fd8ff':0,.12,1);}   // lightning flows into the copy instead of the tail piercing it
+}
+if(window.WD)Object.assign(window.WD,{TF_TAILS,TF_CAM});   // tools/capture-storm-flash.js

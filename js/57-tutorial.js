@@ -13,7 +13,7 @@ function tutOpen(path){
   const P=PATHS[path];if(!P)return;
   const k=parseKit(myKit),B=PBASIC[path]||PBASIC[0],ult=SPELL_LIST[k.ult];
   const own=k.path===path?k.ids.map((id,i)=>({S:SPELL_LIST[id],key:keyName(KEYS[SLOTK[i]]||'Key'+'QERF'[i])})):SPELL_LIST.filter(x=>x.path===path&&!x.ult).slice(0,4).map((S,i)=>({S,key:'QERF'[i]}));
-  const U=k.path===path?ult:SPELL_LIST.find(x=>x.path===path&&x.ult);
+  const U=k.path===path?ult:SPELL_LIST.find(x=>x.path===path&&x.ult&&!x.retired);
   const row=(key,html)=>`<div class="tutR"><kbd>${key}</kbd><div>${html}</div></div>`;
   let el=$('#tutOv');if(!el){el=document.createElement('div');el.id='tutOv';el.className='overlay';document.body.appendChild(el);
     el.addEventListener('click',e=>{if(e.target===el||e.target.id==='tutX')el.classList.add('hidden');if(e.target.id==='tutTry')tutTry();});}

@@ -324,6 +324,7 @@ function updatePlayer(p,dt,acting){
   }
   if(p.burn>0){p.burn-=dt;p.bt-=dt;if(p.bt<=0){p.bt=1;damage(p,4,p.burnSrc,'burn');if(!p.alive||p.downed)return;}}
   const canAct=acting&&p.stun<=0&&!(p.rgT>0);   // rgT = launched ragdoll (js/12-launch)
+  if(p.tfU){tfTick(p,dt);return;}   // Storm ult Thunder Flash: locked 0.8 s (js/09-storm-flash.js)
   if(p.lgUlt){p.jumpAir=false;lightUltTick(p,inp,dt,canAct&&!cageBusy,pr.x);return;}
   if(acting&&(inp.ax||inp.ay))p.ang=Math.atan2(inp.ay-p.y,inp.ax-p.x)+(p.bld>0?rnd(-0.22,0.22):0);
   if(p.pathIdx===DARKP){

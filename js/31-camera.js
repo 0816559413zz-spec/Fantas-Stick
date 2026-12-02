@@ -276,9 +276,22 @@ function updateCamera(me,dt){
   if(shakeA>0)cam.position.add(new THREE.Vector3(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(shakeA*0.02));
   camLook.set(focus.x+fx*8*cp,focus.y+gyo-8*sp+1.2*sp,focus.z+fz*8*cp);
   cam.lookAt(camLook);
+  if(TF_CAM.w>0)tfCamBlend(cam,TF_CAM.w);   // Storm ult Thunder Flash: lift to watch the rise + slam (js/20)
   // test camera hook (headless captures): aim keeps using the real game camera, else the crosshair ray comes from the test camera
   if(window.WD&&window.WD.camHook){CAMAIM.p.copy(cam.position);CAMAIM.q.copy(cam.quaternion);CAMAIM.on=true;window.WD.camHook(cam);}else CAMAIM.on=false;
 }
+// Thunder Flash camera (user round 7): rises slowly over the charge, then keeps creeping up (never frozen),
+// looks up at the charge; on the slam it dives down with the strike and looks at the impact, then eases back on the return
+const _tfC=new THREE.Vector3(),_tfL=new THREE.Vector3(),_tfD=new THREE.Vector3(),_tfQ=new THREE.Quaternion(),_tfM=new THREE.Matrix4(),_tfUp=new THREE.Vector3(0,1,0);
+const TF_CAMP={back:4,side:5,up:6,creep:1.6,lookUp:.75,dive:3.2,diveT:.07,push:2,drift:1};   // m, m/s, s (drift = slow push-in after the slam, never frozen)
+function tfCamBlend(cam,w){const C=TF_CAM,K=TF_CAMP,S=C.S,E=C.E,t=C.t;_tfD.subVectors(E,S).setY(0);const L=_tfD.length()||1;_tfD.multiplyScalar(1/L);
+  const up=K.up+K.creep*Math.max(0,Math.min(t,C.SL)-C.R0);   // creeping rise until the slam
+  const sl=t<C.SL?0:Math.min(1,(t-C.SL)/K.diveT),dv=sl*sl*(3-2*sl);   // slam dive (fast)
+  _tfC.copy(S).addScaledVector(_tfD,-K.back+K.push*dv+K.drift*Math.max(0,t-C.SL-K.diveT)).add(_tfL.set(-_tfD.z,0,_tfD.x).multiplyScalar(K.side));_tfC.y+=up-K.dive*dv;
+  const ch=Math.min(1,Math.max(0,(t-C.R0)/(C.SL-C.R0)));   // look follows the charge up, then the strike down to the ground
+  _tfL.copy(E);_tfL.y+=lerp(3,TF_UP*K.lookUp,ch*ch)*(1-dv)+.5*dv;
+  _tfM.lookAt(_tfC,_tfL,_tfUp);_tfQ.setFromRotationMatrix(_tfM);
+  cam.position.lerp(_tfC,w);cam.quaternion.slerp(_tfQ,w);}
 function menuCamera(now){
   const t=now/9000,rx=MW*S3*0.36,rz=MH*S3*0.36;
   cam.position.set(Math.cos(t)*rx,MAPID==='castle'?20+Math.sin(t*0.7)*4:16,Math.sin(t)*rz);

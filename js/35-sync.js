@@ -903,6 +903,7 @@ function hitRecoilPose(o,dt){
   o.b.rotation.z-=Math.cos(a)*w;
 }
 function syncPlayers(P,mode,now,dt){
+  if(TF_TAILS.length||TF_POPS.length)tfTails(dt);   // Thunder Flash bar tails linger then fade (js/20)
   const seen=new Set(),myP=P.find(q=>q.id===NET.myId),meGhost=!!(myP&&myP.gh);
   for(const p of P){
     seen.add(p.id);
@@ -917,7 +918,7 @@ function syncPlayers(P,mode,now,dt){
     o.posePath=posePath;o.poseStunned=!!p.st;
     const g=o.g;
     deathVisualSync(o,p,g.visible);
-    g.visible=p.al&&!(p.iv&&!p.ds&&!(p.fr&&(p.fr[3]&2))&&Math.floor(now/80)%2===0);
+    g.visible=p.al&&!(p.iv&&!p.ds&&!o.tfl&&!(p.fr&&(p.fr[3]&2))&&Math.floor(now/80)%2===0);
     // ผี (หาลอร์ดโวลเดอมอร์): คนเป็นมองไม่เห็นผี / ผีเห็นกันเป็นเงาจางๆ
     if(p.gh&&!meGhost){g.visible=false;const l=LGV.st.get(p.id);if(l)lgClear(l);continue;}
     if(!!p.gh!==!!o.ghost){
@@ -930,6 +931,7 @@ function syncPlayers(P,mode,now,dt){
     const isMe=p.id===NET.myId,detail=isMe||viewDetailAt(x,o.zs+1,z,6);
     {const A=broomHead(o,p,dt);g.rotation.y=Math.atan2(Math.cos(A),Math.sin(A));}   // บิน = หันตามไม้กวาด (js/69)
     const v=localVel(o,x,z,dt,g.rotation.y);
+    if(o.tfl)tfBody(o,p,dt);   // Storm ult Thunder Flash: body hidden, yellow bar tail along the zigzag (js/20)
     o.darkScythe?.resetLiveHandPose();   // undo the Darkness BA overlay first (applied last): after the elbow restore it baked the elbow bend in every frame = forearm spun
     clearJumpArms(o);
     if(o.caER?.on)caElbowR(o,0);

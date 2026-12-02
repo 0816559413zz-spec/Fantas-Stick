@@ -27,6 +27,8 @@ const DPOSE={
   zapB: [-0.22,-0.18,-0.45,-0.75,-0.45,0.75, -0.35,0.45, 0.9,0.4, 0, -0.2,0.2],    // backward: sit back low, arms out in front for balance, rear leg reaches back
   zapS: [0.28,-0.16, 0.55,-0.95, 0.55,0.95,  0.15,-0.15, 0.6,0.6, 0.28, -0.55,0.55],// sideways: wide legs, arms spread low, lean into the move (roll sign = side)
   bolt: [0.95, 0.55, 1.0,-0.15, 1.0, 0.15,   0.45,0.32,  0.2,0.3, 0, -0.04,0.04],  // God Lightning dash: stretched like a bolt, floating (y up), arms and legs swept back
+  // Storm ult Thunder Flash (user 2026-12-02): lightning copy at the start, ready to dash: big forward lean, crouched, legs staggered
+  tfReady:[0.6,-0.2, 0.95,-0.3, 0.8,0.3,  0.45,-0.95,  0.5,1.35, 0, -0.1,0.1],
   boltB:[-0.55,0.5,-1.2,-0.35,-1.2,0.35,  -0.5,-0.3,  0.5,0.6, 0, -0.15,0.15],  // God Lightning backward: lean back, arms thrust forward, legs tucked forward
 };
 const DPT={rec:0.32,land:0.62,fallMax:0.9,zapHold:0.12,zapUp:0.3};   // Storm dash: hold the dive pose, then rise back   // เวลา: คืนท่าหลังพุ่ง • ลงท่าฮีโร่ • รอลงพื้นนานสุด
@@ -50,6 +52,7 @@ function dpStyle(p){
 }
 const DPDBG={pose:null};   // ดีบัก: WD.DPDBG.pose='hero' = ค้างท่านั้นทุกตัว (ตรวจท่านิ่ง ๆ)
 function dashPose(o,p,dt,now){
+  if(o.tfl){o.dp=null;dpApply(o,DPOSE.tfReady,1,1,1,0);return;}   // Thunder Flash lightning copy pose (js/20)
   if(o.wkn){if(o.dp)o.dp=null;dpKnees(o,o.wkn[0],o.wkn[1]);o.wkn=null;return;}if(o.wsl){if(o.dp)o.dp=null;dpKnees(o,o.wsl.kn||0,o.wsl.kl||0);return;}   // Slipstream มีท่า 4 ทิศของตัวเอง (windLatePose)
   if(DPDBG.pose&&DPOSE[DPDBG.pose]){o.dp=null;dpApply(o,DPOSE[DPDBG.pose],1,1,1,0);return;}
   let S=o.dp;
