@@ -627,7 +627,7 @@ WB:298 wbInit:299 wbBegin:309 wbEnd:310 fxWarpMake:311 fxWarpTick:324
 §332 ไฟ 3 มิติจากการจำลอง (ชั้น vol) — ไฟล์รูปแบบเดียวกับที่เพื่อน bake จา…
 FXVOL:335 fxVolLoad:336 fxVolTex:340 fxVolSet:343 fxVolReady:344 fxVolMake:345 fxVolTick:348 fxPreAssets:353 fxAssetsWait:355
 
-## js/47-earth-view.js (1256) — 
+## js/47-earth-view.js (1258) — 
 ECOL:9 EGUARD_BIG:14 EGUARD:14 EV:15 eW:16 EARTH_FIST_SCALE:17 eYaw:18
 §19 ลายผิว (วาดเองบน canvas: หิน/ทราย + รอยร้าว + ขอบบล็อกแบบ Roblox)
 ETEX:20 eTex:21 eFadeTex:35 eMat:37 eTMat:38 rockGeo:39 ROCKU:45 rockMesh:46 coneMesh:48 _eChunkM:50 eChunks:51
@@ -639,24 +639,24 @@ makeBow:94 EBOW:103 _RIM:103 eRampWind:104 eSpikes:116 standOp:121 _ikDn:124 eAr
 makeWarn:200 eWarnAt:205 eStoneDir:206 eStonePrep:210 eFistCharge:218 eStonePunch:235 eFistEase:247 eFistMotion:248 eFistPose:252 eFistPlayerPose:277 eWrathPillarDir:294 eWrathBoostRock:295 WRATH_FORM:323 eWrathPillar:324 eWrathPlayerPose:353 _eForearmAxis:370 _eForearmQ:370 earthFistForearm:371
 §382 ทุกเฟรม: ผู้เล่นสายดิน (เรียกจาก syncPlayers)
 earthFX:383
-§459 สว่าน (ref: designs/earth_ref/drill_ref.png): หินแหลมเรียวเป็นตัวหลัก…
-eSteelEnv:461 eHeatTex:466 EDR:471 eDrillGeo:472 makeDrill:478 drillHeat:485
-§487 เสายักษ์ (ref: designs/earth_ref/pillar_ref.png): เสาเหลี่ยมยาว ปลายห…
-ePillarVeins:488 makePillar:506
-§512 กระสุนหิน
-earthFistMat:514 makeEarthFist:518 eFistCrumble:534 earthProjMesh:557 SLAB:568 makeSlab:569 eSlabGeo:574 eSlabMats:585 slabCracks:652
-§655 สิ่งก่อสร้าง + ฝุ่น (เรียกจาก render loop)
-earthClear:656 eMergePartial:664 eMergeKids:669 eMakeSO:677
-§696 Rampart wall (user 2026-11-23 v2): fused rounded boulders, uneven top…
-ERAMP:697 eRng:698 eBlock:701 eRampGeo:716 eRampMats:732 eRampMesh:743 eRampHolo:747 eRampPlace:748 eRampTick:750
-§768 Terra Isle (user 2026-11-24, ref: floating island chunk): earthy top …
-_erv:797 _erv2:797 eReloadFx:798 ESTN:831 eCoatMat:832 eCoatMake:843 earthStoneVis:850 eStoneUpd:851 eStoneCrust:867 ERING:875 earthRockRing:879 EISLE:896 eIsleGeo:897 eIsleTint:917 eIsleMesh:919 eIsleTick:923 syncEarth:931 earthFog:985 eMudScreen:988 _eOlMat:995 eOutlines:997 _eCamT:1002 eAnim:1003 eDebris:1004 eWave:1006 eAirWave:1008 esbImpact:1011
-§1018 event "efx" ของสายดิน (เรียกจากต้น efxFX) — คืน true = จัดการแล้ว
-earthEfx:1019 eWindOut:1172 eAirCone:1178 eDrillFly:1180
-§1184 บึงโคลน (Mud Swamp + บึงจากเสาอัลติ): คลื่นกระเพื่อมจากกลางไปขอบ แล้ว…
-earthMudZone:1185 earthMudSink:1192
-§1193 HUD ใต้เป้าเล็ง
-ESM:1195 eSmooth:1196 ESF:1199 eShieldFx:1200 eChips:1205 eShieldSegs:1208 eShieldNum:1222 eShieldArc:1226 drawEarthHud:1239
+§461 สว่าน (ref: designs/earth_ref/drill_ref.png): หินแหลมเรียวเป็นตัวหลัก…
+eSteelEnv:463 eHeatTex:468 EDR:473 eDrillGeo:474 makeDrill:480 drillHeat:487
+§489 เสายักษ์ (ref: designs/earth_ref/pillar_ref.png): เสาเหลี่ยมยาว ปลายห…
+ePillarVeins:490 makePillar:508
+§514 กระสุนหิน
+earthFistMat:516 makeEarthFist:520 eFistCrumble:536 earthProjMesh:559 SLAB:570 makeSlab:571 eSlabGeo:576 eSlabMats:587 slabCracks:654
+§657 สิ่งก่อสร้าง + ฝุ่น (เรียกจาก render loop)
+earthClear:658 eMergePartial:666 eMergeKids:671 eMakeSO:679
+§698 Rampart wall (user 2026-11-23 v2): fused rounded boulders, uneven top…
+ERAMP:699 eRng:700 eBlock:703 eRampGeo:718 eRampMats:734 eRampMesh:745 eRampHolo:749 eRampPlace:750 eRampTick:752
+§770 Terra Isle (user 2026-11-24, ref: floating island chunk): earthy top …
+_erv:799 _erv2:799 eReloadFx:800 ESTN:833 eCoatMat:834 eCoatMake:845 earthStoneVis:852 eStoneUpd:853 eStoneCrust:869 ERING:877 earthRockRing:881 EISLE:898 eIsleGeo:899 eIsleTint:919 eIsleMesh:921 eIsleTick:925 syncEarth:933 earthFog:987 eMudScreen:990 _eOlMat:997 eOutlines:999 _eCamT:1004 eAnim:1005 eDebris:1006 eWave:1008 eAirWave:1010 esbImpact:1013
+§1020 event "efx" ของสายดิน (เรียกจากต้น efxFX) — คืน true = จัดการแล้ว
+earthEfx:1021 eWindOut:1174 eAirCone:1180 eDrillFly:1182
+§1186 บึงโคลน (Mud Swamp + บึงจากเสาอัลติ): คลื่นกระเพื่อมจากกลางไปขอบ แล้ว…
+earthMudZone:1187 earthMudSink:1194
+§1195 HUD ใต้เป้าเล็ง
+ESM:1197 eSmooth:1198 ESF:1201 eShieldFx:1202 eChips:1207 eShieldSegs:1210 eShieldNum:1224 eShieldArc:1228 drawEarthHud:1241
 
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
@@ -1012,4 +1012,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(123 files, 39307 lines)
+(123 files, 39309 lines)

@@ -383,7 +383,9 @@ function earthFistForearm(o){
 function earthFX(o,p,pz,now,dt){
   o.eFistBend=null;
   if(o.caN==='ekick'){o.vsp=0;o.wsl=1;o.ekickL=1;}else if(o.ekickL){o.wsl=0;o.ekickL=0;}earthRockRing(o,p,now,dt);eReloadFx(o,p,dt);
-  {const side=o.caN==='islecast'||o.caN==='rampcast';if(side||o.isleHd){o.slHead=side?-(o.cpb?o.cpb[2]:0)*0.9:0;o.isleHd=side;frostSlideHead(o);}}   // side-on cast: head stays on the target
+  {const side=o.caN==='islecast'||o.caN==='rampcast',u=o.caN==='erreload'?o.caT/CANIM.erreload.d:-1,hw=u>=0&&u<0.66?1.1:0;   // reload: head turns to look at the open left hand (user 2026-12-02)
+    o.erHd=(o.erHd||0)+(hw-(o.erHd||0))*Math.min(1,dt*(hw?8:16));const on=side||o.erHd>0.01;
+    if(on||o.isleHd){o.slHead=side?-(o.cpb?o.cpb[2]:0)*0.9:on?o.erHd:0;o.isleHd=on;frostSlideHead(o);}}   // side-on cast: head stays on the target
   const A=p.ea;if(!A){if(EV.st.has(p.id)){const s=EV.st.get(p.id);eStonePrep(s,null);eFistCharge(s,null,null,0);s.sbFollow=null;for(const k of ['stand','giant','cgiant'])if(s[k])standOp(s[k],0);for(const k of ['drill','augW','pil','wrWarn','wrRock'])if(s[k])s[k].visible=false;}return;}
   const s=eState(p.id),S=eStandOf(s),G2=eGiantOf(s),t=now/1000,fx=Math.cos(p.a),fy=Math.sin(p.a),rx=-fy,ry=fx,broken=A[0]>0,z0=(pz||0)-GY(p.x,p.y);   // ความสูงที่วาดจริงเหนือพื้น (snapshot ไม่มี p.z)
   if(!ETEX.slabM&&!EV.sw){EV.sw=1;setTimeout(()=>{const M=eSlabMats();if(typeof gl!=='undefined'&&gl.initTexture)for(const t of [M.face.map,M.face.normalMap,M.face.emissiveMap,M.side.map,M.side.normalMap])gl.initTexture(t);},300);}   // สร้างลายแผ่นหินไว้ก่อน (ไม่กระตุกตอนใช้ท่า)
@@ -789,7 +791,7 @@ SKANIM.erpush0='erpush0';SKANIM.erpush1='erpush1';SKANIM.erpush2='erpush2';
 // Earth reload (user 2026-12-02): ring empty → the free hand opens out to the side and pulls up slowly with a strained
 // tremble (rocks rise from the ground into the ring) → when full (1.5 s = u 0.75) it snaps shut into a fist in front of the
 // chest (elbow bent hard so the fist stays in front, not inside the body) → hold → settle. Knees bend while pulling.
-CANIM.erreload={nc:1,d:2.3,st:0,tr:null,tm:[0.06,0.65],tmA:0.07,k:[[0.08,-0.5,-0.35,0.08,0.04,0.3,0.75,0,-0.05,'s'],[0.65,-0.5,-0.35,0.08,0.05,0.32,0.77,0,-0.05,'s'],[0.7,-0.5,-0.3,-0.1,0.04,-1.14,-0.3,0,-0.02,'o'],[0.8,-0.5,-0.3,-0.09,0.03,-1.12,-0.28,0,-0.02,'s'],[1,-0.4,-0.25,0,0,-0.4,0.25,0,0,'s']],
+CANIM.erreload={nc:1,d:2.3,st:0,tr:null,tm:[0.06,0.65],tmA:0.07,tmL:1,k:[[0.08,-0.5,-0.35,0.08,0.04,0.3,0.75,0,-0.05,'s'],[0.65,-0.5,-0.35,0.08,0.05,0.32,0.77,0,-0.05,'s'],[0.7,-0.5,-0.3,-0.1,0.04,-1.14,-0.3,0,-0.02,'o'],[0.8,-0.5,-0.3,-0.09,0.03,-1.12,-0.28,0,-0.02,'s'],[1,-0.4,-0.25,0,0,-0.4,0.25,0,0,'s']],
   j:[[0.08,0.35,0.3,0.25,-0.15,0.1,0.14,-0.14],[0.65,0.35,0.3,0.25,-0.15,0.1,0.14,-0.14],[0.7,0.25,0.2,1.85,-0.1,0.06,0.12,-0.12],[0.8,0.25,0.2,1.85,-0.1,0.06,0.12,-0.12],[1,0.12,0.1,0.5,0,0,0.1,-0.1]]};
 SKANIM.erreload='erreload';
 // reload VFX: gold magic sparks round the open hand, pebbles + dust rise off the ground and fly into the ring behind the back;
