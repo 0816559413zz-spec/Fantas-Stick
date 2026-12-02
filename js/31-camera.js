@@ -117,11 +117,12 @@ airAim:{dist:6.6,h:2.5,side:0.29},
   rail:{dist:5.4,h:2.2,side:0.3},
   earthBase:{dist:7,h:2.25,side:0,lift:2.4},earthRampage:{dist:9,h:4.1,side:0,lift:3},
   earthShield:{dist:9,h:2.8,side:0,lift:5.5},earthCharge:{dist:10,h:3,side:0,lift:5},
-  earthAuger:{dist:12,h:3.3,side:0,lift:3.5},earthSky:{dist:15.2,h:3.8,side:0,lift:3},
-  windShield:{dist:6.2,h:2.45,side:0.34},windFlight:{dist:10.4,h:4.3,side:0.3},windBase:{dist:6.3,h:2.35,side:0.32},   // สายลม: ปีกใหญ่บังเป้า → ถอยกล้อง + เยื้องข้างมากขึ้น (ผู้ใช้ 2026-11-15)
+  earthAuger:{dist:12,h:3.3,side:0,lift:3.5},earthSky:{dist:15.2,h:3.8,side:-0.3,lift:3},   // Wrath (all phases): camera on the left, caster on the right of the screen (user 2026-12-02)
+  windShield:{dist:6.2,h:2.45,side:0.34},windUlt:{dist:8.6,h:2.7,side:0.08,k:2.2},windUltAir:{dist:12.6,h:4.6,side:0.08,k:2.2},   // Sonic Boom charge: slow zoom out + drift toward the middle, held through the dash, then back (user 2026-12-02)
+  windFlight:{dist:10.4,h:4.3,side:0.3},windBase:{dist:6.3,h:2.35,side:0.32},   // สายลม: ปีกใหญ่บังเป้า → ถอยกล้อง + เยื้องข้างมากขึ้น (ผู้ใช้ 2026-11-15)
   waterBeam:{dist:7.8,h:3.5,side:0},waterDragon:{dist:17.2,h:4.8,side:0.30},
-  radiance:{dist:9.8,h:1.8,side:0.38,lift:3.25},
-  radianceStrike:{dist:11,h:1.95,side:0.32,lift:4.4},
+  radiance:{dist:9.8,h:1.8,side:0,lift:3.25},   // Radiant Sovereign: caster in the middle (user 2026-12-02, was .38)
+  radianceStrike:{dist:11,h:1.95,side:0,lift:4.4},
   darkness:{dist:6.65,h:2.35,side:.28,lift:2.1},
   darknessChase:{dist:7.4,h:2.7,side:.17},
   darknessWaltz:{dist:10.4,h:1.8,side:.12,lift:4.4},
@@ -142,7 +143,7 @@ function cameraFrame(me){
       if(!me.fl)return CAM_FRAMES.darkness;
     }
     if(me.ea){
-      if(me.ea[3]===1)return CAM_FRAMES.earthSky;
+      if(me.ea[3])return CAM_FRAMES.earthSky;
       if(me.ea[2]>0)return CAM_FRAMES.earthAuger;
       if(me.ea[9]>0)return CAM_FRAMES.earthCharge;
       if(me.ea[1])return CAM_FRAMES.earthRampage;
@@ -153,6 +154,7 @@ function cameraFrame(me){
     if(me.wt&&me.wt[7])return CAM_FRAMES.waterBeam;
     if(me.wt&&me.wt[5])return CAM_FRAMES.waterDragon;
     if(me.df)return CAM_FRAMES.airAim;
+    if(me.wn&&me.wn[9])return me.wn[5]?CAM_FRAMES.windUltAir:CAM_FRAMES.windUlt;   // flying: zoom out from the wider flight frame
     if(me.wn&&me.wn[5])return CAM_FRAMES.windFlight;
     if(me.wn&&me.sh)return CAM_FRAMES.windShield;
     if(me.wn&&!me.fl)return CAM_FRAMES.windBase;
@@ -237,7 +239,7 @@ function updateCamera(me,dt){
   const fx=Math.cos(yaw),fz=Math.sin(yaw),rx=-fz,rz=fx;
   const target=cameraFrame(me),ground=GY(me.x,me.y)+(me.z||0),cut=!CAM_TRACK.has||CAM_TRACK.key!==key;
   const fast=target===CAM_FRAMES.waterDragon||target===CAM_FRAMES.radianceStrike||target===CAM_FRAMES.darknessMaw;
-  const blend=cut?1:1-Math.exp(-(fast?14:8)*dt);
+  const blend=cut?1:1-Math.exp(-(target.k||(fast?14:8))*dt);   // k = own blend rate (slow drifts)
   for(const k of ['dist','h','side','lift'])CAM_FRAME[k]=lerp(CAM_FRAME[k],target[k]||0,blend);
   const dist=CAM_FRAME.dist*(1-0.15*AIMZ),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const side=CAM_FRAME.side*dist*Math.tan(cam.fov*Math.PI/360)*cam.aspect;

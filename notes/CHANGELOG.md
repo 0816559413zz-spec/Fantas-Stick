@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-02 Ult cameras: Sonic Boom Strike zooms out slowly and drifts to the middle while charging, holds through the dash, then returns; Earth Wrath puts the camera on the left (caster on the right of the screen); Radiant Sovereign centres the caster.
 - 2026-12-02 Storm Thunder Flash: ไอคอนของตัวเอง (ทางพุ่งไขว้เป็นดาวมีมุมลึก + ดาวกระแทกตามมุม) แทนไอคอน God Lightning
 - 2026-12-02 Storm wave mark redesign: picture asset (tools/storm-mark-gen.py → assets/fx/tex/storm_mark.png) instead of code-drawn symbols. Side bolts strike diagonally down next to a middle arrow pointing at the head, white-hot core to gold edge. At 3 marks it turns cyan, crackles harder and shakes for the 1 s charge, then bursts apart (new fx storm/mark_charge + storm/mark_burst, bound in bind.json).
 - 2026-12-02 Storm: wave faster (1900) and longer (850), much brighter, tilts with the alternating staff swing (arm-up pose removed). Wave marks: 3 separate slots above the head (chevron, bolt, chevron) lighting left→middle→right. Dome lasts 6 s. Earth Rampart HP 250.
