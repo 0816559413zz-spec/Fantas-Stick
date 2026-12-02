@@ -175,4 +175,4 @@ function castSlot(p,i){
   emit({k:'sk',id:p.id,s:S.id,...(S.id==='stormdome'&&p.sdome?.god?{g:1}:null)});   // ภาพ: ท่าร่ายสกิล (js/35 skAnim)
   return true;
 }
-function castUlt(p){if(p.wr||waterCageBusy(p))return false;const S=SPELLS[p.ultId];if(!S||p.ult<100||p.sil>0||p.cryo>0)return false;if(S.cast(p,S)===false)return false;p.ult=0;darkReveal(p);emit({k:'sk',id:p.id,s:S.id});return true;}
+function castUlt(p){if(p.wr||waterCageBusy(p))return false;const S=SPELLS[p.ultId];if(!S||p.ult<100||p.sil>0||p.cryo>0)return false;if(S.cast(p,S)===false)return false;p.ult=Math.max(0,p.ult-100);darkReveal(p);emit({k:'sk',id:p.id,s:S.id});return true;}

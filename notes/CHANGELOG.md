@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-02 Storm ult stores 2 charges (40 points each).
 - 2026-12-02 Ult gauge: same points for every class (time, damage dealt, ally heals, capture zone, kills, assists); each ult has its own cost (Darkness 60 … Nature/Light 130, Storm 40). No more gauge from taking damage.
 - 2026-12-02 Darkness Death Sentence: you can walk at 50% speed while it charges.
 - 2026-12-01 Pyro Ring of Embers: wall can be walked through; crossing it (out or in) sets the foe on fire 3 s and slows 30% for 2 s (once per 1 s). No more trap or push-back; no ground cracks in the landing VFX.
