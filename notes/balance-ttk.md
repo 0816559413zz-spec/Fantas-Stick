@@ -25,3 +25,5 @@ Not every class must hit 4 s. Playmaker/control classes (Earth) are meant to kil
 
 ## Earth pass (2026-12-02, user: stop here)
 Basic rock (`EROCK`, js/09-earth.js; Stone Barrage uses the same rocks): dmg 10→15, rate 0.7→0.5 s, refill 1.8→1.0 s per rock. TTK 13.9 → script (Barrage + held basic) 5.6 s (best 4.2), bot 6.9 s. Tool flags used: `&hold&skills=stonebarrage`.
+
+Re-check after the 9-rock ring / reload (2026-12-02): `&hold&skills=stonebarrage,stonemark` = **6.0 s**. Do not let the script cast Rampart: it walls off the target for 12 s and the rocks hit the wall (TTK looks broken, 0/3 kills). Bot runs same day: Storm 13.8 (script 9.3), Wind 8.7, Light 11.5.
