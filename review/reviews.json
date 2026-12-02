@@ -4577,7 +4577,7 @@
   {
    "id": 226,
    "title": "กล้องอัลติ: Wind Sonic Boom + Earth Wrath + Light Radiant Sovereign",
-   "text": "Sonic Boom: ตอนชาร์จกล้องค่อยๆ ถอยออก + เลื่อนเข้ากลาง ค้างตอนพุ่ง แล้วกลับ (บินก็ถอยจากมุมบิน) • Earth Wrath: กล้องฝั่งซ้าย ตัวเราอยู่ขวาจอ ทั้งท่า • Light Radiant Sovereign: ตัวเราอยู่กลางจอ (เดิมเยื้องซ้าย) • ดูได้: โหมดฝึก กด X (Light ต้องลิงก์เพื่อนก่อน ยังไม่ได้ถ่าย)",
+   "text": "Sonic Boom: ตอนชาร์จกล้องค่อยๆ ถอยออก + เลื่อนเข้ากลาง ค้างตอนพุ่ง แล้วกลับ (บินก็ถอยจากมุมบิน) • Earth Wrath: กล้องฝั่งซ้าย ตัวเราอยู่ขวาจอ ทั้งท่า • Light Radiant Sovereign: ตัวเราอยู่กลางจอ (เดิมเยื้องซ้าย) • ดูได้: โหมดฝึก กด X (Light ต้องลิงก์เพื่อนก่อน)",
    "kind": "Camera",
    "who": "Wind, Earth, Light",
    "status": "wait",
@@ -4586,7 +4586,8 @@
    "imgs": [],
    "links": [
     "/shots/motion_ucam_wind.gif",
-    "/shots/motion_ucam_earth.gif"
+    "/shots/motion_ucam_earth.gif",
+    "/shots/motion_ucam_light.gif"
    ],
    "feedback": "",
    "reply": "ทำแล้ว รอดู"
