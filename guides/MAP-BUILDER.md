@@ -191,6 +191,16 @@ Tool: ศูนย์รวม Tool → **Map Builder** • โค้ด: `mapbu
 - **แก้ทั่วไป:** วงชนใต้ทางลาด (`flr`) วัดความสูงห่าง r+PR ตามแนวลาด (เดิมบันไดชันเดินขึ้นไม่ได้ รวมบันไดชิ้นปราสาท) — แผนที่ที่ส่งก่อนนี้ต้องส่งเข้าเกมใหม่
 - ตัวอย่าง `ruin-demo` (`node tools/ruin-demo.mjs`, เล่น `index.html?nosw&playmap=ruin-demo`) • ทดสอบเดิน+ภาพ `node tools/headless.js --game --url "index.html?nosw&playmap=ruin-demo" --js tools/ruin-walk.js --quiet` → `shots/ruin_sheet.jpg`
 
+## ชุดหมู่บ้านเอลฟ์ (kit `elf/*`, ชื่อ "… · Elf Village") — 2026-12-02
+Blender: `"C:\Program Files\Blender Foundation\Blender 5.2lender.exe" -b --factory-startup --python assets/src/elf_build.py -- [--render] [--noexport] [--only id,id]` → `assets/mapkit/elf.glb` + `elf.info.json` (+ `shots/elf_<id>.png` เมื่อ `--render`) แล้ว `node tools/elf-register.mjs` (เขียนแถว `elf/*` ใน `kit.json` พร้อม `cb`/`fl`)
+- 93 ชิ้น: บ้าน 10 (มีบ้านต้นไม้ขึ้นได้ 6.3 ม.), ต้นไม้/พืช 22, รั้ว/กำแพง 12, ทางเดิน/สะพาน/บันได/ระเบียง 13 (เดินได้, ระเบียงมาตรฐาน 3 ม., บันไดขึ้นไป +z, หมุน π = ลง), หิน/หน้าผา/น้ำ 12, โคม 5, ของประกอบ 19
+- **สไตล์สีน้ำ:** texture atlas `elf_wash` 8×8 สร้างในสคริปต์ (คราบสี ขอบสีน้ำ เกรนกระดาษ) • UV ฉายตามหน้า 3.2 ม./แผ่น • ช่องหิน (`CRACKED`) มีรอยร้าววาดในเนื้อสี
+- **หินแบบมีสไตล์ (`crag`/`colwall`):** ก้อนเหลี่ยมหน้าใหญ่ หน้าบนสว่าง ขอบสันขาว มุมตั้งสว่างบาง ข้างเข้ม (ล่างเข้มสุด) หญ้ากระจุกบนยอด/รอบฐาน • หน้าผา = เสาหินเรียง + แกนกล่องด้านใน (ยอดเดินได้)
+- **ชิ้นติดกันหมด:** `blender … --python assets/src/elf_float_check.py -- [--only id]` หาเกาะ mesh ที่ไม่แตะพื้น/ชิ้นอื่น (ต้องได้ `FLOAT_TOTAL 0`) • random ต่อชิ้นใช้ crc32 ของ id (build ซ้ำได้รูปเดิม)
+- ชิ้นลอยจากพื้น (ระเบียง/สะพาน) ไม่ถูก Map Builder ดันลงพื้น: สคริปต์ยกเฉพาะเมื่อ min y < 0 และวางสามเหลี่ยมจิ๋วที่ y 0 มุมทแยงให้ bbox สมมาตร
+- ตัวอย่าง `elf-demo` (`node tools/elf-demo.mjs` → ส่งเข้าเกม `node tools/headless.js --url "mapbuild.html?export=elf-demo" --js tools/mb-export.js --quiet`, เล่น `index.html?nosw&playmap=elf-demo`) • ทดสอบเดิน+ภาพ `node tools/headless.js --game --url "index.html?nosw&playmap=elf-demo" --js tools/elf-walk.js --quiet --timeout 420` → `shots/elf_game_sheet.jpg`
+- ยังไม่ดี: น้ำ/น้ำตก (pond, stream_8, waterfall) — ผู้ใช้จะคุยออกแบบใหม่ทีหลัง
+
 ## Group ใน Hierarchy (โฟลเดอร์ของผู้ใช้) — 2026-11-22
 - ของทุกชนิด (obj/wall/floor/part/room) มี `grp` = ชื่อกลุ่ม • `M.groups` = ลำดับกลุ่ม (เก็บกลุ่มว่างไว้ด้วย) • **เกมไม่สนใจ** ใช้จัดระเบียบใน Tool เท่านั้น (คนละอย่างกับ `g` ของ pn_wall)
 - Ctrl+G = รวมของที่เลือกเป็นกลุ่มใหม่ (ตั้งชื่อทันที) • Ctrl+Shift+G = เอาออกจากกลุ่ม • คลิกชื่อกลุ่ม = เลือกทั้งกลุ่ม (Shift = เพิ่ม) • ดับเบิลคลิก = เปลี่ยนชื่อ (ชื่อว่าง = ยุบกลุ่ม) • Inspector → Group = พิมพ์/เลือกชื่อเพื่อย้ายเข้ากลุ่ม
