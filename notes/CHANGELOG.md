@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-02 Kindle hover pose: side-on with the head on the target, the fire hand points at the cursor (left/right and up/down) with the fireball on the hand, bent knees and elbow, uneven leg spread, slow float sway.
 - 2026-12-02 Kindle camera: zooms in close and pushes the caster further left so the middle of the screen stays clear for aiming.
 - 2026-12-02 Ult cameras: Sonic Boom Strike zooms out slowly and drifts to the middle while charging, holds through the dash, then returns; Earth Wrath puts the camera on the left (caster on the right of the screen); Radiant Sovereign centres the caster.
 - 2026-12-02 Storm Thunder Flash: ไอคอนของตัวเอง (ทางพุ่งไขว้เป็นดาวมีมุมลึก + ดาวกระแทกตามมุม) แทนไอคอน God Lightning

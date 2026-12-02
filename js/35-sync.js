@@ -1065,7 +1065,9 @@ function syncPlayers(P,mode,now,dt){
         const kneeR=(o.caJ?.[0]||0)+(o.stK?o.stK[0]:.18)*ready,kneeL=(o.caJ?.[1]||0)+(o.stK?o.stK[1]:.13)*ready;
         dpKnees(o,lerp(kneeR,o.jumpLegs?.p[4]||0,jumpWeight),lerp(kneeL,o.jumpLegs?.p[5]||0,jumpWeight));
       }
-      if(!authoredElbows){
+      if(o.kdP&&o.kdP.k>.01)dpKnees(o,o.kdP.kr*o.kdP.k,o.kdP.kl*o.kdP.k);   // Kindle hover (js/33)
+      if(o.kdP&&o.kdP.k>.01){caElbowL(o,o.kdP.el*o.kdP.k);caElbowR(o,o.kdP.er*o.kdP.k);kindleAimLate(o);}
+      else if(!authoredElbows){
         const walkBend=1-0.6*(!p.fl&&!p.dn&&!o.caN&&v.sp>.6?Math.min(1,v.sp/5):0);
         const left=(sharedCast&&o.caJ&&!activeWhip?o.caJ[2]+(o.readyElbowL||0)*ready:lerp(.45*walkBend,o.readyElbowL||0,ready))+(o.cpT>0&&!o.caN?o.cpEL||0:0);
         const right=sharedCast&&o.caJ&&!activeWhip?o.caJR+(o.readyElbowR||0)*rightReady:lerp(.35*walkBend,o.readyElbowR||0,rightReady);
