@@ -789,8 +789,8 @@ SKANIM.erpush0='erpush0';SKANIM.erpush1='erpush1';SKANIM.erpush2='erpush2';
 // Earth reload (user 2026-12-02): ring empty → the free hand opens out to the side and pulls up slowly with a strained
 // tremble (rocks rise from the ground into the ring) → when full (1.5 s = u 0.75) it snaps shut into a fist in front of the
 // chest (elbow bent hard so the fist stays in front, not inside the body) → hold → settle. Knees bend while pulling.
-CANIM.erreload={nc:1,d:2.0,st:0,tr:null,tm:[0.08,0.68],tmA:0.08,k:[[0.1,-0.5,-0.35,0,-0.04,-0.36,0.77,0,-0.04,'s'],[0.4,-0.5,-0.35,0.03,-0.06,-1.17,0.74,0,-0.02,'s'],[0.68,-0.5,-0.35,0.03,-0.1,-1.96,0.63,0,0.02,'s'],[0.75,-0.5,-0.3,-0.1,0.05,-1.14,-0.3,0,-0.03,'o'],[0.86,-0.5,-0.3,-0.09,0.04,-1.12,-0.28,0,-0.03,'s'],[1,-0.4,-0.25,0,0,-0.4,0.25,0,0,'s']],
-  j:[[0.1,0.35,0.3,0.25,-0.15,0.1,0.14,-0.14],[0.68,0.2,0.15,0.2,-0.08,0.05,0.14,-0.14],[0.75,0.3,0.25,1.85,-0.12,0.08,0.12,-0.12],[0.86,0.3,0.25,1.85,-0.12,0.08,0.12,-0.12],[1,0.12,0.1,0.5,0,0,0.1,-0.1]]};
+CANIM.erreload={nc:1,d:2.3,st:0,tr:null,tm:[0.06,0.65],tmA:0.07,k:[[0.08,-0.5,-0.35,0.08,0.04,0.3,0.75,0,-0.05,'s'],[0.65,-0.5,-0.35,0.08,0.05,0.32,0.77,0,-0.05,'s'],[0.7,-0.5,-0.3,-0.1,0.04,-1.14,-0.3,0,-0.02,'o'],[0.8,-0.5,-0.3,-0.09,0.03,-1.12,-0.28,0,-0.02,'s'],[1,-0.4,-0.25,0,0,-0.4,0.25,0,0,'s']],
+  j:[[0.08,0.35,0.3,0.25,-0.15,0.1,0.14,-0.14],[0.65,0.35,0.3,0.25,-0.15,0.1,0.14,-0.14],[0.7,0.25,0.2,1.85,-0.1,0.06,0.12,-0.12],[0.8,0.25,0.2,1.85,-0.1,0.06,0.12,-0.12],[1,0.12,0.1,0.5,0,0,0.1,-0.1]]};
 SKANIM.erreload='erreload';
 // reload VFX: gold magic sparks round the open hand, pebbles + dust rise off the ground and fly into the ring behind the back;
 // at full a stone shell snaps round the fist (gold flash) and crumbles away

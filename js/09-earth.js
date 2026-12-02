@@ -95,7 +95,7 @@ function earthReset(p){p.erRl=0;p.erk=EROCK.max;p.erBar=null;p.ehp=ERV.sh;p.stdB
 // can walk/Dash/cast meanwhile but not throw • right click = fan of 3 rocks (inaccurate) from the ring, 15 each, no ragdoll
 const EROCK={max:9,rate:0.5,regen:0.5,reload:1.5,splash:34,dmg:15,fan:{n:3,cd:0.75,spread:0.15,jit:0.07}};
 function earthRockTick(p,dt){if(p.erk===undefined)p.erk=EROCK.max;
-  if(p.erRl>0){p.erRl-=dt;p.erk=p.erRl<=0?EROCK.max:EROCK.max*(1-p.erRl/EROCK.reload);if(p.erRl<=0)p.erRl=0;return;}   // reload fills the ring gradually
+  if(p.erRl>0){p.erRl-=dt;p.erk=p.erRl<=0?EROCK.max:EROCK.max*(1-p.erRl/EROCK.reload);if(p.erRl<=0){p.erRl=0;p.erRlEnd=G.time+0.3;}return;}   // reload fills the ring gradually • then 0.3 s for the fist-to-chest pull
   if(p.erk>=EROCK.max||p.erBar)return;const fast=p.erkFast>G.time;
   if(fast||G.time-(p.erkShot??-9)>=EROCK.regen)p.erk=Math.min(EROCK.max,p.erk+dt/(fast?BARRAGE.v.refill/EROCK.max:EROCK.regen));}
 function earthRockUsed(p){p.erkShot=G.time;if(p.erk<1){p.erk=0;p.erRl=EROCK.reload;emit({k:'efx',z:'erreload',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});emit({k:'sk',id:p.id,s:'erreload'});}}
@@ -119,7 +119,7 @@ function earthBasic(p,inp,dt,setCd){
   if(p.eRcLock&&!inp.sh)p.eRcLock=0;   // right click that cancelled Rampart must be released first
   if(p.aug||p.ramp||p.ecb)return;
   if(p.wr){if(p.wr.ph==='aim'&&p.wr.t>=WRATH_READY_T&&inp.fire&&!prev)earthPillarThrow(p);return;}
-  if(p.erRl>0)return;   // reloading: no throwing
+  if(p.erRl>0||p.erRlEnd>G.time)return;   // reloading (and the fist pull right after): no throwing
   if(inp.sh&&!p.eRcLock&&p.cd.basic<=0&&!(p.erRc>G.time)&&p.erk>=1){earthRockFan(p,setCd);return;}
   if(inp.fire&&p.cd.basic<=0&&p.erk>=1){p.erk-=1;const slot=Math.floor(p.erk);shoot(p,'erock',{sp:'erockb',hand:1});setCd('basic',EROCK.rate);
     emit({k:'efx',z:'erockthrow',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n:slot,id:p.id});emit({k:'sk',id:p.id,s:'erockthrow'});earthRockUsed(p);}
