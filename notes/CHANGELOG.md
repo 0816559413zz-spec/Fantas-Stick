@@ -1,5 +1,8 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-03 Fix: black world (HUD still showing) whenever the render scale changed (Auto graphics lowering resolution, window resize) — composer targets now get fresh depth textures after a resize.
+- 2026-12-03 Graphics: High preset adapts automatically when frames get slow (dynamic quality on); AO can be switched off per map; lighter watercolor shader.
+- 2026-12-03 Elf gate test map: landforms rebuilt as models (plateau with an L cave tunnel exiting under the bridge, retreat ramp, rock ridges, stream banks), invisible boundary, moved defender lodge; bot siege tests: every route now passes choke 1.
 - 2026-12-03 Light Crystal Bond HUD: bonded friend head circle bottom-right of the crosshair with an HP ring and their crystals around it; aim assist now uses Lightning Mark style chevrons + READY in light colours.
 - 2026-12-03 Light: right-click crystal shield removed (only Frost Sword Guard is left).
 - 2026-12-03 Elf gate team pictures: clean top-down and cutaway top-down (canopies/roofs above 6.9 m removed so the tree, bridge and shrine insides show), tools/elf-gate-top.js.

@@ -246,11 +246,8 @@ hostPick:2 clearField:10 modeLogic:11 endMatch:81 matchOver:108
 ## js/15-arena.js (71) — 
 AR_SIDE:7 AR_TEAM:7 AR_MAX:7 arPads:8 arOn:9 arState:10 arBusy:11 arReady:13 arNames:21 arenaTick:22 arStart:43 arEnd:51 arReset:57 arAddBots:64
 
-## js/15-bot.js (347) — บอทรุ่นแรก (designs/training-zones.md ขั้น 2): ผู้เล่นปลอมฝั่งโฮสต์ ใช้สกิลผ่านปุ่มเหมือน…
-§5 ระดับความเก่ง: react = วิที่ใช้คิดใหม่ (เลือกเป้า/ขยับเป้าเล็ง) • err…
-BOT_LV:8 BOT_SKIP:16 botKit:17 botPersona:24 BOT_TEAM:25 BOT_MAX:25 bots:26 humans:27 botInZone:29 spawnBot:36 OWNED_K:50 clearOwned:51 removeBots:52 botPickTarget:54
-§72 วิธีเล่นตามสาย (guides/CLASS-GUIDE.md): เงื่อนไขใช้แต่ละท่า + ท่าต่อเ…
-BOT_PB:76 botPlay:77
+## js/15-bot.js (347) — 
+BOT_LV:8 BOT_SKIP:16 botKit:17 botPersona:24 BOT_TEAM:25 BOT_MAX:25 bots:26 humans:27 botInZone:29 spawnBot:36 OWNED_K:50 clearOwned:51 removeBots:52 botPickTarget:54 BOT_PB:76 botPlay:77
 §193 บอทยืนนิ่ง (ห้องฝึก): หุ่นผู้เล่น = ไม่ทำอะไร • บอทโชว์สกิล (ai.show)…
 showName:194 showBot:195 stillBot:196 trShowCmd:211 aiBot:235 trBotCmd:311
 §320 บอทในห้องรอ (ผู้ใช้ 2026-10-31 "สร้างห้องเล่นกับบอทได้")
@@ -286,7 +283,7 @@ sgLootR:149 sgHasLoot:150 sgLootGo:151 sgLootEnd:159 sgItemsTick:164 sgEnd:176 s
 §207 team plan (user 2026-11-22: don't trickle in one by one)
 SGT:210 sgTeamPlan:211 sgBotMode:232 sgBreachAim:246 sgBotGoal:253 sgBotIn:272 sgBotLoot:281 sgUnstick:293 sgBotThink:306
 
-## js/16-voice.js (89) — ไมค์ (WebRTC audio แบบ mesh: ทุกคนโทรหากันตรงๆ)
+## js/16-voice.js (89) — 
 VOICE:4 rosterIds:5 toggleMic:6 voiceSync:20 teamOn:37 teamOf:38 applyVoiceGates:39 VAC:49 onIncomingCall:50 voiceLevels:62 speakingIds:70 updateVoiceUI:76
 
 ## js/17-input.js (66) — 
@@ -359,24 +356,24 @@ onfOutlineMat:4 onFireFX:6 statusFX:17 fx:44
 §251 overlay: เลือกบัฟ / สรุปผล
 choosePick:252 syncOverlays:257 showOver:278
 
-## js/27-world.js (651) — 
+## js/27-world.js (660) — 
 S3:4 tx:4 tz:4 CITY_KERB:7 cityKerb:8 GY:9 TW:9 hdr:10 PTG:15 gl:23
 §37 เงานุ่มแบบ PCSS (contact-hardening): ใกล้จุดสัมผัสคม ไกลจากวัตถุที่บั…
 PCSS:40 scene:73 cam:75 composer:76
 §77 ท่อภาพ (post-processing): ฉาก → ชั้นเอฟเฟกต์นุ่ม (FXPass) → แสงฟุ้ง →…
-rpass:80 fxScene:82 SOFTU:84 SOFT_GLSL:85 FXMATS:87 fxMat:88 softify:90 HAZE_U:95 AOU:99 GFX:105 AO_ON:106 AO_HEAD:107 AO_CALC:111
-§125 Wet ground + reflections (rain, js/76-weather.js) — pixels whose dept…
-WETU:128 WET_GLSL:130 WET_MAIN:138 AO_COPY:157
-§179 TAA (ลบขอบหยักแบบสะสมหลายเฟรม) — กราฟิกสูงเท่านั้น • ปิดด้วย ?notaa
-TAA:182 TAA_FRAG:183 _taaH:198 taaWanted:199 taaBegin:200 taaEnd:208 taaFinish:209 taaQuad:211 taaWarm:214 taaResolve:216 AO_RT:225 fxPass:250 bloom:251 GRADEU:258 gradePass:279 aaPass:297
-§299 คุณภาพกราฟิก: auto = ปรับความละเอียดเองตาม FPS / high = สวยสุด / low …
-GQ_OPT:302 GQ_PRE:326 GQ_NAME:333 GQ:334 gq:337 gqSave:338 gqPreset:339 gqSet:340 gqMode:343 gqSync:344 QUAL:345 QUAL_NAME:347 qDyn:348 qualPR:349 gqShadowSize:354 applyQuality:355 qualTick:381
-§397 ประหยัด CPU สำหรับเครื่องอ่อน (ผู้ใช้ 2026-11-06 "เครื่องผู้เล่นแย่กว…
-qualCS:401 CULL:402 cullTick:403 texCanvas:414 glowTex:415 stoneTex:416 runeTex:422 glowMats:430 glowMat:431 STONEM:433 stoneMat:434 shadowAll:435
-§438 clear midday sky (user refs 2026-11-24: anime key-art noon) — baked O…
-SKYC:443 skyBakeClear:445 skyBake:532 SKY:537 hemi:569 moonL:571 LDIR:575 setSky:576 SKYB:592 skyFollow:593
-§594 เงาตามผู้เล่น
-SHD:598 _shF:599 _shR:599 _shU:599 _shC:599 _shY:599 SHD_DM:603 shadowDepthSplit:604 shadowFollow:609 shadowSoft:629 LPOOL:631 MLS_N:637 MLS:637 mlsPoint:639 _mlsP:641 mlsInScene:642 mlsTick:643
+rpass:87 fxScene:89 SOFTU:91 SOFT_GLSL:92 FXMATS:94 fxMat:95 softify:97 HAZE_U:102 AOU:106 GFX:112 AO_ON:113 AO_HEAD:114 AO_CALC:118
+§132 Wet ground + reflections (rain, js/76-weather.js) — pixels whose dept…
+WETU:135 WET_GLSL:137 WET_MAIN:145 AO_COPY:164
+§186 TAA (ลบขอบหยักแบบสะสมหลายเฟรม) — กราฟิกสูงเท่านั้น • ปิดด้วย ?notaa
+TAA:189 TAA_FRAG:190 _taaH:205 taaWanted:206 taaBegin:207 taaEnd:215 taaFinish:216 taaQuad:218 taaWarm:221 taaResolve:223 AO_RT:232 fxPass:257 bloom:258 GRADEU:265 gradePass:286 aaPass:304
+§306 คุณภาพกราฟิก: auto = ปรับความละเอียดเองตาม FPS / high = สวยสุด / low …
+GQ_OPT:309 GQ_PRE:333 GQ_NAME:340 GQ:341 gq:344 gqSave:345 gqPreset:346 gqSet:347 gqMode:350 gqSync:351 QUAL:352 QUAL_NAME:354 qDyn:355 qualPR:356 gqShadowSize:361 aoApply:363 applyQuality:364 qualTick:390
+§406 ประหยัด CPU สำหรับเครื่องอ่อน (ผู้ใช้ 2026-11-06 "เครื่องผู้เล่นแย่กว…
+qualCS:410 CULL:411 cullTick:412 texCanvas:423 glowTex:424 stoneTex:425 runeTex:431 glowMats:439 glowMat:440 STONEM:442 stoneMat:443 shadowAll:444
+§447 clear midday sky (user refs 2026-11-24: anime key-art noon) — baked O…
+SKYC:452 skyBakeClear:454 skyBake:541 SKY:546 hemi:578 moonL:580 LDIR:584 setSky:585 SKYB:601 skyFollow:602
+§603 เงาตามผู้เล่น
+SHD:607 _shF:608 _shR:608 _shU:608 _shC:608 _shY:608 SHD_DM:612 shadowDepthSplit:613 shadowFollow:618 shadowSoft:638 LPOOL:640 MLS_N:646 MLS:646 mlsPoint:648 _mlsP:650 mlsInScene:651 mlsTick:652
 
 ## js/28-city-build.js (386) — เมืองมักเกิ้ล (ลอนดอน) — ภาพ • ข้อมูลอยู่ js/02-city.js • โมเดลจาก as…
 CITY_WIN:4 cityWinTex:5 cityEmTex:10 cityBoxGeo:16 buildCity:21
@@ -808,7 +805,7 @@ skwOpen:289 skwClose:299
 ## js/64-mappick.js (157) — 
 MPK_TXT:7 MPK_SKY:19 MPK_I:21 MPK_DICE:31 MPK:36 mpkE:37 mpkC:37 mpkSnd:38 mpkCut:39 mpkName:40 mpkCardHTML:41 mpkBuild:51 mpkUp:89 mpkMeasure:101 mpkIdx:102 mpkStep:103 mpkTo:104 mpkPick:105 mpkOpen:111 mpkClose:127 mpkLoop:131 mpkTick:133
 
-## js/65-ui3.js (427) — UI รอบ 3 (ผู้ใช้ 2026-10-23 — สเปก designs/ui-menu.md "รอบ 3") • สไตล์เดียวกับเมนูใหม่ (c…
+## js/65-ui3.js (427) — 
 UIG:6 uiGalaxy:7 uiGalaxyOn:15 uiGalRaf:16 uiGalT:16 uiGalLoop:17 uiGalDraw:19 uiShow:36 uiHide:37
 §40 เมนูหยุดเกม
 §44 คู่มือ (แบบ Skill Tree)
@@ -982,27 +979,27 @@ _dvCyl:274 _dvMat:275 devOverlay:276
 §296 2D overlay map: spawn zones + capture zones + players (click = warp)
 _dvMap:297 _dvY:301 devMapDraw:302
 
-## js/77-paint.js (434) — 
+## js/77-paint.js (436) — 
 PAINT:12 paintOn:25 paintMap:27 kuwOn:36 paintLights:37
-§48 VFX สีสด (ทดลอง): บนแมพสว่าง เอฟเฟกต์เรืองแสงเดิมซีดเป็นขาว-เหลืองอ่อ…
-_ptHSL:49 paintVivid:50 paintVfx:52
-§62 ไฟก้อนหลอมรวม (blob / metaball) — ภาพอ้างอิงผู้ใช้ 2026-11-11: ไฟเป็น…
-BLOB:64 blobPre:65 blobFire:66 paintGrass:89
-§90 ภาพผิว: เปลือกไม้ (ครึ่งซ้าย) + ใบไม้ปาดพู่กัน 4 แบบ (ครึ่งขวา 2×2)
-paintAtlas:91 paintStrokeTex:115
-§123 ต้นไม้
-paintTreeGeo:124 paintCanopy:167 paintKit:171
-§198 tree wind (user 2026-11-23: trees more alive)
-PTW:200 PTW_HEAD:203 PTW_BODY:205 PTW_FS:225 ptWindTick:228
-§232 ลายพู่กันบนผิว (ต่อท้าย onBeforeCompile เดิมของวัสดุ เหมือน js/76)
-PT_VS:233 PT_VS_BODY:234 PT_FS:235 PT_FS_BODY:236 paintPatch:246 paintApply:260 ptreeScene:263
-§271 ฉากของแมพ (เรียกจาก buildFileMap ก่อน brkSetup/batchStatic)
-paintScene:272 paintTreePts:290 paintShafts:294
-§319 ฟิลเตอร์ภาพวาด (Kuwahara 4 ทิศ, 64 จุด) — เลือกค่าเฉลี่ยของมุมที่สีเร…
-kuwQ:322 KUW_LOOP:323 kuwMat:325 paintRT:342 paintKuw:343
-§359 ปรับค่า (tune.html / F8)
-§377 Watercolor 🖌 (user 2026-12-01, team main art style = watercolor & in…
-WCU:381 WC_FS:385
+§49 VFX สีสด (ทดลอง): บนแมพสว่าง เอฟเฟกต์เรืองแสงเดิมซีดเป็นขาว-เหลืองอ่อ…
+_ptHSL:50 paintVivid:51 paintVfx:53
+§63 ไฟก้อนหลอมรวม (blob / metaball) — ภาพอ้างอิงผู้ใช้ 2026-11-11: ไฟเป็น…
+BLOB:65 blobPre:66 blobFire:67 paintGrass:90
+§91 ภาพผิว: เปลือกไม้ (ครึ่งซ้าย) + ใบไม้ปาดพู่กัน 4 แบบ (ครึ่งขวา 2×2)
+paintAtlas:92 paintStrokeTex:116
+§124 ต้นไม้
+paintTreeGeo:125 paintCanopy:168 paintKit:172
+§199 tree wind (user 2026-11-23: trees more alive)
+PTW:201 PTW_HEAD:204 PTW_BODY:206 PTW_FS:226 ptWindTick:229
+§233 ลายพู่กันบนผิว (ต่อท้าย onBeforeCompile เดิมของวัสดุ เหมือน js/76)
+PT_VS:234 PT_VS_BODY:235 PT_FS:236 PT_FS_BODY:237 paintPatch:247 paintApply:261 ptreeScene:264
+§272 ฉากของแมพ (เรียกจาก buildFileMap ก่อน brkSetup/batchStatic)
+paintScene:273 paintTreePts:291 paintShafts:295
+§320 ฟิลเตอร์ภาพวาด (Kuwahara 4 ทิศ, 64 จุด) — เลือกค่าเฉลี่ยของมุมที่สีเร…
+kuwQ:323 KUW_LOOP:324 kuwMat:326 paintRT:343 paintKuw:344
+§360 ปรับค่า (tune.html / F8)
+§378 Watercolor 🖌 (user 2026-12-01, team main art style = watercolor & in…
+WCU:382 WC_FS:386
 
 ## js/78-dev-ui.js (248) — Dev Mode UI (user 2026-11-20): one floating window, many small column…
 §10 orbit camera
@@ -1017,4 +1014,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(124 files, 39562 lines)
+(124 files, 39573 lines)

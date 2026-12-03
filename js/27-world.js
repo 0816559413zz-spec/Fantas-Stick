@@ -77,6 +77,13 @@ const composer=new EffectComposer(gl);
 // ===== ท่อภาพ (post-processing): ฉาก → ชั้นเอฟเฟกต์นุ่ม (FXPass) → แสงฟุ้ง → โทนสี/เอฟเฟกต์ทั้งจอ (GradePass) → จอ =====
 // ความลึกของฉากเก็บเป็นภาพ (depthTexture) ให้อนุภาค/หมอก/หางแสงอ่านได้ → จางลงนุ่ม ๆ ตรงที่แตะพื้น/กำแพง (soft particles)
 for(const rt of [composer.renderTarget1,composer.renderTarget2]){rt.depthTexture=new THREE.DepthTexture(rt.width,rt.height);rt.depthTexture.type=THREE.UnsignedIntType;}
+// Fix (2026-12-03): any resolution change (Auto graphics lowering the render scale, window resize) left a composer target with a stale
+// depth texture → INVALID_FRAMEBUFFER_OPERATION (1286) on renderTarget2 → the whole world rendered black (HUD + particles still drew).
+// After every composer resize give both targets a fresh depth texture of the new size.
+{const _cs=composer.setSize.bind(composer);composer.setSize=function(w,h){_cs(w,h);
+  for(const rt of [composer.renderTarget1,composer.renderTarget2]){const d=rt.depthTexture,k=rt.width+'x'+rt.height;if(!d||d.userData.sz===k)continue;
+    d.dispose();const n=new THREE.DepthTexture(rt.width,rt.height);n.type=THREE.UnsignedIntType;n.userData.sz=k;rt.depthTexture=n;rt.dispose();}};
+ for(const rt of [composer.renderTarget1,composer.renderTarget2])rt.depthTexture.userData.sz=rt.width+'x'+rt.height;}
 const rpass=new RenderPass(scene,cam);composer.addPass(rpass);
 // ฉากแยกของเอฟเฟกต์โปร่งใส (อนุภาค หมอก หางแสง) — วาดหลังฉากหลัก
 const fxScene=new THREE.Scene();
@@ -326,7 +333,7 @@ const GQ_OPT=[   // [key, group, label, level names]
 const GQ_PRE={
   low:      {refl:0,water:0,shdist:1,grdist:1,res:0,dyn:0,shadow:0,pcss:0,ao:0,bloom:0,grade:0,aa:0,paint:0,softp:0,grass:0,surf:0,amb:0,detail:0,dist:0,particles:0,debris:0,flash:0},
   medium:   {refl:1,water:0,shdist:1,grdist:1,res:1,dyn:0,shadow:2,pcss:0,ao:1,bloom:1,grade:1,aa:1,paint:1,softp:1,grass:2,surf:1,amb:2,detail:1,dist:2,particles:1,debris:1,flash:1},
-  high:     {refl:2,water:1,shdist:1,grdist:1,res:2,dyn:0,shadow:3,pcss:1,ao:1,bloom:1,grade:1,aa:2,paint:2,softp:1,grass:3,surf:1,amb:3,detail:1,dist:2,particles:2,debris:2,flash:1},
+  high:     {refl:2,water:1,shdist:1,grdist:1,res:2,dyn:1,shadow:3,pcss:1,ao:1,bloom:1,grade:1,aa:2,paint:2,softp:1,grass:3,surf:1,amb:3,detail:1,dist:2,particles:2,debris:2,flash:1},
   ultra:    {refl:2,water:1,shdist:2,grdist:2,res:3,dyn:0,shadow:4,pcss:1,ao:1,bloom:1,grade:1,aa:2,paint:2,softp:1,grass:3,surf:1,amb:3,detail:1,dist:2,particles:2,debris:2,flash:1},
   cinematic:{refl:3,water:2,shdist:2,grdist:2,res:3,dyn:0,shadow:4,pcss:1,ao:1,bloom:1,grade:1,aa:2,paint:2,softp:1,grass:4,surf:1,amb:3,detail:1,dist:2,particles:3,debris:3,flash:1},
 };
@@ -352,6 +359,8 @@ function qualPR(){
   return gq('dyn')?b*QUAL.scale:b;
 }
 function gqShadowSize(id){const s=gq('shadow');return s>=4?4096:s===3&&id!=='castle'&&id!=='greathall'?3072:2048;}
+// AO on/off from quality + per-map opt-out (PAINT.maps[id].noAO, js/77; try: PAINT is a later file → TDZ at boot)
+function aoApply(){let off=false;try{off=!!(PAINT.cur&&PAINT.maps[PAINT.cur].noAO);}catch(e){}AOU.uAO.value=SOFTU.uSoftOn.value&&gq('ao')&&!qDyn(1)&&!off?AO_ON.strength:0;}
 function applyQuality(){
   if(QUAL.mode!==QUAL._m){const m=QUAL.mode,lv=QUAL.lvl,sc=QUAL.scale;gqPreset(m==='low'?'low':m==='auto'?'medium':'high');if(m==='auto'){GQ.v.dyn=1;GQ.p='custom';gqSync();QUAL.lvl=lv;QUAL.scale=sc;}}   // set from outside (old scripts)
   try{SMOKE_K=gq('particles')>=3?1:0.4;}catch(e){}   // Cinematic: smoke as before the 2026-11-18 cut
@@ -371,7 +380,7 @@ function applyQuality(){
   const soft=gq('softp')&&!qDyn(2)?1:0;
   if(SOFTU.uSoftOn.value!==soft){SOFTU.uSoftOn.value=soft;for(const m of FXMATS)m.depthTest=!soft;}
   // เงาตามซอกมุม: สูง = เปิด / อัตโนมัติ = เปิดจนกว่าเครื่องเริ่มช้า (lvl≥1) / ประหยัด = ปิด (ทำงานเฉพาะตอน soft เปิด)
-  AOU.uAO.value=soft&&gq('ao')&&!qDyn(1)?AO_ON.strength:0;
+  aoApply();
   if(typeof lookRays==='function')lookRays();   // ลำแสง: เปิดตามกราฟิกเหมือน AO
   if(typeof kuwOn==='function'&&PAINT&&PAINT.pass)PAINT.pass.enabled=kuwOn();   // painterly filter (js/77): off on low / auto lvl>=1
   if(typeof surfQuality==='function')surfQuality();   // ผิววัสดุ (js/76): สูง/อัตโนมัติต้น = เปิด

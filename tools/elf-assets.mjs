@@ -207,21 +207,21 @@ function barrels() { R = rng(219); const m = new Mesh(); for (const [x, z, h] of
   for (const y of [0.15, h - 0.15]) m.cyl(x, y - 0.04, z, 0.47, y + 0.04, 0.47, 10, P.woodD, { open: 1 }); } m.box(-0.6, 1.2, -0.4, 0.2, 1.4, 0.3, P.cloth); m.colBox(-0.5, -1.4, 1.5, 0.8, 1.2); return m; }
 
 
-function cliffFace(L, H, seed) { R = rng(seed); const m = new Mesh();
+function cliffFace(L, H, seed, lod = 1) { R = rng(seed); const m = new Mesh(), BW = lod < 1 ? 1.45 : 1, DN = lod < 1 ? 6 : 7;   // lod < 1 = big landforms: bigger rocks, fewer extras (perf)
   for (let y = 0; y < H - 0.3; ) { const rh = 0.9 + R() * 1.0; let x = -L / 2 - R() * 0.8;
-    while (x < L / 2) { const bw = 1.8 + R() * 1.8, d = 0.9 + R() * 1.1 - y / H * 0.4, c = new Mesh(), top = R() < 0.75 ? jit(P.moss, 0.08) : jit(P.cliffS, 0.06), r = R();
+    while (x < L / 2) { const bw = (1.8 + R() * 1.8) * BW, d = 0.9 + R() * 1.1 - y / H * 0.4, c = new Mesh(), top = R() < 0.75 ? jit(P.moss, 0.08) : jit(P.cliffS, 0.06), r = R();
       const kb = jit(r < 0.45 ? P.cliffS : r < 0.75 ? P.cliffD : mix(P.cliffS, P.moss, 0.55), 0.08), hh = Math.min(rh, H - y) + 0.1;
-      if (R() < 0.15) c.box(-bw / 2, 0, -0.2, bw / 2, hh, d, kb, { top, skip: '' }); else { dome(c, 0, 0, d * 0.35, bw * 0.6, hh * 1.05, 7, kb, { st: 3, ring: j => j > 1 ? top : jit(kb, 0.04) }); }
+      if (R() < 0.15) c.box(-bw / 2, 0, -0.2, bw / 2, hh, d, kb, { top, skip: '' }); else { dome(c, 0, 0, d * 0.35, bw * 0.6, hh * 1.05, DN, kb, { st: lod < 1 ? 2 : 3, ring: j => j > (lod < 1 ? 0 : 1) ? top : jit(kb, 0.04) }); }
       c.rotAxis([0, 1, 0], (R() - 0.5) * 0.7).rotAxis([1, 0, 0], (R() - 0.5) * 0.25).rotAxis([0, 0, 1], (R() - 0.5) * 0.25);
       c.move(Math.max(-L / 2 + bw / 2 - 0.4, Math.min(L / 2 - bw / 2 + 0.4, x + bw / 2)), y, 0.1 + (R() - 0.5) * 0.3); m.add(c); x += bw * (0.85 + R() * 0.2); }
     y += rh * (0.75 + R() * 0.2); }
-  for (let i = 0; i < Math.round(L * H / 12); i++) dome(m, -L / 2 + R() * L, 0.5 + R() * (H - 1), 0.9 + R() * 0.5, 0.35 + R() * 0.4, 0.25, 6, jit(R() < 0.5 ? P.moss : P.mossL, 0.08), { st: 2 });   // moss tufts on the face
+  for (let i = 0; i < Math.round(L * H / (lod < 1 ? 30 : 12)); i++) dome(m, -L / 2 + R() * L, 0.5 + R() * (H - 1), 0.9 + R() * 0.5, 0.35 + R() * 0.4, 0.25, 6, jit(R() < 0.5 ? P.moss : P.mossL, 0.08), { st: 2 });   // moss tufts on the face
   for (let i = 0; i < Math.round(L / 1.6); i++) dome(m, -L / 2 + 0.6 + i * 1.6 + (R() - 0.5) * 0.6, H - 0.15, 0.3, 1.0 + R() * 0.5, 0.45, 8, jit(R() < 0.5 ? P.moss : P.mossL, 0.06), { st: 2 });   // moss cap
   for (let i = 0; i < Math.round(L / 2.2); i++) { const x = -L / 2 + 1 + i * 2.2 + (R() - 0.5), low = 1.2 + R() * (H * 0.45), x2 = x + (R() - 0.5) * 1.5;   // roots spilling over the edge
     tube(m, [[x - 0.4, H + 0.1, -0.8], [x, H + 0.15, 0.6], [x + (x2 - x) * 0.3, H - 1.2, 1.25], [x2, low + 1, 1.15], [x2 + 0.2, low, 0.9]], [0.42, 0.36, 0.3, 0.2, 0.08], 9, R() < 0.5 ? P.bark : P.barkD, { top: P.moss }); }
-  for (let i = 0; i < Math.round(L / 1.0); i++) { const x = -L / 2 + 0.3 + i * 1.0 + (R() - 0.5) * 0.4, len = 1.2 + R() * 2.2; tube(m, [[x, H + 0.05, 0.9], [x + 0.1, H - len * 0.5, 1.2], [x + 0.05, H - len, 1.15]], [0.06, 0.05, 0.03], 5, R() < 0.6 ? P.leaf : P.leafL);
+  for (let i = 0; i < Math.round(L / (lod < 1 ? 2.2 : 1.0)); i++) { const x = -L / 2 + 0.3 + i * (lod < 1 ? 2.2 : 1.0) + (R() - 0.5) * 0.4, len = 1.2 + R() * 2.2; tube(m, [[x, H + 0.05, 0.9], [x + 0.1, H - len * 0.5, 1.2], [x + 0.05, H - len, 1.15]], [0.06, 0.05, 0.03], 5, R() < 0.6 ? P.leaf : P.leafL);
     if (R() < 0.6) dome(m, x + 0.05, H - len - 0.15, 1.15, 0.2, 0.15, 6, jit(P.leafL, 0.1), { st: 2 }); }
-  for (let i = 0; i < Math.round(L / 1.4); i++) { const x = -L / 2 + 0.5 + i * 1.4 + (R() - 0.5) * 0.6, y = R() < 0.6 ? 0 : 1 + R() * (H - 2.5), z = y ? 0.9 : 1.6 + R() * 0.5;   // ferns at the base and on ledges
+  for (let i = 0; i < Math.round(L / (lod < 1 ? 3 : 1.4)); i++) { const x = -L / 2 + 0.5 + i * (lod < 1 ? 3 : 1.4) + (R() - 0.5) * 0.6, y = R() < 0.6 ? 0 : 1 + R() * (H - 2.5), z = y ? 0.9 : 1.6 + R() * 0.5;   // ferns at the base and on ledges
     for (let f = 0; f < 5; f++) { const a = f / 5 * Math.PI * 2 + R(); tube(m, [[x, y, z], [x + Math.cos(a) * 0.5, y + 0.5, z + Math.sin(a) * 0.4], [x + Math.cos(a) * 0.95, y + 0.35, z + Math.sin(a) * 0.75]], [0.09, 0.07, 0.02], 4, jit(f % 2 ? P.leaf : P.leafD, 0.08)); } }
   for (let i = 0; i < 3; i++) { const x = -L / 2 + 1 + R() * (L - 2), c = new Mesh(); dome(c, 0, 0, 0, 0.7 + R() * 0.5, 0.6 + R() * 0.4, 8, jit(P.stoneD, 0.06), { st: 3, ring: j => j > 2 ? P.moss : jit(P.stoneD, 0.05) }); c.move(x, 0, 1.6 + R() * 0.6); m.add(c); }
   m.colBox(-L / 2, -0.2, L / 2, 1.6, H); return m; }
@@ -307,6 +307,70 @@ function paintShade(T, ao) { const p = T.p, n = T.n, c = T.c; let h = 1; for (le
   for (let i = 0; i < p.length; i += 3) { const x = p[i], y = p[i + 1], z = p[i + 2], ny = n[i + 1];
     let f = (ny > 0.55 ? 1.07 : ny < -0.35 ? 0.78 : 1) * (1 + 0.08 * (y / h - 0.5)); if (ao) f *= 0.66 + 0.34 * Math.pow(Math.min(1, Math.max(0, y / 1.4)), 0.7);
     const t = 0.5 * Math.sin(x * 0.45 + z * 0.31) + 0.5 * Math.sin(x * 1.3 - z * 0.9 + y * 0.4); c[i] *= f * (1 + 0.05 * t); c[i + 1] *= f; c[i + 2] *= f * (1 - 0.06 * t); } }
+
+
+// ---------- landforms as models (user 2026-12-03: the whole level sculpted, flat ground underneath) ----------
+// rock face helper: cliffFace(L, H) with its back plane on the given line, front facing (sin rot, cos rot)
+function faceAt(m, L, H, seed, cx, cz, rot, lod = 0.6) { const f = cliffFace(L, H, seed, lod); f.rotY(rot); f.move(cx, 0, cz); m.add(f); }
+const tnz = (x, z) => 0.5 + 0.5 * Math.sin(x * 0.9 + z * 0.37) * Math.cos(z * 0.71 - x * 0.23);
+// grassy / mossy top surface over [x0,x1]×[z0,z1] at height fy(x,z) (1 m cells, painted patches, a few stones + flowers)
+function topSurf(m, x0, z0, x1, z1, fy, o = {}) { const nx = Math.ceil(x1 - x0), nz = Math.ceil(z1 - z0), sx = (x1 - x0) / nx, sz = (z1 - z0) / nz;
+  const kk = (x, z) => { const t = tnz(x, z), p = o.path && Math.abs(o.path(x, z)) < 1.1; return p ? jit(mix(P.dirt, P.woodL, 0.25), 0.05) : jit(t < 0.35 ? P.moss : t < 0.7 ? P.leaf : P.mossL, 0.05); };
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const xa = x0 + i * sx, xb = xa + sx, za = z0 + j * sz, zb = za + sz, cxm = (xa + xb) / 2, czm = (za + zb) / 2, k = kk(cxm, czm);
+    m.quad([xa, fy(xa, za), za], [xb, fy(xb, za), za], [xb, fy(xb, zb), zb], [xa, fy(xa, zb), zb], k, [0, 1, 0]); }
+  for (let i = 0; i < (o.stones || 0); i++) { const x = x0 + 1 + R() * (x1 - x0 - 2), z = z0 + 1 + R() * (z1 - z0 - 2); dome(m, x, fy(x, z) - 0.05, z, 0.3 + R() * 0.5, 0.25 + R() * 0.3, 7, jit(R() < 0.5 ? P.stone : P.stoneD, 0.06), { st: 2, ring: j => j > 1 ? P.moss : P.stone }); }
+  for (let i = 0; i < (o.tufts || 0); i++) { const x = x0 + 0.5 + R() * (x1 - x0 - 1), z = z0 + 0.5 + R() * (z1 - z0 - 1); dome(m, x, fy(x, z), z, 0.35 + R() * 0.3, 0.25, 6, jit(R() < 0.6 ? P.leafL : P.leaf, 0.08), { st: 2 }); if (R() < 0.5) orb(m, x + 0.1, fy(x, z) + 0.3, z, 0.07, R() < 0.5 ? P.petal : P.petalY); } }
+// rock wall whose top follows h(t) along a line (for the ramp sides): boulder rows + moss lip + draping roots
+function rampSide(m, za, zb, x, out, hf, seed) { R = rng(seed); const n = Math.ceil((zb - za) / 0.9);
+  for (let i = 0; i < n; i++) { const z = za + (i + 0.5) * (zb - za) / n, h = hf(z); if (h < 0.15) continue;
+    m.quad([x, 0, z - 0.5], [x, 0, z + 0.5], [x, hf(z + 0.5), z + 0.5], [x, hf(z - 0.5), z - 0.5], jit(mix(P.cliffD, P.cliffS, 0.3 + 0.4 * tnz(x, z)), 0.05), [out, 0, 0]);
+    for (let y = 0.4; y < h - 0.2; y += 1.0 + R() * 0.4) { const r = 0.55 + R() * 0.45; const c = new Mesh(); dome(c, 0, 0, 0, r, Math.min(h - y + 0.2, r * 1.6), 7, jit(R() < 0.6 ? P.cliffS : P.cliffD, 0.06), { st: 3, ring: j => j > 1 ? jit(P.moss, 0.06) : jit(P.cliffS, 0.04) }); c.rotAxis([0, 0, 1], out * Math.PI / 2 * 0.85).move(x + out * 0.15, y, z + (R() - 0.5) * 0.5); m.add(c); }
+    if (i % 3 === 1 && h > 1.2) tube(m, [[x - out * 0.6, h + 0.05, z], [x + out * 0.35, h - 0.1, z + 0.1], [x + out * 0.55, h * 0.55, z + 0.15]], [0.22, 0.18, 0.08], 6, P.barkD, { top: P.moss });
+    if (i % 2 === 0) for (let f = 0; f < 4; f++) { const a = f / 4 * Math.PI * 2 + R(); tube(m, [[x + out * 0.5, 0, z], [x + out * (0.8 + Math.cos(a) * 0.3), 0.5, z + Math.sin(a) * 0.4], [x + out * (1.1 + Math.cos(a) * 0.4), 0.3, z + Math.sin(a) * 0.7]], [0.08, 0.06, 0.02], 4, jit(f % 2 ? P.leaf : P.leafD, 0.08)); } } }
+
+// PLATEAU 19 × 24 m, 6.5 m high (centre = world 72.5, 70) with the L cave tunnel inside:
+//   tunnel A x −2.5..1.5, z −4..12 (opens in the south face) • tunnel B x −9.5..−2.5, z −4..0 (opens in the west face = under the bridge)
+function plateau() { R = rng(801); const m = new Mesh(), H = 6.5, X0 = -9.5, X1 = 9.5, Z0 = -12, Z1 = 12, IN = 1.3, TH = 4.6;
+  faceAt(m, 19.6, 7, 811, 0, Z0 + IN, Math.PI);                                                     // north face
+  faceAt(m, 7.2, 7, 812, -6, Z1 - IN, 0); faceAt(m, 8.2, 7, 813, 5.5, Z1 - IN, 0);                // south face (gap = tunnel A mouth)
+  faceAt(m, 8.2, 7, 814, X0 + IN, -8, -Math.PI / 2); faceAt(m, 12.2, 7, 815, X0 + IN, 6, -Math.PI / 2);   // west face (gap = tunnel B mouth, under the bridge)
+  topSurf(m, X0, Z0, X1, Z1, (x, z) => H + 0.05 * tnz(x * 2, z * 2), { stones: 7, tufts: 16 });
+  // tunnel inside: rock walls facing in, low ceiling with roots, lintels over both mouths
+  faceAt(m, 12.2, TH, 821, -2.5 - IN, 6, Math.PI / 2); faceAt(m, 16.2, TH, 822, 1.5 + IN, 4, -Math.PI / 2);
+  faceAt(m, 11.2, TH, 823, -4, -4 - IN, 0); faceAt(m, 7.2, TH, 824, -6, 0 + IN, Math.PI);
+  const ceil = (x0, z0, x1, z1) => { for (let x = x0; x < x1 - 0.01; x += 1) for (let z = z0; z < z1 - 0.01; z += 1) m.quad([x, TH + 0.25, z], [Math.min(x1, x + 1), TH + 0.25, z], [Math.min(x1, x + 1), TH + 0.25, Math.min(z1, z + 1)], [x, TH + 0.25, Math.min(z1, z + 1)], jit(mix(P.dark, P.cliffD, 0.45 + 0.3 * tnz(x, z)), 0.05), [0, -1, 0]); };
+  ceil(-2.6, -4.1, 1.6, 12.2); ceil(-9.6, -4.1, -2.6, 0.1);
+  for (let i = 0; i < 9; i++) { const z = -3 + i * 1.8, x = -2.2 + R() * 3.4; tube(m, [[x, TH + 0.2, z], [x + 0.2, TH - 0.6 - R() * 0.8, z + 0.2]], [0.12, 0.04], 5, P.barkD); }
+  for (let i = 0; i < 5; i++) { const x = -9 + i * 1.5, z = -3.5 + R() * 3; tube(m, [[x, TH + 0.2, z], [x + 0.1, TH - 0.5 - R() * 0.7, z + 0.1]], [0.1, 0.04], 5, P.barkD); }
+  m.box(-2.7, TH, Z1 - 1.6, 1.7, H, Z1 + 0.2, jit(P.cliffD, 0.05), { top: P.moss, skip: 'b' }); m.box(X0 - 0.2, TH, -4.2, X0 + 1.6, H, 0.2, jit(P.cliffD, 0.05), { top: P.moss, skip: 'b' });
+  for (const [x, z] of [[-0.5, Z1 + 0.1], [X0, -2]]) mossClump(m, x, H - 0.4, z, 1.3);
+  // collision: three solid blocks (walkable top + 2 m grid boxes 0.6 under it), tunnel roof = walkable slabs only
+  m.solidTop(X0, Z0, X1, -4, H); m.solidTop(X0, 0, -2.5, Z1, H); m.solidTop(1.5, -4, X1, Z1, H);
+  m.floor(-2.5, -4, 1.5, Z1, H, H, 0); m.floor(X0, -4, -2.5, 0, H, H, 0);
+  return m; }
+
+// RETREAT RAMP 24 wide, 22 long, 6.5 → 0 along +z (place with rot π/2 so it runs down towards +x); local x +12 = world north side
+function slopeRamp() { R = rng(831); const m = new Mesh(), H = 6.5, L = 22, Wd = 24, hz = z => Math.max(0, H * (1 - (z + L / 2) / L));
+  topSurf(m, -Wd / 2, -L / 2, Wd / 2, L / 2, (x, z) => hz(z) + 0.04 * tnz(x * 2, z * 2), { stones: 9, tufts: 18, path: (x, z) => x - 1.5 * Math.sin(z * 0.25) });
+  rampSide(m, -L / 2, L / 2, Wd / 2, 1, hz, 833); rampSide(m, -L / 2, L / 2, -Wd / 2, -1, hz, 835);
+  m.floor(-Wd / 2, -L / 2, Wd / 2, L / 2, H, 0.02);   // ramp (solid below)
+  return m; }
+
+// ROCK RIDGE 12 × 6 × 10 m: boundary landform (front = +z, rocks/roots/ferns; top bushes; plain back)
+function ridge(seed) { R = rng(seed); const m = new Mesh(), L = 12, D = 6, H = 10;
+  faceAt(m, L, H, seed + 1, 0, 0, 0); R = rng(seed + 2);
+  for (let x = -L / 2; x < L / 2 - 0.01; x += 1.5) m.quad([x, H, -D], [x + 1.5, H, -D], [x + 1.5, H, 0.3], [x, H, 0.3], jit(P.moss, 0.06), [0, 1, 0]);
+  m.quad([-L / 2, 0, -D], [L / 2, 0, -D], [L / 2, H, -D], [-L / 2, H, -D], P.cliffD, [0, 0, -1]);
+  for (const sx of [-1, 1]) m.quad([sx * L / 2, 0, -D], [sx * L / 2, 0, 0.3], [sx * L / 2, H, 0.3], [sx * L / 2, H, -D], P.cliffD, [sx, 0, 0]);
+  for (let i = 0; i < 7; i++) { const x = -L / 2 + 0.8 + R() * (L - 1.6), z = -D + 0.8 + R() * (D - 1.2); dome(m, x, H - 0.1, z, 1.0 + R() * 0.8, 0.9 + R() * 0.6, 8, jit(R() < 0.5 ? P.leaf : P.leafD, 0.06), { st: 3, ring: j => jit(j < 2 ? P.leafD : P.leafL, 0.05) }); }
+  m.colBox(-L / 2, -D, L / 2, 1.4, H); return m; }
+
+// STREAM BANKS 22 × 4.4 m (water itself = Map Builder water object): mossy stones, pebbles and reeds along both edges
+function streamBank() { R = rng(841); const m = new Mesh(), L = 22, W = 4.4;
+  for (const sz of [-1, 1]) { for (let x = -L / 2; x < L / 2; x += 0.9 + R() * 0.5) { const z = sz * (W / 2 + (R() - 0.3) * 0.5), r = 0.25 + R() * 0.35; dome(m, x, -0.08, z, r, r * (0.6 + R() * 0.4), 7, jit(R() < 0.6 ? P.stone : P.stoneD, 0.07), { st: 2, ring: j => j > 1 && R() < 0.7 ? jit(P.moss, 0.06) : jit(P.stone, 0.05) }); }
+    for (let x = -L / 2 + 0.5; x < L / 2; x += 2.0 + R() * 1.2) { const z = sz * (W / 2 + 0.3 + R() * 0.6); mossClump(m, x, 0, z, 0.7); if (R() < 0.6) for (let f = 0; f < 5; f++) { const a = R() * 6.28; tube(m, [[x + Math.cos(a) * 0.1, 0, z + Math.sin(a) * 0.1], [x + Math.cos(a) * 0.2, 0.7 + R() * 0.5, z + Math.sin(a) * 0.2]], [0.035, 0.015], 4, jit(R() < 0.5 ? P.leafD : P.leafL, 0.08)); } } }
+  for (let i = 0; i < 26; i++) dome(m, (R() - 0.5) * L, -0.05, (R() - 0.5) * (W - 0.8), 0.12 + R() * 0.12, 0.08, 6, jit(R() < 0.5 ? P.stone : P.cream, 0.06), { st: 2 });
+  return m; }
 
 // ---------- 2. bridge ----------
 function deck() { R = rng(31); const m = new Mesh(), W = 8, D = 4, H = 0.45;
@@ -472,6 +536,11 @@ add('stair_main', 'Main Tree Stair 6 wide (2 to 6.5m + top sill)', mainFlight(),
 add('shrine', 'Elf Shrine (capture point, 4 gates, r9)', shrine(), { cat: 'build', grp: 4 });
 add('lodge', 'Elf Lodge 14x10 (spawn hall, 3 doors)', lodge(), { cat: 'build', grp: 4 });
 add('palisade', 'Log Palisade 8m (3.5m)', palisade(), { cat: 'fence', grp: 4 });
+add('plateau', 'Plateau 19x24 (6.5m) with L cave tunnel', plateau(), { cat: 'rock', grp: 3 });
+add('slope_ramp', 'Retreat Ramp 24x22 (6.5m to 0, rot 90° runs +x)', slopeRamp(), { cat: 'rock', grp: 3 });
+add('ridge_a', 'Rock Ridge 12x6x10 A (boundary)', ridge(851), { cat: 'rock', grp: 3, ns: 1 });
+add('ridge_b', 'Rock Ridge 12x6x10 B (boundary)', ridge(861), { cat: 'rock', grp: 3, ns: 1 });
+add('stream_bank', 'Stream Banks 22x4.4 (stones, reeds)', streamBank(), { cat: 'plant', grp: 3, col: 0, ns: 1 });
 add('signpost', 'Leaf Signpost', signpost(), { grp: 4, col: 0 });
 
 // ---------- GLB ----------

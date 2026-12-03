@@ -14,7 +14,7 @@ var PAINT={on:!/[?&]nopaint\b/.test(location.search),cur:null,kit:null,
   maps:{'fcs-file':{sky:'clear',fog:['#c4e2f6',320,1300],look:'clear',weather:'clear:100',sun:1.5,hemi:0.55,hemiC:'#cfe2f2',hemiG:'#7e8a62',ground:null},   // siege castle (Map Builder file map), user 2026-11-24: clear day (clear look, neutral sky fill) • coast look steps aside (js/67 backdropLook)
     fcs:{sky:'day',fog:['#b4e0d0',220,1300],look:'paint',weather:'clear:100'},   // old code castle: sky/fog/light only
     'test-1':{sky:'clear',fog:['#e9e3d3',90,420],look:'watercolor',weather:'clear:100',sun:1.7,sunC:'#ffe6b8',hemi:0.75,hemiC:'#dfe8f2',hemiG:'#b9b29a',ground:null,wc:1},   // watercolor test (concepts/CONCEPTS.md main style, user 2026-12-01)
-    'test-elfgate':{sky:'clear',fog:['#e6e4d4',160,700],look:'wcclear',weather:'clear:100',sun:1.6,sunC:'#ffe4b4',hemi:0.75,hemiC:'#dce8ee',hemiG:'#a9a78a',ground:null,wc:1,wcU:{far:[260,900],vig:0.12,wash:0.02}},   // elf village gate blockout: clear forest, no mist (user 2026-12-03)
+    'test-elfgate':{sky:'clear',fog:['#e6e4d4',160,700],look:'wcclear',weather:'clear:100',sun:1.6,sunC:'#ffe4b4',hemi:0.75,hemiC:'#dce8ee',hemiG:'#a9a78a',ground:null,wc:1,wcU:{far:[260,900],vig:0.12,wash:0.02},noAO:1},   // elf village gate blockout: clear forest, no mist (user 2026-12-03)
     'shibuya-demo':{sky:'night',fog:['#1a2030',35,380],look:'citynight',weather:'rain:100',sun:0.35,sunC:'#9fb2ff',hemi:0.32,hemiC:'#5a6a98',hemiG:'#1e1e28',ground:null},   // rainy city night test map (js/76 weather + reflections)
     forest:{sky:'day',fog:['#9fdccc',30,260],look:'paint',weather:'clear:100',
     back:{near:{col:'#4a8a3c',col2:'#35703a'},trees:{col:['#2f6e3c','#3d8440','#28603a']},mid:{col:'#5f9c88',lit:'#b4dcb0',tint:'#8cc4a6'},
@@ -38,6 +38,7 @@ function paintLights(id){
   if(!PAINT)return;PAINT.cur=paintOn(id)?id:null;
   if(PAINT.pass)PAINT.pass.enabled=kuwOn();
   if(PAINT.wcPass)PAINT.wcPass.enabled=!!(PAINT.cur&&PAINT.maps[PAINT.cur].wc);   // watercolor pass (below), opt-in per map
+  try{aoApply();}catch(e){}   // per-map AO opt-out (noAO): ink lines + baked contact shade instead, ~6 ms GPU at 1080p
   if(PAINT.WC){const wo=(PAINT.cur&&PAINT.maps[PAINT.cur].wcU)||{};PAINT.WC.uFar2.value.set((wo.far||[80,320])[0],(wo.far||[80,320])[1]);PAINT.WC.uVig.value=wo.vig!=null?wo.vig:0.65;PAINT.WC.uWash.value=wo.wash!=null?wo.wash:0.05;}   // per-map wc overrides: far paper fade [near,far] m, vignette
   paintGrass();paintVfx();
   if(!PAINT.cur){PTG.x=0;return;}   // saturation: Look preset (js/74 GFX.sat)
@@ -386,28 +387,29 @@ const WC_FS='uniform sampler2D tDiffuse;uniform sampler2D tD;uniform vec2 uPx;un
   'float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'+
   'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}'+
   'float fb(vec2 p){return vn(p)*0.5+vn(p*2.03+3.1)*0.25+vn(p*4.01+7.7)*0.125+vn(p*8.07+1.3)*0.0625;}'+
+  'float f2(vec2 p){return vn(p)*0.62+vn(p*2.03+3.1)*0.38;}'+   // perf: 2 octaves for low-frequency washes
   'float lz(vec2 uv){float d=texture2D(tD,uv).x;return (uNear*uFar)/(uFar-d*(uFar-uNear));}'+
   'float lu(vec3 c){return dot(c,vec3(0.299,0.587,0.114));}'+
   'void main(){vec2 res=1.0/uPx;vec2 sp=vUv*res;'+
-    'vec2 w=(vec2(fb(sp*0.012),fb(sp*0.012+19.3))-0.5)*uPx*3.0;vec2 uv=vUv+w;'+          // wet-edge wobble (~1.5 px)
+    'vec2 w=(vec2(f2(sp*0.012),f2(sp*0.012+19.3))-0.5)*uPx*3.0;vec2 uv=vUv+w;'+          // wet-edge wobble (~1.5 px)
     'vec3 c=texture2D(tDiffuse,uv).rgb;'+
     'float L=lu(c);float g=0.0;for(int i=0;i<4;i++){vec2 o=vec2(i==0?1.5:i==1?-1.5:0.0,i==2?1.5:i==3?-1.5:0.0)*uPx;g+=abs(lu(texture2D(tDiffuse,uv+o).rgb)-L);}'+
     'c=mix(c,vec3(L),0.18);c=mix(c,uPaper,uWash*(0.6+0.4*L));'+                         // pale, slightly desaturated washes
     'c*=1.0-uPool*smoothstep(0.03,0.22,g)*0.35;'+
-    'float bl=fb(sp*0.004+vec2(3.7,1.1));c*=mix(vec3(0.9,0.94,1.04),vec3(1.05,1.0,0.9),bl)*(0.94+0.12*fb(sp*0.02));'+   // pigment blotches: warm/cool, uneven density
+    'float bl=f2(sp*0.004+vec2(3.7,1.1));c*=mix(vec3(0.9,0.94,1.04),vec3(1.05,1.0,0.9),bl)*(0.94+0.12*f2(sp*0.02));'+   // pigment blotches: warm/cool, uneven density
                                           // pigment pooling at wash edges
     'float z=0.0,far=0.0,ink=0.0;'+
     'if(uHasD>0.5){float d0=texture2D(tD,vUv).x;z=lz(vUv);'+
       'vec2 o1=uPx*1.6;float zl=lz(vUv-vec2(o1.x,0.0)),zr=lz(vUv+vec2(o1.x,0.0)),zu=lz(vUv-vec2(0.0,o1.y)),zd=lz(vUv+vec2(0.0,o1.y));'+
       'float e=abs(zl+zr+zu+zd-4.0*z)/max(z,0.5);'+                                       // depth discontinuity = silhouette / crease
-      'float brk=smoothstep(0.25,0.6,fb(sp*0.05+11.0));'+                                 // broken, hand-drawn line
+      'float brk=smoothstep(0.25,0.6,f2(sp*0.05+11.0));'+                                 // broken, hand-drawn line
       'ink=smoothstep(0.035,0.12,e)*brk*(1.0-smoothstep(60.0,140.0,z));'+
       'far=d0>0.99999?0.35:smoothstep(uFar2.x,uFar2.y,z)*0.6;}'+
     'c=mix(c,uInkC,ink*uInk);'+
     'c=mix(c,uPaper,far);'+                                                               // distance + sky melt into paper
     'float pg=fb(sp*0.45)*0.7+h1(floor(sp))*0.3;c*=1.0-uGrain*(pg-0.5)*2.0;'+       // cold-press grain
-    'c+=uGrain*0.6*smoothstep(0.78,0.95,fb(sp*0.18+5.0));'+                               // paper showing through
-    'vec2 q=(vUv-0.5)*vec2(1.0,0.86);float r=length(q)+(fb(sp*0.008)-0.5)*0.12;'+
+    'c+=uGrain*0.6*smoothstep(0.78,0.95,f2(sp*0.18+5.0));'+                               // paper showing through
+    'vec2 q=(vUv-0.5)*vec2(1.0,0.86);float r=length(q)+(vn(sp*0.008)-0.5)*0.12;'+
     'c=mix(c,uPaper,uVig*smoothstep(0.44,0.72,r));'+                                       // ragged paper vignette
     'gl_FragColor=vec4(clamp(c,0.0,1.0),1.0);}';
 class WatercolorPass extends Pass{
@@ -426,7 +428,7 @@ PAINT.wcPass=new WatercolorPass();PAINT.wcPass.enabled=false;
 composer.insertPass(PAINT.wcPass,composer.passes.indexOf(bloom));   // right after FXPass: scene depth still intact (later full-screen passes overwrite it)
 lookPreset('watercolor','dusk',{sky:'clear',warm:true,env:0.7,tr:1.0,tg:1.0,tb:1.04,hemi:0.85,amb:0.16,exp:0.88,con:1.02,split:0.12,tone:1,rays:0.35,haze:0.7,hazeK:1.3,hazeH:0.1,
   dust:0.25,dustS:0.7,dustK:0.8,mist:0.45,mistA:0.06,mistS:1.0,mistH:2.6,mistL:0.5,mistK:1.2,flow:0.8,lo:[0.86,0.94,1.12],hi:[1.08,1.03,0.9]});
-lookPreset('wcclear','watercolor',{haze:0.16,hazeK:1.0,hazeH:0.05,mist:0,mistA:0,dust:0.08,rays:0.25,exp:0.95,con:1.06});   // watercolor without distance haze / ground mist (elf gate, user 2026-12-03)
+lookPreset('wcclear','watercolor',{haze:0.16,hazeK:1.0,hazeH:0.05,mist:0,mistA:0,dust:0,rays:0,exp:0.95,con:1.06});   // watercolor without distance haze / ground mist (elf gate, user 2026-12-03)
 (function(){const G=['paint','🎨 Paint (ลุคภาพวาด)'],S='สีน้ำ (แมพที่เปิด wc)',R=(k,l,o)=>tuneNum(G,S,'paint.wc.'+k,l,()=>WCU[k].value,v=>{WCU[k].value=v;},o);
   R('uInk','เส้นหมึก • ความเข้ม',{min:0,max:1,step:0.05});R('uWash','สีจาง (ผสมสีกระดาษ)',{min:0,max:0.5,step:0.01});R('uPool','สีกองที่ขอบ',{min:0,max:1.5,step:0.05});
   R('uGrain','เนื้อกระดาษ',{min:0,max:0.3,step:0.01});R('uVig','ขอบภาพจางเป็นกระดาษ',{min:0,max:1,step:0.05});})();

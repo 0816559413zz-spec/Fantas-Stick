@@ -528,7 +528,7 @@
   "test-elfgate": {
    "file": "maps/test-elfgate.glb",
    "data": "maps/test-elfgate.json",
-   "v": 1
+   "v": 7
   },
   "test-elfkit": {
    "file": "maps/test-elfkit.glb",
