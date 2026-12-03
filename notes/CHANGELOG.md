@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-03 Light passive card: no key, sits lower, glows only when ready, jumps up when it saves someone, then the normal cooldown. Crystal respawn timer moved to the left side of the screen (like Nature plants). Sanctum tag = heal plus with 3 orbiting crystals on top of the card.
 - 2026-12-03 Light Sanctum card: glows with a gold light spinning around its edge while the heal zone is up, and a tag above it says to press the key again for more heal (shows crystals left).
 - 2026-12-03 Crystal Guard dome is a round bubble now and builds up from the feet with a bright edge when it appears.
 - 2026-12-03 Crystal Guard dome: taller so it covers the whole body; when time is up it breaks into flying hex shards instead of fading.

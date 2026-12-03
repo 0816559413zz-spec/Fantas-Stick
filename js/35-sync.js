@@ -1444,7 +1444,7 @@ function drawCrosshair(){
     drawStormHud(x,y,_me.sm);
     if(_me.sta)smkPickDraw(x,y,_me);
   }
-  lgSanDom(_me);   // Light Sanctum card glow + press-again tag (js/68-light-view)
+  lgSanDom(_me);lgPassDom(_me);lgCrDom(_me);   // Light Sanctum card glow + press-again tag (js/68-light-view)
   smkPickDom(_me&&_me.al&&_me.sta?_me:null);   // Lightning Mark target pick: 4 icons above the card
   if(_me&&_me.ea&&_me.al)drawEarthHud(x,y,_me.ea,_me);
   if(_me&&_me.wn&&_me.al)drawWindHud(x,y,_me.wn,_me);

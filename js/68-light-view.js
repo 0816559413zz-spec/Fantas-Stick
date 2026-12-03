@@ -1821,6 +1821,7 @@ function lightEfx(ev){
   switch(z){
     case 'lgsanadd':{const o=PM3.get(ev.id);if(o)castStart(o,'line');const a=o&&o.tip?o.tip.getWorldPosition(new THREE.Vector3()):lgWorld(x,y,H);lgArcFx(a,lgWorld(ev.x2,ev.y2,1.4),0.4,1.6,()=>fxPlay('light/crystal_in',{x:ev.x2,y:ev.y2,h:1.4,aim:false}));if(near)snd('cast_pull',ev);return true;}   // เพิ่ม: พุ่งโค้งเข้าวง (วงสว่างขึ้นใน lightFX)
     case 'lggd':{   // Crystal Guard (user 2026-12-03): crystal breaks at once, hex dome winks in very fast, holds, then shatters
+      if(ev.ow===NET.myId)LGPAS.pop=performance.now();
       fxPlay('light/crystal_out',{x,y,h:H+1.3,aim:false,s:0.45});lgGuardDome(ev.id,ev.t||LT_GD.inv,x,y,H);if(near)snd('cast_pull',ev);return true;}
     case 'lggdback':fxPlay('light/crystal_in',{x,y,h:H,aim:false,s:0.6});return true;
     case 'lgsend':{   // Crystal Bond ส่ง: สะบัดไม้ชี้หาคู่หู • คริสตัลแวบหายที่เรา → เส้นแสงแวบ → แวบโผล่ที่คู่หู
@@ -2028,7 +2029,7 @@ function drawCrystalBondHud(me){
 // Sanctum card (user 2026-12-03): while the heal zone is up (lt[7]) the card glows, a gold light spins around its edge and a tag above it
 // says to press the key again to add a crystal (+heal); no crystal left = dim tag
 const LGSAN={el:null,card:null,css:false};
-const LGSAN_ICO={plus:'<svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="#fff6d8" stroke-width="4.2" stroke-linecap="round"/><path d="M10 3v14M3 10h14" stroke="#ffc04a" stroke-width="1.6" stroke-linecap="round"/></svg>'};
+const LGSAN_ICO={heal:'<svg width="40" height="40" viewBox="-20 -20 40 40"><circle r="11" fill="rgba(255,214,110,.22)" stroke="#ffe08a" stroke-width="1.6"/><path d="M0-6.5V6.5M-6.5 0H6.5" stroke="#fff8e0" stroke-width="3.6" stroke-linecap="round"/><g class="orb"><path d="M0-19l2.6 4-2.6 4-2.6-4z"/><path d="M0-19l2.6 4-2.6 4-2.6-4z" transform="rotate(120)"/><path d="M0-19l2.6 4-2.6 4-2.6-4z" transform="rotate(240)"/></g></svg>'};
 function lgSanDom(me){
   const L=me&&me.al&&me.lt,Z=L&&!L[14]?L[7]:0;let card=null,s=null;
   if(Z){s=mySlots(me).find(x=>x[1]&&x[1].id==='sanctumcrystal');card=s?[...document.querySelectorAll(`.h4Cd[data-ci="${s[3]}"],.hmS[data-ci="${s[3]}"]`)].find(e=>e.offsetParent):null;}
@@ -2039,16 +2040,48 @@ function lgSanDom(me){
 .lgSanRing::before{content:'';position:absolute;left:50%;top:50%;width:300%;aspect-ratio:1;translate:-50% -50%;
   background:conic-gradient(rgba(255,120,0,.15) 0 20%,#ff7a00 32%,#fff 41%,#ffc030 48%,rgba(255,120,0,.15) 60% 70%,#ff7a00 80%,#fff 88%,#ffc030 94%,rgba(255,120,0,.15) 100%);animation:lgSanSpin 1.1s linear infinite}
 @keyframes lgSanSpin{to{rotate:360deg}}
-#lgSanTag{position:fixed;transform:translate(-50%,-100%);z-index:30;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;
-  filter:drop-shadow(0 0 6px rgba(255,200,90,.8)) drop-shadow(0 1px 2px #000);animation:lgSanBob 1s ease-in-out infinite}
-#lgSanTag kbd{font:700 12px/18px Cinzel,Kanit,serif;min-width:18px;height:18px;text-align:center;color:#2a1a00;background:linear-gradient(#fff3c4,#ffc04a);border-radius:4px;padding:0 3px;box-sizing:border-box}
-#lgSanTag svg{display:block}#lgSanTag.off{opacity:.45;filter:grayscale(.7);animation:none}
+#lgSanTag{position:fixed;transform:translate(-50%,-50%);z-index:30;pointer-events:none;filter:drop-shadow(0 0 6px rgba(255,200,90,.85)) drop-shadow(0 1px 2px #000);animation:lgSanBob 1s ease-in-out infinite}
+#lgSanTag svg{display:block}#lgSanTag .orb{fill:#fff1c4;stroke:#e0a83a;stroke-width:.8;transform-origin:0 0;animation:lgSanSpin 2.4s linear infinite}
+#lgSanTag.off{opacity:.45;filter:grayscale(.7);animation:none}#lgSanTag.off .orb{animation:none}
 @keyframes lgSanBob{50%{translate:0 -3px}}`;document.head.appendChild(st);}
   let el=LGSAN.el;if(!el){el=document.createElement('div');el.id='lgSanTag';document.body.appendChild(el);LGSAN.el=el;}
   card.classList.add('lgSanOn');if(!card.querySelector('.lgSanRing'))card.insertAdjacentHTML('afterbegin','<i class="lgSanRing"></i>');LGSAN.card=card;el.hidden=false;
-  const lc=L[0]|0,n=Z[2]|0,html=`${LGSAN_ICO.plus}<kbd>${s[0]}</kbd>`;   // minimal (user): heal plus on top, key under it
+  const lc=L[0]|0,n=Z[2]|0,html=LGSAN_ICO.heal;   // heal plus in a ring with 3 crystals orbiting, sits on the card top edge (key stays on the card itself)
   if(el._h!==html){el.innerHTML=html;el._h=html;}el.classList.toggle('off',lc<=0);
-  const r=card.getBoundingClientRect();el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.top-12)+'px';}
+  const r=card.getBoundingClientRect();el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.top+2)+'px';}
+// Crystal Guard card (user 2026-12-03): passive = no key chip, sits a bit lower, no glow • ready (cd 0) = glow around it •
+// on trigger (efx lggd from me) the card jumps up and drops back • cooldown = the normal card cooldown
+const LGPAS={card:null,css:false,pop:0};
+function lgPassDom(me){
+  const s=me&&me.al?mySlots(me).find(x=>x[1]&&x[1].id==='crystalguard'):null;
+  const card=s?[...document.querySelectorAll(`.h4Cd[data-ci="${s[3]}"],.hmS[data-ci="${s[3]}"]`)].find(e=>e.offsetParent):null;
+  if(LGPAS.card&&LGPAS.card!==card)LGPAS.card.classList.remove('lgPas','lgRdy','lgUp');
+  LGPAS.card=card;if(!card)return;
+  if(!LGPAS.css){LGPAS.css=true;const st=document.createElement('style');st.textContent=`.lgPas .k{display:none}
+.lgPas{bottom:-44px!important}
+.lgPas .fc{box-shadow:inset 0 0 0 1.5px #ffd84a,inset 0 0 18px rgba(255,236,150,.9),0 8px 18px rgba(0,0,0,.35)!important;filter:saturate(.85) brightness(.95)}
+.lgPas.lgRdy .fc{filter:none;box-shadow:inset 0 0 0 1.5px #ffd84a,inset 0 0 18px rgba(255,236,150,.9),0 0 16px rgba(255,226,90,.95),0 0 38px rgba(255,190,60,.75),0 8px 18px rgba(0,0,0,.35)!important}
+.lgPas.lgUp{animation:lgPasUp .75s cubic-bezier(.2,1.4,.4,1)}
+@keyframes lgPasUp{0%{bottom:-44px}30%{bottom:-4px;filter:brightness(1.6)}55%{bottom:-10px}100%{bottom:-44px}}   /* on the card box: animating .fc restarted the HUD draw-in animation */`;document.head.appendChild(st);}
+  const ready=!(me.cd?.[s[3]]>0)&&!card.classList.contains('cd');
+  card.classList.add('lgPas');card.classList.toggle('lgRdy',ready);
+  const used=performance.now()-LGPAS.pop<750;if(used!==card.classList.contains('lgUp'))card.classList.toggle('lgUp',used);}
+// crystal respawn timer on the left of the screen, like the Nature plant list (lt[21] = [tenths left, missing])
+const LGCR={el:null,key:''};
+const LGCR_GEM='<svg viewBox="0 0 24 32" width="30" height="40"><path d="M12 1l10 14-10 16L2 15z" fill="rgba(255,240,200,.35)" stroke="#ffd77a" stroke-width="1.6"/><path d="M12 1v30M2 15h20" stroke="#ffe7a8" stroke-width=".8" opacity=".6"/></svg>';
+function lgCrDom(me){
+  const R=me&&me.al&&me.lt?me.lt[21]:0;let el=LGCR.el;
+  if(!R){if(el&&!el.hidden){el.hidden=true;LGCR.key='';}return;}
+  if(!el){const st=document.createElement('style');st.textContent=`#lgCr{position:fixed;left:18px;top:26%;z-index:2;pointer-events:none;transform:scale(.68);transform-origin:0 0;font-family:Kanit,sans-serif;color:#fff}
+#lgCr[hidden]{display:none}#lgCr .r{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 3px;align-items:end;column-gap:8px;row-gap:3px;width:170px;filter:drop-shadow(0 1px 2px #000)}
+#lgCr .hd{grid-column:1;grid-row:1;width:64px;height:64px;display:grid;place-items:center;margin-bottom:6px;opacity:.75}
+#lgCr b{grid-column:2;grid-row:1;justify-self:end;font-size:24px;font-weight:600;line-height:1;margin-bottom:2px}#lgCr b::after{content:'s';font-size:14px;opacity:.6;margin-left:1px}
+#lgCr .n{position:absolute;left:44px;top:4px;font-size:16px;color:#ffd77a}
+#lgCr i{grid-column:1/3;grid-row:2;height:3px;background:linear-gradient(90deg,#ffd77a var(--p),rgba(255,255,255,.22) 0);border-radius:2px}`;document.head.appendChild(st);
+    el=document.createElement('div');el.id='lgCr';document.body.appendChild(el);LGCR.el=el;}
+  if(el.hidden)el.hidden=false;
+  const t=R[0]/10,key=Math.ceil(t)+':'+R[1];if(key===LGCR.key)return;LGCR.key=key;
+  el.innerHTML=`<div class="r"><div class="hd">${LGCR_GEM}</div>${R[1]>1?`<span class="n">×${R[1]}</span>`:''}<b>${Math.ceil(t)}</b><i style="--p:${Math.round((1-t/LT_GD.res)*100)}%"></i></div>`;}
 // Crystal Guard respawn timer (user 2026-12-03): under the bond badge = dim crystal + seconds until the broken crystal is back (×n if more)
 function drawGuardTimer(x,y,R){const B=LG_BADGE,X=x+B.dx,Y=y+B.dy+B.R+16,s=R[0]/10;
   cx.save();cx.globalAlpha=.9;cx.fillStyle='rgba(255,240,200,.35)';cx.strokeStyle='#e0a83a';cx.lineWidth=1.2;
@@ -2082,7 +2115,6 @@ function drawLightHud(x,y,me){
     return;
   }
   drawBondBadge(x,y,me);
-  if(L[21])drawGuardTimer(x,y,L[21]);
   if(L[20])drawCrystalBondHud(me);
   const emp=(L[5]|0)===1,tgt=emp?1:(L[16]||0)/100,oh=(L[17]|0)===1,dt=1/60;if(LGHUD.em&&!emp)LGHUD.e=1;LGHUD.em=emp;if(emp||LGHUD.h<0.02)LGHUD.e=0;   // Empower (ผู้ใช้ 2026-11-18): เกจเต็มมีแสงไหล ไม่ร้อน • หมดบัฟ = เกจลดลงจนเป็น 0
   LGHUD.h+=(tgt-LGHUD.h)*Math.min(1,dt*(LGHUD.e&&tgt<LGHUD.h?2.2:12));
