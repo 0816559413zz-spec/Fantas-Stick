@@ -2028,10 +2028,7 @@ function drawCrystalBondHud(me){
 // Sanctum card (user 2026-12-03): while the heal zone is up (lt[7]) the card glows, a gold light spins around its edge and a tag above it
 // says to press the key again to add a crystal (+heal); no crystal left = dim tag
 const LGSAN={el:null,card:null,css:false};
-const LGSAN_ICO={   // tag icons: press again = + • heal = cross in a soft circle • crystal = gem
-  plus:'<svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1.5v11M1.5 7h11" stroke="#fff3d0" stroke-width="2.6" stroke-linecap="round"/></svg>',
-  heal:'<svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="rgba(140,255,150,.18)" stroke="#9dffad" stroke-width="1.4"/><path d="M8.6 4.5h4.8v4.1h4.1v4.8h-4.1v4.1H8.6v-4.1H4.5V8.6h4.1z" fill="#9dffad"/></svg>',
-  gem:'<svg width="12" height="16" viewBox="0 0 12 16"><path d="M6 .8l5 7.2-5 7.2-5-7.2z" fill="#fff1c4" stroke="#e0a83a" stroke-width="1.2"/></svg>'};
+const LGSAN_ICO={plus:'<svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" stroke="#fff6d8" stroke-width="4.2" stroke-linecap="round"/><path d="M10 3v14M3 10h14" stroke="#ffc04a" stroke-width="1.6" stroke-linecap="round"/></svg>'};
 function lgSanDom(me){
   const L=me&&me.al&&me.lt,Z=L&&!L[14]?L[7]:0;let card=null,s=null;
   if(Z){s=mySlots(me).find(x=>x[1]&&x[1].id==='sanctumcrystal');card=s?[...document.querySelectorAll(`.h4Cd[data-ci="${s[3]}"],.hmS[data-ci="${s[3]}"]`)].find(e=>e.offsetParent):null;}
@@ -2042,15 +2039,14 @@ function lgSanDom(me){
 .lgSanRing::before{content:'';position:absolute;left:50%;top:50%;width:300%;aspect-ratio:1;translate:-50% -50%;
   background:conic-gradient(rgba(255,120,0,.15) 0 20%,#ff7a00 32%,#fff 41%,#ffc030 48%,rgba(255,120,0,.15) 60% 70%,#ff7a00 80%,#fff 88%,#ffc030 94%,rgba(255,120,0,.15) 100%);animation:lgSanSpin 1.1s linear infinite}
 @keyframes lgSanSpin{to{rotate:360deg}}
-#lgSanTag{position:fixed;transform:translate(-50%,-100%);z-index:30;pointer-events:none;display:flex;align-items:center;gap:6px;padding:5px 10px;white-space:nowrap;
-  font:600 12px Kanit,sans-serif;color:#fff3d0;text-shadow:0 1px 3px #000;background:rgba(24,16,4,.66);border:1px solid rgba(255,200,90,.7);border-radius:9px;
-  box-shadow:0 0 14px rgba(255,190,70,.45);animation:lgSanBob 1s ease-in-out infinite}
-#lgSanTag kbd{font:700 12px Cinzel,Kanit,serif;color:#2a1a00;background:linear-gradient(#fff3c4,#ffc04a);border-radius:4px;padding:1px 6px}
-#lgSanTag .gem{color:#ffd77a;display:flex;align-items:center;gap:2px}#lgSanTag svg{display:block}#lgSanTag.off{opacity:.55;filter:grayscale(.6);animation:none}
+#lgSanTag{position:fixed;transform:translate(-50%,-100%);z-index:30;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;
+  filter:drop-shadow(0 0 6px rgba(255,200,90,.8)) drop-shadow(0 1px 2px #000);animation:lgSanBob 1s ease-in-out infinite}
+#lgSanTag kbd{font:700 12px/18px Cinzel,Kanit,serif;min-width:18px;height:18px;text-align:center;color:#2a1a00;background:linear-gradient(#fff3c4,#ffc04a);border-radius:4px;padding:0 3px;box-sizing:border-box}
+#lgSanTag svg{display:block}#lgSanTag.off{opacity:.45;filter:grayscale(.7);animation:none}
 @keyframes lgSanBob{50%{translate:0 -3px}}`;document.head.appendChild(st);}
   let el=LGSAN.el;if(!el){el=document.createElement('div');el.id='lgSanTag';document.body.appendChild(el);LGSAN.el=el;}
   card.classList.add('lgSanOn');if(!card.querySelector('.lgSanRing'))card.insertAdjacentHTML('afterbegin','<i class="lgSanRing"></i>');LGSAN.card=card;el.hidden=false;
-  const lc=L[0]|0,n=Z[2]|0,html=lc>0?`<kbd>${s[0]}</kbd>${LGSAN_ICO.plus}${LGSAN_ICO.heal}<span class="gem">${LGSAN_ICO.gem}×${lc}</span>`:`${LGSAN_ICO.heal}<span class="gem">${LGSAN_ICO.gem}×0</span>`;   // icons only (user)
+  const lc=L[0]|0,n=Z[2]|0,html=`${LGSAN_ICO.plus}<kbd>${s[0]}</kbd>`;   // minimal (user): heal plus on top, key under it
   if(el._h!==html){el.innerHTML=html;el._h=html;}el.classList.toggle('off',lc<=0);
   const r=card.getBoundingClientRect();el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.top-12)+'px';}
 // Crystal Guard respawn timer (user 2026-12-03): under the bond badge = dim crystal + seconds until the broken crystal is back (×n if more)
