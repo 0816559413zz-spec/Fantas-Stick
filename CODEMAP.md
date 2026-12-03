@@ -13,18 +13,18 @@ CITY_MID:140 CITY_C2:140 cityModeData:141 mapArea:157 AREA:158 areaClamp:160
 ## js/02-citytest.js (28) — แมพทดสอบเมืองใหญ่ (กล่องเทา) — ใช้วัดความลื่นของเครื่องยนต์ก่อนสร้างเ…
 CITY_N:4 CITY_B:4 CITY_ROAD:4 genCityTest:5 cityTestProps:19
 
-## js/02-data.js (400) — 
+## js/02-data.js (401) — ค่าคงที่ของเกม
 W:4 H:4 PR:4 PILLARS:6 SPAWNF:7 mulberry:9 genForest:10 genPitch:27 genHogsmeade:36
 §54 แผนที่โล่ง 3 แบบ (ผู้ใช้: ป่ามืดไม่สนุก อยากได้ที่โล่งๆ)
 genMeadow:55 genLake:61 genRuins:66
 §73 Test Place (ห้องฝึก): พื้นโล่งไม่มีสิ่งกีดขวาง
-TEST_W:75 TEST_H:75 TEST_C:75 TEST_VIL:75 TEST_GW:77 TEST_Z:78 TEST_ST:85 TEST_PH:86 testWalls:88 testDummySpots:90 testFences:92 genTest:105 testProps:120 trZone:133 trBotPad:134 trFixSpots:136 trShow:138 genGreatHall:139 MAPS:147 MAP_OFF:160 MAP_TEST:163 PLAYMAP:164 RANDOM_MAPS:165 MAPID:166 MW:166 MH:166 OBS:166 setMapVars:167
-§168 แผนที่จากไฟล์ (Blender → assets/maps/<id>.json + .glb, สคริปต์ assets…
-FMAPS:171 b64i16:172 regFileMap:173 loadMapData:196 loadAllMapData:204 mapReady:207 modeMap:208 mapOkFor:209
-§210 ของประกอบฉากที่พังได้ / ใช้ได้ (prop)
-PROPDEF:214 PROP_OFF_MODES:221 PROP_USE:223 PROPS:224 PROPON:224 genProps:225
-§245 ตัวละคร: บ้านฮอกวอตส์ + หน้าตา
-HOUSES:247 HAIRC:252 HAIRSTY:254 WOODC:257 WOODN:258 WCOREC:259 WCOREN:260 WANDSTY:261 WANDN:266 WANDNN:281 EYEC:282 SKINC:283 CLOAKC:284 TIESTY:285 GENDERN:286 LOOKK:287 LOOKN:287 lookStr:288 parseLook:289 randLook:290 LOOKS:291 LOOKP:291 KITS:291 getKit:292 getLook:293 CREST_SH:294 CREST_PAT:295 starPts:300 CREST_ANI:302 crestSVG:308 houseColor:316 TEAMC:317 TEAMN:317 NOBROOM:319 ROOM_MAX:321 MODES:322 hostModeEnabled:334 PLAY:336 PDEF:337 EDEF:364 POOLS:377 CDK:387 BUFFS:390 BRAR:399 rollRar:400
+TEST_W:75 TEST_H:75 TEST_C:75 TEST_VIL:75 TEST_GW:77 TEST_Z:78 TEST_ST:85 TEST_PH:86 testWalls:88 testDummySpots:90 testFences:92 genTest:105 testProps:120 trZone:133 trBotPad:134 trFixSpots:136 trShow:138 genGreatHall:139 MAPS:147 MAP_OFF:160 MAP_TEST:163 MAP_LOBBY:164 PLAYMAP:165 RANDOM_MAPS:166 MAPID:167 MW:167 MH:167 OBS:167 setMapVars:168
+§169 แผนที่จากไฟล์ (Blender → assets/maps/<id>.json + .glb, สคริปต์ assets…
+FMAPS:172 b64i16:173 regFileMap:174 loadMapData:197 loadAllMapData:205 mapReady:208 modeMap:209 mapOkFor:210
+§211 ของประกอบฉากที่พังได้ / ใช้ได้ (prop)
+PROPDEF:215 PROP_OFF_MODES:222 PROP_USE:224 PROPS:225 PROPON:225 genProps:226
+§246 ตัวละคร: บ้านฮอกวอตส์ + หน้าตา
+HOUSES:248 HAIRC:253 HAIRSTY:255 WOODC:258 WOODN:259 WCOREC:260 WCOREN:261 WANDSTY:262 WANDN:267 WANDNN:282 EYEC:283 SKINC:284 CLOAKC:285 TIESTY:286 GENDERN:287 LOOKK:288 LOOKN:288 lookStr:289 parseLook:290 randLook:291 LOOKS:292 LOOKP:292 KITS:292 getKit:293 getLook:294 CREST_SH:295 CREST_PAT:296 starPts:301 CREST_ANI:303 crestSVG:309 houseColor:317 TEAMC:318 TEAMN:318 NOBROOM:320 ROOM_MAX:322 MODES:323 hostModeEnabled:335 PLAY:337 PDEF:338 EDEF:365 POOLS:378 CDK:388 BUFFS:391 BRAR:400 rollRar:401
 
 ## js/02-fcs-data.js (3) — 
 FCS_DATA:3
@@ -203,10 +203,10 @@ windUltCast:505 windUltTick:508 windUltSweep:533 windFloatZ:541 windShieldPitch:
 §552 สกิล (ผู้ใช้ 2026-11-08: รีดีไซน์ทั้งชุด — id เดิมไว้ให้ชุดสกิล/tune/…
 W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 
-## js/10-net.js (211) — เครือข่าย (PeerJS / WebRTC)
+## js/10-net.js (211) — 
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
-## js/11-host.js (501) — ฝั่งโฮสต์: สถานะเกมทั้งหมดคำนวณที่นี่ (server-authoritative)
+## js/11-host.js (501) — 
 G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 freshStats:11 newPlayer:18 emptyInput:21 frameOk:23 addPlayer:24 initHostLobby:33 lobbyMsg:40 lobbyTeam:42 broadcastLobby:43 INPN:45 hostOnData:46 hostDrop:78 hostRemove:87 validate:103 hostMapNext:119 hostStart:130 hostToLobby:155 MIDJOIN:162 modeCap:163 midJoin:164 CHATT:180 chatRelay:181 emoHost:189 resetBody:191 fmap:197 spawnPts:198 teamPts:200 spSpread:202 placeAll:203 respawn:215
 §234 ลูปหลักฝั่งโฮสต์
 hostTick:235 angDiff:252 cH:254 vR:255 updatePlayer:257 hitProp:488 damagePropsIn:495 nearUseProp:496 useProp:497
@@ -704,7 +704,7 @@ SPEC:141 specTarget:142 specCycle:152 drawSpecHint:157
 §165 ป้าย "กำลังต่อใหม่..." (ลูกข่ายหลุดจากโฮสต์ js/10 netLost)
 drawNetBanner:166
 
-## js/53-victory.js (165) — จบเกม (ผู้ใช้ 2026-10-22): VICTORY / DEFEAT แบบ Overwatch แต่เป็นเวทมนตร์ (สายฟ้า + ไฟ) +…
+## js/53-victory.js (165) — 
 VIC:6 VPAL:7 vicKind:17 vicStart:25 vicStop:31 vicSkip:32 vicBolt:36 vicLoop:42
 §108 จอสรุป: MVP + จุดเด่น (ใส่ใน showOver js/26)
 overMvp:117 overBar:127
@@ -720,23 +720,22 @@ POT3:81 potBottle:82 potMesh:91 syncPots:108 potFx:125
 §130 ภาพ: ป้ายตอนฆ่า / จอตอนตาย / อันดับ / มงกุฎค่าหัว
 FFAV:131 MULTI:132 MULTI_TH:132 STREAK:133 pName:134 ffaKf:135 kfSound:150 KINDN:151 drawFFA:152
 
-## js/55-podium.js (82) — โพเดียมธีมฮอกวอตส์ (ผู้ใช้ 2026-10-22 "podium but make it magician theme hogwart theme")
+## js/55-podium.js (82) — 
 POD:6 POD_X:7 POD_H:7 POD_C:7 podStart:8 podStop:29 podPose:37 renderPodium:49
 
-## js/56-progress.js (94) — เลเวล + สถิติ + ของปลดล็อค (ผู้ใช้ 2026-10-22: "more skin wand cloak unlock as lvl" → เลื…
-§7 var/function (ไม่ใช่ const): หน้าสร้างตัวละครอาจเปิดตอนโหลด (?nointro…
+## js/56-progress.js (94) — 
 LV_MAX:8 DEV_MAXLV:11 lvNeed:12 UNLOCKS:13 PROF_ITEMS:23 lvRewards:31 lvNextReward:32 PROG:33 progSave:34 lvOf:35 progLv:36 xpMax:37 wandKillNeed:39 lookLock:40 lookClampLocks:41 progXP:43 progAward:44 progBox:56 progOpen:64 progChip:76
 
 ## js/57-tutorial.js (44) — 
 TUTTIPS:7 tutOpen:12 tutTry:31
 
-## js/58-deathcam.js (60) — กล้องตอนตาย (ผู้ใช้ 2026-10-22): "when ded make cam focus on person who kill u at ur ded …
+## js/58-deathcam.js (60) — 
 DCAM_T1:10 DCAM_T2:10 DCAM_FADE:10 DCAM:11 dcamDie:12 _dcP:19 _dcL:19 dcamCam:20 drawDeathCam:47
 
-## js/59-podroom.js (151) — ห้องโถงใหญ่ฮอกวอตส์สำหรับโพเดียม (ผู้ใช้ 2026-10-22 "design me a new lobby for background…
+## js/59-podroom.js (151) — 
 PODS:9 PODR:11 podRoomBuild:12 podRoomTick:142
 
-## js/60-menu3d.js (397) — เมนูแรก = ลานดวลเวทใต้ดาว ที่ "เดินได้" (ผู้ใช้ 2026-10-22, รอบ 2: "redesign the menu by …
+## js/60-menu3d.js (397) — 
 MENUS:14 MN:17 MN_FOV:19 MN_R:19 _mv:20 _mcp:20 _mcl:20 mnCrest:21 mnTone:25 mnHit:30 mnBuild:32 MNPOP:223 mnToast:243
 §244 สั่งพ่อมด
 mnGo:245 mnWalkTo:248 mnUse:249 mnClose:254
@@ -804,7 +803,8 @@ skwBurst:259 skwFxStart:263 skwFxTick:268
 §288 เปิด/ปิด
 skwOpen:289 skwClose:299
 
-## js/64-mappick.js (157) — 
+## js/64-mappick.js (157) — หน้าเลือกแผนที่แบบการ์ดกระจกเรียงโค้ง 3D (ผู้ใช้ 2026-10-22, designs/ui-menu.md) • หน้าตา…
+§6 ชื่ออังกฤษ + ภูมิประเทศสั้นๆ (≤40 ตัว) • sky = ช่วงเวลา • h = สีพื้นส…
 MPK_TXT:7 MPK_SKY:19 MPK_I:21 MPK_DICE:31 MPK:36 mpkE:37 mpkC:37 mpkSnd:38 mpkCut:39 mpkName:40 mpkCardHTML:41 mpkBuild:51 mpkUp:89 mpkMeasure:101 mpkIdx:102 mpkStep:103 mpkTo:104 mpkPick:105 mpkOpen:111 mpkClose:127 mpkLoop:131 mpkTick:133
 
 ## js/65-ui3.js (427) — 
@@ -1016,4 +1016,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(124 files, 39841 lines)
+(124 files, 39842 lines)
