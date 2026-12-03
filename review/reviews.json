@@ -4650,14 +4650,15 @@
    "who": "Light",
    "status": "wait",
    "created": "2026-12-03T14:00:00",
-   "updated": "2026-12-03T15:00:00",
+   "updated": "2026-12-03T15:30:00",
    "imgs": [],
    "links": [
     "/shots/motion_cguard.gif",
-    "/shots/crystal-guard.png"
+    "/shots/crystal-guard.png",
+    "/shots/cguard-pop.png"
    ],
    "feedback": "",
-   "reply": "รอบ 2: โดมสูงขึ้นคลุมทั้งตัว • หมดเวลาแตกเป็นเศษหกเหลี่ยมกระจาย ไม่จางหาย"
+   "reply": "รอบ 3: โดมกลมแล้ว (ไม่รี) • ตอนเกิดค่อยๆ ขึ้นจากเท้าไปหัว มีขอบสว่าง 0.3 วิ • หมดเวลาแตกเป็นเศษ"
   }
  ]
 }

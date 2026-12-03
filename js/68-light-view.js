@@ -1660,19 +1660,20 @@ function lgSovereignArrival(center){
 let _lgGdGeo=null;
 // shader dome: MeshBasic + canvas hex texture rendered invisible here (transparent basic mats get lost on bright floors)
 const LG_GDOME_VS='varying vec2 q;varying float fr;void main(){q=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);fr=1.-abs(dot(n,normalize(-mv.xyz)));gl_Position=projectionMatrix*mv;}';
-const LG_GDOME_FS=`uniform float op,t;uniform vec3 col;varying vec2 q;varying float fr;
+const LG_GDOME_FS=`uniform float op,t,rv;uniform vec3 col;varying vec2 q;varying float fr;
 float hexD(vec2 p){p=abs(p);return max(dot(p,normalize(vec2(1.,1.732))),p.x);}
-void main(){vec2 p=q*vec2(26.,9.)+vec2(0.,t*.15);vec2 r=vec2(1.,1.732),h=r*.5;vec2 a=mod(p,r)-h,b=mod(p-h,r)-h;vec2 g=dot(a,a)<dot(b,b)?a:b;
+void main(){vec2 p=q*vec2(26.,13.)+vec2(0.,t*.15);vec2 r=vec2(1.,1.732),h=r*.5;vec2 a=mod(p,r)-h,b=mod(p-h,r)-h;vec2 g=dot(a,a)<dot(b,b)?a:b;
   float e=.5-hexD(g),line=1.-smoothstep(.02,.06,e),rim=pow(fr,2.5);
-  vec3 c=mix(col,vec3(1.,.98,.9),line*.7+rim*.5)*1.35;float al=op*clamp(.06+line*.7+rim*.75,0.,1.);gl_FragColor=vec4(c,al);}`;
-const LG_GDOME={r:1.5,ry:2.35,inT:.06,outT:.65,col:'#ffc04a',shards:34,flash:.1};   // ry = dome height: covers the whole body (user 2026-12-03)
+  vec3 c=mix(col,vec3(1.,.98,.9),line*.7+rim*.5)*1.35;float fr2=rv-q.y,band=1.-smoothstep(0.,.12,fr2);   // pop-up: cells appear from the bottom up, bright band on the front
+  if(fr2<0.)discard;c+=vec3(1.,.95,.8)*band*1.4;float al=op*clamp(.06+line*.7+rim*.75+band*.8*line+band*.25,0.,1.);gl_FragColor=vec4(c,al);}`;
+const LG_GDOME={r:1.4,cy:1.0,inT:.3,outT:.65,col:'#ffc04a',shards:34,flash:.1};   // round bubble (user: circle, not oval) centred at chest height cy so it covers the whole body
 let _lgShGeo=null;
 // break (user 2026-12-03: no fade): the dome vanishes in one frame, hex shards fly out from its surface, spin, fall and blink out
 function lgGuardShatter(P,D){
   _lgShGeo||=new THREE.CircleGeometry(.17,6);const g=new THREE.Group();g.name='Crystal Guard shards';g.position.copy(P);scene.add(g);
   const mat=new THREE.MeshBasicMaterial({color:'#fff0c0',transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
-  const S=[];for(let i=0;i<D.shards;i++){const th=Math.random()*Math.PI*2,ph=Math.acos(Math.random()*.92),dx=Math.sin(ph)*Math.cos(th),dz=Math.sin(ph)*Math.sin(th),dy=Math.cos(ph);
-    const m=new THREE.Mesh(_lgShGeo,mat);m.position.set(dx*D.r,dy*D.ry,dz*D.r);m.lookAt(dx*9,dy*9,dz*9);m.scale.setScalar(.7+Math.random()*.7);g.add(m);
+  const S=[];for(let i=0;i<D.shards;i++){const th=Math.random()*Math.PI*2,ph=Math.acos(Math.random()*1.7-.7),dx=Math.sin(ph)*Math.cos(th),dz=Math.sin(ph)*Math.sin(th),dy=Math.cos(ph);
+    const m=new THREE.Mesh(_lgShGeo,mat);m.position.set(dx*D.r,dy*D.r+D.cy,dz*D.r);m.lookAt(dx*9,dy*9,dz*9);m.scale.setScalar(.7+Math.random()*.7);g.add(m);
     const sp=3.5+Math.random()*3.5;S.push({m,v:new THREE.Vector3(dx*sp,dy*sp*.7+1.5,dz*sp),w:new THREE.Vector3(Math.random()*14-7,Math.random()*14-7,Math.random()*14-7)});}
   const w=P;fxPlay('light/shield_break',{x:w.x/S3+MW/2,y:w.z/S3+MH/2,h:w.y-GY(w.x/S3+MW/2,w.z/S3+MH/2)+1.2,aim:false,s:1.3});
   let last=0;LGV.fx.push({t:0,max:D.outT,fresh:true,fn:k=>{const t=k*D.outT,dt=t-last;last=t;
@@ -1680,15 +1681,15 @@ function lgGuardShatter(P,D){
     mat.opacity=k<.55?1:Math.max(0,1-(k-.55)/.45);mat.color.setScalar(1).lerp(new THREE.Color('#ffc04a'),k);},
     end:()=>{scene.remove(g);mat.dispose();}});}
 function lgGuardDome(id,hold,x,y,H){const D=LG_GDOME;
-  _lgGdGeo||=new THREE.SphereGeometry(1,48,20,0,Math.PI*2,0,Math.PI/2);
-  const u={op:{value:0},t:{value:0},col:{value:new THREE.Color(D.col)}};
+  _lgGdGeo||=new THREE.SphereGeometry(1,48,28);
+  const u={op:{value:0},t:{value:0},rv:{value:0},col:{value:new THREE.Color(D.col)}};
   const m=new THREE.Mesh(_lgGdGeo,new THREE.ShaderMaterial({uniforms:u,vertexShader:LG_GDOME_VS,fragmentShader:LG_GDOME_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
   m.name='Crystal Guard dome';m.renderOrder=4;scene.add(m);const P=new THREE.Vector3();
   LGV.fx.push({t:0,max:hold,fresh:true,fn:k=>{const t=k*hold,o=PM3.get(id);
-    if(o&&o.g.visible){o.g.getWorldPosition(P);m.position.copy(P);}else m.position.copy(lgWorld(x,y,H));
-    const inK=Math.min(1,t/D.inT),pop=1+.3*Math.exp(-t*16),fl=hold-t<D.flash?1.6:1;u.t.value=t;   // short bright flicker right before it breaks
-    m.scale.set(D.r*inK*pop,D.ry*inK*pop,D.r*inK*pop);u.op.value=Math.min(1,(.85+.1*Math.sin(t*14))*inK*fl);m.rotation.y=t*.4;},
-    end:()=>{scene.remove(m);m.material.dispose();lgGuardShatter(m.position.clone(),D);}});}
+    if(o&&o.g.visible){o.g.getWorldPosition(P);m.position.copy(P);}else m.position.copy(lgWorld(x,y,H));m.position.y+=D.cy;
+    const inK=Math.min(1,t/D.inT),e=inK*inK*(3-2*inK),pop=1+.12*Math.sin(Math.min(1,t/(D.inT*1.6))*Math.PI),fl=hold-t<D.flash?1.6:1;u.t.value=t;   // short bright flicker right before it breaks
+    m.scale.setScalar(D.r*(.55+.45*e)*pop);u.rv.value=.24+e*.92;u.op.value=Math.min(1,(.85+.1*Math.sin(t*14))*Math.min(1,inK*2)*fl);m.rotation.y=t*.4;},
+    end:()=>{scene.remove(m);m.material.dispose();lgGuardShatter(m.position.clone().setY(m.position.y-D.cy),D);}});}
 function lightFxTick(dt){for(let i=LGV.fx.length-1;i>=0;i--){const f=LGV.fx[i];if(f.fresh)f.fresh=false;else f.t+=dt;const k=Math.min(1,(f.t+1e-6)/f.max);
   if(f.m){f.m.position.lerpVectors(f.a,f.b,k);f.m.position.y+=Math.sin(k*Math.PI)*(f.arc||0);f.m.rotation.y+=dt*8;}
   if(f.fn)f.fn(k,f);
@@ -1820,7 +1821,7 @@ function lightEfx(ev){
   switch(z){
     case 'lgsanadd':{const o=PM3.get(ev.id);if(o)castStart(o,'line');const a=o&&o.tip?o.tip.getWorldPosition(new THREE.Vector3()):lgWorld(x,y,H);lgArcFx(a,lgWorld(ev.x2,ev.y2,1.4),0.4,1.6,()=>fxPlay('light/crystal_in',{x:ev.x2,y:ev.y2,h:1.4,aim:false}));if(near)snd('cast_pull',ev);return true;}   // เพิ่ม: พุ่งโค้งเข้าวง (วงสว่างขึ้นใน lightFX)
     case 'lggd':{   // Crystal Guard (user 2026-12-03): crystal breaks at once, hex dome winks in very fast, holds, then shatters
-      fxPlay('light/crystal_out',{x,y,h:H+1.3,aim:false,s:0.9});lgGuardDome(ev.id,ev.t||LT_GD.inv,x,y,H);if(near)snd('cast_pull',ev);return true;}
+      fxPlay('light/crystal_out',{x,y,h:H+1.3,aim:false,s:0.45});lgGuardDome(ev.id,ev.t||LT_GD.inv,x,y,H);if(near)snd('cast_pull',ev);return true;}
     case 'lggdback':fxPlay('light/crystal_in',{x,y,h:H,aim:false,s:0.6});return true;
     case 'lgsend':{   // Crystal Bond ส่ง: สะบัดไม้ชี้หาคู่หู • คริสตัลแวบหายที่เรา → เส้นแสงแวบ → แวบโผล่ที่คู่หู
       const o=PM3.get(ev.id);if(o)castStart(o,'line');lgBlip(lgWorld(x,y,H+0.1),lgWorld(ev.x2,ev.y2,(ev.h2||1.4)+0.15));
