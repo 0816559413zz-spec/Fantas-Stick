@@ -5,7 +5,7 @@ const fs=require('fs');const j=JSON.parse(fs.readFileSync('shots/skills.json','u
 const ttk={pyro:5.9,frost:7.2,storm:9.3,nature:7.4,earth:6.0,wind:8.6,water:6.4,light:11.5,darkness:5.8};
 const cost={colossus:80,mirrorlegion:100,worldtree:130,wrath:70,dragondeep:90,darkrift:60,eyeofheaven:70,radiantsovereign:130,godlightning:'40 ต่อชาร์จ (เก็บ 2)'};
 const role={builder:'สร้างจังหวะ',damage:'ดาเมจ',control:'คุม',utility:'ยูทิลิตี้',support:'ซัพพอร์ต',finisher:'ปิดจ๊อบ',mobility:'เคลื่อนที่',ult:'อัลติ'};
-const SH=['frost','light'];   // SHIELD_OFF: only Frost + Light keep a right-click shield
+const SH=['frost'];   // SHIELD_OFF: only Frost + Light keep a right-click shield
 const clean=t=>String(t||'').replace(/\s+/g,' ').trim();
 const DEAD=/^(sh|shDelay|shRegen|standOff|punch\w*|rockCd|cb\w*|ramp\w*|slam\w*|boost\w*)$/;const vals=(v,vn,earth,noSh)=>{if(!v)return '';const r=[];for(const k in v){if(earth&&DEAD.test(k))continue;if(noSh&&vn&&/^โล่/.test(vn[k]||''))continue;const x=v[k];if(typeof x!=='number'&&typeof x!=='boolean'&&typeof x!=='string')continue;r.push('| '+((vn&&vn[k])||k)+' | '+x+' |');}return r.length?'\n| ค่า | ตัวเลข |\n|---|---|\n'+r.join('\n')+'\n':'';};
 let o='# รายละเอียดสกิลทุกคลาส (ดึงจากข้อมูลในเกม '+new Date().toISOString().slice(0,10)+')\n\nสร้างอัตโนมัติจากข้อมูลในเกม: ข้อความ = ที่ผู้เล่นเห็นในเกม • ตาราง = ตัวเลขจริงในโค้ด (ชื่อค่าแบบในแผงปรับตัวเลข)\nเวลาฆ่า = เป้า 200 HP ยืนนิ่ง ใช้สกิลครบ ไม่ใช้อัลติ (`notes/balance-ttk.md`) • อัลติใช้แต้มตามคลาส (`ULT_COST`)\n\n';

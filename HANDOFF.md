@@ -1,5 +1,7 @@
 # HANDOFF — Fantas Stick (was "Wizard Duel") (repo: Fantas-Stick)
 
+**Light shield removed (2026-12-03, user: every shield is gone):** `shieldAllowed` (js/03) now allows only Frost Sword Guard; Crystal Aegis code stays but never turns on (headless: hold right click 40 frames → `shieldOn` false). Menu kit row + `tools/skill-breakdown.js` `SH` updated. Light rework planned: Crystal Bond HUD (bonded friend head circle + HP ring + 1–3 crystals around it, same buff), aim assist like Lightning Mark in light colour, Shard Volley replaced (options A–D offered), Sanctum card glow + spinning effect + "press again" prompt, ult = splash shot (talk later), passive card later.
+
 **Docs cleanup (2026-12-03):** HANDOFF Thunder Flash note no longer describes the removed own charge timer (charges = shared ult points, `ULT_CHG` 2 × `ULT_COST` 40). TTK target relaxed by the user to 5–10 s per class (team fights); Light (11.5 s) is next, with a skill rework.
 
 **Earth Wrath v3 (2026-11-24, no Stand):** `eWrathPillar` js/47 draws the pillar above the caster (`WRATH_HEAD` 5 m in js/09, used by `earthWrathFlightAngles`); host phases unchanged. Test tip: in headless render a tiny frame with the game camera before each step, a side camera hook changes the aim input.
