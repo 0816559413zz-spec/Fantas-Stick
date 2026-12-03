@@ -298,20 +298,20 @@ MY:219 myDB:220 mySave:221 myLoad:224 myDecodeReady:230 myPlay:231 myNext:243 my
 §265 เพลงประกอบ (สร้างสดตามแผนที่)
 MUSIC:266 THEMES:267 padNote:272 musicTick:279 toggleMusic:308
 
-## js/19-client.js (343) — 
+## js/19-client.js (344) — 
 cv:4 cx:4 DPR:5 SW:5 SH:5 resize:6 VIEW:12 screen:13 lastBuffKey:13 overShown:13 lastCount:13 PARTS:14 TEXTS:14
 §15 งบเอฟเฟกต์ (VFX budget)
-VFXB:20 combatFxParams:21 FULL_COMBAT_VFX:22 combatVfxReduced:23 _apush:24 vfxQual:33 vfxBegin:35 vfxEnd:39 vfxOnce:41 vfxExtra:43 PCOL:44 setScreen:46 onLobby:58
-§64 ภาพของโฮสต์ลื่น (ผู้ใช้ 2026-10-31 "ขี่ไม้กวาด/กระโดด กล้องสั่น")
-HVB:68 HBOLD:68 hbReset:69 hbPush:70 hbPair:73 onSnap:77 snapApply:81
-§92 บัฟเฟอร์ snapshot (ลูกข่าย, ผู้ใช้ 2026-10-22 "เล่นออนไลน์ให้ลื่น")
-SBUF:95 NETOLD:96 sbufReset:97 sbufPush:98 sbufAdvance:108
-§120 ทำนายตัวเอง (ลูกข่าย): ตัวเราขยับทันทีที่กด ไม่ต้องรอโฮสต์ตอบ
-PRED:123 predictMe:124 myPos:145
-§147 เอฟเฟกต์
-SMOKE_K:150 burst:151 smoke:164 ring:165 floatText:166 shake:167 weaponContactAge:168 weaponImpactAge:184 wandPos:189 impactFX:191 explosionFX:213
-§225 เอฟเฟกต์คาถาใหม่
-ZV:226 COLB:226 WVV:226 GLV:226 ICEV:226 SLV:226 ULTV:226 OBV:226 _iceDisc:228 _iceEdge:229 _iceSpk:230 iceFloorMat:231 _icePlane:232 _icePathMat:233 _iceWvM:233 iceWvMat:235 _iceShardGeo:248 _isM:251 _isQ:251 _isP:251 _isS:251 _isY:251 iceShardTrail:252 _iceShardMat:257 makeIceFloor:258 ICE_WV:293 updateIceFloors:294 FLASHM:306 FLASHING:307 flashModel:308 endFlash:321 tickFlash:322 GHOSTM:324 SOLIDM:324 ghostOf:325 setGhost:331 hitSparks:339
+VFXB:20 combatFxParams:21 FULL_COMBAT_VFX:22 combatVfxReduced:23 _apush:24 vfxQual:33 vfxBegin:35 vfxEnd:39 vfxOnce:41 vfxExtra:43 PCOL:44 setScreen:46 onLobby:59
+§65 ภาพของโฮสต์ลื่น (ผู้ใช้ 2026-10-31 "ขี่ไม้กวาด/กระโดด กล้องสั่น")
+HVB:69 HBOLD:69 hbReset:70 hbPush:71 hbPair:74 onSnap:78 snapApply:82
+§93 บัฟเฟอร์ snapshot (ลูกข่าย, ผู้ใช้ 2026-10-22 "เล่นออนไลน์ให้ลื่น")
+SBUF:96 NETOLD:97 sbufReset:98 sbufPush:99 sbufAdvance:109
+§121 ทำนายตัวเอง (ลูกข่าย): ตัวเราขยับทันทีที่กด ไม่ต้องรอโฮสต์ตอบ
+PRED:124 predictMe:125 myPos:146
+§148 เอฟเฟกต์
+SMOKE_K:151 burst:152 smoke:165 ring:166 floatText:167 shake:168 weaponContactAge:169 weaponImpactAge:185 wandPos:190 impactFX:192 explosionFX:214
+§226 เอฟเฟกต์คาถาใหม่
+ZV:227 COLB:227 WVV:227 GLV:227 ICEV:227 SLV:227 ULTV:227 OBV:227 _iceDisc:229 _iceEdge:230 _iceSpk:231 iceFloorMat:232 _icePlane:233 _icePathMat:234 _iceWvM:234 iceWvMat:236 _iceShardGeo:249 _isM:252 _isQ:252 _isP:252 _isS:252 _isY:252 iceShardTrail:253 _iceShardMat:258 makeIceFloor:259 ICE_WV:294 updateIceFloors:295 FLASHM:307 FLASHING:308 flashModel:309 endFlash:322 tickFlash:323 GHOSTM:325 SOLIDM:325 ghostOf:326 setGhost:332 hitSparks:340
 
 ## js/20-vfx-pyro-storm.js (1220) — Dragonfall (ภาพ)
 makeDfCircle:3 stormCircleCyan:21 DFV:26 dfCracks:27 updateDfCracks:37 _domeAim:38 domeChargeOrb:39 _spearUp:47 _spearDir:47 _spearA:47 _spearB:47 DOME_SPEAR_LEN:48 stormDomePath:49 stormDomeSpearFX:53 stormDomeHoverFX:84 stormDomeReadyFX:108 stormDomeGroundPoint:129 stormDomeFracture:132 stormDomeFloorPullFX:178 stormDomeFieldFX:205 SDOME_POSE:242 stormDomePose:243 dragonfallFX:307
@@ -498,12 +498,12 @@ lastFrame:2 HSTOP:5 hitStop:6 FXSTUDIO:8
 §9 เก็บ shader ที่ compile แล้วไว้ตลอดเกม (ผู้ใช้ 2026-11-02 "เล่นกับบอท…
 PINMAX:13 PINNED:13 KEEPSRC:16 pinPrograms:22 frame:25 _fpsAcc:42 _fpsN:42 _fpsLast:42 render:43 detailCull:90 viewDetailAt:93 renderGame:100
 
-## js/38-hud.js (503) — 
+## js/38-hud.js (517) — 
 hudPips:2 hudArc:6 drawReticleTimer:8
 §17 HUD
 rr:18 SLOTS:19 fmtTime:20
 §21 ชิ้นส่วน HUD ธีมทอง-น้ำเงิน
-HG:22 HG2:22 HUDF:24 hudTick:26 readyPulse:28 diaPath:30 plate:32 frameBox:38 bossTrail:46 drawBossBar:47 spellDia:67 thinBar:96 drawHUD:101 raceRankClient:194 drawModeHUD:198 MM:236 MMB:237 _mmO:237 drawMinimap:238 slotKey:316 mySlots:317 STATUS_ICO:326 SLOTS_IMP:327 BR_LOCK:328 CLUSTER:330 E_NEEDSTAND:331 slotState:332 drawBottom:356 drawBoard:371 FHUD:396 FHTEX:397 fhFrame:398 FH_EDGE:401 FH_CORE:401 fhMix:402 FHC:404 fhLayer:405 drawFireHeat:408 SNAPB:492 snapBanner:493 drawSnapBanner:494
+HG:22 HG2:22 HUDF:24 hudTick:26 readyPulse:28 diaPath:30 plate:32 frameBox:38 bossTrail:46 drawBossBar:47 spellDia:67 thinBar:96 HUDAUTO:104 hudAutoStill:105 drawHUD:115 raceRankClient:208 drawModeHUD:212 MM:250 MMB:251 _mmO:251 drawMinimap:252 slotKey:330 mySlots:331 STATUS_ICO:340 SLOTS_IMP:341 BR_LOCK:342 CLUSTER:344 E_NEEDSTAND:345 slotState:346 drawBottom:370 drawBoard:385 FHUD:410 FHTEX:411 fhFrame:412 FH_EDGE:415 FH_CORE:415 fhMix:416 FHC:418 fhLayer:419 drawFireHeat:422 SNAPB:506 snapBanner:507 drawSnapBanner:508
 
 ## js/39-menu.js (355) — 
 myLook:5 myColor:5 myKit:5 myName:6 renderMyHouse:9
@@ -1016,4 +1016,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(124 files, 39826 lines)
+(124 files, 39841 lines)

@@ -98,10 +98,24 @@ function thinBar(x,y,w,h,ratio,c1,c2){
   if(ratio>0){const g=cx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,c1);g.addColorStop(1,c2);cx.fillStyle=g;cx.fillRect(x,y,w*clamp(ratio,0,1),h);}
   cx.strokeStyle='rgba(217,180,90,0.7)';cx.lineWidth=1;cx.strokeRect(x-0.5,y-0.5,w+1,h+1);
 }
+// HUD animation auto-pause in heavy fights (user 2026-12-03). 6v6 siege bench: looping HUD decoration (embers, flipbooks, glows)
+// = ~30 ms a frame vs ~18 ms paused. Heavy = 5+ other live players within 1100 px of me, or frames slower than 24 ms (~40 fps) for
+// 1.5 s (then held 12 s so it doesn't flicker). `var`: read by applySettings / setScreen before this file runs. Back on after 3 s calm. Same look as Settings > แอนิเมชัน HUD off (html.hudStill).
+var HUDAUTO={on:false,ft:16,lo:0,hold:0,calm:0};
+function hudAutoStill(me,P,dt){
+  const A=HUDAUTO;let heavy=false;
+  if(SET.hudanim&&me&&dt>0){
+    let n=0;for(const p of P)if(p.id!==me.id&&p.al&&!p.dn&&Math.hypot(p.x-me.x,p.y-me.y)<1100)n++;
+    A.ft=A.ft*.9+Math.min(100,dt*1000)*.1;A.lo=A.ft>24?A.lo+dt:0;if(A.lo>1.5){A.hold=12;A.lo=0;}
+    A.hold=Math.max(0,A.hold-dt);heavy=n>=5||A.hold>0;}
+  A.calm=heavy?0:A.calm+dt;
+  const on=heavy||(A.on&&A.calm<3&&SET.hudanim&&!!me);
+  if(on!==A.on){A.on=on;document.documentElement.classList.toggle('hudStill',on||!SET.hudanim);}
+}
 function drawHUD(v,me,P){
   cx.textAlign='center';cx.textBaseline='alphabetic';
   if(me&&(me.fm&4096)){const g=cx.createRadialGradient(SW/2,SH/2,SH*0.12,SW/2,SH/2,SH*0.75);g.addColorStop(0,'rgba(10,4,20,0.55)');g.addColorStop(1,'rgba(4,0,10,0.96)');cx.fillStyle=g;cx.fillRect(0,0,SW,SH);}
-  const now=hudTick(),dt=HUDF.dt;hud4Col(me);   // สีทอง → สีธาตุของเรา (js/66)
+  const now=hudTick(),dt=HUDF.dt;hud4Col(me);hudAutoStill(me,P,dt);   // สีทอง → สีธาตุของเรา (js/66)
   // ขอบจอแดง: เลือดต่ำกว่า 35% = เต้นตามชีพจร (ต่ำกว่า 15% เต้นเร็ว) + แฟลชสั้นๆ ตอนโดนตี
   if(me&&me.al&&!me.dn){const hr=me.hp/me.mh;
     if(HUDF.id===me.id&&me.hp<HUDF.hp)HUDF.hit=Math.min(1,HUDF.hit+0.3+(HUDF.hp-me.hp)/me.mh*3);

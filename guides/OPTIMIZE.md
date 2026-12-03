@@ -463,6 +463,13 @@ Measured, not changed (changes how the HUD looks: user's choice):
 - Draws in the fight (before the upstream batching below): players ≈ 240 of ~730 (class-look sprites and ribbons, cloth),
   30 `prop_crate`, 131 unnamed MeshStandard group pieces.
 
+- **2026-12-03 auto-pause in heavy fights** (js/38 `hudAutoStill`): same `html.hudStill` look, switched on by itself (5+ other live
+  players within 1100 px, or frame EMA > 24 ms for 1.5 s, held 12 s; back after 3 s calm). Ablation by animation group in the fight:
+  pause all 30 → 18 ms, pause only transform/opacity animations (44 `h4Rise` embers, 9 `h4UXrise`, ...) 30 → 18 ms, box-shadow / background-position /
+  filter groups alone ≈ no change. Not the cause (tried, reverted): `var()` in keyframes, the HUD canvas `font` forced style recalc
+  (OffscreenCanvas moved 2.9 ms out of hud2d, frame time unchanged). Bench (bench-tdm siege fcs-file 12 players, 1891×942, busy PC):
+  median 36.4 → 18.2 ms, fps 21.8 → 51.4.
+
 ## Benchmarks
 - 2026-11-22, combat readability A/B in Team PvP at 1000×560. All 11 classes cast the same 31 skills in an 80-frame test. The default combat presentation reduced median active particles from 2,650 to 1,220 and peak particles from 3,740 to 1,776. Median frame draw calls were 472 versus 461. Shard Storm's landing warning and active edge and Night Waltz's boundary rendered in both runs. `?fullvfx` keeps the original effects for comparison. This fixture measures effect load, not live match FPS.
 

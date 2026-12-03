@@ -1,6 +1,7 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
 - 2026-12-03 Elf Village kit pieces in Map Builder now block the way they look (collision made from each model's real shape: houses, trees, walls, rocks). New tool tools/kit-autocol.mjs does this for any kit; tools/elf-col-sheet.py draws shape vs collision.
+- 2026-12-03 — Big fights run smoother: the HUD's looping decoration (embers, flipbooks, glows) pauses by itself when 5+ other players are close or the frame rate drops, and comes back after 3 s of calm. 6v6 Castle Strike bench: median frame 36 → 18 ms.
 - 2026-12-03 — Nature basic attack (thorn whip): the whip and the arm now follow the crosshair up/down. Protocol v134.
 - 2026-12-03 — Lobby: every player can switch team with a "⇄ เข้าทีมนี้" button on the other team's header (refused when that team is full). Protocol v133.
 - 2026-12-03 — Castle Strike: respawn time 12 s (for now).
