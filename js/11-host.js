@@ -38,6 +38,8 @@ function initHostLobby(mode){
   setScreen('lobby');
 }
 function lobbyMsg(){return {t:'lobby',ph:G.ph,mode:G.mode,map:G.map,mpk:G.mapPick||'',code:NET.code,online:NET.online,host:NET.myId,players:plist().map(p=>({id:p.id,n:p.name,c:p.color,lk:p.lk,kt:p.kit,tm:p.lteam,fr:p.fr||'b_def',b:p.ai?1:0}))};}   // b = บอท (js/15-bot)
+// Lobby team switch: v = 0/1 joins that team (refused when it is full), undefined = toggle (user 2026-12-03)
+function lobbyTeam(p,v){const t=v===undefined?p.lteam^1:v?1:0;if(t===p.lteam)return;const M=MODES[G.mode],n=plist().filter(q=>q.lteam===t).length;if(M.team&&n>=(M.tmax||3)){if(p.id===NET.myId)toast('ทีมนั้นเต็มแล้ว');else{const c=NET.conns.get(p.id);try{c&&c.send({t:'toast',m:'ทีมนั้นเต็มแล้ว'});}catch(e){}}return;}p.lteam=t;broadcastLobby();}
 function broadcastLobby(){const m=lobbyMsg();sendAll(m);onLobby(m);}
 
 const INPN=['ax','ay','ah','ap','gx','gy','mx','my'];
@@ -67,7 +69,7 @@ function hostOnData(conn,d){
   const p=G.players[id];if(!p)return;
   if(d.t==='in')frzIn(conn,p);
   if(d.t==='in'&&d.i&&d.i.c&&typeof d.i.c==='object'){const i=d.i;for(const k of INPN)if(i[k]!==undefined&&!Number.isFinite(i[k]))delete i[k];p.inp=i;}   // ค่าเล็งที่ไม่ใช่ตัวเลข = ตัด (กัน NaN ลามทั้งเกม)
-  else if(d.t==='team'&&G.ph==='lobby'){p.lteam^=1;broadcastLobby();}
+  else if(d.t==='team'&&G.ph==='lobby')lobbyTeam(p,d.v);
   else if(d.t==='kit'&&(G.ph==='lobby'||G.mode==='train')){setKit(p,String(d.k||'').slice(0,24));broadcastLobby();}
   else if(d.t==='tr')trCmd(p,d);
   else if(d.t==='pick')hostPick(p,d.i|0);

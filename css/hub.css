@@ -260,6 +260,7 @@ body.hS-room .hRoom.on{display:block;animation:hRoomIn .45s ease both}
 .pl.empty{color:var(--h-faint);font-style:italic;font-size:13px;border-bottom-style:dashed}
 .teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px}
 .tm h4{display:flex;align-items:center;gap:8px;margin:0 0 4px;font:500 11px var(--h-serif);letter-spacing:.32em;color:var(--h-ink)}
+.tm h4 .tmJoin{margin-left:auto;background:none;border:1px solid var(--h-cyan);border-radius:3px;padding:2px 8px;cursor:pointer;font:400 12px var(--h-sans);letter-spacing:0;color:var(--h-cyan);opacity:.85}.tm h4 .tmJoin:hover{opacity:1;background:rgba(120,220,255,.12)}
 .tm h4 i{width:7px;height:7px;transform:rotate(45deg)}.tm h4 span{font:300 12px var(--h-sans);letter-spacing:.04em;color:var(--h-mute)}
 .hLink{align-self:flex-start;background:none;border:0;padding:6px 0 0;cursor:pointer;font:300 13px var(--h-sans);color:var(--h-cyan);opacity:.85;transition:opacity .3s}
 .hLink:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}

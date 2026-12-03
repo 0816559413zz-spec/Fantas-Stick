@@ -1,7 +1,7 @@
 // =====================================================================
 //  เครือข่าย (PeerJS / WebRTC)
 // =====================================================================
-const PREFIX='wizduel-th-v132-';
+const PREFIX='wizduel-th-v133-';
 const NET={peer:null,isHost:false,online:false,myId:'me',conns:new Map(),hostConn:null,code:'',spec:false,rtt:0,
   // token ของแท็บนี้ (อยู่ข้ามการรีเฟรช) — โฮสต์ใช้จำว่า "คนเดิมต่อกลับมา" ตอนเน็ตหลุด
   tok:(()=>{const r=()=>Math.random().toString(36).slice(2,10);try{let t=sessionStorage.getItem('wd_tok');if(!t){t=r();sessionStorage.setItem('wd_tok',t);}return t;}catch(e){return r();}})()};
@@ -191,6 +191,7 @@ function clientOnData(d){
     case 'po':{const r=performance.now()-d.c;NET.rtt=NET.rtt?NET.rtt*0.8+r*0.2:r;break;}   // ปิงไป-กลับ (เฉลี่ยนุ่ม ๆ)
     case 's':frzRecv();if(SET.stats)perfNetReceive();if(screen!=='game')setScreen('game');unpackP(d.s);netUndelta(d.s);onSnap(d.s);break;
     case 'priv':onPriv(d.m);break;
+    case 'toast':toast(String(d.m||'').slice(0,80));break;   // host notice (e.g. team full)
   }
 }
 

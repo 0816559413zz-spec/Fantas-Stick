@@ -195,10 +195,11 @@ applySettings();
 // เพลงเริ่มได้หลังผู้ใช้คลิกครั้งแรก (กฎของเบราว์เซอร์)
 addEventListener('pointerdown',()=>ac(),{once:true});
 $('#btnStart').onclick=()=>{if(NET.isHost)hostStart();};
-$('#btnTeam').onclick=()=>{
-  if(NET.isHost){const p=G.players[NET.myId];p.lteam^=1;broadcastLobby();}
-  else if(NET.hostConn)NET.hostConn.send({t:'team'});
-};
+function lobbyJoinTeam(v){   // v = 0/1 or undefined (toggle)
+  if(NET.isHost){const p=G.players[NET.myId];if(p)lobbyTeam(p,v);}
+  else if(NET.hostConn)NET.hostConn.send(v===undefined?{t:'team'}:{t:'team',v});
+}
+$('#btnTeam').onclick=()=>lobbyJoinTeam();
 $('#modes').addEventListener('click',e=>{
   const b=e.target.closest('[data-mode]');
   if(b&&NET.isHost&&G&&G.ph==='lobby'&&hostModeEnabled(b.dataset.mode)){G.mode=b.dataset.mode;broadcastLobby();}

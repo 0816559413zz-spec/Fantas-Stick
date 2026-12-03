@@ -227,8 +227,8 @@ function hubLobby(){
   // เพิ่มบอท (โฮสต์): เลือกธาตุ + ความเก่ง แล้วกด + บอท (js/15-bot lobbyBotAdd) • โหมดที่บอทยังเล่นไม่เป็น = บอกไว้
   const botBar=!host||L.mode==='train'?'':BOT_MODES.includes(L.mode)?`<div class="rBot"><select id="hrBotP"><option value="-1">🎲 สุ่มธาตุ</option>${PATHS.map((P,i)=>P.off?'':`<option value="${i}" ${HUI.botP===i?'selected':''}>${P.n}</option>`).join('')}</select><select id="hrBotL">${BOT_LV.map((B,i)=>`<option value="${i}" ${HUI.botL===i?'selected':''}>${B.n}</option>`).join('')}</select><button id="hrBotAdd" ${L.players.length>=Math.min(ROOM_MAX,M.max||6)?'disabled':''}>🤖 + บอท</button><button id="hrBotFill" ${L.players.length>=Math.min(ROOM_MAX,M.max||6)?'disabled':''}>🤖 เติมจนเต็ม</button></div>`:'<div class="rBot off">โหมดนี้ยังไม่รองรับบอท</div>';
   const slots=L.online?Math.max(0,(M.max||6)-L.players.length):0;
-  const players=team?`<div class="teams">${[0,1].map(t=>`<div class="tm t${t}"><h4><i style="background:${TEAMC[t]}"></i>${t?'RED':'BLUE'}<span>${TEAMN[t]}</span></h4>${L.players.filter(p=>p.tm===t).map(plRow).join('')||'<div class="pl empty">ว่าง</div>'}</div>`).join('')}</div>
-      <button class="hLink" id="hrTeam">⇄ ย้ายทีม</button>`
+  const players=team?`<div class="teams">${[0,1].map(t=>`<div class="tm t${t}"><h4><i style="background:${TEAMC[t]}"></i>${t?'RED':'BLUE'}<span>${TEAMN[t]}</span>${me&&me.tm!==t?`<button class="tmJoin" data-tjoin="${t}">⇄ เข้าทีมนี้</button>`:''}</h4>${L.players.filter(p=>p.tm===t).map(plRow).join('')||'<div class="pl empty">ว่าง</div>'}</div>`).join('')}</div>
+`
     :`<div class="plist">${L.players.map(plRow).join('')}${'<div class="pl empty">รอเพื่อน…</div>'.repeat(Math.min(slots,2))}</div>`;
   el.innerHTML=`
     <div class="rIn">
@@ -282,7 +282,7 @@ const hubRoomClick=e=>{
   const id=b.id;
   if(id==='hrLeave'){hubUnflip(hubLeaveRoom);return;}
   if(id==='hrCopy'){$('#btnCopy').click();return;}
-  if(id==='hrTeam'){$('#btnTeam').click();return;}
+  if(b.dataset.tjoin!==undefined){lobbyJoinTeam(+b.dataset.tjoin);return;}
   if(id==='hrKit'){skwOpen();return;}
   if(id==='hrLook'){openCreator(false);return;}
   if(id==='hrSet'){openSettings();return;}

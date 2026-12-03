@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-03 — Lobby: every player can switch team with a "⇄ เข้าทีมนี้" button on the other team's header (refused when that team is full). Protocol v133.
 - 2026-12-03 — Castle Strike: respawn time 12 s (for now).
 - 2026-12-03 — Light ult basic attack: magic circle on the hand; each volley streams 10 small light balls (3 dmg) then one big ball (30 dmg) with a strong recoil; balls hang 0.25 s before popping into a hex dome; 1.5 s per volley. Protocol v132.
 - 2026-12-03 Light ult BA tuned: 11 balls per shot, one shot per second, balls slower, splash 1 m, bigger magic circle. Notes for the next step (circle should move to the hand) in notes/light-ult-ba.md.
