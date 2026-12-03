@@ -475,7 +475,7 @@ iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
 makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 fwSwing:142 FWL_N:154 fwLink:155 fwMat:158 SLIDE_POSE:161 _slQ:163 frostSlideHead:164 _slAx:170 frostWandLink:171 frostFX:179
 
-## js/35-sync.js (1463) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
+## js/35-sync.js (1464) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
 CPOSE_T:7 _ce:7 _cs:7 _cb:7 _caJ:9 _caJ0:9 CTWIST:12 counterArm:13 FARM:17 freeArmSpring:18 freeElbow:21 AMP_B:22 AMP_S:22 CP_BEND:23 CPOSE:25 _cpT:34 _cpR:34 CP_STEP:35 CPCOL:36 castStyle:37 castStart:38
 §39 ท่าร่ายสกิล / อัลติ / โล่ (ผู้ใช้ 2026-10-22: "เกือบทุกสกิลควรมีการเห…
@@ -866,10 +866,10 @@ WATER_LOOK:6 POND:7 pondTick:8 pondMat:12 pondBuild:52
 ## js/68-darkness-view.js (1158) — 
 nightWaltzStrip:2 nightWaltzBorder:80 stDarkVeilGround:118 darkFxMesh:195 drawDarknessHud:201 drawDarkHudBar:220 darknessMarkView:227 darkWaveViews:237 darkActiveViews:237 darkViewRoot:238 darkViewTemp:245 darknessClear:257 darkDeathRoots:265 darkDeathClear:268 darkWorldAt:282 darkMarkWind:285 darkMarkLaunch:313 darkMarkContact:325 darkViewNow:339 darkFlowHud:339 darkIdleWeaponPose:340 darkBAGroundImpact:344 darkSettleWeapon:359 darkBlendWeapon:370 darkShowWeaponReturn:393 darkTrailHistory:400 darkDashView:439 darknessCharacter:485 darknessEfx:728 stDarkShieldInk:1028 stDarkVeilBlade:1071 stWardDrainPool:1108
 
-## js/68-light-view.js (2095) — 
+## js/68-light-view.js (2119) — 
 LGV:7 LGSH:9 LGSH_L:11 _lgM4:14 _lgQ:14 _lgSV:14 _lgS:14 _lgC:14 _lgC2:14 lgGlowTex:15 lgNeon:17 lgEmpFx:25 lgWallBurn:44 lgShardSpawn:60 lgShardTick:64 lgBaCore:65 lgCrDim:108 lgEmpBeam:112 lgNeonCrystal:126 lgSanctumFloorTex:136 lgSanctumMoteTex:147 lgHoneyTex:162 lgShield:166 _lgShieldEuler:202 lightShieldEv:203 LGPOSE:206 _lgLeanBase:207 _lgLeanUndo:207 _lgGlass:208 _lgCore:208 _lgGeo:208 _lgEdge:208 _lgEdgeM:208 lgCrystalMesh:210 lgState:218 _lgV:219 _lgW:219 lgWorld:220 LG_ULT_ASSET:223 LG_CRYSTAL_ASSET:223 LG_ULT_INTRO:224 LG_ULT_ARRIVAL_FX:224 LG_ULT_TIME:225 lgUltMaterials:226 lgSovereignFinishes:227 lgSovereignMaterials:228 lgSovereignFinish:289 lgSovereignCrystal:310 lgSkinSovereign:319 _lgX:373 lgPoseSovereign:374 lgSovereignHeart:457 LG_SASH_X:483 LG_SASH_Z:483 lgSovereignRibbon:484 lgSovereignFlare:543 LG_PALM_TRAVEL:556 LG_PALM_SCORCH_LIFE:557 LG_PALM_SCORCH_SLOTS:557 lgPalmGateOffset:558 lgSovereignPalmWaves:560 lgPosePalmWaves:569 lgPoseBeamWaves:575 lgSovereignPalmGate:587 lgSovereignScorchTrail:597 lgPalmScorch:625 lgSovereignCrossSparks:661 lgSovereignGather:684 lgSovereignWingCurrent:717 lgSovereignChargeSeal:746 lgSovereignChestRecoil:763 lgSovereignSeal:773 lgSovereignArmSigils:789 lgBuildSovereign:820 lgReturnMark:897 _lgHexTex:912 lgHexTex:913 LG_XG:917 lgXIn:918 _lgHP:920 _lgHN:920 _lgHZ:920 lgSelfHex:921 lgHexShield:934 LG_LEAN:948 lightLeanPose:949 lgUltVisual:961 lgWardVisual:1207 _lgBeamM:1223 lgBeamMat:1224 lgSovereignChestBeam:1227 lgSovereignPalmBeam:1264 _lgLinkM:1335 lgLinkMat:1336 lgUnitTube:1339 lgTube:1340 lgAim:1348 lightFX:1349 lgBaseObjects:1592 lgClearBase:1593 lgClear:1594 lightDropView:1601 lgAllyEmpEnd:1607
 §1611 เหตุการณ์
-lgBlip:1613 lgArcFx:1617 lgFlyFx:1620 lgSovereignArrival:1621 _lgGdGeo:1660 LG_GDOME_VS:1662 LG_GDOME_FS:1663 LG_GDOME:1669 _lgShGeo:1670 lgGuardShatter:1672 lgGuardDome:1683 lightFxTick:1693 LG_BLAST_EXPAND:1697 LG_BLAST_HOLD:1697 lgImpactDome:1698 lgBlastFloor:1738 lgBlastThreads:1769 lgFitGround:1797 lgGroundWarning:1806 lightEfx:1819 _lgHq:1979 _lgHy:1979 lgProcHead:1981 lightHeadPose:1996 LGHUD:2004 lgBondScreen:2005 drawCrystalBondHud:2006 drawGuardTimer:2029 LG_BADGE:2034 drawBondBadge:2035 drawLightHud:2053
+lgBlip:1613 lgArcFx:1617 lgFlyFx:1620 lgSovereignArrival:1621 _lgGdGeo:1660 LG_GDOME_VS:1662 LG_GDOME_FS:1663 LG_GDOME:1669 _lgShGeo:1670 lgGuardShatter:1672 lgGuardDome:1683 lightFxTick:1693 LG_BLAST_EXPAND:1697 LG_BLAST_HOLD:1697 lgImpactDome:1698 lgBlastFloor:1738 lgBlastThreads:1769 lgFitGround:1797 lgGroundWarning:1806 lightEfx:1819 _lgHq:1979 _lgHy:1979 lgProcHead:1981 lightHeadPose:1996 LGHUD:2004 lgBondScreen:2005 drawCrystalBondHud:2006 LGSAN:2030 lgSanDom:2031 drawGuardTimer:2053 LG_BADGE:2058 drawBondBadge:2059 drawLightHud:2077
 
 ## js/68-nature-art.js (171) — 
 naturePlantArt:2 Turret:3 auraTextures:44 auraTex:45 LotusAura:88 glowWallTex:92 M_BUB:95 M_BUBRIM:96 M_DRIP:97 M_POOL:98 lotusPetalVeins:100 Lotus:127
@@ -1017,4 +1017,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(124 files, 39631 lines)
+(124 files, 39656 lines)

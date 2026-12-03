@@ -2025,6 +2025,30 @@ function drawCrystalBondHud(me){
 }
 // Bonded friend badge (user 2026-12-03): bottom-right of the crosshair = friend head in a circle, HP ring around it,
 // crystals they hold sit on the ring (1 = top, 2 = left + right, 3 = top + lower-left + lower-right)
+// Sanctum card (user 2026-12-03): while the heal zone is up (lt[7]) the card glows, a gold light spins around its edge and a tag above it
+// says to press the key again to add a crystal (+heal); no crystal left = dim tag
+const LGSAN={el:null,card:null,css:false};
+function lgSanDom(me){
+  const L=me&&me.al&&me.lt,Z=L&&!L[14]?L[7]:0;let card=null,s=null;
+  if(Z){s=mySlots(me).find(x=>x[1]&&x[1].id==='sanctumcrystal');card=s?[...document.querySelectorAll(`.h4Cd[data-ci="${s[3]}"],.hmS[data-ci="${s[3]}"]`)].find(e=>e.offsetParent):null;}
+  if(LGSAN.card&&LGSAN.card!==card){LGSAN.card.classList.remove('lgSanOn');LGSAN.card.querySelector('.lgSanRing')?.remove();}
+  if(!card){if(LGSAN.el)LGSAN.el.hidden=true;LGSAN.card=null;return;}
+  if(!LGSAN.css){LGSAN.css=true;const st=document.createElement('style');st.textContent=`.lgSanOn{filter:brightness(1.12) drop-shadow(0 0 12px rgba(255,214,110,.95)) drop-shadow(0 0 28px rgba(255,170,40,.6))}
+.lgSanRing{position:absolute;inset:-8px;border-radius:15px;overflow:hidden;z-index:5;pointer-events:none;clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,8px 8px,8px calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) 8px,8px 8px)}   /* above the card face, centre masked out = only the edge shows */
+.lgSanRing::before{content:'';position:absolute;left:50%;top:50%;width:300%;aspect-ratio:1;translate:-50% -50%;
+  background:conic-gradient(rgba(255,120,0,.15) 0 20%,#ff7a00 32%,#fff 41%,#ffc030 48%,rgba(255,120,0,.15) 60% 70%,#ff7a00 80%,#fff 88%,#ffc030 94%,rgba(255,120,0,.15) 100%);animation:lgSanSpin 1.1s linear infinite}
+@keyframes lgSanSpin{to{rotate:360deg}}
+#lgSanTag{position:fixed;transform:translate(-50%,-100%);z-index:30;pointer-events:none;display:flex;align-items:center;gap:6px;padding:5px 10px;white-space:nowrap;
+  font:600 12px Kanit,sans-serif;color:#fff3d0;text-shadow:0 1px 3px #000;background:rgba(24,16,4,.66);border:1px solid rgba(255,200,90,.7);border-radius:9px;
+  box-shadow:0 0 14px rgba(255,190,70,.45);animation:lgSanBob 1s ease-in-out infinite}
+#lgSanTag kbd{font:700 12px Cinzel,Kanit,serif;color:#2a1a00;background:linear-gradient(#fff3c4,#ffc04a);border-radius:4px;padding:1px 6px}
+#lgSanTag .gem{color:#ffd77a}#lgSanTag.off{opacity:.55;filter:grayscale(.6);animation:none}
+@keyframes lgSanBob{50%{translate:0 -3px}}`;document.head.appendChild(st);}
+  let el=LGSAN.el;if(!el){el=document.createElement('div');el.id='lgSanTag';document.body.appendChild(el);LGSAN.el=el;}
+  card.classList.add('lgSanOn');if(!card.querySelector('.lgSanRing'))card.insertAdjacentHTML('afterbegin','<i class="lgSanRing"></i>');LGSAN.card=card;el.hidden=false;
+  const lc=L[0]|0,n=Z[2]|0,html=lc>0?`<kbd>${s[0]}</kbd>กดอีกครั้ง +ฮีล <span class="gem">◆×${lc}</span>`:`คริสตัลหมด • ฮีล ×${n}`;
+  if(el._h!==html){el.innerHTML=html;el._h=html;}el.classList.toggle('off',lc<=0);
+  const r=card.getBoundingClientRect();el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.top-12)+'px';}
 // Crystal Guard respawn timer (user 2026-12-03): under the bond badge = dim crystal + seconds until the broken crystal is back (×n if more)
 function drawGuardTimer(x,y,R){const B=LG_BADGE,X=x+B.dx,Y=y+B.dy+B.R+16,s=R[0]/10;
   cx.save();cx.globalAlpha=.9;cx.fillStyle='rgba(255,240,200,.35)';cx.strokeStyle='#e0a83a';cx.lineWidth=1.2;

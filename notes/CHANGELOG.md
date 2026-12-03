@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-03 Light Sanctum card: glows with a gold light spinning around its edge while the heal zone is up, and a tag above it says to press the key again for more heal (shows crystals left).
 - 2026-12-03 Crystal Guard dome is a round bubble now and builds up from the feet with a bright edge when it appears.
 - 2026-12-03 Crystal Guard dome: taller so it covers the whole body; when time is up it breaks into flying hex shards instead of fading.
 - 2026-12-03 Light Crystal Guard (passive, replaces Shard Volley): Light or the bonded friend under 30% HP with a crystal → the crystal breaks into a hex dome (2 s no damage + 30% speed 5 s), crystal gone 10 s with an on-screen timer, cd 20 s. Protocol v130.
