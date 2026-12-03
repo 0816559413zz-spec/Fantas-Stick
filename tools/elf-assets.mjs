@@ -50,6 +50,7 @@ class Mesh {
     for (const arr of [this.p, this.n]) for (let i = 0; i < arr.length; i += 3) { const a = arr[i], b = arr[i + 1], d = arr[i + 2]; arr[i] = M[0] * a + M[1] * b + M[2] * d; arr[i + 1] = M[3] * a + M[4] * b + M[5] * d; arr[i + 2] = M[6] * a + M[7] * b + M[8] * d; }
     return this; }
   rotY(a) { return this.rotAxis([0, 1, 0], a); }
+  scaleZ(k) { for (let i = 0; i < this.p.length; i += 3) { this.p[i + 2] *= k; const nx = this.n[i], ny = this.n[i + 1], nz = this.n[i + 2] / k, L = Math.hypot(nx, ny, nz) || 1; this.n[i] = nx / L; this.n[i + 1] = ny / L; this.n[i + 2] = nz / L; } for (const b of this.cb) { b[1] *= k; b[3] *= k; } return this; }   // flatten depth (cliff faces that must not bulge into a path)
   move(x, y, z) { for (let i = 0; i < this.p.length; i += 3) { this.p[i] += x; this.p[i + 1] += y; this.p[i + 2] += z; }
     for (const b of this.cb) { b[0] += x; b[1] += z; b[5] += y; } for (const k of this.keep) { k[0] += x; k[2] += x; k[1] += z; k[3] += z; k[4] += y; } for (const f of this.fl) { f.x += x; f.z += z; f.y += y; f.y2 += y; } return this; }
   add(m) { const t0 = this.p.length / 9; for (const k of ['p', 'n', 'c']) { const a = this[k], b = m[k]; for (let i = 0; i < b.length; i++) a.push(b[i]); } for (const [x, y] of m.nc || []) this.nc.push([x + t0, y + t0]); return this; }
@@ -61,9 +62,8 @@ class Mesh {
   tris() { return this.p.length / 9; }
   // game shapes (local, before lift; lift moves them too)
   colBox(x0, z0, x1, z1, h, y0 = 0) { this.cb.push([(x0 + x1) / 2, (z0 + z1) / 2, Math.abs(x1 - x0), Math.abs(z1 - z0), h, y0]); return this; }
-  // walkable block top: floor (not solid-below) + 2 m grid of collision boxes 0.6 m under the top → feet coming off a stair/ramp edge pass over them, ground walkers are stopped
-  solidTop(x0, z0, x1, z1, H) { this.floor(x0, z0, x1, z1, H, H, 0); const nx = Math.max(1, Math.round((x1 - x0) / 2)), nz = Math.max(1, Math.round((z1 - z0) / 2)), sx = (x1 - x0) / nx, sz = (z1 - z0) / nz;
-    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) this.colBox(x0 + i * sx, z0 + j * sz, x0 + (i + 1) * sx, z0 + (j + 1) * sz, H - 0.6); return this; }
+  // walkable block top: floor (not solid-below) + collision box 0.6 m under the top → feet coming off a stair/ramp edge pass over it, ground walkers are stopped
+  solidTop(x0, z0, x1, z1, H) { this.floor(x0, z0, x1, z1, H, H, 0); this.colBox(x0, z0, x1, z1, H - 0.6); return this; }   // one box = one game collider (boxes export as a single rect since 2026-11-26; the old 2 m grid only cost colliders)
   floor(x0, z0, x1, z1, y, y2 = y, sol) { const f = { x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: x1 - x0, d: z1 - z0, y, y2 }; if (sol != null) f.sol = sol; this.fl.push(f); return this; }
 }
 
@@ -125,25 +125,25 @@ function buttress(m, a, s = 1) { const u = r => [Math.cos(a + (r - TR) * 0.025) 
   tube(m, pts, [1.15, 0.95, 0.66, 0.36, 0.12].map(v => v * s), 10, P.bark, { top: P.moss }); const q = u(TR + 1.3); m.colBox(q[0] - 0.8, q[1] - 0.8, q[0] + 0.8, q[1] + 0.8, 1.5 * s); }
 // re-centre an arc piece (built around the trunk axis) on its own middle
 const centreArc = (m, Rr, am) => { m.move(-Math.cos(am) * (Rr - 0.6), 0, -Math.sin(am) * (Rr - 0.6)); m.rotY(am - Math.PI / 2); return m; };
-const arcCols = (m, Rr, a0, a1, H, skip) => { for (let i = 0; i < 6; i++) { const a = a0 + (a1 - a0) * (i + 0.5) / 6; if (skip && skip(a)) continue; const x = Math.cos(a) * (Rr - 0.6), z = Math.sin(a) * (Rr - 0.6); m.colBox(x - 0.9, z - 0.9, x + 0.9, z + 0.9, H); } };
+const arcCols = (m, Rr, a0, a1, H, skip, n = 6) => { for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * (i + 0.5) / n; if (skip && skip(a)) continue; const x = Math.cos(a) * (Rr - 0.6), z = Math.sin(a) * (Rr - 0.6); m.colBox(x - 0.9, z - 0.9, x + 0.9, z + 0.9, H); } };
 
 // ---------- 1. hollow tree ----------
-const TR = 10, TT = 1.2, TH = 12, Q = Math.PI / 2;
+const TR = 15, TT = 1.4, TH = 15, Q = Math.PI / 2, GH = 7.5;   // trunk radius / wall / height, GH = bridge deck + plateau height (user 2026-12-03: bigger tree, wider bridge, taller cave)
 function trunkWall() { R = rng(11); const m = new Mesh(); shell(m, TR, TT, Math.PI / 4, 3 * Math.PI / 4, TH); arcCols(m, TR, Math.PI / 4, 3 * Math.PI / 4, TH); for (const f of [0.18, 0.52, 0.84]) buttress(m, Math.PI / 4 + Q * f, 0.9 + R() * 0.25);
   for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + Q * (i + 0.5) / 4; mossClump(m, Math.cos(a) * (TR + 0.2), 0, Math.sin(a) * (TR + 0.2), 1.2); }
   return centreArc(m, TR, Q); }
-function trunkDoor(y0 = 0, off = 0) { R = rng(13 + y0); const m = new Mesh(), dw = 0.2, am = Q + off;   // arched opening ~4 m wide, 5 m high (y0 = sill height: 6.5 = bridge gate)
-  const hole = (a, y) => Math.abs(a - am) < dw && y >= y0 && y < y0 + 3.6 + 1.4 * Math.sqrt(Math.max(0, 1 - ((a - am) / dw) ** 2));
-  shell(m, TR, TT, Math.PI / 4, 3 * Math.PI / 4, TH, hole); arcCols(m, TR, Math.PI / 4, 3 * Math.PI / 4, TH, a => Math.abs(a - am) < dw + 0.06);
-  if (y0) for (let i = 0; i < 6; i++) { const a = Math.PI / 4 + Q * (i + 0.5) / 6; if (Math.abs(a - am) >= dw + 0.06) continue; const x = Math.cos(a) * (TR - 0.6), z = Math.sin(a) * (TR - 0.6); m.colBox(x - 0.9, z - 0.9, x + 0.9, z + 0.9, y0 - 0.6); }
-  const fr = []; for (let i = 0; i <= 12; i++) { const s = -1 + i / 6, a = am + s * dw * 1.05, y = i === 0 || i === 12 ? 0 : 3.6 + 1.5 * Math.sqrt(Math.max(0, 1 - s * s)); fr.push([Math.cos(a) * (TR + 0.3), Math.min(y, 5.1), Math.sin(a) * (TR + 0.3)]); }
+function trunkDoor(y0 = 0, off = 0, dw = 0.2, D0 = 4.6, D1 = 1.8) { R = rng(13 + y0); const m = new Mesh(), am = Q + off;   // arched opening 2·dw·TR wide, D0+D1 high (y0 = sill height: GH = bridge gate); off moves the opening along the arc
+  const hole = (a, y) => Math.abs(a - am) < dw && y >= y0 && y < y0 + D0 + D1 * Math.sqrt(Math.max(0, 1 - ((a - am) / dw) ** 2));
+  shell(m, TR, TT, Math.PI / 4, 3 * Math.PI / 4, TH, hole); arcCols(m, TR, Math.PI / 4, 3 * Math.PI / 4, TH, a => Math.abs(a - am) < dw + 0.06, y0 ? 18 : 6);
+  if (y0) for (let i = 0; i < 18; i++) { const a = Math.PI / 4 + Q * (i + 0.5) / 18; if (Math.abs(a - am) >= dw + 0.06) continue; const x = Math.cos(a) * (TR - 0.6), z = Math.sin(a) * (TR - 0.6); m.colBox(x - 0.9, z - 0.9, x + 0.9, z + 0.9, y0 - 0.6); }
+  const fr = []; for (let i = 0; i <= 12; i++) { const s = -1 + i / 6, a = am + s * dw * 1.05, y = i === 0 || i === 12 ? 0 : D0 + D1 * 1.05 * Math.sqrt(Math.max(0, 1 - s * s)); fr.push([Math.cos(a) * (TR + 0.3), Math.min(y, D0 + D1 + 0.1), Math.sin(a) * (TR + 0.3)]); }
   if (!y0) for (const f of [0.12, 0.88]) { const ab = Math.PI / 4 + Q * f; if (Math.abs(ab - am) > 0.42) buttress(m, ab, 0.95); }
   if (y0) for (const f of [0.15, 0.85]) buttress(m, Math.PI / 4 + Q * f, 1.0);
-  if (!y0) { const ox = Math.cos(am) * TR, oz = Math.sin(am) * TR; m.keep.push([ox - 2.5, oz - 2.2, ox + 2.5, oz + 2.8, 3.4]); }
-  for (const q of fr) q[1] += y0; fr[1][1] = y0 + 1.8; fr[11][1] = y0 + 1.8; if (y0) { fr[0][1] = y0; fr[12][1] = y0; } tube(m, fr, fr.map(() => 0.45), 7, P.barkD, { top: P.moss });   // root frame around the door
+  if (!y0) { const ox = Math.cos(am) * TR, oz = Math.sin(am) * TR, hw = dw * TR + 0.4; m.keep.push([ox - hw, oz - 2.6, ox + hw, oz + 3.2, D0 - 0.2]); }
+  for (const q of fr) q[1] += y0; fr[1][1] = y0 + 2.2; fr[11][1] = y0 + 2.2; if (y0) { fr[0][1] = y0; fr[12][1] = y0; } tube(m, fr, fr.map(() => 0.45), 7, P.barkD, { top: P.moss });   // root frame around the door
   if (!y0) for (const s of [-1, 1]) tube(m, [[Math.cos(am + s * 0.24) * (TR + 0.3), 0.8, Math.sin(am + s * 0.24) * (TR + 0.3)], [Math.cos(am + s * 0.3) * (TR + 1.4), 0.2, Math.sin(am + s * 0.3) * (TR + 1.4)], [Math.cos(am + s * 0.34) * (TR + 2.6), 0.05, Math.sin(am + s * 0.34) * (TR + 2.6)]], [0.55, 0.4, 0.15], 7, P.bark, { top: P.moss });
-  const l = Math.cos(am) * (TR + 0.8), lz = Math.sin(am) * (TR + 0.8); orb(m, l - 2.4, y0 + 4.2, lz, 0.28, P.gold); orb(m, l + 2.4, y0 + 4.2, lz, 0.28, P.gold);
-  return centreArc(m, TR, am); }
+  for (const s of [-1, 1]) { const a = am + s * (dw + 0.04); orb(m, Math.cos(a) * (TR + 0.8), y0 + D0, Math.sin(a) * (TR + 0.8), 0.28, P.gold); }
+  return centreArc(m, TR, Q); }
 // curved stair, origin = TOP step (at y = rise), heads +z from the top while descending and curving towards -x (mir = mirror in z → heads -z)
 function stairCurve(mir) { R = rng(mir ? 18 : 17); const m = new Mesh(), rc = 3.4, w = 2.6, n = 20, rise = 6, sweep = Math.PI * 0.75, zs = mir ? -1 : 1;
   const at = (th, r) => [-rc + Math.cos(th) * r, Math.sin(th) * r * zs];
@@ -230,22 +230,22 @@ function cliffFace(L, H, seed, lod = 1) { R = rng(seed); const m = new Mesh(), B
 
 
 // ---------- tree stair (user sketch 2026-12-03): door → short stair → shared face-off landing → one wide main stair → bridge gate ----------
-function stairLanding() { R = rng(401); const m = new Mesh(), W = 8, D = 7, H = 2;
+function stairLanding(W = 8, D = 7) { R = rng(401); const m = new Mesh(), H = 2;
   m.box(-W / 2 + 0.3, 0, -D / 2 + 0.3, W / 2 - 0.3, H - 0.22, D / 2 - 0.3, P.dirt, { skip: 'b' });
   for (let z = -D / 2; z < D / 2 - 0.01; z += 0.5) { const k = jit(R() < 0.3 ? P.woodL : P.wood, 0.06), e = (R() - 0.5) * 0.18; m.box(-W / 2 - 0.05 + e, H - 0.22, z + 0.03, W / 2 + 0.05 - e * 0.5, H, z + 0.47, k, { top: k, skip: 'b' }); }
   for (const z of [-D / 2, D / 2]) m.box(-W / 2 - 0.1, H - 0.55, z - 0.13, W / 2 + 0.1, H - 0.2, z + 0.13, P.woodD, { skip: '' });
   for (const x of [-W / 2, W / 2]) m.box(x - 0.13, H - 0.55, -D / 2, x + 0.13, H - 0.2, D / 2, P.woodD, { skip: '' });
   const root = (x, z, nx, nz) => tube(m, [[x - nx * 0.5, H - 0.25, z - nz * 0.5], [x + nx * 0.25, H - 0.45, z + nz * 0.25], [x + nx * 0.6, H * 0.45, z + nz * 0.6], [x + nx * 1.5, -0.1, z + nz * 1.5]], [0.34, 0.32, 0.27, 0.12], 9, R() < 0.5 ? P.bark : P.barkD, { top: P.moss });
-  for (const z of [-2.6, -0.4, 1.8]) root(-W / 2, z, -1, 0); for (const x of [-3.4, 3.1]) { root(x, -D / 2, 0, -1); root(x, D / 2, 0, 1); }
+  for (let z = -D / 2 + 1.4; z < D / 2 - 0.6; z += 2.4) root(-W / 2, z, -1, 0); for (const x of [-W / 2 + 0.6, W / 2 - 0.9]) { root(x, -D / 2, 0, -1); root(x, D / 2, 0, 1); }
   for (const [x, z] of [[-W / 2 + 0.25, -D / 2 + 0.25], [-W / 2 + 0.25, D / 2 - 0.25]]) { tube(m, [[x, 0, z], [x, H + 1.0, z]], [0.22, 0.17], 8, P.woodD); orb(m, x, H + 1.2, z, 0.22, P.gold); }
   mossClump(m, -W / 2 - 0.6, 0, 0, 1.0); for (let i = 0; i < 4; i++) { const z = -2.5 + i * 1.6, x = -W / 2 - 0.7 - R() * 0.5; m.cyl(x, 0, z, 0.05, 0.35, 0.04, 6, P.cream); dome(m, x, 0.35, z, 0.2, 0.12, 7, P.tealL, { st: 2 }); }
   m.solidTop(-W / 2, -D / 2, W / 2, D / 2, H); return m; }
-function shortFlight() { R = rng(403); const m = new Mesh(), W = 4, L = 3.4, H = 2, n = 7, sd = L / n;
+function shortFlight(W = 4) { R = rng(403); const m = new Mesh(), L = 3.4, H = 2, n = 7, sd = L / n;
   for (let i = 0; i < n; i++) { const z0 = -L / 2 + i * sd, top = (i + 1) * H / n, k = jit(i % 2 ? P.wood : P.woodL, 0.05), e = (R() - 0.5) * 0.14;
     m.box(-W / 2 + 0.2 + e, top - 0.2, z0, W / 2 - 0.2 + e, top, z0 + sd + 0.04, k, { top: jit(P.woodL, 0.04), skip: 'b' }); m.box(-W / 2 + 0.35, 0, z0, W / 2 - 0.35, top - 0.2, z0 + sd, P.dirt, { skip: 'b' }); }
   for (const sx of [-1, 1]) tube(m, [[sx * W / 2, 0.05, -L / 2 - 0.7], [sx * (W / 2 - 0.05), 0.9, -L / 2 + 1.0], [sx * W / 2, 1.85, L / 2 - 0.6], [sx * (W / 2 - 0.1), 2.35, L / 2 + 0.25]], [0.34, 0.31, 0.28, 0.24], 9, sx < 0 ? P.bark : P.barkD, { top: P.moss });
   m.floor(-W / 2, -L / 2, W / 2, L / 2, 0.1, H); return m; }
-function mainFlight() { R = rng(405); const m = new Mesh(), W = 6, L = 6.2, Y0 = 2, Y1 = 6.5, n = 15, sd = L / n, z0r = -4.1, zt = z0r + L, TL = 2.0, TW = 4;
+function mainFlight(W = 6, L = 6.2, Y1 = 6.5, TL = 2.0, TW = 4) { R = rng(405); const m = new Mesh(), Y0 = 2, n = Math.round((Y1 - Y0) / 0.3), sd = L / n, z0r = -(L + TL) / 2, zt = z0r + L;   // origin = middle of stair + sill
   for (let i = 0; i < n; i++) { const z0 = z0r + i * sd, top = Y0 + (i + 1) * (Y1 - Y0) / n, k = jit(i % 2 ? P.wood : P.woodL, 0.05);
     for (const [xa, xb] of [[-W / 2 + 0.2, -0.04], [0.04, W / 2 - 0.2]]) { const e = (R() - 0.5) * 0.12; m.box(xa + e, top - 0.2, z0, xb + e, top, z0 + sd + 0.04, k, { top: jit(P.woodL, 0.04), skip: 'b' }); }
     for (const sx of [-1, 1]) m.quad([sx * W / 2, 0, z0], [sx * W / 2, 0, z0 + sd], [sx * W / 2, top - 0.2, z0 + sd], [sx * W / 2, top - 0.2, z0], jit(mix(P.woodD, P.bark, R()), 0.05), [sx, 0, 0]); }
@@ -313,7 +313,7 @@ function paintShade(T, ao) { const p = T.p, n = T.n, c = T.c; let h = 1; for (le
 
 // ---------- landforms as models (user 2026-12-03: the whole level sculpted, flat ground underneath) ----------
 // rock face helper: cliffFace(L, H) with its back plane on the given line, front facing (sin rot, cos rot)
-function faceAt(m, L, H, seed, cx, cz, rot, lod = 0.6) { const f = cliffFace(L, H, seed, lod); f.rotY(rot); f.move(cx, 0, cz); m.add(f); }
+function faceAt(m, L, H, seed, cx, cz, rot, lod = 0.6, dz = 1) { const f = cliffFace(L, H, seed, lod); if (dz !== 1) f.scaleZ(dz); f.rotY(rot); f.move(cx, 0, cz); m.add(f); }
 const tnz = (x, z) => 0.5 + 0.5 * Math.sin(x * 0.9 + z * 0.37) * Math.cos(z * 0.71 - x * 0.23);
 // grassy / mossy top surface over [x0,x1]×[z0,z1] at height fy(x,z) (1 m cells, painted patches, a few stones + flowers)
 function topSurf(m, x0, z0, x1, z1, fy, o = {}) { const nx = Math.ceil(x1 - x0), nz = Math.ceil(z1 - z0), sx = (x1 - x0) / nx, sz = (z1 - z0) / nz;
@@ -330,29 +330,42 @@ function rampSide(m, za, zb, x, out, hf, seed) { R = rng(seed); const n = Math.c
     if (i % 3 === 1 && h > 1.2) tube(m, [[x - out * 0.6, h + 0.05, z], [x + out * 0.35, h - 0.1, z + 0.1], [x + out * 0.55, h * 0.55, z + 0.15]], [0.22, 0.18, 0.08], 6, P.barkD, { top: P.moss });
     if (i % 2 === 0) for (let f = 0; f < 4; f++) { const a = f / 4 * Math.PI * 2 + R(); tube(m, [[x + out * 0.5, 0, z], [x + out * (0.8 + Math.cos(a) * 0.3), 0.5, z + Math.sin(a) * 0.4], [x + out * (1.1 + Math.cos(a) * 0.4), 0.3, z + Math.sin(a) * 0.7]], [0.08, 0.06, 0.02], 4, jit(f % 2 ? P.leaf : P.leafD, 0.08)); } } }
 
-// PLATEAU 19 × 24 m, 6.5 m high (centre = world 72.5, 70) with the L cave tunnel inside:
-//   tunnel A x −2.5..1.5, z −4..12 (opens in the south face) • tunnel B x −9.5..−2.5, z −4..0 (opens in the west face = under the bridge)
-function plateau() { R = rng(801); const m = new Mesh(), H = 6.5, X0 = -9.5, X1 = 9.5, Z0 = -12, Z1 = 12, IN = 1.3, TH = 4.6;
-  faceAt(m, 19.6, 7, 811, 0, Z0 + IN, Math.PI);                                                     // north face
-  faceAt(m, 7.2, 7, 812, -6, Z1 - IN, 0); faceAt(m, 8.2, 7, 813, 5.5, Z1 - IN, 0);                // south face (gap = tunnel A mouth)
-  faceAt(m, 8.2, 7, 814, X0 + IN, -8, -Math.PI / 2); faceAt(m, 12.2, 7, 815, X0 + IN, 6, -Math.PI / 2);   // west face (gap = tunnel B mouth, under the bridge)
-  topSurf(m, X0, Z0, X1, Z1, (x, z) => H + 0.05 * tnz(x * 2, z * 2), { stones: 7, tufts: 16 });
-  // tunnel inside: rock walls facing in, low ceiling with roots, lintels over both mouths
-  faceAt(m, 12.2, TH, 821, -2.5 - IN, 6, Math.PI / 2); faceAt(m, 16.2, TH, 822, 1.5 + IN, 4, -Math.PI / 2);
-  faceAt(m, 11.2, TH, 823, -4, -4 - IN, 0); faceAt(m, 7.2, TH, 824, -6, 0 + IN, Math.PI);
+// PLATEAU (GH high) with an L cave tunnel inside: tunnel A x ax0..ax1, z bz0..Z1 (opens in the south face) • tunnel B z bz0..bz1 (o.bSide -1: runs west to X0, +1: east to X1)
+// o.TH = tunnel height, o.nGap = [x0,x1] part of the north face left open (a ramp starts there). Collision pushed 1 m out past the rock faces (camera / walk-through fix).
+function plateau(X0 = -13, X1 = 13, Z0 = -17, Z1 = 17, ax0 = -1, ax1 = 6, bz0 = -10, bz1 = -3, o = {}) { R = rng(801); const m = new Mesh(), H = GH, IN = 1.3, TH = o.TH || 5.6, bs = o.bSide || -1, ng = o.nGap;
+  if (ng) { if (ng[0] - X0 > 0.5) faceAt(m, ng[0] - X0 + 0.2, H + 0.5, 811, (X0 + ng[0]) / 2, Z0 + IN, Math.PI, 0.6, 0.6); if (X1 - ng[1] > 0.5) faceAt(m, X1 - ng[1] + 0.2, H + 0.5, 816, (ng[1] + X1) / 2, Z0 + IN, Math.PI, 0.6, 0.6); }
+  else faceAt(m, X1 - X0 + 0.6, H + 0.5, 811, (X0 + X1) / 2, Z0 + IN, Math.PI, 0.6, 0.6);                                                     // north face
+  faceAt(m, ax0 - X0 + 0.2, H + 0.5, 812, (X0 + ax0) / 2, Z1 - IN, 0, 0.6, 0.6); faceAt(m, X1 - ax1 + 0.2, H + 0.5, 813, (ax1 + X1) / 2, Z1 - IN, 0, 0.6, 0.6);   // south face (gap = tunnel A mouth)
+  const side = (x, rot, s0, s1) => { faceAt(m, bz0 - Z0 + 0.2, H + 0.5, s0, x, (Z0 + bz0) / 2, rot, 0.6, 0.6); faceAt(m, Z1 - bz1 + 0.2, H + 0.5, s1, x, (bz1 + Z1) / 2, rot, 0.6, 0.6); };
+  const full = (x, rot, sd) => faceAt(m, Z1 - Z0 + 0.6, H + 0.5, sd, x, (Z0 + Z1) / 2, rot, 0.6, 0.6);
+  if (bs < 0) { side(X0 + IN, -Math.PI / 2, 814, 815); if (!o.noE) full(X1 - IN, Math.PI / 2, 817); } else { full(X0 + IN, -Math.PI / 2, 814); side(X1 - IN, Math.PI / 2, 817, 818); }
+  topSurf(m, X0, Z0, X1, Z1, (x, z) => H + 0.05 * tnz(x * 2, z * 2), { stones: 14, tufts: 34 });
+  // tunnel inside: rock walls facing in (thin lod rocks so the tunnel stays wide), dark ceiling with a few roots, lintels over both mouths
+  if (bs < 0) { faceAt(m, Z1 - bz1 + 0.2, TH, 821, ax0 - 0.4, (bz1 + Z1) / 2, Math.PI / 2, 0.5, 0.3); faceAt(m, Z1 - bz0 + 0.2, TH, 822, ax1 + 0.4, (bz0 + Z1) / 2, -Math.PI / 2, 0.5, 0.3);
+    faceAt(m, ax1 - X0 + 0.2, TH, 823, (X0 + ax1) / 2, bz0 - 0.4, 0, 0.5, 0.3); faceAt(m, ax0 - X0 + 0.2, TH, 824, (X0 + ax0) / 2, bz1 + 0.4, Math.PI, 0.5, 0.3); }
+  else { faceAt(m, Z1 - bz0 + 0.2, TH, 821, ax0 - 0.4, (bz0 + Z1) / 2, Math.PI / 2, 0.5, 0.3); faceAt(m, Z1 - bz1 + 0.2, TH, 822, ax1 + 0.4, (bz1 + Z1) / 2, -Math.PI / 2, 0.5, 0.3);
+    faceAt(m, X1 - ax0 + 0.2, TH, 823, (ax0 + X1) / 2, bz0 - 0.4, 0, 0.5, 0.3); faceAt(m, X1 - ax1 + 0.2, TH, 824, (ax1 + X1) / 2, bz1 + 0.4, Math.PI, 0.5, 0.3); }
   const ceil = (x0, z0, x1, z1) => { for (let x = x0; x < x1 - 0.01; x += 1) for (let z = z0; z < z1 - 0.01; z += 1) m.quad([x, TH + 0.25, z], [Math.min(x1, x + 1), TH + 0.25, z], [Math.min(x1, x + 1), TH + 0.25, Math.min(z1, z + 1)], [x, TH + 0.25, Math.min(z1, z + 1)], jit(mix(P.dark, P.cliffD, 0.45 + 0.3 * tnz(x, z)), 0.05), [0, -1, 0]); };
-  ceil(-2.6, -4.1, 1.6, 12.2); ceil(-9.6, -4.1, -2.6, 0.1);
-  for (let i = 0; i < 9; i++) { const z = -3 + i * 1.8, x = -2.2 + R() * 3.4; tube(m, [[x, TH + 0.2, z], [x + 0.2, TH - 0.6 - R() * 0.8, z + 0.2]], [0.12, 0.04], 5, P.barkD); }
-  for (let i = 0; i < 5; i++) { const x = -9 + i * 1.5, z = -3.5 + R() * 3; tube(m, [[x, TH + 0.2, z], [x + 0.1, TH - 0.5 - R() * 0.7, z + 0.1]], [0.1, 0.04], 5, P.barkD); }
-  m.box(-2.7, TH, Z1 - 1.6, 1.7, H, Z1 + 0.2, jit(P.cliffD, 0.05), { top: P.moss, skip: 'b' }); m.box(X0 - 0.2, TH, -4.2, X0 + 1.6, H, 0.2, jit(P.cliffD, 0.05), { top: P.moss, skip: 'b' });
-  for (const [x, z] of [[-0.5, Z1 + 0.1], [X0, -2]]) mossClump(m, x, H - 0.4, z, 1.3);
-  // collision: three solid blocks (walkable top + 2 m grid boxes 0.6 under it), tunnel roof = walkable slabs only
-  m.solidTop(X0, Z0, X1, -4, H); m.solidTop(X0, 0, -2.5, Z1, H); m.solidTop(1.5, -4, X1, Z1, H);
-  m.floor(-2.5, -4, 1.5, Z1, H, H, 0); m.floor(X0, -4, -2.5, 0, H, H, 0);
+  const bx0 = bs < 0 ? X0 : ax1, bx1 = bs < 0 ? ax0 : X1;   // tunnel B x range (outside tunnel A)
+  ceil(ax0 - 0.1, bz0 - 0.1, ax1 + 0.1, Z1 + 0.2); ceil(bx0 - 0.1, bz0 - 0.1, bx1 + 0.1, bz1 + 0.1);
+  const t0 = m.p.length / 9;
+  for (let i = 0; i < 12; i++) { const z = bz0 + 1 + i * (Z1 - bz0 - 2) / 11, x = ax0 + 0.6 + R() * (ax1 - ax0 - 1.2); tube(m, [[x, TH + 0.2, z], [x + 0.2, TH - 0.4 - R() * 0.5, z + 0.2]], [0.12, 0.04], 5, P.barkD); }
+  for (let i = 0; i < 6; i++) { const x = bx0 + 1 + i * (bx1 - bx0 - 2) / 5, z = bz0 + 1 + R() * (bz1 - bz0 - 2); tube(m, [[x, TH + 0.2, z], [x + 0.1, TH - 0.4 - R() * 0.5, z + 0.1]], [0.1, 0.04], 5, P.barkD); }
+  m.nc.push([t0, m.p.length / 9]);
+  m.box(ax0 - 0.2, TH, Z1 - 1.6, ax1 + 0.2, H, Z1 + 0.2, jit(P.cliffD, 0.05), { top: P.moss, skip: 'b' });
+  const sx = bs < 0 ? X0 : X1; m.box(Math.min(sx - 0.2 * bs, sx - 1.6 * bs), TH, bz0 - 0.2, Math.max(sx - 0.2 * bs, sx - 1.6 * bs), H, bz1 + 0.2, jit(P.cliffD, 0.05), { top: P.moss, skip: 'b' });
+  for (const [x, z] of [[(ax0 + ax1) / 2, Z1 + 0.1], [sx, (bz0 + bz1) / 2]]) mossClump(m, x, H - 0.4, z, 1.3);
+  // collision: three solid blocks (walkable top + box 0.6 under it) pushed out 1 m so the rock faces never poke past it; tunnel roof = walkable slabs + thin boxes in the roof only
+  const E = 1.0, xe = o.noE ? 0 : E;
+  if (bs < 0) { m.solidTop(X0 - E, Z0 - E, X1 + xe, bz0 - 0.5, H); m.solidTop(X0 - E, bz1 + 0.5, ax0 - 0.5, Z1 + E, H); m.solidTop(ax1 + 0.5, bz0 - 0.5, X1 + xe, Z1 + E, H); }
+  else { m.solidTop(X0 - E, Z0 - E, X1 + E, bz0 - 0.5, H); m.solidTop(X0 - E, bz0 - 0.5, ax0 - 0.5, Z1 + E, H); m.solidTop(ax1 + 0.5, bz1 + 0.5, X1 + E, Z1 + E, H); }
+  const tb = bs < 0 ? [X0 - E, ax0 - 0.5] : [ax1 + 0.5, X1 + E];
+  m.floor(ax0 - 0.5, bz0 - 0.5, ax1 + 0.5, Z1 + E, H, H, 0); m.floor(tb[0], bz0 - 0.5, tb[1], bz1 + 0.5, H, H, 0);
+  m.colBox(ax0 - 0.5, bz0 - 0.5, ax1 + 0.5, Z1 + E, H - TH - 0.25, TH + 0.25); m.colBox(tb[0], bz0 - 0.5, tb[1], bz1 + 0.5, H - TH - 0.25, TH + 0.25);   // roof slab (blocks flying up through the tunnel ceiling)
   return m; }
 
 // RETREAT RAMP 24 wide, 22 long, 6.5 → 0 along +z (place with rot π/2 so it runs down towards +x); local x +12 = world north side
-function slopeRamp() { R = rng(831); const m = new Mesh(), H = 6.5, L = 22, Wd = 24, hz = z => Math.max(0, H * (1 - (z + L / 2) / L));
+function slopeRamp(L = 22, Wd = 24) { R = rng(831); const m = new Mesh(), H = GH, hz = z => Math.max(0, H * (1 - (z + L / 2) / L));
   topSurf(m, -Wd / 2, -L / 2, Wd / 2, L / 2, (x, z) => hz(z) + 0.04 * tnz(x * 2, z * 2), { stones: 9, tufts: 18, path: (x, z) => x - 1.5 * Math.sin(z * 0.25) });
   rampSide(m, -L / 2, L / 2, Wd / 2, 1, hz, 833); rampSide(m, -L / 2, L / 2, -Wd / 2, -1, hz, 835);
   m.floor(-Wd / 2, -L / 2, Wd / 2, L / 2, H, 0.02);   // ramp (solid below)
@@ -365,10 +378,10 @@ function ridge(seed) { R = rng(seed); const m = new Mesh(), L = 12, D = 6, H = 1
   m.quad([-L / 2, 0, -D], [L / 2, 0, -D], [L / 2, H, -D], [-L / 2, H, -D], P.cliffD, [0, 0, -1]);
   for (const sx of [-1, 1]) m.quad([sx * L / 2, 0, -D], [sx * L / 2, 0, 0.3], [sx * L / 2, H, 0.3], [sx * L / 2, H, -D], P.cliffD, [sx, 0, 0]);
   for (let i = 0; i < 7; i++) { const x = -L / 2 + 0.8 + R() * (L - 1.6), z = -D + 0.8 + R() * (D - 1.2); dome(m, x, H - 0.1, z, 1.0 + R() * 0.8, 0.9 + R() * 0.6, 8, jit(R() < 0.5 ? P.leaf : P.leafD, 0.06), { st: 3, ring: j => jit(j < 2 ? P.leafD : P.leafL, 0.05) }); }
-  m.colBox(-L / 2, -D, L / 2, 1.4, H); return m; }
+  m.colBox(-L / 2, -D, L / 2, 1.4, H + 1.8); return m; }
 
 // STREAM BANKS 22 × 4.4 m (water itself = Map Builder water object): mossy stones, pebbles and reeds along both edges
-function streamBank() { R = rng(841); const m = new Mesh(), L = 22, W = 4.4;
+function streamBank(L = 22, W = 4.4) { R = rng(841); const m = new Mesh();
   for (const sz of [-1, 1]) { for (let x = -L / 2; x < L / 2; x += 0.9 + R() * 0.5) { const z = sz * (W / 2 + (R() - 0.3) * 0.5), r = 0.25 + R() * 0.35; dome(m, x, -0.08, z, r, r * (0.6 + R() * 0.4), 7, jit(R() < 0.6 ? P.stone : P.stoneD, 0.07), { st: 2, ring: j => j > 1 && R() < 0.7 ? jit(P.moss, 0.06) : jit(P.stone, 0.05) }); }
     for (let x = -L / 2 + 0.5; x < L / 2; x += 2.0 + R() * 1.2) { const z = sz * (W / 2 + 0.3 + R() * 0.6); mossClump(m, x, 0, z, 0.7); if (R() < 0.6) for (let f = 0; f < 5; f++) { const a = R() * 6.28; tube(m, [[x + Math.cos(a) * 0.1, 0, z + Math.sin(a) * 0.1], [x + Math.cos(a) * 0.2, 0.7 + R() * 0.5, z + Math.sin(a) * 0.2]], [0.035, 0.015], 4, jit(R() < 0.5 ? P.leafD : P.leafL, 0.08)); } } }
   for (let i = 0; i < 26; i++) dome(m, (R() - 0.5) * L, -0.05, (R() - 0.5) * (W - 0.8), 0.12 + R() * 0.12, 0.08, 6, jit(R() < 0.5 ? P.stone : P.cream, 0.06), { st: 2 });
@@ -425,7 +438,7 @@ function rail() { R = rng(37); const m = new Mesh(), L = 4;
 function planter() { R = rng(41); const m = new Mesh(); m.box(-1, 0, -0.4, 1, 0.6, 0.4, jit(P.wood, 0.05), { top: P.dirt }); m.box(-1.05, 0.55, -0.45, 1.05, 0.65, 0.45, P.woodD, { skip: 'b' });
   for (let i = 0; i < 9; i++) { const x = -0.8 + R() * 1.6, z = -0.25 + R() * 0.5; dome(m, x, 0.6, z, 0.2 + R() * 0.1, 0.25, 6, jit(P.leaf, 0.1), { st: 2 }); orb(m, x + 0.05, 0.9 + R() * 0.1, z, 0.08, R() < 0.5 ? P.petal : P.petalY); }
   m.colBox(-1, -0.4, 1, 0.4, 0.65); return m; }
-function trunkPillar() { R = rng(43); const m = new Mesh(), H = 6;
+function trunkPillar() { R = rng(43); const m = new Mesh(), H = GH - 0.5;
   const pts = [], rs = []; for (let i = 0; i <= 8; i++) { pts.push([0.25 * Math.sin(i * 0.9), H * i / 8, 0.2 * Math.cos(i * 0.7)]); rs.push(1.0 - i * 0.04 + (i === 8 ? 0.15 : 0)); } tube(m, pts, rs, 12, P.bark, { top: P.barkL, bump: 0.2 });
   for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.3; tube(m, [[Math.cos(a) * 0.6, 1.4, Math.sin(a) * 0.6], [Math.cos(a) * 1.3, 0.5, Math.sin(a) * 1.3], [Math.cos(a) * 2.1, 0.05, Math.sin(a) * 2.1]], [0.45, 0.3, 0.08], 6, P.barkD, { top: P.moss }); }
   for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; tube(m, [[0, H - 0.6, 0], [Math.cos(a) * 1.2, H - 0.2, Math.sin(a) * 1.2], [Math.cos(a) * 1.8, H, Math.sin(a) * 1.8]], [0.4, 0.3, 0.22], 6, P.bark); }
@@ -447,7 +460,7 @@ function banner(inv) { R = rng(53 + (inv ? 1 : 0)); const K1 = inv ? P.red : P.l
 
 // ---------- 2b. giant bridge trees ----------
 // big anchor tree: trunk + roots + canopy clumps + a flat branch arm at deck height (+x side) that holds the bridge end
-function giantTree(seed, flip) { R = rng(seed); const m = new Mesh(), DY = 6.5;
+function giantTree(seed, flip) { R = rng(seed); const m = new Mesh(), DY = GH;
   const tp = [], tr = []; for (let i = 0; i <= 8; i++) { tp.push([0.5 * Math.sin(i * 0.6 + seed), 11 * i / 8, 0.4 * Math.cos(i * 0.5)]); tr.push(2.4 - i * 0.16); } tube(m, tp, tr, 14, P.bark, { top: P.barkL, bump: 0.25 });
   for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + 0.2; tube(m, [[Math.cos(a) * 1.6, 2.2, Math.sin(a) * 1.6], [Math.cos(a) * 2.8, 0.8, Math.sin(a) * 2.8], [Math.cos(a) * 4.2, 0.1, Math.sin(a) * 4.2], [Math.cos(a) * 5.2, -0.1, Math.sin(a) * 5.2]], [0.9, 0.6, 0.35, 0.1], 7, P.barkD, { top: P.moss }); }
   const top = tp[8], limbs = [[2.2, 15.5, 1.0], [-2.4, 16, -0.8], [0.6, 17.5, -2.2], [-0.5, 15, 2.4], [3.4, 13, -1.5]];
@@ -481,15 +494,15 @@ function rootArch() { R = rng(59); const m = new Mesh(), S = 4.5, H = 5.5;
   for (const s of [-1, 1]) m.colBox(s * S - 1.1, -1.1, s * S + 1.1, 1.1, 4); return m; }
 function rootSeg() { R = rng(61); const m = new Mesh(); tube(m, [[-3, -0.4, 0], [-1.5, 0.35, 0.2], [0, 0.55, -0.1], [1.5, 0.4, 0.15], [3, -0.3, 0]], [0.55, 0.6, 0.62, 0.55, 0.4], 8, P.bark, { top: P.moss });
   tube(m, [[0.4, 0.5, 0], [1.2, 0.2, 0.9], [2, -0.1, 1.5]], [0.3, 0.2, 0.08], 6, P.barkD, { top: P.moss }); m.colBox(-2.8, -0.6, 2.8, 0.6, 1.0); return m; }
-function caveMouth(open) { R = rng(67); const m = new Mesh(), W = 3.2, H = 3.8;
+function caveMouth(open, W = 3.2, H = 3.8) { R = rng(67); const m = new Mesh();
   for (let i = 0; i <= 12; i++) { const t = i / 12, a = Math.PI * t, x = -Math.cos(a) * W, y = Math.sin(a) * H * 0.85 + (t > 0.15 && t < 0.85 ? 0.6 : 0), s = 0.9 + R() * 0.5, c = new Mesh();
     c.box(-s / 2, -s / 2, -0.7, s / 2, s / 2, 0.6, jit(R() < 0.75 ? P.stone : P.stoneD, 0.07), { top: P.moss, skip: '' }); c.rotAxis([0, 0, 1], a + R() * 0.3).move(x, Math.max(s / 2, y), 0); m.add(c); }
   if (!open) m.quad([-W + 0.4, 0, -0.65], [W - 0.4, 0, -0.65], [W - 0.6, H * 0.8, -0.65], [-W + 0.6, H * 0.8, -0.65], P.dark, [0, 0, 1]);
   if (!open) m.tri([-W + 0.6, H * 0.8, -0.65], [W - 0.6, H * 0.8, -0.65], [0, H + 0.2, -0.65], P.dark, [0, 0, 1]);
   tube(m, [[-W - 1.2, 0, 0.6], [-W + 0.2, H * 0.9, 0.7], [0, H + 1.0, 0.75], [W - 0.2, H * 0.9, 0.7], [W + 1.2, 0, 0.6]], [0.5, 0.45, 0.42, 0.45, 0.5], 8, P.bark, { top: P.moss });
-  for (let i = 0; i < 5; i++) tube(m, [[-1.6 + i * 0.8, H + 0.5, 0.8], [-1.6 + i * 0.8, H - 0.8 - R() * 0.9, 0.9]], [0.06, 0.03], 4, P.leaf);
+  { const t0 = m.p.length / 9; for (let i = 0; i < 5; i++) tube(m, [[-1.6 + i * 0.8, H + 0.5, 0.8], [-1.6 + i * 0.8, H - 0.5 - R() * 0.5, 0.9]], [0.06, 0.03], 4, P.leaf); m.nc.push([t0, m.p.length / 9]); }
   mossClump(m, -1.4, H + 0.8, 0.5, 1.1); mossClump(m, 1.3, H + 0.7, 0.5, 1.0);
-  m.colBox(-W - 0.8, -0.7, -W + 0.4, 0.7, 3); m.colBox(W - 0.4, -0.7, W + 0.8, 0.7, 3); return m; }
+  m.colBox(-W - 0.8, -0.7, -W + 0.4, 0.7, H * 0.8); m.colBox(W - 0.4, -0.7, W + 0.8, 0.7, H * 0.8); return m; }
 function lanternPost() { R = rng(71); const m = new Mesh(); seg(m, [0, 0, 0], [0, 3.2, 0], 0.18, 0.18, P.woodD); tube(m, [[0, 2.9, 0], [0.5, 3.15, 0], [0.9, 3.0, 0]], [0.07, 0.06, 0.05], 5, P.woodD);
   seg(m, [0.9, 3.0, 0], [0.9, 2.65, 0], 0.03, 0.03, P.dark); m.box(0.7, 2.05, -0.2, 1.1, 2.65, 0.2, P.woodD, { skip: '' }); orb(m, 0.9, 2.33, 0, 0.17, P.gold); m.cyl(0.9, 2.65, 0, 0.3, 2.9, 0.001, 4, P.leafD, { a0: Math.PI / 4 });
   mossClump(m, 0, 0, 0, 0.6); return m; }
@@ -528,18 +541,114 @@ function signpost() { R = rng(103); const m = new Mesh(); seg(m, [0, 0, 0], [0, 
   arrow(2.2, 1, 1.2, P.woodL); arrow(1.65, -1, 1.0, P.wood);
   m.quad([0.5, 2.2, 0.08], [0.65, 2.32, 0.08], [0.8, 2.2, 0.08], [0.65, 2.08, 0.08], P.leaf, [0, 0, 1]); mossClump(m, 0, 0, 0, 0.5); return m; }
 
+
+// ---------- round 3 (user 2026-12-03: "longer + wider bridge, logical world, OW / Valorant / BF level principles") ----------
+// BRIDGE SPAN L × W (bridge runs along x): planks across, 3 stringers + living-root edge beams under it, moss on the edges. Top at y 0.9 (place at GH - 0.9).
+function span(L = 14, W = 28) { R = rng(901); const m = new Mesh(), H = 0.9;
+  for (let x = -L / 2; x < L / 2 - 0.01; x += 0.5) { const k = jit(R() < 0.3 ? P.woodL : P.wood, 0.07), e = (R() - 0.5) * 0.12; m.box(x + 0.03, H - 0.18, -W / 2 + e, x + 0.47, H, W / 2 + e * 0.5, k, { top: k, skip: '' }); }
+  for (const z of [-W / 2 + 1.2, -W / 4, 0, W / 4, W / 2 - 1.2]) m.box(-L / 2, 0.2, z - 0.3, L / 2, H - 0.18, z + 0.3, P.woodD, { skip: '' });
+  for (let x = -L / 2 + 1; x < L / 2; x += 3) m.box(x - 0.2, 0.05, -W / 2 + 0.6, x + 0.2, 0.3, W / 2 - 0.6, P.woodD, { skip: '' });
+  for (const sz of [-1, 1]) { tube(m, [[-L / 2 - 0.2, 0.35, sz * (W / 2 - 0.1)], [-L / 4, 0.3, sz * (W / 2 + 0.05)], [L / 4, 0.38, sz * (W / 2)], [L / 2 + 0.2, 0.33, sz * (W / 2 - 0.1)]], [0.45, 0.42, 0.44, 0.45], 9, P.bark, { top: P.moss });
+    for (let x = -L / 2 + 1; x < L / 2; x += 2.6 + R()) mossClump(m, x, 0.6, sz * (W / 2 + 0.1), 0.8); }
+  m.floor(-L / 2, -W / 2, L / 2, W / 2, H, H, 0); return m; }
+// BRIDGE PAVILION W × D: 6 posts, waist walls on both ends (break the long E-W line), leaf roof 4.2..5.6, lanterns. Roof = exposed flyer perch.
+function pavilion(W = 10, D = 7) { R = rng(903); const m = new Mesh(), PH = 4.2;
+  for (const x of [-W / 2, 0, W / 2]) for (const z of [-D / 2, D / 2]) { if (x === 0) continue; m.bx(x, 0, z, 0.6, PH, 0.6, jit(P.woodD, 0.05)); tube(m, [[x, 0, z], [x + 0.5, 0.1, z + 0.4 * Math.sign(z)], [x + 0.9, 0, z + 0.8 * Math.sign(z)]], [0.3, 0.2, 0.08], 6, P.bark, { top: P.moss }); }
+  for (const x of [-W / 2, W / 2]) { m.box(x - 0.35, 0, -D / 2 + 0.3, x + 0.35, 1.25, D / 2 - 0.3, jit(P.wood, 0.05), { top: P.woodL }); for (let z = -D / 2 + 0.8; z < D / 2 - 0.5; z += 1.1) dome(m, x, 1.25, z, 0.45, 0.35, 7, jit(P.leaf, 0.08), { st: 2 }); }
+  for (const z of [-D / 2, D / 2]) m.box(-W / 2 - 0.3, PH - 0.4, z - 0.25, W / 2 + 0.3, PH, z + 0.25, P.woodD, { skip: '' });
+  const nu = 14, nv = 8, rw = W + 2.4, rd = D + 2.6, pt = (u, v) => { const x = -rw / 2 + rw * u, z = (v - 0.5) * rd, y = PH + 0.1 + 1.4 * (1 - Math.abs(v - 0.5) * 2) + 0.15 * Math.sin(Math.PI * u); return [x, y, z]; };
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const k = jit((i + j) % 2 ? P.leaf : P.leafL, 0.05); m.quad(pt(i / nu, j / nv), pt((i + 1) / nu, j / nv), pt((i + 1) / nu, (j + 1) / nv), pt(i / nu, (j + 1) / nv), k, [0, 1, 0]); m.quad(pt(i / nu, j / nv), pt((i + 1) / nu, j / nv), pt((i + 1) / nu, (j + 1) / nv), pt(i / nu, (j + 1) / nv), P.leafD, [0, -1, 0]); }
+  tube(m, Array.from({ length: 8 }, (_, i) => pt(i / 7, 0.5)).map(p => [p[0], p[1] + 0.05, p[2]]), new Array(8).fill(0.12), 6, P.woodD);
+  for (const x of [-W / 4, W / 4]) { seg(m, [x, PH, 0], [x, PH - 0.9, 0], 0.04, 0.04, P.dark); orb(m, x, PH - 1.1, 0, 0.26, P.gold); }
+  for (const x of [-W / 2, W / 2]) for (const z of [-D / 2, D / 2]) m.colBox(x - 0.35, z - 0.35, x + 0.35, z + 0.35, PH);
+  for (const x of [-W / 2, W / 2]) m.colBox(x - 0.4, -D / 2 + 0.3, x + 0.4, D / 2 - 0.3, 1.3);
+  m.colBox(-W / 2 - 0.6, -D / 2 - 0.6, W / 2 + 0.6, D / 2 + 0.6, 1.3, PH); m.floor(-W / 2 - 0.6, -D / 2 - 0.6, W / 2 + 0.6, D / 2 + 0.6, PH + 1.3, PH + 1.3, 0);
+  return m; }
+// HEDGE BOX 3 × 1 × 1.4: planter box with a trimmed hedge = waist cover on the deck / terrace
+function hedgeBox() { R = rng(905); const m = new Mesh(); m.box(-1.5, 0, -0.5, 1.5, 0.8, 0.5, jit(P.wood, 0.05), { top: P.dirt }); m.box(-1.55, 0.75, -0.55, 1.55, 0.85, 0.55, P.woodD, { skip: 'b' });
+  for (let x = -1.2; x <= 1.21; x += 0.6) dome(m, x + (R() - 0.5) * 0.1, 0.8, 0, 0.5, 0.65, 8, jit(R() < 0.5 ? P.leaf : P.leafD, 0.06), { st: 3, ring: j => jit(j < 2 ? P.leafD : P.leafL, 0.05) });
+  m.colBox(-1.6, -0.6, 1.6, 0.6, 1.45); return m; }
+// MARKET STALL W × D (counter faces +z): counter, posts, flat leaf roof RH..RH+0.5 with overhead collision (stops steep shots from the bridge), goods
+function marketStall(W = 6, D = 4, RH = 3.2) { R = rng(907); const m = new Mesh();
+  m.box(-W / 2 + 0.2, 0, D / 2 - 1.0, W / 2 - 0.2, 1.05, D / 2 - 0.2, jit(P.wood, 0.05), { top: P.woodL }); m.box(-W / 2 + 0.15, 1.0, D / 2 - 1.05, W / 2 - 0.15, 1.12, D / 2 - 0.15, P.woodD);
+  for (const x of [-W / 2 + 0.2, W / 2 - 0.2]) for (const z of [-D / 2 + 0.2, D / 2 - 0.2]) seg(m, [x, 0, z], [x, RH + (z < 0 ? 0.35 : 0), z], 0.16, 0.16, P.woodD);
+  const nu = 10, nv = 6, rw = W + 1.0, rd = D + 1.4, pt = (u, v) => [-rw / 2 + rw * u, RH + 0.35 * (1 - v) + 0.12 * Math.sin(Math.PI * u) + 0.08 * Math.sin(u * 17), (v - 0.5) * rd];
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const k = jit((i + j) % 2 ? P.leaf : P.leafL, 0.06); m.quad(pt(i / nu, j / nv), pt((i + 1) / nu, j / nv), pt((i + 1) / nu, (j + 1) / nv), pt(i / nu, (j + 1) / nv), k, [0, 1, 0]); m.quad(pt(i / nu, j / nv), pt((i + 1) / nu, j / nv), pt((i + 1) / nu, (j + 1) / nv), pt(i / nu, (j + 1) / nv), P.leafD, [0, -1, 0]); }
+  for (let i = 0; i < 5; i++) { const x = -W / 2 + 0.9 + i * (W - 1.8) / 4; m.box(x - 0.3, 1.12, D / 2 - 0.85, x + 0.3, 1.4, D / 2 - 0.35, P.woodL, { skip: '' }); orb(m, x, 1.52, D / 2 - 0.6, 0.15, [P.petal, P.gold, P.leafL, P.teal, P.cap][i]); }
+  for (const x of [-W / 2 + 0.8, W / 2 - 1.2]) { m.box(x - 0.45, 0, -D / 2 + 0.4, x + 0.45, 0.9, -D / 2 + 1.3, jit(P.wood, 0.05), { top: P.woodL }); }
+  m.colBox(-W / 2 + 0.2, D / 2 - 1.0, W / 2 - 0.2, D / 2 - 0.2, 1.12); m.colBox(-rw / 2, -rd / 2, rw / 2, rd / 2, 0.55, RH);
+  for (const x of [-W / 2 + 0.8, W / 2 - 1.2]) m.colBox(x - 0.45, -D / 2 + 0.4, x + 0.45, -D / 2 + 1.3, 0.9);
+  return m; }
+// WAGON SHED W × D, open front (+z): plank back wall, short side walls, lean-to roof 4.6 → 3.8 (walk-in roofed pocket out of the bridge's sight)
+function shed(W = 10, D = 6) { R = rng(909); const m = new Mesh(), HB = 4.6, HF = 3.8;
+  for (let x = -W / 2; x < W / 2 - 0.01; x += 0.5) m.box(x + 0.02, 0, -D / 2, x + 0.48, 2.8 + R() * 0.15, -D / 2 + 0.25, jit(R() < 0.4 ? P.woodL : P.wood, 0.06), { skip: 'b' });
+  for (const sx of [-1, 1]) for (let z = -D / 2; z < -D / 2 + 2.4; z += 0.5) m.box(sx * W / 2 - 0.12, 0, z + 0.02, sx * W / 2 + 0.12, 2.6, z + 0.48, jit(P.wood, 0.06), { skip: 'b' });
+  for (const x of [-W / 2, -W / 6, W / 6, W / 2]) { seg(m, [x, 0, D / 2 - 0.2], [x, HF, D / 2 - 0.2], 0.2, 0.2, P.woodD); seg(m, [x, 0, -D / 2 + 0.1], [x, HB, -D / 2 + 0.1], 0.2, 0.2, P.woodD); }
+  const ry = z => HB + (HF - HB) * (z + D / 2) / D;
+  for (let x = -W / 2 - 0.5; x < W / 2 + 0.49; x += 0.5) { const k = jit(R() < 0.5 ? P.leaf : P.leafD, 0.06); m.quad([x, ry(-D / 2 - 0.5) + 0.1, -D / 2 - 0.5], [x + 0.5, ry(-D / 2 - 0.5) + 0.1, -D / 2 - 0.5], [x + 0.5, ry(D / 2 + 0.7), D / 2 + 0.7], [x, ry(D / 2 + 0.7), D / 2 + 0.7], k, [0, 1, 0.2]); m.quad([x, ry(-D / 2 - 0.5), -D / 2 - 0.5], [x + 0.5, ry(-D / 2 - 0.5), -D / 2 - 0.5], [x + 0.5, ry(D / 2 + 0.7) - 0.15, D / 2 + 0.7], [x, ry(D / 2 + 0.7) - 0.15, D / 2 + 0.7], P.woodD, [0, -1, 0]); }
+  m.colBox(-W / 2 - 0.1, -D / 2 - 0.1, W / 2 + 0.1, -D / 2 + 0.35, 2.9); for (const sx of [-1, 1]) m.colBox(sx * W / 2 - 0.2, -D / 2, sx * W / 2 + 0.2, -D / 2 + 2.4, 2.6);
+  for (const x of [-W / 2, W / 2]) m.colBox(x - 0.25, D / 2 - 0.45, x + 0.25, D / 2 + 0.05, HF);
+  m.colBox(-W / 2 - 0.5, -D / 2 - 0.5, W / 2 + 0.5, D / 2 + 0.7, 0.6, HF); m.floor(-W / 2 - 0.5, -D / 2 - 0.5, W / 2 + 0.5, D / 2 + 0.7, HF + 0.6, HF + 0.6, 0);
+  return m; }
+// FALLEN GIANT TRUNK L m (storm-felled, the defenders' outer line): log you can hop onto
+function fallenTrunk(L = 10) { R = rng(911); const m = new Mesh(), r = 1.25;
+  const pts = [], rs = []; for (let i = 0; i <= 8; i++) { pts.push([-L / 2 + L * i / 8, r - 0.15 + 0.08 * Math.sin(i * 1.3), 0.12 * Math.sin(i * 0.9)]); rs.push(r * (1 - i * 0.02)); } tube(m, pts, rs, 14, P.bark, { top: P.moss, bump: 0.15 });
+  for (const x of [-L / 2, L / 2]) { m.cyl(x, r - 0.15, 0, 0.001, r - 0.15, 0.001, 4, P.woodL); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; tube(m, [[x, r - 0.15 + Math.sin(a) * r * 0.8, Math.cos(a) * r * 0.8], [x + Math.sign(x) * 0.5, r - 0.15 + Math.sin(a) * r * 0.6, Math.cos(a) * r * 0.6]], [0.3, 0.15], 6, P.woodL); } }
+  for (let i = 0; i < 3; i++) { const x = -L / 3 + i * L / 3; tube(m, [[x, r * 1.8, 0], [x + 0.4, r * 2.4, 0.3], [x + 0.9, r * 2.7, 0.5]], [0.3, 0.2, 0.1], 6, P.barkD, { top: P.moss }); mossClump(m, x + 0.6, r * 1.9, -0.3, 1.0); }
+  for (let i = 0; i < 6; i++) { const x = -L / 2 + 0.8 + i * (L - 1.6) / 5; m.cyl(x, 0, r * 0.95, 0.05, 0.3, 0.04, 5, P.cream); dome(m, x, 0.3, r * 0.95, 0.2, 0.12, 6, i % 2 ? P.teal : P.cap, { st: 2 }); }
+  m.solidTop(-L / 2 - 0.2, -r - 0.1, L / 2 + 0.2, r + 0.1, 2.35); return m; }
+// UPTURNED ROOT PLATE of the fallen tree (7 m disc, 6 m tall): west-lane landmark. Disc in the x = 0 plane.
+function rootPlate() { R = rng(913); const m = new Mesh(), Rr = 3.4, cy = 3.0;
+  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, r = Rr * (0.85 + R() * 0.3); tube(m, [[0, cy, 0], [0.3, cy + Math.sin(a) * r * 0.5, Math.cos(a) * r * 0.5], [-0.2 + R() * 0.4, cy + Math.sin(a) * r, Math.cos(a) * r], [-0.6 - R() * 0.6, Math.max(0.2, cy + Math.sin(a) * r * 1.15), Math.cos(a) * r * 1.15]], [0.55, 0.45, 0.25, 0.08], 7, i % 2 ? P.bark : P.barkD, { top: P.moss }); }
+  m.cyl(0.45, cy, 0, 0.001, cy, 0.001, 3, P.dirt); const d = new Mesh(); d.cyl(0, 0, 0, Rr * 0.9, 1.1, Rr * 0.8, 16, jit(P.dirt, 0.05), { top: P.dirt, bottom: 1 }); d.rotAxis([0, 0, 1], Math.PI / 2).move(0.6, cy, 0); m.add(d);
+  for (let i = 0; i < 5; i++) dome(m, 0.3 + R() * 0.5, cy - 2 + R() * 4, (R() - 0.5) * 5, 0.5 + R() * 0.4, 0.4, 7, jit(P.moss, 0.06), { st: 2 });
+  for (let i = 0; i < 6; i++) { const z = (R() - 0.5) * 5; tube(m, [[0, cy + 1 + R(), z], [0.1, cy - 0.5 - R(), z + 0.1]], [0.06, 0.03], 4, P.leaf); }
+  m.colBox(-1.2, -Rr - 0.4, 1.6, Rr + 0.4, 6.2); return m; }
+// BARRICADE L m: sharpened stakes leaning towards +z (the attackers), crossed logs behind (defender-built)
+function barricade(L = 6) { R = rng(915); const m = new Mesh();
+  tube(m, [[-L / 2, 0.55, -0.3], [0, 0.6, -0.35], [L / 2, 0.55, -0.3]], [0.32, 0.32, 0.32], 8, P.barkL, { top: P.moss }); tube(m, [[-L / 2, 1.15, -0.5], [0, 1.2, -0.55], [L / 2, 1.15, -0.5]], [0.26, 0.26, 0.26], 8, P.bark);
+  for (let x = -L / 2 + 0.3; x < L / 2; x += 0.55) { const l = 2.0 + R() * 0.4, tx = x + (R() - 0.5) * 0.2; seg(m, [tx, 0, -0.6], [tx, l * 0.8, 0.6], 0.16, 0.16, jit(R() < 0.5 ? P.bark : P.barkL, 0.06)); m.cyl(tx, l * 0.8, 0.6, 0.11, l * 0.8 + 0.35, 0.001, 5, P.woodL); }
+  for (const x of [-L / 2 + 0.6, L / 2 - 0.6]) seg(m, [x, 0, -1.3], [x, 1.4, -0.4], 0.18, 0.18, P.woodD);
+  m.colBox(-L / 2, -0.9, L / 2, 0.8, 1.7); return m; }
+// PAVISE: invader siege mantlet 3 m (board + red cloth + prop leg), cover outside the camp exits
+function pavise() { R = rng(917); const m = new Mesh(); const b = new Mesh();
+  for (let x = -1.5; x < 1.49; x += 0.3) b.box(x + 0.02, 0, -0.1, x + 0.28, 2.2 + (R() - 0.5) * 0.1, 0.1, jit(P.wood, 0.06), { skip: 'b' });
+  b.box(-1.55, 1.5, -0.16, 1.55, 1.7, 0.16, P.woodD, { skip: '' }); b.box(-1.55, 0.4, -0.16, 1.55, 0.6, 0.16, P.woodD, { skip: '' }); b.quad([-0.9, 2.0, 0.13], [0.9, 2.0, 0.13], [0.9, 0.7, 0.13], [-0.9, 0.7, 0.13], P.red, [0, 0, 1]); b.quad([-0.3, 1.8, 0.14], [0.3, 1.8, 0.14], [0.3, 0.9, 0.14], [-0.3, 0.9, 0.14], P.cream, [0, 0, 1]);
+  b.rotAxis([1, 0, 0], -0.15); m.add(b); for (const x of [-1, 1]) seg(m, [x, 0, -1.0], [x, 1.7, -0.1], 0.12, 0.12, P.woodD);
+  m.colBox(-1.6, -0.35, 1.6, 0.35, 2.2); return m; }
+// TIPPED CART (on its side, defenders dragged it across the road)
+function cartTipped() { R = rng(919); const m = new Mesh(), L = 4, Hh = 2.0;
+  m.box(-L / 2, 0, -0.9, L / 2, Hh, -0.7, jit(P.wood, 0.05)); for (const z of [-0.8, 0.5]) m.box(-L / 2, 0, z, L / 2, 0.25, z + 0.3, P.woodD, { skip: '' });
+  for (let y = 0.1; y < Hh; y += 0.45) m.box(-L / 2, y, -0.7, L / 2, y + 0.35, 0.6, jit(P.woodL, 0.06), { skip: 'k' });
+  for (const x of [-L / 2 + 0.7, L / 2 - 0.7]) { const w = new Mesh(); w.cyl(0, 0, 0, 0.75, 0.18, 0.75, 14, P.woodD, { bottom: 1 }); w.cyl(0, 0.18, 0, 0.18, 0.4, 0.18, 8, P.wood); w.move(x, Hh * 0.2, 0.85); m.add(w); }
+  for (let i = 0; i < 3; i++) m.bx(-1 + i * 1.1, 0, 1.4 + (i % 2) * 0.4, 0.8, 0.6, 0.7, jit(P.cream, 0.05));
+  m.colBox(-L / 2 - 0.1, -1.0, L / 2 + 0.1, 1.9, Hh + 0.2); return m; }
+// SPLIT ROCK 14 × 12 × 6: a boulder fallen from the cliff, cracked in two (separates the road from the east lane, hides the camp from the bridge)
+function splitRock() { R = rng(921); const m = new Mesh();
+  for (const [cx, cz, r, h] of [[-3.4, -1, 4.0, 5.6], [3.2, 0.6, 3.8, 5.0], [-4.6, 3.2, 2.4, 3.0], [4.8, -3.2, 2.2, 2.6], [0.4, -4.0, 2.4, 2.8], [-0.6, 4.0, 2.2, 2.2]]) { const c = new Mesh();
+    dome(c, 0, 0, 0, r, h, 11, jit(R() < 0.5 ? P.cliffS : P.cliffD, 0.05), { st: 5, ring: j => j > 3 ? jit(P.moss, 0.06) : jit(R() < 0.6 ? P.cliffS : P.stone, 0.04) }); c.rotAxis([0, 1, 0], R() * 6).move(cx, -0.2, cz); m.add(c); }
+  for (let i = 0; i < 8; i++) { const a = R() * 6.28; mossClump(m, Math.cos(a) * 3, 4 + R(), Math.sin(a) * 2.5, 1.2); }
+  for (let i = 0; i < 6; i++) { const x = (R() - 0.5) * 10; tube(m, [[x, 5.2, (R() - 0.5) * 4], [x + 0.3, 3 + R(), 4.6], [x + 0.4, 1, 5.2]], [0.3, 0.2, 0.06], 6, P.barkD, { top: P.moss }); }
+  m.solidTop(-7.6, -5.8, 7.4, 5.6, 5.4); return m; }
+// CLIFF STAIR: rock spur with steps against a 7.5 m face (top at local -z), W wide, L run. Exposed attacker route onto the terrace.
+function cliffStair(W = 5, L = 16) { R = rng(923); const m = new Mesh(), H = GH, n = Math.round(H / 0.3), sd = L / n, hz = z => Math.max(0, H * (L / 2 - z) / L);
+  for (let i = 0; i < n; i++) { const z1 = L / 2 - i * sd, top = (i + 1) * H / n, k = jit(i % 2 ? P.stone : P.stoneD, 0.05); m.box(-W / 2 + 0.1, top - 0.3, z1 - sd - 0.03, W / 2 - 0.1, top, z1, k, { top: jit(R() < 0.5 ? P.stone : P.moss, 0.05), skip: 'b' }); }
+  rampSide(m, -L / 2, L / 2, W / 2, 1, hz, 925); rampSide(m, -L / 2, L / 2, -W / 2, -1, hz, 927);
+  for (const sx of [-1, 1]) for (let i = 0; i <= 4; i++) { const z = L / 2 - i * L / 4, y = hz(z); if (y < 0.5) continue; seg(m, [sx * (W / 2 - 0.2), y, z], [sx * (W / 2 - 0.2), y + 1.0, z], 0.12, 0.12, P.woodD); }
+  m.floor(-W / 2, -L / 2, W / 2, L / 2, H, 0.02); return m; }
+
 // ---------- list ----------
 const A = []; const add = (id, name, mesh, o = {}) => A.push({ id, name, mesh, col: o.col == null ? 1 : o.col, ns: o.ns || 0, cat: o.cat || 'prop', grp: o.grp, ao: o.ao == null ? 1 : o.ao, auto: o.auto, maxY: o.maxY });
-add('trunk_wall', 'Hollow Trunk Wall (90° arc, r10 h12)', trunkWall(), { cat: 'build', grp: 1, maxY: 9.5 });
-add('trunk_door', 'Hollow Trunk Doorway (90° arc, 4m arch)', trunkDoor(), { cat: 'build', grp: 1, maxY: 9.5 });
-add('trunk_door_s', 'Hollow Trunk Doorway, opening +15° (90° arc)', trunkDoor(0, 15 * Math.PI / 180), { cat: 'build', grp: 1, maxY: 9.5 });
-add('trunk_door_n', 'Hollow Trunk Doorway, opening -15° (90° arc)', trunkDoor(0, -15 * Math.PI / 180), { cat: 'build', grp: 1, maxY: 9.5 });
+add('trunk_wall', 'Hollow Trunk Wall (90° arc, r15 h15)', trunkWall(), { cat: 'build', grp: 1, maxY: 12 });
+add('trunk_door', 'Hollow Trunk Doorway (90° arc, 6m arch)', trunkDoor(), { cat: 'build', grp: 1, maxY: 12 });
+add('trunk_door_s', 'Hollow Trunk Doorway, opening +28° (90° arc, 7.5m wide)', trunkDoor(0, 28 * Math.PI / 180, 0.25), { cat: 'build', grp: 1, maxY: 12 });
+add('trunk_door_n', 'Hollow Trunk Doorway, opening -28° (90° arc, 7.5m wide)', trunkDoor(0, -28 * Math.PI / 180, 0.25), { cat: 'build', grp: 1, maxY: 12 });
 add('wall_stair_s', 'Wall Stair grown from trunk (S half, origin = trunk centre)', wallStair(1), { cat: 'build', grp: 1, col: 0 });
 add('wall_stair_n', 'Wall Stair grown from trunk (N half, origin = trunk centre)', wallStair(-1), { cat: 'build', grp: 1, col: 0 });
 add('balcony', 'Gate Balcony 6.5m (origin = trunk centre)', balcony(), { cat: 'build', grp: 1, col: 0 });
 add('root_knot', 'Root Knot Cover (1.3m)', rootKnot(), { cat: 'tree', grp: 1 });
 add('barrels', 'Supply Barrels', barrels(), { grp: 1 });
-add('trunk_gate', 'Hollow Trunk Bridge Gate (90° arc, opening at 6.5m)', trunkDoor(6.5), { cat: 'build', grp: 1, auto: 0 });   // hand boxes: autoCol has one span per cell and would fill the raised opening
+add('trunk_gate', 'Hollow Trunk Bridge Gate (90° arc, 12.6m opening at 7.5m)', trunkDoor(GH, 0, 0.42, 4.6, 1.6), { cat: 'build', grp: 1, auto: 0 });   // hand boxes: autoCol has one span per cell and would fill the raised opening
 add('stair_curve', 'Curved Tree Stair R (6m, origin = top)', stairCurve(0), { cat: 'build', grp: 1, col: 0 });
 add('stair_curve_l', 'Curved Tree Stair L (6m, origin = top)', stairCurve(1), { cat: 'build', grp: 1, col: 0 });
 add('landing', 'Round Tree Landing (6m)', landing(), { cat: 'build', grp: 1 });
@@ -561,7 +670,7 @@ add('cliff_low', 'Mossy Rock Bank 6m (3.5m high)', cliffFace(6, 3.5, 305), { cat
 add('root_arch', 'Giant Root Arch (9m span)', rootArch(), { cat: 'tree', grp: 3 });
 add('root_seg', 'Thick Root Segment 6m', rootSeg(), { cat: 'tree', grp: 3 });
 add('cave_mouth', 'Root Cave Entrance', caveMouth(), { cat: 'rock', grp: 3 });
-add('cave_open', 'Root Cave Entrance (open, for tunnels)', caveMouth(1), { cat: 'rock', grp: 3 });
+add('cave_open', 'Root Cave Entrance (open, 8m wide 5.4m high, for tunnels)', caveMouth(1, 4.1, 5.0), { cat: 'rock', grp: 3 });
 add('lantern_post', 'Elf Lantern Post', lanternPost(), { cat: 'light', grp: 3, col: 0 });
 add('glow_mush', 'Glowing Mushroom Patch', glowPatch(), { cat: 'plant', grp: 3, col: 0, ns: 1 });
 add('giant_mush', 'Giant Mushroom (shelter cover)', giantMush(), { cat: 'plant', grp: 4 });
@@ -569,14 +678,30 @@ add('leaf_stall', 'Leaf-Roof Market Stall', leafStall(), { grp: 4 });
 add('crate', 'Elf Market Crate', crate(), { grp: 4 });
 add('stone_lantern', 'Carved Stone Lantern', stoneLantern(), { cat: 'light', grp: 4 });
 add('rune_stone', 'Glowing Rune Stone', runeStone(), { cat: 'rock', grp: 4 });
-add('stair_landing', 'Tree Stair Landing 8x7 (2m, face-off deck)', stairLanding(), { cat: 'build', grp: 1 });
-add('stair_short', 'Short Root Stair 4 wide (2m rise, 3.4m run)', shortFlight(), { cat: 'build', grp: 1 });
-add('stair_main', 'Main Tree Stair 6 wide (2 to 6.5m + top sill)', mainFlight(), { cat: 'build', grp: 1 });
+add('stair_landing', 'Tree Stair Landing 9x12 (2m, face-off deck)', stairLanding(9, 12), { cat: 'build', grp: 1 });
+add('stair_short', 'Short Root Stair 6 wide (2m rise, 3.4m run)', shortFlight(6), { cat: 'build', grp: 1 });
+add('stair_main', 'Main Tree Stair 10 wide (2 to 7.5m + 3m sill)', mainFlight(10, 7.8, GH, 3.0, 10), { cat: 'build', grp: 1 });
 add('shrine', 'Elf Shrine (capture point, 4 gates, r9)', shrine(), { cat: 'build', grp: 4, maxY: 6, auto: 0 });
 add('lodge', 'Elf Lodge 14x10 (spawn hall, 3 doors)', lodge(), { cat: 'build', grp: 4, maxY: 4.5, auto: 0 });
 add('palisade', 'Log Palisade 8m (3.5m)', palisade(), { cat: 'fence', grp: 4 });
-add('plateau', 'Plateau 19x24 (6.5m) with L cave tunnel', plateau(), { cat: 'rock', grp: 3 });
-add('slope_ramp', 'Retreat Ramp 24x22 (6.5m to 0, rot 90° runs +x)', slopeRamp(), { cat: 'rock', grp: 3 });
+add('plateau', 'Plateau 26x34 (7.5m) with L cave tunnel 7m wide 5.6m high', plateau(), { cat: 'rock', grp: 3 });
+add('terrace', 'Lantern Terrace 28x48 (7.5m), cave tunnel 9m wide 6.5m high: S mouth + E mouth, N side open for a ramp', plateau(-14, 14, -26, 22, -5, 5, -18, -8, { bSide: 1, TH: 6.5, nGap: [-10, 14] }), { cat: 'rock', grp: 3 });
+add('slope_ramp24', 'Retreat Ramp 24x24 (7.5m to 0 along +z)', slopeRamp(24, 24), { cat: 'rock', grp: 3 });
+add('cave_big', 'Root Cave Entrance (open, 9m wide 6.2m high)', caveMouth(1, 4.8, 6.2), { cat: 'rock', grp: 3, auto: 0 });
+add('span', 'Bridge Span 14x28 (top 0.9: place at 6.6)', span(14, 28), { cat: 'build', grp: 2 });
+add('pavilion', 'Bridge Pavilion 10x7 (roof perch 5.5m)', pavilion(10, 7), { cat: 'build', grp: 2, auto: 0 });
+add('hedge_box', 'Hedge Planter 3x1 (1.45m cover)', hedgeBox(), { grp: 2, auto: 0 });
+add('market_stall', 'Gate Market Stall 6x4 (roof 3.2m, blocks shots from above)', marketStall(6, 4, 3.2), { grp: 4, auto: 0 });
+add('shed', 'Wagon Shed 10x6 (open front +z, roof 3.8-4.6)', shed(10, 6), { cat: 'build', grp: 4, auto: 0 });
+add('fallen_trunk', 'Fallen Giant Trunk 10m (hop-on cover)', fallenTrunk(10), { cat: 'tree', grp: 3 });
+add('root_plate', 'Upturned Root Plate 7m (landmark)', rootPlate(), { cat: 'tree', grp: 3, auto: 0 });
+add('barricade', 'Stake Barricade 6m (stakes lean +z)', barricade(6), { cat: 'fence', grp: 4, auto: 0 });
+add('pavise', 'Invader Pavise 3m (siege mantlet)', pavise(), { grp: 4, auto: 0 });
+add('cart_tipped', 'Tipped Cart 4m (road block)', cartTipped(), { grp: 4, auto: 0 });
+add('split_rock', 'Split Rock 15x11x5.4 (fallen boulder)', splitRock(), { cat: 'rock', grp: 3 });
+add('cliff_stair', 'Cliff Stair 5x16 (0 to 7.5m, top at -z)', cliffStair(5, 16), { cat: 'rock', grp: 3 });
+add('stream_bank6', 'Stream Banks 22x6.4', streamBank(22, 6.4), { cat: 'plant', grp: 3, col: 0, ns: 1 });
+add('slope_ramp', 'Retreat Ramp 34x24 (7.5m to 0, rot 90° runs +x)', slopeRamp(24, 34), { cat: 'rock', grp: 3 });
 add('ridge_a', 'Rock Ridge 12x6x10 A (boundary)', ridge(851), { cat: 'rock', grp: 3, ns: 1, auto: 0 });
 add('ridge_b', 'Rock Ridge 12x6x10 B (boundary)', ridge(861), { cat: 'rock', grp: 3, ns: 1, auto: 0 });
 add('stream_bank', 'Stream Banks 22x4.4 (stones, reeds)', streamBank(), { cat: 'plant', grp: 3, col: 0, ns: 1 });
