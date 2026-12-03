@@ -1690,6 +1690,56 @@ function lgGuardDome(id,hold,x,y,H){const D=LG_GDOME;
     const inK=Math.min(1,t/D.inT),e=inK*inK*(3-2*inK),pop=1+.12*Math.sin(Math.min(1,t/(D.inT*1.6))*Math.PI),fl=hold-t<D.flash?1.6:1;u.t.value=t;   // short bright flicker right before it breaks
     m.scale.setScalar(D.r*(.55+.45*e)*pop);u.rv.value=.24+e*.92;u.op.value=Math.min(1,(.85+.1*Math.sin(t*14))*Math.min(1,inK*2)*fl);m.rotation.y=t*.4;},
     end:()=>{scene.remove(m);m.material.dispose();lgGuardShatter(m.position.clone().setY(m.position.y-D.cy),D);}});}
+// ult BA (user 2026-12-03): magic circle above the head, 6-8 light balls in a shotgun spread, each pops into a small hex dome
+const LG_BA={ball:.11,halo:.24,tail:1.1,circ:1.7,circHold:.5,popIn:.09,popOut:.26,col:'#ffc04a'};
+const LGBA={circ:new Map(),balls:new Map(),tex:null,geo:null};
+function lgBaCircleTex(){if(LGBA.tex)return LGBA.tex;const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.translate(128,128);
+  g.strokeStyle='#fff3c8';g.shadowColor='#ffb92e';g.shadowBlur=10;g.lineWidth=5;g.beginPath();g.arc(0,0,118,0,7);g.stroke();
+  g.lineWidth=2.5;g.beginPath();g.arc(0,0,100,0,7);g.stroke();g.beginPath();g.arc(0,0,46,0,7);g.stroke();
+  for(const o of [0,Math.PI/6]){g.beginPath();for(let i=0;i<=6;i++){const a=o+i*Math.PI/3,r=o?100:100;g[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}g.stroke();}   // two hexes = hex star
+  g.fillStyle='#fff3c8';for(let i=0;i<12;i++){const a=i*Math.PI/6+.26;g.save();g.rotate(a);g.fillRect(104,-3,9,6);g.restore();}   // rune ticks between the rings
+  g.beginPath();g.arc(0,0,12,0,7);g.fill();
+  LGBA.tex=new THREE.CanvasTexture(c);LGBA.tex.colorSpace=THREE.SRGBColorSpace;return LGBA.tex;}
+function lgBaCircle(id,P,dir){let C=LGBA.circ.get(id);
+  if(!C){const m=new THREE.Mesh(new THREE.PlaneGeometry(LG_BA.circ,LG_BA.circ),new THREE.MeshBasicMaterial({map:lgBaCircleTex(),color:'#ffc24d',transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
+    m.name='Sovereign BA magic circle';m.renderOrder=8;scene.add(m);C={m,until:0,kick:0,spin:0,f:{t:0,max:1e9,fresh:true}};LGBA.circ.set(id,C);   // fx clock (game time), not wall time
+    LGV.fx.push(Object.assign(C.f,{fn:(k,f)=>{const now=f.t,left=C.until-now,dt=now-(C.last??now);C.last=now;
+      if(left<=-.25){scene.remove(m);m.material.dispose();m.geometry.dispose();LGBA.circ.delete(id);f.t=f.max;return;}
+      const kick=Math.max(0,1-(now-C.kick)/.18);C.spin+=dt*(3+9*kick);
+      m.quaternion.copy(C.q).multiply(_lgBaZ.setFromAxisAngle(_lgBaAx,C.spin));
+      m.scale.setScalar(1+.22*kick*(1-kick)*4+.08*kick);m.material.opacity=Math.min(1,Math.max(0,left+.25)/.25)*(.75+.25*kick);}}));}
+  C.m.position.copy(P);C.q=(C.q||new THREE.Quaternion()).setFromUnitVectors(_lgBaAx,dir);C.until=C.f.t+LG_BA.circHold;C.kick=C.f.t;return C;}
+const _lgBaZ=new THREE.Quaternion(),_lgBaAx=new THREE.Vector3(0,0,1);
+function lgUltVolleyFx(ev){
+  const O=lgWorld(ev.x,ev.y,ev.h),E=(ev.e||[]).map(e=>lgWorld(e[0],e[1],e[2])),mid=new THREE.Vector3();
+  for(const e of E)mid.add(e);if(E.length)mid.divideScalar(E.length);const dir=mid.sub(O).normalize();
+  if(!(dir.lengthSq()>.5))dir.set(0,0,1);
+  lgBaCircle(ev.id,O,dir);
+  FX.flashSprite(ev.x,ev.y,ev.h,'#fff3c8',.12,1.5,.08,1.8);
+  if(ev.id===NET.myId){shake(.32);screenKick(.12);}
+  LGBA.geo||=new THREE.SphereGeometry(1,10,8);
+  const sp=(ev.sp||1400)*S3,list=[];LGBA.balls.set(ev.v,list);
+  E.forEach((B,i)=>{const g=new THREE.Group();g.name='Sovereign light ball';
+    const core=new THREE.Mesh(LGBA.geo,new THREE.MeshBasicMaterial({color:'#fffbe8',toneMapped:false}));core.scale.setScalar(LG_BA.ball);
+    const halo=new THREE.Mesh(LGBA.geo,new THREE.MeshBasicMaterial({color:LG_BA.col,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));halo.scale.setScalar(LG_BA.halo);
+    const tail=new THREE.Mesh(LGBA.geo,halo.material.clone());tail.material.opacity=.4;tail.scale.set(LG_BA.ball*.9,LG_BA.ball*.9,LG_BA.tail*.5);tail.position.z=-LG_BA.tail*.5;
+    g.add(core,halo,tail);g.position.copy(O);g.lookAt(B);scene.add(g);
+    const len=O.distanceTo(B),b={g,dead:0};list[i]=b;
+    LGV.fx.push({t:0,max:len/sp+.4,fresh:true,fn:(k,f)=>{if(b.dead){f.t=f.max;return;}const d=Math.min(len,f.t*sp);g.position.copy(O).lerp(B,len>0?d/len:1);tail.scale.z=LG_BA.tail*.5*Math.min(1,d/LG_BA.tail);tail.position.z=-tail.scale.z;},
+      end:()=>{scene.remove(g);core.material.dispose();halo.material.dispose();tail.material.dispose();}});});
+  setTimeout(()=>LGBA.balls.delete(ev.v),3000);}
+function lgUltPop(id,q){
+  const [v,i,x,y,h]=q,list=LGBA.balls.get(v);if(list&&list[i])list[i].dead=1;
+  _lgGdGeoH||=new THREE.SphereGeometry(1,24,10,0,Math.PI*2,0,Math.PI/2);
+  const u={op:{value:1},t:{value:0},rv:{value:.5},col:{value:new THREE.Color(LG_BA.col)}};
+  const m=new THREE.Mesh(_lgGdGeoH,new THREE.ShaderMaterial({uniforms:u,vertexShader:LG_GDOME_VS,fragmentShader:LG_GDOME_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
+  m.name='Sovereign ball splash';m.renderOrder=5;m.position.copy(lgWorld(x,y,h));scene.add(m);
+  const R=LT_UL.baR*S3,T=LG_BA.popIn+LG_BA.popOut;
+  LGV.fx.push({t:0,max:T,fresh:true,fn:k=>{const t=k*T,a=Math.min(1,t/LG_BA.popIn),e=1-(1-a)**3,o=t<LG_BA.popIn?1:1-(t-LG_BA.popIn)/LG_BA.popOut;
+    m.scale.setScalar(R*(.35+.65*e+.12*(1-o)));u.rv.value=.5+.56*e;u.op.value=Math.max(0,o)*(1+.6*(1-a));u.t.value=t*3;},end:()=>{scene.remove(m);m.material.dispose();}});
+  FX.flashSprite(x,y,h+.25,'#fff1c0',.1,1.1,.07,1.6);
+  burst(x,y,'#ffd47a',6,110,.28,1.2,{h:h+.2,vh:[1,3.5],g:8});}
+let _lgGdGeoH=null;
 function lightFxTick(dt){for(let i=LGV.fx.length-1;i>=0;i--){const f=LGV.fx[i];if(f.fresh)f.fresh=false;else f.t+=dt;const k=Math.min(1,(f.t+1e-6)/f.max);
   if(f.m){f.m.position.lerpVectors(f.a,f.b,k);f.m.position.y+=Math.sin(k*Math.PI)*(f.arc||0);f.m.rotation.y+=dt*8;}
   if(f.fn)f.fn(k,f);
@@ -1959,6 +2009,8 @@ function lightEfx(ev){
       });
       return true;
     }
+    case 'lgultba':lgUltVolleyFx(ev);return true;
+    case 'lgultpop':for(const q of ev.p||[])lgUltPop(ev.id,q);return true;
     case 'lgultboom':{
       const radius=ev.r*S3,duration=1.05;
       lgImpactDome(x,y,H,radius,duration,'blast');
@@ -2040,7 +2092,7 @@ function lgSanDom(me){
 .lgSanRing::before{content:'';position:absolute;left:50%;top:50%;width:300%;aspect-ratio:1;translate:-50% -50%;
   background:conic-gradient(rgba(255,120,0,.15) 0 20%,#ff7a00 32%,#fff 41%,#ffc030 48%,rgba(255,120,0,.15) 60% 70%,#ff7a00 80%,#fff 88%,#ffc030 94%,rgba(255,120,0,.15) 100%);animation:lgSanSpin 1.1s linear infinite}
 @keyframes lgSanSpin{to{rotate:360deg}}
-#lgSanTag{position:fixed;transform:translate(-50%,-100%);z-index:30;pointer-events:none;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 8px;
+#lgSanTag{position:fixed;transform:translate(-50%,-100%);z-index:30;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 7px 6px;
   background:rgba(10,12,24,.6);border:1px solid rgba(255,210,90,.6);border-radius:10px;box-shadow:0 0 12px rgba(255,190,70,.35);animation:lgSanBob 1s ease-in-out infinite}
 #lgSanTag svg{display:block;filter:drop-shadow(0 0 5px rgba(255,200,90,.8))}#lgSanTag .orb{fill:#fff1c4;stroke:#e0a83a;stroke-width:.8;transform-origin:0 0;animation:lgSanSpin 2.4s linear infinite}
 #lgSanTag kbd{font:700 13px/22px Cinzel,Kanit,serif;min-width:22px;height:22px;text-align:center;color:#2a1a00;background:linear-gradient(#fff3c4,#ffc04a);border-radius:5px;padding:0 4px;box-sizing:border-box;box-shadow:0 0 8px rgba(255,190,70,.6)}

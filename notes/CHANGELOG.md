@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-03 Light ult (Radiant Sovereign) basic attack reworked: hold left click and a magic circle above the god form's head fires 6-8 small light balls at a time in a shotgun spread (the arm points and shakes every volley, arms take turns). Each ball pops into a small hex dome (1.5 m) that hits enemies inside it. No ragdoll. Damage per ball is a placeholder (3). The finisher is unchanged. Sanctum tag: icon on top, key underneath.
 - 2026-12-03 Light passive card is less colourful than the other cards. Sanctum "press again" tag is now a box floating above the card with the heal icon and the key (like the Lightning Mark pick).
 - 2026-12-03 Light passive card: no key, sits lower, glows only when ready, jumps up when it saves someone, then the normal cooldown. Crystal respawn timer moved to the left side of the screen (like Nature plants). Sanctum tag = heal plus with 3 orbiting crystals on top of the card.
 - 2026-12-03 Light Sanctum card: glows with a gold light spinning around its edge while the heal zone is up, and a tag above it says to press the key again for more heal (shows crystals left).
