@@ -1018,7 +1018,7 @@ function syncPlayers(P,mode,now,dt){
     const whip=p.nt?.[0];
     const whipImpact=o.weaponContact?.kind==='whip'&&o.weaponContact.swing===whip?.[0]?o.weaponContact:null;
     const activeWhip=whip&&!p.dn&&!p.fl&&!whip[4]?{start:whip[0],
-      age:weaponImpactAge(whipImpact,whip[1],NATURE_WHIP.impact,o.whipStart===whip[0]?o.whipRawAge:0),side:whip[2],angle:whip[3]}:null;
+      age:weaponImpactAge(whipImpact,whip[1],NATURE_WHIP.impact,o.whipStart===whip[0]?o.whipRawAge:0),side:whip[2],angle:whip[3],pitch:whip[5]||0}:null;
     let whipWeight;
     if(activeWhip){
       if(o.whipStart!==activeWhip.start){

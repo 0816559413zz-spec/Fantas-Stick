@@ -452,7 +452,7 @@ function natureReset(p){
 }
 function natureSnapP(p){
   const w=p.natureWhip,age=w?G.time-w.start:0;
-  const swing=w&&!w.cancelled&&age<NATURE_WHIP.duration?[w.start,age,w.side,w.angle,w.emp==='slam'?1:w.emp==='line'?2:0]:0;
+  const swing=w&&!w.cancelled&&age<NATURE_WHIP.duration?[w.start,age,w.side,w.angle,w.emp==='slam'?1:w.emp==='line'?2:0,Math.round((w.pitch||0)*100)/100]:0;
   const spores=p.natureSpores?.filter(o=>o.end>G.time).length||0;
   const coil=Math.max(0,(p.natureCoilEnd||0)-G.time);
   const tree=natureLive(p)?natureGuardian(p):null;

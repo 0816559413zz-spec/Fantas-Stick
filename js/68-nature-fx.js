@@ -151,7 +151,7 @@ function Whip(length=WHIP_L,curled=false){const tube=Tube(WHIP_N,7,M.bark),th=Th
         const bend=(snap*(.18+.58*u)-release*(.12+.26*u))*ease(phase(u,0,.24));
         const a=yaw+ang(Math.max(0,st-delay))*1.08+s*(curl*(s<0?3.8:4.0)*u*u-bend);
         const pitch=-.06-.22*u*u+.06*Math.sin(u*9-st*20)*(1-u)
-          +(curled?curl*.35*Math.sin(u*Math.PI)*Math.sin(u*5.5+st*3)+u*(.21*snap-.14*release):0),cp=Math.cos(pitch);
+          +(curled?curl*.35*Math.sin(u*Math.PI)*Math.sin(u*5.5+st*3)+u*(.21*snap-.14*release):0)+(sw.aimPitch||0),cp=Math.cos(pitch);   // + crosshair up/down
         sectionDirection.set(Math.sin(a)*cp,Math.sin(pitch),Math.cos(a)*cp);
         if(curled&&u<.23)sectionDirection.lerp(wandDirection,1-ease(phase(u,1/(WHIP_N-1),.23))).normalize();
         p=p.clone().addScaledVector(sectionDirection,seg);if(p.y<O.y+.12)p.y=O.y+.12;pts.push(p);}

@@ -39,6 +39,8 @@ function natureWhipHit(p,swing){
     natureSendSpore(p,hit[0]);
   }
 }
+// Up/down aim of the whip (rad, + = up) from the crosshair aim point (user 2026-12-03: BA could not aim up/down)
+function natAimPitch(p){const i=p.inp;if(!i||!Number.isFinite(i.ah)||!Number.isFinite(i.ax))return 0;const d=Math.max(40,Math.hypot(i.ax-p.x,i.ay-p.y));return clamp(Math.atan2(i.ah-(p.z+1.1),d*S3),-.9,.9);}
 function natureWhipBasic(p,inp,canSwing){
   const swing=p.natureWhip;
   const pressed=!!inp.fire&&!p.natureFire;
@@ -57,7 +59,7 @@ function natureWhipBasic(p,inp,canSwing){
   const second=combo&&age+1e-8>=NATURE_WHIP.follow&&(inp.fire||swing.queued);
   if(!second&&(!inp.fire||p.cd.basic>1e-8||age+1e-8<NATURE_WHIP.cooldown*(p.baHaste>G.time?1/(1+NAT.lotusHaste):1)))return;
   const E=p.natureEmp&&p.natureEmp.until>G.time&&!second?p.natureEmp.k:null;if(E)p.natureEmp=null;
-  p.natureWhip={start:G.time,side:swing?-swing.side:1,angle:p.ang,hit:false,cancelled:false,second:!!second||!!E,emp:E,imp:E?.34:undefined};
+  p.natureWhip={start:G.time,side:swing?-swing.side:1,angle:p.ang,pitch:natAimPitch(p),hit:false,cancelled:false,second:!!second||!!E,emp:E,imp:E?.34:undefined};
   if(E)emit({k:'efx',z:E==='slam'?'nature_bigslam':'nature_thornline',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(p.ang*100)/100,id:p.id,r:E==='slam'?NATURE_WHIP.range:NAT_LINE.len,d:E==='slam'?Math.round(natureEmpNear(p)):0});
 
   p.cd.basic=p.cdMax.basic=NATURE_WHIP.cooldown*(p.baHaste>G.time?1/(1+NAT.lotusHaste):1);
@@ -108,7 +110,7 @@ function natureWhipPose(o,swing,native){
     // Aim the casting arm down the original whip sweep, from the wind-up onward.
     const aimYaw=angle*1.08-o.b.rotation.y;
     nwArmAim.set(0,-.973,.23).normalize().applyQuaternion(o.armR.quaternion);
-    nwRootAim.set(Math.sin(aimYaw)*.997,-.07,Math.cos(aimYaw)*.997).normalize();
+    const ap=(swing.pitch||0)*weight,cp=Math.cos(ap);nwRootAim.set(Math.sin(aimYaw)*cp,Math.sin(ap)-.07*cp,Math.cos(aimYaw)*cp).normalize();   // + aim up/down
     nwAimTurn.identity().slerp(nwCounterTurn.setFromUnitVectors(nwArmAim,nwRootAim),.80);
     o.armR.quaternion.premultiply(nwAimTurn);
   }else{
@@ -169,7 +171,7 @@ function natureWhipView(o,swing){   // exact preview whip: natFx().Whip (tools/n
   if(v.start!==swing.start){v.start=swing.start;v.sw={t0:0,dir:swing.side,shed:0};}
   natureWhipWand(o,v);
   const sw=v.sw,q=simOf(o.g.position);F.O.y=GY(q.x,q.y);
-  sw.wand=v.wand;sw.wandEnd=v.wandEnd;
+  sw.wand=v.wand;sw.wandEnd=v.wandEnd;sw.aimPitch=swing.pitch||0;
   const r=v.w.upd(o,Math.max(.0001,swing.age),sw);
   if(r){
     const burst=[[.42,3],[.49,3],[.56,3]][sw.shed];

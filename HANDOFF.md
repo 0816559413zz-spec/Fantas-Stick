@@ -19,6 +19,7 @@
 > Older notes: `notes/HANDOFF-LOG.md` (session log), `notes/CHANGELOG.md` (changelog), `notes/HANDOFF-CHANGELOG-OLD.md`. After a task: add the new note at the top of "Latest notes" below; when it passes ~25 lines move the oldest entries to the top of `notes/HANDOFF-LOG.md`.
 
 ## Latest notes (newest first)
+- 2026-12-03 Nature BA up/down aim: host stores `natureWhip.pitch` = `natAimPitch(p)` (js/09-nature-ba, from `inp.ah`, clamp ±0.9 rad) at swing start, sent as 6th item of the `nt` swing array (js/09-nature `natureSnapP`) → `activeWhip.pitch` (js/35) → arm aim (`nwRootAim` y) + vine section pitch (`sw.aimPitch`, js/68-nature-fx Whip). Hits already used `aimLineH`. PREFIX v134.
 - 2026-12-03 Lobby team switch: `⇄ เข้าทีมนี้` button on the other team's header in the hub room (js/62 `data-tjoin`) → `lobbyJoinTeam(v)` (js/40) → host `lobbyTeam(p,v)` (js/11, refuses a full team, tells the player via new `{t:'toast'}` message). Old small `#hrTeam` link removed. PREFIX v133. Tested host-side in the browser (switch + full-team refusal); not tested as an online client.
 
 **Castle Strike respawn 12 s (2026-12-03, user, temporary):** js/12-buildings.js death handler: `if(G.mode==='siege')t.respawn=12`.
