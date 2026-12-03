@@ -1989,22 +1989,22 @@ function drawCrystalBondHud(me){
 }
 // Bonded friend badge (user 2026-12-03): bottom-right of the crosshair = friend head in a circle, HP ring around it,
 // crystals they hold sit on the ring (1 = top, 2 = left + right, 3 = top + lower-left + lower-right)
-const LG_BADGE={dx:62,dy:50,R:19,CR:{1:[-90],2:[180,0],3:[-90,150,30]}};
+const LG_BADGE={dx:52,dy:42,R:14,CR:{1:[-90],2:[180,0],3:[-90,150,30]}};
 function drawBondBadge(x,y,me){
   const L=me.lt,id=L[1];if(!id||id==='P')return;
   const q=VIEW.cur?.P?.find(p=>p.id===id);if(!q)return;
   const B=LG_BADGE,X=x+B.dx,Y=y+B.dy,R=B.R,hp=clamp((q.hp||0)/(q.mh||100),0,1),down=!q.al||q.dn,T=performance.now();
   const n=clamp(q.lt?.[3]??(LTV.max-(L[0]|0)),0,LTV.max)|0;
   cx.save();cx.lineCap='round';
-  cx.fillStyle='rgba(10,12,24,.62)';cx.beginPath();cx.arc(X,Y,R+5,0,Math.PI*2);cx.fill();
+  cx.fillStyle='rgba(10,12,24,.62)';cx.beginPath();cx.arc(X,Y,R+4,0,Math.PI*2);cx.fill();
   cx.save();cx.beginPath();cx.arc(X,Y,R-1.5,0,Math.PI*2);cx.clip();   // head silhouette in the friend's colour
   cx.fillStyle=q.c||'#fff';cx.globalAlpha=down?.35:.95;
   cx.beginPath();cx.arc(X,Y-3,R*.42,0,Math.PI*2);cx.fill();
   cx.beginPath();cx.ellipse(X,Y+R*.95,R*.78,R*.62,0,0,Math.PI*2);cx.fill();cx.restore();
-  cx.lineWidth=3.2;cx.strokeStyle='rgba(0,0,0,.5)';cx.beginPath();cx.arc(X,Y,R+2,0,Math.PI*2);cx.stroke();
+  cx.lineWidth=2.6;cx.strokeStyle='rgba(0,0,0,.5)';cx.beginPath();cx.arc(X,Y,R+2,0,Math.PI*2);cx.stroke();
   const hc=hp>.5?'#7dff8a':hp>.25?'#ffd36a':'#ff5a4a';
   if(hp>0){cx.strokeStyle=hc;cx.shadowColor=hc;cx.shadowBlur=6;cx.beginPath();cx.arc(X,Y,R+2,-Math.PI/2,-Math.PI/2+hp*Math.PI*2);cx.stroke();cx.shadowBlur=0;}
-  for(const a of B.CR[n]||[]){const t=a*Math.PI/180,px=X+Math.cos(t)*(R+2),py=Y+Math.sin(t)*(R+2),r=4.2,gl=.75+.25*Math.sin(T/260+a);
+  for(const a of B.CR[n]||[]){const t=a*Math.PI/180,px=X+Math.cos(t)*(R+2),py=Y+Math.sin(t)*(R+2),r=3.4,gl=.75+.25*Math.sin(T/260+a);
     cx.shadowColor='#ffe7a8';cx.shadowBlur=9*gl;cx.fillStyle='#fff6d8';cx.strokeStyle='#e0a83a';cx.lineWidth=1.2;
     cx.beginPath();cx.moveTo(px,py-r*1.5);cx.lineTo(px+r,py);cx.lineTo(px,py+r*1.5);cx.lineTo(px-r,py);cx.closePath();cx.fill();cx.stroke();}
   cx.restore();}
