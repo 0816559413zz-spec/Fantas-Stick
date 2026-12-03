@@ -302,7 +302,7 @@
   {"id":"o38","t":"tree","x":20,"y":19,"w":1,"h":1,"rot":0,"lb":"","note":"","foot":"block"},
   {"id":"o39","t":"tree","x":22,"y":22,"w":1,"h":1,"rot":0,"lb":"","note":"","foot":"block"},
   {"id":"o40","t":"tree","x":23,"y":26,"w":1,"h":1,"rot":0,"lb":"","note":"","foot":"block"},
-  {"id":"o41","t":"tree","x":21,"y":29,"w":1,"h":1,"rot":0,"lb":"","note":"","foot":"block"},
+  {"id":"o41","t":"tree","x":23,"y":25,"w":1,"h":17,"rot":0,"lb":"","note":"","foot":"block"},
   {"id":"o42","t":"tree","x":20,"y":26,"w":1,"h":1,"rot":0,"lb":"","note":"","foot":"block"},
   {"id":"o43","t":"tree","x":21,"y":23,"w":1,"h":1,"rot":0,"lb":"","note":"","foot":"block"},
   {"id":"o44","t":"tree","x":18,"y":21,"w":1,"h":1,"rot":0,"lb":"","note":"","foot":"block"},

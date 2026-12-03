@@ -39,16 +39,15 @@
    - `node tools/elf-gate-bots.js` — บอท 5v5 siege (บอทไม่ขึ้นชั้นบน: สะพาน/ต้นไม้ต้อง playtest คน).
    - `node tools/elf-gate-perf.js` — glb ใหญ่ขึ้นเกือบเท่าตัว (22.9 MB) ผู้ใช้เคยแจ้งแลคที่ 1.4 M tris → ต้องวัด tris/calls ใหม่.
 3. **ภาพให้ผู้ใช้ดู:** `tools/elf-gate-shots.js` + `tools/elf-gate-top.js` (เก็บใน `designs/img/`) แล้วเพิ่มรายการ `wait` ใน Review Board.
-4. **เสร็จแล้วค่อย:** `node tools/check.js`, `node tools/codemap.js`, อัปเดต HANDOFF + `notes/CHANGELOG.md`, commit เฉพาะไฟล์ข้อ 1 (ระวัง `assets/manifest.json` ที่ปน `fcs-file`).
+4. **เสร็จแล้วค่อย:** `node tools/check.js`, `node tools/codemap.js`, อัปเดต HANDOFF + `notes/CHANGELOG.md`, commit ไฟล์ข้อ 1 (รวม `assets/manifest.json` = `test-elfgate` v17).
 
 ---
 
-## 2. การแก้แผนที่ด้วยมือของผู้ใช้ — รอผู้ใช้ยืนยัน (ห้าม commit เอง)
+## 2. การแก้แผนที่ด้วยมือของผู้ใช้ — commit + push แล้ว (ผู้ใช้สั่ง "เอาขึ้นทั้งหมด")
 
-ไม่ใช่งานของ Claude; ดูเหมือนผู้ใช้แก้ใน Map Builder / Map Editor ไว้ ไม่แน่ใจว่าตั้งใจเก็บหรือไม่.
+`fcs-file` (manifest v73), `firstcastlestrike` (รวมต้นไม้ o41 ขนาด 1×17 ตามที่ผู้ใช้แก้ไว้), `maps/build/dsfds.json` ขึ้นไปแล้ว. ใน working copy `assets/manifest.json` เหลือแค่ `test-elfgate` v17 ของงานข้อ 1.
 
-| ไฟล์ | เปลี่ยนอะไร | หมายเหตุ |
-|---|---|---|
+---|---|---|
 | `maps/build/fcs-file.json` + `assets/maps/fcs-file.json/.glb` + manifest `fcs-file` v70 → 73 | ย้าย/เพิ่มบันได (parts 4 → 9), ต้นไม้ +16, `pn_wall` 62 → 80, `box` 7 → 21, ชิ้น ruin หายหลายชิ้น, เพิ่ม `gorge/bridge_cov` 1 | **นี่คือแผนที่ siege จริงที่ lobby ใช้** — ถ้า push จะขึ้นเว็บทันที ต้องถามผู้ใช้ก่อน |
 | `maps/firstcastlestrike.json/.md/.png` | ต้นไม้ `o41` ย้ายจาก 21,29 → 23,25 และขนาดเป็น **1×17** | น่าจะลากผิด (ต้นไม้ยาว 17 ช่อง) ถามผู้ใช้ |
 | `maps/build/dsfds.json` (ไฟล์ใหม่) | แผนที่ชื่อ "test" คำอธิบาย "dsfs" 200 × 130 | ดูเหมือนไฟล์ทดลอง ถามว่าลบได้ไหม |
