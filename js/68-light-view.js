@@ -2040,15 +2040,17 @@ function lgSanDom(me){
 .lgSanRing::before{content:'';position:absolute;left:50%;top:50%;width:300%;aspect-ratio:1;translate:-50% -50%;
   background:conic-gradient(rgba(255,120,0,.15) 0 20%,#ff7a00 32%,#fff 41%,#ffc030 48%,rgba(255,120,0,.15) 60% 70%,#ff7a00 80%,#fff 88%,#ffc030 94%,rgba(255,120,0,.15) 100%);animation:lgSanSpin 1.1s linear infinite}
 @keyframes lgSanSpin{to{rotate:360deg}}
-#lgSanTag{position:fixed;transform:translate(-50%,-50%);z-index:30;pointer-events:none;filter:drop-shadow(0 0 6px rgba(255,200,90,.85)) drop-shadow(0 1px 2px #000);animation:lgSanBob 1s ease-in-out infinite}
-#lgSanTag svg{display:block}#lgSanTag .orb{fill:#fff1c4;stroke:#e0a83a;stroke-width:.8;transform-origin:0 0;animation:lgSanSpin 2.4s linear infinite}
+#lgSanTag{position:fixed;transform:translate(-50%,-100%);z-index:30;pointer-events:none;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 8px;
+  background:rgba(10,12,24,.6);border:1px solid rgba(255,210,90,.6);border-radius:10px;box-shadow:0 0 12px rgba(255,190,70,.35);animation:lgSanBob 1s ease-in-out infinite}
+#lgSanTag svg{display:block;filter:drop-shadow(0 0 5px rgba(255,200,90,.8))}#lgSanTag .orb{fill:#fff1c4;stroke:#e0a83a;stroke-width:.8;transform-origin:0 0;animation:lgSanSpin 2.4s linear infinite}
+#lgSanTag kbd{font:700 13px/22px Cinzel,Kanit,serif;min-width:22px;height:22px;text-align:center;color:#2a1a00;background:linear-gradient(#fff3c4,#ffc04a);border-radius:5px;padding:0 4px;box-sizing:border-box;box-shadow:0 0 8px rgba(255,190,70,.6)}
 #lgSanTag.off{opacity:.45;filter:grayscale(.7);animation:none}#lgSanTag.off .orb{animation:none}
 @keyframes lgSanBob{50%{translate:0 -3px}}`;document.head.appendChild(st);}
   let el=LGSAN.el;if(!el){el=document.createElement('div');el.id='lgSanTag';document.body.appendChild(el);LGSAN.el=el;}
   card.classList.add('lgSanOn');if(!card.querySelector('.lgSanRing'))card.insertAdjacentHTML('afterbegin','<i class="lgSanRing"></i>');LGSAN.card=card;el.hidden=false;
-  const lc=L[0]|0,n=Z[2]|0,html=LGSAN_ICO.heal;   // heal plus in a ring with 3 crystals orbiting, sits on the card top edge (key stays on the card itself)
+  const lc=L[0]|0,n=Z[2]|0,html=`${LGSAN_ICO.heal}<kbd>${s[0]}</kbd>`;   // box above the card like the Lightning Mark pick: heal icon (plus + orbiting crystals) + key
   if(el._h!==html){el.innerHTML=html;el._h=html;}el.classList.toggle('off',lc<=0);
-  const r=card.getBoundingClientRect();el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.top+2)+'px';}
+  const r=card.getBoundingClientRect();el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.top-10)+'px';}
 // Crystal Guard card (user 2026-12-03): passive = no key chip, sits a bit lower, no glow • ready (cd 0) = glow around it •
 // on trigger (efx lggd from me) the card jumps up and drops back • cooldown = the normal card cooldown
 const LGPAS={card:null,css:false,pop:0};
@@ -2059,8 +2061,8 @@ function lgPassDom(me){
   LGPAS.card=card;if(!card)return;
   if(!LGPAS.css){LGPAS.css=true;const st=document.createElement('style');st.textContent=`.lgPas .k{display:none}
 .lgPas{bottom:-44px!important}
-.lgPas .fc{box-shadow:inset 0 0 0 1.5px #ffd84a,inset 0 0 18px rgba(255,236,150,.9),0 8px 18px rgba(0,0,0,.35)!important;filter:saturate(.85) brightness(.95)}
-.lgPas.lgRdy .fc{filter:none;box-shadow:inset 0 0 0 1.5px #ffd84a,inset 0 0 18px rgba(255,236,150,.9),0 0 16px rgba(255,226,90,.95),0 0 38px rgba(255,190,60,.75),0 8px 18px rgba(0,0,0,.35)!important}
+.lgPas .fc{box-shadow:inset 0 0 0 1.5px #d8cfae,inset 0 0 14px rgba(240,232,210,.6),0 8px 18px rgba(0,0,0,.35)!important;filter:saturate(.25) brightness(.92)}   /* muted: less colourful than the other cards (user)
+.lgPas.lgRdy .fc{filter:saturate(.35) brightness(1);box-shadow:inset 0 0 0 1.5px #ffd84a,inset 0 0 18px rgba(255,236,150,.9),0 0 16px rgba(255,226,90,.95),0 0 38px rgba(255,190,60,.75),0 8px 18px rgba(0,0,0,.35)!important}
 .lgPas.lgUp{animation:lgPasUp .75s cubic-bezier(.2,1.4,.4,1)}
 @keyframes lgPasUp{0%{bottom:-44px}30%{bottom:-4px;filter:brightness(1.6)}55%{bottom:-10px}100%{bottom:-44px}}   /* on the card box: animating .fc restarted the HUD draw-in animation */`;document.head.appendChild(st);}
   const ready=!(me.cd?.[s[3]]>0)&&!card.classList.contains('cd');
