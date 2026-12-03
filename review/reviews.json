@@ -4624,6 +4624,23 @@
    ],
    "feedback": "โอเค push เลย",
    "reply": "ทำแล้ว"
+  },
+  {
+   "id": 229,
+   "title": "Light Crystal Bond: วงหัวเพื่อน + ตัวช่วยเล็งสีแสง",
+   "text": "วงหัวเพื่อนที่ Bond อยู่ ขวาล่างของเป้า • ขอบวง = HP เพื่อน (เขียว/เหลือง/แดง) • คริสตัลรอบวง: 1 = บน, 2 = ซ้าย+ขวา, 3 = บน+ซ้ายล่าง+ขวาล่าง • บัฟเดิม • ตัวช่วยเล็งเป็นลูกศร 4 ทิศ + READY แบบ Lightning Mark แต่สีแสง • ดู: ฝึก Light แล้ว Bond เพื่อน หรือดูรูป",
+   "kind": "HUD",
+   "who": "Light",
+   "status": "wait",
+   "created": "2026-12-03T12:00:00",
+   "updated": "2026-12-03T12:00:00",
+   "imgs": [],
+   "links": [
+    "/shots/bond-badge.png",
+    "/shots/bond-badge-zoom.png"
+   ],
+   "feedback": "",
+   "reply": ""
   }
  ]
 }

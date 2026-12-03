@@ -1978,18 +1978,36 @@ function drawCrystalBondHud(me){
   if(Math.abs(lgBondScreen.z)>1||Math.abs(lgBondScreen.x)>1||Math.abs(lgBondScreen.y)>1)return;
   const slot=getKit(me.id).ids.findIndex(id=>SPELL_LIST[id]?.id==='crystalbond');
   if(slot<0)return;
-  const ready=(me.cd?.[slot+1]??0)<=0;
-  cx.save();cx.lineCap='round';
-  cx.translate((lgBondScreen.x+1)*SW*.5,(1-lgBondScreen.y)*SH*.5);
-  cx.beginPath();
-  for(const side of [-1,1]){
-    cx.moveTo(side*(gap-2),-half);
-    cx.quadraticCurveTo(side*(gap+4),0,side*(gap-2),half);
-  }
-  cx.lineWidth=2.25;cx.strokeStyle=ready?'#ffe1a0':'#ba9564';
-  cx.globalAlpha=ready?1:.56;cx.stroke();
+  const ready=(me.cd?.[slot+1]??0)<=0,h=clamp(gap*2.1,22,60),w=h*.62,k=1+.05*Math.sin(performance.now()/120),c=Math.max(6,h*.16),col=ready?'#fff1c4':'#ba9564';
+  // aim assist like Lightning Mark (user 2026-12-03): 4 outward chevrons + READY, light colours
+  cx.save();cx.translate((lgBondScreen.x+1)*SW*.5,(1-lgBondScreen.y)*SH*.5);cx.lineWidth=2.6;cx.lineJoin=cx.lineCap='round';
+  cx.shadowColor=ready?'rgba(255,214,120,.9)':'rgba(0,0,0,.7)';cx.shadowBlur=ready?8:4;cx.strokeStyle=col;cx.globalAlpha=ready?1:.6;
+  const chev=(px,py,dx,dy)=>{const ox=-dy,oy=dx;cx.beginPath();cx.moveTo(px+ox*c-dx*c,py+oy*c-dy*c);cx.lineTo(px,py);cx.lineTo(px-ox*c-dx*c,py-oy*c-dy*c);cx.stroke();};
+  chev(-w*k,0,-1,0);chev(w*k,0,1,0);chev(0,-h*k,0,-1);chev(0,h*k,0,1);
+  if(ready){cx.font='600 12px Kanit,sans-serif';cx.textAlign='center';cx.fillStyle=col;cx.fillText('READY',0,h*k+c+14);}
   cx.restore();
 }
+// Bonded friend badge (user 2026-12-03): bottom-right of the crosshair = friend head in a circle, HP ring around it,
+// crystals they hold sit on the ring (1 = top, 2 = left + right, 3 = top + lower-left + lower-right)
+const LG_BADGE={dx:62,dy:50,R:19,CR:{1:[-90],2:[180,0],3:[-90,150,30]}};
+function drawBondBadge(x,y,me){
+  const L=me.lt,id=L[1];if(!id||id==='P')return;
+  const q=VIEW.cur?.P?.find(p=>p.id===id);if(!q)return;
+  const B=LG_BADGE,X=x+B.dx,Y=y+B.dy,R=B.R,hp=clamp((q.hp||0)/(q.mh||100),0,1),down=!q.al||q.dn,T=performance.now();
+  const n=clamp(q.lt?.[3]??(LTV.max-(L[0]|0)),0,LTV.max)|0;
+  cx.save();cx.lineCap='round';
+  cx.fillStyle='rgba(10,12,24,.62)';cx.beginPath();cx.arc(X,Y,R+5,0,Math.PI*2);cx.fill();
+  cx.save();cx.beginPath();cx.arc(X,Y,R-1.5,0,Math.PI*2);cx.clip();   // head silhouette in the friend's colour
+  cx.fillStyle=q.c||'#fff';cx.globalAlpha=down?.35:.95;
+  cx.beginPath();cx.arc(X,Y-3,R*.42,0,Math.PI*2);cx.fill();
+  cx.beginPath();cx.ellipse(X,Y+R*.95,R*.78,R*.62,0,0,Math.PI*2);cx.fill();cx.restore();
+  cx.lineWidth=3.2;cx.strokeStyle='rgba(0,0,0,.5)';cx.beginPath();cx.arc(X,Y,R+2,0,Math.PI*2);cx.stroke();
+  const hc=hp>.5?'#7dff8a':hp>.25?'#ffd36a':'#ff5a4a';
+  if(hp>0){cx.strokeStyle=hc;cx.shadowColor=hc;cx.shadowBlur=6;cx.beginPath();cx.arc(X,Y,R+2,-Math.PI/2,-Math.PI/2+hp*Math.PI*2);cx.stroke();cx.shadowBlur=0;}
+  for(const a of B.CR[n]||[]){const t=a*Math.PI/180,px=X+Math.cos(t)*(R+2),py=Y+Math.sin(t)*(R+2),r=4.2,gl=.75+.25*Math.sin(T/260+a);
+    cx.shadowColor='#ffe7a8';cx.shadowBlur=9*gl;cx.fillStyle='#fff6d8';cx.strokeStyle='#e0a83a';cx.lineWidth=1.2;
+    cx.beginPath();cx.moveTo(px,py-r*1.5);cx.lineTo(px+r,py);cx.lineTo(px,py+r*1.5);cx.lineTo(px-r,py);cx.closePath();cx.fill();cx.stroke();}
+  cx.restore();}
 function drawLightHud(x,y,me){
   const L=me.lt;
   if(L[14]?.[0]===2){
@@ -1997,6 +2015,7 @@ function drawLightHud(x,y,me){
     if((L[14][10]|0)===1){const R=Math.min(58,SH*.12),w=56,k=(L[14][11]|0)/100;cx.save();cx.fillStyle='rgba(0,0,0,0.45)';cx.fillRect(x-w/2,y+R+10,w,3);cx.fillStyle='#ffe1a0';cx.fillRect(x-w/2,y+R+10,w*k,3);cx.restore();}   // X guard hex shield left (user: bar only, no number)
     return;
   }
+  drawBondBadge(x,y,me);
   if(L[20])drawCrystalBondHud(me);
   const emp=(L[5]|0)===1,tgt=emp?1:(L[16]||0)/100,oh=(L[17]|0)===1,dt=1/60;if(LGHUD.em&&!emp)LGHUD.e=1;LGHUD.em=emp;if(emp||LGHUD.h<0.02)LGHUD.e=0;   // Empower (ผู้ใช้ 2026-11-18): เกจเต็มมีแสงไหล ไม่ร้อน • หมดบัฟ = เกจลดลงจนเป็น 0
   LGHUD.h+=(tgt-LGHUD.h)*Math.min(1,dt*(LGHUD.e&&tgt<LGHUD.h?2.2:12));
