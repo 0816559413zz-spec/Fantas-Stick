@@ -20,6 +20,8 @@
 
 ## Latest notes (newest first)
 
+**Castle Strike respawn 12 s (2026-12-03, user, temporary):** js/12-buildings.js death handler: `if(G.mode==='siege')t.respawn=12`.
+
 **Light ult BA round 6 (2026-12-03, user approved, v132):** magic circle on the shooting palm (1.45 m, readable lines), cycle 1.5 s: reach + lean to the arm → 10 small balls stream over 0.6 s (3 dmg, tight spread .07, hand trembles, muzzle shock ring each) → struggle .22 s → BIG last ball (30 dmg, 2 m dome, no spread) with a hard gun-like kick (arm up, elbow back, body rocks back + twists, visual only) → hand lowers. Balls stop and pulse 0.25 s before the hex dome pops; damage at the pop (`G.lgPops`). Details `notes/light-ult-ba.md`.
 
 **Light ult BA tuned + notes (2026-12-03):** 11 balls / 1 s / speed 850 / splash 1 m / circle 4.4 m. Full spec, code map and open items (magic circle should be on the HAND, damage TBD) in `notes/light-ult-ba.md`; capture script `tools/capture-light-ult-ba.js`.

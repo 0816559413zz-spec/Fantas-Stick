@@ -328,7 +328,8 @@ function playerDown(t,srcId){
   t.alive=false;t.deaths++;t.respawn=G.mode==='race'||G.mode==='train'?PLAY.respawnFast:G.mode==='br'?1e9:PLAY.respawn;
   if(G.mode==='br')emit({k:'brout',x:t.x,y:t.y});
   const k=G.players[srcId]||G.players[t.lastHit];
-  if(k&&k!==t&&['ffa','tdm','quid'].includes(G.mode))t.respawn=7.5;   // กล้องตอนตาย 3+4 วิ + จอดำ แล้วค่อยเกิด (js/58)
+  if(k&&k!==t&&['ffa','tdm','quid'].includes(G.mode))t.respawn=7.5;
+  if(G.mode==='siege')t.respawn=12;   // Castle Strike: 12 s respawn for now (user 2026-12-03)   // กล้องตอนตาย 3+4 วิ + จอดำ แล้วค่อยเกิด (js/58)
   if(k&&k!==t){ultPts(k,ULTG.kill);for(const id in (t.uHit||{}))if(id!==k.id&&G.time-t.uHit[id]<=ULTG.assistT){const q=G.players[id];if(q&&q.team!==t.team)ultPts(q,ULTG.assist);}}
   t.uHit=null;
   if(k&&k!==t){k.kills++;darkKill(k);if(G.mode==='tdm')G.teamScore[k.team]++;feed(`${k.name} ⚡ ${t.name}`);}
