@@ -483,7 +483,7 @@ function lightUltTick(p,inp,dt,canAct,finishPressed){
     u.lean=clamp(Math.atan2(p.z+.65-u.target.ah,Math.hypot(ax-p.x,ay-p.y)*.05),.12,.53);
     return;
   }
-  // BA (user 2026-12-03): hold left click = volleys of 6-8 light balls, shotgun spread, from a magic circle above the head;
+  // BA (user 2026-12-03): hold left click = volleys of 11 light balls every 1 s, shotgun spread, from a magic circle above the head;
   // the leading arm points + shakes each volley (arms alternate); each ball pops into a small hex dome splash
   if(!canAct||!inp.fire||p.sil>0){u.wind=0;u.vt=0;u.nv=0;return;}
   const aim=lightArmAim(p,inp);
@@ -580,12 +580,12 @@ const LT_VS=LT_VS_S.v;
 // user 2026-11-25: 10 s, beams held 2x (1.4 s) but 8 dmg / 0.2 s, beam hitbox 30, finish 50 dmg r 400 with a longer charge + beam,
 // forced finish when time runs out, caster can't be hurt, hold right click = X guard: duo gets a hex shield (70% less dmg, absorbs 100)
 const LT_UL=defSpell(LIGHTP,{id:'radiantsovereign',v:{t:10,shield:75,dr:0.3,cast:0.45,hover:3.08,
-  baRange:800,baDmg:3,baN:[6,8],baGap:0.38,baSpd:1400,baSpread:0.14,baR:30,baBall:6,baUp:2.6,baFwd:0.5,baHold:1.4,baRest:0.39,baWindup:0.14,width:30,
+  baRange:800,baDmg:3,baN:[11,11],baGap:1,baSpd:850,baSpread:0.16,baR:20,baBall:6,baUp:3.4,baFwd:0.5,baHold:1.4,baRest:0.39,baWindup:0.14,width:30,
   finishCast:1.3,finishRise:2.65,finishRelease:0.8,finishDelay:0.14,finishDissolve:0.65,finishRange:900,finishR:400,finishDmg:50,finishSlow:0.4,finishSlowT:2,
   xDR:0.7,xCap:100,xStun:2},
   vn:{t:'อยู่ (วิ)',shield:'คู่หู • โล่',dr:'คู่หู • ลดดาเมจ',baDmg:'ลูกแสง • ดาเมจต่อลูก (ชั่วคราว)',baGap:'ลูกแสง • ยิงทุก (วิ)',baR:'ลูกแสง • รัศมีระเบิด',finishDmg:'ท่าสุดท้าย • ดาเมจ'},
   role:'ult',ult:true,n:'Radiant Sovereign',ic:'👑',cd:0,
-  d:'ลิงก์คู่หูแล้วแปลงร่างเหนือหัวเขา 10 วิ (ไม่โดนดาเมจ) • คลิกขวาค้าง = ไขว้แขน X: คู่หูได้โล่หกเหลี่ยม ลด 70% (กันได้รวม 100) แตก = สตัน 2 วิ ใช้ไม่ได้อีก • หมดเวลา = ยิงปิดท้ายเอง • คู่หูได้โล่ 75 และลดดาเมจ 30% • คลิกซ้ายค้าง = วงเวทเหนือหัวยิงลูกแสง 6-8 ลูกกระจายแบบลูกซอง (แขนชี้+สั่นทุกชุด สลับแขน) ลูกโดนแล้วแตกเป็นโดมหกเหลี่ยมเล็ก รัศมี 1.5 ม. • กดอัลติซ้ำเพื่อชาร์จแล้วปล่อยลำแสงสั้นจากอก • จุดกระทบระเบิดหลังลำแสงแตะพื้น โดน 80 ดาเมจและช้า 40% 2 วิ จากนั้นสลายร่าง 1 วิแล้ววาร์ปกลับจุดเดิม',
+  d:'ลิงก์คู่หูแล้วแปลงร่างเหนือหัวเขา 10 วิ (ไม่โดนดาเมจ) • คลิกขวาค้าง = ไขว้แขน X: คู่หูได้โล่หกเหลี่ยม ลด 70% (กันได้รวม 100) แตก = สตัน 2 วิ ใช้ไม่ได้อีก • หมดเวลา = ยิงปิดท้ายเอง • คู่หูได้โล่ 75 และลดดาเมจ 30% • คลิกซ้ายค้าง = วงเวทใหญ่เหนือหัวยิงลูกแสง 11 ลูกกระจายแบบลูกซอง ทุก 1 วิ (แขนชี้+สั่นทุกชุด สลับแขน) ลูกโดนแล้วแตกเป็นโดมหกเหลี่ยมเล็ก รัศมี 1 ม. • กดอัลติซ้ำเพื่อชาร์จแล้วปล่อยลำแสงสั้นจากอก • จุดกระทบระเบิดหลังลำแสงแตะพื้น โดน 80 ดาเมจและช้า 40% 2 วิ จากนั้นสลายร่าง 1 วิแล้ววาร์ปกลับจุดเดิม',
   cast(p,S){
     const a=lightAlly(p);
     if(!a||a.team!==p.team||a.lgFrom!==p.id){

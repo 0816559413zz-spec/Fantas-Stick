@@ -114,7 +114,7 @@ WRATH_READY_T:337 WRATH_THROW_SWING_T:338 WRATH_DRAW_T:339 WRATH_HEAD:340 WRATH:
 §403 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
 updateEarth:404 earthSnapP:418 earthSnapW:434
 
-## js/09-light.js (632) — 
+## js/09-light.js (632) — สายแสง ✨ Radiance (ผู้ใช้ออกแบบทั้งหมด — designs/light.md) • ฝั่งโฮสต์ • รอบแรก 2026-11-1…
 LIGHTP:8 LTV:12 lgOn:19 lightShieldPitch:20 lightShieldGauge:21 lightClearBond:22 lightReset:26 lightAlly:32 lightLinkPos:33 lightUnlink:34 lightReleaseAlly:52 lightBondTarget:59 lightBondTap:79 lightRecall:94
 §95 ทุกเฟรม
 lightTick:96 lightSlotOf:114
@@ -203,7 +203,7 @@ windUltCast:505 windUltTick:508 windUltSweep:533 windFloatZ:541 windShieldPitch:
 §552 สกิล (ผู้ใช้ 2026-11-08: รีดีไซน์ทั้งชุด — id เดิมไว้ให้ชุดสกิล/tune/…
 W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 
-## js/10-net.js (210) — 
+## js/10-net.js (210) — เครือข่าย (PeerJS / WebRTC)
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:198 leaveRoom:200
 
 ## js/11-host.js (499) — 
@@ -866,10 +866,10 @@ WATER_LOOK:6 POND:7 pondTick:8 pondMat:12 pondBuild:52
 ## js/68-darkness-view.js (1158) — 
 nightWaltzStrip:2 nightWaltzBorder:80 stDarkVeilGround:118 darkFxMesh:195 drawDarknessHud:201 drawDarkHudBar:220 darknessMarkView:227 darkWaveViews:237 darkActiveViews:237 darkViewRoot:238 darkViewTemp:245 darknessClear:257 darkDeathRoots:265 darkDeathClear:268 darkWorldAt:282 darkMarkWind:285 darkMarkLaunch:313 darkMarkContact:325 darkViewNow:339 darkFlowHud:339 darkIdleWeaponPose:340 darkBAGroundImpact:344 darkSettleWeapon:359 darkBlendWeapon:370 darkShowWeaponReturn:393 darkTrailHistory:400 darkDashView:439 darknessCharacter:485 darknessEfx:728 stDarkShieldInk:1028 stDarkVeilBlade:1071 stWardDrainPool:1108
 
-## js/68-light-view.js (2205) — 
+## js/68-light-view.js (2206) — 
 LGV:7 LGSH:9 LGSH_L:11 _lgM4:14 _lgQ:14 _lgSV:14 _lgS:14 _lgC:14 _lgC2:14 lgGlowTex:15 lgNeon:17 lgEmpFx:25 lgWallBurn:44 lgShardSpawn:60 lgShardTick:64 lgBaCore:65 lgCrDim:108 lgEmpBeam:112 lgNeonCrystal:126 lgSanctumFloorTex:136 lgSanctumMoteTex:147 lgHoneyTex:162 lgShield:166 _lgShieldEuler:202 lightShieldEv:203 LGPOSE:206 _lgLeanBase:207 _lgLeanUndo:207 _lgGlass:208 _lgCore:208 _lgGeo:208 _lgEdge:208 _lgEdgeM:208 lgCrystalMesh:210 lgState:218 _lgV:219 _lgW:219 lgWorld:220 LG_ULT_ASSET:223 LG_CRYSTAL_ASSET:223 LG_ULT_INTRO:224 LG_ULT_ARRIVAL_FX:224 LG_ULT_TIME:225 lgUltMaterials:226 lgSovereignFinishes:227 lgSovereignMaterials:228 lgSovereignFinish:289 lgSovereignCrystal:310 lgSkinSovereign:319 _lgX:373 lgPoseSovereign:374 lgSovereignHeart:457 LG_SASH_X:483 LG_SASH_Z:483 lgSovereignRibbon:484 lgSovereignFlare:543 LG_PALM_TRAVEL:556 LG_PALM_SCORCH_LIFE:557 LG_PALM_SCORCH_SLOTS:557 lgPalmGateOffset:558 lgSovereignPalmWaves:560 lgPosePalmWaves:569 lgPoseBeamWaves:575 lgSovereignPalmGate:587 lgSovereignScorchTrail:597 lgPalmScorch:625 lgSovereignCrossSparks:661 lgSovereignGather:684 lgSovereignWingCurrent:717 lgSovereignChargeSeal:746 lgSovereignChestRecoil:763 lgSovereignSeal:773 lgSovereignArmSigils:789 lgBuildSovereign:820 lgReturnMark:897 _lgHexTex:912 lgHexTex:913 LG_XG:917 lgXIn:918 _lgHP:920 _lgHN:920 _lgHZ:920 lgSelfHex:921 lgHexShield:934 LG_LEAN:948 lightLeanPose:949 lgUltVisual:961 lgWardVisual:1207 _lgBeamM:1223 lgBeamMat:1224 lgSovereignChestBeam:1227 lgSovereignPalmBeam:1264 _lgLinkM:1335 lgLinkMat:1336 lgUnitTube:1339 lgTube:1340 lgAim:1348 lightFX:1349 lgBaseObjects:1592 lgClearBase:1593 lgClear:1594 lightDropView:1601 lgAllyEmpEnd:1607
 §1611 เหตุการณ์
-lgBlip:1613 lgArcFx:1617 lgFlyFx:1620 lgSovereignArrival:1621 _lgGdGeo:1660 LG_GDOME_VS:1662 LG_GDOME_FS:1663 LG_GDOME:1669 _lgShGeo:1670 lgGuardShatter:1672 lgGuardDome:1683 LG_BA:1694 LGBA:1695 lgBaCircleTex:1696 lgBaCircle:1703 _lgBaZ:1712 _lgBaAx:1712 lgUltVolleyFx:1713 lgUltPop:1731 _lgGdGeoH:1742 lightFxTick:1743 LG_BLAST_EXPAND:1747 LG_BLAST_HOLD:1747 lgImpactDome:1748 lgBlastFloor:1788 lgBlastThreads:1819 lgFitGround:1847 lgGroundWarning:1856 lightEfx:1869 _lgHq:2032 _lgHy:2032 lgProcHead:2034 lightHeadPose:2049 LGHUD:2057 lgBondScreen:2058 drawCrystalBondHud:2059 LGSAN:2083 LGSAN_ICO:2084 lgSanDom:2085 LGPAS:2108 lgPassDom:2109 LGCR:2124 LGCR_GEM:2125 lgCrDom:2126 drawGuardTimer:2140 LG_BADGE:2145 drawBondBadge:2146 drawLightHud:2164
+lgBlip:1613 lgArcFx:1617 lgFlyFx:1620 lgSovereignArrival:1621 _lgGdGeo:1660 LG_GDOME_VS:1662 LG_GDOME_FS:1663 LG_GDOME:1669 _lgShGeo:1670 lgGuardShatter:1672 lgGuardDome:1683 LG_BA:1694 LGBA:1695 lgBaCircleTex:1696 lgBaCircle:1704 _lgBaZ:1713 _lgBaAx:1713 lgUltVolleyFx:1714 lgUltPop:1732 _lgGdGeoH:1743 lightFxTick:1744 LG_BLAST_EXPAND:1748 LG_BLAST_HOLD:1748 lgImpactDome:1749 lgBlastFloor:1789 lgBlastThreads:1820 lgFitGround:1848 lgGroundWarning:1857 lightEfx:1870 _lgHq:2033 _lgHy:2033 lgProcHead:2035 lightHeadPose:2050 LGHUD:2058 lgBondScreen:2059 drawCrystalBondHud:2060 LGSAN:2084 LGSAN_ICO:2085 lgSanDom:2086 LGPAS:2109 lgPassDom:2110 LGCR:2125 LGCR_GEM:2126 lgCrDom:2127 drawGuardTimer:2141 LG_BADGE:2146 drawBondBadge:2147 drawLightHud:2165
 
 ## js/68-nature-art.js (171) — 
 naturePlantArt:2 Turret:3 auraTextures:44 auraTex:45 LotusAura:88 glowWallTex:92 M_BUB:95 M_BUBRIM:96 M_DRIP:97 M_POOL:98 lotusPetalVeins:100 Lotus:127
@@ -1017,4 +1017,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(124 files, 39779 lines)
+(124 files, 39780 lines)

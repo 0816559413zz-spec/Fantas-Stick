@@ -1691,11 +1691,12 @@ function lgGuardDome(id,hold,x,y,H){const D=LG_GDOME;
     m.scale.setScalar(D.r*(.55+.45*e)*pop);u.rv.value=.24+e*.92;u.op.value=Math.min(1,(.85+.1*Math.sin(t*14))*Math.min(1,inK*2)*fl);m.rotation.y=t*.4;},
     end:()=>{scene.remove(m);m.material.dispose();lgGuardShatter(m.position.clone().setY(m.position.y-D.cy),D);}});}
 // ult BA (user 2026-12-03): magic circle above the head, 6-8 light balls in a shotgun spread, each pops into a small hex dome
-const LG_BA={ball:.11,halo:.24,tail:1.1,circ:1.7,circHold:.5,popIn:.09,popOut:.26,col:'#ffc04a'};
+const LG_BA={ball:.11,halo:.24,tail:1.1,circ:4.4,circHold:1.25,popIn:.09,popOut:.26,col:'#ffc04a'};
 const LGBA={circ:new Map(),balls:new Map(),tex:null,geo:null};
 function lgBaCircleTex(){if(LGBA.tex)return LGBA.tex;const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.translate(128,128);
-  g.strokeStyle='#fff3c8';g.shadowColor='#ffb92e';g.shadowBlur=10;g.lineWidth=5;g.beginPath();g.arc(0,0,118,0,7);g.stroke();
-  g.lineWidth=2.5;g.beginPath();g.arc(0,0,100,0,7);g.stroke();g.beginPath();g.arc(0,0,46,0,7);g.stroke();
+  const rg=g.createRadialGradient(0,0,10,0,0,120);rg.addColorStop(0,'rgba(255,214,120,.38)');rg.addColorStop(.75,'rgba(255,190,70,.16)');rg.addColorStop(1,'rgba(255,190,70,0)');g.fillStyle=rg;g.beginPath();g.arc(0,0,120,0,7);g.fill();   // soft disc so it reads on bright floors
+  g.strokeStyle='#fff3c8';g.shadowColor='#ff9d1e';g.shadowBlur=12;g.lineWidth=8;g.beginPath();g.arc(0,0,116,0,7);g.stroke();
+  g.lineWidth=4;g.beginPath();g.arc(0,0,100,0,7);g.stroke();g.beginPath();g.arc(0,0,46,0,7);g.stroke();
   for(const o of [0,Math.PI/6]){g.beginPath();for(let i=0;i<=6;i++){const a=o+i*Math.PI/3,r=o?100:100;g[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}g.stroke();}   // two hexes = hex star
   g.fillStyle='#fff3c8';for(let i=0;i<12;i++){const a=i*Math.PI/6+.26;g.save();g.rotate(a);g.fillRect(104,-3,9,6);g.restore();}   // rune ticks between the rings
   g.beginPath();g.arc(0,0,12,0,7);g.fill();
@@ -1707,7 +1708,7 @@ function lgBaCircle(id,P,dir){let C=LGBA.circ.get(id);
       if(left<=-.25){scene.remove(m);m.material.dispose();m.geometry.dispose();LGBA.circ.delete(id);f.t=f.max;return;}
       const kick=Math.max(0,1-(now-C.kick)/.18);C.spin+=dt*(3+9*kick);
       m.quaternion.copy(C.q).multiply(_lgBaZ.setFromAxisAngle(_lgBaAx,C.spin));
-      m.scale.setScalar(1+.22*kick*(1-kick)*4+.08*kick);m.material.opacity=Math.min(1,Math.max(0,left+.25)/.25)*(.75+.25*kick);}}));}
+      m.scale.setScalar(1+.22*kick*(1-kick)*4+.08*kick);m.material.opacity=Math.min(1,Math.max(0,left+.25)/.25);}}));}
   C.m.position.copy(P);C.q=(C.q||new THREE.Quaternion()).setFromUnitVectors(_lgBaAx,dir);C.until=C.f.t+LG_BA.circHold;C.kick=C.f.t;return C;}
 const _lgBaZ=new THREE.Quaternion(),_lgBaAx=new THREE.Vector3(0,0,1);
 function lgUltVolleyFx(ev){
