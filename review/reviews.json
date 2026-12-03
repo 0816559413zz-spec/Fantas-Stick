@@ -4641,6 +4641,23 @@
    ],
    "feedback": "",
    "reply": ""
+  },
+  {
+   "id": 230,
+   "title": "Light Crystal Guard (passive แทน Shard Volley)",
+   "text": "เราหรือเพื่อนที่ Bond เลือดต่ำกว่า 30% (ใครก่อนได้ก่อน) และถือคริสตัล = คริสตัล 1 ชิ้นแตกทันที โดมหกเหลี่ยมโผล่ไวมาก ไม่โดนดาเมจ 2 วิ แล้วโดมแตก + เร็วขึ้น 30% 5 วิ • คริสตัลหาย 10 วิ มีเวลาใต้วงหัวเพื่อน • คูลดาวน์ 20 วิ บนการ์ด • ดู GIF หรือเล่น Light ห้องฝึกให้เพื่อนโดนตี",
+   "kind": "Skill",
+   "who": "Light",
+   "status": "wait",
+   "created": "2026-12-03T14:00:00",
+   "updated": "2026-12-03T14:00:00",
+   "imgs": [],
+   "links": [
+    "/shots/motion_cguard.gif",
+    "/shots/crystal-guard.png"
+   ],
+   "feedback": "",
+   "reply": ""
   }
  ]
 }

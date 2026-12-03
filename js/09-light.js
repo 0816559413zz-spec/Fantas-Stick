@@ -27,7 +27,7 @@ function lightReset(p,restoreUlt=false){
   if(p.lgUlt)lightUltEnd(p,restoreUlt,restoreUlt);
   p.lgUltWard=null;
   if(p.lgA&&p.lgA!=='prism'){const a=G.players[p.lgA];if(a&&a.lgFrom===p.id)lightClearBond(a);}
-  p.lc=LTV.max;p.lgA=null;p.lgPr=null;p.lgHold=0;p.lgSend=null;p.lgEmp=0;p.lgVol=null;p.lgSan=null;p.lgVeil=null;p.lgUlt=null;p.lgBaT=0;p.lgDch=1;p.lgBeam=0;
+  p.lc=LTV.max;p.lgRes=[];p.lgGd=0;p.lgA=null;p.lgPr=null;p.lgHold=0;p.lgSend=null;p.lgEmp=0;p.lgVol=null;p.lgSan=null;p.lgVeil=null;p.lgUlt=null;p.lgBaT=0;p.lgDch=1;p.lgBeam=0;
   p.lgChg=p.lgFl=p.lgHeat=p.lgHI=p.lgOH=p.lgFiring=p.lgBeamW=0;}
 function lightAlly(p){if(!p.lgA||p.lgA==='prism')return null;const a=G.players[p.lgA];return a&&a.alive&&!a.downed?a:null;}
 function lightLinkPos(p){if(p.lgA==='prism'&&p.lgPr)return p.lgPr;const a=lightAlly(p);return a?{x:a.x,y:a.y,h:(a.z||0)}:null;}
@@ -95,6 +95,7 @@ function lightRecall(p){if(p.lgA)lightUnlink(p,true);}
 // ---------- ทุกเฟรม ----------
 function lightTick(p,dt){
   if(p.lc===undefined)lightReset(p);
+  if(p.lgRes?.length&&p.lgRes[0]<=G.time){p.lgRes.shift();p.lc=Math.min(LTV.max,p.lc+1);emit({k:'efx',z:'lggdback',id:p.id,x:Math.round(p.x),y:Math.round(p.y),h:p.z+1.4});}   // Crystal Guard: broken crystal comes back
   // ลิงก์หลุดเมื่อไกลเกิน / คู่หูตาย
   if(p.lgA&&p.lgA!=='prism'){const a=G.players[p.lgA];if(!a||!a.alive||a.downed||Math.hypot(a.x-p.x,a.y-p.y)>LTV.linkR)lightUnlink(p);}
   if(p.lgA==='prism'&&p.lgPr&&LTV.prismT>0){p.lgPr.t-=dt;if(p.lgPr.t<=0)lightUnlink(p);}
@@ -225,7 +226,8 @@ function lightSnapP(p){if(!lgOn(p)&&!(p.lgN>0)&&!p.lgUltWard)return undefined;
   return [lgOn(p)?(p.lgUlt?LTV.max:p.lc|0):0,a?a.id:p.lgA==='prism'?'P':0,pos?[Math.round(pos.x),Math.round(pos.y)]:0,p.lgN|0,p.lgBeam|0,p.lgEmp>G.time?1:0,p.lgDch>=1?1:0,
     p.lgSan?[Math.round(p.lgSan.x),Math.round(p.lgSan.y),p.lgSan.n|0]:0,p.lgVeil&&p.lgVeil.wind<=0?[Math.round(p.lgVeil.x),Math.round(p.lgVeil.y),Math.round(p.lgVeil.t*10),Math.round(p.lgVeil.h*100)]:0,p.lgBeamL|0,Math.round((p.lgBeamA||p.ang||0)*100)/100,p.shieldOn?1:0,Math.round((p.lgChg||0)*100)/100,Math.round((p.lgBeamP||0)*100)/100,
     p.lgUlt?lightUltSnap(p.lgUlt):0,p.lgUltWard?1:0,Math.round((p.lgHeat||0)*100),p.lgOH>0?1:0,p.lgBeamW|0,p.shieldOn&&lgOn(p)?lightShieldPitch(p):0,
-    lgOn(p)&&!p.lgUlt&&!p.shieldOn&&lightSlotOf(p,'crystalbond')?lightBondTarget(p)?.id??null:null];}
+    lgOn(p)&&!p.lgUlt&&!p.shieldOn&&lightSlotOf(p,'crystalbond')?lightBondTarget(p)?.id??null:null,
+    p.lgRes?.length?[Math.max(1,Math.ceil((p.lgRes[0]-G.time)*10)),p.lgRes.length]:0];}   // [21] Crystal Guard: tenths until the next crystal is back, crystals missing
 // ---------- สกิล ----------
 function lightSkillsTick(p,dt){
   const V=p.lgVol;   // Shard Volley: คริสตัลหยุดที่จุด → หมุนชาร์จ → ระเบิด → บินกลับ
@@ -509,13 +511,24 @@ function lightAimPt(p,max){const i=p.inp||{};let ax=Number.isFinite(i.ax)?i.ax:p
 const LT_BOND=defSpell(LIGHTP,{id:'crystalbond',v:{},role:'support',n:'Crystal Bond',ic:'🔗',cd:0.25,
   d:`เล็งเพื่อนแล้วกด = ลิงก์ + ส่งคริสตัลให้ 1 ชิ้น (เพื่อนรับดาเมจน้อยลง 5% ตีแรงขึ้น 5% ต่อชิ้น) • ต้องเล็งเพื่อนที่อยู่ในระยะ • กดค้าง = เรียกคืนทั้งหมด • ห่างเกิน ${LTV.linkR} = ลิงก์หลุด`,
   cast(p){return lightBondTap(p)?undefined:false;}});
-const LT_VO=defSpell(LIGHTP,{id:'shardvolley',v:{d0:250,overlap:25,gap:-15,wind:0.4,step:0.7,charge:1.4,dmg:30,r0:190,r:150,back:0.8},vn:{wind:'หมุนเข้าไม้ (วิ)',step:'ไปทีละชิ้น ห่าง (วิ)',d0:'ชิ้นแรก • ระยะ',overlap:'วงแรกกับวงสอง • ระยะที่ทับกัน',gap:'วงสองกับวงสาม • ช่องว่างระหว่างขอบ',charge:'หมุนชาร์จ (วิ)',dmg:'ระเบิด • ดาเมจ/ชิ้น',r0:'ระเบิด • รัศมีลูกแรก',r:'ระเบิด • รัศมีลูกถัดไป',back:'บินกลับ (วิ)'},role:'damage',n:'Shard Volley',ic:'💠',cd:8,
-  d:'คริสตัลหมุนเข้ามาที่ไม้ ชี้ไปข้างหน้า คริสตัลที่ถือทั้งหมดพุ่งไปเป็นแถว (250 / 565 / 850) หมุนชาร์จแล้วระเบิดลูกละ 30 รัศมี 190 / 150 / 150 แล้วบินกลับ • ไม่มีคริสตัลกับตัว = ใช้ไม่ได้',
-  cast(p,S){if(p.lc<=0||p.lgVol)return false;const V=S.v,a=p.ang,n=p.lc,pts=[];
-    const second=V.d0+V.r0+V.r-V.overlap,step=2*V.r+V.gap;
-    for(let k=0;k<n;k++){const d=k===0?V.d0:second+step*(k-1),x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d;
-      pts.push([x,y,groundH(x,y,p.z),k===0?V.r0:V.r]);}
-    p.lc=0;p.lgVol={t:0,n,pts};emit({k:'efx',z:'lgvol',x:Math.round(p.x),y:Math.round(p.y),h:p.z+1.4,id:p.id,pts:pts.map(([x,y,h,r])=>[Math.round(x),Math.round(y),r]),t:V.charge,w:V.wind,st:V.step});}}).v;
+const LT_VO={wind:0.4,step:0.7,charge:1.4,dmg:30,back:0.8};   // old Shard Volley timings (volley tick/view left in place, nothing casts it now)
+// Crystal Guard (passive, user 2026-12-03, replaces Shard Volley): Light or the bonded friend drops below 30% HP (whoever first) while
+// holding a crystal → 1 crystal breaks into a hex dome: no damage 2 s + 30% speed 5 s • that crystal is gone 10 s • cd 20 s on the card
+const LT_GD=defSpell(LIGHTP,{id:'crystalguard',v:{hp:0.3,inv:2,spd:0.3,spdT:5,res:10,cd:20},vn:{hp:'เลือดต่ำกว่า (สัดส่วน)',inv:'โดมกันดาเมจ (วิ)',spd:'เร็วขึ้น',spdT:'เร็วขึ้นนาน (วิ)',res:'คริสตัลกลับมาใน (วิ)',cd:'คูลดาวน์ (วิ)'},role:'support',n:'Crystal Guard',ic:'🛡️',cd:20,passive:1,
+  d:'Passive (ไม่ต้องกด): เราหรือเพื่อนที่ Bond เลือดต่ำกว่า 30% (ใครก่อนได้ก่อน) และคนนั้นถือคริสตัลอยู่ = คริสตัล 1 ชิ้นแตกเป็นโดมหกเหลี่ยม ไม่โดนดาเมจ 2 วิ + เร็วขึ้น 30% 5 วิ • คริสตัลชิ้นนั้นหาย 10 วิ • คูลดาวน์ 20 วิ',
+  cast(){return false;}}).v;
+function lightGuardOwner(t){if(t.pathIdx===LIGHTP&&lightSlotOf(t,'crystalguard'))return t;
+  const o=t.lgFrom&&G.players[t.lgFrom];return o&&o.lgA===t.id&&lightSlotOf(o,'crystalguard')?o:null;}
+function lightGuardHit(t,amt){   // from damage (js/12) before HP drops: true = this hit is blocked
+  if(t.lgGd>G.time){emit({k:'block',x:t.x,y:t.y,h:t.z+1.2});return true;}
+  if(!(t.maxHp>0)||t.hp-amt>=t.maxHp*LT_GD.hp)return false;
+  const L=lightGuardOwner(t);if(!L||!L.alive||L.downed)return false;const k=lightSlotOf(L,'crystalguard');if(L.cd[k]>0)return false;
+  const self=t===L;if(self?(L.lc|0)<1:(t.lgN|0)<1)return false;
+  if(self)L.lc--;else t.lgN--;
+  (L.lgRes||(L.lgRes=[])).push(G.time+LT_GD.res);L.cd[k]=L.cdMax[k]=LT_GD.cd;
+  t.lgGd=G.time+LT_GD.inv;t.hasteF=t.haste>0?Math.max(t.hasteF||1,1+LT_GD.spd):1+LT_GD.spd;t.haste=Math.max(t.haste||0,LT_GD.spdT);
+  emit({k:'efx',z:'lggd',id:t.id,x:Math.round(t.x),y:Math.round(t.y),h:t.z,t:LT_GD.inv,ow:L.id});
+  return true;}
 const LT_EM=defSpell(LIGHTP,{id:'empowerlight',v:{t:6,ally:5,icd:0.5,allyPct:0.05},vn:{t:'บัฟนาน (วิ)',ally:'เพื่อน • ดาเมจโบนัส/คริสตัล',icd:'เพื่อน • โบนัสทุก (วิ)',allyPct:'เพื่อน • ตีแรงขึ้น %/คริสตัล ตอนบัฟ'},role:'support',n:'Empower Light',ic:'✊',cd:12,
   d:'6 วิ: ลำแสงเรายิงถี่ +10% กว้าง +15% ยาว +50 ต่อคริสตัลที่ถือ • เพื่อนที่ลิงก์: ตอนตีโดน คริสตัลยิงกระสุนแสงโค้งตาม +5 ดาเมจต่อชิ้น (ทุก 0.5 วิ)',
   cast(p,S){p.lgEmp=G.time+S.v.t;const a=lightAlly(p);if(a)a.lgEmpT=G.time+S.v.t;emit({k:'efx',z:'lgemp',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id,t:a?a.id:undefined});}}).v;
@@ -548,7 +561,7 @@ const LT_UL=defSpell(LIGHTP,{id:'radiantsovereign',v:{t:10,shield:75,dr:0.3,cast
     p.lgUlt={phase:1,t:S.v.t,cast:S.v.cast,ally:a.id,arm:1,burst:0,rest:0,wind:0,home:{x:p.x,y:p.y,h:p.z},xsh:0,xHp:S.v.xCap,xBrk:0,xStun:0};
     emit({k:'efx',z:'lgult',x:p.x,y:p.y,h:p.z,id:p.id,t:a.id});
   }}).v;
-PATHS[LIGHTP].def=['crystalbond','shardvolley','empowerlight','sanctumcrystal'];
+PATHS[LIGHTP].def=['crystalbond','crystalguard','empowerlight','sanctumcrystal'];
 // คู่หูตีโดนตอน Empower Light: คริสตัลยิงกระสุนแสงโค้งตาม (โบนัส 5/ชิ้น ทุก 0.5 วิ) — เรียกจาก damage (js/12)
 function lightAllyHit(src,t){if(!src||!(src.lgEmpT>G.time)||!(src.lgN>0)||src.lgEmpCd>G.time||src===t)return;src.lgEmpCd=G.time+LT_EM.icd;
   const n=src.lgN,from=src.lgFrom;emit({k:'efx',z:'lgbolt',x:Math.round(src.x),y:Math.round(src.y),h:(src.z||0)+1.6,x2:Math.round(t.x),y2:Math.round(t.y),h2:cH(t),n,id:src.id});

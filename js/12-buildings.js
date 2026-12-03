@@ -293,6 +293,7 @@ function damage(t,amt,srcId,kind,noFlash=false,impact){
   if(t.dr){amt*=t.dr.f;if(src&&src!==t&&kind!=='burn'&&kind!=='zone'&&!(t.drCd>0)){addPoison(src,t.id,1);t.drCd=1;}}
   if(t.lgUltWard?.hp>0){const absorbed=Math.min(t.lgUltWard.hp,amt);t.lgUltWard.hp-=absorbed;amt-=absorbed;
     emit({k:'block',x:t.x,y:t.y,h:t.z+1.2});if(amt<=0.01)return;}
+  if(!t.isM&&!t.isE&&amt>0&&lightGuardHit(t,amt))return;   // Light Crystal Guard passive: hex dome / last-moment save (js/09-light)
   if(t.xhp>0){const ab=Math.min(t.xhp,amt);t.xhp-=ab;amt-=ab;if(amt<=0.01){emit({k:'block',x:t.x,y:t.y,h:t.z+1.2});return;}}
   if(t.ward&&t.ward.t>0){
     const ab=Math.min(t.ward.abs,amt);t.ward.abs-=ab;amt-=ab;

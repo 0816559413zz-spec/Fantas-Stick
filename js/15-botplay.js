@@ -68,6 +68,7 @@ function botWant(p,id,tg,d){
     // ---- แสง: กดลำแสงค้าง เก็บคริสตัลไว้ยิงแรง • Bond เฉพาะมีเพื่อนร่วมทีม (1v1 ไม่ส่งคริสตัลไปปริซึม ลำจะอ่อน) ----
     case 'crystalbond':{if(p.lgA)return false;const al=plist().filter(q=>q!==p&&q.team===p.team&&q.alive&&!q.downed&&Math.hypot(q.x-p.x,q.y-p.y)<LTV.linkR*0.9).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
       if(!al)return false;if(p.ai)p.ai.aimOv={x:al.x,y:al.y};return true;}
+    case 'crystalguard':return false;
     case 'shardvolley':return (p.lc|0)>=2&&d>200&&d<820&&(stuck||Math.random()<0.35);
     case 'empowerlight':return p.lgBeam>0&&d<LTV.baRange;
     case 'sanctumcrystal':return !p.ai&&hp<0.6&&d<520;

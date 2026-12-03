@@ -1657,6 +1657,27 @@ function lgSovereignArrival(center){
   pose(0);
   LGV.fx.push({t:0,max:LG_ULT_ARRIVAL_FX,fresh:true,fn:pose,end:()=>disposeObj(root)});
 }
+let _lgGdGeo=null;
+// shader dome: MeshBasic + canvas hex texture rendered invisible here (transparent basic mats get lost on bright floors)
+const LG_GDOME_VS='varying vec2 q;varying float fr;void main(){q=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);fr=1.-abs(dot(n,normalize(-mv.xyz)));gl_Position=projectionMatrix*mv;}';
+const LG_GDOME_FS=`uniform float op,t;uniform vec3 col;varying vec2 q;varying float fr;
+float hexD(vec2 p){p=abs(p);return max(dot(p,normalize(vec2(1.,1.732))),p.x);}
+void main(){vec2 p=q*vec2(26.,9.)+vec2(0.,t*.15);vec2 r=vec2(1.,1.732),h=r*.5;vec2 a=mod(p,r)-h,b=mod(p-h,r)-h;vec2 g=dot(a,a)<dot(b,b)?a:b;
+  float e=.5-hexD(g),line=1.-smoothstep(.02,.06,e),rim=pow(fr,2.5);
+  vec3 c=mix(col,vec3(1.,.98,.9),line*.7+rim*.5)*1.35;float al=op*clamp(.06+line*.7+rim*.75,0.,1.);gl_FragColor=vec4(c,al);}`;
+const LG_GDOME={r:1.45,inT:.06,outT:.3,col:'#ffc04a'};
+function lgGuardDome(id,hold,x,y,H){const D=LG_GDOME;
+  _lgGdGeo||=new THREE.SphereGeometry(1,48,20,0,Math.PI*2,0,Math.PI/2);
+  const u={op:{value:0},t:{value:0},col:{value:new THREE.Color(D.col)}};
+  const m=new THREE.Mesh(_lgGdGeo,new THREE.ShaderMaterial({uniforms:u,vertexShader:LG_GDOME_VS,fragmentShader:LG_GDOME_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
+  m.name='Crystal Guard dome';m.renderOrder=4;scene.add(m);const T=hold+D.outT,P=new THREE.Vector3();let broke=false;
+  LGV.fx.push({t:0,max:T,fresh:true,fn:k=>{const t=k*T,o=PM3.get(id);
+    if(o&&o.g.visible){o.g.getWorldPosition(P);m.position.copy(P);}else m.position.copy(lgWorld(x,y,H));
+    const inK=Math.min(1,t/D.inT),pop=1+.3*Math.exp(-t*16);u.t.value=t;
+    if(t<hold){m.scale.setScalar(D.r*inK*pop);u.op.value=Math.min(1,(.85+.1*Math.sin(t*14))*inK);}
+    else{if(!broke){broke=true;const w=m.position;fxPlay('light/shield_break',{x:w.x/S3+MW/2,y:w.z/S3+MH/2,h:w.y-GY(w.x/S3+MW/2,w.z/S3+MH/2)+1,aim:false,s:1});}
+      const b=(t-hold)/D.outT;m.scale.setScalar(D.r*(1+b*.5));u.op.value=.9*(1-b);}
+    m.rotation.y=t*.4;},end:()=>{scene.remove(m);m.material.dispose();}});}
 function lightFxTick(dt){for(let i=LGV.fx.length-1;i>=0;i--){const f=LGV.fx[i];if(f.fresh)f.fresh=false;else f.t+=dt;const k=Math.min(1,(f.t+1e-6)/f.max);
   if(f.m){f.m.position.lerpVectors(f.a,f.b,k);f.m.position.y+=Math.sin(k*Math.PI)*(f.arc||0);f.m.rotation.y+=dt*8;}
   if(f.fn)f.fn(k,f);
@@ -1787,6 +1808,9 @@ function lightEfx(ev){
   const z=ev.z,x=ev.x,y=ev.y,H=ev.h!==undefined?ev.h:0,me=myPos(),near=!me||Math.hypot(x-me.x,y-me.y)<1100;
   switch(z){
     case 'lgsanadd':{const o=PM3.get(ev.id);if(o)castStart(o,'line');const a=o&&o.tip?o.tip.getWorldPosition(new THREE.Vector3()):lgWorld(x,y,H);lgArcFx(a,lgWorld(ev.x2,ev.y2,1.4),0.4,1.6,()=>fxPlay('light/crystal_in',{x:ev.x2,y:ev.y2,h:1.4,aim:false}));if(near)snd('cast_pull',ev);return true;}   // เพิ่ม: พุ่งโค้งเข้าวง (วงสว่างขึ้นใน lightFX)
+    case 'lggd':{   // Crystal Guard (user 2026-12-03): crystal breaks at once, hex dome winks in very fast, holds, then shatters
+      fxPlay('light/crystal_out',{x,y,h:H+1.3,aim:false,s:0.9});lgGuardDome(ev.id,ev.t||LT_GD.inv,x,y,H);if(near)snd('cast_pull',ev);return true;}
+    case 'lggdback':fxPlay('light/crystal_in',{x,y,h:H,aim:false,s:0.6});return true;
     case 'lgsend':{   // Crystal Bond ส่ง: สะบัดไม้ชี้หาคู่หู • คริสตัลแวบหายที่เรา → เส้นแสงแวบ → แวบโผล่ที่คู่หู
       const o=PM3.get(ev.id);if(o)castStart(o,'line');lgBlip(lgWorld(x,y,H+0.1),lgWorld(ev.x2,ev.y2,(ev.h2||1.4)+0.15));
       later(.055,()=>{
@@ -1989,6 +2013,12 @@ function drawCrystalBondHud(me){
 }
 // Bonded friend badge (user 2026-12-03): bottom-right of the crosshair = friend head in a circle, HP ring around it,
 // crystals they hold sit on the ring (1 = top, 2 = left + right, 3 = top + lower-left + lower-right)
+// Crystal Guard respawn timer (user 2026-12-03): under the bond badge = dim crystal + seconds until the broken crystal is back (×n if more)
+function drawGuardTimer(x,y,R){const B=LG_BADGE,X=x+B.dx,Y=y+B.dy+B.R+16,s=R[0]/10;
+  cx.save();cx.globalAlpha=.9;cx.fillStyle='rgba(255,240,200,.35)';cx.strokeStyle='#e0a83a';cx.lineWidth=1.2;
+  cx.beginPath();cx.moveTo(X-14,Y-6);cx.lineTo(X-10.5,Y);cx.lineTo(X-14,Y+6);cx.lineTo(X-17.5,Y);cx.closePath();cx.fill();cx.stroke();
+  cx.font='600 12px Kanit,sans-serif';cx.textAlign='left';cx.textBaseline='middle';cx.fillStyle='#fff1c4';cx.shadowColor='#000';cx.shadowBlur=3;
+  cx.fillText(s.toFixed(1)+(R[1]>1?' ×'+R[1]:''),X-7,Y+.5);cx.restore();}
 const LG_BADGE={dx:52,dy:42,R:14,CR:{1:[-90],2:[180,0],3:[-90,150,30]}};
 function drawBondBadge(x,y,me){
   const L=me.lt,id=L[1];if(!id||id==='P')return;
@@ -2016,6 +2046,7 @@ function drawLightHud(x,y,me){
     return;
   }
   drawBondBadge(x,y,me);
+  if(L[21])drawGuardTimer(x,y,L[21]);
   if(L[20])drawCrystalBondHud(me);
   const emp=(L[5]|0)===1,tgt=emp?1:(L[16]||0)/100,oh=(L[17]|0)===1,dt=1/60;if(LGHUD.em&&!emp)LGHUD.e=1;LGHUD.em=emp;if(emp||LGHUD.h<0.02)LGHUD.e=0;   // Empower (ผู้ใช้ 2026-11-18): เกจเต็มมีแสงไหล ไม่ร้อน • หมดบัฟ = เกจลดลงจนเป็น 0
   LGHUD.h+=(tgt-LGHUD.h)*Math.min(1,dt*(LGHUD.e&&tgt<LGHUD.h?2.2:12));
