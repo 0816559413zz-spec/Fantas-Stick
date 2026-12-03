@@ -114,7 +114,7 @@ WRATH_READY_T:337 WRATH_THROW_SWING_T:338 WRATH_DRAW_T:339 WRATH_HEAD:340 WRATH:
 §403 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
 updateEarth:404 earthSnapP:418 earthSnapW:434
 
-## js/09-light.js (632) — สายแสง ✨ Radiance (ผู้ใช้ออกแบบทั้งหมด — designs/light.md) • ฝั่งโฮสต์ • รอบแรก 2026-11-1…
+## js/09-light.js (652) — 
 LIGHTP:8 LTV:12 lgOn:19 lightShieldPitch:20 lightShieldGauge:21 lightClearBond:22 lightReset:26 lightAlly:32 lightLinkPos:33 lightUnlink:34 lightReleaseAlly:52 lightBondTarget:59 lightBondTap:79 lightRecall:94
 §95 ทุกเฟรม
 lightTick:96 lightSlotOf:114
@@ -123,7 +123,7 @@ lightBeamAng:116 lightBeamPitch:118 lightBeamLength:120 lightHeatTick:135 lightB
 §178 Dash Light Step: วาร์ป 250 ตามทิศเดิน • เล็งคู่หู (ไม่เกิน 900) = วาร…
 lightStepBehind:179 lightDash:192 lightDmgOut:222 lightDmgIn:223 lightSnapP:224
 §231 สกิล
-lightSkillsTick:232 LIGHT_FORM_BASE:271 LIGHT_FORM_SCALE:272 LIGHT_FORM_PIVOT:273 LIGHT_FORM_PALM:274 LIGHT_FORM_PALM_DEPTH:274 LIGHT_FORM_HEART_Y:275 LIGHT_FORM_HEART_Z:275 lightFinishDrive:276 lightFinishPitch:277 lightFinishPush:278 lightFormAngles:279 lightFormRecoil:284 lightFormHand:288 LIGHT_FORM_ARMS:299 lightArmRest:308 _lightArmWork:309 lightArmPose:311 lightFormOpenPalm:339 lightArmAim:351 lightUltSnap:358 lightXGuard:367 lightHexAbsorb:370 lightUltEnd:375 _lightFormAngles:390 _lightFormTurn:390 _lightFormHand:390 _lightFormAimLocal:391 _lightFormUpLocal:391 lightUltOrigin:392 lightUltRay:409 lightUltBeamHit:416 lightUltFinish:431 lightUltTick:442 lightUltCircle:498 lightUltVolley:500 lightBallTick:522 lightSanEnd:544 lightAimPt:545 LT_BOND:547 LT_VO:550 LT_GD:553 lightGuardOwner:556 lightGuardHit:558 LT_EM:568 LT_SC:571 LT_VS_RELEASE:575 LT_VS_TRAVEL:575 LT_VS_S:576 LT_VS:579 LT_UL:582 lightAllyHit:602 lightQueueTick:605
+lightSkillsTick:232 LIGHT_FORM_BASE:271 LIGHT_FORM_SCALE:272 LIGHT_FORM_PIVOT:273 LIGHT_FORM_PALM:274 LIGHT_FORM_PALM_DEPTH:274 LIGHT_FORM_HEART_Y:275 LIGHT_FORM_HEART_Z:275 lightFinishDrive:276 lightFinishPitch:277 lightFinishPush:278 lightFormAngles:279 lightFormRecoil:284 lightFormHand:288 LIGHT_FORM_ARMS:299 lightArmRest:308 _lightArmWork:309 lightArmPose:311 lightFormOpenPalm:339 lightArmAim:351 lightUltSnap:358 lightXGuard:367 lightHexAbsorb:370 lightUltEnd:375 _lightFormAngles:390 _lightFormTurn:390 _lightFormHand:390 _lightFormAimLocal:391 _lightFormUpLocal:391 lightUltOrigin:392 lightUltRay:409 lightUltBeamHit:416 lightUltFinish:431 lightUltTick:442 lightUltCircle:516 lightUltVolley:517 lightBallTick:540 lightPopTick:561 lightSanEnd:564 lightAimPt:565 LT_BOND:567 LT_VO:570 LT_GD:573 lightGuardOwner:576 lightGuardHit:578 LT_EM:588 LT_SC:591 LT_VS_RELEASE:595 LT_VS_TRAVEL:595 LT_VS_S:596 LT_VS:599 LT_UL:602 lightAllyHit:622 lightQueueTick:625
 
 ## js/09-nature-ba.js (182) — 
 NATURE_BA_TEST:2 NATURE_WHIP:3 natureWhipEnabled:4 NAT_SLAM:8 NAT_LINE:8 natureEmpNear:9 natureEmpHit:10 natureWhipHit:19 natureWhipBasic:42 NATURE_READY_YAW:66 NW_RINGS:67 NW_SIDES:67 nwCounterTurn:68 nwAimTurn:68 nwArmAim:68 nwRootAim:69 nwUp:69 nwPhase:70 nwEase:71 nwSwingAngle:72 nwRightRelease:78 natureWhipPose:81 natureWhipVisualMake:120 nwWandTipWorld:142 natureWhipWand:143 natureWhipView:163
@@ -246,11 +246,8 @@ hostPick:2 clearField:10 modeLogic:11 endMatch:81 matchOver:108
 ## js/15-arena.js (71) — 
 AR_SIDE:7 AR_TEAM:7 AR_MAX:7 arPads:8 arOn:9 arState:10 arBusy:11 arReady:13 arNames:21 arenaTick:22 arStart:43 arEnd:51 arReset:57 arAddBots:64
 
-## js/15-bot.js (347) — บอทรุ่นแรก (designs/training-zones.md ขั้น 2): ผู้เล่นปลอมฝั่งโฮสต์ ใช้สกิลผ่านปุ่มเหมือน…
-§5 ระดับความเก่ง: react = วิที่ใช้คิดใหม่ (เลือกเป้า/ขยับเป้าเล็ง) • err…
-BOT_LV:8 BOT_SKIP:16 botKit:17 botPersona:24 BOT_TEAM:25 BOT_MAX:25 bots:26 humans:27 botInZone:29 spawnBot:36 OWNED_K:50 clearOwned:51 removeBots:52 botPickTarget:54
-§72 วิธีเล่นตามสาย (guides/CLASS-GUIDE.md): เงื่อนไขใช้แต่ละท่า + ท่าต่อเ…
-BOT_PB:76 botPlay:77
+## js/15-bot.js (347) — 
+BOT_LV:8 BOT_SKIP:16 botKit:17 botPersona:24 BOT_TEAM:25 BOT_MAX:25 bots:26 humans:27 botInZone:29 spawnBot:36 OWNED_K:50 clearOwned:51 removeBots:52 botPickTarget:54 BOT_PB:76 botPlay:77
 §193 บอทยืนนิ่ง (ห้องฝึก): หุ่นผู้เล่น = ไม่ทำอะไร • บอทโชว์สกิล (ai.show)…
 showName:194 showBot:195 stillBot:196 trShowCmd:211 aiBot:235 trBotCmd:311
 §320 บอทในห้องรอ (ผู้ใช้ 2026-10-31 "สร้างห้องเล่นกับบอทได้")
@@ -286,7 +283,7 @@ sgLootR:149 sgHasLoot:150 sgLootGo:151 sgLootEnd:159 sgItemsTick:164 sgEnd:176 s
 §207 team plan (user 2026-11-22: don't trickle in one by one)
 SGT:210 sgTeamPlan:211 sgBotMode:232 sgBreachAim:246 sgBotGoal:253 sgBotIn:272 sgBotLoot:281 sgUnstick:293 sgBotThink:306
 
-## js/16-voice.js (89) — ไมค์ (WebRTC audio แบบ mesh: ทุกคนโทรหากันตรงๆ)
+## js/16-voice.js (89) — 
 VOICE:4 rosterIds:5 toggleMic:6 voiceSync:20 teamOn:37 teamOf:38 applyVoiceGates:39 VAC:49 onIncomingCall:50 voiceLevels:62 speakingIds:70 updateVoiceUI:76
 
 ## js/17-input.js (66) — 
@@ -707,7 +704,7 @@ SPEC:141 specTarget:142 specCycle:152 drawSpecHint:157
 §165 ป้าย "กำลังต่อใหม่..." (ลูกข่ายหลุดจากโฮสต์ js/10 netLost)
 drawNetBanner:166
 
-## js/53-victory.js (165) — 
+## js/53-victory.js (165) — จบเกม (ผู้ใช้ 2026-10-22): VICTORY / DEFEAT แบบ Overwatch แต่เป็นเวทมนตร์ (สายฟ้า + ไฟ) +…
 VIC:6 VPAL:7 vicKind:17 vicStart:25 vicStop:31 vicSkip:32 vicBolt:36 vicLoop:42
 §108 จอสรุป: MVP + จุดเด่น (ใส่ใน showOver js/26)
 overMvp:117 overBar:127
@@ -723,22 +720,23 @@ POT3:81 potBottle:82 potMesh:91 syncPots:108 potFx:125
 §130 ภาพ: ป้ายตอนฆ่า / จอตอนตาย / อันดับ / มงกุฎค่าหัว
 FFAV:131 MULTI:132 MULTI_TH:132 STREAK:133 pName:134 ffaKf:135 kfSound:150 KINDN:151 drawFFA:152
 
-## js/55-podium.js (82) — 
+## js/55-podium.js (82) — โพเดียมธีมฮอกวอตส์ (ผู้ใช้ 2026-10-22 "podium but make it magician theme hogwart theme")
 POD:6 POD_X:7 POD_H:7 POD_C:7 podStart:8 podStop:29 podPose:37 renderPodium:49
 
-## js/56-progress.js (94) — 
+## js/56-progress.js (94) — เลเวล + สถิติ + ของปลดล็อค (ผู้ใช้ 2026-10-22: "more skin wand cloak unlock as lvl" → เลื…
+§7 var/function (ไม่ใช่ const): หน้าสร้างตัวละครอาจเปิดตอนโหลด (?nointro…
 LV_MAX:8 DEV_MAXLV:11 lvNeed:12 UNLOCKS:13 PROF_ITEMS:23 lvRewards:31 lvNextReward:32 PROG:33 progSave:34 lvOf:35 progLv:36 xpMax:37 wandKillNeed:39 lookLock:40 lookClampLocks:41 progXP:43 progAward:44 progBox:56 progOpen:64 progChip:76
 
 ## js/57-tutorial.js (44) — 
 TUTTIPS:7 tutOpen:12 tutTry:31
 
-## js/58-deathcam.js (60) — 
+## js/58-deathcam.js (60) — กล้องตอนตาย (ผู้ใช้ 2026-10-22): "when ded make cam focus on person who kill u at ur ded …
 DCAM_T1:10 DCAM_T2:10 DCAM_FADE:10 DCAM:11 dcamDie:12 _dcP:19 _dcL:19 dcamCam:20 drawDeathCam:47
 
-## js/59-podroom.js (151) — 
+## js/59-podroom.js (151) — ห้องโถงใหญ่ฮอกวอตส์สำหรับโพเดียม (ผู้ใช้ 2026-10-22 "design me a new lobby for background…
 PODS:9 PODR:11 podRoomBuild:12 podRoomTick:142
 
-## js/60-menu3d.js (397) — 
+## js/60-menu3d.js (397) — เมนูแรก = ลานดวลเวทใต้ดาว ที่ "เดินได้" (ผู้ใช้ 2026-10-22, รอบ 2: "redesign the menu by …
 MENUS:14 MN:17 MN_FOV:19 MN_R:19 _mv:20 _mcp:20 _mcl:20 mnCrest:21 mnTone:25 mnHit:30 mnBuild:32 MNPOP:223 mnToast:243
 §244 สั่งพ่อมด
 mnGo:245 mnWalkTo:248 mnUse:249 mnClose:254
@@ -808,7 +806,7 @@ skwOpen:289 skwClose:299
 ## js/64-mappick.js (157) — 
 MPK_TXT:7 MPK_SKY:19 MPK_I:21 MPK_DICE:31 MPK:36 mpkE:37 mpkC:37 mpkSnd:38 mpkCut:39 mpkName:40 mpkCardHTML:41 mpkBuild:51 mpkUp:89 mpkMeasure:101 mpkIdx:102 mpkStep:103 mpkTo:104 mpkPick:105 mpkOpen:111 mpkClose:127 mpkLoop:131 mpkTick:133
 
-## js/65-ui3.js (427) — UI รอบ 3 (ผู้ใช้ 2026-10-23 — สเปก designs/ui-menu.md "รอบ 3") • สไตล์เดียวกับเมนูใหม่ (c…
+## js/65-ui3.js (427) — 
 UIG:6 uiGalaxy:7 uiGalaxyOn:15 uiGalRaf:16 uiGalT:16 uiGalLoop:17 uiGalDraw:19 uiShow:36 uiHide:37
 §40 เมนูหยุดเกม
 §44 คู่มือ (แบบ Skill Tree)
@@ -866,10 +864,10 @@ WATER_LOOK:6 POND:7 pondTick:8 pondMat:12 pondBuild:52
 ## js/68-darkness-view.js (1158) — 
 nightWaltzStrip:2 nightWaltzBorder:80 stDarkVeilGround:118 darkFxMesh:195 drawDarknessHud:201 drawDarkHudBar:220 darknessMarkView:227 darkWaveViews:237 darkActiveViews:237 darkViewRoot:238 darkViewTemp:245 darknessClear:257 darkDeathRoots:265 darkDeathClear:268 darkWorldAt:282 darkMarkWind:285 darkMarkLaunch:313 darkMarkContact:325 darkViewNow:339 darkFlowHud:339 darkIdleWeaponPose:340 darkBAGroundImpact:344 darkSettleWeapon:359 darkBlendWeapon:370 darkShowWeaponReturn:393 darkTrailHistory:400 darkDashView:439 darknessCharacter:485 darknessEfx:728 stDarkShieldInk:1028 stDarkVeilBlade:1071 stWardDrainPool:1108
 
-## js/68-light-view.js (2206) — 
-LGV:7 LGSH:9 LGSH_L:11 _lgM4:14 _lgQ:14 _lgSV:14 _lgS:14 _lgC:14 _lgC2:14 lgGlowTex:15 lgNeon:17 lgEmpFx:25 lgWallBurn:44 lgShardSpawn:60 lgShardTick:64 lgBaCore:65 lgCrDim:108 lgEmpBeam:112 lgNeonCrystal:126 lgSanctumFloorTex:136 lgSanctumMoteTex:147 lgHoneyTex:162 lgShield:166 _lgShieldEuler:202 lightShieldEv:203 LGPOSE:206 _lgLeanBase:207 _lgLeanUndo:207 _lgGlass:208 _lgCore:208 _lgGeo:208 _lgEdge:208 _lgEdgeM:208 lgCrystalMesh:210 lgState:218 _lgV:219 _lgW:219 lgWorld:220 LG_ULT_ASSET:223 LG_CRYSTAL_ASSET:223 LG_ULT_INTRO:224 LG_ULT_ARRIVAL_FX:224 LG_ULT_TIME:225 lgUltMaterials:226 lgSovereignFinishes:227 lgSovereignMaterials:228 lgSovereignFinish:289 lgSovereignCrystal:310 lgSkinSovereign:319 _lgX:373 lgPoseSovereign:374 lgSovereignHeart:457 LG_SASH_X:483 LG_SASH_Z:483 lgSovereignRibbon:484 lgSovereignFlare:543 LG_PALM_TRAVEL:556 LG_PALM_SCORCH_LIFE:557 LG_PALM_SCORCH_SLOTS:557 lgPalmGateOffset:558 lgSovereignPalmWaves:560 lgPosePalmWaves:569 lgPoseBeamWaves:575 lgSovereignPalmGate:587 lgSovereignScorchTrail:597 lgPalmScorch:625 lgSovereignCrossSparks:661 lgSovereignGather:684 lgSovereignWingCurrent:717 lgSovereignChargeSeal:746 lgSovereignChestRecoil:763 lgSovereignSeal:773 lgSovereignArmSigils:789 lgBuildSovereign:820 lgReturnMark:897 _lgHexTex:912 lgHexTex:913 LG_XG:917 lgXIn:918 _lgHP:920 _lgHN:920 _lgHZ:920 lgSelfHex:921 lgHexShield:934 LG_LEAN:948 lightLeanPose:949 lgUltVisual:961 lgWardVisual:1207 _lgBeamM:1223 lgBeamMat:1224 lgSovereignChestBeam:1227 lgSovereignPalmBeam:1264 _lgLinkM:1335 lgLinkMat:1336 lgUnitTube:1339 lgTube:1340 lgAim:1348 lightFX:1349 lgBaseObjects:1592 lgClearBase:1593 lgClear:1594 lightDropView:1601 lgAllyEmpEnd:1607
-§1611 เหตุการณ์
-lgBlip:1613 lgArcFx:1617 lgFlyFx:1620 lgSovereignArrival:1621 _lgGdGeo:1660 LG_GDOME_VS:1662 LG_GDOME_FS:1663 LG_GDOME:1669 _lgShGeo:1670 lgGuardShatter:1672 lgGuardDome:1683 LG_BA:1694 LGBA:1695 lgBaCircleTex:1696 lgBaCircle:1704 _lgBaZ:1713 _lgBaAx:1713 lgUltVolleyFx:1714 lgUltPop:1732 _lgGdGeoH:1743 lightFxTick:1744 LG_BLAST_EXPAND:1748 LG_BLAST_HOLD:1748 lgImpactDome:1749 lgBlastFloor:1789 lgBlastThreads:1820 lgFitGround:1848 lgGroundWarning:1857 lightEfx:1870 _lgHq:2033 _lgHy:2033 lgProcHead:2035 lightHeadPose:2050 LGHUD:2058 lgBondScreen:2059 drawCrystalBondHud:2060 LGSAN:2084 LGSAN_ICO:2085 lgSanDom:2086 LGPAS:2109 lgPassDom:2110 LGCR:2125 LGCR_GEM:2126 lgCrDom:2127 drawGuardTimer:2141 LG_BADGE:2146 drawBondBadge:2147 drawLightHud:2165
+## js/68-light-view.js (2225) — 
+LGV:7 LGSH:9 LGSH_L:11 _lgM4:14 _lgQ:14 _lgSV:14 _lgS:14 _lgC:14 _lgC2:14 lgGlowTex:15 lgNeon:17 lgEmpFx:25 lgWallBurn:44 lgShardSpawn:60 lgShardTick:64 lgBaCore:65 lgCrDim:108 lgEmpBeam:112 lgNeonCrystal:126 lgSanctumFloorTex:136 lgSanctumMoteTex:147 lgHoneyTex:162 lgShield:166 _lgShieldEuler:202 lightShieldEv:203 LGPOSE:206 _lgLeanBase:207 _lgLeanUndo:207 _lgGlass:208 _lgCore:208 _lgGeo:208 _lgEdge:208 _lgEdgeM:208 lgCrystalMesh:210 lgState:218 _lgV:219 _lgW:219 lgWorld:220 LG_ULT_ASSET:223 LG_CRYSTAL_ASSET:223 LG_ULT_INTRO:224 LG_ULT_ARRIVAL_FX:224 LG_ULT_TIME:225 lgUltMaterials:226 lgSovereignFinishes:227 lgSovereignMaterials:228 lgSovereignFinish:289 lgSovereignCrystal:310 lgSkinSovereign:319 _lgX:373 lgPoseSovereign:374 lgSovereignHeart:461 LG_SASH_X:487 LG_SASH_Z:487 lgSovereignRibbon:488 lgSovereignFlare:547 LG_PALM_TRAVEL:560 LG_PALM_SCORCH_LIFE:561 LG_PALM_SCORCH_SLOTS:561 lgPalmGateOffset:562 lgSovereignPalmWaves:564 lgPosePalmWaves:573 lgPoseBeamWaves:579 lgSovereignPalmGate:591 lgSovereignScorchTrail:601 lgPalmScorch:629 lgSovereignCrossSparks:665 lgSovereignGather:688 lgSovereignWingCurrent:721 lgSovereignChargeSeal:750 lgSovereignChestRecoil:767 lgSovereignSeal:777 lgSovereignArmSigils:793 lgBuildSovereign:824 lgReturnMark:901 _lgHexTex:916 lgHexTex:917 LG_XG:921 lgXIn:922 _lgHP:924 _lgHN:924 _lgHZ:924 lgSelfHex:925 lgHexShield:938 LG_LEAN:952 lightLeanPose:953 lgUltVisual:965 lgWardVisual:1211 _lgBeamM:1227 lgBeamMat:1228 lgSovereignChestBeam:1231 lgSovereignPalmBeam:1268 _lgLinkM:1339 lgLinkMat:1340 lgUnitTube:1343 lgTube:1344 lgAim:1352 lightFX:1353 lgBaseObjects:1596 lgClearBase:1597 lgClear:1598 lightDropView:1605 lgAllyEmpEnd:1611
+§1615 เหตุการณ์
+lgBlip:1617 lgArcFx:1621 lgFlyFx:1624 lgSovereignArrival:1625 _lgGdGeo:1664 LG_GDOME_VS:1666 LG_GDOME_FS:1667 LG_GDOME:1673 _lgShGeo:1674 lgGuardShatter:1676 lgGuardDome:1687 LG_BA:1698 LGBA:1699 lgBaCircleTex:1700 lgBaCircle:1710 _lgBaZ:1719 _lgBaAx:1719 lgBaMuzzle:1721 lgUltVolleyFx:1726 lgUltPop:1747 lgUltPopNow:1751 _lgGdGeoH:1762 lightFxTick:1763 LG_BLAST_EXPAND:1767 LG_BLAST_HOLD:1767 lgImpactDome:1768 lgBlastFloor:1808 lgBlastThreads:1839 lgFitGround:1867 lgGroundWarning:1876 lightEfx:1889 _lgHq:2052 _lgHy:2052 lgProcHead:2054 lightHeadPose:2069 LGHUD:2077 lgBondScreen:2078 drawCrystalBondHud:2079 LGSAN:2103 LGSAN_ICO:2104 lgSanDom:2105 LGPAS:2128 lgPassDom:2129 LGCR:2144 LGCR_GEM:2145 lgCrDom:2146 drawGuardTimer:2160 LG_BADGE:2165 drawBondBadge:2166 drawLightHud:2184
 
 ## js/68-nature-art.js (171) — 
 naturePlantArt:2 Turret:3 auraTextures:44 auraTex:45 LotusAura:88 glowWallTex:92 M_BUB:95 M_BUBRIM:96 M_DRIP:97 M_POOL:98 lotusPetalVeins:100 Lotus:127
@@ -1017,4 +1015,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(124 files, 39780 lines)
+(124 files, 39819 lines)

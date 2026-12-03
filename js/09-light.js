@@ -485,20 +485,37 @@ function lightUltTick(p,inp,dt,canAct,finishPressed){
   }
   // BA (user 2026-12-03): hold left click = volleys of 11 light balls every 1 s, shotgun spread, from a magic circle above the head;
   // the leading arm points + shakes each volley (arms alternate); each ball pops into a small hex dome splash
-  if(!canAct||!inp.fire||p.sil>0){u.wind=0;u.vt=0;u.nv=0;return;}
+  if(!canAct||!inp.fire||p.sil>0){u.wind=0;u.vt=0;u.nv=0;u.rt=-1;u.burst=null;return;}
   const aim=lightArmAim(p,inp);
   u.wind=Math.min(LT_UL.baWindup,u.wind+dt);
   const reach=u.wind/LT_UL.baWindup;
   if(reach<1-1e-6){u.pose=[u.arm,THREE.MathUtils.smoothstep(reach,0,.84),aim.x,aim.y,aim.z,.27*Math.sin(Math.PI*reach),-1];return;}
+  // round 3 (user 2026-12-03): each volley leaves exactly when the swapping arm finishes its push (reach baReach s), shots 1.2 s apart
   u.vt=(u.vt||0)-dt;u.age=(u.age??9)+dt;
-  if(u.vt<=1e-6){u.vt=Math.max(0,u.vt)+LT_UL.baGap;if(u.nv)u.arm=-u.arm;u.nv=(u.nv|0)+1;u.age=0;lightUltVolley(p,inp);}
-  u.pose=[u.arm,1,aim.x,aim.y,aim.z,Math.max(0,lightFormRecoil(u.age))*.022,u.age];
+  const R=LT_UL.baReach;
+  if(u.rt==null)u.rt=-1;
+  if(u.rt<0&&u.vt<=(u.nv?R:0)+1e-6){if(u.nv)u.arm=-u.arm;u.rt=u.nv?0:R;}   // first shot: the arm is already up from the windup
+  let amount=1;
+  if(u.rt>=0){u.rt+=dt;amount=THREE.MathUtils.smoothstep(Math.min(1,u.rt/R),0,1);
+    if(u.rt>=R){u.rt=-1;u.vt=Math.max(0,u.vt)+LT_UL.baGap;u.nv=(u.nv|0)+1;u.age=0;
+      const n=LT_UL.baN[0]+Math.floor(Math.random()*(LT_UL.baN[1]-LT_UL.baN[0]+1));u.burst={v:(G.lgVid=(G.lgVid|0)+1),n,k:0};u.bAge=9;}}
+  // round 4 (user): the balls stream out over baStream s (not all at once), the hand stays up while they go, then lowers
+  u.bAge=(u.bAge??9)+dt;
+  // round 5 (user): n-1 small balls over baStream, a short struggle (shaking), then the BIG last ball with a gun-like kick
+  const lastAt=LT_UL.baStream+LT_UL.baStruggle;let fx=0;
+  if(u.burst){const B=u.burst,small=B.n-1,due=Math.min(small,1+Math.floor(u.age/(LT_UL.baStream/Math.max(1,small-1))));
+    if(due>B.k){lightUltVolley(p,inp,B.v,B.k,due-B.k);B.k=due;u.bAge=0;}
+    if(B.k>=small&&u.age>=lastAt){lightUltVolley(p,inp,B.v,B.k,1,true);B.k++;u.bAge=0;u.kick=0;}
+    if(B.k>=B.n)u.burst=null;}
+  if(u.burst&&u.age>LT_UL.baStream)fx=1+Math.min(1,(u.age-LT_UL.baStream)/LT_UL.baStruggle);   // 1..2 = struggling before the big ball
+  u.kick=(u.kick??9)+dt;if(u.kick<.6)fx=3+u.kick;   // 3..3.6 = recoil after the big ball
+  if(u.rt<0&&u.nv&&!u.burst)amount=1-THREE.MathUtils.smoothstep(u.age,lastAt+.42,lastAt+.7);   // hand goes down after the recoil settles
+  u.pose=[u.arm,amount,aim.x,aim.y,aim.z,Math.max(0,lightFormRecoil(u.bAge))*.022,u.bAge,fx];
 }
-// magic circle above the god form's head, a bit forward toward the aim (balls start here)
-function lightUltCircle(p){const c=Math.cos(p.ang),s=Math.sin(p.ang),f=LT_UL.baFwd*20,x=p.x+c*f,y=p.y+s*f;
-  return {x,y,h:p.z+LT_UL.baUp+terrT(p.x,p.y)-terrT(x,y)};}
-function lightUltVolley(p,inp){
-  const o=lightUltCircle(p),oH=o.h+terrT(o.x,o.y);
+// magic circle on the shooting palm (user 2026-12-03: "on the hand", arms alternate per volley); balls start here
+function lightUltCircle(p,inp){const u=p.lgUlt,aim=lightArmAim(p,inp||p.inp||{});return lightUltOrigin(p,u?.arm||1,aim,1);}
+function lightUltVolley(p,inp,vid,i0=0,cnt=0,big=false){
+  const o=lightUltCircle(p,inp),oH=o.h+terrT(o.x,o.y);
   const main=lightUltRay(p,o,LT_UL.baRange);
   let dx,dy,dh;
   if(main){dx=main.x-o.x;dy=main.y-o.y;dh=(main.h+terrT(main.x,main.y)-oH)*20;}else{dx=Math.cos(p.ang);dy=Math.sin(p.ang);dh=0;}
@@ -506,17 +523,18 @@ function lightUltVolley(p,inp){
   // two axes across the aim line for the spread cone
   let ux=-dy,uy=dx,uh=0;L=Math.hypot(ux,uy)||1;ux/=L;uy/=L;
   const vx=dy*uh-dh*uy,vy=dh*ux-dx*uh,vh=dx*uy-dy*ux;
-  const n=LT_UL.baN[0]+Math.floor(Math.random()*(LT_UL.baN[1]-LT_UL.baN[0]+1)),id=(G.lgVid=(G.lgVid|0)+1),ends=[];
-  for(let i=0;i<n;i++){
-    const a=Math.random()*Math.PI*2,r=LT_UL.baSpread*Math.sqrt(Math.random()),ca=Math.cos(a)*r,sa=Math.sin(a)*r;
+  const n=cnt||LT_UL.baN[0],id=vid||(G.lgVid=(G.lgVid|0)+1),ends=[];
+  for(let j=0;j<n;j++){const i=i0+j;
+    const a=Math.random()*Math.PI*2,r=big?0:LT_UL.baSpread*Math.sqrt(Math.random()),   // big last ball flies dead on the aim
+     _=0,ca=Math.cos(a)*r,sa=Math.sin(a)*r;
     let ex=dx+ux*ca+vx*sa,ey=dy+uy*ca+vy*sa,eh=dh+uh*ca+vh*sa;const l=Math.hypot(ex,ey,eh);ex/=l;ey/=l;eh/=l;
     const ax=o.x+ex*LT_UL.baRange,ay=o.y+ey*LT_UL.baRange,aH=oH+eh*LT_UL.baRange/20;
     const end=aimRay3({x:o.x,y:o.y,ang:p.ang,inp:{ax,ay,ah:aH}},o.h,LT_UL.baRange,true)||{x:ax,y:ay,h:aH-terrT(ax,ay)};
     const eH=end.h+terrT(end.x,end.y),len=Math.hypot(end.x-o.x,end.y-o.y,(eH-oH)*20);
-    (G.lgBalls||(G.lgBalls=[])).push({v:id,i,src:p.id,team:p.team,ox:o.x,oy:o.y,oH,ex:end.x,ey:end.y,eH,len,s:0});
+    (G.lgBalls||(G.lgBalls=[])).push({v:id,i,src:p.id,team:p.team,ox:o.x,oy:o.y,oH,ex:end.x,ey:end.y,eH,len,s:0,big});
     ends.push([Math.round(end.x),Math.round(end.y),Math.round(end.h*100)/100]);
   }
-  emit({k:'efx',z:'lgultba',id:p.id,v:id,x:Math.round(o.x),y:Math.round(o.y),h:Math.round(o.h*100)/100,e:ends,sp:LT_UL.baSpd});
+  emit({k:'efx',z:'lgultba',id:p.id,v:id,i0,big:big?1:0,x:Math.round(o.x),y:Math.round(o.y),h:Math.round(o.h*100)/100,e:ends,sp:LT_UL.baSpd});
 }
 // light balls in flight: first foe the segment touches or the end point (ground/wall/max range) = pop into a small splash dome
 function lightBallTick(dt){
@@ -535,12 +553,14 @@ function lightBallTick(dt){
     if(hitK<0)continue;
     B.splice(i,1);
     const x=b.ox+dx*hitK,y=b.oy+dy*hitK,H=b.oH+dz/20*hitK,h=H-terrT(x,y);
-    (pops[b.src]||(pops[b.src]=[])).push([b.v,b.i,Math.round(x),Math.round(y),Math.round(h*100)/100]);
-    const caster=G.players[b.src]||{id:b.src,x,y,z:h};
-    for(const t of foesIn(b.team,x,y,LT_UL.baR,h+1.6,h-2.4))aoeHit(caster,t,LT_UL.baDmg,null,true);
+    (pops[b.src]||(pops[b.src]=[])).push([b.v,b.i,Math.round(x),Math.round(y),Math.round(h*100)/100,b.big?1:0]);
+    (G.lgPops||(G.lgPops=[])).push({x,y,h,src:b.src,team:b.team,big:b.big,at:G.time+LT_UL.baPop});   // damage when the dome pops
   }
-  for(const id in pops)emit({k:'efx',z:'lgultpop',id,p:pops[id]});
+  for(const id in pops)emit({k:'efx',z:'lgultpop',id,p:pops[id],d:LT_UL.baPop});
 }
+function lightPopTick(){const Q=G.lgPops;if(!Q?.length)return;
+  for(let i=Q.length-1;i>=0;i--){const q=Q[i];if(q.at>G.time)continue;Q.splice(i,1);const caster=G.players[q.src]||{id:q.src,x:q.x,y:q.y,z:q.h};
+    const R=q.big?LT_UL.baLastR:LT_UL.baR;for(const t of foesIn(q.team,q.x,q.y,R,q.h+1.6,q.h-2.4))aoeHit(caster,t,q.big?LT_UL.baLastDmg:LT_UL.baDmg,null,true);}}
 function lightSanEnd(p){const Z=p.lgSan;if(!Z)return;p.lc=Math.min(LTV.max,p.lc+Z.n);p.lgSan=null;emit({k:'efx',z:'lgsanend',x:Math.round(Z.x),y:Math.round(Z.y),h:Z.h,id:p.id});}
 function lightAimPt(p,max){const i=p.inp||{};let ax=Number.isFinite(i.ax)?i.ax:p.x+Math.cos(p.ang)*max,ay=Number.isFinite(i.ay)?i.ay:p.y+Math.sin(p.ang)*max;
   const d=Math.hypot(ax-p.x,ay-p.y);if(d>max){ax=p.x+(ax-p.x)/d*max;ay=p.y+(ay-p.y)/d*max;}return [ax,ay,groundH(ax,ay,p.z)];}
@@ -580,7 +600,7 @@ const LT_VS=LT_VS_S.v;
 // user 2026-11-25: 10 s, beams held 2x (1.4 s) but 8 dmg / 0.2 s, beam hitbox 30, finish 50 dmg r 400 with a longer charge + beam,
 // forced finish when time runs out, caster can't be hurt, hold right click = X guard: duo gets a hex shield (70% less dmg, absorbs 100)
 const LT_UL=defSpell(LIGHTP,{id:'radiantsovereign',v:{t:10,shield:75,dr:0.3,cast:0.45,hover:3.08,
-  baRange:800,baDmg:3,baN:[11,11],baGap:1,baSpd:850,baSpread:0.16,baR:20,baBall:6,baUp:3.4,baFwd:0.5,baHold:1.4,baRest:0.39,baWindup:0.14,width:30,
+  baRange:800,baDmg:3,baLastDmg:30,baLastR:40,baPop:.25,baStruggle:.22,baN:[11,11],baGap:1.5,baReach:.16,baStream:.6,baSpd:850,baSpread:0.07,baR:20,baBall:6,baUp:3.4,baFwd:0.5,baHold:1.4,baRest:0.39,baWindup:0.14,width:30,
   finishCast:1.3,finishRise:2.65,finishRelease:0.8,finishDelay:0.14,finishDissolve:0.65,finishRange:900,finishR:400,finishDmg:50,finishSlow:0.4,finishSlowT:2,
   xDR:0.7,xCap:100,xStun:2},
   vn:{t:'อยู่ (วิ)',shield:'คู่หู • โล่',dr:'คู่หู • ลดดาเมจ',baDmg:'ลูกแสง • ดาเมจต่อลูก (ชั่วคราว)',baGap:'ลูกแสง • ยิงทุก (วิ)',baR:'ลูกแสง • รัศมีระเบิด',finishDmg:'ท่าสุดท้าย • ดาเมจ'},
@@ -608,7 +628,7 @@ function lightQueueTick(dt){
     const q=bolts[i];q.t-=dt;
     if(q.t<=0){bolts.splice(i,1);if(q.tg&&q.tg.alive!==false&&!q.tg.dead)damage(q.tg,q.dmg,q.src,'proj');}
   }
-  if(G.ph==='play')lightBallTick(dt);else if(G.lgBalls)G.lgBalls.length=0;
+  if(G.ph==='play'){lightBallTick(dt);lightPopTick();}else{if(G.lgBalls)G.lgBalls.length=0;if(G.lgPops)G.lgPops.length=0;}
   const impacts=G.lgImpacts;
   if(G.ph!=='play'||!impacts?.length)return;
   for(let i=impacts.length-1;i>=0;i--){

@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-03 — Light ult basic attack: magic circle on the hand; each volley streams 10 small light balls (3 dmg) then one big ball (30 dmg) with a strong recoil; balls hang 0.25 s before popping into a hex dome; 1.5 s per volley. Protocol v132.
 - 2026-12-03 Light ult BA tuned: 11 balls per shot, one shot per second, balls slower, splash 1 m, bigger magic circle. Notes for the next step (circle should move to the hand) in notes/light-ult-ba.md.
 - 2026-12-03 Light ult (Radiant Sovereign) basic attack reworked: hold left click and a magic circle above the god form's head fires 6-8 small light balls at a time in a shotgun spread (the arm points and shakes every volley, arms take turns). Each ball pops into a small hex dome (1.5 m) that hits enemies inside it. No ragdoll. Damage per ball is a placeholder (3). The finisher is unchanged. Sanctum tag: icon on top, key underneath.
 - 2026-12-03 Light passive card is less colourful than the other cards. Sanctum "press again" tag is now a box floating above the card with the heal icon and the key (like the Lightning Mark pick).

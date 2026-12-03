@@ -375,10 +375,14 @@ function lgPoseSovereign(V,shot,gesture,opening,bob,finish,lean,release,fireAge,
   const blend=1-Math.exp(-20*dt),speed=1-Math.exp(-76*dt);
   const amount=gesture?gesture[1]:0;
   const recoil=gesture?lightFormRecoil(gesture[6]??-1):0;
+  // ult BA round 5 (user 2026-12-03): fx 1..2 = struggling before the big ball, 3..3.6 = gun-like kick after it (arm flips up, elbow bends back, body rocks back, eases home)
+  const bfx=gesture?gesture[7]||0:0,kt=bfx>=3?bfx-3:-1,bkick=kt>=0?Math.exp(-kt*7)*(1-Math.exp(-kt*70)):0,strug=bfx>=1&&bfx<3?bfx-1:0,tnow=performance.now();
   const kick=fireAge>=0 ? .24*THREE.MathUtils.smoothstep(fireAge,0,.035)*(1-THREE.MathUtils.smoothstep(fireAge,.045,.26)) : 0;
   if(gesture){
-    V.cursor.set(gesture[2],gesture[3],gesture[4]);
+    V.cursor.set(gesture[2],gesture[3]+2.4*bkick,gesture[4]);   // round 6: harder kick
     lightFormAngles(gesture[0],amount,V.cursor,V.turn,recoil);
+    const sd=gesture[0],tr=(.006+.05*strug)*amount;   // lean into the reaching arm + hand tremble while shooting
+    V.turn.z+=-sd*.16*amount+tr*Math.sin(tnow*.09)+.6*tr*Math.sin(tnow*.157);V.turn.y+=sd*.12*amount-sd*.55*bkick;V.turn.z+=sd*.18*bkick;V.turn.x+=tr*Math.sin(tnow*.121)-.62*bkick;   // kick twists the body away from the shooting arm
   }else{
     const jolt=fireAge>=0 ? .027*Math.sin(fireAge*62)+.013*Math.sin(fireAge*104) : 0;
     V.turn.set(lightFinishPitch(finish,lean)*(1-.24*release)+jolt-kick,0,jolt*.66,'YXZ');
@@ -390,7 +394,7 @@ function lgPoseSovereign(V,shot,gesture,opening,bob,finish,lean,release,fireAge,
   V.inverse.copy(V.hover.quaternion).invert();
   V.hover.position.copy(LIGHT_FORM_PIVOT).applyQuaternion(V.hover.quaternion).negate().add(LIGHT_FORM_PIVOT);
   V.hover.position.y+=bob-LIGHT_FORM_BASE;
-  V.hover.position.z+=lightFinishPush(finish)*(1-.35*release)-kick*1.35-recoil*.23;
+  V.hover.position.z+=lightFinishPush(finish)*(1-.35*release)-kick*1.35-recoil*.23-.85*bkick;   // big shot knocks the body back (visual only)
   if(shot){
     V.beamEnd.copy(lgWorld(shot[4],shot[5],shot[6]));
     V.hover.worldToLocal(V.beamEnd);
@@ -402,7 +406,7 @@ function lgPoseSovereign(V,shot,gesture,opening,bob,finish,lean,release,fireAge,
     const A=lightArmRest(arm.sign),leading=gesture&&gesture[0]===arm.sign,firing=shot&&shot[0]===arm.sign;
     if(leading)arm.target.lerp(lightFormHand(arm.sign,V.cursor,V.inverse,V.aim),speed);
     arm.amount=lerp(arm.amount,leading?amount:0,leading?speed:blend);
-    arm.pull=lerp(arm.pull||0,leading?(gesture[5]||0):0,leading?speed:blend);
+    arm.pull=lerp(arm.pull||0,leading?(gesture[5]||0)+1.5*bkick:0,leading?speed:blend);   // elbow bends back on the big kick
     const guard=leading?0:Math.max(.83*resting,THREE.MathUtils.smoothstep(amount,.02,.53));
     arm.guard=lerp(arm.guard,guard,blend);
     V.curls[index]=Math.max(arm.guard*.48,.62*cup);
@@ -1691,13 +1695,15 @@ function lgGuardDome(id,hold,x,y,H){const D=LG_GDOME;
     m.scale.setScalar(D.r*(.55+.45*e)*pop);u.rv.value=.24+e*.92;u.op.value=Math.min(1,(.85+.1*Math.sin(t*14))*Math.min(1,inK*2)*fl);m.rotation.y=t*.4;},
     end:()=>{scene.remove(m);m.material.dispose();lgGuardShatter(m.position.clone().setY(m.position.y-D.cy),D);}});}
 // ult BA (user 2026-12-03): magic circle above the head, 6-8 light balls in a shotgun spread, each pops into a small hex dome
-const LG_BA={ball:.11,halo:.24,tail:1.1,circ:4.4,circHold:1.25,popIn:.09,popOut:.26,col:'#ffc04a'};
+const LG_BA={ball:.18,halo:.4,tail:2.2,circ:1.45,circHold:.75,popIn:.09,popOut:.26,col:'#ffc04a'};
 const LGBA={circ:new Map(),balls:new Map(),tex:null,geo:null};
 function lgBaCircleTex(){if(LGBA.tex)return LGBA.tex;const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.translate(128,128);
   const rg=g.createRadialGradient(0,0,10,0,0,120);rg.addColorStop(0,'rgba(255,214,120,.38)');rg.addColorStop(.75,'rgba(255,190,70,.16)');rg.addColorStop(1,'rgba(255,190,70,0)');g.fillStyle=rg;g.beginPath();g.arc(0,0,120,0,7);g.fill();   // soft disc so it reads on bright floors
-  g.strokeStyle='#fff3c8';g.shadowColor='#ff9d1e';g.shadowBlur=12;g.lineWidth=8;g.beginPath();g.arc(0,0,116,0,7);g.stroke();
-  g.lineWidth=4;g.beginPath();g.arc(0,0,100,0,7);g.stroke();g.beginPath();g.arc(0,0,46,0,7);g.stroke();
-  for(const o of [0,Math.PI/6]){g.beginPath();for(let i=0;i<=6;i++){const a=o+i*Math.PI/3,r=o?100:100;g[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}g.stroke();}   // two hexes = hex star
+  // round 2 (user 2026-12-03: circle looked faint): every line is drawn twice - a dark amber band under a bright gold line - so it reads on bright skies/floors
+  const lines=()=>{g.beginPath();g.arc(0,0,116,0,7);g.stroke();g.beginPath();g.arc(0,0,100,0,7);g.stroke();g.beginPath();g.arc(0,0,46,0,7);g.stroke();
+    for(const o of [0,Math.PI/6]){g.beginPath();for(let i=0;i<=6;i++){const a=o+i*Math.PI/3;g[i?'lineTo':'moveTo'](Math.cos(a)*100,Math.sin(a)*100);}g.stroke();}};   // rings + two hexes = hex star
+  g.lineJoin='round';g.strokeStyle='rgba(120,58,0,.75)';g.lineWidth=13;lines();
+  g.strokeStyle='#ffd65a';g.shadowColor='#ff9d1e';g.shadowBlur=14;g.lineWidth=7;lines();g.shadowBlur=0;g.strokeStyle='#fff6d6';g.lineWidth=2.5;lines();
   g.fillStyle='#fff3c8';for(let i=0;i<12;i++){const a=i*Math.PI/6+.26;g.save();g.rotate(a);g.fillRect(104,-3,9,6);g.restore();}   // rune ticks between the rings
   g.beginPath();g.arc(0,0,12,0,7);g.fill();
   LGBA.tex=new THREE.CanvasTexture(c);LGBA.tex.colorSpace=THREE.SRGBColorSpace;return LGBA.tex;}
@@ -1711,35 +1717,48 @@ function lgBaCircle(id,P,dir){let C=LGBA.circ.get(id);
       m.scale.setScalar(1+.22*kick*(1-kick)*4+.08*kick);m.material.opacity=Math.min(1,Math.max(0,left+.25)/.25);}}));}
   C.m.position.copy(P);C.q=(C.q||new THREE.Quaternion()).setFromUnitVectors(_lgBaAx,dir);C.until=C.f.t+LG_BA.circHold;C.kick=C.f.t;return C;}
 const _lgBaZ=new THREE.Quaternion(),_lgBaAx=new THREE.Vector3(0,0,1);
+// muzzle impact (user 2026-12-03): a shock ring bursts forward off the palm circle every ball; much bigger for the last ball
+function lgBaMuzzle(O,dir,big){
+  const m=new THREE.Mesh(new THREE.RingGeometry(.82,1,48),new THREE.MeshBasicMaterial({color:'#ffe08a',transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,blending:THREE.AdditiveBlending}));
+  m.position.copy(O);m.quaternion.setFromUnitVectors(_lgBaAx,dir);scene.add(m);const T=big?.42:.2,S0=big?.5:.25,S1=big?3.2:1.1,push=big?1.6:.6;
+  LGV.fx.push({t:0,max:T,fresh:true,fn:k=>{const e=1-(1-k)**3;m.scale.setScalar(S0+(S1-S0)*e);m.position.copy(O).addScaledVector(dir,push*e);m.material.opacity=(1-k)*(big?.95:.75);},end:()=>{scene.remove(m);m.geometry.dispose();m.material.dispose();}});
+}
 function lgUltVolleyFx(ev){
   const O=lgWorld(ev.x,ev.y,ev.h),E=(ev.e||[]).map(e=>lgWorld(e[0],e[1],e[2])),mid=new THREE.Vector3();
   for(const e of E)mid.add(e);if(E.length)mid.divideScalar(E.length);const dir=mid.sub(O).normalize();
   if(!(dir.lengthSq()>.5))dir.set(0,0,1);
   lgBaCircle(ev.id,O,dir);
-  FX.flashSprite(ev.x,ev.y,ev.h,'#fff3c8',.12,1.5,.08,1.8);
-  if(ev.id===NET.myId){shake(.32);screenKick(.12);}
+  const big=!!ev.big;lgBaMuzzle(O,dir,big);
+  FX.flashSprite(ev.x,ev.y,ev.h,'#fff3c8',big?.2:.1,big?3.2:1.1,big?.12:.06,big?2.2:1.5);
+  if(ev.id===NET.myId){shake(big?.9:.2);screenKick(big?.35:.07);}
   LGBA.geo||=new THREE.SphereGeometry(1,10,8);
-  const sp=(ev.sp||1400)*S3,list=[];LGBA.balls.set(ev.v,list);
-  E.forEach((B,i)=>{const g=new THREE.Group();g.name='Sovereign light ball';
-    const core=new THREE.Mesh(LGBA.geo,new THREE.MeshBasicMaterial({color:'#fffbe8',toneMapped:false}));core.scale.setScalar(LG_BA.ball);
-    const halo=new THREE.Mesh(LGBA.geo,new THREE.MeshBasicMaterial({color:LG_BA.col,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));halo.scale.setScalar(LG_BA.halo);
-    const tail=new THREE.Mesh(LGBA.geo,halo.material.clone());tail.material.opacity=.4;tail.scale.set(LG_BA.ball*.9,LG_BA.ball*.9,LG_BA.tail*.5);tail.position.z=-LG_BA.tail*.5;
+  const sp=(ev.sp||1400)*S3,list=LGBA.balls.get(ev.v)||[],i0=ev.i0|0;LGBA.balls.set(ev.v,list);   // a volley streams in over several events (i0 = first ball index)
+  E.forEach((B,j)=>{const i=i0+j;const g=new THREE.Group();g.name='Sovereign light ball';
+    const K=big?2.6:1;const core=new THREE.Mesh(LGBA.geo,new THREE.MeshBasicMaterial({color:'#fffbe8',toneMapped:false}));core.scale.setScalar(LG_BA.ball*K);
+    const halo=new THREE.Mesh(LGBA.geo,new THREE.MeshBasicMaterial({color:LG_BA.col,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));halo.scale.setScalar(LG_BA.halo*K);
+    const tail=new THREE.Mesh(LGBA.geo,halo.material.clone());tail.material.opacity=.6;tail.scale.set(LG_BA.ball*.9*K,LG_BA.ball*.9*K,LG_BA.tail*.5*(big?1.6:1));tail.position.z=-LG_BA.tail*.5;
     g.add(core,halo,tail);g.position.copy(O);g.lookAt(B);scene.add(g);
-    const len=O.distanceTo(B),b={g,dead:0};list[i]=b;
-    LGV.fx.push({t:0,max:len/sp+.4,fresh:true,fn:(k,f)=>{if(b.dead){f.t=f.max;return;}const d=Math.min(len,f.t*sp);g.position.copy(O).lerp(B,len>0?d/len:1);tail.scale.z=LG_BA.tail*.5*Math.min(1,d/LG_BA.tail);tail.position.z=-tail.scale.z;},
+    const len=O.distanceTo(B),b={g,dead:0,stop:0,big};list[i]=b;
+    LGV.fx.push({t:0,max:len/sp+.4,fresh:true,fn:(k,f)=>{if(b.dead){f.t=f.max;return;}const d=Math.min(len,f.t*sp);if(!b.stop)g.position.copy(O).lerp(B,len>0?d/len:1);tail.scale.z=b.stop?tail.scale.z*.8:LG_BA.tail*.5*(big?1.6:1)*Math.min(1,d/LG_BA.tail);tail.position.z=-tail.scale.z;
+        if(b.stop===1e-6)b.stop=f.t;if(b.stop){const a=f.t-b.stop;halo.scale.setScalar(LG_BA.halo*K*(1.1+.35*Math.sin(a*60)+a*3));halo.material.opacity=.7;}},
       end:()=>{scene.remove(g);core.material.dispose();halo.material.dispose();tail.material.dispose();}});});
   setTimeout(()=>LGBA.balls.delete(ev.v),3000);}
-function lgUltPop(id,q){
-  const [v,i,x,y,h]=q,list=LGBA.balls.get(v);if(list&&list[i])list[i].dead=1;
+// round 5 (user): the ball stops and pulses for d s (lgultpop d), then pops; the big last ball pops into a 2 m dome
+function lgUltPop(id,q,d=0){
+  const [v,i,x,y,h,big]=q,list=LGBA.balls.get(v),b=list?.[i];
+  if(b&&d>0&&!b.stop)b.stop=1e-6;
+  if(d>0){LGV.fx.push({t:0,max:d,fresh:true,fn:()=>{},end:()=>lgUltPopNow(id,q,b)});return;}lgUltPopNow(id,q,b);}   // game-time delay (not setTimeout)
+function lgUltPopNow(id,q,b){const [v,i,x,y,h,big]=q;if(b)b.dead=1;
   _lgGdGeoH||=new THREE.SphereGeometry(1,24,10,0,Math.PI*2,0,Math.PI/2);
   const u={op:{value:1},t:{value:0},rv:{value:.5},col:{value:new THREE.Color(LG_BA.col)}};
   const m=new THREE.Mesh(_lgGdGeoH,new THREE.ShaderMaterial({uniforms:u,vertexShader:LG_GDOME_VS,fragmentShader:LG_GDOME_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
   m.name='Sovereign ball splash';m.renderOrder=5;m.position.copy(lgWorld(x,y,h));scene.add(m);
-  const R=LT_UL.baR*S3,T=LG_BA.popIn+LG_BA.popOut;
+  const R=(big?LT_UL.baLastR:LT_UL.baR)*S3,T=LG_BA.popIn+LG_BA.popOut*(big?1.6:1);
   LGV.fx.push({t:0,max:T,fresh:true,fn:k=>{const t=k*T,a=Math.min(1,t/LG_BA.popIn),e=1-(1-a)**3,o=t<LG_BA.popIn?1:1-(t-LG_BA.popIn)/LG_BA.popOut;
     m.scale.setScalar(R*(.35+.65*e+.12*(1-o)));u.rv.value=.5+.56*e;u.op.value=Math.max(0,o)*(1+.6*(1-a));u.t.value=t*3;},end:()=>{scene.remove(m);m.material.dispose();}});
-  FX.flashSprite(x,y,h+.25,'#fff1c0',.1,1.1,.07,1.6);
-  burst(x,y,'#ffd47a',6,110,.28,1.2,{h:h+.2,vh:[1,3.5],g:8});}
+  FX.flashSprite(x,y,h+.25,'#fff1c0',big?.22:.12,big?3.4:1.5,big?.14:.08,big?2:1.6);
+  burst(x,y,'#ffd47a',big?40:12,big?320:150,big?.5:.32,big?2.4:1.6,{h:h+.2,vh:[1,big?7:4],g:8});
+  if(big&&id===NET.myId)shake(.6);}   // round 4/5: bigger pop, huge for the last ball
 let _lgGdGeoH=null;
 function lightFxTick(dt){for(let i=LGV.fx.length-1;i>=0;i--){const f=LGV.fx[i];if(f.fresh)f.fresh=false;else f.t+=dt;const k=Math.min(1,(f.t+1e-6)/f.max);
   if(f.m){f.m.position.lerpVectors(f.a,f.b,k);f.m.position.y+=Math.sin(k*Math.PI)*(f.arc||0);f.m.rotation.y+=dt*8;}
@@ -2011,7 +2030,7 @@ function lightEfx(ev){
       return true;
     }
     case 'lgultba':lgUltVolleyFx(ev);return true;
-    case 'lgultpop':for(const q of ev.p||[])lgUltPop(ev.id,q);return true;
+    case 'lgultpop':for(const q of ev.p||[])lgUltPop(ev.id,q,ev.d||0);return true;
     case 'lgultboom':{
       const radius=ev.r*S3,duration=1.05;
       lgImpactDome(x,y,H,radius,duration,'blast');
