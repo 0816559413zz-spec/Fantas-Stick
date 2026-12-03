@@ -524,6 +524,21 @@
    "file": "maps/elf-demo.glb",
    "data": "maps/elf-demo.json",
    "v": 4
+  },
+  "test-elfgate": {
+   "file": "maps/test-elfgate.glb",
+   "data": "maps/test-elfgate.json",
+   "v": 1
+  },
+  "test-elfkit": {
+   "file": "maps/test-elfkit.glb",
+   "data": "maps/test-elfkit.json",
+   "v": 1
+  },
+  "test-1": {
+   "file": "maps/test-1.glb",
+   "data": "maps/test-1.json",
+   "v": 1
   }
  },
  "ptex": {}
