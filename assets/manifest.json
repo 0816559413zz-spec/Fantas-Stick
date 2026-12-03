@@ -523,7 +523,7 @@
   "elf-demo": {
    "file": "maps/elf-demo.glb",
    "data": "maps/elf-demo.json",
-   "v": 4
+   "v": 5
   },
   "test-elfgate": {
    "file": "maps/test-elfgate.glb",
