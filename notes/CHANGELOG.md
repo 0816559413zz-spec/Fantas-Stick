@@ -5,6 +5,7 @@
 - 2026-12-03 Crystal Guard dome is a round bubble now and builds up from the feet with a bright edge when it appears.
 - 2026-12-03 Crystal Guard dome: taller so it covers the whole body; when time is up it breaks into flying hex shards instead of fading.
 - 2026-12-03 Light Crystal Guard (passive, replaces Shard Volley): Light or the bonded friend under 30% HP with a crystal → the crystal breaks into a hex dome (2 s no damage + 30% speed 5 s), crystal gone 10 s with an on-screen timer, cd 20 s. Protocol v130.
+- 2026-12-03 Elf gate: models now block the way they look (automatic collision from each model's shape: walk under arches and branches, step onto low roots, decor like vines does not block); walk and collision tests pass.
 - 2026-12-03 Fix: black world (HUD still showing) whenever the render scale changed (Auto graphics lowering resolution, window resize) — composer targets now get fresh depth textures after a resize.
 - 2026-12-03 Graphics: High preset adapts automatically when frames get slow (dynamic quality on); AO can be switched off per map; lighter watercolor shader.
 - 2026-12-03 Elf gate test map: landforms rebuilt as models (plateau with an L cave tunnel exiting under the bridge, retreat ramp, rock ridges, stream banks), invisible boundary, moved defender lodge; bot siege tests: every route now passes choke 1.

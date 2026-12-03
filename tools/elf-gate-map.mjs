@@ -42,7 +42,7 @@ kit('barrels', cx - 5.6, cz + 6.6); kit('barrels', cx - 5.6, cz - 6.4, { rot: 2 
 // ---- 2. bridge: 2 × 3 decks (16 × 12 m) from the tree gate over the road onto the plateau + cover on the deck
 for (const x of [cx + 13.5, cx + 21.5]) for (const dz of [-4, 0, 4]) kit('deck', x, cz + dz, { y: ya(x, cz + dz, DY - 0.45) });
 for (const s of [-1, 1]) { for (const x of [cx + 11.5, cx + 19.5, cx + 23.5]) kit('rail', x, cz + s * 5.85, { y: ya(x, cz + s * 5.85, DY) }); kit('planter', cx + 15.5, cz + s * 5.5, { y: ya(cx + 15.5, cz, DY) });
-  kit('trunk_pillar', RX - 4.8, cz + s * 4.5); kit('trunk_pillar', RX + 3.3, cz + s * 5.6); }               // pillars on both sides of the road under the bridge (cover from the plateau edge)
+  kit('trunk_pillar', RX - 4.8, cz + s * 4.5); kit('trunk_pillar', RX + 3.3, cz + (s < 0 ? -7.6 : 7.4)); }   // east pillars clear of the tunnel mouth (z 66–70) under the bridge               // pillars on both sides of the road under the bridge (cover from the plateau edge)
 kit('barrels', cx + 18, cz, { y: DY }); kit('planter', cx + 14, cz - 2.4, { y: DY }); kit('planter', cx + 14, cz + 2.4, { y: DY });   // deck cover
 for (const x of [RX - 3, RX + 1]) kit('vine_curtain', x, cz + 6.3, { y: DY - 3.6 });
 kit('banner', cx + 25, cz - 5.4, { y: DY }); kit('giant_tree_b', 77.5, 63, { rot: -Math.PI / 2, y: DY });

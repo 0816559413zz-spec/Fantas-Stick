@@ -17,7 +17,7 @@ const P = { bark: col('#7a5a3e'), barkD: col('#5e4530'), barkL: col('#94704c'), 
   goldD: col('#c9a24e'), teal: col('#7fb8ae'), tealL: col('#a8d8cf'), stone: col('#b7ad98'), stoneD: col('#8f8674'), dirt: col('#8a7558'), dark: col('#2e2a26'),
   cap: col('#c97a52'), red: col('#b5533c'), redD: col('#8a3a2a'), cliffS: col('#9c917a'), cliffD: col('#7c7362'), petal: col('#e7a6a0'), petalY: col('#f0d77a'), cloth: col('#cfe0c0') };
 class Mesh {
-  constructor() { this.p = []; this.n = []; this.c = []; this.cb = []; this.fl = []; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.cb = []; this.fl = []; this.nc = []; this.keep = []; }   // keep = [x0,z0,x1,z1,yMax] areas autoCol keeps walkable (door openings)   // nc = triangle ranges left out of autoCol (thin decor)
   _t(a, b, c, k, hint) {
     let ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const L = Math.hypot(nx, ny, nz); if (L < 1e-9) return; nx /= L; ny /= L; nz /= L;
@@ -51,8 +51,8 @@ class Mesh {
     return this; }
   rotY(a) { return this.rotAxis([0, 1, 0], a); }
   move(x, y, z) { for (let i = 0; i < this.p.length; i += 3) { this.p[i] += x; this.p[i + 1] += y; this.p[i + 2] += z; }
-    for (const b of this.cb) { b[0] += x; b[1] += z; b[5] += y; } for (const f of this.fl) { f.x += x; f.z += z; f.y += y; f.y2 += y; } return this; }
-  add(m) { for (const k of ['p', 'n', 'c']) this[k].push(...m[k]); return this; }
+    for (const b of this.cb) { b[0] += x; b[1] += z; b[5] += y; } for (const k of this.keep) { k[0] += x; k[2] += x; k[1] += z; k[3] += z; k[4] += y; } for (const f of this.fl) { f.x += x; f.z += z; f.y += y; f.y2 += y; } return this; }
+  add(m) { const t0 = this.p.length / 9; for (const k of ['p', 'n', 'c']) { const a = this[k], b = m[k]; for (let i = 0; i < b.length; i++) a.push(b[i]); } for (const [x, y] of m.nc || []) this.nc.push([x + t0, y + t0]); return this; }
   bbox() { const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let k = 0; k < this.p.length; k += 3) for (let a = 0; a < 3; a++) { b[a] = Math.min(b[a], this.p[k + a]); b[a + 3] = Math.max(b[a + 3], this.p[k + a]); } return b; }
   lift() { const b = this.bbox(); this.move(0, -b[1], 0);   // keep the modelled origin (grid footprint centre), base at y=0
     const ex = Math.max(-b[0], b[3]), ez = Math.max(-b[2], b[5]), e = 0.004;   // tiny anchors → symmetric bbox (Map Builder centres kit models on their bbox)
@@ -70,7 +70,7 @@ class Mesh {
 // ---------- shared organic helpers ----------
 const V = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 // tube along points with radii (roots, branches, vines)
-function tube(m, pts0, rads0, n, k, o = {}) {
+function tube(m, pts0, rads0, n, k, o = {}) { const tStart = m.p.length / 9;
   const pts = [], rads = [], SUB = pts0.length > 2 ? 2 : 1, P = i => pts0[Math.max(0, Math.min(pts0.length - 1, i))];
   for (let i = 0; i < pts0.length - 1; i++) for (let s = 0; s < SUB; s++) { const t = s / SUB, p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2), t2 = t * t, t3 = t2 * t;
     pts.push([0, 1, 2].map(c => 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3))); rads.push(rads0[i] + (rads0[i + 1] - rads0[i]) * t); }
@@ -86,12 +86,13 @@ function tube(m, pts0, rads0, n, k, o = {}) {
   for (let i = 0; i < fr.length - 1; i++) for (let j = 0; j < n; j++) { const jj = (j + 1) % n, top = nr[i][j][1] > 0.45 && o.top, kk = jit(top ? o.top : k, 0.035);
     m.triN(fr[i][j], fr[i][jj], fr[i + 1][jj], nr[i][j], nr[i][jj], nr[i + 1][jj], kk); m.triN(fr[i][j], fr[i + 1][jj], fr[i + 1][j], nr[i][j], nr[i + 1][jj], nr[i + 1][j], kk); }
   const e = fr[fr.length - 1], s = pts[pts.length - 1]; for (let j = 0; j < n; j++) m.tri(s, e[j], e[(j + 1) % n], o.end || k);
+  if (Math.max(...rads0) < 0.12 && m.nc) m.nc.push([tStart, m.p.length / 9]);   // thin = decor, no collision
 }
 // beam between two points (box), w = width, h = height
 function seg(m, a, b, w, h, k, o) { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], hl = Math.hypot(dx, dz), L = Math.hypot(hl, dy);
   const s = new Mesh(); s.box(0, -h / 2, -w / 2, L, h / 2, w / 2, k, Object.assign({ skip: '' }, o)); s.rotAxis([0, 0, 1], Math.atan2(dy, hl)); s.rotY(-Math.atan2(dz, dx)); s.move(a[0], a[1], a[2]); m.add(s); }
 // dome (sphere top) by stacked rings
-function dome(m, cx, y0, cz, r, h, n, k, o = {}) { const st = o.st || 5; let pr = r, py = y0; for (let i = 1; i <= st; i++) { const t = i / st, ry = y0 + h * Math.sin(t * Math.PI / 2), rr = r * Math.cos(t * Math.PI / 2); m.cyl(cx, py, cz, pr, ry, Math.max(rr, 0.0011), n, o.ring ? o.ring(i) : k, { open: i < st, top: k }); pr = rr; py = ry; } }
+function dome(m, cx, y0, cz, r, h, n, k, o = {}) { const st = o.st || 5, dStart = m.p.length / 9, small = r < 0.32 && h < 0.35; let pr = r, py = y0; for (let i = 1; i <= st; i++) { const t = i / st, ry = y0 + h * Math.sin(t * Math.PI / 2), rr = r * Math.cos(t * Math.PI / 2); m.cyl(cx, py, cz, pr, ry, Math.max(rr, 0.0011), n, o.ring ? o.ring(i) : k, { open: i < st, top: k }); pr = rr; py = ry; }  if (small && m.nc) m.nc.push([dStart, m.p.length / 9]); }
 function orb(m, cx, cy, cz, r, k) { dome(m, cx, cy, cz, r, r, 8, k, { st: 3 }); const d = new Mesh(); dome(d, 0, 0, 0, r, r, 8, k, { st: 3 }); d.rotAxis([1, 0, 0], Math.PI).move(cx, cy, cz); m.add(d); }
 function mossClump(m, x, y, z, s) { for (let i = 0; i < 3; i++) dome(m, x + (R() - 0.5) * s, y, z + (R() - 0.5) * s, s * (0.35 + R() * 0.25), s * (0.2 + R() * 0.15), 7, jit(R() < 0.5 ? P.moss : P.mossL, 0.08), { st: 2 }); }
 // curved bark shell: outer radius Rr, thickness t, angles a0..a1, height H, hole(angle, y) → skip
@@ -138,6 +139,7 @@ function trunkDoor(y0 = 0, off = 0) { R = rng(13 + y0); const m = new Mesh(), dw
   const fr = []; for (let i = 0; i <= 12; i++) { const s = -1 + i / 6, a = am + s * dw * 1.05, y = i === 0 || i === 12 ? 0 : 3.6 + 1.5 * Math.sqrt(Math.max(0, 1 - s * s)); fr.push([Math.cos(a) * (TR + 0.3), Math.min(y, 5.1), Math.sin(a) * (TR + 0.3)]); }
   if (!y0) for (const f of [0.12, 0.88]) { const ab = Math.PI / 4 + Q * f; if (Math.abs(ab - am) > 0.42) buttress(m, ab, 0.95); }
   if (y0) for (const f of [0.15, 0.85]) buttress(m, Math.PI / 4 + Q * f, 1.0);
+  if (!y0) { const ox = Math.cos(am) * TR, oz = Math.sin(am) * TR; m.keep.push([ox - 2.5, oz - 2.2, ox + 2.5, oz + 2.8, 3.4]); }
   for (const q of fr) q[1] += y0; fr[1][1] = y0 + 1.8; fr[11][1] = y0 + 1.8; if (y0) { fr[0][1] = y0; fr[12][1] = y0; } tube(m, fr, fr.map(() => 0.45), 7, P.barkD, { top: P.moss });   // root frame around the door
   if (!y0) for (const s of [-1, 1]) tube(m, [[Math.cos(am + s * 0.24) * (TR + 0.3), 0.8, Math.sin(am + s * 0.24) * (TR + 0.3)], [Math.cos(am + s * 0.3) * (TR + 1.4), 0.2, Math.sin(am + s * 0.3) * (TR + 1.4)], [Math.cos(am + s * 0.34) * (TR + 2.6), 0.05, Math.sin(am + s * 0.34) * (TR + 2.6)]], [0.55, 0.4, 0.15], 7, P.bark, { top: P.moss });
   const l = Math.cos(am) * (TR + 0.8), lz = Math.sin(am) * (TR + 0.8); orb(m, l - 2.4, y0 + 4.2, lz, 0.28, P.gold); orb(m, l + 2.4, y0 + 4.2, lz, 0.28, P.gold);
@@ -372,6 +374,43 @@ function streamBank() { R = rng(841); const m = new Mesh(), L = 22, W = 4.4;
   for (let i = 0; i < 26; i++) dome(m, (R() - 0.5) * L, -0.05, (R() - 0.5) * (W - 0.8), 0.12 + R() * 0.12, 0.08, 6, jit(R() < 0.5 ? P.stone : P.cream, 0.06), { st: 2 });
   return m; }
 
+
+// ---------- automatic collision from the real shape (user 2026-12-03: characters walked through models) ----------
+// Height columns on a grid (cell m): grounded solid → collision box up to top−0.6 + walkable floor on top (you can step onto low rocks/roots);
+// overhead parts (arch tops, canopies, roofs) → box only between their bottom and top, walk underneath. Thin decor (vines, ferns, small moss/flowers)
+// is skipped (Mesh.nc ranges from tube/dome). Enclosed cells (inside a rock / crate) count as solid. Equal cells are merged into rectangles.
+function autoCol(m, cell, maxY = 1e9) {   // maxY: ignore geometry that starts above this (canopies / roofs nobody can reach)
+  const T = m.p.length / 9, ex = new Uint8Array(T); for (const [a, b] of m.nc || []) for (let i = a; i < b && i < T; i++) ex[i] = 1;
+  const bb = m.bbox(), x0 = bb[0] - cell, z0 = bb[2] - cell, nx = Math.max(1, Math.ceil((bb[3] - x0) / cell) + 1), nz = Math.max(1, Math.ceil((bb[5] - z0) / cell) + 1);
+  const lo = new Float32Array(nx * nz).fill(1e9), hi = new Float32Array(nx * nz).fill(-1e9), P = m.p;
+  const KP = m.keep || [], kept = (x, z, y) => KP.some(k => x > k[0] && x < k[2] && z > k[1] && z < k[3] && y < k[4]);
+  const mark = (i, j, y0, y1) => { if (i < 0 || j < 0 || i >= nx || j >= nz) return; const k = j * nx + i; if (y0 < lo[k]) lo[k] = y0; if (y1 > hi[k]) hi[k] = y1; };
+  const ci = x => Math.floor((x - x0) / cell), cj = z => Math.floor((z - z0) / cell);
+  for (let t = 0; t < T; t++) { if (ex[t]) continue; const o = t * 9;
+    const ax = P[o], ay = P[o + 1], az = P[o + 2], bx = P[o + 3], by = P[o + 4], bz = P[o + 5], cx = P[o + 6], cy = P[o + 7], cz = P[o + 8];
+    const ty0 = Math.min(ay, by, cy), ty1 = Math.max(ay, by, cy); if (ty1 < 0.25 || ty0 > maxY) continue;
+    // sample the triangle surface every ~cell/2 (a slanted root or door frame only marks the cells it really crosses, at the heights it has there)
+    const e1 = Math.hypot(bx - ax, by - ay, bz - az), e2 = Math.hypot(cx - ax, cy - ay, cz - az), e3 = Math.hypot(cx - bx, cy - by, cz - bz), ns = Math.max(1, Math.ceil(Math.max(e1, e2, e3) / (cell * 0.45)));
+    for (let u = 0; u <= ns; u++) for (let v = 0; v <= ns - u; v++) { const fu = u / ns, fv = v / ns, px = ax + (bx - ax) * fu + (cx - ax) * fv, py = ay + (by - ay) * fu + (cy - ay) * fv, pz = az + (bz - az) * fu + (cz - az) * fv; if (!kept(px, pz, py)) mark(ci(px), cj(pz), py, py); } }
+  // flood from the border through empty / overhead cells: what it cannot reach but has geometry = inside a solid → grounded
+  const GR = 0.7, out = new Uint8Array(nx * nz), q = [], pass = k => hi[k] < -1e8 || lo[k] > GR;
+  for (let i = 0; i < nx; i++) for (const j of [0, nz - 1]) { const k = j * nx + i; if (pass(k) && !out[k]) { out[k] = 1; q.push(k); } }
+  for (let j = 0; j < nz; j++) for (const i of [0, nx - 1]) { const k = j * nx + i; if (pass(k) && !out[k]) { out[k] = 1; q.push(k); } }
+  while (q.length) { const k = q.pop(), i = k % nx, j = (k / nx) | 0; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= nx || b >= nz) continue; const kk = b * nx + a; if (!out[kk] && pass(kk)) { out[kk] = 1; q.push(kk); } } }
+  // cell key: grounded top (G) or overhead span (O), quantised 0.2 m
+  const qz = v => Math.round(v * 5) / 5, key = new Array(nx * nz).fill(null);
+  for (let k = 0; k < nx * nz; k++) { if (hi[k] < 0.3) continue; const grounded = lo[k] <= GR || !out[k];
+    key[k] = grounded ? 'G' + qz(hi[k]) : (hi[k] - lo[k] > 0.12 ? 'O' + qz(lo[k]) + '/' + qz(hi[k]) : null); }
+  const used = new Uint8Array(nx * nz); let n = 0;
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k0 = j * nx + i, K = key[k0]; if (!K || used[k0]) continue;
+    let w = 1; while (i + w < nx && !used[j * nx + i + w] && key[j * nx + i + w] === K) w++;
+    let h = 1; grow: while (j + h < nz) { for (let a = 0; a < w; a++) { const kk = (j + h) * nx + i + a; if (used[kk] || key[kk] !== K) break grow; } h++; }
+    for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) used[(j + b) * nx + i + a] = 1;
+    const xa = x0 + i * cell, za = z0 + j * cell, xb = xa + w * cell, zb = za + h * cell; n++;
+    if (K[0] === 'G') { const top = +K.slice(1); if (top - 0.6 > 0.05) m.colBox(xa, za, xb, zb, top - 0.6); m.floor(xa, za, xb, zb, top, top, 0); }
+    else { const [l, t] = K.slice(1).split('/').map(Number); m.colBox(xa, za, xb, zb, Math.max(0.2, t - l), l); m.floor(xa, za, xb, zb, t, t, 0); } }
+  return n; }
+
 // ---------- 2. bridge ----------
 function deck() { R = rng(31); const m = new Mesh(), W = 8, D = 4, H = 0.45;
   for (let x = -W / 2; x < W / 2 - 0.01; x += 0.5) { const k = jit(R() < 0.3 ? P.woodL : P.wood, 0.07); m.box(x + 0.03, H - 0.16, -D / 2, x + 0.47, H, D / 2, k, { top: k, skip: '' }); }
@@ -490,17 +529,17 @@ function signpost() { R = rng(103); const m = new Mesh(); seg(m, [0, 0, 0], [0, 
   m.quad([0.5, 2.2, 0.08], [0.65, 2.32, 0.08], [0.8, 2.2, 0.08], [0.65, 2.08, 0.08], P.leaf, [0, 0, 1]); mossClump(m, 0, 0, 0, 0.5); return m; }
 
 // ---------- list ----------
-const A = []; const add = (id, name, mesh, o = {}) => A.push({ id, name, mesh, col: o.col == null ? 1 : o.col, ns: o.ns || 0, cat: o.cat || 'prop', grp: o.grp, ao: o.ao == null ? 1 : o.ao });
-add('trunk_wall', 'Hollow Trunk Wall (90° arc, r10 h12)', trunkWall(), { cat: 'build', grp: 1 });
-add('trunk_door', 'Hollow Trunk Doorway (90° arc, 4m arch)', trunkDoor(), { cat: 'build', grp: 1 });
-add('trunk_door_s', 'Hollow Trunk Doorway, opening +15° (90° arc)', trunkDoor(0, 15 * Math.PI / 180), { cat: 'build', grp: 1 });
-add('trunk_door_n', 'Hollow Trunk Doorway, opening -15° (90° arc)', trunkDoor(0, -15 * Math.PI / 180), { cat: 'build', grp: 1 });
+const A = []; const add = (id, name, mesh, o = {}) => A.push({ id, name, mesh, col: o.col == null ? 1 : o.col, ns: o.ns || 0, cat: o.cat || 'prop', grp: o.grp, ao: o.ao == null ? 1 : o.ao, auto: o.auto, maxY: o.maxY });
+add('trunk_wall', 'Hollow Trunk Wall (90° arc, r10 h12)', trunkWall(), { cat: 'build', grp: 1, maxY: 9.5 });
+add('trunk_door', 'Hollow Trunk Doorway (90° arc, 4m arch)', trunkDoor(), { cat: 'build', grp: 1, maxY: 9.5 });
+add('trunk_door_s', 'Hollow Trunk Doorway, opening +15° (90° arc)', trunkDoor(0, 15 * Math.PI / 180), { cat: 'build', grp: 1, maxY: 9.5 });
+add('trunk_door_n', 'Hollow Trunk Doorway, opening -15° (90° arc)', trunkDoor(0, -15 * Math.PI / 180), { cat: 'build', grp: 1, maxY: 9.5 });
 add('wall_stair_s', 'Wall Stair grown from trunk (S half, origin = trunk centre)', wallStair(1), { cat: 'build', grp: 1, col: 0 });
 add('wall_stair_n', 'Wall Stair grown from trunk (N half, origin = trunk centre)', wallStair(-1), { cat: 'build', grp: 1, col: 0 });
 add('balcony', 'Gate Balcony 6.5m (origin = trunk centre)', balcony(), { cat: 'build', grp: 1, col: 0 });
 add('root_knot', 'Root Knot Cover (1.3m)', rootKnot(), { cat: 'tree', grp: 1 });
 add('barrels', 'Supply Barrels', barrels(), { grp: 1 });
-add('trunk_gate', 'Hollow Trunk Bridge Gate (90° arc, opening at 6.5m)', trunkDoor(6.5), { cat: 'build', grp: 1 });
+add('trunk_gate', 'Hollow Trunk Bridge Gate (90° arc, opening at 6.5m)', trunkDoor(6.5), { cat: 'build', grp: 1, auto: 0 });   // hand boxes: autoCol has one span per cell and would fill the raised opening
 add('stair_curve', 'Curved Tree Stair R (6m, origin = top)', stairCurve(0), { cat: 'build', grp: 1, col: 0 });
 add('stair_curve_l', 'Curved Tree Stair L (6m, origin = top)', stairCurve(1), { cat: 'build', grp: 1, col: 0 });
 add('landing', 'Round Tree Landing (6m)', landing(), { cat: 'build', grp: 1 });
@@ -513,8 +552,8 @@ add('trunk_pillar', 'Living Trunk Pillar (6m)', trunkPillar(), { cat: 'tree', gr
 add('vine_curtain', 'Vine Curtain 4m (sight only)', vineCurtain(), { cat: 'plant', grp: 2, col: 0, ns: 1, ao: 0 });
 add('banner', 'Leaf Banner Pole', banner(), { grp: 2, col: 0, ao: 0 });
 add('banner_red', 'Invader Banner Pole', banner(1), { grp: 4, col: 0, ao: 0 });
-add('giant_tree_a', 'Giant Bridge Tree A (arm +x at 6.5m)', giantTree(201, 0), { cat: 'tree', grp: 2 });
-add('giant_tree_b', 'Giant Bridge Tree B (arm -x at 6.5m)', giantTree(203, 1), { cat: 'tree', grp: 2 });
+add('giant_tree_a', 'Giant Bridge Tree A (arm +x at 6.5m)', giantTree(201, 0), { cat: 'tree', grp: 2, auto: 1, maxY: 9 });
+add('giant_tree_b', 'Giant Bridge Tree B (arm -x at 6.5m)', giantTree(203, 1), { cat: 'tree', grp: 2, auto: 1, maxY: 9 });
 add('bracket', 'Branch Bridge Bracket 3m', bracket(), { cat: 'tree', grp: 2, col: 0, ao: 0 });
 add('cliff_face', 'Mossy Rock Cliff Face 8m (7m high, roots over the top)', cliffFace(8, 7, 301), { cat: 'rock', grp: 3 });
 add('cliff_face_s', 'Mossy Rock Cliff Face 5m (7m high)', cliffFace(5, 7, 303), { cat: 'rock', grp: 3 });
@@ -533,13 +572,13 @@ add('rune_stone', 'Glowing Rune Stone', runeStone(), { cat: 'rock', grp: 4 });
 add('stair_landing', 'Tree Stair Landing 8x7 (2m, face-off deck)', stairLanding(), { cat: 'build', grp: 1 });
 add('stair_short', 'Short Root Stair 4 wide (2m rise, 3.4m run)', shortFlight(), { cat: 'build', grp: 1 });
 add('stair_main', 'Main Tree Stair 6 wide (2 to 6.5m + top sill)', mainFlight(), { cat: 'build', grp: 1 });
-add('shrine', 'Elf Shrine (capture point, 4 gates, r9)', shrine(), { cat: 'build', grp: 4 });
-add('lodge', 'Elf Lodge 14x10 (spawn hall, 3 doors)', lodge(), { cat: 'build', grp: 4 });
+add('shrine', 'Elf Shrine (capture point, 4 gates, r9)', shrine(), { cat: 'build', grp: 4, maxY: 6, auto: 0 });
+add('lodge', 'Elf Lodge 14x10 (spawn hall, 3 doors)', lodge(), { cat: 'build', grp: 4, maxY: 4.5, auto: 0 });
 add('palisade', 'Log Palisade 8m (3.5m)', palisade(), { cat: 'fence', grp: 4 });
 add('plateau', 'Plateau 19x24 (6.5m) with L cave tunnel', plateau(), { cat: 'rock', grp: 3 });
 add('slope_ramp', 'Retreat Ramp 24x22 (6.5m to 0, rot 90° runs +x)', slopeRamp(), { cat: 'rock', grp: 3 });
-add('ridge_a', 'Rock Ridge 12x6x10 A (boundary)', ridge(851), { cat: 'rock', grp: 3, ns: 1 });
-add('ridge_b', 'Rock Ridge 12x6x10 B (boundary)', ridge(861), { cat: 'rock', grp: 3, ns: 1 });
+add('ridge_a', 'Rock Ridge 12x6x10 A (boundary)', ridge(851), { cat: 'rock', grp: 3, ns: 1, auto: 0 });
+add('ridge_b', 'Rock Ridge 12x6x10 B (boundary)', ridge(861), { cat: 'rock', grp: 3, ns: 1, auto: 0 });
 add('stream_bank', 'Stream Banks 22x4.4 (stones, reeds)', streamBank(), { cat: 'plant', grp: 3, col: 0, ns: 1 });
 add('signpost', 'Leaf Signpost', signpost(), { grp: 4, col: 0 });
 
@@ -567,7 +606,9 @@ function glb(list) {
 }
 
 const r2 = v => Math.round(v * 100) / 100, inf = {};
-for (const a of A) { a.mesh.lift(); paintShade(a.mesh, a.ao); const b = a.mesh.bbox(); inf[a.id] = { w: r2(b[3] - b[0]), d: r2(b[5] - b[2]), h: r2(b[4] - b[1]), tris: a.mesh.tris(), cat: a.cat, col: a.col, grp: a.grp }; }
+const autoN = {}; for (const a of A) { a.mesh.lift(); paintShade(a.mesh, a.ao);
+  if (a.col && (a.auto === 1 || (a.auto !== 0 && !a.mesh.fl.length))) { const b0 = a.mesh.bbox(), sz = Math.max(b0[3] - b0[0], b0[5] - b0[2]); let cell = sz > 14 ? 1.0 : 0.75; const c0 = a.mesh.cb.length, f0 = a.mesh.fl.length;
+    for (let tries = 0; tries < 4; tries++) { const n = autoCol(a.mesh, cell, a.maxY); if (n <= 140) { autoN[a.id] = n + '@' + cell.toFixed(2); break; } a.mesh.cb.length = c0; a.mesh.fl.length = f0; cell *= 1.4; } } const b = a.mesh.bbox(); inf[a.id] = { w: r2(b[3] - b[0]), d: r2(b[5] - b[2]), h: r2(b[4] - b[1]), tris: a.mesh.tris(), cat: a.cat, col: a.col, grp: a.grp }; }
 const buf = glb(A), VV = Date.now(), dir = path.join(ROOT, 'assets', 'mapkit');
 fs.writeFileSync(path.join(dir, 'elfgate.glb'), buf);
 fs.writeFileSync(path.join(dir, 'elfgate.info.json'), JSON.stringify(inf, null, 0));
@@ -579,5 +620,6 @@ for (const a of A) { const r = { id: 'elfgate/' + a.id, name: a.name + ' · Elf 
   k.user.push(r); }
 fs.writeFileSync(kp, '{\n "_about": ' + JSON.stringify(k._about) + ',\n "v": ' + (k.v || 1) + ',\n "assets": [\n  ' + k.assets.map(a => JSON.stringify(a)).join(',\n  ') + '\n ],\n "user": [\n  ' + k.user.map(a => JSON.stringify(a)).join(',\n  ') + '\n ]\n}\n');
 const tot = Object.values(inf).reduce((s, q) => s + q.tris, 0);
+console.log('auto colliders (rects@cell):', JSON.stringify(autoN));
 console.log('OK assets/mapkit/elfgate.glb', (buf.length / 1024).toFixed(0) + ' KB', A.length, 'assets', tot, 'tris');
 console.log(Object.entries(inf).map(([id, q]) => `${id}:${q.tris}t ${q.w}x${q.d}x${q.h}`).join('  '));
