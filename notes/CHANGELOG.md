@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-03 Elf gate team pictures: clean top-down and cutaway top-down (canopies/roofs above 6.9 m removed so the tree, bridge and shrine insides show), tools/elf-gate-top.js.
 - 2026-12-03 Test map test-elfgate (concept blockout): Cliff Side Castle phase-1 elf village gate — hollow guard tree with face-off landing + main stair, bridge over the road, plateau + retreat slope, cave tunnel flank, elf shrine point with 4 gates, spawn lodge / camp, forest ring; walk test passes; trimmed to ~0.73 M tris after a lag report.
 - 2026-12-03 Map Builder kit pack Elf Gate (elfgate/*, 46 pieces: hollow trunk, stairs, bridge parts, giant trees, cliffs, roots, cave, shrine, lodge, palisade, props) with painterly vertex shading.
 - 2026-12-03 Watercolor look: opt-in per map (PAINT.maps[id].wc), per-map haze/vignette/wash (wcU), new look preset wcclear without distance haze.
