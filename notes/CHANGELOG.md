@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-03 Docs: Thunder Flash HANDOFF note matches the shared ult points (old 20 s charge timer text removed); TTK target is now 5–10 s per class.
 - 2026-12-02 Elf Village kit for Map Builder: 93 ชิ้น (บ้าน 10 รวมบ้านต้นไม้, ต้นไม้/พืช 22, รั้ว 12, ทางเดิน/สะพาน/บันได 13 เดินได้, หิน/หน้าผา/น้ำ 12, โคม 5, ของประกอบ 19) สไตล์สีน้ำ • แก้ชิ้นลอยทั้งหมด (ตัวตรวจ elf_float_check) • หินทรงใหม่แบบเหลี่ยม/เสาหิน สีเทาอุ่น มีรอยร้าว+หญ้า • แผนที่ตัวอย่าง elf-demo
 - 2026-12-02 Kindle hover pose: side-on with the head on the target, the fire hand points at the cursor (left/right and up/down) with the fireball on the hand, bent knees and elbow, uneven leg spread, slow float sway.
 - 2026-12-02 Kindle camera: zooms in close and pushes the caster further left so the middle of the screen stays clear for aiming.

@@ -4,6 +4,8 @@ Tool: `tools/bal-ttk.js` (see the header for commands; `&only=storm,pyro` limits
 Script = aim + click basic + press every skill off cooldown. Bot = the normal bot brain. Use the better of the two (some classes need inputs the script does not do).
 User target (2026-12-02): **about 4 s** with full skills; tune skill by skill (not a class multiplier).
 
+**Target relaxed (2026-12-03, user):** 5–10 s per class is fine, because the real game is mostly team fights. Light (11.5 s) is the only class above that range.
+
 Run 2 (after the Storm beam click-spam fix, ult blocked):
 
 | Class | Script (s) | Bot (s) | Use (s) | Main damage |
