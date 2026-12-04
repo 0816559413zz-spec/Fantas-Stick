@@ -305,7 +305,7 @@ function updatePlayer(p,dt,acting){
     const free=regular&&!p.slam&&!(p.hover>0)&&!(p.boltDown>0)&&!(p.stun>0)&&!(p.rgT>0)&&!cageBusy;
     p.jumpAir=free&&p.jumpAir;
     if(p.z<=gh&&p.vz<=0){p.z=gh;p.jumpAir=false;return;}
-    const pull=p.slam?40:p.jumpAir?(p.vz>0?31:19.5):22;
+    const pull=(p.slam?40:p.jumpAir?(p.vz>0?31:19.5):22)*(p.d2f&&!p.d2g?DASH2.grav:1);   // Dash flip: heavier arc, no floating (js/09-dash2)
     p.vz-=pull*dt;
     if(p.hover>0&&p.vz<-0.6)p.vz=-0.6;
     p.z+=p.vz*dt;
@@ -411,7 +411,7 @@ function updatePlayer(p,dt,acting){
   else if(mawBrace){p.mvx=p.mvy=0;}
   else if(p.dash>0){
     const dashDt=p.pathIdx===DARKP||p.wfw?.takeoff?Math.min(dt,p.dash):dt;
-    p.dash-=dt;const ds=p.dashSp||900;
+    p.dash-=dt;const ds=dash2Sp(p,p.dashSp||900);
     // ก้าวย่อย ≤8 หน่วย + ชนโลกทุกก้าว: กันพุ่งทะลุผนังบ้านบาง (ก้าวเดียวอาจยาว 30+ หน่วย)
     const ns=Math.max(1,Math.ceil(ds*dashDt/8)),sk=ds*dashDt/ns;
     for(let i=0;i<ns;i++){p.x+=p.dashX*sk;p.y+=p.dashY*sk;if(!p.gh)collideWorld(p,PR,p.z);}

@@ -65,34 +65,43 @@ function spinEase(x,V=SPINV){let T=V._t;if(!T){const N=64;T=[0];let a=0;const sm
   x=Math.min(1,Math.max(0,x))*64;const i=Math.min(63,Math.floor(x));return T[i]+(T[i+1]-T[i])*(x-i);}
 // shared Dash 2nd press (js/09-dash2, snapshot d2=[angle,2,air time]): jump up and flip toward the dash, legs staggered,
 // spin speeds up, full speed, eases a little on the way down; short knee soak on landing (user 2026-12-04)
-const D2V={c:0.95,spinStart:0.06,spinEnd:0.62,land:0.45};
+const D2V={c:0.95,spinStart:0.16,spinEnd:0.86,land:0.32,out:0.3,kAir:30,kLand:14},D2SP={v0:1,up:0.001,down:0.15,v1:0.25};   // flip (user 2026-12-05): jump first, then a hard fast spin that slows as it finishes; heavy arc (DASH2.grav), every limb eased in/out
 const _d2Q=new THREE.Quaternion(),_d2K=new THREE.Vector3(),_d2V=new THREE.Vector3();
+function d2Limbs(o){return [o.armR.rotation,o.armL.rotation,o.legs[0].rotation,o.legs[1].rotation];}
+function d2Ease(o,S,dt,k){   // damp every limb from last frame's pose toward this frame's target: no snaps going in, landing or going out
+  const A=d2Limbs(o),f=1-Math.exp(-dt*k),cur=[];for(const r of A)cur.push(r.x,r.y,r.z);cur.push(o.b.rotation.x,o.b.position.y,S.kr||0,S.kl||0);
+  if(S.pv)for(let i=0;i<cur.length;i++)cur[i]=S.pv[i]+(cur[i]-S.pv[i])*f;
+  S.pv=cur;let j=0;for(const r of A){r.x=cur[j++];r.y=cur[j++];r.z=cur[j++];}o.b.rotation.x=cur[j++];o.b.position.y=cur[j++];dpKnees(o,cur[j++],cur[j++]);}
 function dash2Flip(o,p,dt){
-  const on=p.d2&&p.d2[1]>=2;let S=o.d2s;if(on&&p.al&&!S)S=o.d2s={t:0,a:p.d2[0],roll:p.d2[1]===3,dur:p.d2[1]===3?Math.max(0.3,p.d2[2]||0.42):Math.max(0.45,p.d2[2]||0.7)};
+  const on=p.d2&&p.d2[1]>=2;let S=o.d2s;if(on&&p.al&&!S)S=o.d2s={t:0,a:p.d2[0],roll:p.d2[1]===3,dur:p.d2[1]===3?Math.max(0.3,p.d2[2]||0.42):Math.max(0.2,p.d2[2]||0.35)};
   if(S&&S.roll)return dash2Roll(o,p,dt,S,on);
   if(!S)return false;
-  const g=o.g;if(!p.al||S.t>S.dur+D2V.land){g.rotation.x=0;g.rotation.z=0;if(!on)o.d2s=null;else S.t=1e9;return false;}
+  const g=o.g;
+  if(!S.pv){const A=d2Limbs(o),b=[];for(const r of A)b.push(r.x,r.y,r.z);b.push(o.b.rotation.x,o.b.position.y,0,0);S.pv=b;}   // start from the pose we were in
+  if(!p.al||S.t>S.dur+D2V.land+D2V.out){g.rotation.x=0;g.rotation.z=0;if(!on)o.d2s=null;else S.t=1e9;return false;}
   S.t+=dt;const u=Math.min(1,S.t/S.dur);
-  if(S.t>=S.dur){   // landed: knees soak up the drop, arms out, then stand
-    g.rotation.x=0;g.rotation.z=0;const k=(S.t-S.dur)/D2V.land,c=k<0.22?_cs(k/0.22):1-_cs((k-0.22)/0.78);   // same soak as the Rock Surf landing (eSurfLand)
-    o.dp=null;o.b.position.y-=0.34*c;o.b.rotation.x+=0.32*c;o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,-0.55,c);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,0.3,c);
-    o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,-0.12,c);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,0.12,c);dpKnees(o,1.45*c,1.1*c);
-    const R=o.armR.rotation,L=o.armL.rotation;R.x=lerp(R.x,-0.7,c);R.z=lerp(R.z,-0.8,c);L.x=lerp(L.x,-0.6,c);L.z=lerp(L.z,0.8,c);return true;}
-  const turn=spinEase((u-D2V.spinStart)/(D2V.spinEnd-D2V.spinStart)),ang=Math.PI*2*turn,tuck=Math.sin(Math.PI*Math.min(1,Math.max(0,(u-0.02)/0.66))),up=1-_cs(Math.min(1,u/0.2)),open=_cs(Math.min(1,Math.max(0,(u-0.55)/0.25)));   // normal jump take-off first, then the flip
+  if(S.t>=S.dur+D2V.land){   // back to the normal pose: leave the base pose as it is and ease the limbs into it
+    g.rotation.x=0;g.rotation.z=0;o.dp=null;S.kr=0;S.kl=0;d2Ease(o,S,dt,D2V.kLand);return true;}
+  if(S.t>=S.dur){   // landed: knees soak up the drop, arms out for balance, then stand
+    g.rotation.x=0;g.rotation.z=0;const k=(S.t-S.dur)/D2V.land,c=k<0.25?_cs(k/0.25):1-_cs((k-0.25)/0.75);
+    o.dp=null;o.b.position.y-=0.3*c;o.b.rotation.x+=0.3*c;o.legs[0].rotation.x=-0.55*c;o.legs[1].rotation.x=0.3*c;o.legs[0].rotation.z=-0.12*c;o.legs[1].rotation.z=0.12*c;S.kr=1.45*c;S.kl=1.1*c;
+    const R=o.armR.rotation,L=o.armL.rotation;R.x=-0.7*c;R.z=-0.3-0.5*c;L.x=-0.6*c;L.z=0.3+0.5*c;
+    d2Ease(o,S,dt,D2V.kLand);return true;}
+  const c01=x=>Math.min(1,Math.max(0,x)),jump=1-_cs(c01(u/D2V.spinStart)),open=_cs(c01((u-0.72)/0.2)),tw=_cs(c01((u-D2V.spinStart*0.6)/0.1))*(1-open);
+  const turn=spinEase((u-D2V.spinStart)/(D2V.spinEnd-D2V.spinStart),D2SP),ang=Math.PI*2*turn;
   g.rotation.set(0,g.rotation.y,0);
   const dx=Math.cos(S.a),dz=Math.sin(S.a);_d2K.set(dz,0,-dx);_d2Q.setFromAxisAngle(_d2K,ang);g.quaternion.premultiply(_d2Q);   // axis = up x dir: the head rolls toward the dash
   _d2V.set(0,D2V.c,0).applyQuaternion(_d2Q);g.position.x-=_d2V.x;g.position.y+=D2V.c-_d2V.y;g.position.z-=_d2V.z;   // spin around the waist
-  o.dp=null;o.clRigid=2;
-  // leap-out flip (user 2026-12-04, "jump out and flip fast"): body stays long, arms flung wide, legs scissored apart (front knee up, back leg long)
+  o.dp=null;o.clRigid=2;o.bz=1;
+  // take-off: arms swing up, body long; then a tight tuck (knees up, arms in, back curled); opens into the landing pose at the end
   const R=o.armR.rotation,L=o.armL.rotation;
-  R.x=lerp(lerp(-0.6,-2.2,up),-0.4,tuck*(1-up))*(1-open)-0.5*open;R.z=lerp(lerp(-0.4,-1.25,tuck),-0.9,open);L.x=lerp(lerp(-0.5,-2.0,up),-0.3,tuck*(1-up))*(1-open)-0.4*open;L.z=lerp(lerp(0.4,1.25,tuck),0.85,open);
-  o.b.rotation.x=0.18*tuck;o.bz=1;
-  o.legs[0].rotation.x=-1.35*tuck;o.legs[1].rotation.x=0.75*tuck;o.legs[0].rotation.z=-0.08*tuck;o.legs[1].rotation.z=0.12*tuck;   // scissor split, not together
-  dpKnees(o,1.25*tuck,0.35*tuck);if(o.ring)o.ring.visible=false;
+  R.x=-2.1*jump-0.9*tw-0.7*open;R.z=-0.25*jump+0.05*tw-0.8*open;L.x=-1.9*jump-0.8*tw-0.6*open;L.z=0.25*jump-0.05*tw+0.8*open;
+  o.b.rotation.x=-0.12*jump+0.42*tw;
+  o.legs[0].rotation.x=-1.5*tw-0.35*open;o.legs[1].rotation.x=-1.2*tw+0.2*open;o.legs[0].rotation.z=-0.06*tw;o.legs[1].rotation.z=0.06*tw;
+  S.kr=1.7*tw+0.5*open;S.kl=1.5*tw+0.3*open;if(o.ring)o.ring.visible=false;
+  d2Ease(o,S,dt,D2V.kAir);
   return true;
 }
-// Dash 2nd press on the ground: forward roll along the floor toward the dash (tight ball, pivot low), short soak after
-const D2R={c:1.0,drop:0.55,land:0.3};   // c = tucked ball centre on the model (m), drop = how far the model sinks so the ball touches the floor
 function dash2Roll(o,p,dt,S,on){
   const g=o.g;if(!p.al||S.t>S.dur+D2R.land){g.rotation.x=0;g.rotation.z=0;if(!on)o.d2s=null;else S.t=1e9;return false;}
   S.t+=dt;const u=Math.min(1,S.t/S.dur);
