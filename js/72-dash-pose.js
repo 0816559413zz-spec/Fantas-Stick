@@ -65,7 +65,7 @@ function spinEase(x,V=SPINV){let T=V._t;if(!T){const N=64;T=[0];let a=0;const sm
   x=Math.min(1,Math.max(0,x))*64;const i=Math.min(63,Math.floor(x));return T[i]+(T[i+1]-T[i])*(x-i);}
 // shared Dash 2nd press (js/09-dash2, snapshot d2=[angle,2,air time]): jump up and flip toward the dash, legs staggered,
 // spin speeds up, full speed, eases a little on the way down; short knee soak on landing (user 2026-12-04)
-const D2V={c:0.95,spinStart:0.16,spinEnd:0.62,land:0.45};
+const D2V={c:0.95,spinStart:0.06,spinEnd:0.62,land:0.45};
 const _d2Q=new THREE.Quaternion(),_d2K=new THREE.Vector3(),_d2V=new THREE.Vector3();
 function dash2Flip(o,p,dt){
   const on=p.d2&&p.d2[1]===2;let S=o.d2s;if(on&&p.al&&!S)S=o.d2s={t:0,a:p.d2[0],dur:Math.max(0.45,p.d2[2]||0.7)};
@@ -77,7 +77,7 @@ function dash2Flip(o,p,dt){
     o.dp=null;o.b.position.y-=0.34*c;o.b.rotation.x+=0.32*c;o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,-0.55,c);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,0.3,c);
     o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,-0.12,c);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,0.12,c);dpKnees(o,1.45*c,1.1*c);
     const R=o.armR.rotation,L=o.armL.rotation;R.x=lerp(R.x,-0.7,c);R.z=lerp(R.z,-0.8,c);L.x=lerp(L.x,-0.6,c);L.z=lerp(L.z,0.8,c);return true;}
-  const turn=spinEase((u-D2V.spinStart)/(D2V.spinEnd-D2V.spinStart)),ang=Math.PI*2*turn,tuck=Math.sin(Math.PI*Math.min(1,Math.max(0,(u-0.06)/0.66))),up=1-_cs(Math.min(1,u/0.2)),open=_cs(Math.min(1,Math.max(0,(u-0.55)/0.25)));   // normal jump take-off first, then the flip
+  const turn=spinEase((u-D2V.spinStart)/(D2V.spinEnd-D2V.spinStart)),ang=Math.PI*2*turn,tuck=Math.sin(Math.PI*Math.min(1,Math.max(0,(u-0.02)/0.66))),up=1-_cs(Math.min(1,u/0.2)),open=_cs(Math.min(1,Math.max(0,(u-0.55)/0.25)));   // normal jump take-off first, then the flip
   g.rotation.set(0,g.rotation.y,0);
   const dx=Math.cos(S.a),dz=Math.sin(S.a);_d2K.set(dz,0,-dx);_d2Q.setFromAxisAngle(_d2K,ang);g.quaternion.premultiply(_d2Q);   // axis = up x dir: the head rolls toward the dash
   _d2V.set(0,D2V.c,0).applyQuaternion(_d2Q);g.position.x-=_d2V.x;g.position.y+=D2V.c-_d2V.y;g.position.z-=_d2V.z;   // spin around the waist
