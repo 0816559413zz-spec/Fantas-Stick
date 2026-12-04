@@ -18,7 +18,7 @@ me.inp=me.inp||{};
 const aimAt=(x,y,h)=>{me.inp.ax=x;me.inp.ay=y;me.inp.ah=h;};
 aimAt(foe.x,foe.y,me.z+3);
 const ok1=WD.castSlot(me,2);
-for(let i=0;i<40;i++){if(i===10)aimAt(foe.x,foe.y,foe.z+1);HL.step(2);shot();log.push([Math.round(me.x),Math.round(me.y),+(me.z||0).toFixed(2),me.esurf?me.esurf.ph:-1,me.esurfWhy]);}
+for(let i=0;i<40;i++){if(i===10)aimAt(foe.x,foe.y,foe.z+1);HL.step(2);shot();log.push([Math.round(me.x),Math.round(me.y),+(me.z||0).toFixed(2),me.esurf?me.esurf.ph:-1,me.esurfWhy,WD.PM3.get(me.id)?.anim?.curName]);}
 for(let i=0;i<14;i++){HL.step(3);shot();}
 const hit={foeHp:Math.round(foe.hp),foeRag:foe.rgT>0};
 // 2) Mud Cone

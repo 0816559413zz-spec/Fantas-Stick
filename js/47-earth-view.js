@@ -1286,15 +1286,16 @@ function earthMudCone(ev){const x=ev.x,y=ev.y,a=ev.a||0,len=ev.r||280,ang=ev.n||
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const tex=eTex('mud').clone();tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.needsUpdate=true;
   const mt=new THREE.MeshStandardMaterial({map:tex,color:'#ffffff',roughness:0.22,metalness:0.12,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
-  const m=new THREE.Mesh(g,mt);m.position.copy(o);m.scale.setScalar(0.01);m.receiveShadow=true;m.renderOrder=2;scene.add(m);
+  const m=new THREE.Mesh(g,mt);m.position.copy(o);m.position.y-=0.4;m.scale.setScalar(0.01);m.receiveShadow=true;m.renderOrder=2;scene.add(m);const y0=o.y;
   // slap splash at the hands, then a wave of mud rolls out to the tip
   burst(x,y,ECOL.mud,16,200,0.5,3,{h:H+0.2,vh:[2,5],g:9});ring(x,y,'#a07a50',40,0.35,H+0.08);
-  for(let i=0;i<12;i++){const u=len*(i+1)/12,w=(R()-0.5)*2*u*tn*0.8,px=x+c*u-s*w,py=y+s*u+c*w;later(0.45*u/len,()=>{burst(px,py,ECOL.mud,4,90,0.5,2.4,{h:H+0.15,vh:[1.5,4],g:9});});}
+  for(let i=0;i<12;i++){const u=len*(i+1)/12,w=(R()-0.5)*2*u*tn*0.8,px=x+c*u-s*w,py=y+s*u+c*w;later(0.45*u/len,()=>{burst(px,py,ECOL.mud,7,80,0.6,2.8,{h:H+0.1,vh:[3,7],g:11});burst(px+rnd(-20,20),py+rnd(-20,20),'#3f2c1c',3,40,0.5,2.2,{h:H+0.1,vh:[2,5],g:11});});}   // blobs heave up out of the ground
   eAnim({g:m,life,fn(A){const k=Math.min(1,A.t/0.45),e=1-Math.pow(1-k,3);m.scale.set(Math.max(0.01,e),1,Math.max(0.01,e));
+    const r=Math.min(1,A.t/0.6);m.position.y=y0-0.4*(1-r)*(1-r)+0.12*Math.sin(Math.PI*Math.min(1,A.t/0.7))*(A.t<0.7?1:0);   // rises out of the ground, swells a little, settles
     mt.opacity=0.93*Math.min(1,A.t/0.15)*(A.t>life-0.6?Math.max(0,(life-A.t)/0.6):1);
     if(A.t>0.45&&Math.random()<0.35){const u=rnd(0.1,0.95)*len,w=rnd(-0.85,0.85)*(u*tn+ESURF_MUDB),bx=x+c*u-s*w,by=y+s*u+c*w;ring(bx,by,'#7a5a38',rnd(10,22),0.6,H+0.07);if(Math.random()<0.4)burst(bx,by,ECOL.mud,2,25,0.5,2,{h:H+0.1,vh:[1,2],g:6});}},end(){tex.dispose();}});}
 // Rock Surf: stone slab under the feet, rider in a sideways surf stance (knees bent, arms out), nose follows the pitch
-const ESURFV={len:1.5,wid:0.9,dep:0.75,yaw:0.45,lift:0.1};
+const ESURFV={len:1.5,wid:0.9,dep:0.75,yaw:1.3,lift:0.1};
 // rock board (user 2026-12-04): bigger, lumpy rounded rock (not a long slab), flat top to stand on, plain colours (light warm top, darker cool bottom)
 function eSurfRockGeo(){if(ETEX.surfG)return ETEX.surfG;const g=new THREE.IcosahedronGeometry(1,4),P=g.attributes.position,C=new Float32Array(P.count*3),v=new THREE.Vector3(),S=ESURFV;
   const top=new THREE.Color('#c9ad84'),side=new THREE.Color('#9b7f5b'),bot=new THREE.Color('#5d4a38'),tmp=new THREE.Color();
@@ -1318,10 +1319,10 @@ function eSurfView(o,p,A,s,z0,dt,now){const on=p.al&&A[4]>0;
   // rider: whole body turned sideways, knees bent, arms out for balance, head looks where we go
   o.g.position.y+=ESURFV.lift*k;o.g.rotation.y+=ESURFV.yaw*k;
   const R=o.armR.rotation,L=o.armL.rotation,bob=Math.sin(t*8)*0.04;
-  R.x=lerp(R.x,-1.1,k);R.z=lerp(R.z,-0.7+bob,k);L.x=lerp(L.x,0.55,k);L.z=lerp(L.z,0.75-bob,k);   // front arm reaches forward, back arm trails for balance
-  o.b.rotation.x=lerp(o.b.rotation.x,0.42,k);o.b.rotation.z=lerp(o.b.rotation.z,0.05+bob,k);o.b.position.y-=(0.16+bob)*k;   // lean forward into the ride
-  if(o.legs){o.legs[0].rotation.x=-0.75*k;o.legs[1].rotation.x=0.6*k;o.legs[0].rotation.z=0.08*k;o.legs[1].rotation.z=-0.08*k;}   // front leg forward + bent, back leg pushes straight back (no stepping)
-  if(typeof dpKnees==='function')dpKnees(o,1.15*k,0.12*k);
+  R.x=lerp(R.x,-0.35,k);R.z=lerp(R.z,-1.2+bob,k);L.x=lerp(L.x,-0.2,k);L.z=lerp(L.z,1.0-bob,k);   // arms out along the ride for balance (right = front side)
+  o.b.rotation.x=lerp(o.b.rotation.x,0.38,k);o.b.rotation.z=lerp(o.b.rotation.z,-0.12+bob,k);o.b.position.y-=(0.24+bob)*k;   // sideways stance, crouched, upper body bent down
+  if(o.legs){o.legs[0].rotation.x=-0.45*k;o.legs[1].rotation.x=0.1*k;o.legs[0].rotation.z=-0.38*k;o.legs[1].rotation.z=0.32*k;}   // body turned sideways: right leg = front (toward the ride) out + deep bend, left leg = back, braced
+  if(typeof dpKnees==='function')dpKnees(o,1.1*k,0.35*k);
   o.slHead=-ESURFV.yaw*0.8*k;frostSlideHead(o);
   // spray of grit and dust off the tail + a dust wake
   if(riding){const fx=Math.cos(a),fy=Math.sin(a),bx=p.x-fx*22,by=p.y-fy*22,bh=z0;
