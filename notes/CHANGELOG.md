@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-04 — Rock Surf backflip quicker again (lower jump).
 - 2026-12-04 — Ground roll fixed (no more sinking into the floor or popping up at the end), robes stay on the body during flips and rolls; Rock Surf backflip slows down even less at the end.
 - 2026-12-04 — Rock Surf backflip spins fastest at the start and is quicker overall; second Dash on the ground is now a roll along the floor (in the air it is still the jump flip).
 - 2026-12-04 — Rock Surf backflip faster (a bit lower jump, quicker spin); second Dash starts flipping just after take-off.
