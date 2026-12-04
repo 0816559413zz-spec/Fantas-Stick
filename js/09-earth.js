@@ -80,6 +80,7 @@ function earthTick(p,dt){
   if(p.ecb){if(p.stdB>0||!p.alive||p.downed){p.ecb=null;emit({k:'efx',z:'ecboff',x:p.x,y:p.y,h:p.z,id:p.id});}else{p.ecb.t+=dt;if(p.ecb.t>=ERV.cbCharge){const {left}=p.ecb;p.ecb=null;p.ecbCd=ERV.cbCd;earthFistFire(p,true,left);}}}
   if(p.wr)earthWrathTick(p,dt);
   if(p.esurf)earthSurfTick(p,dt);
+  if(p.eFlip)earthFlipTick(p);
 }
 // ความเร็วเดินพิเศษของสายดิน
 function earthSpd(p){return p.aug?AUGER.v.slow:p.ecb?ERV.cbSlow:p.wr?(p.wr.ph==='aim'?E_WRS.side/PLAY.walk:0):1;}
@@ -87,7 +88,7 @@ function earthSpd(p){return p.aug?AUGER.v.slow:p.ecb?ERV.cbSlow:p.wr?(p.wr.ph===
 function earthShHit(p,amt){p.ehp=(p.ehp===undefined?ERV.sh:p.ehp)-amt;p.shBlk=(p.shBlk|0)+1;if(p.ehp<=0)earthBreak(p);else p.shieldE=p.ehp/ERV.sh*100;}
 function earthBreak(p){p.ehp=0;p.stdB=ERV.standOff;p.shieldOn=false;p.shieldE=0;p.crush=null;if(p.ecb){p.ecb=null;emit({k:'efx',z:'ecboff',x:p.x,y:p.y,h:p.z,id:p.id});}if(p.tec)p.tec.ok=false;if(p.ramp)earthRampEnd(p,true);
   emit({k:'efx',z:'estdbreak',x:p.x,y:p.y,h:p.z+1.3,id:p.id});}
-function earthReset(p){p.erRl=0;p.erk=EROCK.max;p.erBar=null;p.ehp=ERV.sh;p.stdB=0;p.eShT=0;p.epn=null;p.esb=null;p.aug=null;p.ramp=null;p.crush=null;p.ecb=null;p.ecbCd=0;p.eHold=0;p.mudT=0;p.eRamp=null;p.esurf=null;p.eFlip=0;if(p.wr)earthWrathEnd(p);}
+function earthReset(p){p.erRl=0;p.erk=EROCK.max;p.erBar=null;p.ehp=ERV.sh;p.stdB=0;p.eShT=0;p.epn=null;p.esb=null;p.aug=null;p.ramp=null;p.crush=null;p.ecb=null;p.ecbCd=0;p.eHold=0;p.mudT=0;p.eRamp=null;p.esurf=null;p.eFlip=0;p.eLand=0;if(p.wr)earthWrathEnd(p);}
 
 // ---------- ท่าพื้นฐาน (คลิกซ้าย) ----------
 // BA (user 2026-11-24): no Stand. A ring of rocks floats behind the back; each shot throws one (splash), the ring refills
@@ -319,7 +320,11 @@ SPELLS.esurfrock={hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');earthStoneHit(t);la
 function earthSurfThrow(p){const S=p.esurf,V=ESURF.v,pr=shoot(p,'esrock',{sp:'esurfrock',dmg:V.throwDmg,quiet:1,life:V.throwRange/V.throwSpd,noImpact:1});
   if(pr){const d=earthSurfDir(p),hz=Math.hypot(d.x,d.y)||1,i=p.inp||{};pr.x=p.x;pr.y=p.y;pr.h=p.z+0.7;pr.vx=d.x/hz*V.throwSpd;pr.vy=d.y/hz*V.throwSpd;
     const dd=Math.hypot((i.ax??p.x)-p.x,(i.ay??p.y)-p.y);pr.vh=!p.bot&&dd>60&&Number.isFinite(i.ah)?clamp((i.ah-pr.h)/(dd/V.throwSpd),-V.throwSpd/40,V.throwSpd/40):0;}   // flies to the crosshair point now (same rule as normal shots), not along the ride
-  const fx=S.dx,fy=S.dy;earthSurfEnd(p,3);p.vz=V.flipUp;p.vx=-fx*V.flipBack;p.vy=-fy*V.flipBack;p.jumpAir=true;p.eFlip=G.time+0.85;}
+  const fx=S.dx,fy=S.dy;earthSurfEnd(p,3);p.vz=V.flipUp;p.vx=-fx*V.flipBack;p.vy=-fy*V.flipBack;p.jumpAir=true;
+  const h=Math.max(0,p.z-groundH(p.x,p.y,p.z)),g=LAUNCH.G;p.eFlip=G.time;p.eFlipDur=(V.flipUp+Math.sqrt(V.flipUp*V.flipUp+2*g*h))/g;}   // flip lasts the whole air time
+// backflip ends when we touch the ground → short landing crouch (visual only)
+function earthFlipTick(p){if(!p.eFlip)return;const el=G.time-p.eFlip,air=p.z>groundH(p.x,p.y,p.z)+0.05;
+  if((!air&&el>0.2)||el>2.5||!p.alive){p.eFlip=0;p.eLand=G.time+0.45;emit({k:'efx',z:'eflipland',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});}}
 // why: 0 time / cancel • 1 hit someone (hop off) • 2 hit a wall • 3 launched the rock (backflip)
 function earthSurfEnd(p,why){if(!p.esurf)return;p.esurf=null;p.esurfWhy=why;p.dash=0;p.dashSp=0;
   if(why===1){p.vz=ESURF.v.hop;p.vx=-Math.cos(p.ang)*120;p.vy=-Math.sin(p.ang)*120;p.jumpAir=true;}
@@ -464,7 +469,7 @@ function updateEarth(dt){
 // สำหรับ snapshot
 // Wrath: ea[3] = 1 เลือกจุด, 2 ปาเสา, 3 ชาร์จ, 4 ดันขึ้น; ea[13] เวลาและพิกัดสำหรับท่า Stand
 function earthSnapP(p){if(!eOn(p))return undefined;const W=p.wr;
-  const ea=[p.stdB>0?Math.ceil(p.stdB):0,p.ramp?1:0,p.aug?Math.round(p.aug.t*10)/10+0.01:0,W?{aim:1,throw:2,charge:3,lift:4}[W.ph]:0,p.esurf?p.esurf.ph+1:p.eFlip>G.time?3:0,W?.ph==='aim'?clamp(E_WRS.aimT+WRATH_READY_T-W.t,0,E_WRS.aimT):0,p.esurf?Math.round(Math.asin(clamp(p.esurf.dz,-1,1))*100)/100:p.eFlip>G.time?Math.round((1-(p.eFlip-G.time)/0.85)*100)/100:0,Math.round(p.ehp||0),p.tec&&p.tec.ok?1:0,p.ecb?Math.round(p.ecb.t*10)/10+0.01:0,p.ecbCd>0?Math.ceil(p.ecbCd):0];
+  const ea=[p.stdB>0?Math.ceil(p.stdB):0,p.ramp?1:0,p.aug?Math.round(p.aug.t*10)/10+0.01:0,W?{aim:1,throw:2,charge:3,lift:4}[W.ph]:0,p.esurf?p.esurf.ph+1:p.eFlip?3:p.eLand>G.time?4:0,W?.ph==='aim'?clamp(E_WRS.aimT+WRATH_READY_T-W.t,0,E_WRS.aimT):0,p.esurf?Math.round(Math.asin(clamp(p.esurf.dz,-1,1))*100)/100:p.eFlip?Math.round(p.eFlipDur*100)/100:0,Math.round(p.ehp||0),p.tec&&p.tec.ok?1:0,p.ecb?Math.round(p.ecb.t*10)/10+0.01:0,p.ecbCd>0?Math.ceil(p.ecbCd):0];
   const fist=p.ecb||p.epn;
   if((p.esb||fist)&&p.alive&&!p.downed&&eStand(p)){
     ea.push(null);

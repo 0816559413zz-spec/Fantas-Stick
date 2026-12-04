@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-04 — Earth round 6: smoother backflip with legs apart, crouch on landing with a dust thud. Mud no longer flickers under the floor; it fades in and the wave rolls forward cleanly.
 - 2026-12-04 — Earth round 5: press Rock Surf again while riding to kick the rock at your crosshair (30 dmg, knocks flying) and backflip off it. Mud rises slower with a wave rolling through it.
 - 2026-12-04 — Earth round 4: no more running animation while riding Rock Surf or while in the air (all classes); surf pose is sideways and crouched with the front knee bent; the mud now rises up out of the ground.
 - 2026-12-04 — Earth round 3: Rampart has more colour (each stone pillar its own hue, warm lit tops, cool shadowed base); the mud starts wider and its border waves in and out like water; Rock Surf pose leans forward with the front leg bent and the back leg pushing. All classes: legs no longer do the running cycle while in the air.

@@ -26,13 +26,13 @@ Target time to kill (200 HP, no ult): keep ~5.6 s, same as before.
 - Hits the first enemy: 30 damage + Ragdoll (1 s, 1.5 m up, push 350), slab breaks, we hop off backward.
 - Wall in the way or time out = slab breaks. Stun / freeze / being launched while riding = falls off.
 - No BA, Dash or other skills while riding. Cooldown 12 s.
-- **Press the skill again while riding** (round 5, numbers picked by Claude when the user asked to "make it good without my instruction"): the rock is kicked toward the crosshair point (speed 1100, range 650, 30 dmg + same Ragdoll as the ram), and we backflip off (up 10, back 380). Flip 0.75 s around the waist with the legs not together (right knee tucked high, left lower), arms swing up then hug in.
+- **Press the skill again while riding** (round 5, numbers picked by Claude when the user asked to "make it good without my instruction"): the rock is kicked toward the crosshair point (speed 1100, range 650, 30 dmg + same Ragdoll as the ram), and we backflip off (up 10, back 380). Flip 0.75 s around the waist with the legs not together (right knee tucked high, left lower), arms swing up then hug in. Round 6: flip time follows the real jump (lands exactly when the flip ends), smootherstep spin, legs clearly staggered, then a 0.45 s landing crouch (knees bend, body dips, arms out) with a dust thud.
 - Pose (round 4): body turned sideways, front leg (toward the ride) deep bend, back leg braced, upper body bent down, arms out along the ride. The model's run clip is off while riding (that was the "still walking"). Grit/dust spray off the tail.
 - Board (round 2): bigger lumpy rounded rock (~3 m × 1.8 m), flat top to stand on, plain colours (light warm top, darker cool bottom), no texture.
 
 ## Mud Swamp → Mud Cone (`mudswamp`, same id)
 - Crouch and slap the ground with both hands (`CANIM.mudslap`, slap at 0.38 s), mud spreads forward as a cone.
-- Shape (round 2): long triangle in front, apex at the hands, rounded wobbly edges, glossy wet mud. Length 280 (~14 m), half-angle 0.3 rad, already ~4 m wide at the hands (round 3: wider start, border bulges out and curls back in like water). Round 4: the mud rises up out of the ground. Round 5: slower (spreads in 0.9 s, rises in 1.3 s), a swell wave rolls from the hands to the tip, then small slow ripples stay on the surface.
+- Shape (round 2): long triangle in front, apex at the hands, rounded wobbly edges, glossy wet mud. Length 280 (~14 m), half-angle 0.3 rad, already ~4 m wide at the hands (round 3: wider start, border bulges out and curls back in like water). Round 4: the mud rises up out of the ground. Round 5: slower (spreads in 0.9 s, rises in 1.3 s), a swell wave rolls from the hands to the tip, then small slow ripples stay on the surface. Round 6: mud stays on top of the floor (no sinking, it flickered) and fades in; the swell follows the spreading front.
 - No damage. Enemies inside: 40% slower, no Dash / jump, feet sink. Lasts 5 s. Cooldown 12 s.
 
 ## Still open

@@ -1032,6 +1032,7 @@ function earthEfx(ev){
     case 'emudcone':{earthMudCone(ev);if(near)snd('thud',{x,y,vol:0.7});if(mine)shake(0.8);return true;}
     case 'esurfon':{burst(x,y,ECOL.dust,14,180,0.5,3,{h:H+0.2,vh:[2,5],g:7});eChunks(x,y,H+0.2,6,160,6,0.16);ring(x,y,'#e3c690',30,0.25,H+0.1);if(near)snd('whoosh',{x,y,vol:0.6});return true;}
     case 'esurfhit':{shake(mine?2.2:0.5);if(near)snd('boom',ev);FX.flashSprite(x,y,H,'#ffe6b0',.18,2,.08,1.6);burst(x,y,ECOL.dust,18,260,0.5,3.2,{h:H,vh:[1,5],g:6});eChunks(x,y,H,10,260,7,0.22);return true;}
+    case 'eflipland':{burst(x,y,ECOL.dust,12,150,0.5,3,{h:H+0.1,vh:[0.5,2],g:4});ring(x,y,'#e3c690',28,0.25,H+0.08);if(mine)shake(0.6);if(near)snd('thud',{x,y,vol:0.5});return true;}
     case 'esurfoff':{eChunks(x,y,H+0.1,ev.n?12:7,ev.n?240:150,6,0.2);burst(x,y,ECOL.dust,ev.n?16:8,180,0.5,3,{h:H+0.1,vh:[1,4],g:6});if(near&&ev.n)snd('thud',{x,y,vol:0.6});return true;}
     case 'epunch':{if(near)snd('whoosh',{x,y,vol:0.45});const a2=ev.a??(VIEW.cur?.P?.find(q=>q.id===ev.id)?.a)??0,fx2=x+Math.cos(a2)*45,fy2=y+Math.sin(a2)*45;   // ต่อยออก: แรงอัดอากาศ + ฝุ่นพุ่ง (impact)
       FX.flashSprite(fx2,fy2,H+1.4,'#ffe6b0',.16,1.3,.07,1.4);for(let i=0;i<8;i++){const s2=rnd(-.5,.5);PARTS.push({x:fx2,y:fy2,h:H+1.3+rnd(-.3,.3),vx:Math.cos(a2+s2)*rnd(250,420),vy:Math.sin(a2+s2)*rnd(250,420),vh:rnd(-.5,.8),life:.22,max:.22,col:'#e8d2a6',size:rnd(1.6,2.6),g:0,drag:4});}
@@ -1292,27 +1293,40 @@ function earthMudCone(ev){const x=ev.x,y=ev.y,a=ev.a||0,len=ev.r||280,ang=ev.n||
   const P0=Float32Array.from(pos),PA=g.attributes.position,edge=i=>i>=1+(NR-1)*n;
   const tex=eTex('mud').clone();tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.needsUpdate=true;
   const mt=new THREE.MeshStandardMaterial({map:tex,color:'#ffffff',roughness:0.22,metalness:0.12,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
-  const m=new THREE.Mesh(g,mt);m.position.copy(o);m.position.y-=0.4;m.scale.setScalar(0.01);m.receiveShadow=true;m.renderOrder=2;scene.add(m);const y0=o.y;
+  const m=new THREE.Mesh(g,mt);m.position.copy(o);m.scale.setScalar(0.01);m.receiveShadow=true;m.renderOrder=2;scene.add(m);const y0=o.y;
   // slap splash at the hands, then a wave of mud rolls out to the tip
   burst(x,y,ECOL.mud,16,200,0.5,3,{h:H+0.2,vh:[2,5],g:9});ring(x,y,'#a07a50',40,0.35,H+0.08);
   for(let i=0;i<12;i++){const u=len*(i+1)/12,w=(R()-0.5)*2*u*tn*0.8,px=x+c*u-s*w,py=y+s*u+c*w;later(1.0*u/len,()=>{burst(px,py,ECOL.mud,7,80,0.6,2.8,{h:H+0.1,vh:[3,7],g:11});burst(px+rnd(-20,20),py+rnd(-20,20),'#3f2c1c',3,40,0.5,2.2,{h:H+0.1,vh:[2,5],g:11});});}   // blobs heave up out of the ground
   eAnim({g:m,life,fn(A){const k=Math.min(1,A.t/0.9),e=1-Math.pow(1-k,3);m.scale.set(Math.max(0.01,e),1,Math.max(0.01,e));
-    const r=Math.min(1,A.t/1.3);m.position.y=y0-0.45*Math.pow(1-r,3);   // rises slowly out of the ground (user: slower)
+    // no sinking under the floor (it z-fought with the ground and popped in patches): the mud stays on top and 'comes up' through the bulge + fade-in
     // wave: a swell rolls from the hands to the tip during the rise, then small slow ripples stay on the surface
-    if(A.t<life-0.6){const front=len*Math.min(1.2,A.t/1.0),amp=A.t<1.4?0.16:0.035;for(let i=0;i<PA.count;i++){const du=U[i]-front,sw=Math.exp(-du*du/1800)*amp*(A.t<1.4?1:0)+Math.sin(U[i]*0.06-A.t*3)*0.035*Math.min(1,A.t/1.4);
-      PA.setY(i,P0[i*3+1]+(edge(i)?sw*0.4:sw));}PA.needsUpdate=true;if(((A.f=(A.f||0)+1)&3)===0)g.computeVertexNormals();}
-    mt.opacity=0.93*Math.min(1,A.t/0.15)*(A.t>life-0.6?Math.max(0,(life-A.t)/0.6):1);
+    // wave = a soft bulge riding the spreading edge (same clock as the spread, so it never runs ahead of the mud), fading out;
+    // afterwards only very gentle slow ripples. Normals every frame (cheap) so the shading does not pop.
+    if(A.t<life-0.6){const front=cu+(len+26-cu)*e,fade=1-_sm((A.t-0.7)/0.6),rip=0.02*Math.min(1,A.t/1.2);
+      for(let i=0;i<PA.count;i++){const du=U[i]-front,bulge=du<0?Math.exp(-du*du/2600):Math.exp(-du*du/500),sw=bulge*0.15*fade+Math.sin(U[i]*0.05-A.t*2.2)*rip;
+        PA.setY(i,P0[i*3+1]+(edge(i)?sw*0.5:sw));}PA.needsUpdate=true;g.computeVertexNormals();}
+    mt.opacity=0.93*_sm(A.t/0.55)*(A.t>life-0.6?Math.max(0,(life-A.t)/0.6):1);
     if(A.t>0.45&&Math.random()<0.35){const u=rnd(0.1,0.95)*len,w=rnd(-0.85,0.85)*(u*tn+ESURF_MUDB),bx=x+c*u-s*w,by=y+s*u+c*w;ring(bx,by,'#7a5a38',rnd(10,22),0.6,H+0.07);if(Math.random()<0.4)burst(bx,by,ECOL.mud,2,25,0.5,2,{h:H+0.1,vh:[1,2],g:6});}},end(){tex.dispose();}});}
-// Backflip after kicking the rock away (0.85 s): crouch-launch, tuck with the legs offset (one knee higher), full turn backward, open up and land.
-// Rotates the whole body around its waist (YXZ so the flip axis is the body's own side axis).
-function eSurfFlip(o,p,A,s,z0,now){const t=now/1000;if(s.flip0==null)s.flip0=t-(A[6]||0)*0.85;const u=clamp((t-s.flip0)/0.75,0,1);
-  const ease=u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2,ang=-Math.PI*2*ease,tuck=Math.sin(Math.PI*clamp((u-0.08)/0.8,0,1)),c=0.95;
+// Backflip after kicking the rock away (round 6, user: smoother + legs apart + crouch on landing).
+// Lasts the real air time (host sends it in ea[6]). Turn uses smootherstep over 8%..90% so it is upright before touching down.
+// Rotates the whole body around its waist (YXZ so the flip axis is the body's own side axis). Legs never together:
+// right knee tucked to the chest, left leg trailing lower and straighter.
+const _sm=x=>{x=clamp(x,0,1);return x*x*x*(x*(6*x-15)+10);};
+function eSurfFlip(o,p,A,s,z0,now){const t=now/1000,dur=Math.max(0.5,A[6]||0.9);if(s.flip0==null)s.flip0=t;const u=clamp((t-s.flip0)/dur,0,1);
+  const turn=_sm((u-0.08)/0.82),ang=-Math.PI*2*turn,tuck=Math.sin(Math.PI*_sm((u-0.02)/0.85)),c=0.95,open=_sm((u-0.75)/0.2);
   const g=o.g;g.rotation.order='YXZ';g.rotation.x=ang;const yaw=g.rotation.y,dy=c-c*Math.cos(ang),dz=-c*Math.sin(ang);g.position.x+=Math.sin(yaw)*dz;g.position.z+=Math.cos(yaw)*dz;g.position.y+=dy;
-  const R=o.armR.rotation,L=o.armL.rotation;R.x=lerp(-2.6,-0.9,tuck);R.z=-0.35;L.x=lerp(-2.4,-1.1,tuck);L.z=0.4;   // arms swing up to throw the flip, then hug in
-  o.b.rotation.x=0.35*tuck;o.b.position.y-=0.1*tuck;
-  if(o.legs){o.legs[0].rotation.x=-1.5*tuck;o.legs[1].rotation.x=-0.85*tuck+0.15*(1-tuck);o.legs[0].rotation.z=-0.08*tuck;o.legs[1].rotation.z=0.12*tuck;}   // legs not together: right tucked high, left lower
-  if(typeof dpKnees==='function')dpKnees(o,1.7*tuck,1.05*tuck);o.slHead=0;frostSlideHead(o);if(o.ring)o.ring.visible=false;
-  if(u<0.15&&Math.random()<0.6)burst(p.x,p.y,ECOL.dust,1,60,0.5,2.4,{h:z0+0.2,vh:[0.5,2],g:3});}
+  const R=o.armR.rotation,L=o.armL.rotation,up=1-_sm(u/0.25);   // arms swing up to throw the flip, hug the shins in the turn, open for the landing
+  R.x=lerp(lerp(-1.0,-2.7,up),-0.9,tuck*(1-up))*(1-open)+(-0.5)*open;R.z=lerp(-0.25,-0.9,open);L.x=lerp(lerp(-0.9,-2.5,up),-1.2,tuck*(1-up))*(1-open)+(-0.4)*open;L.z=lerp(0.3,0.85,open);
+  o.b.rotation.x=0.4*tuck;o.b.position.y-=0.08*tuck;
+  if(o.legs){o.legs[0].rotation.x=-1.75*tuck;o.legs[1].rotation.x=-0.55*tuck+0.25*(1-tuck)*(u<0.5?1:0);o.legs[0].rotation.z=-0.1*tuck;o.legs[1].rotation.z=0.16*tuck;}
+  if(typeof dpKnees==='function')dpKnees(o,1.95*tuck,0.6*tuck);o.slHead=0;frostSlideHead(o);if(o.ring)o.ring.visible=false;
+  if(u<0.12&&Math.random()<0.6)burst(p.x,p.y,ECOL.dust,1,60,0.5,2.4,{h:z0+0.2,vh:[0.5,2],g:3});}
+// landing: the knees soak up the fall (fast down, slow back up), body tips forward, arms out for balance (0.45 s)
+function eSurfLand(o,s,now){const t=now/1000;if(s.land0==null)s.land0=t;const u=clamp((t-s.land0)/0.45,0,1),c=u<0.22?_sm(u/0.22):1-_sm((u-0.22)/0.78);
+  o.b.position.y-=0.34*c;o.b.rotation.x+=0.32*c;
+  if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,-0.55,c);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,0.3,c);o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,-0.12,c);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,0.12,c);}
+  if(typeof dpKnees==='function')dpKnees(o,1.45*c,1.1*c);
+  const R=o.armR.rotation,L=o.armL.rotation;R.x=lerp(R.x,-0.7,c);R.z=lerp(R.z,-0.8,c);L.x=lerp(L.x,-0.6,c);L.z=lerp(L.z,0.8,c);}
 // Rock Surf: stone slab under the feet, rider in a sideways surf stance (knees bent, arms out), nose follows the pitch
 const ESURFV={len:1.5,wid:0.9,dep:0.75,yaw:1.3,lift:0.1};
 // rock board (user 2026-12-04): bigger, lumpy rounded rock (not a long slab), flat top to stand on, plain colours (light warm top, darker cool bottom)
@@ -1328,7 +1342,8 @@ function eSurfRockGeo(){if(ETEX.surfG)return ETEX.surfG;const g=new THREE.Icosah
   g.translate(0,-S.dep*0.1,0);g.setAttribute('color',new THREE.BufferAttribute(C,3));g.computeVertexNormals();ETEX.surfG=g;return g;}
 function eSurfBoard(s){if(s.surf)return s.surf;if(!ETEX.surfM){ETEX.surfM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.9,metalness:0});ETEX.surfM.userData.keep=true;}
   const outer=new THREE.Group(),m=new THREE.Mesh(eSurfRockGeo(),ETEX.surfM);m.castShadow=m.receiveShadow=true;outer.add(m);outer.rotation.order='YXZ';scene.add(outer);s.surf=outer;return outer;}
-function eSurfView(o,p,A,s,z0,dt,now){if(p.al&&A[4]===3){if(s.surf)s.surf.visible=false;eSurfFlip(o,p,A,s,z0,now);return;}s.flip0=null;if(o.g.rotation.x){o.g.rotation.x=0;o.g.rotation.order='XYZ';}const on=p.al&&A[4]>0;
+function eSurfView(o,p,A,s,z0,dt,now){if(p.al&&A[4]===3){if(s.surf)s.surf.visible=false;eSurfFlip(o,p,A,s,z0,now);return;}s.flip0=null;if(o.g.rotation.x){o.g.rotation.x=0;o.g.rotation.order='XYZ';}
+  if(p.al&&A[4]===4){if(s.surf)s.surf.visible=false;eSurfLand(o,s,now);return;}s.land0=null;const on=p.al&&A[4]>0;
   s.sfK=(s.sfK||0)+((on?1:0)-(s.sfK||0))*Math.min(1,dt*(on?14:20));
   if(!on&&!s.surf)return;
   const B=eSurfBoard(s);B.visible=on;if(!on)return;

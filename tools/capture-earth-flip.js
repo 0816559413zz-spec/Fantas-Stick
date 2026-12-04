@@ -11,12 +11,12 @@ for(let i=0;i<10;i++){await HL.sleep(200);HL.step(1);}
 const out={},cnt={};let tag='eflip';
 const shot=()=>{const g=WD.gl.domElement,W=g.width,H=g.height,cw=W*.7,ch=H*.7,sx=W*.15,sy=H*.08;const cv=document.createElement('canvas');cv.width=560;cv.height=560*ch/cw;cv.getContext('2d').drawImage(g,sx,sy,cw,ch,0,0,cv.width,cv.height);cnt[tag]=(cnt[tag]||0);out['motion_'+tag+'_'+String(cnt[tag]++).padStart(3,'0')]=cv.toDataURL('image/jpeg',.85);};
 let cx=me.x,cy=me.y;
-WD.camHook=(cam)=>{cx+=(me.x-cx)*0.25;cy+=(me.y-cy)*0.25;const fx=WD.tx(cx),fz=WD.tz(cy),gy=WD.groundH(cx,cy,me.z);cam.position.set(fx-c*6+s*9,gy+me.z*0+3.2+(me.z-gy)*0.6,fz-s*6-c*9);cam.lookAt(fx+c*4,gy+1+(me.z-gy)*0.6,fz+s*4);};
+WD.camHook=(cam)=>{cx+=(me.x-cx)*0.2;cy+=(me.y-cy)*0.2;const fx=WD.tx(cx),fz=WD.tz(cy),gy=WD.groundH(cx,cy,me.z);cam.position.set(fx+s*7-c*1.5,gy+2.2,fz-c*7-s*1.5);cam.lookAt(fx,gy+1.3,fz);};   // side view (legs readable)
 me.inp=me.inp||{};const aimAt=(x,y,h)=>{me.inp.ax=x;me.inp.ay=y;me.inp.ah=h;};
 // 1b) Rock Surf, press again while riding = kick the rock forward + backflip
 tag='eflip';foe.x=me.x+c*300;foe.y=me.y+s*300;foe.vx=foe.vy=0;HL.step(10);me.cd.r=0;me.cd.e=0;
 aimAt(foe.x,foe.y,me.z+1.2);const okF=WD.castSlot(me,2);const flip=[];
 for(let i=0;i<50;i++){if(i===12)flip.push('toggle',WD.castSlot(me,2));HL.step(2);shot();flip.push([+(me.z||0).toFixed(2),me.eFlip>G.time?1:0]);}
-for(let i=0;i<10;i++){HL.step(3);shot();}
+for(let i=0;i<16;i++){HL.step(2);shot();}
 const flipRes={okF,foeHp:Math.round(foe.hp),flip:flip.filter((_,i)=>i%6===0)};
 return {flipRes,images:out};

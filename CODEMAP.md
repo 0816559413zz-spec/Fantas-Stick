@@ -81,39 +81,39 @@ stormDomeCost:267 stormDomeLaunch:268 stormDomeTick:277 stormDomeFire:297 stormD
 ## js/09-darkness.js (481) — 
 DARKP:2 DARK_V:6 DARK_BA:7 DARK_LONG_DASH:8 DARK_CHASE_FLOW:9 DARK_MAW:10 DARK_VEIL_PULL_CLEAR:11 DARK_NF:13 DARK_CHASE_T:14 DARK_LIFT:16 darkNFRoute:18 DARK_WALTZ_ORB:26 darkFlow:27 darkOrbImmune:28 darkAlive:36 darkReset:37 darkState:38 darkEvent:39 darkAim:42 darkTarget:49 darkCone:53 darkBAFloor:60 darkBATargets:64 darkMoveHeading:81 darkClearCooldown:84 darkMark:88 darkReveal:95 darkQueue:96 darkGainFlow:97 darkKill:103 darkTick:106 darkShieldTick:140 darkShieldCrossAt:157 darkShieldCross:166 darkBeamStop:167 darkDash:176 darkBasic:199 DARK_MARK:229 darkWaveTick:247 DARK_CHASE:272 darkMoveWaltz:324 DARK_WALTZ:349 DARK_WARD:371 DARK_VEIL:386 DARK_ULT:394 darkUltBite:409 darkMoveChase:419 darkSnap:459 darkMarked:478
 
-## js/09-earth.js (490) — สายดิน ⛰️ (ผู้ใช้ออกแบบทั้งหมด — designs/earth.md §0 FINAL SPEC) • ฝั่งโฮสต์
+## js/09-earth.js (495) — สายดิน ⛰️ (ผู้ใช้ออกแบบทั้งหมด — designs/earth.md §0 FINAL SPEC) • ฝั่งโฮสต์
 §8 Tectonic Crush: Stand ดันช้า (TECT.v.push) แล้วกำแพงปิดเร็ว (TECT.v.s…
 EARTH:9 ERV:12
 §24 ตัวช่วย
 eOn:25 eStand:26 eNoStand:27 eSegD:29 eAdd:30 eCollide:32 eProjHit:53 eKill:56
 §58 ทุกเฟรมของผู้เล่นสายดิน (เรียกจาก updatePlayer หลังส่วนโล่)
-earthTick:59 earthSpd:85 earthShHit:87 earthBreak:88 earthReset:90
-§92 ท่าพื้นฐาน (คลิกซ้าย)
-EROCK:97 earthRockTick:98 earthRockUsed:102 earthRockFan:104 earthRockSplash:112 earthBasic:117 earthFistStart:133 earthCBStart:134 earthFistAim:135 earthFistFire:136 earthFistBreak:143
-§155 Dash: Stand Rampage / Rock Boost Escape
-EKICK:156 earthDash:158 earthRampEnd:193
-§198 สกิล 1: Stonebreaker
-earthStoneAim:199 STONEB:209
-§210 สกิล 1: Stone Mark — ชาร์จไม้สั้น ๆ แล้วยิงเส้นสเปลหัก ๆ ถึงทันที (ไม…
-SMARK:212 earthMarkFire:218 earthStoneHit:227 earthStoneSnap:232
-§234 สกิล 2: Mud Swamp
-MUDS:236 earthInCone:242
-§245 สกิล 3: Tectonic Crush
-TECT:248
-§249 สกิล 3: Stone Barrage — ปาหินทั้งวงหลังตัวออกไปรัว ๆ (ไม่ตรงเป้า 100%…
-BARRAGE:250 earthBarrageTick:255 earthCrush:261
-§272 สกิล 4: Dust Burst
-DUSTB:274 ISLE:277
-§286 สกิล 4: Rock Surf (TDM rework, user 2026-12-04) — replaces Terra Isle…
-ESURF:289 earthSurfDir:297 earthSurfTick:301 earthSurfThrow:319 earthSurfEnd:324 earthIsleTick:328
-§338 สกิล 5: Terra Auger
-AUGER:341
-§342 สกิล 5: Rampart (ผู้ใช้ 2026-11-23 v2) — เลือกจุด (โฮโลแกรม) แล้วคลิก…
-RAMPART:344 earthRampAimUpd:349 earthRampAimTick:351 earthRampPlace:357 eAugAim:369 earthAugFire:370 earthMound:381
-§384 อัลติ: Wrath — ชาร์จบนพื้น หินดันผู้เล่นขึ้นฟ้า Stand ปาเสาลงจุดเล็ง
-WRATH_READY_T:385 WRATH_THROW_SWING_T:386 WRATH_DRAW_T:387 WRATH_HEAD:388 WRATH:389 earthWrathAim:395 earthWrathFlightAngles:396 earthPillarThrow:402 earthPillarImpact:408 earthWrathTick:416 earthWrathEnd:440 E_WRS:444 earthSpikeTick:445
-§451 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
-updateEarth:452 earthSnapP:466 earthSnapW:482
+earthTick:59 earthSpd:86 earthShHit:88 earthBreak:89 earthReset:91
+§93 ท่าพื้นฐาน (คลิกซ้าย)
+EROCK:98 earthRockTick:99 earthRockUsed:103 earthRockFan:105 earthRockSplash:113 earthBasic:118 earthFistStart:134 earthCBStart:135 earthFistAim:136 earthFistFire:137 earthFistBreak:144
+§156 Dash: Stand Rampage / Rock Boost Escape
+EKICK:157 earthDash:159 earthRampEnd:194
+§199 สกิล 1: Stonebreaker
+earthStoneAim:200 STONEB:210
+§211 สกิล 1: Stone Mark — ชาร์จไม้สั้น ๆ แล้วยิงเส้นสเปลหัก ๆ ถึงทันที (ไม…
+SMARK:213 earthMarkFire:219 earthStoneHit:228 earthStoneSnap:233
+§235 สกิล 2: Mud Swamp
+MUDS:237 earthInCone:243
+§246 สกิล 3: Tectonic Crush
+TECT:249
+§250 สกิล 3: Stone Barrage — ปาหินทั้งวงหลังตัวออกไปรัว ๆ (ไม่ตรงเป้า 100%…
+BARRAGE:251 earthBarrageTick:256 earthCrush:262
+§273 สกิล 4: Dust Burst
+DUSTB:275 ISLE:278
+§287 สกิล 4: Rock Surf (TDM rework, user 2026-12-04) — replaces Terra Isle…
+ESURF:290 earthSurfDir:298 earthSurfTick:302 earthSurfThrow:320 earthFlipTick:326 earthSurfEnd:329 earthIsleTick:333
+§343 สกิล 5: Terra Auger
+AUGER:346
+§347 สกิล 5: Rampart (ผู้ใช้ 2026-11-23 v2) — เลือกจุด (โฮโลแกรม) แล้วคลิก…
+RAMPART:349 earthRampAimUpd:354 earthRampAimTick:356 earthRampPlace:362 eAugAim:374 earthAugFire:375 earthMound:386
+§389 อัลติ: Wrath — ชาร์จบนพื้น หินดันผู้เล่นขึ้นฟ้า Stand ปาเสาลงจุดเล็ง
+WRATH_READY_T:390 WRATH_THROW_SWING_T:391 WRATH_DRAW_T:392 WRATH_HEAD:393 WRATH:394 earthWrathAim:400 earthWrathFlightAngles:401 earthPillarThrow:407 earthPillarImpact:413 earthWrathTick:421 earthWrathEnd:445 E_WRS:449 earthSpikeTick:450
+§456 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
+updateEarth:457 earthSnapP:471 earthSnapW:487
 
 ## js/09-light.js (652) — 
 LIGHTP:8 LTV:12 lgOn:19 lightShieldPitch:20 lightShieldGauge:21 lightClearBond:22 lightReset:26 lightAlly:32 lightLinkPos:33 lightUnlink:34 lightReleaseAlly:52 lightBondTarget:59 lightBondTap:79 lightRecall:94
@@ -631,7 +631,7 @@ WB:298 wbInit:299 wbBegin:309 wbEnd:310 fxWarpMake:311 fxWarpTick:324
 §332 ไฟ 3 มิติจากการจำลอง (ชั้น vol) — ไฟล์รูปแบบเดียวกับที่เพื่อน bake จา…
 FXVOL:335 fxVolLoad:336 fxVolTex:340 fxVolSet:343 fxVolReady:344 fxVolMake:345 fxVolTick:348 fxPreAssets:353 fxAssetsWait:355
 
-## js/47-earth-view.js (1350) — สายดิน ⛰️ — ภาพฝั่งเครื่องเล่น (Stand / Stand ใหญ่ / กำแพง / เสา / เนิน / ฝุ่น / สว่าน / …
+## js/47-earth-view.js (1365) — สายดิน ⛰️ — ภาพฝั่งเครื่องเล่น (Stand / Stand ใหญ่ / กำแพง / เสา / เนิน / ฝุ่น / สว่าน / …
 ECOL:9 EGUARD_BIG:14 EGUARD:14 EV:15 eW:16 EARTH_FIST_SCALE:17 eYaw:18
 §19 ลายผิว (วาดเองบน canvas: หิน/ทราย + รอยร้าว + ขอบบล็อกแบบ Roblox)
 ETEX:20 eTex:21 eFadeTex:35 eMat:37 eTMat:38 rockGeo:39 ROCKU:45 rockMesh:46 coneMesh:48 _eChunkM:50 eChunks:51
@@ -656,13 +656,13 @@ ERAMP:701 eRng:702 _eBlkCol:706 eBlock:707 eRampGeo:724 eRampMats:741 eRampMesh:
 §777 Terra Isle (user 2026-11-24, ref: floating island chunk): earthy top …
 _erv:807 _erv2:807 eReloadFx:808 ESTN:841 eCoatMat:842 eCoatMake:853 earthStoneVis:860 eStoneUpd:861 eStoneCrust:877 ERING:885 earthRockRing:889 EISLE:906 eIsleGeo:907 eIsleTint:927 eIsleMesh:929 eIsleTick:933 syncEarth:941 earthFog:995 eMudScreen:998 _eOlMat:1005 eOutlines:1007 _eCamT:1012 eAnim:1013 eDebris:1014 eWave:1016 eAirWave:1018 esbImpact:1021
 §1028 event "efx" ของสายดิน (เรียกจากต้น efxFX) — คืน true = จัดการแล้ว
-earthEfx:1029 eWindOut:1186 eAirCone:1192 eDrillFly:1194
-§1198 บึงโคลน (Mud Swamp + บึงจากเสาอัลติ): คลื่นกระเพื่อมจากกลางไปขอบ แล้ว…
-earthMudZone:1199 earthMudSink:1206
-§1207 HUD ใต้เป้าเล็ง
-ESM:1209 eSmooth:1210 ESF:1213 eShieldFx:1214 eChips:1219 eShieldSegs:1222 eShieldNum:1236 eShieldArc:1240 drawEarthHud:1253
-§1272 TDM rework (user 2026-12-04): Mud Cone + Rock Surf visuals
-ESURF_MUDB:1276 earthMudCone:1278 eSurfFlip:1308 ESURFV:1317 eSurfRockGeo:1319 eSurfBoard:1329 eSurfView:1331
+earthEfx:1029 eWindOut:1187 eAirCone:1193 eDrillFly:1195
+§1199 บึงโคลน (Mud Swamp + บึงจากเสาอัลติ): คลื่นกระเพื่อมจากกลางไปขอบ แล้ว…
+earthMudZone:1200 earthMudSink:1207
+§1208 HUD ใต้เป้าเล็ง
+ESM:1210 eSmooth:1211 ESF:1214 eShieldFx:1215 eChips:1220 eShieldSegs:1223 eShieldNum:1237 eShieldArc:1241 drawEarthHud:1254
+§1273 TDM rework (user 2026-12-04): Mud Cone + Rock Surf visuals
+ESURF_MUDB:1277 earthMudCone:1279 _sm:1314 eSurfFlip:1315 eSurfLand:1325 ESURFV:1331 eSurfRockGeo:1333 eSurfBoard:1343 eSurfView:1345
 
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
@@ -1020,4 +1020,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(124 files, 39984 lines)
+(124 files, 40004 lines)
