@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-05 — Light: the second Dash is now a short blink of light (about 10 m, through walls) instead of the jump flip.
 - 2026-12-04 — Light basic attack (with crystals): hold to fire a laser for 0.8 s, then it ends in one big beam with rings of light racing down it and a strong recoil, then a short 0.9 s rest. More crystals = bigger beam and harder kick. No more overheating. Fixed the character twitching between shots.
 - 2026-12-04 — Castle Strike is now 12v12 (3 squads of 4 per side). New weapon types in the loadout, picked separately from the element: Laser Pulse (short hitscan bursts) and Rapid Bolt (hold to auto-fire, overheats; heat bar under the crosshair). The element only sets the colour. Bots in Castle Strike now play like shooter players: mostly basic attack, a card only every few seconds, and they pick random weapon types.
 - 2026-12-04 — Castle Strike loadout: pick a weapon (the basic attack of any element) and any 4 cards from every element's skills. Storm cards that use Lightning stacks need the Storm weapon. No personal ultimate in Castle Strike any more (squad Ultimate Spells come later). Other modes still use the normal class kit.

@@ -12,7 +12,7 @@ PATHS.push({id:'light',n:'สายแสง',ic:'✨',col:'#ffe9a8',d:'ซั�
 const LTV=PATHS[LIGHTP].v={max:3,linkR:650,linkPick:160,sendT:0.3,holdT:0.4,allyDR:0.05,allyDmg:0.05,
   baRange:600,baCharge:0,heatT:8,heatIdle:2,heatDrain:2,ohT:2,baFloat:0,baRise:1.3,baMove:0.85,ba0:[8,0.6],ba1:[4,0.2],ba2:[5,0.2],ba3:[6,0.2],baCy:0.8,baRest:0.9,baFin:[0,22,26,30],noHeat:1,baW:[10,14,18,22],   // TDM 2026-12-04: fire at once, no hover, walk 85% while firing; 0.8 s laser cycle → burst → 0.9 s rest, no heat
   shHp:[0,50,80,120],shReg:1,   // user 2026-11-25: shield back for Radiance only, less health (was 120/180/300)
-  dsDist:250,dsAllyR:900,dsPick:180,dsCd:8,dsDmg:15,dsR:150,dsDR:0.3,dsDRT:2,
+  dsDist:250,bkDist:200,dsAllyR:900,dsPick:180,dsCd:8,dsDmg:15,dsR:150,dsDR:0.3,dsDRT:2,
   prismT:0};   // 0 = ปริซึมอยู่ตลอดจนเรียกคืน/ลิงก์ใหม่ (ผู้ใช้ 2026-11-18)
 PATHS[LIGHTP].vn={max:'คริสตัลสูงสุด',linkR:'ลิงก์ • ระยะหลุด',allyDR:'คริสตัลกับเพื่อน • กันดาเมจ/ชิ้น',allyDmg:'คริสตัลกับเพื่อน • ตีแรง/ชิ้น',
   baRange:'Prism Ray • ระยะ',shReg:'Crystal Aegis • ฟื้นเกจ (เท่า สายอื่น=1)',dsDist:'Light Step • วาร์ป',dsCd:'Light Step • คูลดาวน์',dsDmg:'Light Step • ระเบิดตอนถึงคู่หู',dsR:'Light Step • รัศมี'};
@@ -197,6 +197,16 @@ function lightStepBehind(p,ally){
   }
   return null;
 }
+// 2nd Dash (DASH2, user 2026-12-04): Light Step blink along the dash direction, no crystal/link needed.
+// Passes walls; lands on the farthest free spot within bkDist (200, user 2026-12-05: a bit shorter than Light Step) (steps back 20 at a time if the end is inside something).
+function lightBlink(p,dx,dy){const x0=p.x,y0=p.y,z0=p.z;
+  for(let d=LTV.bkDist;d>=0;d-=20){const x=x0+dx*d,y=y0+dy*d,z=Math.max(z0,groundH(x,y,z0));
+    if(terrSolid(x,y,z+0.5)||terrSolid(x,y,z+1.6))continue;const c=cityCeilH(x,y,z);if(c>z&&c<z+1.9)continue;
+    const q={x,y,z,team:p.team};collideWorld(q,PR,z);if(Math.hypot(q.x-x,q.y-y)>6)continue;
+    p.x=q.x;p.y=q.y;p.z=q.z;break;}
+  p.vz=0;p._px=p.x;p._py=p.y;_cwLast.delete(p);
+  const air=p.z>groundH(p.x,p.y,p.z)+0.06;
+  emit({k:'efx',z:'lgstep',x:Math.round(x0),y:Math.round(y0),h:z0,x2:Math.round(p.x),y2:Math.round(p.y),h2:p.z,id:p.id,n:0,air});}
 function lightDash(p,inp,pr,dt,setCd){
   if(!pr.sp||p.lgDch<1||p.lgUlt)return false;
   const pos=lightLinkPos(p),ax=inp.ax,ay=inp.ay;

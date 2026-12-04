@@ -81,8 +81,8 @@ stormDomeCost:267 stormDomeLaunch:268 stormDomeTick:277 stormDomeFire:297 stormD
 ## js/09-darkness.js (481) — 
 DARKP:2 DARK_V:6 DARK_BA:7 DARK_LONG_DASH:8 DARK_CHASE_FLOW:9 DARK_MAW:10 DARK_VEIL_PULL_CLEAR:11 DARK_NF:13 DARK_CHASE_T:14 DARK_LIFT:16 darkNFRoute:18 DARK_WALTZ_ORB:26 darkFlow:27 darkOrbImmune:28 darkAlive:36 darkReset:37 darkState:38 darkEvent:39 darkAim:42 darkTarget:49 darkCone:53 darkBAFloor:60 darkBATargets:64 darkMoveHeading:81 darkClearCooldown:84 darkMark:88 darkReveal:95 darkQueue:96 darkGainFlow:97 darkKill:103 darkTick:106 darkShieldTick:140 darkShieldCrossAt:157 darkShieldCross:166 darkBeamStop:167 darkDash:176 darkBasic:199 DARK_MARK:229 darkWaveTick:247 DARK_CHASE:272 darkMoveWaltz:324 DARK_WALTZ:349 DARK_WARD:371 DARK_VEIL:386 DARK_ULT:394 darkUltBite:409 darkMoveChase:419 darkSnap:459 darkMarked:478
 
-## js/09-dash2.js (38) — 
-DASH2:10 dash2:11 dash2End:37 dash2Snap:38
+## js/09-dash2.js (40) — 
+DASH2:11 dash2:12 dash2End:39 dash2Snap:40
 
 ## js/09-earth.js (495) — 
 EARTH:9 ERV:12
@@ -117,16 +117,16 @@ WRATH_READY_T:390 WRATH_THROW_SWING_T:391 WRATH_DRAW_T:392 WRATH_HEAD:393 WRATH:
 §456 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
 updateEarth:457 earthSnapP:471 earthSnapW:487
 
-## js/09-light.js (697) — 
+## js/09-light.js (707) — 
 LIGHTP:8 LTV:12 lgOn:19 lightShieldPitch:20 lightShieldGauge:21 lightClearBond:22 lightReset:26 lightAlly:32 lightLinkPos:33 lightUnlink:34 lightReleaseAlly:52 lightBondTarget:59 lightBondTap:79 lightRecall:94
 §95 ทุกเฟรม
 lightTick:96 lightSlotOf:114
 §115 BA Prism Ray: กดค้าง = ลำแสง • 0 ชิ้น = ลำบางทะลุ 5/1 วิ • 1/2/3 ชิ้น…
 lightBeamAng:116 lightBeamPitch:118 lightBeamLength:120 lightHeatTick:135 lightBeamHits:143 lightTapShot:150 lightBasic:159
 §186 Dash Light Step: วาร์ป 250 ตามทิศเดิน • เล็งคู่หู (ไม่เกิน 900) = วาร…
-lightStepBehind:187 lightDash:200 lightDmgOut:230 lightDmgIn:231 lightLanceSnap:232 lightSnapP:233
-§241 สกิล
-lightSkillsTick:242 LIGHT_FORM_BASE:282 LIGHT_FORM_SCALE:283 LIGHT_FORM_PIVOT:284 LIGHT_FORM_PALM:285 LIGHT_FORM_PALM_DEPTH:285 LIGHT_FORM_HEART_Y:286 LIGHT_FORM_HEART_Z:286 lightFinishDrive:287 lightFinishPitch:288 lightFinishPush:289 lightFormAngles:290 lightFormRecoil:295 lightFormHand:299 LIGHT_FORM_ARMS:310 lightArmRest:319 _lightArmWork:320 lightArmPose:322 lightFormOpenPalm:350 lightArmAim:362 lightUltSnap:369 lightXGuard:378 lightHexAbsorb:381 lightUltEnd:386 _lightFormAngles:401 _lightFormTurn:401 _lightFormHand:401 _lightFormAimLocal:402 _lightFormUpLocal:402 lightUltOrigin:403 lightUltRay:420 lightUltBeamHit:427 lightUltFinish:442 lightUltTick:453 lightUltCircle:527 lightUltVolley:528 lightBallTick:551 lightPopTick:572 lightSanEnd:575 lightAimPt:576 LT_BOND:578 LT_VO:581 LT_GD:584 LT_LN:589 LT_LNS:597 lightLanceSlots:598 lightLanceAim:601 lightLanceOrigin:603 lightLanceFire:604 lightLanceBoom:612 lightLanceTick:618 lightGuardOwner:621 lightGuardHit:623 LT_EM:633 LT_SC:636 LT_VS_RELEASE:640 LT_VS_TRAVEL:640 LT_VS_S:641 LT_VS:644 LT_UL:647 lightAllyHit:667 lightQueueTick:670
+lightStepBehind:187 lightBlink:202 lightDash:210 lightDmgOut:240 lightDmgIn:241 lightLanceSnap:242 lightSnapP:243
+§251 สกิล
+lightSkillsTick:252 LIGHT_FORM_BASE:292 LIGHT_FORM_SCALE:293 LIGHT_FORM_PIVOT:294 LIGHT_FORM_PALM:295 LIGHT_FORM_PALM_DEPTH:295 LIGHT_FORM_HEART_Y:296 LIGHT_FORM_HEART_Z:296 lightFinishDrive:297 lightFinishPitch:298 lightFinishPush:299 lightFormAngles:300 lightFormRecoil:305 lightFormHand:309 LIGHT_FORM_ARMS:320 lightArmRest:329 _lightArmWork:330 lightArmPose:332 lightFormOpenPalm:360 lightArmAim:372 lightUltSnap:379 lightXGuard:388 lightHexAbsorb:391 lightUltEnd:396 _lightFormAngles:411 _lightFormTurn:411 _lightFormHand:411 _lightFormAimLocal:412 _lightFormUpLocal:412 lightUltOrigin:413 lightUltRay:430 lightUltBeamHit:437 lightUltFinish:452 lightUltTick:463 lightUltCircle:537 lightUltVolley:538 lightBallTick:561 lightPopTick:582 lightSanEnd:585 lightAimPt:586 LT_BOND:588 LT_VO:591 LT_GD:594 LT_LN:599 LT_LNS:607 lightLanceSlots:608 lightLanceAim:611 lightLanceOrigin:613 lightLanceFire:614 lightLanceBoom:622 lightLanceTick:628 lightGuardOwner:631 lightGuardHit:633 LT_EM:643 LT_SC:646 LT_VS_RELEASE:650 LT_VS_TRAVEL:650 LT_VS_S:651 LT_VS:654 LT_UL:657 lightAllyHit:677 lightQueueTick:680
 
 ## js/09-nature-ba.js (184) — 
 NATURE_BA_TEST:2 NATURE_WHIP:3 natureWhipEnabled:4 NAT_SLAM:8 NAT_LINE:8 natureEmpNear:9 natureEmpHit:10 natureWhipHit:19 natAimPitch:43 natureWhipBasic:44 NATURE_READY_YAW:68 NW_RINGS:69 NW_SIDES:69 nwCounterTurn:70 nwAimTurn:70 nwArmAim:70 nwRootAim:71 nwUp:71 nwPhase:72 nwEase:73 nwSwingAngle:74 nwRightRelease:80 natureWhipPose:83 natureWhipVisualMake:122 nwWandTipWorld:144 natureWhipWand:145 natureWhipView:165
@@ -1034,4 +1034,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(127 files, 40505 lines)
+(127 files, 40517 lines)
