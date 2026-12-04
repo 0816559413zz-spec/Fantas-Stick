@@ -1193,7 +1193,7 @@ function syncProj(v,now){
     if(j.t==='web'){o.core.material.color.set('#f4f4ff');o.tail.visible=false;if(Math.random()<0.6)PARTS.push({x,y,h:H,vx:rnd(-30,30),vy:rnd(-30,30),vh:rnd(-0.5,0.5),life:0.5,max:0.5,col:'#e8e8f0',size:2.5,g:1,smoke:true});}
     const fl=1+0.15*Math.sin(now/30+j.id);
     o.core.scale.setScalar(r*0.6);o.inner.scale.setScalar(r*1.3*fl);
-    o.halo.scale.setScalar(r*(vt==='fire'?(o.wOff?3.5:5):6.5)*fl);   // ไฟ: แสงฟุ้งเล็กลง (ช่วงออกจากไม้เล็กกว่าอีก ไม่คลุมตัว)
+    o.halo.scale.setScalar(r*(vt==='fire'?(o.wOff?3.5:5):j.t==='lgemb'?2.4:6.5)*fl);   // ไฟ: แสงฟุ้งเล็กลง (ช่วงออกจากไม้เล็กกว่าอีก ไม่คลุมตัว)
     o.tail.scale.set(r*1.1,r*1.1,vt==='fire'?2.2:2.8);
     if(o.fileModel){o.core.visible=o.inner.visible=o.tail.visible=false;}
     o.lines.forEach(L=>jag(L.geometry,_a.set(0,0,0),_b.set(0,0,-2.4),0.22));

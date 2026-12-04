@@ -1352,8 +1352,9 @@ function lgTube(mat,r,segments=1){
 function lgAim(m,a,b){m.position.copy(a);m.lookAt(b);m.scale.set(1,1,a.distanceTo(b));}
 function lightFX(o,p,pz,now,dt,velocity){
   const L=p.lt,s=LGV.st.get(p.id);
-  if(!L){if(s)lgClear(s);return;}
+  if(!L){if(s)lgClear(s);lgAllyShield(p.id,0,now);return;}
   LGV.now=now;const S=lgState(p.id),n=L[0]|0,alive=p.al&&!p.dn,empOn=alive&&(L[5]|0)===1;S.t+=dt;
+  lgAllyShield(p.id,empOn&&L[1]&&L[1]!=='P'?L[1]:0,now);
   if(!empOn&&S.empAura){fxKill(S.empAura);S.empAura=null;}
   LG_ULT_TIME.value=now/1000;
   if(getKit(p.id).path===LIGHTP||L[14]||L[15]){
@@ -1606,7 +1607,7 @@ function lgClear(s){
 }
 function lightDropView(id){
   const s=LGV.st.get(id);if(!s)return;
-  fxKill(s.empAura);lgAllyEmpEnd(s);
+  fxKill(s.empAura);lgAllyEmpEnd(s);lgAllyShield(id,0,0);
   for(const m of [...lgBaseObjects(s),s.sovereign?.g,s.returnMark?.root,s.ultBeam,s.palmGate?.root,s.palmTrail?.mesh,...(s.wardCrystals||[]),...(s.lns||[]).map(M=>M.g)])if(m)disposeObj(m);
   LGV.st.delete(id);
 }
@@ -1947,7 +1948,6 @@ function lightEfx(ev){
         S.allyEmpPending=null;const a=PM3.get(ev.t);if(!a||LT_EM.t<=0.4)return;
         const P=a.g.position,x=P.x/S3+MW/2,y=P.z/S3+MH/2;
         fxPlay('light/crystal_in',{x,y,h:1.5,aim:false});
-        S.allyEmpAura=fxPlay('light/emp_aura',{x,y,h:0,follow:ev.t,p:{t:LT_EM.t-0.4},aim:false});
       });}
       if(near)snd('buff',ev);return true;}
     case 'lgempend':{const S=LGV.st.get(ev.id);if(S)lgAllyEmpEnd(S);return true;}
@@ -2350,3 +2350,44 @@ function lgBaFinal(ev,x,y,near){const s=LGV.st.get(ev.id),D=LG_FIN,n=Math.max(1,
   if(ev.hit){FX.flashSprite(bx,by,bh,'#fff1c0',.2,2.2,.12,2.2);burst(bx,by,'#ffd47a',22,320,.4,1.8,{h:bh,vh:[1,6],g:8});burst(bx,by,'#ffffff',8,200,.25,1.3,{h:bh,vh:[0,3],g:4});
     lgLanceWave(bx,by,bh-.2,1.6+.4*n,.32,.08,'#fff2c8');}   // ring of light where it lands
   if(near&&ev.id===NET.myId)shake(.25+.1*n);if(near)snd('break',ev);}
+// ---------- Empower on the linked friend (user 2026-12-05): faint gold hex shield = 2 flat-faceted panels orbiting the body at a distance, big cells, soft edges + bright gold neon outline ----------
+const LG_SH={r:1.4,hgt:2.1,prof:[[1.2,-1.05],[1.45,-.35],[1.45,.35],[1.15,1.05]],facets:5,y:1.05,arc:1.9,spin:2.4,cell:.42,col:[1,.83,.38],a:.55,fadeIn:.3,fadeOut:.5,ol:.04};
+const LG_SH_FS=`uniform float uT,uA,uSx,uSy,uF,uFy;uniform vec3 uC;varying vec2 vUv;
+float hexD(vec2 p,out vec2 id){const vec2 s=vec2(1.,1.7320508);vec4 c=floor(vec4(p,p-vec2(.5,1.))/s.xyxy)+.5;
+  vec4 h=vec4(p-c.xy*s,p-(c.zw+.5)*s);bool f=dot(h.xy,h.xy)<dot(h.zw,h.zw);vec2 g=f?h.xy:h.zw;id=f?c.xy:c.zw+.5;vec2 a=abs(g);return max(dot(a,s*.5),a.x);}
+void main(){vec2 id;float d=hexD(vec2(vUv.x*uSx,vUv.y*uSy),id);
+  float edge=smoothstep(.415,.455,d);   // crisp hex lines
+  float fl=.55+.45*sin(uT*3.1+dot(id,vec2(12.9,78.2)));
+  float sweep=smoothstep(.25,0.,abs(fract(vUv.y-uT*.45)-.5)-.22);
+  float fx=smoothstep(0.,.22,vUv.x)*smoothstep(1.,.78,vUv.x),fy=smoothstep(0.,.2,vUv.y)*smoothstep(1.,.8,vUv.y);   // flat middle, fade only at the rim
+  float mid=fx*fy;   // stronger in the middle of each panel
+  float a=(edge*(.85+.25*fl)+.12+.18*sweep*edge)*mid*uA;
+  float cr=fract(vUv.x*uF);cr=smoothstep(.03,0.,min(cr,1.-cr))*step(.5/uF,vUv.x)*step(vUv.x,1.-.5/uF);   // facet creases, across and up
+  float cy=fract(vUv.y*uFy);cr=max(cr,smoothstep(.04,0.,min(cy,1.-cy))*step(.5/uFy,vUv.y)*step(vUv.y,1.-.5/uFy));
+  a+=cr*.45*mid*uA;
+  gl_FragColor=vec4(uC*(1.+edge*.8+cr),a);}`;
+const LGASH=new Map();   // caster id -> {aid,g,mats,ols,t0}
+function lgShieldMake(){const g=new THREE.Group(),mats=[];
+  for(const k of [0,1]){const m=new THREE.ShaderMaterial({uniforms:{uT:{value:0},uA:{value:0},uSx:{value:LG_SH.r*LG_SH.arc/LG_SH.cell},uSy:{value:LG_SH.hgt/(LG_SH.cell*1.7320508)*1.15},uF:{value:LG_SH.facets},uFy:{value:LG_SH.prof.length-1},uC:{value:new THREE.Color(...LG_SH.col)}},
+      vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:LG_SH_FS,
+      transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false});
+    const me=new THREE.Mesh(new THREE.LatheGeometry(LG_SH.prof.map(([r,y])=>new THREE.Vector2(r,y)),LG_SH.facets,k*Math.PI-LG_SH.arc/2,LG_SH.arc),m);me.renderOrder=7;me.frustumCulled=false;g.add(me);mats.push(m);}
+  scene.add(g);return {g,mats};}
+let _lgOlMat=null;
+function lgShieldOutline(o){if(!_lgOlMat){_lgOlMat=new THREE.MeshBasicMaterial({color:'#ffd35a',side:THREE.BackSide,depthWrite:false,toneMapped:false,transparent:true,blending:THREE.AdditiveBlending});
+    _lgOlMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=normalize(normal)*'+LG_SH.ol.toFixed(3)+';');};_lgOlMat.userData.keep=true;}
+  const L=[];o.g.traverse(m=>{if(!m.isMesh||m.userData.lgOl||m.userData.wtOl||m.userData.eOl||m.userData.whlOut||m.userData.natOutline||m.userData.blzOut||m.userData.smkOut||!m.parent||m.material.transparent)return;
+    const c=m.isSkinnedMesh?new THREE.SkinnedMesh(m.geometry,_lgOlMat):new THREE.Mesh(m.geometry,_lgOlMat);if(m.isSkinnedMesh)c.bind(m.skeleton,m.bindMatrix);
+    c.userData.lgOl=1;c.renderOrder=996;c.frustumCulled=false;m.parent.add(c);L.push({m,c});});return L;}
+function lgAllyShield(cid,aid,now){let H=LGASH.get(cid);const o=aid?PM3.get(aid):null;
+  if(H&&(!o||H.aid!==aid)){H.out=H.out||now;}   // link gone / buff over -> fade out then drop
+  if(!H&&o&&o.g){H={aid,t0:now,...lgShieldMake(),ols:lgShieldOutline(o)};LGASH.set(cid,H);}
+  if(!H)return;const ho=PM3.get(H.aid);
+  const kIn=Math.min(1,(now-H.t0)/1000/LG_SH.fadeIn),kOut=H.out?1-(now-H.out)/1000/LG_SH.fadeOut:1,k=Math.max(0,Math.min(kIn,kOut));
+  if((H.out&&kOut<=0)||!ho||!ho.g){scene.remove(H.g);H.g.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose();}});for(const {c} of H.ols){c.parent&&c.parent.remove(c);}LGASH.delete(cid);return;}
+  if(H.out&&o&&H.aid===aid)H.out=0;   // buff came back on the same friend
+  const t=now/1000;H.g.position.copy(ho.g.position);H.g.position.y+=LG_SH.y;H.g.rotation.y=t*LG_SH.spin;H.g.visible=ho.g.visible!==false;
+  for(const m of H.mats){m.uniforms.uT.value=t%100;m.uniforms.uA.value=LG_SH.a*k;}
+  const pul=.85+.15*Math.sin(t*9);_lgOlMat.color.setRGB(1.6*pul,1.25*pul,.45*pul);_lgOlMat.opacity=k;
+  for(const {m,c} of H.ols){c.visible=m.visible&&H.g.visible;c.position.copy(m.position);c.quaternion.copy(m.quaternion);c.scale.copy(m.scale);}}
+PCOL.lgemb='#ffd86b';   // Empower curved light bullets (js/09-light lightEmpVolley)

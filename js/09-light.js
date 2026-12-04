@@ -163,7 +163,7 @@ function lightBasic(p,inp,dt,setCd){
   if(Math.max(0,Math.min(3,p.lc|0))===0){lightTapShot(p,inp,dt);return;}   // ไม่มีคริสตัล = ยิงทีละคลิก
   if(p.lgRest>0){p.lgRest-=dt;p.lgCy=0;p.lgFiring=1;p.lgBeamA=lightBeamAng(p);p.lgBeamP=lightBeamPitch(p);if(p.lgRest>0)return;p.lgRest=0;}   // rest over: fire again this same tick (no empty frame = no facing snap)   // rest after the final burst: still counts as firing (same walk speed, no stutter)
   if(!inp.fire){p.lgBaT=0;p.lgChg=0;p.lgCy=0;return;}
-  const n=Math.max(0,Math.min(3,p.lc|0)),T=[LTV.ba0,LTV.ba1,LTV.ba2,LTV.ba3][n],emp=p.lgEmp>G.time;
+  const n=Math.max(0,Math.min(3,p.lc|0)),T=[LTV.ba0,LTV.ba1,LTV.ba2,LTV.ba3][n],emp=false,empV=p.lgEmp>G.time;   // old Empower beam buffs off (TDM 2026-12-05)
   // มีคริสตัล: ชาร์จ 1.4 วิ (ลอยขึ้น 0.5 ม. คริสตัลเรียงเป็นวงหน้าไม้) แล้วค่อยยิง • 0 ชิ้น = ยิงทันทีจากไม้ ไม่ลอย
   if(n>0&&(p.lgChg||0)<LTV.baCharge){p.lgChg=(p.lgChg||0)+dt;p.lgBeam=-1;p.lgBeamA=lightBeamAng(p);p.lgBeamP=lightBeamPitch(p);return;}
   const rate=emp?1+0.1*n:1,len=LTV.baRange+(emp?50*n:0),w=LTV.baW[n]*(emp?1+0.15*n:1);
@@ -173,7 +173,8 @@ function lightBasic(p,inp,dt,setCd){
   const tgt=lightBeamHits(p,p.lgBeamL,w,false)[0];
   if(tgt){const f=(tgt.x-p.x)*Math.cos(p.lgBeamA)+(tgt.y-p.y)*Math.sin(p.lgBeamA);p.lgBeamL=Math.max(0,(f-(tgt.r||PR)*0.7)/Math.cos(p.lgBeamP));p.lgBeamW=2;}   // 2 = ชนศัตรู (1 = ชนผนัง/พื้น)
   // TDM 2026-12-04 cycle: 0.8 s laser (ticks every 0.2 s) → one big burst down the beam (first foe only, no knockback) → 0.9 s rest
-  p.lgCy=(p.lgCy||0)+dt;
+  if(!(p.lgCy>0))p.lgEvN=0;p.lgCy=(p.lgCy||0)+dt;
+  if(empV)while((p.lgEvN|0)<LT_EM.bN&&p.lgCy>=(p.lgEvN|0)*LTV.baCy/LT_EM.bN){lightEmpVolley(p,p.lgEvN|0);p.lgEvN=(p.lgEvN|0)+1;}   // Empower: bN volleys spread over the laser
   if(p.lgCy>=LTV.baCy){p.lgCy=0;p.lgBaT=0;p.lgRest=LTV.baRest;
     if(tgt)damage(tgt,LTV.baFin[n]*(emp?1+0.1*n:1),p.id,'aoe');
     emit({k:'efx',z:'lgbafin',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(p.lgBeamA*100)/100,l:Math.round(p.lgBeamL),hit:tgt?1:p.lgBeamW?2:0,n,id:p.id});
@@ -237,8 +238,9 @@ function lightDash(p,inp,pr,dt,setCd){
   }
   return false;}
 // ดาเมจ: คริสตัลกับคู่หู = กัน/ตีแรง 5% ต่อชิ้น • Light Step ลดดาเมจ 30% 2 วิ (เรียกจาก damage js/12)
-function lightDmgOut(src){if(!(src&&src.lgN>0))return 1;const o=src.lgFrom&&G.players[src.lgFrom],emp=o&&o.lgEmp>G.time?LT_EM.allyPct:0;return 1+(LTV.allyDmg+emp)*src.lgN;}   // Empower (ผู้ใช้ 2026-11-18): เพื่อนตีแรงเพิ่มอีก 5%/คริสตัลตอนบัฟ
-function lightDmgIn(t){let k=1;if(t.lgN>0)k*=1-LTV.allyDR*t.lgN;if(t.lgDR>G.time)k*=1-LTV.dsDR;if(t.lgUltWard)k*=1-LT_UL.dr;return k;}
+function lightDmgOut(src){if(!(src&&src.lgN>0))return 1;return 1+LTV.allyDmg*src.lgN;}   // Empower (ผู้ใช้ 2026-11-18): เพื่อนตีแรงเพิ่มอีก 5%/คริสตัลตอนบัฟ
+function lightDmgIn(t){let k=1;if(t.lgN>0)k*=1-(t.lgEmpT>G.time?LT_EM.dr:LTV.allyDR)*t.lgN;   // Empower: 15%/crystal instead of 5%
+  if(t.lgDR>G.time)k*=1-LTV.dsDR;if(t.lgUltWard)k*=1-LT_UL.dr;return k;}
 function lightLanceSnap(L){return L.map(([hid,slot])=>{const h=G.players[hid];if(!h)return [hid,slot,0,0,0];const A=lightLanceAim(h);return [hid,slot,Math.round(A.x),Math.round(A.y),A.h==null?-1:Math.round(A.h*10)/10];});}
 function lightSnapP(p){if(!lgOn(p)&&!(p.lgN>0)&&!p.lgUltWard)return undefined;
   const pos=lgOn(p)?lightLinkPos(p):null,a=lgOn(p)?lightAlly(p):null;
@@ -249,7 +251,7 @@ function lightSnapP(p){if(!lgOn(p)&&!(p.lgN>0)&&!p.lgUltWard)return undefined;
     p.lgRes?.length?[Math.max(1,Math.ceil((p.lgRes[0]-G.time)*10)),p.lgRes.length]:0,
     p.lgLance?Math.round((G.time-p.lgLance.t0)*100)/100:0,p.lgLance?lightLanceSnap(p.lgLance.L):0,p.lgRest>0?-Math.max(0.01,Math.round(p.lgRest/LTV.baRest*100)/100):p.lgCy>0?Math.round(p.lgCy/LTV.baCy*100)/100:0];}   // [24] BA cycle 0..1 (beam swells before the burst), <0 = resting after the burst (pose holds)   // [22] Prism Lance forming: age (s), [23] lances [[hostId,slot,aimX,aimY,aimH]] (spears turn to the host's aim)   // [21] Crystal Guard: tenths until the next crystal is back, crystals missing
 // ---------- สกิล ----------
-function lightSkillsTick(p,dt){
+function lightSkillsTick(p,dt){lightEmpAllyTick(p);
   lightLanceTick(p);
   const V=p.lgVol;   // Shard Volley: คริสตัลหยุดที่จุด → หมุนชาร์จ → ระเบิด → บินกลับ
   if(V){V.t+=dt;V.b=V.b|0;V.warned=V.warned|0;
@@ -640,9 +642,27 @@ function lightGuardHit(t,amt){   // from damage (js/12) before HP drops: true = 
   t.lgGd=G.time+LT_GD.inv;t.hasteF=t.haste>0?Math.max(t.hasteF||1,1+LT_GD.spd):1+LT_GD.spd;t.haste=Math.max(t.haste||0,LT_GD.spdT);
   emit({k:'efx',z:'lggd',id:t.id,x:Math.round(t.x),y:Math.round(t.y),h:t.z,t:LT_GD.inv,ow:L.id});
   return true;}
-const LT_EM=defSpell(LIGHTP,{id:'empowerlight',v:{t:6,ally:5,icd:0.5,allyPct:0.05},vn:{t:'บัฟนาน (วิ)',ally:'เพื่อน • ดาเมจโบนัส/คริสตัล',icd:'เพื่อน • โบนัสทุก (วิ)',allyPct:'เพื่อน • ตีแรงขึ้น %/คริสตัล ตอนบัฟ'},role:'support',n:'Empower Light',ic:'✊',cd:12,
-  d:'6 วิ: ลำแสงเรายิงถี่ +10% กว้าง +15% ยาว +50 ต่อคริสตัลที่ถือ • เพื่อนที่ลิงก์: ตอนตีโดน คริสตัลยิงกระสุนแสงโค้งตาม +5 ดาเมจต่อชิ้น (ทุก 0.5 วิ)',
-  cast(p,S){p.lgEmp=G.time+S.v.t;const a=lightAlly(p);if(a)a.lgEmpT=G.time+S.v.t;emit({k:'efx',z:'lgemp',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id,t:a?a.id:undefined});}}).v;
+const LT_EM=defSpell(LIGHTP,{id:'empowerlight',v:{t:6,spd:1.24,bDmg:5,bN:3,bSpd:900,bow:70,dr:0.15,aR:400,aT:1.5,aDmg:5},
+  vn:{t:'บัฟนาน (วิ)',spd:'เรา • ความเร็วเดิน (เท่า)',bDmg:'เรา • กระสุนโค้ง ดาเมจ/ลูก',bN:'เรา • กระสุน/คริสตัล ต่อรอบยิง',bSpd:'เรา • ความเร็วกระสุน',bow:'เรา • โค้งออกข้าง',dr:'เพื่อน • กันดาเมจ/คริสตัล',aR:'เพื่อน • คริสตัลยิงศัตรูในระยะ',aT:'เพื่อน • คริสตัลยิงทุก (วิ)',aDmg:'เพื่อน • ดาเมจ/คริสตัล'},role:'support',n:'Empower Light',ic:'✊',cd:12,
+  d:'6 วิ • เรา: เดินเร็ว +24% และทุกรอบยิง BA คริสตัลที่ถือยิงกระสุนแสงโค้งออกข้างแล้วเข้าจุดเล็ง 3 ลูก/ชิ้น (ลูกละ 5) • เพื่อนที่ลิงก์: กันดาเมจ 15%/คริสตัล และคริสตัลยิงศัตรูใกล้สุดในระยะ 400 เอง 5 ดาเมจ/ชิ้น ทุก 1.5 วิ',
+  cast(p,S){p.lgEmp=G.time+S.v.t;const a=lightAlly(p);if(a){a.lgEmpT=G.time+S.v.t;a.lgEmpCd=0;}emit({k:'efx',z:'lgemp',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id,t:a?a.id:undefined});}}).v;
+PDEF.lgemb={spd:900,r:6,dmg:5,life:1.2,col:'#ffd86b'};
+// Empower, self (TDM 2026-12-05): one volley = one curved light bullet per crystal held, out from the orbiting crystals, bowing sideways then into the aim point
+function lightEmpVolley(p,k0){const V=LT_EM,n=Math.max(0,Math.min(3,p.lc|0));if(!n)return;
+  const i=p.inp||{},tx=Number.isFinite(i.ax)?i.ax:p.x+Math.cos(p.ang)*600,ty=Number.isFinite(i.ay)?i.ay:p.y+Math.sin(p.ang)*600,th=Number.isFinite(i.ah)?i.ah:p.z+1.4;
+  for(let k=0;k<n;k++){const q=p.ang+Math.PI/2*((k+k0)%2?1:-1)+(k-(n-1)/2)*0.5,x=p.x+Math.cos(q)*22,y=p.y+Math.sin(q)*22,h=p.z+1.45;
+    const dx=tx-x,dy=ty-y,L=Math.max(80,Math.hypot(dx,dy)),ca=dx/L,sa=dy/L;
+    const pr=shoot(p,'lgemb',{dmg:V.bDmg,quiet:1,spd:V.bSpd,life:Math.max(1,L/V.bSpd+0.6)});if(!pr)continue;
+    pr.x=x;pr.y=y;pr.h=h;pr.vx=ca*V.bSpd;pr.vy=sa*V.bSpd;pr.vh=clamp((th-h)/(L/V.bSpd),-V.bSpd/25,V.bSpd/25);
+    pr.kc={x0:x,y0:y,ca,sa,s:0,SP:V.bSpd,L,A:V.bow*(0.75+0.5*Math.random()),side:(k+k0)%2?1:-1};}}   // pyroKindleCurve path (js/06)
+// Empower, linked friend: the crystals they hold shoot the nearest foe in range on their own
+function lightEmpAllyTick(p){const a=lightAlly(p),V=LT_EM;if(!a||!(a.lgEmpT>G.time)||!(a.lgN>0)||a.lgEmpCd>G.time)return;
+  let best=null,bd=V.aR;const h0=(a.z||0)+1.6;
+  for(const t of foesOf(a.team)){if(t.dead||t.alive===false||t.downed)continue;const d=Math.hypot(t.x-a.x,t.y-a.y);if(d>=bd)continue;
+    if(natureTrace({x:a.x,y:a.y},t,h0,cH(t),a.team,true))continue;bd=d;best=t;}
+  if(!best)return;a.lgEmpCd=G.time+V.aT;const n=a.lgN;
+  emit({k:'efx',z:'lgbolt',x:Math.round(a.x),y:Math.round(a.y),h:h0,x2:Math.round(best.x),y2:Math.round(best.y),h2:cH(best),n,id:a.id});
+  (G.lgq||(G.lgq=[])).push({t:0.25,tg:best,dmg:V.aDmg*n,src:p.id});}
 const LT_SC=defSpell(LIGHTP,{id:'sanctumcrystal',v:{range:400,t:8,r:200,rUp:25,heal:3},vn:{rUp:'รัศมีเพิ่ม/คริสตัลที่เพิ่ม',range:'ยิงได้ไกล',t:'วงอยู่ (วิ)',r:'รัศมีฮีล',heal:'ฮีล/วิ ต่อคริสตัล'},role:'support',n:'Sanctum Crystal',ic:'🔆',cd:15,
   d:'ชี้ไม้ลงจุด คริสตัลพุ่งโค้งปักพื้น (ไกล 400) คริสตัลแสงใหญ่ลอยขึ้น ฮีลเราและเพื่อนรัศมี 200 วิละ 3 ต่อคริสตัล • กดซ้ำ = เพิ่มคริสตัลเข้าวง • อยู่ 8 วินับจากชิ้นแรก • กดค้าง = เรียกคืน',
   toggle(p){const Z=p.lgSan;if(!Z)return false;if(p.lc>0){p.lc--;Z.n++;emit({k:'efx',z:'lgsanadd',x:Math.round(p.x),y:Math.round(p.y),h:p.z+1.4,x2:Math.round(Z.x),y2:Math.round(Z.y),h2:Z.h,id:p.id});}return true;},
@@ -674,7 +694,8 @@ const LT_UL=defSpell(LIGHTP,{id:'radiantsovereign',v:{t:10,shield:75,dr:0.3,cast
   }}).v;
 PATHS[LIGHTP].def=['crystalbond','prismlance','empowerlight','sanctumcrystal'];
 // คู่หูตีโดนตอน Empower Light: คริสตัลยิงกระสุนแสงโค้งตาม (โบนัส 5/ชิ้น ทุก 0.5 วิ) — เรียกจาก damage (js/12)
-function lightAllyHit(src,t){if(!src||!(src.lgEmpT>G.time)||!(src.lgN>0)||src.lgEmpCd>G.time||src===t)return;src.lgEmpCd=G.time+LT_EM.icd;
+function lightAllyHit(src,t){return;   // old Empower on-hit bolts, replaced by lightEmpAllyTick (TDM 2026-12-05)
+  if(!src||!(src.lgEmpT>G.time)||!(src.lgN>0)||src.lgEmpCd>G.time||src===t)return;src.lgEmpCd=G.time+LT_EM.icd;
   const n=src.lgN,from=src.lgFrom;emit({k:'efx',z:'lgbolt',x:Math.round(src.x),y:Math.round(src.y),h:(src.z||0)+1.6,x2:Math.round(t.x),y2:Math.round(t.y),h2:cH(t),n,id:src.id});
   (G.lgq||(G.lgq=[])).push({t:0.25,tg:t,dmg:LT_EM.ally*n,src:from||src.id});}
 function lightQueueTick(dt){

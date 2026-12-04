@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-05 — Light: Empower Light reworked. For 6 s you walk 24% faster and every basic-attack cycle your crystals fire curved light bullets into your aim (3 per crystal, 5 damage each). The linked friend takes 15% less damage per crystal, their crystals shoot the nearest enemy within 20 m every 1.5 s, and they get a gold hexagon shield orbiting them plus a gold glowing outline.
 - 2026-12-05 — Castle Strike: Darkness and Nature no longer fight up close with the element weapon. They now shoot magic bolts in their element colour (one every 0.32 s, 10 damage, about 35 m). The scythe is no longer held. Also fixed Nature with Laser or Rapid Bolt still swinging the whip instead of shooting.
 - 2026-12-05 — Castle Strike: no more health bars or names above heads. Teammates show only a small dot in the team colour; enemies show nothing.
 - 2026-12-05 — Castle Strike loadout now uses 7 new basic cards that work with any element (the element only sets the colour): Q and E = attack (Arcane Grenade, Piercing Lance, Seeker Orbs), R = defence (Barrier Wall, Arcane Ward), F = utility (Blink with 2 charges, Scout Pulse that shows enemies to your whole team). The old class skills are no longer in the loadout. Bots use all of them, including walls and shields when hurt.
