@@ -489,7 +489,7 @@ iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
 makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 fwSwing:142 FWL_N:154 fwLink:155 fwMat:158 SLIDE_POSE:161 _slQ:163 frostSlideHead:164 _slAx:170 frostWandLink:171 frostFX:179
 
-## js/35-sync.js (1467) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
+## js/35-sync.js (1469) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
 CPOSE_T:7 _ce:7 _cs:7 _cb:7 _caJ:9 _caJ0:9 CTWIST:12 counterArm:13 FARM:17 freeArmSpring:18 freeElbow:21 AMP_B:22 AMP_S:22 CP_BEND:23 CPOSE:25 _cpT:34 _cpR:34 CP_STEP:35 CPCOL:36 castStyle:37 castStart:38
 §39 ท่าร่ายสกิล / อัลติ / โล่ (ผู้ใช้ 2026-10-22: "เกือบทุกสกิลควรมีการเห…
@@ -503,7 +503,7 @@ stBone:427 stLoc:428 stArmPt:429 ST_TEX:432 stTex:433 ST_MAT:441 stMat:442 stMat
 §510 Storm gold hands (user 2026-11-25)
 ST_GOLD:512 _stGT:513 stGoldMat:517 _sgGA:519 _sgGB:519 _sgGC:519 _sgY:519 stTube:520 stormGold:521 _stArA:547 _stArB:547 _stArC:547 _stArD:547 _stArE:547 ST_GEO:548 FCOAT:553 fireCoatMat:554 fireCoatMesh:573 _fcA:578 _fcB:578 _fcD:578 _fcN:578 _fcM:578 _fcUp:578 fireCoatBend:579 stBuild:588 _stF:626 _stH:626 stCyc:627 stanceFX:628 classStance:756 natureReadyEuler:778 natureReadyArm:778 readyStance:779 jumpShoulders:822 CBLOCK:838 CBLOCK_PATH:839 blockPose:840 poseMirror:848 castPose:853 lateSkillPose:859 castPose0:860 clearCharacterCast:891 hitRecoilPose:896 syncPlayers:905 syncEnemies:1103 projGeo:1143 tailGeo:1144 _t1:1145 makeProj:1146 _a:1168 _b:1168 PJFX:1170 syncProj:1171 _awT:1275 animateWorld:1276
 §1317 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
-_v:1318 toScreen:1319 BURNC:1327 burnNum:1328 NAMETAG:1342 nameTag:1343 _hsO:1349 _hsQ:1349 _hsLo:1349 _hsHi:1349 hudSight:1350 SIGHT:1364 sightA:1365 drawLabels:1369 TEXTAG:1404 textTag:1405 drawTexts:1409 HITM:1421 DIRI:1421 drawXh:1423 drawCrosshair:1433
+_v:1318 toScreen:1319 BURNC:1327 burnNum:1328 NAMETAG:1342 nameTag:1343 _hsO:1349 _hsQ:1349 _hsLo:1349 _hsHi:1349 hudSight:1350 SIGHT:1364 sightA:1365 drawLabels:1369 TEXTAG:1406 textTag:1407 drawTexts:1411 HITM:1423 DIRI:1423 drawXh:1425 drawCrosshair:1435
 
 ## js/36-modes-view.js (171) — 
 ROLE:4 KC:4 roleShowT:4 onPriv:5 MO:10 BREATHS:11 clearModeObjs:12 ITEMC:21 healTex:22 makeItem:23 syncModeObjs:39
@@ -1042,4 +1042,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(128 files, 40763 lines)
+(128 files, 40765 lines)

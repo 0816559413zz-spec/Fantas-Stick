@@ -1383,13 +1383,15 @@ function drawLabels(P,E,v,me,spk){
     cx.fillStyle='#ff5a5a';cx.fillRect(s[0]-bw/2,s[1],bw*clamp(e.hp/e.mh,0,1),5);
   }
   cx.globalAlpha=1;
-  const meGh=!!(me&&me.gh),mates=ROLE&&ROLE.role==='imp'?ROLE.mates:[];
+  const meGh=!!(me&&me.gh),mates=ROLE&&ROLE.role==='imp'?ROLE.mates:[],arcV=!!(MODES[v.mode]||{}).arc;
   for(const p of P){
     if(!p.al||p.id===NET.myId)continue;
     if(p.gh&&!meGh)continue;
     if(p.dk?.[0]&&me&&p.tm!==me.tm)continue;
     const s=toScreen(p.x,(p.z||0)+2.55,p.y);if(!s)continue;
-    {const ally=me&&((teamOn(v)&&p.tm===me.tm)||mates.includes(p.id)),va=ally?1:sightA(p.id,p.x,p.y,(p.z||0)+2.1,me);if(va<0.02)continue;cx.globalAlpha=va;}   // enemies behind walls: no name/HP bar
+    const ally=me&&((teamOn(v)&&p.tm===me.tm)||mates.includes(p.id));
+    if(arcV){if(ally){cx.globalAlpha=1;const c=TEAMC[p.tm]||'#5ab4ff';cx.fillStyle='rgba(0,0,0,0.55)';cx.beginPath();cx.arc(s[0],s[1]+4,6,0,Math.PI*2);cx.fill();cx.fillStyle=c;cx.beginPath();cx.arc(s[0],s[1]+4,4.4,0,Math.PI*2);cx.fill();}continue;}   // Castle Strike (arc modes): ally = team dot only, enemy = nothing (user 2026-12-05)
+    {const va=ally?1:sightA(p.id,p.x,p.y,(p.z||0)+2.1,me);if(va<0.02)continue;cx.globalAlpha=va;}   // enemies behind walls: no name/HP bar
     {const tg=nameTag((p.aw?'📶 ':'')+p.n+(p.hb?' 🔴':''),teamOn(v)?TEAMC[p.tm]:mates.includes(p.id)?'#ff6b6b':'#ffffff');cx.drawImage(tg,s[0]-tg._w/2,s[1]-23,tg._w,tg._h);}   // 📶 = เน็ตหลุด รอต่อกลับ
     if(v.mode==='imp')continue;
     if(spk.has(p.id)){cx.font='14px sans-serif';cx.fillText('🔊',s[0]+cx.measureText(p.n).width/2+16,s[1]-8);}
