@@ -233,14 +233,14 @@ function earthStoneSnap(t){const m=t.stMk>G.time,s=t.stoneT>G.time;if(!m&&!s)ret
 
 // ---------- สกิล 2: Mud Swamp ----------
 // TDM rework (user 2026-12-04): crouch, slap the ground, mud spreads forward as a soft cone (no aim point) • no damage, slow 40%, no Dash/jump
-const MUDS=defSpell(EARTH,{id:'mudswamp',v:{len:120,ang:0.52,warn:0.38,time:5,slow:0.6},vn:{len:'กรวย • ยาว',ang:'กรวย • ครึ่งมุม (เรเดียน)',warn:'ก้มตบพื้น (วิ)',time:'อยู่นาน (วิ)',slow:'ศัตรู • ความเร็ว (เท่า)'},role:'control',n:'Mud Swamp',ic:'🟤',cd:12,d:'ก้มตบพื้น โคลนแผ่เป็นกรวยไปข้างหน้า ยาว ~6 ม. กว้าง ~60° อยู่ 5 วิ (โดนเฉพาะศัตรู)',fx:'ศัตรูในโคลน: ช้าลง 40% ใช้ Dash/กระโดดไม่ได้ ขาจมโคลน • ไม่มีดาเมจ',
+const MUDS=defSpell(EARTH,{id:'mudswamp',v:{len:280,ang:0.3,warn:0.38,time:5,slow:0.6},vn:{len:'สามเหลี่ยม • ยาว',ang:'สามเหลี่ยม • ครึ่งมุม (เรเดียน)',warn:'ก้มตบพื้น (วิ)',time:'อยู่นาน (วิ)',slow:'ศัตรู • ความเร็ว (เท่า)'},role:'control',n:'Mud Swamp',ic:'🟤',cd:12,d:'ก้มตบพื้น โคลนแผ่เป็นสามเหลี่ยมขอบโค้งไปข้างหน้า ยาว ~14 ม. ปลายกว้าง ~9 ม. อยู่ 5 วิ (โดนเฉพาะศัตรู)',fx:'ศัตรูในโคลน: ช้าลง 40% ใช้ Dash/กระโดดไม่ได้ ขาจมโคลน • ไม่มีดาเมจ',
   cast(p,S){if(p.aug||p.ramp||p.esurf||p.wr)return false;const V=S.v,a=p.ang,x=p.x,y=p.y,mh=groundH(x,y,p.z);
 
     G.strikes.push({x,y,t:V.warn,fn(){emit({k:'efx',z:'emudcone',x:Math.round(x),y:Math.round(y),h:mh,a:Math.round(a*100)/100,r:V.len,n:V.ang,t:V.time,id:p.id});
       addZone({x,y,h:mh,r:V.len+PR,t:V.time,tick:0.15,owner:p.id,team:p.team,kind:'mudc',hit(t){if(!earthInCone(t,x,y,a,V.len,V.ang))return;addSlow(t,V.slow,0.3);t.mudT=Math.max(t.mudT||0,0.3);}});}});}});
-// target inside the cone (edge counts the body radius)
-function earthInCone(t,x,y,a,len,ang){const dx=t.x-x,dy=t.y-y,d=Math.hypot(dx,dy),r=t.r||PR;if(d>len+r)return false;if(d<r)return true;
-  let da=Math.atan2(dy,dx)-a;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<=ang+Math.asin(Math.min(1,r/d));}
+// target inside the triangle (apex at the hands, straight-ish far edge • edge counts the body radius)
+function earthInCone(t,x,y,a,len,ang){const dx=t.x-x,dy=t.y-y,c=Math.cos(a),s=Math.sin(a),u=dx*c+dy*s,w=-dx*s+dy*c,r=t.r||PR;
+  if(u<-r||u>len+r)return false;return Math.abs(w)<=Math.max(0,u)*Math.tan(ang)+r+10;}
 
 // ---------- สกิล 3: Tectonic Crush ----------
 // กำแพงหินคู่ขนานหน้าตัวเรา (ยาว 300 ห่างกัน 240 HP 200) • กดซ้ำก่อนคูลดาวน์ครบ = Crush (ง้าง 0.5 วิ) • ไม่กดทัน = กำแพงอยู่ต่อเป็นที่กำบังจนพัง/ร่ายคู่ใหม่
@@ -335,9 +335,9 @@ function earthIsleTick(dt){if(!G.eso)return;const V=ISLE.v;
 const AUGER={cd:14,v:{range:600,t2:2,t3:4.5,d1:20,d2:50,d3:120,r1:80,r2:110,r3:150,slow:0.15,cdCancel:7}};
 // ---------- สกิล 5: Rampart (ผู้ใช้ 2026-11-23 v2) — เลือกจุด (โฮโลแกรม) แล้วคลิกวาง: Stand ใหญ่โผล่ยื้อยกพื้น ~1 วิ
 // แล้วดึงกำแพงหินก้อนกลมเรียงต่อกันขึ้นมาทีเดียว (กว้าง ~10 ม. สูง ~4 ม.) บังกระสุน • ไม่มีดันแล้ว
-const RAMPART=defSpell(EARTH,{id:'rampart',v:{range:520,len:160,r:30,hgt:5.6,hp:150,life:6,lift:0.75,env:30},
+const RAMPART=defSpell(EARTH,{id:'rampart',v:{range:520,len:200,r:18,hgt:5.6,hp:150,life:6,lift:0.75,env:30},
   vn:{range:'เลือกจุด • ไกลสุด',len:'กำแพง • กว้าง',hp:'กำแพง • HP',life:'กำแพง • อยู่นาน (วิ)',lift:'หน่วงก่อนกำแพงขึ้น (วิ)'},
-  role:'control',n:'Rampart',ic:'🧱',cd:15,d:'เลือกจุดวางกำแพง (เห็นโฮโลแกรม) คลิกซ้าย = วาง • คลิกขวา/กดซ้ำ = ยกเลิก • พื้นสั่นแป๊บนึงแล้วกำแพงหินกว้าง ~8 ม. ดันขึ้นเอง สูง ~5.5 ม. ขึ้นมา บังกระสุน (HP 150, 6 วิ)',
+  role:'control',n:'Rampart',ic:'🧱',cd:15,d:'เลือกจุดวางกำแพง (เห็นโฮโลแกรม) คลิกซ้าย = วาง • คลิกขวา/กดซ้ำ = ยกเลิก • พื้นสั่นแป๊บนึงแล้วกำแพงหินยาว ~10 ม. บาง ดันขึ้นเอง สูง ~5.5 ม. ขึ้นมา บังกระสุน (HP 150, 6 วิ)',
   cast(p,S,i){if(p.aug||p.ramp||p.ecb||p.wr||p.esurf)return false;if(p.rmpAim){p.rmpAim=null;return false;}
     p.rmpAim={k:SLOTK[i],t:G.time,armed:!p.inp?.fire,s0:!!p.inp?.sh,seed:(Math.random()*1e6)|0};earthRampAimUpd(p);return false;}});
 function earthRampAimUpd(p){const A=p.rmpAim,o=aimPoint(p,RAMPART.v.range);let x=o.x,y=o.y;const d=Math.hypot(x-p.x,y-p.y);

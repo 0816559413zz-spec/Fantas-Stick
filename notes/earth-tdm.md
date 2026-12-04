@@ -13,7 +13,8 @@ Target time to kill (200 HP, no ult): keep ~5.6 s, same as before.
 ## Rampart — kept the wall, smaller and weaker
 | Value | Before | TDM |
 |---|---|---|
-| Width | ~18 m (360) | ~8 m (160) |
+| Length | ~18 m (360) | ~10 m (200) |
+| Thickness | r 30 | r 18 (thinner) |
 | Height | ~5.5 m | same |
 | HP | 250 | 150 |
 | Lasts | 12 s | 6 s |
@@ -25,11 +26,12 @@ Target time to kill (200 HP, no ult): keep ~5.6 s, same as before.
 - Hits the first enemy: 30 damage + Ragdoll (1 s, 1.5 m up, push 350), slab breaks, we hop off backward.
 - Wall in the way or time out = slab breaks. Stun / freeze / being launched while riding = falls off.
 - No BA, Dash or other skills while riding. Cooldown 12 s.
-- Pose: whole body turned sideways, knees bent, arms out for balance, head looks forward. Grit/dust spray off the tail.
+- Pose: whole body turned sideways, feet planted (no walking steps), arms out for balance, head looks forward. Grit/dust spray off the tail.
+- Board (round 2): bigger lumpy rounded rock (~3 m × 1.8 m), flat top to stand on, plain colours (light warm top, darker cool bottom), no texture.
 
 ## Mud Swamp → Mud Cone (`mudswamp`, same id)
 - Crouch and slap the ground with both hands (`CANIM.mudslap`, slap at 0.38 s), mud spreads forward as a cone.
-- Shape: soft, rounded, wobbly edges, glossy wet mud (not a sharp triangle). Length 120 (~6 m), half-angle 0.52 rad (~60° total).
+- Shape (round 2): long triangle in front, apex at the hands, rounded wobbly edges, glossy wet mud. Length 280 (~14 m), half-angle 0.3 rad (far end ~9 m wide).
 - No damage. Enemies inside: 40% slower, no Dash / jump, feet sink. Lasts 5 s. Cooldown 12 s.
 
 ## Still open

@@ -724,9 +724,9 @@ function eRampGeo(seed){if(ERAMP.geo.has(seed))return ERAMP.geo.get(seed);
     for(let k=0;k<3;k++){const sd=R()<0.5?1:-1,cs=0.35+R()*0.35,cy=h*(0.25+R()*0.55);rock.push(eBlock(R,cs*0.7,cs*1.1,cs*1.2,x+sd*(w*0.5),cy-0.35,z+(R()-0.5)*d*0.6,R()*3,(R()-0.5)*0.5,false,tn*0.97));}   // chips on the faces
     if(R()<0.45){const cw2=w*(0.55+R()*0.2),ch=h*(0.22+R()*0.12);rock2.push(eBlock(R,cw2,ch,d*0.6,x+(R()-0.5)*0.3,h-0.35-ch*0.25,z+(R()-0.5)*cw*0.3,R()*3,(R()-0.5)*0.25,false,tn));}   // broken cap stone
     for(let k=0;k<2;k++){const sd=k?1:-1,rs=0.5+R()*0.55;rock2.push(eBlock(R,rs*1.3,rs*0.9,rs*1.4,sd*(w*0.55+rs*0.45),-0.2,z+(R()-0.5)*cw,R()*3,(R()-0.5)*0.4,true,0.9));}}   // rubble at the foot
-  for(let i=1;i<n;i++){const zj=-L/2+cw*i,hj=Math.min(tops[i-1],tops[i])*0.9;for(const sd of [-1,1]){const pts=[];
-    for(let k=0;k<=6;k++){const u=k/6;pts.push(new THREE.Vector3(sd*T*0.55,0.05+u*hj,zj+(R()-0.5)*0.45));}
-    vein.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,0.06,5,false));}}
+  for(let i=1;i<n;i++){const zj=-L/2+cw*i,hj=Math.min(tops[i-1],tops[i])*0.72;for(const sd of [-1,1]){const pts=[];
+    for(let k=0;k<=6;k++){const u=k/6;pts.push(new THREE.Vector3(sd*T*0.4,-0.3+u*(hj+0.3),zj+(R()-0.5)*0.25));}
+    vein.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,0.045,5,false));}}
   const out={rock:mergeGeometries(rock,false),rock2:mergeGeometries(rock2,false),vein:mergeGeometries(vein,false),all:null};
   out.all=mergeGeometries([out.rock.clone(),out.rock2.clone()].map(g=>{g.deleteAttribute('color');g.deleteAttribute('uv');return g;}),false);
   rock.concat(rock2,vein).forEach(g=>g.dispose());ERAMP.geo.set(seed,out);
@@ -1267,40 +1267,53 @@ function drawEarthHud(x,y,A,me){
 // Mud Swamp: crouch and slap the ground with both hands (slap lands at ~0.38 s = host warn)
 CANIM.mudslap={two:1,d:0.75,st:0,tr:null,k:[[0.3,-2.5,-0.25,0.15,-0.12,-2.4,0.3,0,0.02,'s'],[0.5,-0.55,-0.2,0,0.55,-0.5,0.25,0,-0.32,'o'],[0.78,-0.6,-0.22,0,0.5,-0.55,0.27,0,-0.3,'s'],[1,-0.9,-0.1,0,0.15,-0.4,0.2,0,-0.05,'s']]};
 SKANIM.mudswamp='mudslap';
-// soft cone of mud: rounded wobbly edge (not a sharp triangle), spreads from the hands, glossy wet surface
-function earthMudCone(ev){const x=ev.x,y=ev.y,a=ev.a||0,len=ev.r||120,ang=ev.n||0.52,life=ev.t||5,H=ev.h||0,seed=rnd(0,6.283);
-  const o=eW(x,y,H+0.05),N=44,pos=[o.x,o.y,o.z].map(()=>0),uv=[0.5,0.5],idx=[];
-  const rr=th=>{const u=Math.abs(th)/(ang+0.2);return len*(1-0.55*Math.pow(Math.min(1,u),3))*(1+0.07*Math.sin(th*9+seed)+0.04*Math.sin(th*17+seed*2));};
-  for(let i=0;i<=N;i++){const th=-ang-0.2+(2*ang+0.4)*i/N,r=Math.max(14,rr(th)),px=x+Math.cos(a+th)*r,py=y+Math.sin(a+th)*r,w=eW(px,py,H+0.05);
-    pos.push(w.x-o.x,w.y-o.y,w.z-o.z);uv.push(0.5+(w.x-o.x)/(len*S3*2),0.5+(w.z-o.z)/(len*S3*2));}
-  // rounded back behind the hands
-  for(let i=1;i<10;i++){const th=a+ang+0.2+(Math.PI*2-2*ang-0.4)*i/10,r=16,w=eW(x+Math.cos(th)*r,y+Math.sin(th)*r,H+0.05);pos.push(w.x-o.x,w.y-o.y,w.z-o.z);uv.push(0.5+(w.x-o.x)/(len*S3*2),0.5+(w.z-o.z)/(len*S3*2));}
-  const n=pos.length/3-1;for(let i=1;i<=n;i++)idx.push(0,i,i%n+1);
+// long mud triangle: apex at the hands, widens forward, rounded wobbly edges (Chaikin-smoothed outline), glossy wet surface
+function earthMudCone(ev){const x=ev.x,y=ev.y,a=ev.a||0,len=ev.r||280,ang=ev.n||0.3,life=ev.t||5,H=ev.h||0,R=eRng((Math.random()*1e9)|0),tn=Math.tan(ang),W=len*tn;
+  // coarse outline in (forward u, side w): rounded back at the hands, left edge, bulging far edge, right edge
+  let pts=[[-14,0],[-6,-12],[len*0.35,-(len*0.35*tn+12)],[len*0.7,-(len*0.7*tn+14)],[len,-W],[len+22,-W*0.35],[len+26,0],[len+22,W*0.35],[len,W],[len*0.7,len*0.7*tn+14],[len*0.35,len*0.35*tn+12],[-6,12]];
+  pts=pts.map(([u,w],k)=>k<2||k===pts.length-1?[u,w]:[u+(R()-0.5)*16,w*(0.88+R()*0.22)]);
+  for(let it=0;it<3;it++){const q=[];for(let k=0;k<pts.length;k++){const A=pts[k],B=pts[(k+1)%pts.length];q.push([A[0]*0.75+B[0]*0.25,A[1]*0.75+B[1]*0.25],[A[0]*0.25+B[0]*0.75,A[1]*0.25+B[1]*0.75]);}pts=q;}
+  const c=Math.cos(a),s=Math.sin(a),o=eW(x,y,H+0.05),cu=len*0.45,toW=(u,w)=>eW(x+c*u-s*w,y+s*u+c*w,H+0.05),pos=[],uv=[],idx=[];
+  const push=(u,w)=>{const p=toW(u,w);pos.push(p.x-o.x,p.y-o.y,p.z-o.z);uv.push(u/160,w/160);};
+  push(cu,0);for(const [u,w] of pts)push(u,w);const n=pts.length;for(let k=1;k<=n;k++)idx.push(0,k,k%n+1);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-  const mt=new THREE.MeshStandardMaterial({map:eTex('mud'),color:'#ffffff',roughness:0.22,metalness:0.12,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
+  const tex=eTex('mud').clone();tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.needsUpdate=true;
+  const mt=new THREE.MeshStandardMaterial({map:tex,color:'#ffffff',roughness:0.22,metalness:0.12,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
   const m=new THREE.Mesh(g,mt);m.position.copy(o);m.scale.setScalar(0.01);m.receiveShadow=true;m.renderOrder=2;scene.add(m);
-  // slap splash at the hands + a wave of mud rolling outward
+  // slap splash at the hands, then a wave of mud rolls out to the tip
   burst(x,y,ECOL.mud,16,200,0.5,3,{h:H+0.2,vh:[2,5],g:9});ring(x,y,'#a07a50',40,0.35,H+0.08);
-  for(let i=0;i<7;i++){const th=a+rnd(-ang,ang),dd=rnd(0.3,1)*len;later(dd/len*0.4,()=>{burst(x+Math.cos(th)*dd,y+Math.sin(th)*dd,ECOL.mud,4,90,0.5,2.4,{h:H+0.15,vh:[1.5,4],g:9});});}
+  for(let i=0;i<12;i++){const u=len*(i+1)/12,w=(R()-0.5)*2*u*tn*0.8,px=x+c*u-s*w,py=y+s*u+c*w;later(0.45*u/len,()=>{burst(px,py,ECOL.mud,4,90,0.5,2.4,{h:H+0.15,vh:[1.5,4],g:9});});}
   eAnim({g:m,life,fn(A){const k=Math.min(1,A.t/0.45),e=1-Math.pow(1-k,3);m.scale.set(Math.max(0.01,e),1,Math.max(0.01,e));
     mt.opacity=0.93*Math.min(1,A.t/0.15)*(A.t>life-0.6?Math.max(0,(life-A.t)/0.6):1);
-    if(A.t>0.45&&Math.random()<0.25){const th=a+rnd(-ang,ang),dd=rnd(0.15,0.9)*len,bx=x+Math.cos(th)*dd,by=y+Math.sin(th)*dd;ring(bx,by,'#7a5a38',rnd(10,22),0.6,H+0.07);if(Math.random()<0.4)burst(bx,by,ECOL.mud,2,25,0.5,2,{h:H+0.1,vh:[1,2],g:6});}}});}
+    if(A.t>0.45&&Math.random()<0.35){const u=rnd(0.1,0.95)*len,w=rnd(-0.85,0.85)*u*tn,bx=x+c*u-s*w,by=y+s*u+c*w;ring(bx,by,'#7a5a38',rnd(10,22),0.6,H+0.07);if(Math.random()<0.4)burst(bx,by,ECOL.mud,2,25,0.5,2,{h:H+0.1,vh:[1,2],g:6});}},end(){tex.dispose();}});}
 // Rock Surf: stone slab under the feet, rider in a sideways surf stance (knees bent, arms out), nose follows the pitch
-const ESURFV={sc:0.42,yaw:1.25,lift:0.22};
-function eSurfBoard(s){if(s.surf)return s.surf;const outer=new THREE.Group(),mid=new THREE.Group(),inner=makeSlab(true);inner.rotation.z=Math.PI/2;mid.rotation.x=-Math.PI/2;mid.add(inner);outer.add(mid);outer.scale.setScalar(ESURFV.sc);outer.rotation.order='YXZ';scene.add(outer);s.surf=outer;return outer;}
+const ESURFV={len:1.5,wid:0.9,dep:0.75,yaw:1.25,lift:0.1};
+// rock board (user 2026-12-04): bigger, lumpy rounded rock (not a long slab), flat top to stand on, plain colours (light warm top, darker cool bottom)
+function eSurfRockGeo(){if(ETEX.surfG)return ETEX.surfG;const g=new THREE.IcosahedronGeometry(1,4),P=g.attributes.position,C=new Float32Array(P.count*3),v=new THREE.Vector3(),S=ESURFV;
+  const top=new THREE.Color('#c9ad84'),side=new THREE.Color('#9b7f5b'),bot=new THREE.Color('#5d4a38'),tmp=new THREE.Color();
+  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);
+    const lump=1+0.1*Math.sin(v.x*3.1+1.3)*Math.sin(v.z*2.6+0.4)+0.07*Math.sin(v.y*4.3+v.x*2.2)+0.05*Math.sin(v.z*6.1-v.y*3.7);   // bumps
+    v.multiplyScalar(lump);v.x*=S.wid;v.z*=S.len*(1-0.12*Math.max(0,v.x*v.x));v.y*=S.dep;
+    if(v.y>0)v.y*=0.12;   // flat standing top with a soft rim
+    P.setXYZ(i,v.x,v.y,v.z);
+    const k=clamp(v.y/(S.dep*0.12),-1,1);if(k>0.25)tmp.copy(side).lerp(top,Math.min(1,(k-0.25)/0.5));else tmp.copy(bot).lerp(side,clamp((k+1)/1.25,0,1));
+    const n=0.94+0.06*Math.sin(v.x*9+v.z*7);C[i*3]=tmp.r*n;C[i*3+1]=tmp.g*n;C[i*3+2]=tmp.b*n;}
+  g.translate(0,-S.dep*0.1,0);g.setAttribute('color',new THREE.BufferAttribute(C,3));g.computeVertexNormals();ETEX.surfG=g;return g;}
+function eSurfBoard(s){if(s.surf)return s.surf;if(!ETEX.surfM){ETEX.surfM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.9,metalness:0});ETEX.surfM.userData.keep=true;}
+  const outer=new THREE.Group(),m=new THREE.Mesh(eSurfRockGeo(),ETEX.surfM);m.castShadow=m.receiveShadow=true;outer.add(m);outer.rotation.order='YXZ';scene.add(outer);s.surf=outer;return outer;}
 function eSurfView(o,p,A,s,z0,dt,now){const on=p.al&&A[4]>0;
   s.sfK=(s.sfK||0)+((on?1:0)-(s.sfK||0))*Math.min(1,dt*(on?14:20));
   if(!on&&!s.surf)return;
   const B=eSurfBoard(s);B.visible=on;if(!on)return;
   const a=p.a,riding=A[4]===2,pitch=A[6]||0,k=s.sfK,t=now/1000;
   // board: pops out of the ground while mounting, then glides under the feet
-  const rise=riding?1:Math.min(1,k);B.position.copy(eW(p.x,p.y,z0-0.15-0.5*(1-rise)));B.rotation.y=Math.atan2(Math.cos(a),Math.sin(a));B.rotation.x=-pitch*0.8;B.rotation.z=Math.sin(t*9)*0.04*(riding?1:0);
+  const rise=riding?1:Math.min(1,k);B.position.copy(eW(p.x,p.y,z0+ESURFV.lift-0.02-0.9*(1-rise)));B.rotation.y=Math.atan2(Math.cos(a),Math.sin(a));B.rotation.x=-pitch*0.8;B.rotation.z=Math.sin(t*9)*0.04*(riding?1:0);
   // rider: whole body turned sideways, knees bent, arms out for balance, head looks where we go
   o.g.position.y+=ESURFV.lift*k;o.g.rotation.y+=ESURFV.yaw*k;
   const R=o.armR.rotation,L=o.armL.rotation,bob=Math.sin(t*8)*0.04;
   R.x=lerp(R.x,-0.5,k);R.z=lerp(R.z,-1.15+bob,k);L.x=lerp(L.x,-0.35,k);L.z=lerp(L.z,1.05-bob,k);
   o.b.rotation.x=lerp(o.b.rotation.x,0.06,k);o.b.rotation.z=lerp(o.b.rotation.z,0.1+bob,k);o.b.position.y-=(0.1+bob)*k;
-  if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,-0.35,k);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,0.45,k);o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,0.25,k);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,-0.25,k);}
+  if(o.legs){o.legs[0].rotation.x=-0.2*k;o.legs[1].rotation.x=0.3*k;o.legs[0].rotation.z=0.3*k;o.legs[1].rotation.z=-0.3*k;}   // fixed wide stance: feet planted, no stepping
   if(typeof dpKnees==='function')dpKnees(o,0.7*k,0.7*k);
   o.slHead=-ESURFV.yaw*0.8*k;frostSlideHead(o);
   // spray of grit and dust off the tail + a dust wake
