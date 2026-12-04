@@ -1313,9 +1313,9 @@ function earthMudCone(ev){const x=ev.x,y=ev.y,a=ev.a||0,len=ev.r||280,ang=ev.n||
 // right knee tucked to the chest, left leg trailing lower and straighter.
 const _sm=x=>{x=clamp(x,0,1);return x*x*x*(x*(6*x-15)+10);};
 function eSurfFlip(o,p,A,s,z0,now){const t=now/1000,dur=Math.max(0.5,A[6]||0.9);if(s.flip0==null)s.flip0=t;const u=clamp((t-s.flip0)/dur,0,1);
-  // spin: quick speed-up, full speed, then eases a little before landing (user 2026-12-04, spinEase js/72)
-  const sx=clamp((u-0.03)/0.7,0,1),turn=spinEase(sx),ang=-Math.PI*2*turn,tuck=Math.sin(Math.PI*Math.pow(clamp(u/0.86,0,1),0.7)),c=0.95,open=_sm((u-0.75)/0.2);
-  const g=o.g;g.rotation.order='YXZ';g.rotation.x=ang;const yaw=g.rotation.y,dy=c-c*Math.cos(ang),dz=-c*Math.sin(ang);g.position.x+=Math.sin(yaw)*dz;g.position.z+=Math.cos(yaw)*dz;g.position.y+=dy;
+  // spin keeps speeding up, small brake near the end, still ~25 deg short when the feet touch (finished in eSurfLand) (user 2026-12-04, spinEase js/72)
+  const sx=clamp((u-0.03)/1.04,0,1),turn=spinEase(sx,SPINB),ang=-Math.PI*2*turn,tuck=Math.sin(Math.PI*Math.pow(clamp(u/0.86,0,1),0.7)),c=0.95,open=_sm((u-0.75)/0.2);
+  s.fAng=ang;const g=o.g;g.rotation.order='YXZ';g.rotation.x=ang;const yaw=g.rotation.y,dy=c-c*Math.cos(ang),dz=-c*Math.sin(ang);g.position.x+=Math.sin(yaw)*dz;g.position.z+=Math.cos(yaw)*dz;g.position.y+=dy;
   const R=o.armR.rotation,L=o.armL.rotation,up=1-_sm(u/0.25);   // arms swing up to throw the flip, hug the shins in the turn, open for the landing
   R.x=lerp(lerp(-1.0,-2.7,up),-0.9,tuck*(1-up))*(1-open)+(-0.5)*open;R.z=lerp(-0.25,-0.9,open);L.x=lerp(lerp(-0.9,-2.5,up),-1.2,tuck*(1-up))*(1-open)+(-0.4)*open;L.z=lerp(0.3,0.85,open);
   o.b.rotation.x=0.4*tuck;o.b.position.y-=0.08*tuck;
@@ -1324,6 +1324,9 @@ function eSurfFlip(o,p,A,s,z0,now){const t=now/1000,dur=Math.max(0.5,A[6]||0.9);
   if(u<0.12&&Math.random()<0.6)burst(p.x,p.y,ECOL.dust,1,60,0.5,2.4,{h:z0+0.2,vh:[0.5,2],g:3});}
 // landing: the knees soak up the fall (fast down, slow back up), body tips forward, arms out for balance (0.45 s)
 function eSurfLand(o,s,now){const t=now/1000;if(s.land0==null)s.land0=t;const u=clamp((t-s.land0)/0.45,0,1),c=u<0.22?_sm(u/0.22):1-_sm((u-0.22)/0.78);
+  if(s.fAng!=null){const k=_sm(Math.min(1,(t-s.land0)/0.16)),a=s.fAng+(-Math.PI*2-s.fAng)*k,g=o.g,cc=0.95;   // land still tilted, finish the turn while the knees soak
+    if(k<1){g.rotation.order='YXZ';g.rotation.x=a;const yaw=g.rotation.y,dz=-cc*Math.sin(a);g.position.x+=Math.sin(yaw)*dz;g.position.z+=Math.cos(yaw)*dz;g.position.y+=cc-cc*Math.cos(a);}
+    else{g.rotation.x=0;g.rotation.order='XYZ';s.fAng=null;}}
   o.b.position.y-=0.34*c;o.b.rotation.x+=0.32*c;
   if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,-0.55,c);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,0.3,c);o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,-0.12,c);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,0.12,c);}
   if(typeof dpKnees==='function')dpKnees(o,1.45*c,1.1*c);
@@ -1344,7 +1347,7 @@ function eSurfRockGeo(){if(ETEX.surfG)return ETEX.surfG;const g=new THREE.Icosah
 function eSurfBoard(s){if(s.surf)return s.surf;if(!ETEX.surfM){ETEX.surfM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.9,metalness:0});ETEX.surfM.userData.keep=true;}
   const outer=new THREE.Group(),m=new THREE.Mesh(eSurfRockGeo(),ETEX.surfM);m.castShadow=m.receiveShadow=true;outer.add(m);outer.rotation.order='YXZ';scene.add(outer);s.surf=outer;return outer;}
 function eSurfView(o,p,A,s,z0,dt,now){if(p.al&&A[4]===3){if(s.surf)s.surf.visible=false;eSurfFlip(o,p,A,s,z0,now);return;}s.flip0=null;if(o.g.rotation.x){o.g.rotation.x=0;o.g.rotation.order='XYZ';}
-  if(p.al&&A[4]===4){if(s.surf)s.surf.visible=false;eSurfLand(o,s,now);return;}s.land0=null;const on=p.al&&A[4]>0;
+  if(p.al&&A[4]===4){if(s.surf)s.surf.visible=false;eSurfLand(o,s,now);return;}s.land0=null;s.fAng=null;const on=p.al&&A[4]>0;
   s.sfK=(s.sfK||0)+((on?1:0)-(s.sfK||0))*Math.min(1,dt*(on?14:20));
   if(!on&&!s.surf)return;
   const B=eSurfBoard(s);B.visible=on;if(!on)return;

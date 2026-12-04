@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-04 — Rock Surf backflip keeps speeding up and lands still a bit tilted; second Dash is a quick leap-out flip with legs split.
 - 2026-12-04 — Flips faster: Rock Surf backflip back to the lower jump, second Dash jumps lower (~1 m) and both spin quicker.
 - 2026-12-04 — Dash round 2: first dash leans toward where you go (forward / back / sideways) without turning your body; second dash jumps up ~2 m and flips with legs apart, then you land with bent knees. Earth backflip goes higher and speeds up before easing a little.
 - 2026-12-04 — Dash is now the same for every class: dash twice in a row (the 2nd one is a roll toward where you dash), then a 2 s cooldown; one dash alone has no cooldown. Dashing in the air stops your fall during the dash. Bumping enemies pushes them a little (no damage).

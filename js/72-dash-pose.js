@@ -57,14 +57,15 @@ function dpStyle(p){
 }
 const DPDBG={pose:null};   // ดีบัก: WD.DPDBG.pose='hero' = ค้างท่านั้นทุกตัว (ตรวจท่านิ่ง ๆ)
 // spin profile for flips (user 2026-12-04): speed ramps up fast (0.3 -> 1 in the first 22%), full speed, then slows a little (to 0.6) at the end
-const SPINV={v0:0.3,up:0.22,down:0.62,v1:0.6};let _spinT=null;
-function spinEase(x){if(!_spinT){const N=64,T=[0];let a=0;const sm=t=>t*t*(3-2*t);
-    for(let i=1;i<=N;i++){const m=(i-0.5)/N,V=SPINV,v=m<V.up?V.v0+(1-V.v0)*sm(m/V.up):m<V.down?1:1+(V.v1-1)*sm((m-V.down)/(1-V.down));a+=v;T.push(a);}
-    _spinT=T.map(t=>t/a);}
-  x=Math.min(1,Math.max(0,x))*64;const i=Math.min(63,Math.floor(x));return _spinT[i]+(_spinT[i+1]-_spinT[i])*(x-i);}
+// profile: speed v0 -> 1 over [0,up], full until `down`, then down to v1 at the end. SPINB = Earth backflip: keeps speeding up, small brake near the end
+const SPINV={v0:0.3,up:0.22,down:0.62,v1:0.6},SPINB={v0:0.4,up:0.8,down:0.8,v1:0.72};
+function spinEase(x,V=SPINV){let T=V._t;if(!T){const N=64;T=[0];let a=0;const sm=t=>t*t*(3-2*t);
+    for(let i=1;i<=N;i++){const m=(i-0.5)/N,v=m<V.up?V.v0+(1-V.v0)*sm(m/V.up):m<V.down?1:1+(V.v1-1)*sm((m-V.down)/(1-V.down));a+=v;T.push(a);}
+    T=V._t=T.map(t=>t/a);}
+  x=Math.min(1,Math.max(0,x))*64;const i=Math.min(63,Math.floor(x));return T[i]+(T[i+1]-T[i])*(x-i);}
 // shared Dash 2nd press (js/09-dash2, snapshot d2=[angle,2,air time]): jump up and flip toward the dash, legs staggered,
 // spin speeds up, full speed, eases a little on the way down; short knee soak on landing (user 2026-12-04)
-const D2V={c:0.95,spinEnd:0.74,land:0.32};
+const D2V={c:0.95,spinEnd:0.58,land:0.3};
 const _d2Q=new THREE.Quaternion(),_d2K=new THREE.Vector3(),_d2V=new THREE.Vector3();
 function dash2Flip(o,p,dt){
   const on=p.d2&&p.d2[1]===2;let S=o.d2s;if(on&&p.al&&!S)S=o.d2s={t:0,a:p.d2[0],dur:Math.max(0.45,p.d2[2]||0.7)};
@@ -75,16 +76,17 @@ function dash2Flip(o,p,dt){
     g.rotation.x=0;g.rotation.z=0;const k=(S.t-S.dur)/D2V.land,c=k<0.25?_cs(k/0.25):1-_cs((k-0.25)/0.75);
     o.dp=null;o.b.position.y-=0.3*c;o.b.rotation.x+=0.28*c;o.legs[0].rotation.x=-0.5*c;o.legs[1].rotation.x=0.3*c;dpKnees(o,1.35*c,1.0*c);
     const R=o.armR.rotation,L=o.armL.rotation;R.x=lerp(R.x,-0.6,c);R.z=lerp(R.z,-0.8,c);L.x=lerp(L.x,-0.5,c);L.z=lerp(L.z,0.8,c);return true;}
-  const turn=spinEase((u-0.04)/(D2V.spinEnd-0.04)),ang=Math.PI*2*turn,tuck=Math.sin(Math.PI*Math.pow(Math.min(1,u/0.9),0.7)),up=1-_cs(Math.min(1,u/0.2)),open=_cs(Math.min(1,Math.max(0,(u-0.72)/0.22)));
+  const turn=spinEase((u-0.04)/(D2V.spinEnd-0.04)),ang=Math.PI*2*turn,tuck=Math.sin(Math.PI*Math.pow(Math.min(1,u/0.66),0.7)),up=1-_cs(Math.min(1,u/0.14)),open=_cs(Math.min(1,Math.max(0,(u-0.5)/0.25)));
   g.rotation.set(0,g.rotation.y,0);
   const dx=Math.cos(S.a),dz=Math.sin(S.a);_d2K.set(dz,0,-dx);_d2Q.setFromAxisAngle(_d2K,ang);g.quaternion.premultiply(_d2Q);   // axis = up x dir: the head rolls toward the dash
   _d2V.set(0,D2V.c,0).applyQuaternion(_d2Q);g.position.x-=_d2V.x;g.position.y+=D2V.c-_d2V.y;g.position.z-=_d2V.z;   // spin around the waist
   o.dp=null;
-  const R=o.armR.rotation,L=o.armL.rotation;   // arms swing up on take-off, hug the knees in the spin, open for the landing
-  R.x=lerp(lerp(-1.0,-2.6,up),-0.9,tuck*(1-up))*(1-open)-0.5*open;R.z=lerp(-0.3,-0.9,open);L.x=lerp(lerp(-0.9,-2.4,up),-1.2,tuck*(1-up))*(1-open)-0.4*open;L.z=lerp(0.3,0.85,open);
-  o.b.rotation.x=0.4*tuck;o.b.position.y-=0.08*tuck;o.bz=1;
-  o.legs[0].rotation.x=-1.7*tuck;o.legs[1].rotation.x=-0.5*tuck+0.3*(1-tuck)*(u<0.5?1:0);o.legs[0].rotation.z=-0.1*tuck;o.legs[1].rotation.z=0.16*tuck;   // legs not together
-  dpKnees(o,1.95*tuck,0.6*tuck);if(o.ring)o.ring.visible=false;
+  // leap-out flip (user 2026-12-04, "jump out and flip fast"): body stays long, arms flung wide, legs scissored apart (front knee up, back leg long)
+  const R=o.armR.rotation,L=o.armL.rotation;
+  R.x=lerp(lerp(-0.6,-2.2,up),-0.4,tuck*(1-up))*(1-open)-0.5*open;R.z=lerp(lerp(-0.4,-1.25,tuck),-0.9,open);L.x=lerp(lerp(-0.5,-2.0,up),-0.3,tuck*(1-up))*(1-open)-0.4*open;L.z=lerp(lerp(0.4,1.25,tuck),0.85,open);
+  o.b.rotation.x=0.18*tuck;o.bz=1;
+  o.legs[0].rotation.x=-1.35*tuck;o.legs[1].rotation.x=0.75*tuck;o.legs[0].rotation.z=-0.08*tuck;o.legs[1].rotation.z=0.12*tuck;   // scissor split, not together
+  dpKnees(o,1.25*tuck,0.35*tuck);if(o.ring)o.ring.visible=false;
   return true;
 }
 function dashPose(o,p,dt,now){
