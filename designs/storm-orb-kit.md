@@ -41,8 +41,8 @@ Status: design agreed in chat (update 2 below overrides older lines); numbers ma
 - Aim Mode: camera zoom, orb behind the right shoulder charging; special laser = thick long cyan beam with a white core, splash ring at the end; Relay: orb swells, flashes, big burst.
 
 ## Update 2 (user, 2026-12-05) — overrides the lines above
-- **Orb Shot: no slow.** **Aura: no slow** (only damage pulses). Only Overload staggers.
-- **Aim Mode:** during the 3 s you can still shoot normally, and also fire the special shot. Special laser: **25 dmg**, on hit it **spreads instantly to whatever it touches** (chain to nearby targets), in both modes. Hitting the orb (orb outside, Relay Shot): **40 dmg** explosion.
+- **Orb Shot: no slow** (confirmed). **Aura: no slow** (only damage pulses). Only Overload staggers.
+- **Aim Mode:** during the 3 s you can still shoot normally, and also fire the special shot. Special laser: **25 dmg**, on hit it **splashes instantly in a radius around the hit point** (AoE within its range — NOT a chain to everything), in both modes. Hitting the orb (orb outside, Relay Shot): **40 dmg** explosion.
 - **VFX direction:**
   - BA: the proposal above is OK, build it.
   - **Overload and Orb Shot explosion = like the reference `designs/storm-ref-dome.png`**: blue electric dome with bright branching cracks over the surface, brighter core at the top, white-blue jagged spikes/shards bursting out at the ground rim, dark debris, and a version with big lightning bolts inside the dome. Make it look alike.
