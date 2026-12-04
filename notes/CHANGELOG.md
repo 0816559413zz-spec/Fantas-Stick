@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-04 — Earth round 7: backflip spins fast right away, then slows down into the landing.
 - 2026-12-04 — Earth round 6: smoother backflip with legs apart, crouch on landing with a dust thud. Mud no longer flickers under the floor; it fades in and the wave rolls forward cleanly.
 - 2026-12-04 — Earth round 5: press Rock Surf again while riding to kick the rock at your crosshair (30 dmg, knocks flying) and backflip off it. Mud rises slower with a wave rolling through it.
 - 2026-12-04 — Earth round 4: no more running animation while riding Rock Surf or while in the air (all classes); surf pose is sideways and crouched with the front knee bent; the mud now rises up out of the ground.
