@@ -58,7 +58,7 @@ function dpStyle(p){
 const DPDBG={pose:null};   // ดีบัก: WD.DPDBG.pose='hero' = ค้างท่านั้นทุกตัว (ตรวจท่านิ่ง ๆ)
 // spin profile for flips (user 2026-12-04): speed ramps up fast (0.3 -> 1 in the first 22%), full speed, then slows a little (to 0.6) at the end
 // profile: speed v0 -> 1 over [0,up], full until `down`, then down to v1 at the end. SPINB = Earth backflip: full speed at once, then slows gently; ROLLV = Dash ground roll
-const SPINV={v0:0.3,up:0.22,down:0.62,v1:0.6},SPINB={v0:1,up:0.001,down:0.04,v1:0.55},ROLLV={v0:0.7,up:0.12,down:0.7,v1:0.75};
+const SPINV={v0:0.3,up:0.22,down:0.62,v1:0.6},SPINB={v0:1,up:0.001,down:0.04,v1:0.85},ROLLV={v0:0.7,up:0.12,down:0.7,v1:0.75};
 function spinEase(x,V=SPINV){let T=V._t;if(!T){const N=64;T=[0];let a=0;const sm=t=>t*t*(3-2*t);
     for(let i=1;i<=N;i++){const m=(i-0.5)/N,v=m<V.up?V.v0+(1-V.v0)*sm(m/V.up):m<V.down?1:1+(V.v1-1)*sm((m-V.down)/(1-V.down));a+=v;T.push(a);}
     T=V._t=T.map(t=>t/a);}
@@ -82,7 +82,7 @@ function dash2Flip(o,p,dt){
   g.rotation.set(0,g.rotation.y,0);
   const dx=Math.cos(S.a),dz=Math.sin(S.a);_d2K.set(dz,0,-dx);_d2Q.setFromAxisAngle(_d2K,ang);g.quaternion.premultiply(_d2Q);   // axis = up x dir: the head rolls toward the dash
   _d2V.set(0,D2V.c,0).applyQuaternion(_d2Q);g.position.x-=_d2V.x;g.position.y+=D2V.c-_d2V.y;g.position.z-=_d2V.z;   // spin around the waist
-  o.dp=null;
+  o.dp=null;o.clRigid=2;
   // leap-out flip (user 2026-12-04, "jump out and flip fast"): body stays long, arms flung wide, legs scissored apart (front knee up, back leg long)
   const R=o.armR.rotation,L=o.armL.rotation;
   R.x=lerp(lerp(-0.6,-2.2,up),-0.4,tuck*(1-up))*(1-open)-0.5*open;R.z=lerp(lerp(-0.4,-1.25,tuck),-0.9,open);L.x=lerp(lerp(-0.5,-2.0,up),-0.3,tuck*(1-up))*(1-open)-0.4*open;L.z=lerp(lerp(0.4,1.25,tuck),0.85,open);
@@ -92,19 +92,20 @@ function dash2Flip(o,p,dt){
   return true;
 }
 // Dash 2nd press on the ground: forward roll along the floor toward the dash (tight ball, pivot low), short soak after
-const D2R={c:0.5,land:0.28};
+const D2R={c:1.0,drop:0.55,land:0.3};   // c = tucked ball centre on the model (m), drop = how far the model sinks so the ball touches the floor
 function dash2Roll(o,p,dt,S,on){
   const g=o.g;if(!p.al||S.t>S.dur+D2R.land){g.rotation.x=0;g.rotation.z=0;if(!on)o.d2s=null;else S.t=1e9;return false;}
   S.t+=dt;const u=Math.min(1,S.t/S.dur);
-  if(S.t>=S.dur){g.rotation.x=0;g.rotation.z=0;const k=(S.t-S.dur)/D2R.land,c=1-_cs(k);   // come up from the crouch
-    o.dp=null;o.b.position.y-=0.3*c;o.b.rotation.x+=0.4*c;o.legs[0].rotation.x=-0.7*c;o.legs[1].rotation.x=0.35*c;dpKnees(o,1.5*c,1.2*c);
-    const R=o.armR.rotation,L=o.armL.rotation;R.x=lerp(R.x,-0.6,c);R.z=lerp(R.z,-0.6,c);L.x=lerp(L.x,-0.5,c);L.z=lerp(L.z,0.6,c);return true;}
-  const turn=spinEase((u-0.04)/0.9,ROLLV),ang=Math.PI*2*turn,ball=Math.sin(Math.PI*Math.min(1,u/0.96))**0.5;
+  if(S.t>=S.dur){g.rotation.x=0;g.rotation.z=0;const c=1-_cs((S.t-S.dur)/D2R.land);   // stand up from the crouch (same crouch as the Rock Surf landing)
+    o.dp=null;o.b.position.y-=0.34*c;o.b.rotation.x+=0.32*c;o.legs[0].rotation.x=-0.55*c;o.legs[1].rotation.x=0.3*c;o.legs[0].rotation.z=-0.12*c;o.legs[1].rotation.z=0.12*c;dpKnees(o,1.45*c,1.1*c);
+    const R=o.armR.rotation,L=o.armL.rotation;R.x=lerp(R.x,-0.7,c);R.z=lerp(R.z,-0.8,c);L.x=lerp(L.x,-0.6,c);L.z=lerp(L.z,0.8,c);return true;}
+  const turn=spinEase((u-0.02)/0.8,ROLLV),ang=Math.PI*2*turn,ball=u<0.12?_cs(u/0.12):u<0.85?1:1-_cs((u-0.85)/0.15);
   g.rotation.set(0,g.rotation.y,0);
   const dx=Math.cos(S.a),dz=Math.sin(S.a);_d2K.set(dz,0,-dx);_d2Q.setFromAxisAngle(_d2K,ang);g.quaternion.premultiply(_d2Q);
-  const c=D2R.c;_d2V.set(0,c,0).applyQuaternion(_d2Q);g.position.x-=_d2V.x;g.position.y+=c-_d2V.y-0.45*ball;g.position.z-=_d2V.z;   // roll around a low point, body tucked down
-  o.dp=null;o.bz=1;o.b.rotation.x=0.9*ball;o.b.position.y-=0.15*ball;
-  o.legs[0].rotation.x=-1.9*ball;o.legs[1].rotation.x=-1.5*ball;o.legs[0].rotation.z=-0.05*ball;o.legs[1].rotation.z=0.1*ball;dpKnees(o,2.2*ball,1.9*ball);   // knees to chest, one a bit ahead
+  const c=D2R.c;_d2V.set(0,c,0).applyQuaternion(_d2Q);g.position.x-=_d2V.x;g.position.y+=c-_d2V.y-D2R.drop*ball;g.position.z-=_d2V.z;   // roll around the tucked ball centre, sunk so the ball rides on the floor
+  o.clRigid=2;o.dp=null;o.bz=1;o.b.rotation.x=1.25*ball;o.b.position.y-=0.12*ball;   // chest folded down onto the knees = small ball
+  const cr=1-ball;o.b.position.y-=0.34*cr*(u>0.5?1:0);o.legs[0].rotation.x=-1.9*ball-0.55*cr*(u>0.5?1:0);o.legs[1].rotation.x=-1.5*ball+0.3*cr*(u>0.5?1:0);o.legs[0].rotation.z=-0.05*ball;o.legs[1].rotation.z=0.1*ball;
+  dpKnees(o,2.2*ball+(u>0.5?1.45*cr:0),1.9*ball+(u>0.5?1.1*cr:0));   // knees to chest (one a bit ahead), opening into the crouch at the end
   const R=o.armR.rotation,L=o.armL.rotation;R.x=lerp(R.x,-1.3,ball);R.z=lerp(R.z,-0.35,ball);L.x=lerp(L.x,-1.1,ball);L.z=lerp(L.z,0.35,ball);
   if(o.ring)o.ring.visible=false;return true;
 }

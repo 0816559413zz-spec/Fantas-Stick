@@ -227,7 +227,7 @@ function clothTick(dt){if(!CLOTH.ON||typeof NET==='undefined')return;
   clRun(C,dt,clWorld(_clV.x/S3+MW/2,_clV.z/S3+MH/2));clDraw(C);}
 // shared per-frame sim (targets already in C.T): reset/snap, body capsules, frame inertia, steps
 function clRun(C,dt,W){const o=C.o;
-  const wj=o.wud!==undefined||(o.wld&&o.wld.t<0.15);if(!C.init||wj)clReset(C);   // Sonic Boom พุ่ง: ตัวย้ายแทบทันที ไม่ให้ผ้ารับรู้ความเร็ว ไม่งั้นปลิวค้างหลังจบ
+  const wj=o.wud!==undefined||(o.wld&&o.wld.t<0.15)||o.clRigid>0;if(o.clRigid>0)o.clRigid--;if(!C.init||wj)clReset(C);   // o.clRigid: flips/rolls (js/72, js/47) = cloth sticks to the body, no hanging robe   // Sonic Boom พุ่ง: ตัวย้ายแทบทันที ไม่ให้ผ้ารับรู้ความเร็ว ไม่งั้นปลิวค้างหลังจบ
   else{const i=0;if(Math.hypot(C.T[i]-C.P[i],C.T[i+1]-C.P[i+1],C.T[i+2]-C.P[i+2])>CLOTH.SNAP)clReset(C);}
   for(let i=0;i<C.caps.length;i++)clCapsuleUpdate(C.capV[i],C.caps[i]);
   _clV.setFromMatrixPosition(C.o.g.matrixWorld);if(!C.lp){C.lp=_clV.clone();C.ly=C.o.g.rotation.y;}
