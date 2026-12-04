@@ -20,7 +20,7 @@ function showPause(){if(overlayOpen())return;const el=$('#pause');uiShow(el);$('
 function hidePause(){uiHide($('#pause'));}
 const MAPCAM={castle:{m:1.4,wy:0},forest:{m:6,wy:0},pitch:{m:7,wy:0},hogsmeade:{m:4,wy:0},greathall:{m:1.4,wy:0},meadow:{m:8,wy:0},lake:{m:8,wy:0},ruins:{m:5,wy:0}};
 // วางสกิลแบบ Overwatch: กดครั้งแรก = เห็นเงาสีฟ้าตรงจุดที่จะวาง • กดซ้ำ/คลิกซ้าย = วาง • คลิกขวา = ยกเลิก
-const PLACE={slot:-1,g:null};const PLACE_SP={mudswamp:{r:120,range:600},dustburst:{r:350,range:500},terraisle:{r:72,range:600},ringofembers:{r:170,range:400}};
+const PLACE={slot:-1,g:null};const PLACE_SP={dustburst:{r:350,range:500},ringofembers:{r:170,range:400}};
 function placeKey(a){
   const i='qerf'.indexOf(a);if(i<0)return false;
   const v=VIEW.cur,me=v&&v.P&&v.P.find(q=>q.id===NET.myId);if(!me||!me.al)return false;
@@ -146,7 +146,7 @@ function cameraFrame(me){
       if(me.ea[3])return CAM_FRAMES.earthSky;
       if(me.ea[2]>0)return CAM_FRAMES.earthAuger;
       if(me.ea[9]>0)return CAM_FRAMES.earthCharge;
-      if(me.ea[1])return CAM_FRAMES.earthRampage;
+      if(me.ea[1]||me.ea[4])return CAM_FRAMES.earthRampage;
       if(me.sh&&!(me.ea[0]>0))return CAM_FRAMES.earthShield;
       return me.fl?CAM_FRAMES.flight:CAM_FRAMES.earthBase;
     }

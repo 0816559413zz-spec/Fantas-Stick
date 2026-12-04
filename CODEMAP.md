@@ -13,7 +13,7 @@ CITY_MID:140 CITY_C2:140 cityModeData:141 mapArea:157 AREA:158 areaClamp:160
 ## js/02-citytest.js (28) — แมพทดสอบเมืองใหญ่ (กล่องเทา) — ใช้วัดความลื่นของเครื่องยนต์ก่อนสร้างเ…
 CITY_N:4 CITY_B:4 CITY_ROAD:4 genCityTest:5 cityTestProps:19
 
-## js/02-data.js (401) — ค่าคงที่ของเกม
+## js/02-data.js (401) — 
 W:4 H:4 PR:4 PILLARS:6 SPAWNF:7 mulberry:9 genForest:10 genPitch:27 genHogsmeade:36
 §54 แผนที่โล่ง 3 แบบ (ผู้ใช้: ป่ามืดไม่สนุก อยากได้ที่โล่งๆ)
 genMeadow:55 genLake:61 genRuins:66
@@ -81,38 +81,39 @@ stormDomeCost:267 stormDomeLaunch:268 stormDomeTick:277 stormDomeFire:297 stormD
 ## js/09-darkness.js (481) — 
 DARKP:2 DARK_V:6 DARK_BA:7 DARK_LONG_DASH:8 DARK_CHASE_FLOW:9 DARK_MAW:10 DARK_VEIL_PULL_CLEAR:11 DARK_NF:13 DARK_CHASE_T:14 DARK_LIFT:16 darkNFRoute:18 DARK_WALTZ_ORB:26 darkFlow:27 darkOrbImmune:28 darkAlive:36 darkReset:37 darkState:38 darkEvent:39 darkAim:42 darkTarget:49 darkCone:53 darkBAFloor:60 darkBATargets:64 darkMoveHeading:81 darkClearCooldown:84 darkMark:88 darkReveal:95 darkQueue:96 darkGainFlow:97 darkKill:103 darkTick:106 darkShieldTick:140 darkShieldCrossAt:157 darkShieldCross:166 darkBeamStop:167 darkDash:176 darkBasic:199 DARK_MARK:229 darkWaveTick:247 DARK_CHASE:272 darkMoveWaltz:324 DARK_WALTZ:349 DARK_WARD:371 DARK_VEIL:386 DARK_ULT:394 darkUltBite:409 darkMoveChase:419 darkSnap:459 darkMarked:478
 
-## js/09-earth.js (442) — 
+## js/09-earth.js (484) — สายดิน ⛰️ (ผู้ใช้ออกแบบทั้งหมด — designs/earth.md §0 FINAL SPEC) • ฝั่งโฮสต์
+§8 Tectonic Crush: Stand ดันช้า (TECT.v.push) แล้วกำแพงปิดเร็ว (TECT.v.s…
 EARTH:9 ERV:12
 §24 ตัวช่วย
 eOn:25 eStand:26 eNoStand:27 eSegD:29 eAdd:30 eCollide:32 eProjHit:53 eKill:56
 §58 ทุกเฟรมของผู้เล่นสายดิน (เรียกจาก updatePlayer หลังส่วนโล่)
-earthTick:59 earthSpd:84 earthShHit:86 earthBreak:87 earthReset:89
-§91 ท่าพื้นฐาน (คลิกซ้าย)
-EROCK:96 earthRockTick:97 earthRockUsed:101 earthRockFan:103 earthRockSplash:111 earthBasic:116 earthFistStart:132 earthCBStart:133 earthFistAim:134 earthFistFire:135 earthFistBreak:142
-§154 Dash: Stand Rampage / Rock Boost Escape
-EKICK:155 earthDash:157 earthRampEnd:192
-§197 สกิล 1: Stonebreaker
-earthStoneAim:198 STONEB:208
-§209 สกิล 1: Stone Mark — ชาร์จไม้สั้น ๆ แล้วยิงเส้นสเปลหัก ๆ ถึงทันที (ไม…
-SMARK:211 earthMarkFire:217 earthStoneHit:226 earthStoneSnap:231
-§233 สกิล 2: Mud Swamp
-MUDS:234
-§238 สกิล 3: Tectonic Crush
-TECT:241
-§242 สกิล 3: Stone Barrage — ปาหินทั้งวงหลังตัวออกไปรัว ๆ (ไม่ตรงเป้า 100%…
-BARRAGE:243 earthBarrageTick:248 earthCrush:254
-§265 สกิล 4: Dust Burst
-DUSTB:267
-§268 สกิล 4: Terra Isle — Stand ต่อยจุ่มลงพื้นตรงจุดเล็งแล้วยกเกาะหินลอยขึ…
-ISLE:270 earthIsleTick:280
-§290 สกิล 5: Terra Auger
-AUGER:293
-§294 สกิล 5: Rampart (ผู้ใช้ 2026-11-23 v2) — เลือกจุด (โฮโลแกรม) แล้วคลิก…
-RAMPART:296 earthRampAimUpd:301 earthRampAimTick:303 earthRampPlace:309 eAugAim:321 earthAugFire:322 earthMound:333
-§336 อัลติ: Wrath — ชาร์จบนพื้น หินดันผู้เล่นขึ้นฟ้า Stand ปาเสาลงจุดเล็ง
-WRATH_READY_T:337 WRATH_THROW_SWING_T:338 WRATH_DRAW_T:339 WRATH_HEAD:340 WRATH:341 earthWrathAim:347 earthWrathFlightAngles:348 earthPillarThrow:354 earthPillarImpact:360 earthWrathTick:368 earthWrathEnd:392 E_WRS:396 earthSpikeTick:397
-§403 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
-updateEarth:404 earthSnapP:418 earthSnapW:434
+earthTick:59 earthSpd:85 earthShHit:87 earthBreak:88 earthReset:90
+§92 ท่าพื้นฐาน (คลิกซ้าย)
+EROCK:97 earthRockTick:98 earthRockUsed:102 earthRockFan:104 earthRockSplash:112 earthBasic:117 earthFistStart:133 earthCBStart:134 earthFistAim:135 earthFistFire:136 earthFistBreak:143
+§155 Dash: Stand Rampage / Rock Boost Escape
+EKICK:156 earthDash:158 earthRampEnd:193
+§198 สกิล 1: Stonebreaker
+earthStoneAim:199 STONEB:209
+§210 สกิล 1: Stone Mark — ชาร์จไม้สั้น ๆ แล้วยิงเส้นสเปลหัก ๆ ถึงทันที (ไม…
+SMARK:212 earthMarkFire:218 earthStoneHit:227 earthStoneSnap:232
+§234 สกิล 2: Mud Swamp
+MUDS:236 earthInCone:242
+§245 สกิล 3: Tectonic Crush
+TECT:248
+§249 สกิล 3: Stone Barrage — ปาหินทั้งวงหลังตัวออกไปรัว ๆ (ไม่ตรงเป้า 100%…
+BARRAGE:250 earthBarrageTick:255 earthCrush:261
+§272 สกิล 4: Dust Burst
+DUSTB:274 ISLE:277
+§286 สกิล 4: Rock Surf (TDM rework, user 2026-12-04) — replaces Terra Isle…
+ESURF:289 earthSurfDir:296 earthSurfTick:300 earthSurfEnd:318 earthIsleTick:322
+§332 สกิล 5: Terra Auger
+AUGER:335
+§336 สกิล 5: Rampart (ผู้ใช้ 2026-11-23 v2) — เลือกจุด (โฮโลแกรม) แล้วคลิก…
+RAMPART:338 earthRampAimUpd:343 earthRampAimTick:345 earthRampPlace:351 eAugAim:363 earthAugFire:364 earthMound:375
+§378 อัลติ: Wrath — ชาร์จบนพื้น หินดันผู้เล่นขึ้นฟ้า Stand ปาเสาลงจุดเล็ง
+WRATH_READY_T:379 WRATH_THROW_SWING_T:380 WRATH_DRAW_T:381 WRATH_HEAD:382 WRATH:383 earthWrathAim:389 earthWrathFlightAngles:390 earthPillarThrow:396 earthPillarImpact:402 earthWrathTick:410 earthWrathEnd:434 E_WRS:438 earthSpikeTick:439
+§445 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
+updateEarth:446 earthSnapP:460 earthSnapW:476
 
 ## js/09-light.js (652) — 
 LIGHTP:8 LTV:12 lgOn:19 lightShieldPitch:20 lightShieldGauge:21 lightClearBond:22 lightReset:26 lightAlly:32 lightLinkPos:33 lightUnlink:34 lightReleaseAlly:52 lightBondTarget:59 lightBondTap:79 lightRecall:94
@@ -203,7 +204,7 @@ windUltCast:505 windUltTick:508 windUltSweep:533 windFloatZ:541 windShieldPitch:
 §552 สกิล (ผู้ใช้ 2026-11-08: รีดีไซน์ทั้งชุด — id เดิมไว้ให้ชุดสกิล/tune/…
 W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 
-## js/10-net.js (211) — 
+## js/10-net.js (211) — เครือข่าย (PeerJS / WebRTC)
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
 ## js/11-host.js (501) — 
@@ -246,18 +247,21 @@ hostPick:2 clearField:10 modeLogic:11 endMatch:81 matchOver:108
 ## js/15-arena.js (71) — 
 AR_SIDE:7 AR_TEAM:7 AR_MAX:7 arPads:8 arOn:9 arState:10 arBusy:11 arReady:13 arNames:21 arenaTick:22 arStart:43 arEnd:51 arReset:57 arAddBots:64
 
-## js/15-bot.js (347) — 
-BOT_LV:8 BOT_SKIP:16 botKit:17 botPersona:24 BOT_TEAM:25 BOT_MAX:25 bots:26 humans:27 botInZone:29 spawnBot:36 OWNED_K:50 clearOwned:51 removeBots:52 botPickTarget:54 BOT_PB:76 botPlay:77
-§193 บอทยืนนิ่ง (ห้องฝึก): หุ่นผู้เล่น = ไม่ทำอะไร • บอทโชว์สกิล (ai.show)…
-showName:194 showBot:195 stillBot:196 trShowCmd:211 aiBot:235 trBotCmd:311
-§320 บอทในห้องรอ (ผู้ใช้ 2026-10-31 "สร้างห้องเล่นกับบอทได้")
-BOT_MODES:324 lobbyBots:325 lobbyBotAdd:326 lobbyBotFill:335 lobbyBotCmd:340 lobbyBotsStart:345 botDebug:347
+## js/15-bot.js (348) — บอทรุ่นแรก (designs/training-zones.md ขั้น 2): ผู้เล่นปลอมฝั่งโฮสต์ ใช้สกิลผ่านปุ่มเหมือน…
+§5 ระดับความเก่ง: react = วิที่ใช้คิดใหม่ (เลือกเป้า/ขยับเป้าเล็ง) • err…
+BOT_LV:8 BOT_SKIP:16 botKit:17 botPersona:24 BOT_TEAM:25 BOT_MAX:25 bots:26 humans:27 botInZone:29 spawnBot:36 OWNED_K:50 clearOwned:51 removeBots:52 botPickTarget:54
+§72 วิธีเล่นตามสาย (guides/CLASS-GUIDE.md): เงื่อนไขใช้แต่ละท่า + ท่าต่อเ…
+BOT_PB:76 botPlay:77
+§194 บอทยืนนิ่ง (ห้องฝึก): หุ่นผู้เล่น = ไม่ทำอะไร • บอทโชว์สกิล (ai.show)…
+showName:195 showBot:196 stillBot:197 trShowCmd:212 aiBot:236 trBotCmd:312
+§321 บอทในห้องรอ (ผู้ใช้ 2026-10-31 "สร้างห้องเล่นกับบอทได้")
+BOT_MODES:325 lobbyBots:326 lobbyBotAdd:327 lobbyBotFill:336 lobbyBotCmd:341 lobbyBotsStart:346 botDebug:348
 
 ## js/15-botnav.js (156) — 
 NAV_MAPS:14 NAV_EYE:14 NAV:15 navOn:17 navSig:18 navEnsure:26 navBuild:32 navCell:55 navWalk:56 navRay:58 navFree:63 NAV_BRK:70 navBrkPen:71 navPath:79 _navFoe:97 botThink:100 botNav:110
 
-## js/15-botplay.js (325) — 
-BOT_RANGE:7 botMem:10 botWallBehind:12 _bspd:22 botSave:24 botFireCanNova:25 botFireCanSnap:29 botWant:42 botLightSupport:79 botClassPlanFor:122 botClassAim:123 botClassGround:128 botClassTarget:129 botClassLane:135 botClassPlan:138 botWindPlan:154 botNaturePlan:229 botCombo:299
+## js/15-botplay.js (326) — 
+BOT_RANGE:7 botMem:10 botWallBehind:12 _bspd:22 botSave:24 botFireCanNova:25 botFireCanSnap:29 botWant:42 botLightSupport:80 botClassPlanFor:123 botClassAim:124 botClassGround:129 botClassTarget:130 botClassLane:136 botClassPlan:139 botWindPlan:155 botNaturePlan:230 botCombo:300
 
 ## js/15-modes.js (437) — 
 sendPriv:5 TASKF:9 taskPts:10 raceRings:11 modeInit:17 spawnDummy:64 trainTick:69 TR_KEYS:86 trTeams:88 trCmd:102 hostEndTraining:135
@@ -283,7 +287,7 @@ sgLootR:149 sgHasLoot:150 sgLootGo:151 sgLootEnd:159 sgItemsTick:164 sgEnd:176 s
 §207 team plan (user 2026-11-22: don't trickle in one by one)
 SGT:210 sgTeamPlan:211 sgBotMode:232 sgBreachAim:246 sgBotGoal:253 sgBotIn:272 sgBotLoot:281 sgUnstick:293 sgBotThink:306
 
-## js/16-voice.js (89) — 
+## js/16-voice.js (89) — ไมค์ (WebRTC audio แบบ mesh: ทุกคนโทรหากันตรงๆ)
 VOICE:4 rosterIds:5 toggleMic:6 voiceSync:20 teamOn:37 teamOf:38 applyVoiceGates:39 VAC:49 onIncomingCall:50 voiceLevels:62 speakingIds:70 updateVoiceUI:76
 
 ## js/17-input.js (66) — 
@@ -351,10 +355,10 @@ MM3:2 makeMinion:3 syncMins:36 drawMinBars:58
 ## js/25-efx.js (425) — efxFX: ภาพของ event "efx" ทุกคาถา (หนึ่ง case ต่อหนึ่งเอฟเฟกต์)
 efxState:4 efxFX:21 an:42 rr:42
 
-## js/26-fx-events.js (283) — fx(ev): เอฟเฟกต์+เสียงของทุก event จากโฮสต์ • statusFX (สถานะบนตัว) •…
+## js/26-fx-events.js (284) — fx(ev): เอฟเฟกต์+เสียงของทุก event จากโฮสต์ • statusFX (สถานะบนตัว) •…
 onfOutlineMat:4 onFireFX:6 statusFX:17 fx:44
-§251 overlay: เลือกบัฟ / สรุปผล
-choosePick:252 syncOverlays:257 showOver:278
+§252 overlay: เลือกบัฟ / สรุปผล
+choosePick:253 syncOverlays:258 showOver:279
 
 ## js/27-world.js (660) — 
 S3:4 tx:4 tz:4 CITY_KERB:7 cityKerb:8 GY:9 TW:9 hdr:10 PTG:15 gl:23
@@ -627,7 +631,7 @@ WB:298 wbInit:299 wbBegin:309 wbEnd:310 fxWarpMake:311 fxWarpTick:324
 §332 ไฟ 3 มิติจากการจำลอง (ชั้น vol) — ไฟล์รูปแบบเดียวกับที่เพื่อน bake จา…
 FXVOL:335 fxVolLoad:336 fxVolTex:340 fxVolSet:343 fxVolReady:344 fxVolMake:345 fxVolTick:348 fxPreAssets:353 fxAssetsWait:355
 
-## js/47-earth-view.js (1259) — 
+## js/47-earth-view.js (1310) — 
 ECOL:9 EGUARD_BIG:14 EGUARD:14 EV:15 eW:16 EARTH_FIST_SCALE:17 eYaw:18
 §19 ลายผิว (วาดเองบน canvas: หิน/ทราย + รอยร้าว + ขอบบล็อกแบบ Roblox)
 ETEX:20 eTex:21 eFadeTex:35 eMat:37 eTMat:38 rockGeo:39 ROCKU:45 rockMesh:46 coneMesh:48 _eChunkM:50 eChunks:51
@@ -639,24 +643,26 @@ makeBow:94 EBOW:103 _RIM:103 eRampWind:104 eSpikes:116 standOp:121 _ikDn:124 eAr
 makeWarn:200 eWarnAt:205 eStoneDir:206 eStonePrep:210 eFistCharge:218 eStonePunch:235 eFistEase:247 eFistMotion:248 eFistPose:252 eFistPlayerPose:277 eWrathPillarDir:294 eWrathBoostRock:295 WRATH_FORM:323 eWrathPillar:324 eWrathPlayerPose:353 _eForearmAxis:370 _eForearmQ:370 earthFistForearm:371
 §382 ทุกเฟรม: ผู้เล่นสายดิน (เรียกจาก syncPlayers)
 earthFX:383
-§461 สว่าน (ref: designs/earth_ref/drill_ref.png): หินแหลมเรียวเป็นตัวหลัก…
-eSteelEnv:463 eHeatTex:468 EDR:473 eDrillGeo:474 makeDrill:480 drillHeat:487
-§489 เสายักษ์ (ref: designs/earth_ref/pillar_ref.png): เสาเหลี่ยมยาว ปลายห…
-ePillarVeins:490 makePillar:508
-§514 กระสุนหิน
-earthFistMat:516 makeEarthFist:520 eFistCrumble:536 earthProjMesh:559 SLAB:570 makeSlab:571 eSlabGeo:576 eSlabMats:587 slabCracks:654
-§657 สิ่งก่อสร้าง + ฝุ่น (เรียกจาก render loop)
-earthClear:658 eMergePartial:666 eMergeKids:671 eMakeSO:679
-§698 Rampart wall (user 2026-11-23 v2): fused rounded boulders, uneven top…
-ERAMP:699 eRng:700 eBlock:703 eRampGeo:718 eRampMats:734 eRampMesh:745 eRampHolo:749 eRampPlace:750 eRampTick:752
-§770 Terra Isle (user 2026-11-24, ref: floating island chunk): earthy top …
-_erv:800 _erv2:800 eReloadFx:801 ESTN:834 eCoatMat:835 eCoatMake:846 earthStoneVis:853 eStoneUpd:854 eStoneCrust:870 ERING:878 earthRockRing:882 EISLE:899 eIsleGeo:900 eIsleTint:920 eIsleMesh:922 eIsleTick:926 syncEarth:934 earthFog:988 eMudScreen:991 _eOlMat:998 eOutlines:1000 _eCamT:1005 eAnim:1006 eDebris:1007 eWave:1009 eAirWave:1011 esbImpact:1014
-§1021 event "efx" ของสายดิน (เรียกจากต้น efxFX) — คืน true = จัดการแล้ว
-earthEfx:1022 eWindOut:1175 eAirCone:1181 eDrillFly:1183
-§1187 บึงโคลน (Mud Swamp + บึงจากเสาอัลติ): คลื่นกระเพื่อมจากกลางไปขอบ แล้ว…
-earthMudZone:1188 earthMudSink:1195
-§1196 HUD ใต้เป้าเล็ง
-ESM:1198 eSmooth:1199 ESF:1202 eShieldFx:1203 eChips:1208 eShieldSegs:1211 eShieldNum:1225 eShieldArc:1229 drawEarthHud:1242
+§462 สว่าน (ref: designs/earth_ref/drill_ref.png): หินแหลมเรียวเป็นตัวหลัก…
+eSteelEnv:464 eHeatTex:469 EDR:474 eDrillGeo:475 makeDrill:481 drillHeat:488
+§490 เสายักษ์ (ref: designs/earth_ref/pillar_ref.png): เสาเหลี่ยมยาว ปลายห…
+ePillarVeins:491 makePillar:509
+§515 กระสุนหิน
+earthFistMat:517 makeEarthFist:521 eFistCrumble:537 earthProjMesh:560 SLAB:571 makeSlab:572 eSlabGeo:577 eSlabMats:588 slabCracks:655
+§658 สิ่งก่อสร้าง + ฝุ่น (เรียกจาก render loop)
+earthClear:659 eMergePartial:667 eMergeKids:672 eMakeSO:680
+§699 Rampart wall (user 2026-11-23 v2): fused rounded boulders, uneven top…
+ERAMP:700 eRng:701 eBlock:704 eRampGeo:719 eRampMats:735 eRampMesh:746 eRampHolo:750 eRampPlace:751 eRampTick:753
+§771 Terra Isle (user 2026-11-24, ref: floating island chunk): earthy top …
+_erv:801 _erv2:801 eReloadFx:802 ESTN:835 eCoatMat:836 eCoatMake:847 earthStoneVis:854 eStoneUpd:855 eStoneCrust:871 ERING:879 earthRockRing:883 EISLE:900 eIsleGeo:901 eIsleTint:921 eIsleMesh:923 eIsleTick:927 syncEarth:935 earthFog:989 eMudScreen:992 _eOlMat:999 eOutlines:1001 _eCamT:1006 eAnim:1007 eDebris:1008 eWave:1010 eAirWave:1012 esbImpact:1015
+§1022 event "efx" ของสายดิน (เรียกจากต้น efxFX) — คืน true = จัดการแล้ว
+earthEfx:1023 eWindOut:1180 eAirCone:1186 eDrillFly:1188
+§1192 บึงโคลน (Mud Swamp + บึงจากเสาอัลติ): คลื่นกระเพื่อมจากกลางไปขอบ แล้ว…
+earthMudZone:1193 earthMudSink:1200
+§1201 HUD ใต้เป้าเล็ง
+ESM:1203 eSmooth:1204 ESF:1207 eShieldFx:1208 eChips:1213 eShieldSegs:1216 eShieldNum:1230 eShieldArc:1234 drawEarthHud:1247
+§1266 TDM rework (user 2026-12-04): Mud Cone + Rock Surf visuals
+earthMudCone:1271 ESURFV:1289 eSurfBoard:1290 eSurfView:1291
 
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
@@ -773,8 +779,7 @@ PRF3:792 prfSpot:794 hubProfSet:803 hubProfShow:811 hubProfTick:812
 §823 เรนเดอร์ (เรียกจาก renderStage — คืน true = วาดแล้ว)
 hubMergeStatic:826 NOHUBIDLE:844 hubRender:845
 
-## js/62-hub-ui.js (313) — เมนูใหม่ — หน้าจอ/ปุ่ม (ผู้ใช้ 2026-10-22 • สเปก designs/ui-menu.md)
-§8 ภาพการ์ด/แผนที่: URL เต็ม — url() ใน CSS var อ่านเทียบไฟล์ css/hub.cs…
+## js/62-hub-ui.js (313) — 
 HUI_IMG:9 HMODES:10 HUI:16 HICO:18 hSvg:37 hHex:38 H_STAR:39
 §97 สถานะหน้าจอ: menu / modes / room / off
 hubUiState:98 hubMeChip:106 hubOnScreen:112
@@ -803,11 +808,10 @@ skwBurst:259 skwFxStart:263 skwFxTick:268
 §288 เปิด/ปิด
 skwOpen:289 skwClose:299
 
-## js/64-mappick.js (157) — หน้าเลือกแผนที่แบบการ์ดกระจกเรียงโค้ง 3D (ผู้ใช้ 2026-10-22, designs/ui-menu.md) • หน้าตา…
-§6 ชื่ออังกฤษ + ภูมิประเทศสั้นๆ (≤40 ตัว) • sky = ช่วงเวลา • h = สีพื้นส…
+## js/64-mappick.js (157) — 
 MPK_TXT:7 MPK_SKY:19 MPK_I:21 MPK_DICE:31 MPK:36 mpkE:37 mpkC:37 mpkSnd:38 mpkCut:39 mpkName:40 mpkCardHTML:41 mpkBuild:51 mpkUp:89 mpkMeasure:101 mpkIdx:102 mpkStep:103 mpkTo:104 mpkPick:105 mpkOpen:111 mpkClose:127 mpkLoop:131 mpkTick:133
 
-## js/65-ui3.js (427) — 
+## js/65-ui3.js (427) — UI รอบ 3 (ผู้ใช้ 2026-10-23 — สเปก designs/ui-menu.md "รอบ 3") • สไตล์เดียวกับเมนูใหม่ (c…
 UIG:6 uiGalaxy:7 uiGalaxyOn:15 uiGalRaf:16 uiGalT:16 uiGalLoop:17 uiGalDraw:19 uiShow:36 uiHide:37
 §40 เมนูหยุดเกม
 §44 คู่มือ (แบบ Skill Tree)
@@ -1016,4 +1020,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(124 files, 39842 lines)
+(124 files, 39938 lines)

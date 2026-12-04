@@ -457,6 +457,7 @@ function earthFX(o,p,pz,now,dt){
     if(Math.random()<0.4)burst(p.x+rnd(-25,25),p.y+rnd(-25,25),ECOL.dust,1,40,0.6,2,{h:z0+0.1,vh:[0.5,1.5],g:-0.5,smoke:true});}
   else if(s.drill){s.drill.visible=false;s.lastTier=0;}
   if(!(A[2]>0)&&s.augW)s.augW.visible=false;
+  eSurfView(o,p,A,s,z0,dt,now);
 }
 // ---------- สว่าน (ref: designs/earth_ref/drill_ref.png): หินแหลมเรียวเป็นตัวหลัก (เด่นสุด) + เส้นเกลียวลมบาง ๆ รอบ ๆ เป็นเอฟเฟกต์ • ร้อนที่ตัวหิน (เหลือง → แดงตามระดับ) • ปลายชี้ +z ----------
 // ภาพสะท้อนปลอมของเหล็ก (equirect): ฟ้าสว่างบน ขอบฟ้าขาวจ้า พื้นเข้ม + แถบไฟสว่าง → เหล็กดูเงาวาวแม้ฉากไม่มี envMap
@@ -1022,6 +1023,10 @@ function esbImpact(x,y,h,a,pt,mine){const P=eW(x,y,h),q={x,y},d=eStoneDir(a,pt);
 function earthEfx(ev){
   const z=ev.z,x=ev.x,y=ev.y,H=ev.h!==undefined?ev.h:0,me=myPos(),near=!me||Math.hypot(x-me.x,y-me.y)<1100,mine=ev.id===NET.myId;
   switch(z){
+    case 'emudcone':{earthMudCone(ev);if(near)snd('thud',{x,y,vol:0.7});if(mine)shake(0.8);return true;}
+    case 'esurfon':{burst(x,y,ECOL.dust,14,180,0.5,3,{h:H+0.2,vh:[2,5],g:7});eChunks(x,y,H+0.2,6,160,6,0.16);ring(x,y,'#e3c690',30,0.25,H+0.1);if(near)snd('whoosh',{x,y,vol:0.6});return true;}
+    case 'esurfhit':{shake(mine?2.2:0.5);if(near)snd('boom',ev);FX.flashSprite(x,y,H,'#ffe6b0',.18,2,.08,1.6);burst(x,y,ECOL.dust,18,260,0.5,3.2,{h:H,vh:[1,5],g:6});eChunks(x,y,H,10,260,7,0.22);return true;}
+    case 'esurfoff':{eChunks(x,y,H+0.1,ev.n?12:7,ev.n?240:150,6,0.2);burst(x,y,ECOL.dust,ev.n?16:8,180,0.5,3,{h:H+0.1,vh:[1,4],g:6});if(near&&ev.n)snd('thud',{x,y,vol:0.6});return true;}
     case 'epunch':{if(near)snd('whoosh',{x,y,vol:0.45});const a2=ev.a??(VIEW.cur?.P?.find(q=>q.id===ev.id)?.a)??0,fx2=x+Math.cos(a2)*45,fy2=y+Math.sin(a2)*45;   // ต่อยออก: แรงอัดอากาศ + ฝุ่นพุ่ง (impact)
       FX.flashSprite(fx2,fy2,H+1.4,'#ffe6b0',.16,1.3,.07,1.4);for(let i=0;i<8;i++){const s2=rnd(-.5,.5);PARTS.push({x:fx2,y:fy2,h:H+1.3+rnd(-.3,.3),vx:Math.cos(a2+s2)*rnd(250,420),vy:Math.sin(a2+s2)*rnd(250,420),vh:rnd(-.5,.8),life:.22,max:.22,col:'#e8d2a6',size:rnd(1.6,2.6),g:0,drag:4});}
       if(ev.id===NET.myId)shake(1.2);return true;}
@@ -1257,3 +1262,49 @@ function drawEarthHud(x,y,A,me){
   if(A[3]===1&&A[13]?.[0]>=WRATH_READY_T){txt('🗿 คลิกซ้ายยืนยันจุดทุ่มเสา','#ffd86b');bar(eSmooth('wsky',A[5])/E_WRS.aimT,'#e8a040');}
   if(A[8])txt('กดซ้ำ = Crush','#ffc27a');   // ช่องคาถามีเส้นเวลารอบขอบอยู่แล้ว → เหลือคำใบ้สั้น ๆ
 }
+
+// ---------- TDM rework (user 2026-12-04): Mud Cone + Rock Surf visuals ----------
+// Mud Swamp: crouch and slap the ground with both hands (slap lands at ~0.38 s = host warn)
+CANIM.mudslap={two:1,d:0.75,st:0,tr:null,k:[[0.3,-2.5,-0.25,0.15,-0.12,-2.4,0.3,0,0.02,'s'],[0.5,-0.55,-0.2,0,0.55,-0.5,0.25,0,-0.32,'o'],[0.78,-0.6,-0.22,0,0.5,-0.55,0.27,0,-0.3,'s'],[1,-0.9,-0.1,0,0.15,-0.4,0.2,0,-0.05,'s']]};
+SKANIM.mudswamp='mudslap';
+// soft cone of mud: rounded wobbly edge (not a sharp triangle), spreads from the hands, glossy wet surface
+function earthMudCone(ev){const x=ev.x,y=ev.y,a=ev.a||0,len=ev.r||120,ang=ev.n||0.52,life=ev.t||5,H=ev.h||0,seed=rnd(0,6.283);
+  const o=eW(x,y,H+0.05),N=44,pos=[o.x,o.y,o.z].map(()=>0),uv=[0.5,0.5],idx=[];
+  const rr=th=>{const u=Math.abs(th)/(ang+0.2);return len*(1-0.55*Math.pow(Math.min(1,u),3))*(1+0.07*Math.sin(th*9+seed)+0.04*Math.sin(th*17+seed*2));};
+  for(let i=0;i<=N;i++){const th=-ang-0.2+(2*ang+0.4)*i/N,r=Math.max(14,rr(th)),px=x+Math.cos(a+th)*r,py=y+Math.sin(a+th)*r,w=eW(px,py,H+0.05);
+    pos.push(w.x-o.x,w.y-o.y,w.z-o.z);uv.push(0.5+(w.x-o.x)/(len*S3*2),0.5+(w.z-o.z)/(len*S3*2));}
+  // rounded back behind the hands
+  for(let i=1;i<10;i++){const th=a+ang+0.2+(Math.PI*2-2*ang-0.4)*i/10,r=16,w=eW(x+Math.cos(th)*r,y+Math.sin(th)*r,H+0.05);pos.push(w.x-o.x,w.y-o.y,w.z-o.z);uv.push(0.5+(w.x-o.x)/(len*S3*2),0.5+(w.z-o.z)/(len*S3*2));}
+  const n=pos.length/3-1;for(let i=1;i<=n;i++)idx.push(0,i,i%n+1);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  const mt=new THREE.MeshStandardMaterial({map:eTex('mud'),color:'#ffffff',roughness:0.22,metalness:0.12,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
+  const m=new THREE.Mesh(g,mt);m.position.copy(o);m.scale.setScalar(0.01);m.receiveShadow=true;m.renderOrder=2;scene.add(m);
+  // slap splash at the hands + a wave of mud rolling outward
+  burst(x,y,ECOL.mud,16,200,0.5,3,{h:H+0.2,vh:[2,5],g:9});ring(x,y,'#a07a50',40,0.35,H+0.08);
+  for(let i=0;i<7;i++){const th=a+rnd(-ang,ang),dd=rnd(0.3,1)*len;later(dd/len*0.4,()=>{burst(x+Math.cos(th)*dd,y+Math.sin(th)*dd,ECOL.mud,4,90,0.5,2.4,{h:H+0.15,vh:[1.5,4],g:9});});}
+  eAnim({g:m,life,fn(A){const k=Math.min(1,A.t/0.45),e=1-Math.pow(1-k,3);m.scale.set(Math.max(0.01,e),1,Math.max(0.01,e));
+    mt.opacity=0.93*Math.min(1,A.t/0.15)*(A.t>life-0.6?Math.max(0,(life-A.t)/0.6):1);
+    if(A.t>0.45&&Math.random()<0.25){const th=a+rnd(-ang,ang),dd=rnd(0.15,0.9)*len,bx=x+Math.cos(th)*dd,by=y+Math.sin(th)*dd;ring(bx,by,'#7a5a38',rnd(10,22),0.6,H+0.07);if(Math.random()<0.4)burst(bx,by,ECOL.mud,2,25,0.5,2,{h:H+0.1,vh:[1,2],g:6});}}});}
+// Rock Surf: stone slab under the feet, rider in a sideways surf stance (knees bent, arms out), nose follows the pitch
+const ESURFV={sc:0.42,yaw:1.25,lift:0.22};
+function eSurfBoard(s){if(s.surf)return s.surf;const outer=new THREE.Group(),mid=new THREE.Group(),inner=makeSlab(true);inner.rotation.z=Math.PI/2;mid.rotation.x=-Math.PI/2;mid.add(inner);outer.add(mid);outer.scale.setScalar(ESURFV.sc);outer.rotation.order='YXZ';scene.add(outer);s.surf=outer;return outer;}
+function eSurfView(o,p,A,s,z0,dt,now){const on=p.al&&A[4]>0;
+  s.sfK=(s.sfK||0)+((on?1:0)-(s.sfK||0))*Math.min(1,dt*(on?14:20));
+  if(!on&&!s.surf)return;
+  const B=eSurfBoard(s);B.visible=on;if(!on)return;
+  const a=p.a,riding=A[4]===2,pitch=A[6]||0,k=s.sfK,t=now/1000;
+  // board: pops out of the ground while mounting, then glides under the feet
+  const rise=riding?1:Math.min(1,k);B.position.copy(eW(p.x,p.y,z0-0.15-0.5*(1-rise)));B.rotation.y=Math.atan2(Math.cos(a),Math.sin(a));B.rotation.x=-pitch*0.8;B.rotation.z=Math.sin(t*9)*0.04*(riding?1:0);
+  // rider: whole body turned sideways, knees bent, arms out for balance, head looks where we go
+  o.g.position.y+=ESURFV.lift*k;o.g.rotation.y+=ESURFV.yaw*k;
+  const R=o.armR.rotation,L=o.armL.rotation,bob=Math.sin(t*8)*0.04;
+  R.x=lerp(R.x,-0.5,k);R.z=lerp(R.z,-1.15+bob,k);L.x=lerp(L.x,-0.35,k);L.z=lerp(L.z,1.05-bob,k);
+  o.b.rotation.x=lerp(o.b.rotation.x,0.06,k);o.b.rotation.z=lerp(o.b.rotation.z,0.1+bob,k);o.b.position.y-=(0.1+bob)*k;
+  if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,-0.35,k);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,0.45,k);o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,0.25,k);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,-0.25,k);}
+  if(typeof dpKnees==='function')dpKnees(o,0.7*k,0.7*k);
+  o.slHead=-ESURFV.yaw*0.8*k;frostSlideHead(o);
+  // spray of grit and dust off the tail + a dust wake
+  if(riding){const fx=Math.cos(a),fy=Math.sin(a),bx=p.x-fx*22,by=p.y-fy*22,bh=z0;
+    for(let i=0;i<2;i++)PARTS.push({x:bx+rnd(-8,8),y:by+rnd(-8,8),h:bh+rnd(0,0.2),vx:-fx*rnd(80,200)+rnd(-60,60),vy:-fy*rnd(80,200)+rnd(-60,60),vh:rnd(1,3),life:0.45,max:0.45,col:i?'#c9a878':'#8f7a5c',size:rnd(1.2,2.2),g:7});
+    if(Math.random()<0.5)burst(bx,by,ECOL.dust,1,40,0.9,4,{h:bh,vh:[0.2,1],g:-0.2,smoke:true,grow:1.6});
+    if(z0<0.4&&Math.random()<0.4)SHAPES_Q.push({k:'decal',x:p.x,y:p.y,col:'#000000',s1:0.7,life:1.2,op:0.4});}}

@@ -1,5 +1,5 @@
 {
- "next": 217,
+ "next": 218,
  "items": [
   {
    "id": 216,
@@ -4723,6 +4723,24 @@
    ],
    "feedback": "",
    "reply": "ผู้ใช้ผ่านรอบ 6 ในแชทแล้ว ลองในเกมจริงได้เลย"
+  },
+  {
+   "id": 217,
+   "title": "Earth ปรับเป็น TDM: Rock Surf + โคลนกรวย + Rampart เล็กลง",
+   "text": "Earth สำหรับ 5v5 TDM: Terra Isle เปลี่ยนเป็น Rock Surf (ขี่แผ่นหินพุ่ง เลี้ยว/ขึ้นลงได้ ชนคนแรก 30 ดาเมจ ปลิว 1 วิ) • Mud Swamp เป็นโคลนกรวยหน้าตัว ช้า 40% ห้าม Dash • Rampart กว้าง 8 ม. HP 150 อยู่ 6 วิ คูลดาวน์ 15 วิ • ดู GIF หรือเล่นสาย Earth ในเกม",
+   "kind": "Skill",
+   "who": "Earth",
+   "status": "wait",
+   "created": "2026-12-04T12:00:00",
+   "updated": "2026-12-04T12:00:00",
+   "imgs": [],
+   "links": [
+    "/shots/motion_esurf.gif",
+    "/shots/motion_emud.gif",
+    "/shots/motion_eramp.gif"
+   ],
+   "feedback": "",
+   "reply": "ทำตามที่ตกลงแล้ว ลองดูท่าโต้คลื่นกับรูปทรงโคลนว่าโอเคไหม"
   }
  ]
 }

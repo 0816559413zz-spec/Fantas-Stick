@@ -62,7 +62,8 @@ function botWant(p,id,tg,d){
     case 'stormdome':return st>=stormDomeCost(p)&&d<560;
     // ---- ดิน: ผลักศัตรูชนของแข็ง • โคลน → กำแพงหนีบ ----
     case 'stonebreaker':return d<650&&(botWallBehind(p,tg,260)||d<360);
-    case 'mudswamp':return d<580;
+    case 'mudswamp':return d<130;
+    case 'rocksurf':return d>80&&d<300;
     case 'tectoniccrush':return d>110&&d<330&&(tg.mudT>0||stuck||Math.random()<0.3);
     case 'dustburst':return d<480;
     // ---- แสง: กดลำแสงค้าง เก็บคริสตัลไว้ยิงแรง • Bond เฉพาะมีเพื่อนร่วมทีม (1v1 ไม่ส่งคริสตัลไปปริซึม ลำจะอ่อน) ----

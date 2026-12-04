@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-04 — Earth reworked for 5v5 Team Deathmatch: Terra Isle is now Rock Surf (ride a stone slab like a surfboard, steer freely up/down, the first enemy hit takes 30 and is knocked flying), Mud Swamp is now a soft mud cone in front (no damage, 40% slow, no Dash), Rampart is smaller (8 m, 150 HP, 6 s, cooldown 15 s). Protocol v135.
 - 2026-12-03 Lobby: the Elf Gate test map can now be picked for Castle Strike (siege) in the map picker, so friends can play it together.
 - 2026-12-03 Elf Village kit pieces in Map Builder now block the way they look (collision made from each model's real shape: houses, trees, walls, rocks). New tool tools/kit-autocol.mjs does this for any kit; tools/elf-col-sheet.py draws shape vs collision.
 - 2026-12-03 — Big fights run smoother: the HUD's looping decoration (embers, flipbooks, glows) pauses by itself when 5+ other players are close or the frame rate drops, and comes back after 3 s of calm. 6v6 Castle Strike bench: median frame 36 → 18 ms.

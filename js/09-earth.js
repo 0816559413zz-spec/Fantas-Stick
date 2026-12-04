@@ -7,8 +7,8 @@
 // =====================================================================
 // Tectonic Crush: Stand ดันช้า (TECT.v.push) แล้วกำแพงปิดเร็ว (TECT.v.slide) • ERV.env = ตัวคูณความแรงพังบ้าน/ของของทุกสกิลสายดิน (ผู้ใช้ 2026-10-21)
 const EARTH=6;   // ตัวเลขของสายดิน: ERV (ท่าพื้นฐาน/โล่/Dash) + v:{...} ของแต่ละสกิล — ปรับได้ใน tune.html / F8
-PATHS.push({id:'earth',n:'สายดิน',ic:'⛰️',col:'#c9a36a',d:'สถาปนิกสนามรบ (playmaker) — ปาหินจากวงหิน 9 ก้อน สร้างกำแพง เกาะลอย บ่อโคลน คุมพื้นที่เปิดเกมให้ทีม (ฆ่าช้ากว่าสายตี)',
-  combo:'Stone Mark มาร์คศัตรู → ปาหิน (BA / Stone Barrage) ใส่จนครบ 5 ชั้น = กลายเป็นหิน 1 วิ • Mud Swamp ช้า 50% ห้าม Dash • Rampart กำแพงบังกระสุน • Terra Isle เกาะลอยยืนยิงจากที่สูง • Wrath ปาเสา 100 + บึงโคลน'});
+PATHS.push({id:'earth',n:'สายดิน',ic:'⛰️',col:'#c9a36a',d:'สถาปนิกสนามรบ (playmaker) — ปาหินจากวงหิน 9 ก้อน ปาหิน ขี่หินพุ่งชน โคลนกรวย และกำแพงบังกระสุน',
+  combo:'Stone Mark มาร์คศัตรู → ปาหิน (BA / Stone Barrage) ใส่จนครบ 5 ชั้น = กลายเป็นหิน 1 วิ • Mud Swamp โคลนกรวยช้า 40% ห้าม Dash • Rock Surf ขี่หินพุ่งชนให้ปลิว • Rampart กำแพงบังกระสุน • Wrath ปาเสา 100 + บึงโคลน'});
 const ERV=PATHS[EARTH].v={sh:300,shDelay:3,shRegen:4.5,standOff:10,punch:10,punchR:500,punchCd:0.8,punchDelay:0.34,rockCd:0.35,cbHold:0.25,cbCharge:2,cbDmg:50,cbR:180,cbShardDmg:20,cbStun:0,cbKnock:300,cbCd:6,cbSlow:0.6,
   rampT:1.2,rampSp:500,rampDmg:15,rampStun:0,rampKnock:350,rampCd:8,slamR:150,slamDmg:20,slamStun:0,slamKnock:300,boostDist:400,boostR:120,boostKnock:900,boostCd:6,env:2.5};
 PATHS[EARTH].vn={sh:'โล่ Stand • HP',shDelay:'โล่ • เริ่มฟื้นหลังไม่ใช้ (วิ)',shRegen:'โล่ • ฟื้นต่อวิ',standOff:'โล่แตก • Stand หาย (วิ)',punch:'หมัด Stand • ดาเมจ',punchR:'หมัด Stand • ระยะล็อก',punchCd:'หมัด Stand • เว้น (วิ)',punchDelay:'หมัด Stand • หน่วงก่อนโดน (วิ)',rockCd:'หินเล็ก (Stand แตก) • เว้นยิง (วิ)',
@@ -79,6 +79,7 @@ function earthTick(p,dt){
   if(p.ecbCd>0)p.ecbCd-=dt;
   if(p.ecb){if(p.stdB>0||!p.alive||p.downed){p.ecb=null;emit({k:'efx',z:'ecboff',x:p.x,y:p.y,h:p.z,id:p.id});}else{p.ecb.t+=dt;if(p.ecb.t>=ERV.cbCharge){const {left}=p.ecb;p.ecb=null;p.ecbCd=ERV.cbCd;earthFistFire(p,true,left);}}}
   if(p.wr)earthWrathTick(p,dt);
+  if(p.esurf)earthSurfTick(p,dt);
 }
 // ความเร็วเดินพิเศษของสายดิน
 function earthSpd(p){return p.aug?AUGER.v.slow:p.ecb?ERV.cbSlow:p.wr?(p.wr.ph==='aim'?E_WRS.side/PLAY.walk:0):1;}
@@ -86,7 +87,7 @@ function earthSpd(p){return p.aug?AUGER.v.slow:p.ecb?ERV.cbSlow:p.wr?(p.wr.ph===
 function earthShHit(p,amt){p.ehp=(p.ehp===undefined?ERV.sh:p.ehp)-amt;p.shBlk=(p.shBlk|0)+1;if(p.ehp<=0)earthBreak(p);else p.shieldE=p.ehp/ERV.sh*100;}
 function earthBreak(p){p.ehp=0;p.stdB=ERV.standOff;p.shieldOn=false;p.shieldE=0;p.crush=null;if(p.ecb){p.ecb=null;emit({k:'efx',z:'ecboff',x:p.x,y:p.y,h:p.z,id:p.id});}if(p.tec)p.tec.ok=false;if(p.ramp)earthRampEnd(p,true);
   emit({k:'efx',z:'estdbreak',x:p.x,y:p.y,h:p.z+1.3,id:p.id});}
-function earthReset(p){p.erRl=0;p.erk=EROCK.max;p.erBar=null;p.ehp=ERV.sh;p.stdB=0;p.eShT=0;p.epn=null;p.esb=null;p.aug=null;p.ramp=null;p.crush=null;p.ecb=null;p.ecbCd=0;p.eHold=0;p.mudT=0;p.eRamp=null;if(p.wr)earthWrathEnd(p);}
+function earthReset(p){p.erRl=0;p.erk=EROCK.max;p.erBar=null;p.ehp=ERV.sh;p.stdB=0;p.eShT=0;p.epn=null;p.esb=null;p.aug=null;p.ramp=null;p.crush=null;p.ecb=null;p.ecbCd=0;p.eHold=0;p.mudT=0;p.eRamp=null;p.esurf=null;if(p.wr)earthWrathEnd(p);}
 
 // ---------- ท่าพื้นฐาน (คลิกซ้าย) ----------
 // BA (user 2026-11-24): no Stand. A ring of rocks floats behind the back; each shot throws one (splash), the ring refills
@@ -114,7 +115,7 @@ function earthRockSplash(pr){if(pr.splashed)return;pr.splashed=1;const o=G.playe
   emit({k:'efx',z:'erockboom',x:Math.round(pr.x),y:Math.round(pr.y),h:Math.round(pr.h*10)/10});}
 SPELLS.erockb={hit(pr){earthRockSplash(pr);}};
 function earthBasic(p,inp,dt,setCd){
-  const prev=p.eFirePrv;p.eFirePrv=inp.fire;earthRockTick(p,dt);earthBarrageTick(p,dt);if(p.erBar||p.esm||p.esmPost>G.time)return;
+  const prev=p.eFirePrv;p.eFirePrv=inp.fire;earthRockTick(p,dt);earthBarrageTick(p,dt);if(p.esurf||p.erBar||p.esm||p.esmPost>G.time)return;
   if(p.rmpAim){p.eRcLock=1;return;}if(p.rmpNoFire){if(inp.fire)return;p.rmpNoFire=0;}   // Rampart placing click must not punch
   if(p.eRcLock&&!inp.sh)p.eRcLock=0;   // right click that cancelled Rampart must be released first
   if(p.aug||p.ramp||p.ecb)return;
@@ -164,7 +165,7 @@ function earthDash(p,inp,pr,dt,setCd){
     R.env=(R.env||0)-dt;if(R.env<=0){R.env=0.1;damageEnv(p.x+Math.cos(p.ang)*30,p.y+Math.sin(p.ang)*30,60,12*ERV.env,p.id,'rock',p.z+0.5);}   // วิ่งชนบ้าน/ของพังตามทาง
     if(pr.sp||R.t<=0||p.stun>0)earthRampEnd(p,p.stun>0);
     return true;}
-  if(p.aug||p.wr)return false;
+  if(p.aug||p.wr||p.esurf)return false;
   // Shift v2 (user 2026-11-24): no Stand Rampage. In the air: tap Shift = conjure a rock, kick it forward (20 dmg) and
   // push yourself backward. On the ground: hold Shift = a rock column launches you high (reaches a Terra Isle).
   {const air=p.z>groundH(p.x,p.y,p.z)+0.3,K=EKICK;
@@ -211,7 +212,7 @@ const STONEB={v:{delay:0.45,knock:1800,wallDmg:20,wallStun:1,env:40}};
 const SMARK=defSpell(EARTH,{id:'stonemark',v:{charge:0.8,post:0.35,len:900,w:18,mark:6,win:4,need:5,stone:1},
   vn:{charge:'ชาร์จก่อนยิง (วิ)',len:'ระยะ',w:'กว้างเส้น',mark:'มาร์คอยู่ (วิ)',win:'หินแต่ละชั้นอยู่ (วิ)',need:'ชั้นที่กลายเป็นหิน',stone:'กลายเป็นหิน (วิ)'},
   role:'control',n:'Stone Mark',ic:'🪨',cd:8,d:'ชาร์จไม้ 0.8 วิ แล้วยิงเส้นสเปลหัก ๆ ถึงทันที ระยะ 900 มาร์คศัตรูคนแรก 6 วิ (ไม่มีดาเมจ)',fx:'ศัตรูที่โดนมาร์ค: หินที่ปาโดนเกาะตัวทีละชั้น (ชั้นละ 4 วิ) • ครบ 5 ชั้น = กลายเป็นหินทั้งตัว ขยับไม่ได้ 1 วิ แล้วมาร์คหาย',
-  cast(p,S){if(p.aug||p.ramp||p.wr||p.esm)return false;const c=p.esm={at:G.time};
+  cast(p,S){if(p.aug||p.ramp||p.wr||p.esm||p.esurf)return false;const c=p.esm={at:G.time};
     emit({k:'efx',z:'esmc',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});
     G.strikes.push({x:p.x,y:p.y,t:S.v.charge,fn(){if(p.esm!==c)return;p.esm=null;if(p.alive&&!p.downed)earthMarkFire(p);}});}});
 function earthMarkFire(p){const V=SMARK.v,h0=p.z+1.5,inp=p.inp||{},r=aimRay3(p,h0,V.len);let ex,ey,eh;
@@ -231,9 +232,15 @@ function earthStoneHit(t){if(!(t.stMk>G.time)||!t.alive&&t.alive!==undefined)ret
 function earthStoneSnap(t){const m=t.stMk>G.time,s=t.stoneT>G.time;if(!m&&!s)return 0;return (m?1+(t.stnS||[]).filter(x=>G.time-x<SMARK.v.win).length:0)+(s?10:0);}
 
 // ---------- สกิล 2: Mud Swamp ----------
-const MUDS=defSpell(EARTH,{id:'mudswamp',v:{range:600,r:120,warn:0.5,time:5,slow:0.5},vn:{range:'ระยะเล็ง',r:'รัศมี',warn:'วงเตือน (วิ)',time:'อยู่นาน (วิ)',slow:'ศัตรู • ความเร็ว (เท่า)'},role:'control',n:'Mud Swamp',ic:'🟤',cd:12,d:'เล็งพื้นระยะ 600 วงเตือน 0.5 วิ แล้วเป็นบ่อโคลนรัศมี 120 นาน 5 วิ (โดนเฉพาะศัตรู)',fx:'ศัตรูในโคลน: ช้าลง 50% ใช้ Dash/กระโดดไม่ได้ ขาจมโคลน • ไม่มีดาเมจ',
-  cast(p,S){if(p.aug||p.ramp)return false;const V=S.v,o=aimPoint(p,V.range),mh=surfH(p,o.x,o.y);
-    addStrike({x:o.x,y:o.y,r:V.r,t:V.warn,col:'#8a6a3a',fn(){addZone({x:o.x,y:o.y,h:mh,r:V.r,t:V.time,tick:0.15,owner:p.id,team:p.team,kind:'mud',hit(t){addSlow(t,V.slow,0.3);t.mudT=Math.max(t.mudT||0,0.3);}});}});}});
+// TDM rework (user 2026-12-04): crouch, slap the ground, mud spreads forward as a soft cone (no aim point) • no damage, slow 40%, no Dash/jump
+const MUDS=defSpell(EARTH,{id:'mudswamp',v:{len:120,ang:0.52,warn:0.38,time:5,slow:0.6},vn:{len:'กรวย • ยาว',ang:'กรวย • ครึ่งมุม (เรเดียน)',warn:'ก้มตบพื้น (วิ)',time:'อยู่นาน (วิ)',slow:'ศัตรู • ความเร็ว (เท่า)'},role:'control',n:'Mud Swamp',ic:'🟤',cd:12,d:'ก้มตบพื้น โคลนแผ่เป็นกรวยไปข้างหน้า ยาว ~6 ม. กว้าง ~60° อยู่ 5 วิ (โดนเฉพาะศัตรู)',fx:'ศัตรูในโคลน: ช้าลง 40% ใช้ Dash/กระโดดไม่ได้ ขาจมโคลน • ไม่มีดาเมจ',
+  cast(p,S){if(p.aug||p.ramp||p.esurf||p.wr)return false;const V=S.v,a=p.ang,x=p.x,y=p.y,mh=groundH(x,y,p.z);
+
+    G.strikes.push({x,y,t:V.warn,fn(){emit({k:'efx',z:'emudcone',x:Math.round(x),y:Math.round(y),h:mh,a:Math.round(a*100)/100,r:V.len,n:V.ang,t:V.time,id:p.id});
+      addZone({x,y,h:mh,r:V.len+PR,t:V.time,tick:0.15,owner:p.id,team:p.team,kind:'mudc',hit(t){if(!earthInCone(t,x,y,a,V.len,V.ang))return;addSlow(t,V.slow,0.3);t.mudT=Math.max(t.mudT||0,0.3);}});}});}});
+// target inside the cone (edge counts the body radius)
+function earthInCone(t,x,y,a,len,ang){const dx=t.x-x,dy=t.y-y,d=Math.hypot(dx,dy),r=t.r||PR;if(d>len+r)return false;if(d<r)return true;
+  let da=Math.atan2(dy,dx)-a;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<=ang+Math.asin(Math.min(1,r/d));}
 
 // ---------- สกิล 3: Tectonic Crush ----------
 // กำแพงหินคู่ขนานหน้าตัวเรา (ยาว 300 ห่างกัน 240 HP 200) • กดซ้ำก่อนคูลดาวน์ครบ = Crush (ง้าง 0.5 วิ) • ไม่กดทัน = กำแพงอยู่ต่อเป็นที่กำบังจนพัง/ร่ายคู่ใหม่
@@ -243,7 +250,7 @@ const TECT={v:{len:300,gap:240,hp:200,crush2:80,crush1:40,push:1.0,slide:0.06,kn
 const BARRAGE=defSpell(EARTH,{id:'stonebarrage',v:{gap:0.045,spread:0.09,wob:1.6,refill:1.0},
   vn:{gap:'ห่างระหว่างก้อน (วิ)',spread:'กระจาย (เรเดียน)',wob:'ส่ายกลางอากาศ',refill:'เติมเต็มวงใน (วิ)'},
   role:'finisher',n:'Stone Barrage',ic:'🪨',cd:9,d:'ปาหินทั้งวงหลังตัวออกไปรัว ๆ ตามจุดเล็ง (ส่ายนิด ๆ ไม่ตรงเป้าทุกก้อน) ก้อนละ 15 ระเบิดกระจาย • แล้ววงหินเติมเต็มใน ~1 วิ',
-  cast(p,S){if(p.aug||p.ramp||p.ecb||p.wr||p.erBar)return false;earthRockTick(p,0);p.erRl=0;const n=Math.max(1,Math.floor(p.erk||0));p.erBar={left:n,t:0};
+  cast(p,S){if(p.aug||p.ramp||p.ecb||p.wr||p.erBar||p.esurf)return false;earthRockTick(p,0);p.erRl=0;const n=Math.max(1,Math.floor(p.erk||0));p.erBar={left:n,t:0};
     emit({k:'efx',z:'erockbar',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n,id:p.id});}});
 function earthBarrageTick(p,dt){const B=p.erBar;if(!B)return;B.t-=dt;
   if(B.left>0&&B.t<=0){B.t=BARRAGE.v.gap;B.left--;p.erk=Math.max(0,(p.erk||0)-1);const V=BARRAGE.v,off=(Math.random()-0.5)*2*V.spread;
@@ -265,9 +272,9 @@ function earthCrush(p){const T=p.tec;p.crush=null;if(!T)return;
 // ---------- สกิล 4: Dust Burst ----------
 // Dust Burst replaced by Terra Isle (user 2026-11-24) — same SPELL_LIST slot; DUSTB stub keeps the old dust code parsing
 const DUSTB={v:{range:500,r:350,time:5,rWeak:200,timeWeak:3,delay:0.6,cloud:3}};
-// ---------- สกิล 4: Terra Isle — Stand ต่อยจุ่มลงพื้นตรงจุดเล็งแล้วยกเกาะหินลอยขึ้นมา (ลอยต่ำ กระโดดขึ้นได้)
+// (dormant since 2026-12-04, replaced by Rock Surf) Terra Isle — Stand ต่อยจุ่มลงพื้นตรงจุดเล็งแล้วยกเกาะหินลอยขึ้นมา (ลอยต่ำ กระโดดขึ้นได้)
 // มีคนยืนบน = เกาะค่อย ๆ ลอยสูงขึ้น • ทุกคนยืนได้ • มี HP • อยู่ 12 วิ
-const ISLE=defSpell(EARTH,{id:'terraisle',v:{range:600,r:72,h0:1.25,hMax:6.5,acc:34,vMax:15,hp:150,life:12,punch:0.15,lift:0.5,env:20},
+const ISLE=({id:'terraisle',v:{range:600,r:72,h0:1.25,hMax:6.5,acc:34,vMax:15,hp:150,life:12,punch:0.15,lift:0.5,env:20},
   vn:{range:'ระยะเล็ง',r:'เกาะ • รัศมี',h0:'เกาะ • ลอยตอนเกิด (ม.)',hMax:'เกาะ • สูงสุด (ม.)',acc:'มีคนยืน • เร่ง/เบรก (ม./วิ²)',vMax:'มีคนยืน • ความเร็วสูงสุด (ม./วิ)',hp:'เกาะ • HP',life:'อยู่นาน (วิ)'},
   role:'utility',n:'Terra Isle',ic:'🏝',cd:14,d:'ชี้จุด: พื้นแตกสั่นแป๊บนึงแล้วเกาะหินลอยขึ้นมาเอง (ลอยต่ำ กระโดดขึ้นได้) • มีคนยืนบนเกาะ = ค่อย ๆ ลอยสูงขึ้น (สูงสุด ~6.5 ม.) • ทุกคนยืนได้ บังกระสุนด้านล่าง • HP 150 อยู่ 12 วิ',
   cast(p,S){if(p.aug||p.ramp||p.ecb||p.wr)return false;const V=S.v,o=aimPoint(p,V.range),x=o.x,y=o.y,seed=(Math.random()*1e6)|0,team=p.team,id=p.id,bz=surfH(p,x,y);
@@ -276,6 +283,41 @@ const ISLE=defSpell(EARTH,{id:'terraisle',v:{range:600,r:72,h0:1.25,hMax:6.5,acc
     G.strikes.push({x,y,t:V.lift,fn(){const w=eAdd({k:'isle',x1:x-0.01,y1:y,x2:x+0.01,y2:y,r:V.r,hgt:bz+0.2,h:bz+0.2,bz,hp:V.hp,maxHp:V.hp,team,owner:id,life:V.life,seed,born:G.time});
       const o2=G.players[id];if(o2)o2.isle=w.id;damageEnv(x,y,V.r+20,V.env*ERV.env,id,'rock',0.5);
       emit({k:'efx',z:'eisleup',x:Math.round(x),y:Math.round(y),h:bz,id});}});}});
+// ---------- สกิล 4: Rock Surf (TDM rework, user 2026-12-04) — replaces Terra Isle in the same slot ----------
+// A stone slab pops under the feet, we ride it like a surfboard and charge where we aim (free 3D steering, up/down too).
+// Hits the first enemy: damage + medium ragdoll, slab breaks, we hop off. Wall / time out = slab breaks.
+const ESURF=defSpell(EARTH,{id:'rocksurf',v:{up:0.25,t:1,spd:300,turn:6,pitch:0.7,hMax:8,dmg:30,hitR:26,rag:{time:1,up:1.5,push:350},hop:7,env:20},
+  vn:{up:'แผ่นหินโผล่ (วิ)',t:'ขี่นาน (วิ)',spd:'ความเร็ว',turn:'เลี้ยวไว',pitch:'เงย/ก้มสุด (เรเดียน)',hMax:'สูงสุดจากพื้น (ม.)',dmg:'ชน • ดาเมจ',hitR:'ชน • ระยะ',hop:'กระโดดลงหลังชน'},
+  role:'mobility',n:'Rock Surf',ic:'🏄',cd:12,d:'แผ่นหินโผล่ใต้เท้า ขี่แบบโต้คลื่นพุ่งไปทางที่เล็ง 1 วิ (~15 ม.) เลี้ยวได้อิสระ ขึ้นลงได้ • ชนศัตรูคนแรก = 30 ดาเมจ ตัวปลิว 1 วิ แผ่นหินแตก เรากระโดดลง',fx:'Ragdoll: 1 วิ • ลอย 1.5 ม. • ผลัก 350 • ชนกำแพง/หมดเวลา = แผ่นหินแตก • โดนสตันระหว่างขี่ = ตกลง',
+  cast(p,S){if(p.aug||p.ramp||p.ecb||p.wr||p.esurf||p.rgT>0)return false;const d=earthSurfDir(p);
+    p.esurf={ph:0,t:ESURF.v.up,dx:d.x,dy:d.y,dz:d.z,hit:false};p.shieldOn=false;p.rmpAim=null;
+    emit({k:'efx',z:'esurfon',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(p.ang*100)/100,id:p.id});}});
+// aim direction in 3D (unit vector, z = up) • bots: flat toward where they face
+function earthSurfDir(p){const i=p.inp||{},V=ESURF.v,dx=(i.ax??p.x)-p.x,dy=(i.ay??p.y)-p.y,dist=Math.hypot(dx,dy);
+  const a=!p.bot&&dist>0.01?Math.atan2(dy,dx):p.ang,pt=!p.bot&&dist>0.01&&Number.isFinite(i.ah)?clamp(Math.atan2((i.ah-(p.z+1.2))*20,dist),-V.pitch,V.pitch):0;
+  return {x:Math.cos(a)*Math.cos(pt),y:Math.sin(a)*Math.cos(pt),z:Math.sin(pt)};}
+// every tick (from earthTick, after gravity, before the move): steer, move vertically, hit test
+function earthSurfTick(p,dt){const S=p.esurf,V=ESURF.v;if(!S)return;
+  if(!p.alive||p.downed||p.stun>0||p.rgT>0||p.frz>0){earthSurfEnd(p,0);return;}
+  S.t-=dt;p.vz=0;p.shieldOn=false;
+  const gz=groundH(p.x,p.y,p.z);
+  if(S.ph===0){p.dash=0.05;p.dashSp=1e-6;p.dashX=S.dx;p.dashY=S.dy;p.z=Math.max(p.z,gz)+0.6*dt/V.up;if(S.t<=0){S.ph=1;S.t=V.t;S.lx=p.x;S.ly=p.y;}return;}
+  // blocked by a wall last tick = slab breaks
+  if(S.lx!==undefined&&S.t<V.t-0.08){const want=V.spd*Math.hypot(S.dx,S.dy)*dt;if(want>2&&Math.hypot(p.x-S.lx,p.y-S.ly)<want*0.3){earthSurfEnd(p,2);return;}}
+  const d=earthSurfDir(p),k=1-Math.exp(-V.turn*dt);let nx=S.dx+(d.x-S.dx)*k,ny=S.dy+(d.y-S.dy)*k,nz=S.dz+(d.z-S.dz)*k;const L=Math.hypot(nx,ny,nz)||1;S.dx=nx/L;S.dy=ny/L;S.dz=nz/L;
+  p.ang=Math.atan2(S.dy,S.dx);
+  const hz=Math.hypot(S.dx,S.dy);p.dash=0.05;p.dashSp=V.spd*hz;p.dashX=hz>1e-3?S.dx/hz:0;p.dashY=hz>1e-3?S.dy/hz:0;
+  p.z=clamp(p.z+S.dz*V.spd/20*dt,gz,gz+V.hMax);if(p.z<=gz+0.01&&S.dz<0)S.dz*=0.5;
+  S.lx=p.x;S.ly=p.y;
+  // first enemy in front
+  for(const t of foesOf(p.team)){if(t.dead||t.alive===false||t.downed)continue;if(Math.hypot(t.x-p.x,t.y-p.y)>PR+(t.r||PR)+V.hitR)continue;if(Math.abs(cH(t)-(p.z+1.1))>1.8)continue;
+    S.hit=true;aoeHit(p,t,V.dmg,t=>launch(t,p.x,p.y,V.rag,p.id));damageEnv(t.x,t.y,60,V.env*ERV.env,p.id,'rock',p.z+0.5);
+    emit({k:'efx',z:'esurfhit',x:Math.round(t.x),y:Math.round(t.y),h:cH(t),id:p.id});earthSurfEnd(p,1);return;}
+  if(S.t<=0)earthSurfEnd(p,0);}
+// why: 0 time / cancel • 1 hit someone (hop off) • 2 hit a wall
+function earthSurfEnd(p,why){if(!p.esurf)return;p.esurf=null;p.esurfWhy=why;p.dash=0;p.dashSp=0;
+  if(why===1){p.vz=ESURF.v.hop;p.vx=-Math.cos(p.ang)*120;p.vy=-Math.sin(p.ang)*120;p.jumpAir=true;}
+  emit({k:'efx',z:'esurfoff',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(p.ang*100)/100,n:why,id:p.id});}
 // isle tick: grow out of the ground to h0, then rise while anyone stands on top; top = walkable (groundH), body = solid
 function earthIsleTick(dt){if(!G.eso)return;const V=ISLE.v;
   for(const w of G.eso){if(w.k!=='isle'||w.dead)continue;const age=G.time-w.born;
@@ -293,10 +335,10 @@ function earthIsleTick(dt){if(!G.eso)return;const V=ISLE.v;
 const AUGER={cd:14,v:{range:600,t2:2,t3:4.5,d1:20,d2:50,d3:120,r1:80,r2:110,r3:150,slow:0.15,cdCancel:7}};
 // ---------- สกิล 5: Rampart (ผู้ใช้ 2026-11-23 v2) — เลือกจุด (โฮโลแกรม) แล้วคลิกวาง: Stand ใหญ่โผล่ยื้อยกพื้น ~1 วิ
 // แล้วดึงกำแพงหินก้อนกลมเรียงต่อกันขึ้นมาทีเดียว (กว้าง ~10 ม. สูง ~4 ม.) บังกระสุน • ไม่มีดันแล้ว
-const RAMPART=defSpell(EARTH,{id:'rampart',v:{range:520,len:360,r:30,hgt:5.6,hp:250,life:12,lift:0.75,env:30},
+const RAMPART=defSpell(EARTH,{id:'rampart',v:{range:520,len:160,r:30,hgt:5.6,hp:150,life:6,lift:0.75,env:30},
   vn:{range:'เลือกจุด • ไกลสุด',len:'กำแพง • กว้าง',hp:'กำแพง • HP',life:'กำแพง • อยู่นาน (วิ)',lift:'หน่วงก่อนกำแพงขึ้น (วิ)'},
-  role:'control',n:'Rampart',ic:'🧱',cd:25,d:'เลือกจุดวางกำแพง (เห็นโฮโลแกรม) คลิกซ้าย = วาง • คลิกขวา/กดซ้ำ = ยกเลิก • พื้นสั่นแป๊บนึงแล้วกำแพงหินกว้าง ~18 ม. ดันขึ้นเอง สูง ~5.5 ม. ขึ้นมา บังกระสุน (HP 250, 12 วิ)',
-  cast(p,S,i){if(p.aug||p.ramp||p.ecb||p.wr)return false;if(p.rmpAim){p.rmpAim=null;return false;}
+  role:'control',n:'Rampart',ic:'🧱',cd:15,d:'เลือกจุดวางกำแพง (เห็นโฮโลแกรม) คลิกซ้าย = วาง • คลิกขวา/กดซ้ำ = ยกเลิก • พื้นสั่นแป๊บนึงแล้วกำแพงหินกว้าง ~8 ม. ดันขึ้นเอง สูง ~5.5 ม. ขึ้นมา บังกระสุน (HP 150, 6 วิ)',
+  cast(p,S,i){if(p.aug||p.ramp||p.ecb||p.wr||p.esurf)return false;if(p.rmpAim){p.rmpAim=null;return false;}
     p.rmpAim={k:SLOTK[i],t:G.time,armed:!p.inp?.fire,s0:!!p.inp?.sh,seed:(Math.random()*1e6)|0};earthRampAimUpd(p);return false;}});
 function earthRampAimUpd(p){const A=p.rmpAim,o=aimPoint(p,RAMPART.v.range);let x=o.x,y=o.y;const d=Math.hypot(x-p.x,y-p.y);
   if(d<80){x=p.x+Math.cos(p.ang)*80;y=p.y+Math.sin(p.ang)*80;}A.x=x;A.y=y;A.a=p.ang;A.bz=surfH(p,x,y);}
@@ -416,7 +458,7 @@ function updateEarth(dt){
 // สำหรับ snapshot
 // Wrath: ea[3] = 1 เลือกจุด, 2 ปาเสา, 3 ชาร์จ, 4 ดันขึ้น; ea[13] เวลาและพิกัดสำหรับท่า Stand
 function earthSnapP(p){if(!eOn(p))return undefined;const W=p.wr;
-  const ea=[p.stdB>0?Math.ceil(p.stdB):0,p.ramp?1:0,p.aug?Math.round(p.aug.t*10)/10+0.01:0,W?{aim:1,throw:2,charge:3,lift:4}[W.ph]:0,0,W?.ph==='aim'?clamp(E_WRS.aimT+WRATH_READY_T-W.t,0,E_WRS.aimT):0,0,Math.round(p.ehp||0),p.tec&&p.tec.ok?1:0,p.ecb?Math.round(p.ecb.t*10)/10+0.01:0,p.ecbCd>0?Math.ceil(p.ecbCd):0];
+  const ea=[p.stdB>0?Math.ceil(p.stdB):0,p.ramp?1:0,p.aug?Math.round(p.aug.t*10)/10+0.01:0,W?{aim:1,throw:2,charge:3,lift:4}[W.ph]:0,p.esurf?p.esurf.ph+1:0,W?.ph==='aim'?clamp(E_WRS.aimT+WRATH_READY_T-W.t,0,E_WRS.aimT):0,p.esurf?Math.round(Math.asin(clamp(p.esurf.dz,-1,1))*100)/100:0,Math.round(p.ehp||0),p.tec&&p.tec.ok?1:0,p.ecb?Math.round(p.ecb.t*10)/10+0.01:0,p.ecbCd>0?Math.ceil(p.ecbCd):0];
   const fist=p.ecb||p.epn;
   if((p.esb||fist)&&p.alive&&!p.downed&&eStand(p)){
     ea.push(null);
@@ -437,6 +479,6 @@ function earthSnapW(){return {ES:(G.eso||[]).map(w=>[w.id,{tec:0,pil:1,mound:2,d
 // ท่าพื้นฐาน + โล่ + Dash ของสาย (PBASIC ต้องอยู่ช่องที่ 6 = ลำดับใน PATHS)
 PBASIC.push({id:'b_earth',type:'erock',n:'วงหินปา',d:'วงหิน 9 ก้อนลอยหลังตัว • คลิกซ้าย/ค้าง = ปาหินทีละก้อนทุก 0.5 วิ ระเบิดกระจาย 15 ดาเมจ (รัศมี ~1.7 ม.) • คลิกขวา = มือผลักไปหน้า หินจากวง 3 ก้อนพุ่งกระจาย (ไม่แม่น) ก้อนละ 15 • ไม่ยิง = หินเติมก้อนละ 0.5 วิ • หินหมด = กางมือดึงหินขึ้นมาใหม่เต็มวงใน 1.5 วิ (เดิน/Dash/ใช้สกิลได้ แต่ปาหินไม่ได้)',
   shd:'ไม่มีโล่',
-  dsd:'Shift บนพื้น (กดค้าง) = เสาหินดันตัวพุ่งขึ้นสูง (ถึง Terra Isle ได้) ศัตรูรอบตัวกระเด็น คูลดาวน์ 8 วิ • Shift กลางอากาศ = เตะหินไปข้างหน้า 20 ดาเมจ ตัวเราถอยหลัง คูลดาวน์ 5 วิ',
+  dsd:'Shift บนพื้น (กดค้าง) = เสาหินดันตัวพุ่งขึ้นสูง ศัตรูรอบตัวกระเด็น คูลดาวน์ 8 วิ • Shift กลางอากาศ = เตะหินไปข้างหน้า 20 ดาเมจ ตัวเราถอยหลัง คูลดาวน์ 5 วิ',
   hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');},tick:earthBasic,dash:earthDash});
 SPELLS.b_earth=PBASIC[EARTH];

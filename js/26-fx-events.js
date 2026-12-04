@@ -219,6 +219,7 @@ function fx(ev,raw){   // raw = ภาพเดิมในโค้ดเท่
     case 'breath':BREATHS.push({x:ev.x,y:ev.y,a:ev.a,t:ev.t});snd('breath',ev);break;
     case 'zn':{
       const col={fire:'#ff7a2a',lava:'#ff5a1a',frost:'#8fe0ff',storm:'#ffe27a',bloom:'#ff9ad5',spore:'#b6e86a'}[ev.z]||'#ffffff';
+      if(ev.z==='mudc')break;   // Mud Cone draws itself from efx emudcone (js/47)
       if(ev.z==='mud'){earthMudZone(ev);ZV.push({x:ev.x,y:ev.y,r:ev.r,t:ev.t,kind:'mud',col:'#6b4c2c',file:true});break;}
       const own=zoneFx(ev.z,ev.x,ev.y,ev.r,ev.t,col,ev.h);
       ZV.push({x:ev.x,y:ev.y,r:ev.r,t:ev.t,kind:ev.z,col,file:own});

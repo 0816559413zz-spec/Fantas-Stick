@@ -160,7 +160,8 @@ function botPlay(p,dt,tg,c0){
     if(stand&&rdy('stonebreaker')&&d<520&&d>110)go('stonebreaker');
     else if(rdy('terraauger')&&d<560&&(slowed||roll(0.5))){const k=go('terraauger');A.augT=slowed?rnd(2.2,4.7):rnd(0.1,2.1);inp['h'+k]=1;}
     else if(stand&&rdy('tectoniccrush')&&d<320&&d>80)go('tectoniccrush');
-    else if(rdy('mudswamp')&&d>140&&d<580)go('mudswamp');
+    else if(rdy('mudswamp')&&d<130)go('mudswamp');
+    else if(rdy('rocksurf')&&d>80&&d<300)go('rocksurf');
     else if(stand&&rdy('dustburst')&&d>180&&d<500&&(hpR<0.6||roll(0.3)))go('dustburst');
     // Dash: Stand ปกติ = Rampage พุ่งชน • Stand แตก = Rock Boost หนี
     if(p.cd.dodge<=0&&!(p.dash>0)){if(stand&&d>320&&d<800&&roll(dt*0.8))dash();else if(!stand&&hpR<0.4&&d<300&&roll(dt*2))dash();}
