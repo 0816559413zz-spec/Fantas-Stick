@@ -24,7 +24,7 @@ HL.solo=async(o={})=>{
   document.getElementById('btnSolo').click();
   for(let i=0;i<40&&WD.screen!=='lobby';i++)await sleep(100);
   const G=WD.G;G.mode=o.mode;if(o.map)G.mapPick=o.map;
-  const me0=WD.G.players[WD.NET.myId];if(me0&&o.kit!==undefined){WD.setKit(me0,String(o.kit));me0.kt=me0.kit;WD.broadcastLobby();}
+  const me0=WD.G.players[WD.NET.myId];if(me0&&o.kit!==undefined){WD.setKit(me0,String(o.kit));me0.kt=me0.kit;me0.kitN=me0.kit;WD.broadcastLobby();}
   WD.hostStart();
   for(let i=0;i<80&&WD.screen!=='game';i++)await sleep(100);
   await sleep(300);HL.freeze();

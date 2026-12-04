@@ -10,7 +10,7 @@ ICONS.add('radiantsovereign');
 PATHS.push({id:'light',n:'สายแสง',ic:'✨',col:'#ffe9a8',d:'ซัพพอร์ตคู่หู — แบ่งคริสตัล 3 ชิ้นให้ตัวเองหรือเพื่อนที่ลิงก์ ยิงลำแสง ฮีลพื้นที่ วางกับดักล่องหน',
   combo:'Crystal Bond ส่งคริสตัลให้เพื่อน (กัน/ตีแรงขึ้น) • เก็บไว้เอง = ลำแสงแรงสุด • Empower Light บัฟทั้งเราและเพื่อน • Light Step วาร์ปไปหาเพื่อน ให้โล่ลดดาเมจ'});
 const LTV=PATHS[LIGHTP].v={max:3,linkR:650,linkPick:160,sendT:0.3,holdT:0.4,allyDR:0.05,allyDmg:0.05,
-  baRange:600,baCharge:0,heatT:8,heatIdle:2,heatDrain:2,ohT:2,baFloat:0,baRise:1.3,baMove:0.85,ba0:[8,0.6],ba1:[10,0.5],ba2:[14,0.4],ba3:[16,0.35],baW:[10,14,18,22],   // TDM 2026-12-04: fire at once, no hover, walk 85% while firing, more damage (2 crystals = ~5.7 s TTK)
+  baRange:600,baCharge:0,heatT:8,heatIdle:2,heatDrain:2,ohT:2,baFloat:0,baRise:1.3,baMove:0.85,ba0:[8,0.6],ba1:[4,0.2],ba2:[5,0.2],ba3:[6,0.2],baCy:0.8,baRest:0.9,baFin:[0,22,26,30],noHeat:1,baW:[10,14,18,22],   // TDM 2026-12-04: fire at once, no hover, walk 85% while firing; 0.8 s laser cycle → burst → 0.9 s rest, no heat
   shHp:[0,50,80,120],shReg:1,   // user 2026-11-25: shield back for Radiance only, less health (was 120/180/300)
   dsDist:250,dsAllyR:900,dsPick:180,dsCd:8,dsDmg:15,dsR:150,dsDR:0.3,dsDRT:2,
   prismT:0};   // 0 = ปริซึมอยู่ตลอดจนเรียกคืน/ลิงก์ใหม่ (ผู้ใช้ 2026-11-18)
@@ -28,7 +28,7 @@ function lightReset(p,restoreUlt=false){
   p.lgUltWard=null;
   if(p.lgA&&p.lgA!=='prism'){const a=G.players[p.lgA];if(a&&a.lgFrom===p.id)lightClearBond(a);}
   p.lc=LTV.max;p.lgRes=[];p.lgGd=0;p.lgA=null;p.lgPr=null;p.lgHold=0;p.lgSend=null;p.lgEmp=0;p.lgVol=null;p.lgSan=null;p.lgVeil=null;p.lgUlt=null;p.lgBaT=0;p.lgDch=1;p.lgBeam=0;
-  p.lgChg=p.lgFl=p.lgHeat=p.lgHI=p.lgOH=p.lgFiring=p.lgBeamW=0;p.lgLance=null;}
+  p.lgChg=p.lgFl=p.lgHeat=p.lgHI=p.lgOH=p.lgFiring=p.lgBeamW=0;p.lgLance=null;p.lgCy=p.lgRest=0;}
 function lightAlly(p){if(!p.lgA||p.lgA==='prism')return null;const a=G.players[p.lgA];return a&&a.alive&&!a.downed?a:null;}
 function lightLinkPos(p){if(p.lgA==='prism'&&p.lgPr)return p.lgPr;const a=lightAlly(p);return a?{x:a.x,y:a.y,h:(a.z||0)}:null;}
 function lightUnlink(p,recall=false,instant=false){
@@ -133,6 +133,7 @@ function lightBeamLength(p,len){
 }
 // เกจร้อน BA (ผู้ใช้ 2026-11-17): ยิงจริง (มีคริสตัล) 8 วิ = เต็ม (2026-11-18 เดิม 10) → คริสตัลชาร์จใหม่ 2 วิ ยิงไม่ได้ • ปล่อยยิง 2 วิ แล้วเกจค่อยลด (เต็ม→0 ใน 2 วิ)
 function lightHeatTick(p,dt){
+  if(LTV.noHeat){p.lgHeat=p.lgOH=p.lgHI=0;p.lgFiring=0;return false;}   // TDM 2026-12-04: no heat gauge, the BA cycle has its own 0.9 s rest
   const emp=p.lgEmp>G.time;if(p.lgEmpOn&&!emp){p.lgHeat=0;p.lgHI=0;}p.lgEmpOn=emp;   // Empower (ผู้ใช้ 2026-11-18): ยิงไม่ร้อนตลอดบัฟ หมดบัฟเกจกลับเป็น 0
   if(p.lgOH>0){p.lgOH-=dt;p.lgHeat=Math.max(0,p.lgOH/LTV.ohT);if(p.lgOH<=0){p.lgOH=0;p.lgHeat=0;p.lgHI=0;p.lgChg=LTV.baCharge;}p.lgFiring=0;return true;}
   if(p.lgFiring){p.lgHI=0;if(!emp)p.lgHeat=Math.min(1,(p.lgHeat||0)+dt/LTV.heatT);
@@ -160,7 +161,8 @@ function lightBasic(p,inp,dt,setCd){
   if(p.lgOH>0){p.lgChg=0;p.lgBaT=0;return;}   // ร้อนเกิน: คริสตัลกำลังชาร์จใหม่
   if(p.shieldOn||p.lgUlt||p.lgVol){p.lgChg=0;return;}
   if(Math.max(0,Math.min(3,p.lc|0))===0){lightTapShot(p,inp,dt);return;}   // ไม่มีคริสตัล = ยิงทีละคลิก
-  if(!inp.fire){p.lgBaT=0;p.lgChg=0;return;}
+  if(p.lgRest>0){p.lgRest-=dt;p.lgCy=0;p.lgFiring=1;p.lgBeamA=lightBeamAng(p);p.lgBeamP=lightBeamPitch(p);if(p.lgRest>0)return;p.lgRest=0;}   // rest over: fire again this same tick (no empty frame = no facing snap)   // rest after the final burst: still counts as firing (same walk speed, no stutter)
+  if(!inp.fire){p.lgBaT=0;p.lgChg=0;p.lgCy=0;return;}
   const n=Math.max(0,Math.min(3,p.lc|0)),T=[LTV.ba0,LTV.ba1,LTV.ba2,LTV.ba3][n],emp=p.lgEmp>G.time;
   // มีคริสตัล: ชาร์จ 1.4 วิ (ลอยขึ้น 0.5 ม. คริสตัลเรียงเป็นวงหน้าไม้) แล้วค่อยยิง • 0 ชิ้น = ยิงทันทีจากไม้ ไม่ลอย
   if(n>0&&(p.lgChg||0)<LTV.baCharge){p.lgChg=(p.lgChg||0)+dt;p.lgBeam=-1;p.lgBeamA=lightBeamAng(p);p.lgBeamP=lightBeamPitch(p);return;}
@@ -170,6 +172,12 @@ function lightBasic(p,inp,dt,setCd){
   // ไม่ทะลุศัตรู (ผู้ใช้ 2026-11-17): ลำหยุดที่ศัตรูตัวแรก ภาพปลายลำเหมือนชนกำแพง
   const tgt=lightBeamHits(p,p.lgBeamL,w,false)[0];
   if(tgt){const f=(tgt.x-p.x)*Math.cos(p.lgBeamA)+(tgt.y-p.y)*Math.sin(p.lgBeamA);p.lgBeamL=Math.max(0,(f-(tgt.r||PR)*0.7)/Math.cos(p.lgBeamP));p.lgBeamW=2;}   // 2 = ชนศัตรู (1 = ชนผนัง/พื้น)
+  // TDM 2026-12-04 cycle: 0.8 s laser (ticks every 0.2 s) → one big burst down the beam (first foe only, no knockback) → 0.9 s rest
+  p.lgCy=(p.lgCy||0)+dt;
+  if(p.lgCy>=LTV.baCy){p.lgCy=0;p.lgBaT=0;p.lgRest=LTV.baRest;
+    if(tgt)damage(tgt,LTV.baFin[n]*(emp?1+0.1*n:1),p.id,'aoe');
+    emit({k:'efx',z:'lgbafin',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(p.lgBeamA*100)/100,l:Math.round(p.lgBeamL),hit:tgt?1:p.lgBeamW?2:0,n,id:p.id});
+    return;}
   p.lgBaT-=dt;if(p.lgBaT>0)return;
   p.lgBaT=T[1]/rate;
   const hits=tgt?[tgt]:[];
@@ -229,7 +237,7 @@ function lightSnapP(p){if(!lgOn(p)&&!(p.lgN>0)&&!p.lgUltWard)return undefined;
     p.lgUlt?lightUltSnap(p.lgUlt):0,p.lgUltWard?1:0,Math.round((p.lgHeat||0)*100),p.lgOH>0?1:0,p.lgBeamW|0,p.shieldOn&&lgOn(p)?lightShieldPitch(p):0,
     lgOn(p)&&!p.lgUlt&&!p.shieldOn&&lightSlotOf(p,'crystalbond')?lightBondTarget(p)?.id??null:null,
     p.lgRes?.length?[Math.max(1,Math.ceil((p.lgRes[0]-G.time)*10)),p.lgRes.length]:0,
-    p.lgLance?Math.round((G.time-p.lgLance.t0)*100)/100:0,p.lgLance?lightLanceSnap(p.lgLance.L):0];}   // [22] Prism Lance forming: age (s), [23] lances [[hostId,slot,aimX,aimY,aimH]] (spears turn to the host's aim)   // [21] Crystal Guard: tenths until the next crystal is back, crystals missing
+    p.lgLance?Math.round((G.time-p.lgLance.t0)*100)/100:0,p.lgLance?lightLanceSnap(p.lgLance.L):0,p.lgRest>0?-Math.max(0.01,Math.round(p.lgRest/LTV.baRest*100)/100):p.lgCy>0?Math.round(p.lgCy/LTV.baCy*100)/100:0];}   // [24] BA cycle 0..1 (beam swells before the burst), <0 = resting after the burst (pose holds)   // [22] Prism Lance forming: age (s), [23] lances [[hostId,slot,aimX,aimY,aimH]] (spears turn to the host's aim)   // [21] Crystal Guard: tenths until the next crystal is back, crystals missing
 // ---------- สกิล ----------
 function lightSkillsTick(p,dt){
   lightLanceTick(p);

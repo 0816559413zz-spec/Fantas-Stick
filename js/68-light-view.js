@@ -69,7 +69,7 @@ function lgBaCore(S,on,a,b,fwd,w,now){
     const rm=c=>new THREE.MeshBasicMaterial({color:hdr(c,1.8),transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
     S.bR=[new THREE.Mesh(new THREE.TorusGeometry(1,0.06,6,48,Math.PI*1.55),rm('#ffd36a')),new THREE.Mesh(new THREE.TorusGeometry(0.72,0.045,6,40,Math.PI*1.2),rm('#fff1c0'))];for(const r of S.bR)scene.add(r);}
   if(!on){for(const r of S.bLR||[])r.visible=false;for(const r of S.mR||[])r.visible=false;}
-  S.bC.visible=S.bEnd.visible=on;for(const g of S.bSp)g.visible=on;const hitK=on?(S.bHitK|0):0,wall=hitK>0;for(const r of S.bR)r.visible=on&&!wall;
+  S.bC.visible=S.bEnd.visible=on;for(const g of S.bSp)g.visible=on;const hitK=on?(S.bHitK|0):0,wall=hitK>0;for(const r of S.bR)r.visible=false;   // TDM 2026-12-04: no rings on the laser, only on the final burst
   const bdt=Math.min(0.05,Math.max(0,(now-(S.bNow||now))/1000));S.bNow=now;lgShardTick(S,bdt);if(hitK!==1)lgWallBurn(S,null,null,0,now,bdt);if(hitK!==2&&S.hitO){lgNeon(S.hitO,0);S.hitO=null;}if(!on)return;
   const len=a.distanceTo(b),side=new THREE.Vector3().crossVectors(fwd,new THREE.Vector3(0,1,0)).normalize(),up=new THREE.Vector3().crossVectors(side,fwd).normalize();
   // ลำเต้นเป็นจังหวะ + ร้อนแล้วลำเปลี่ยน (ผู้ใช้ 2026-11-17): ใกล้เต็ม = แกนออกส้มขาว ลำสั่น ประกายร้อนแตกจากปากลำ
@@ -85,8 +85,8 @@ function lgBaCore(S,on,a,b,fwd,w,now){
   if(!S.bLR){const m=new THREE.MeshBasicMaterial({color:hdr('#ffe2a0',1.0),transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false});S.bLR=[];for(let k=0;k<3;k++){const r=new THREE.Mesh(new THREE.TorusGeometry(1,0.05,6,32),m);scene.add(r);S.bLR.push(r);}
     const mm=c=>new THREE.MeshBasicMaterial({color:hdr(c,1.15),transparent:true,opacity:0.7,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
     S.mR=[new THREE.Mesh(new THREE.TorusGeometry(1,0.045,6,40,Math.PI*1.5),mm('#ffd36a')),new THREE.Mesh(new THREE.TorusGeometry(1,0.035,6,40,Math.PI*1.2),mm('#fff1c0'))];for(const r of S.mR)scene.add(r);}
-  for(let k=0;k<S.bLR.length;k++){const r=S.bLR[k];r.visible=st>=2;if(!r.visible)continue;const u=((now/900)+k/S.bLR.length)%1;r.position.copy(a).addScaledVector(fwd,u*len);r.lookAt(r.position.clone().add(fwd));r.scale.setScalar(w*(2.2+0.6*Math.sin(u*Math.PI)));r.material.opacity=0.55*Math.sin(u*Math.PI);}
-  for(let k=0;k<2;k++){const r=S.mR[k];r.visible=st>=k+2;if(!r.visible)continue;r.position.copy(a);r.lookAt(a.clone().add(fwd));r.rotateZ((k?-1:1)*now/(k?140:200));r.scale.setScalar((0.32+0.1*k)*(0.8+0.25*st)*(1+0.06*Math.sin(now/60+k)));}
+  for(let k=0;k<S.bLR.length;k++){const r=S.bLR[k];r.visible=false;if(!r.visible)continue;const u=((now/900)+k/S.bLR.length)%1;r.position.copy(a).addScaledVector(fwd,u*len);r.lookAt(r.position.clone().add(fwd));r.scale.setScalar(w*(2.2+0.6*Math.sin(u*Math.PI)));r.material.opacity=0.55*Math.sin(u*Math.PI);}
+  for(let k=0;k<2;k++){const r=S.mR[k];r.visible=false;if(!r.visible)continue;r.position.copy(a);r.lookAt(a.clone().add(fwd));r.rotateZ((k?-1:1)*now/(k?140:200));r.scale.setScalar((0.32+0.1*k)*(0.8+0.25*st)*(1+0.06*Math.sin(now/60+k)));}
   S.bEnd.position.copy(b);const eK=(S.bSt||0)>=3?1.4:1;
   if(hitK===1){   // ชนกำแพง/พื้น (ผู้ใช้ 2026-11-17): รอยไหม้เรืองทองโตขึ้นยิ่งยิงนาน ค้าง ~1 วิหลังหยุด + แสงสาดออกเป็นพัดไปตามผนัง + ประกาย + ควันจาง
     S.bEnd.material.color.copy(hdr('#fff0c0',1.4));S.bEnd.scale.setScalar((0.5+w*1.8)*(0.85+0.25*Math.sin(now/40)));
@@ -960,7 +960,7 @@ function lightLeanPose(o,p,v,dt,ready){
   o.b.rotation.x+=L.x-rl;o.b.rotation.z+=L.z;
   {const t=performance.now()/1000,sw=LG_LEAN.sway*(.4+.6*st);   // floating legs: together, trail back with the lean, drift sideways, slow sway (no steps)
    o.legs.forEach((l,i)=>{l.rotation.x=lerp(l.rotation.x,LG_LEAN.leg*L.x+.06+sw*Math.sin(t*1.7+i*.9),.85);l.rotation.z=lerp(l.rotation.z,-LG_LEAN.legSide*L.z+(i?-.04:.04),.85);});}
-  const fire=(p.lt?.[4]|0)!==0||o.caN||o.cpT>0||o.castT>0;o.lgLeanFire=(o.lgLeanFire||0)+((fire?1:0)-(o.lgLeanFire||0))*Math.min(1,dt*14);
+  const fire=(p.lt?.[4]|0)!==0||(p.lt?.[24]||0)<0||o.caN||o.cpT>0||o.castT>0;o.lgLeanFire=(o.lgLeanFire||0)+((fire?1:0)-(o.lgLeanFire||0))*Math.min(1,dt*14);
   const k=o.lgLeanFire;if(k>.001){o.armR.rotation.x-=L.x*k;o.armL.rotation.x-=L.x*k;o.armR.rotation.z-=L.z*k;o.armL.rotation.z-=L.z*k;}}
 function lgUltVisual(o,p,S,U,alive,now,dt){
   const form=!!(U&&U[0]>1&&alive);
@@ -1410,28 +1410,29 @@ function lightFX(o,p,pz,now,dt,velocity){
     S.ohK=clamp((S.ohK||0)+(oh?dt/0.25:-dt/0.5),0,1);const sp=S.ohEnd?clamp(1-(now-S.ohEnd)/700,0,1):0;S.crSpin=(S.crSpin||0)+dt*sp*sp*28;lgCrDim(S,S.ohK,sp);}
   // ---------- คริสตัลกับตัว ----------
   while(S.cr.length<3){const c=lgCrystalMesh(1);c.name='Radiance own crystal';scene.add(c);S.cr.push(c);}
-  const beam=L[4]|0,ba=L[10]||0,shOn=L[11]|0,bp=beam!==0?(L[13]||0):0;
+  const beam=L[4]|0,ba=L[10]||0,shOn=L[11]|0,bp=beam!==0||(L[24]||0)<0?(L[13]||0):0;
   if(shOn&&o.shield)o.shield.visible=false;   // ไม่ใช้โล่ลูกแก้วปกติ (ใช้หกเหลี่ยม)
   // ท่า BA (ผู้ใช้ 2026-11-16): ตัวหันข้างเต็ม ๆ หัวหันไปทางเล็ง แขนขวากางชี้ไปทางเล็ง
-  if(beam!==0&&alive){o.g.rotation.y=Math.atan2(Math.cos(ba),Math.sin(ba));o.g.updateWorldMatrix(true,false);}
+  if((beam!==0||(L[24]||0)<0)&&alive){o.g.rotation.y=Math.atan2(Math.cos(ba),Math.sin(ba));o.g.updateWorldMatrix(true,false);}
   // ลอยขึ้นนุ่ม ๆ ฝั่งภาพ (snapshot มาเป็นช่วง ๆ ทำให้ขึ้นแบบหยุด ๆ): นับเวลาเอง แล้วอิงพื้นจาก snapshot แบบกรองนุ่ม
   if(beam!==0&&alive&&n>0){const py=o.g.position.y;o.lgFlT=Math.min(1,(o.lgFlT||0)+dt/LTV.baRise);const u=o.lgFlT,e=u*u*u*(u*(u*6-15)+10),fl=LTV.baFloat*e;
     if(o.lgY0===undefined)o.lgY0=py;else o.lgY0+=(py-fl-o.lgY0)*Math.min(1,dt*3);
     o.g.position.y=o.lgY0+fl;o.g.updateWorldMatrix(true,false);}
   else{o.lgFlT=0;o.lgY0=undefined;}   // ตัวหันตามทิศลำแสงจริงเสมอ
-  {const on=beam!==0&&alive,k=o.lgPose=(o.lgPose||0)+((on?1:0)-(o.lgPose||0))*Math.min(1,dt*(on?6:4));
+  {const kk=lgKickK(S,dt),on=(beam!==0||kk>.02||(L[24]||0)<0)&&alive,k=o.lgPose=(o.lgPose||0)+((on?1:0)-(o.lgPose||0))*Math.min(1,dt*(on?6:4));
     if(k>0.01){const LP=LGPOSE;
       const side=clamp((velocity?.lvx||0)*.055,-.23,.23)*k,forward=clamp((velocity?.lvz||0)*.065,-.23,.23)*k;
       S.leanX=lerp(S.leanX||0,forward,1-Math.exp(-12*dt));
       S.leanZ=lerp(S.leanZ||0,-side,1-Math.exp(-12*dt));
       o.b.rotation.y+=LP.body*k;
+      if(kk>0){const ks=kk*S.kick.s;o.b.rotation.y+=LGKICK.twist*ks;o.b.rotation.x+=LGKICK.back*ks;}   // final burst knocks the body back and twists it away from the shooting arm
       _lgLeanBase.copy(o.b.quaternion);
       o.b.rotation.x+=S.leanX;o.b.rotation.z+=S.leanZ;
       if(o.legs){
         o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,.14,k);
         o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,-.08,k);
       }
-      if(o.armR){o.armR.rotation.x=lerp(o.armR.rotation.x,LP.ax,k);o.armR.rotation.z=lerp(o.armR.rotation.z,LP.az-bp,k);
+      if(o.armR){o.armR.rotation.x=lerp(o.armR.rotation.x,LP.ax,k);o.armR.rotation.z=lerp(o.armR.rotation.z,LP.az-bp,k);if(kk>0){o.armR.rotation.z+=LGKICK.armZ*kk*S.kick.s;o.armR.rotation.x+=LGKICK.armX*kk*S.kick.s;}   // hand flips up from the recoil
         const ht=(L[16]||0)/100,hs=ht*ht*0.11*k;if(hs>0.002){const t=now;o.armR.rotation.x+=hs*(Math.sin(t/21)+0.6*Math.sin(t/13.7));o.armR.rotation.z+=hs*(Math.sin(t/17.3)+0.6*Math.sin(t/29));}
         o.armR.quaternion.premultiply(_lgLeanUndo.copy(o.b.quaternion).invert().multiply(_lgLeanBase));}
       o.b.updateWorldMatrix(true,true);}
@@ -1466,15 +1467,15 @@ function lightFX(o,p,pz,now,dt,velocity){
     if(S.crSnap)c.position.copy(P);else c.position.lerp(P,Math.min(1,dt*14));}
   S.crSnap=0;
   // ---------- ลำแสง ----------
-  if(!(beam>0&&alive))S.pb=0;
+  if(!(beam>0&&alive)&&!((L[24]||0)<0&&alive))S.pb=0;   // resting between bursts keeps S.pb so the first-shot kick does not replay every cycle
   if(beam>0&&alive){if(!S.beam){S.beam=lgTube(lgBeamMat(),1);S.ring=new THREE.Mesh(new THREE.TorusGeometry(0.3,0.03,8,40),new THREE.MeshBasicMaterial({color:hdr('#fff1c0',2.4),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(S.ring);}
     if(!(S.pb>0)){S.fireT=now;   // ลำแรกออก: แรงกระแทก (VFX Studio light/ba_fire) + ลำหนาพุ่งแล้วหด + จอสั่นเบา ๆ (ของเรา)
       {const q=ringC.clone().addScaledVector(fwd,-0.6),fx0=q.x/S3+MW/2,fy0=q.z/S3+MH/2;fxPlay('light/ba_fire',{x:fx0,y:fy0,h:q.y-1.3-GY(fx0,fy0),a:ba,aim:false,s:empOn?1.5:1});}if(p.id===NET.myId)shake(empOn?0.3:0.18);}
-    const kick=Math.max(0,1-(now-(S.fireT||0))/220),len=(L[9]??600)*S3,w=[0.058,0.115,0.215,0.35][Math.min(3,beam-1)]*(1+1.6*kick*kick);S.pb=beam;
+    const cy=L[24]||0,kick=Math.max(0,1-(now-(S.fireT||0))/220),len=(L[9]??600)*S3,w=[0.058,0.115,0.215,0.35][Math.min(3,beam-1)]*(1+1.6*kick*kick)*(1+0.7*cy*cy+0.12*cy*Math.sin(now/25));S.pb=beam;   // beam swells + flickers as the burst nears
     const end=o.g.position.clone().addScaledVector(up,1.35).addScaledVector(fwd,len),axis=end.clone().sub(ringC);
     const visible=axis.dot(fwd)>0.01;
-    S.ring.visible=S.beam.visible=visible;
-    if(visible){lgAim(S.beam,ringC,end);}
+    S.beam.visible=visible;S.ring.visible=false;
+    if(visible){lgAim(S.beam,ringC,end);}(S.bA||=new THREE.Vector3()).copy(ringC);(S.bB||=new THREE.Vector3()).copy(end);S.bT=now;   // last beam ends, for the final burst
     _lgBeamM.uniforms.uT.value=now/1000;S.ring.position.copy(ringC);S.ring.lookAt(ringC.clone().add(fwd));S.ring.scale.setScalar(0.8+0.25*Math.sin(now/60));
     axis.normalize();S.bWall=(L[18]|0)>0;S.bHitK=L[18]|0;S.me=o;S.bHeat=(L[16]||0)/100;S.bSt=Math.max(0,beam-1);
     lgBaCore(S,visible,ringC,end,axis,w*(empOn?1.15:1),now);
@@ -1920,6 +1921,7 @@ function lightEfx(ev){
       if(near)snd('cast_pull',ev);return true;}
     case 'lglink':case 'lgprism':FX.flashSprite(x,y,H+1.3,'#fff1c0',0.25,1.2,0.1,1);if(near)snd('buff',ev);return true;
     case 'lgunlink':FX.flashSprite(x,y,H,'#ffd36a',0.2,1,0.1,1);return true;
+    case 'lgbafin':lgBaFinal(ev,x,y,near);return true;
     case 'lgbahit':FX.flashSprite(x,y,H,'#fff1c0',0.1,0.45,0.08,0.5);return true;
     case 'lgvolwarn':lgGroundWarning(x,y,H,ev.r*S3,ev.t);return true;
     case 'lgvol':{   // Shard Volley: คริสตัลหมุนเข้าปลายไม้ (0.15 วิ) → ชี้ไม้ → แวบไปจุด (ตัวใหญ่) → หมุนชาร์จเร็วขึ้น/สว่างขึ้น + วงเตือนพื้น
@@ -2312,3 +2314,39 @@ function lgLanceBoom(x,y,h,r){
   lgGuardShatter(lgWorld(x,y,gh),{r:R*.55,cy:.4,shards:26,outT:.75});   // hex crystal shards thrown out
   FX.flashSprite(x,y,h,'#fff1c0',.22,1.6,.12,2.4);FX.flashSprite(x,y,gh+.3,'#ffd27a',.4,R*1.1,.18,1.4);
   burst(x,y,'#ffd47a',36,380,.5,2.2,{h,vh:[2,8],g:9});burst(x,y,'#ffffff',14,240,.3,1.6,{h,vh:[0,4],g:5});}
+// ---------- BA final burst (TDM 2026-12-04): after 0.8 s of laser one thick beam blasts down the same line ----------
+// glow tube: bright where it faces the camera, soft fade to the edges (no hard band), light streaks racing forward
+const LG_FIN_VS='varying vec2 q;varying float fc;void main(){q=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);fc=abs(dot(n,normalize(-mv.xyz)));gl_Position=projectionMatrix*mv;}';
+const LG_FIN_FS=`uniform float op,t;uniform vec3 col;varying vec2 q;varying float fc;
+void main(){float st=.65+.35*sin(q.y*40.-t*90.+sin(q.x*31.4)*2.),a=pow(fc,1.6)*st;vec3 c=mix(col,vec3(1.,.97,.88),pow(fc,4.))*1.5;gl_FragColor=vec4(c,op*a*.65);}`;
+const LG_FIN={T:.42,w:[.3,.36,.48,.62],col:'#ffd86b',rings:[0,5,7,9],ringT:.17,ringGap:.028};
+// recoil (more crystals = harder): s = 0.55 + 0.3 per crystal • curve = sharp hit then eases home
+const LGKICK={armZ:-.85,armX:0,back:-.42,twist:-.85,decay:4.2,rise:24,dur:1.1};   // rise: snaps up over ~3 frames (1 frame read as a glitch)
+function lgKickK(S,dt){const K=S.kick;if(!K)return 0;K.t+=dt;if(K.t>LGKICK.dur){S.kick=null;return 0;}return Math.exp(-K.t*LGKICK.decay)*(1-Math.exp(-K.t*LGKICK.rise));}
+let _lgRingGeo=null;
+let _lgFinM=null,_lgFinC=null;
+function lgBaFinal(ev,x,y,near){const s=LGV.st.get(ev.id),D=LG_FIN,n=Math.max(1,Math.min(3,ev.n|0));
+  let A,B;if(s&&s.bA&&s.bA.distanceTo(lgWorld(x,y,(ev.h||0)+1.35))<3){A=s.bA.clone();B=s.bB.clone();}
+  else{const a=ev.a||0;A=lgWorld(x+Math.cos(a)*14,y+Math.sin(a)*14,(ev.h||0)+1.35);B=lgWorld(x+Math.cos(a)*(ev.l||600),y+Math.sin(a)*(ev.l||600),(ev.h||0)+1.35);}
+  _lgFinM||=new THREE.ShaderMaterial({uniforms:{op:{value:1},t:{value:0},col:{value:new THREE.Color(D.col)}},vertexShader:LG_FIN_VS,fragmentShader:LG_FIN_FS,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
+  _lgFinC||=new THREE.MeshBasicMaterial({color:hdr('#fffbe8',3),transparent:true,depthWrite:false,toneMapped:false});
+  const glow=lgTube(_lgFinM.clone(),1),core=lgTube(_lgFinC.clone(),1);lgAim(glow,A,B);lgAim(core,A,B);
+  const W=D.w[n],len=A.distanceTo(B),dir=B.clone().sub(A).normalize();
+  if(s)s.kick={t:0,s:.55+.3*n};
+  // rings racing from the hand to the far end (soft gaussian band, fades both sides)
+  _lgRingGeo||=new THREE.CircleGeometry(1,48);_lgRingGeo.userData.keep=true;
+  const NR=D.rings[n];for(let i=0;i<NR;i++){const u={op:{value:0},rv:{value:.78},bw:{value:.1},col:{value:new THREE.Color(i%2?'#fff2c8':'#ffc85a')}};
+    const m=new THREE.Mesh(_lgRingGeo,new THREE.ShaderMaterial({uniforms:u,vertexShader:LG_WAVE_VS,fragmentShader:LG_WAVE_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false}));
+    m.renderOrder=6;m.visible=false;scene.add(m);const t0=i*D.ringGap,T=D.ringT;
+    LGV.fx.push({t:0,max:t0+T,fresh:true,fn:k=>{const tt=k*(t0+T)-t0;if(tt<0)return;const v=tt/T,e=1-(1-v)**2;m.visible=true;
+      m.position.copy(A).addScaledVector(dir,len*e);m.lookAt(m.position.clone().add(dir));m.scale.setScalar(W*(1.25+.9*v)*(1-.2*i/NR));
+      u.op.value=(v<.15?v/.15:1-(v-.15)/.85)*.75;},end:()=>{scene.remove(m);m.material.dispose();}});}
+  LGV.fx.push({t:0,max:D.T,fresh:true,fn:k=>{const e=k<.12?k/.12:1-(k-.12)/.88,ww=W*(k<.12?1-(1-k/.12)**3:Math.pow(1-(k-.12)/.88,1.6));   // slams open, thins out
+    glow.scale.set(ww,ww,len);core.scale.set(ww*.38,ww*.38,len);glow.material.uniforms.op.value=e;glow.material.uniforms.t.value=k*D.T;core.material.opacity=Math.min(1,1.4*e);},
+    end:()=>{for(const m of [glow,core]){scene.remove(m);m.material.dispose();}}});
+  const ax=A.x/S3+MW/2,ay=A.z/S3+MH/2,bx=B.x/S3+MW/2,by=B.z/S3+MH/2,bh=B.y-GY(bx,by);
+  FX.flashSprite(ax,ay,A.y-GY(ax,ay),'#fff3c4',.2,1.6+.5*n,.12,2.2);   // muzzle flash
+  for(let i=1;i<=4;i++){const q=A.clone().addScaledVector(dir,len*i/5),qx=q.x/S3+MW/2,qy=q.z/S3+MH/2;burst(qx,qy,i%2?'#ffe08a':'#ffffff',3+n,160,.3,1.4,{h:q.y-GY(qx,qy),vh:[-1,3],g:3});}   // sparks shed along the beam
+  if(ev.hit){FX.flashSprite(bx,by,bh,'#fff1c0',.2,2.2,.12,2.2);burst(bx,by,'#ffd47a',22,320,.4,1.8,{h:bh,vh:[1,6],g:8});burst(bx,by,'#ffffff',8,200,.25,1.3,{h:bh,vh:[0,3],g:4});
+    lgLanceWave(bx,by,bh-.2,1.6+.4*n,.32,.08,'#fff2c8');}   // ring of light where it lands
+  if(near&&ev.id===NET.myId)shake(.25+.1*n);if(near)snd('break',ev);}
