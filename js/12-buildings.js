@@ -342,6 +342,7 @@ function killProj(pr){if(pr.type==='wshp'&&!pr.dead){pr.dead=true;if(pr.life>0)w
   if(pr.dead)return;
   pr.dead=true;
   if(pr.type==='nature_pea'){naturePeaSplash(pr);return;}
+  if(pr.type==='lglance'){lightLanceBoom(pr);return;}   // Light Prism Lance bursts on walls / ground / end of range too
   if(pr.type==='efist'||pr.type==='efistc'){earthFistBreak(pr);return;}
   if(pr.sp==='erockb'){earthRockSplash(pr);return;}   // Earth rock (BA / Stone Barrage) bursts on the ground too
   if(pr.type==='fire')explode(pr);

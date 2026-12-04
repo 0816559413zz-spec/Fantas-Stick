@@ -10,7 +10,7 @@ ICONS.add('radiantsovereign');
 PATHS.push({id:'light',n:'สายแสง',ic:'✨',col:'#ffe9a8',d:'ซัพพอร์ตคู่หู — แบ่งคริสตัล 3 ชิ้นให้ตัวเองหรือเพื่อนที่ลิงก์ ยิงลำแสง ฮีลพื้นที่ วางกับดักล่องหน',
   combo:'Crystal Bond ส่งคริสตัลให้เพื่อน (กัน/ตีแรงขึ้น) • เก็บไว้เอง = ลำแสงแรงสุด • Empower Light บัฟทั้งเราและเพื่อน • Light Step วาร์ปไปหาเพื่อน ให้โล่ลดดาเมจ'});
 const LTV=PATHS[LIGHTP].v={max:3,linkR:650,linkPick:160,sendT:0.3,holdT:0.4,allyDR:0.05,allyDmg:0.05,
-  baRange:600,baCharge:0.6,heatT:8,heatIdle:2,heatDrain:2,ohT:2,baFloat:0.5,baRise:1.3,baMove:0.7,ba0:[5,1.0],ba1:[7,0.5],ba2:[12,0.5],ba3:[15,0.4],baW:[10,14,18,22],
+  baRange:600,baCharge:0,heatT:8,heatIdle:2,heatDrain:2,ohT:2,baFloat:0,baRise:1.3,baMove:0.85,ba0:[8,0.6],ba1:[10,0.5],ba2:[14,0.4],ba3:[16,0.35],   // TDM 2026-12-04: fire at once, no hover, walk 85% while firing, more damage (2 crystals = ~5.7 s TTK)baW:[10,14,18,22],
   shHp:[0,50,80,120],shReg:1,   // user 2026-11-25: shield back for Radiance only, less health (was 120/180/300)
   dsDist:250,dsAllyR:900,dsPick:180,dsCd:8,dsDmg:15,dsR:150,dsDR:0.3,dsDRT:2,
   prismT:0};   // 0 = ปริซึมอยู่ตลอดจนเรียกคืน/ลิงก์ใหม่ (ผู้ใช้ 2026-11-18)
@@ -28,7 +28,7 @@ function lightReset(p,restoreUlt=false){
   p.lgUltWard=null;
   if(p.lgA&&p.lgA!=='prism'){const a=G.players[p.lgA];if(a&&a.lgFrom===p.id)lightClearBond(a);}
   p.lc=LTV.max;p.lgRes=[];p.lgGd=0;p.lgA=null;p.lgPr=null;p.lgHold=0;p.lgSend=null;p.lgEmp=0;p.lgVol=null;p.lgSan=null;p.lgVeil=null;p.lgUlt=null;p.lgBaT=0;p.lgDch=1;p.lgBeam=0;
-  p.lgChg=p.lgFl=p.lgHeat=p.lgHI=p.lgOH=p.lgFiring=p.lgBeamW=0;}
+  p.lgChg=p.lgFl=p.lgHeat=p.lgHI=p.lgOH=p.lgFiring=p.lgBeamW=0;p.lgLance=null;}
 function lightAlly(p){if(!p.lgA||p.lgA==='prism')return null;const a=G.players[p.lgA];return a&&a.alive&&!a.downed?a:null;}
 function lightLinkPos(p){if(p.lgA==='prism'&&p.lgPr)return p.lgPr;const a=lightAlly(p);return a?{x:a.x,y:a.y,h:(a.z||0)}:null;}
 function lightUnlink(p,recall=false,instant=false){
@@ -106,7 +106,7 @@ function lightTick(p,dt){
   if(p.shieldOn&&p.lc<=0){p.shieldOn=false;}
   // Always hover at BA float height (user 2026-11-23): walking, standing, landing from a fall all settle at +baFloat
   const g=p.alive&&!p.downed&&!p.fly&&!p.lgUlt&&!(p.vz>0.5)?groundH(p.x,p.y,p.z):null;
-  if(g!==null&&p.z<=g+LTV.baFloat+0.02){if(!(p.lgFl>0)&&p.z>g+0.1)p.lgFl=1;p.lgFl=Math.min(1,(p.lgFl||0)+dt/LTV.baRise);const u=p.lgFl,e=u*u*u*(u*(u*6-15)+10);p.z=g+LTV.baFloat*e;p.vz=0;p.hover=0.15;}
+  if(g!==null&&LTV.baFloat>0&&p.z<=g+LTV.baFloat+0.02){if(!(p.lgFl>0)&&p.z>g+0.1)p.lgFl=1;p.lgFl=Math.min(1,(p.lgFl||0)+dt/LTV.baRise);const u=p.lgFl,e=u*u*u*(u*(u*6-15)+10);p.z=g+LTV.baFloat*e;p.vz=0;p.hover=0.15;}
   else p.lgFl=0;
   lightHeatTick(p,dt);   // เกจร้อน BA เดินทุกเฟรม (ตอนกางโล่ด้วย)
   lightSkillsTick(p,dt);
@@ -221,15 +221,18 @@ function lightDash(p,inp,pr,dt,setCd){
 // ดาเมจ: คริสตัลกับคู่หู = กัน/ตีแรง 5% ต่อชิ้น • Light Step ลดดาเมจ 30% 2 วิ (เรียกจาก damage js/12)
 function lightDmgOut(src){if(!(src&&src.lgN>0))return 1;const o=src.lgFrom&&G.players[src.lgFrom],emp=o&&o.lgEmp>G.time?LT_EM.allyPct:0;return 1+(LTV.allyDmg+emp)*src.lgN;}   // Empower (ผู้ใช้ 2026-11-18): เพื่อนตีแรงเพิ่มอีก 5%/คริสตัลตอนบัฟ
 function lightDmgIn(t){let k=1;if(t.lgN>0)k*=1-LTV.allyDR*t.lgN;if(t.lgDR>G.time)k*=1-LTV.dsDR;if(t.lgUltWard)k*=1-LT_UL.dr;return k;}
+function lightLanceSnap(L){return L.map(([hid,slot])=>{const h=G.players[hid];if(!h)return [hid,slot,0,0,0];const A=lightLanceAim(h);return [hid,slot,Math.round(A.x),Math.round(A.y),A.h==null?-1:Math.round(A.h*10)/10];});}
 function lightSnapP(p){if(!lgOn(p)&&!(p.lgN>0)&&!p.lgUltWard)return undefined;
   const pos=lgOn(p)?lightLinkPos(p):null,a=lgOn(p)?lightAlly(p):null;
   return [lgOn(p)?(p.lgUlt?LTV.max:p.lc|0):0,a?a.id:p.lgA==='prism'?'P':0,pos?[Math.round(pos.x),Math.round(pos.y)]:0,p.lgN|0,p.lgBeam|0,p.lgEmp>G.time?1:0,p.lgDch>=1?1:0,
     p.lgSan?[Math.round(p.lgSan.x),Math.round(p.lgSan.y),p.lgSan.n|0]:0,p.lgVeil&&p.lgVeil.wind<=0?[Math.round(p.lgVeil.x),Math.round(p.lgVeil.y),Math.round(p.lgVeil.t*10),Math.round(p.lgVeil.h*100)]:0,p.lgBeamL|0,Math.round((p.lgBeamA||p.ang||0)*100)/100,p.shieldOn?1:0,Math.round((p.lgChg||0)*100)/100,Math.round((p.lgBeamP||0)*100)/100,
     p.lgUlt?lightUltSnap(p.lgUlt):0,p.lgUltWard?1:0,Math.round((p.lgHeat||0)*100),p.lgOH>0?1:0,p.lgBeamW|0,p.shieldOn&&lgOn(p)?lightShieldPitch(p):0,
     lgOn(p)&&!p.lgUlt&&!p.shieldOn&&lightSlotOf(p,'crystalbond')?lightBondTarget(p)?.id??null:null,
-    p.lgRes?.length?[Math.max(1,Math.ceil((p.lgRes[0]-G.time)*10)),p.lgRes.length]:0];}   // [21] Crystal Guard: tenths until the next crystal is back, crystals missing
+    p.lgRes?.length?[Math.max(1,Math.ceil((p.lgRes[0]-G.time)*10)),p.lgRes.length]:0,
+    p.lgLance?Math.round((G.time-p.lgLance.t0)*100)/100:0,p.lgLance?lightLanceSnap(p.lgLance.L):0];}   // [22] Prism Lance forming: age (s), [23] lances [[hostId,slot,aimX,aimY,aimH]] (spears turn to the host's aim)   // [21] Crystal Guard: tenths until the next crystal is back, crystals missing
 // ---------- สกิล ----------
 function lightSkillsTick(p,dt){
+  lightLanceTick(p);
   const V=p.lgVol;   // Shard Volley: คริสตัลหยุดที่จุด → หมุนชาร์จ → ระเบิด → บินกลับ
   if(V){V.t+=dt;V.b=V.b|0;V.warned=V.warned|0;
     while(V.warned<V.pts.length&&V.t>=LT_VO.wind+V.warned*LT_VO.step){
@@ -570,9 +573,43 @@ const LT_BOND=defSpell(LIGHTP,{id:'crystalbond',v:{},role:'support',n:'Crystal B
 const LT_VO={wind:0.4,step:0.7,charge:1.4,dmg:30,back:0.8};   // old Shard Volley timings (volley tick/view left in place, nothing casts it now)
 // Crystal Guard (passive, user 2026-12-03, replaces Shard Volley): Light or the bonded friend drops below 30% HP (whoever first) while
 // holding a crystal → 1 crystal breaks into a hex dome: no damage 2 s + 30% speed 5 s • that crystal is gone 10 s • cd 20 s on the card
-const LT_GD=defSpell(LIGHTP,{id:'crystalguard',v:{hp:0.3,inv:2,spd:0.3,spdT:5,res:10,cd:20},vn:{hp:'เลือดต่ำกว่า (สัดส่วน)',inv:'โดมกันดาเมจ (วิ)',spd:'เร็วขึ้น',spdT:'เร็วขึ้นนาน (วิ)',res:'คริสตัลกลับมาใน (วิ)',cd:'คูลดาวน์ (วิ)'},role:'support',n:'Crystal Guard',ic:'🛡️',cd:20,passive:1,
-  d:'Passive (ไม่ต้องกด): เราหรือเพื่อนที่ Bond เลือดต่ำกว่า 30% (ใครก่อนได้ก่อน) และคนนั้นถือคริสตัลอยู่ = คริสตัล 1 ชิ้นแตกเป็นโดมหกเหลี่ยม ไม่โดนดาเมจ 2 วิ + เร็วขึ้น 30% 5 วิ • คริสตัลชิ้นนั้นหาย 10 วิ • คูลดาวน์ 20 วิ',
-  cast(){return false;}}).v;
+const LT_GD={hp:0.3,inv:2,spd:0.3,spdT:5,res:10,cd:20};   // Crystal Guard is dormant since 2026-12-04 (TDM): its kit slot is Prism Lance now
+// Prism Lance (TDM 2026-12-04, user: "1 lance, very bright neon light, spawns with an animation beside you and shoots out by itself to
+// where you aim after 2 s, splash explodes as a dome"; numbers by Claude): a lance of light forms beside the caster's right shoulder,
+// after `wind` s it flies to the crosshair point and bursts into a hex dome. Damage = dmg + perC × crystals held at launch. No ragdoll.
+// Caster can move / attack / cast while it forms.
+const LT_LN=defSpell(LIGHTP,{id:'prismlance',v:{wind:2,dmg:25,r:110,spd:1500,range:900,side:34,up:3},
+  vn:{wind:'เกิดจนยิง (วิ)',dmg:'ดาเมจระเบิด/หอก',r:'รัศมีโดมระเบิด',spd:'ความเร็ว',range:'ระยะ',side:'ห่างไหล่',up:'ความสูงเกิด (ม.)'},
+  role:'damage',n:'Prism Lance',ic:'🔱',cd:8,
+  d:'หอกแสงนีออน 1 อันต่อคริสตัล 1 ชิ้น: คริสตัลที่ถือ = หอกข้างเรา เล็งตามเคอร์เซอร์เรา • คริสตัลที่ส่งให้เพื่อน = หอกข้างเพื่อน เล็งตามเพื่อน • หมุนก่อตัว ครบ 2 วิพุ่งไปจุดเล็ง ระเบิดเป็นโดมแสงรัศมี 110 หอกละ 25 ดาเมจ • ไม่มีคริสตัลเลย = ใช้ไม่ได้ • ระหว่างรอขยับ/ยิง/ใช้สกิลอื่นได้',
+  cast(p,S){if(p.lgLance||p.lgUlt)return false;const L=lightLanceSlots(p);if(!L.length)return false;
+    p.lgLance={t0:G.time,L};emit({k:'efx',z:'lglance',x:Math.round(p.x),y:Math.round(p.y),h:p.z,t:S.v.wind,id:p.id});}}).v;
+PDEF.lglance={spd:1500,r:16,dmg:25,life:0.6,col:'#fff6c8'};
+// lance slots round a host (lateral units, height m): right, left, high centre. One lance per crystal: held = beside me, sent to the bonded friend = beside them
+const LT_LNS=[[1,0],[-1,0],[0,1.6]];
+function lightLanceSlots(p){const out=[],n=Math.max(0,Math.min(3,p.lc|0));for(let i=0;i<n;i++)out.push([p.id,i]);
+  const a=lightAlly(p);if(a&&a.alive!==false&&!a.downed)for(let i=0,m=Math.max(0,Math.min(3,a.lgN|0));i<m;i++)out.push([a.id,i]);
+  return out;}
+function lightLanceAim(h){const V=LT_LN,i=h.inp||{};   // host's own aim (cursor point), else straight ahead
+  return {x:Number.isFinite(i.ax)?i.ax:h.x+Math.cos(h.ang)*V.range,y:Number.isFinite(i.ay)?i.ay:h.y+Math.sin(h.ang)*V.range,h:Number.isFinite(i.ah)?i.ah:null};}
+function lightLanceOrigin(h,slot){const V=LT_LN,q=LT_LNS[slot]||LT_LNS[0],a=h.ang,c=Math.cos(a),s=Math.sin(a);return {x:h.x-s*V.side*q[0],y:h.y+c*V.side*q[0],h:(h.z||0)+V.up+q[1]};}
+function lightLanceFire(p){const V=LT_LN,L=p.lgLance.L;p.lgLance=null;
+  for(const [hid,slot] of L){const h=G.players[hid];if(!h||h.alive===false||h.downed)continue;
+    const o=lightLanceOrigin(h,slot),A=lightLanceAim(h),th=A.h??o.h;
+    const pr=shoot(p,'lglance',{sp:'lglance',dmg:V.dmg,quiet:1,life:V.range/V.spd,noImpact:1,spd:V.spd});if(!pr)continue;
+    pr.x=o.x;pr.y=o.y;pr.h=o.h;const dx=A.x-o.x,dy=A.y-o.y,dd=Math.hypot(dx,dy)||1;
+    // flight time over the ground distance → vertical speed that ends on the aim point (same rule as normal shots)
+    pr.vx=dx/dd*V.spd;pr.vy=dy/dd*V.spd;pr.vh=dd>40?clamp((th-o.h)/(dd/V.spd),-V.spd/30,V.spd/30):0;
+    emit({k:'efx',z:'lglancego',x:Math.round(o.x),y:Math.round(o.y),h:Math.round(o.h*100)/100,a:Math.round(Math.atan2(dy,dx)*100)/100,id:p.id});}}
+function lightLanceBoom(pr){if(pr.lgB)return;pr.lgB=1;const R=LT_LN.r;
+  emit({k:'efx',z:'lglboom',x:Math.round(pr.x),y:Math.round(pr.y),h:Math.round(pr.h*100)/100,r:R,id:pr.owner});
+  for(const t of foesOf(pr.team)){if(t.dead||t.alive===false||t.downed)continue;
+    if(Math.hypot(t.x-pr.x,t.y-pr.y)>R+(t.r||PR)||Math.abs(cH(t)-pr.h)>R/20+1.2)continue;
+    if(natureTrace(pr,t,pr.h,cH(t),pr.team,true))continue;damage(t,pr.dmg,pr.owner,'aoe');}}
+SPELLS.lglance={hit(pr){lightLanceBoom(pr);}};
+function lightLanceTick(p){const L=p.lgLance;if(!L)return;
+  if(!p.alive||p.downed||p.lgUlt){p.lgLance=null;emit({k:'efx',z:'lglancex',id:p.id,x:Math.round(p.x),y:Math.round(p.y),h:p.z});return;}
+  if(G.time-L.t0>=LT_LN.wind)lightLanceFire(p);}
 function lightGuardOwner(t){if(t.pathIdx===LIGHTP&&lightSlotOf(t,'crystalguard'))return t;
   const o=t.lgFrom&&G.players[t.lgFrom];return o&&o.lgA===t.id&&lightSlotOf(o,'crystalguard')?o:null;}
 function lightGuardHit(t,amt){   // from damage (js/12) before HP drops: true = this hit is blocked
@@ -588,13 +625,13 @@ function lightGuardHit(t,amt){   // from damage (js/12) before HP drops: true = 
 const LT_EM=defSpell(LIGHTP,{id:'empowerlight',v:{t:6,ally:5,icd:0.5,allyPct:0.05},vn:{t:'บัฟนาน (วิ)',ally:'เพื่อน • ดาเมจโบนัส/คริสตัล',icd:'เพื่อน • โบนัสทุก (วิ)',allyPct:'เพื่อน • ตีแรงขึ้น %/คริสตัล ตอนบัฟ'},role:'support',n:'Empower Light',ic:'✊',cd:12,
   d:'6 วิ: ลำแสงเรายิงถี่ +10% กว้าง +15% ยาว +50 ต่อคริสตัลที่ถือ • เพื่อนที่ลิงก์: ตอนตีโดน คริสตัลยิงกระสุนแสงโค้งตาม +5 ดาเมจต่อชิ้น (ทุก 0.5 วิ)',
   cast(p,S){p.lgEmp=G.time+S.v.t;const a=lightAlly(p);if(a)a.lgEmpT=G.time+S.v.t;emit({k:'efx',z:'lgemp',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id,t:a?a.id:undefined});}}).v;
-const LT_SC=defSpell(LIGHTP,{id:'sanctumcrystal',v:{range:400,t:8,r:200,rUp:25,heal:3},vn:{rUp:'รัศมีเพิ่ม/คริสตัลที่เพิ่ม',range:'ยิงได้ไกล',t:'วงอยู่ (วิ)',r:'รัศมีฮีล',heal:'ฮีล/วิ ต่อคริสตัล'},role:'support',n:'Sanctum Crystal',ic:'🔆',cd:20,
+const LT_SC=defSpell(LIGHTP,{id:'sanctumcrystal',v:{range:400,t:8,r:200,rUp:25,heal:3},vn:{rUp:'รัศมีเพิ่ม/คริสตัลที่เพิ่ม',range:'ยิงได้ไกล',t:'วงอยู่ (วิ)',r:'รัศมีฮีล',heal:'ฮีล/วิ ต่อคริสตัล'},role:'support',n:'Sanctum Crystal',ic:'🔆',cd:15,
   d:'ชี้ไม้ลงจุด คริสตัลพุ่งโค้งปักพื้น (ไกล 400) คริสตัลแสงใหญ่ลอยขึ้น ฮีลเราและเพื่อนรัศมี 200 วิละ 3 ต่อคริสตัล • กดซ้ำ = เพิ่มคริสตัลเข้าวง • อยู่ 8 วินับจากชิ้นแรก • กดค้าง = เรียกคืน',
   toggle(p){const Z=p.lgSan;if(!Z)return false;if(p.lc>0){p.lc--;Z.n++;emit({k:'efx',z:'lgsanadd',x:Math.round(p.x),y:Math.round(p.y),h:p.z+1.4,x2:Math.round(Z.x),y2:Math.round(Z.y),h2:Z.h,id:p.id});}return true;},
   cast(p,S){if(p.lc<=0)return false;const [x,y,h]=lightAimPt(p,S.v.range);p.lc--;p.lgSan={x,y,h,n:1,t:S.v.t};emit({k:'efx',z:'lgsan',x:Math.round(x),y:Math.round(y),h,r:S.v.r,id:p.id});}}).v;
 const LT_VS_RELEASE=0.58,LT_VS_TRAVEL=0.3;
-const LT_VS_S=defSpell(LIGHTP,{id:'veiledshard',v:{t:5,r:300,dmg:6,tick:0.5,slow:0.3},vn:{t:'อยู่นาน (วิ)',r:'รัศมี',dmg:'ดาเมจต่อครั้ง',tick:'ตีทุก (วิ)',slow:'ช้า (สัดส่วน)'},role:'control',n:'Shard Storm',ic:'🌀',cd:12,
-  d:'วางพายุใบมีดคริสตัลลงพื้นตรงเพื่อนที่ Bond อยู่ (ไม่มี Bond = ที่ตัวเรา) • หลังผลึกตก วงอยู่กับที่ 5 วิ รัศมี 300 • ศัตรูในวงโดน 6 ดาเมจทุก 0.5 วิ + ช้า 30%',
+const LT_VS_S=defSpell(LIGHTP,{id:'veiledshard',v:{t:2.5,r:220,dmg:12,tick:0.5,slow:0.3},vn:{t:'อยู่นาน (วิ)',r:'รัศมี',dmg:'ดาเมจต่อครั้ง',tick:'ตีทุก (วิ)',slow:'ช้า (สัดส่วน)'},role:'control',n:'Shard Storm',ic:'🌀',cd:12,
+  d:'วางพายุใบมีดคริสตัลลงพื้นตรงเพื่อนที่ Bond อยู่ (ไม่มี Bond = ที่ตัวเรา) • หลังผลึกตก พายุอยู่กับที่ 2.5 วิ รัศมี 220 • ศัตรูในวงโดน 12 ดาเมจทุก 0.5 วิ + ช้า 30%',
   cast(p,S){const a=lightAlly(p),c=a||p;p.lgVeil={x:c.x,y:c.y,h:c.z||0,wind:LT_VS_RELEASE+LT_VS_TRAVEL,t:S.v.t,k:0};emit({k:'efx',z:'lgveil',x:Math.round(c.x),y:Math.round(c.y),h:c.z||0,r:S.v.r,id:p.id,t:a?a.id:undefined});}});
 const LT_VS=LT_VS_S.v;
 // user 2026-11-25: 10 s, beams held 2x (1.4 s) but 8 dmg / 0.2 s, beam hitbox 30, finish 50 dmg r 400 with a longer charge + beam,
@@ -617,7 +654,7 @@ const LT_UL=defSpell(LIGHTP,{id:'radiantsovereign',v:{t:10,shield:75,dr:0.3,cast
     p.lgUlt={phase:1,t:S.v.t,cast:S.v.cast,ally:a.id,arm:1,burst:0,rest:0,wind:0,home:{x:p.x,y:p.y,h:p.z},xsh:0,xHp:S.v.xCap,xBrk:0,xStun:0};
     emit({k:'efx',z:'lgult',x:p.x,y:p.y,h:p.z,id:p.id,t:a.id});
   }}).v;
-PATHS[LIGHTP].def=['crystalbond','crystalguard','empowerlight','sanctumcrystal'];
+PATHS[LIGHTP].def=['crystalbond','prismlance','empowerlight','sanctumcrystal'];
 // คู่หูตีโดนตอน Empower Light: คริสตัลยิงกระสุนแสงโค้งตาม (โบนัส 5/ชิ้น ทุก 0.5 วิ) — เรียกจาก damage (js/12)
 function lightAllyHit(src,t){if(!src||!(src.lgEmpT>G.time)||!(src.lgN>0)||src.lgEmpCd>G.time||src===t)return;src.lgEmpCd=G.time+LT_EM.icd;
   const n=src.lgN,from=src.lgFrom;emit({k:'efx',z:'lgbolt',x:Math.round(src.x),y:Math.round(src.y),h:(src.z||0)+1.6,x2:Math.round(t.x),y2:Math.round(t.y),h2:cH(t),n,id:src.id});

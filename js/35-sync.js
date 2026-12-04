@@ -1154,6 +1154,7 @@ function makeProj(col,t,left=false){
   const fm=modelInst('proj_'+t);if(fm){fm.traverse(m=>{if(m.isMesh)m.castShadow=false;});g.add(fm);o.fileModel=fm;}
   // ลูกไฟชาร์จ / Kindle: ลูกไฟ shader (เปลวไหลไปด้านหลัง) + กรวยหางไฟ
   if(t==='erock'||t==='eslab'||t==='ekr'||t==='esrock'||t==='flak'||t.startsWith('efist')){earthProjMesh(o,t,left);if(t==='flak')o.fileModel.scale.setScalar(1.9);}
+  if(t==='lglance')lgLanceProj(o);
   if(t==='pfire'||t==='pfireb'){o.fb=makeFireBall({flow:[0,0,-1]});g.add(o.fb);o.ft=makeFireTail({speed:3.6});g.add(o.ft);}
   if(t==='stun'||t==='zap')for(let i=0;i<2;i++){
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9*3),3));
@@ -1200,6 +1201,8 @@ function syncProj(v,now){
     else if(!fist&&vt!=='wplume'&&vt!=='wshp')LREQ.push({x:X,y:H,z:Z,col,int:vt==='fire'?2.4:1.6,dist:vt==='fire'?11:8});   // ขนนกยิงทีละหลายอัน แสงรวมกันแล้วพื้นขาว
     switch(vt){
       case 'efist':case 'efistc':case 'efistshard':o.halo.visible=false;break;
+      case 'lglance':o.core.visible=o.inner.visible=o.tail.visible=o.halo.visible=false;o.lp=[x,y,H];
+        if(Math.random()<0.8)PARTS.push({x:x+rnd(-4,4),y:y+rnd(-4,4),h:H+rnd(-0.1,0.1),vx:-j.vx*0.04+rnd(-25,25),vy:-j.vy*0.04+rnd(-25,25),vh:rnd(-0.3,0.4),life:0.28,max:0.28,col:Math.random()<0.5?'#fff6d0':'#ffc85a',size:1.3,g:0.5});break;   // Light Prism Lance (js/68-light-view lgLanceProj)
       case 'swave':case 'wshp':case 'wball':case 'wplume':case 'wblade':case 'wdrop':case 'wcage':o.core.visible=o.inner.visible=o.tail.visible=o.halo.visible=false;o.lp=[x,y,H];break;   // น้ำ: เห็นแค่ fx ไม่มีลูกแสงขาว
       case 'icicle':
         if(o.fx){o.core.visible=o.inner.visible=o.tail.visible=o.halo.visible=false;o.lp=[x,y,H];break;}   // ไม่มีแสงฟุ้ง/หาง (ผู้ใช้ 2026-11-16) • แบบ B: เข็มพลังงานจากไฟล์ fx

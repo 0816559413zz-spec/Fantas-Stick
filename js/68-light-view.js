@@ -1360,6 +1360,7 @@ function lightFX(o,p,pz,now,dt,velocity){
     loadModel(LG_ULT_ASSET);loadModel(LG_CRYSTAL_ASSET);
   }
   const ward=lgWardVisual(o,S,!!L[15]&&alive,now);
+  lgLanceForm(o,p,S,L,alive,pz,now);
   if(lgUltVisual(o,p,S,L[14],alive,now,dt)){lgClearBase(S);return;}
   o.g.updateWorldMatrix(true,false);
   // ---------- Light Step (ผู้ใช้ 2026-11-16 รอบ 2): วาร์ปแวบเดียว • ตัวโผล่มาเป็นร่างแสงนีออน แล้วจางกลับเป็นตัวปกติ + ท่าลงพื้น ----------
@@ -1600,12 +1601,12 @@ function lgClear(s){
   fxKill(s.empAura);s.empAura=null;
   lgAllyEmpEnd(s);
   for(const m of [s.sovereign?.g,s.ultBeam,s.palmGate?.root,s.palmTrail?.mesh,s.returnMark?.root,...(s.wardCrystals||[])])if(m)m.visible=false;
-  if(s.palmTrail)s.palmTrail.last=null;
+  if(s.palmTrail)s.palmTrail.last=null;lgLanceHide(s);
 }
 function lightDropView(id){
   const s=LGV.st.get(id);if(!s)return;
   fxKill(s.empAura);lgAllyEmpEnd(s);
-  for(const m of [...lgBaseObjects(s),s.sovereign?.g,s.returnMark?.root,s.ultBeam,s.palmGate?.root,s.palmTrail?.mesh,...(s.wardCrystals||[])])if(m)disposeObj(m);
+  for(const m of [...lgBaseObjects(s),s.sovereign?.g,s.returnMark?.root,s.ultBeam,s.palmGate?.root,s.palmTrail?.mesh,...(s.wardCrystals||[]),...(s.lns||[]).map(M=>M.g)])if(m)disposeObj(m);
   LGV.st.delete(id);
 }
 function lgAllyEmpEnd(s){
@@ -2030,6 +2031,11 @@ function lightEfx(ev){
       return true;
     }
     case 'lgultba':lgUltVolleyFx(ev);return true;
+    case 'lglance':{const s=LGV.st.get(ev.id);if(s)s.lnT0=now;if(near)snd('buff',ev);return true;}
+    case 'lglancego':{const s=LGV.st.get(ev.id);if(s){lgLanceHide(s);s.lnGone=1;}
+      FX.flashSprite(x,y,ev.h,'#fff3c4',.12,1.1,.08,1.6);burst(x,y,'#ffd86b',10,220,.25,1.4,{h:ev.h,vh:[-1,2],g:2});if(near)snd('whoosh',ev);return true;}
+    case 'lglancex':{const s=LGV.st.get(ev.id);if(s)lgLanceHide(s);return true;}
+    case 'lglboom':lgLanceBoom(x,y,ev.h,ev.r);if(near){snd('break',ev);shake(.35);}return true;
     case 'lgultpop':for(const q of ev.p||[])lgUltPop(ev.id,q,ev.d||0);return true;
     case 'lgultboom':{
       const radius=ev.r*S3,duration=1.05;
@@ -2223,3 +2229,86 @@ preloadReg('light',()=>Promise.all([loadModel(LG_ULT_ASSET),loadModel(LG_CRYSTAL
   for(const k of ['impact','blast','inner'])try{lgImpactDome(WARM_X,WARM_Y,0,1.2,1,k);}catch(e){}
   try{lgBlastFloor(WARM_X,WARM_Y,0,1.2,1);lgBlastThreads(WARM_X,WARM_Y,0,1.2,1);}catch(e){}
   return out;}));
+
+// ---------- Prism Lance (TDM 2026-12-04, v2 = user's spear ref): neon light spear beside the shoulder (lt[22] = age, lt[23..25] = aim point) ----------
+// Spawns spinning like a baton in the plane facing the camera, turns to the cursor over 0.6 s, follows the caster, pulls back, flies; bursts into a hex dome + ground shock wave.
+// Silhouette traced from the ref (px, tip y=85 → butt y=1222): dagger blade with diamond slot, ring hub, two hooked crescents, lower diamond, thin shaft, barbed butt.
+const LG_LN={len:4.6,col:'#ffd86b',spin:.8,spinN:2,turn:.6,pull:.35,grow:.45,lift:.9,thick:.035,
+  head:[[10,150],[20,215],[24,255],[16,285],[22,300],[14,318],[24,335],[40,345],[62,326],[56,350],[72,366],[84,390],[92,420],[72,398],[52,381],[30,386],[22,400],[28,425],[12,452],[10,462],[13,470],[13,492],[8,500]],
+  butt:[[8,1000],[14,1012],[14,1028],[40,1042],[24,1051],[17,1068],[11,1100]],
+  holes:[[[0,278],[6,300],[0,322],[-6,300]],[[0,412],[6,428],[0,445],[-6,428]]],ring:[0,365,15],shaft:7};
+let _lgLnGeo=null;
+function lgLanceGeo(){if(_lgLnGeo)return _lgLnGeo;const D=LG_LN,k=D.len/1137,Y0=653;
+  const V=(x,y)=>new THREE.Vector2(x*k,(Y0-y)*k),side=R=>[...R,...R.slice().reverse().map(([x,y])=>[-x,y])];
+  const shape=pts=>new THREE.Shape(pts.map(([x,y])=>V(x,y)));
+  const head=shape([[0,85],...side(D.head)]);for(const h of D.holes)head.holes.push(new THREE.Path(h.map(([x,y])=>V(x,y))));
+  const ring=new THREE.Path();ring.absarc(D.ring[0]*k,(Y0-D.ring[1])*k,D.ring[2]*k,0,Math.PI*2,true);head.holes.push(ring);
+  const R=D.butt,butt=shape([...R,[0,1222],...R.slice().reverse().map(([x,y])=>[-x,y])]);
+  const ex={depth:D.thick,bevelEnabled:true,bevelThickness:.008,bevelSize:.006,bevelSegments:1,curveSegments:10};
+  const fix=g=>{g.translate(0,0,-D.thick/2);g.rotateX(Math.PI/2);g.userData.keep=true;return g;};   // shape +Y (tip) → local +Z (forward)
+  const sh=new THREE.CylinderGeometry(D.shaft*k,D.shaft*k,505*k,8);sh.translate(0,(Y0-752)*k,0);sh.rotateX(Math.PI/2);sh.userData.keep=true;
+  const glow=new THREE.CylinderGeometry(1,1,1,10,1,true).rotateX(Math.PI/2);glow.userData.keep=true;
+  return _lgLnGeo={head:fix(new THREE.ExtrudeGeometry(head,ex)),butt:fix(new THREE.ExtrudeGeometry(butt,ex)),shaft:sh,glow};}
+function lgLanceMesh(){const G0=lgLanceGeo(),D=LG_LN;
+  const g=new THREE.Group();g.name='Prism Lance';
+  const cm=new THREE.MeshBasicMaterial({color:hdr('#fff0c0',1.35),toneMapped:false});
+  const gm=new THREE.MeshBasicMaterial({color:hdr(D.col,2),transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
+  const parts=[];for(const k of ['head','butt','shaft']){const m=new THREE.Mesh(G0[k],cm);parts.push(m);
+    const h=new THREE.Mesh(G0[k],gm);h.scale.set(1.16,2.2,1.008);parts.push(h);}   // soft gold copy a bit wider = neon edge
+  const halo=new THREE.Mesh(G0.glow,gm);halo.scale.set(.07,.07,D.len*.92);parts.push(halo);   // narrow glow down the shaft only
+  for(const m of parts){m.frustumCulled=false;m.renderOrder=6;g.add(m);}
+  return {g,cm,gm};}
+function lgLanceProj(o){const L=lgLanceMesh();L.g.rotation.z=Math.PI/2;o.g.add(L.g);o.lgLn=L;}   // blade face upright in flight too
+const _lgLnP=new THREE.Vector3(),_lgLnD=new THREE.Vector3(),_lgLnX=new THREE.Vector3(),_lgLnY=new THREE.Vector3(),_lgLnF=new THREE.Vector3(),_lgLnR=new THREE.Vector3(),_lgLnA=new THREE.Vector3(),_lgLnM=new THREE.Matrix4();
+const _lgUp=new THREE.Vector3(0,1,0);
+function lgLanceHide(S){for(const M of S.lns||[])M.g.visible=false;}
+function lgLanceForm(o,p,S,L,alive,pz,now){const age=L[22]||0,list=Array.isArray(L[23])?L[23]:[];
+  if(!(age>0)||!alive||!list.length){lgLanceHide(S);S.lnGone=0;return;}
+  if(S.lnGone)return;   // already fired (snapshot may lag a frame behind the event)
+  S.lns||=[];while(S.lns.length<list.length){const M=lgLanceMesh();scene.add(M.g);S.lns.push(M);}
+  for(let k=list.length;k<S.lns.length;k++)S.lns[k].g.visible=false;
+  const V=LT_LN,D=LG_LN,t=now/1000;
+  const u=Math.min(1,age/D.spin),v=Math.min(1,Math.max(0,(age-D.spin)/D.turn)),sv=v*v*(3-2*v),w=Math.max(0,(age-(V.wind-D.pull))/D.pull),e=1-(1-Math.min(1,age/D.grow))**3;
+  list.forEach(([hid,slot,ax,ay,ah],k)=>{const M=S.lns[k],ho=hid===p.id?o:PM3.get(hid);
+    if(!ho||!ho.g){M.g.visible=false;return;}
+    const H=ho.g.position,q=LT_LNS[slot]||LT_LNS[0];
+    _lgLnA.copy(lgWorld(ax,ay,0));_lgLnF.set(_lgLnA.x-H.x,0,_lgLnA.z-H.z);if(_lgLnF.lengthSq()<1e-4)_lgLnF.set(1,0,0);_lgLnF.normalize();   // host facing = toward its aim point
+    _lgLnR.set(-_lgLnF.z,0,_lgLnF.x);
+    const ph=k*.9;   // each spear on its own phase so a group does not move in lockstep
+    _lgLnP.copy(H).addScaledVector(_lgLnR,V.side*q[0]*S3);_lgLnP.y+=V.up+q[1]+D.lift*(1-sv)+.1*Math.sin(t*3.1+ph)*(1-w);   // spins higher (clears heads), settles to the firing spot
+    if(u<1){const th=Math.PI*2*D.spinN*(1-(1-u)**3)+(q[0]<0?Math.PI:0)*(1-u);_lgLnD.copy(_lgUp).multiplyScalar(Math.cos(th)).addScaledVector(_lgLnR,Math.sin(th)*(q[0]<0?-1:1));   // baton spin, mirrored on the left, ends tip-up
+      _lgLnX.crossVectors(_lgLnF,_lgLnD).normalize();}
+    else{_lgLnA.copy(lgWorld(ax,ay,ah>=0?ah:0));if(ah<0)_lgLnA.y=_lgLnP.y;_lgLnA.sub(_lgLnP).normalize();
+      _lgLnD.copy(_lgUp).multiplyScalar(1-sv).addScaledVector(_lgLnA,sv).normalize();
+      _lgLnX.copy(_lgLnR).multiplyScalar(1-sv).addScaledVector(_lgUp,sv);_lgLnX.addScaledVector(_lgLnD,-_lgLnD.dot(_lgLnX)).normalize();}   // twists a quarter turn while it aims: blade face ends upright so the shape reads from the side
+    _lgLnY.crossVectors(_lgLnD,_lgLnX);_lgLnM.makeBasis(_lgLnX,_lgLnY,_lgLnD);
+    _lgLnP.addScaledVector(_lgLnD,-.6*w*w);if(w>0){_lgLnP.x+=(Math.random()-.5)*.05*w;_lgLnP.y+=(Math.random()-.5)*.05*w;}   // pull back + tremble before it flies
+    M.g.visible=true;M.g.position.copy(_lgLnP);M.g.quaternion.setFromRotationMatrix(_lgLnM);M.g.scale.setScalar(.2+.8*e);
+    M.gm.opacity=.22+.08*Math.sin(t*9+ph)+.3*w;M.cm.color.copy(hdr('#fff0c0',1.3+.8*(1-e)+1.2*w));
+    if(e<1&&Math.random()<.5){const a=Math.random()*6.283,d=.9+Math.random()*.6,bx=_lgLnP.x/S3+MW/2,by=_lgLnP.z/S3+MH/2;   // light motes drawn in while it forms
+      PARTS.push({x:bx+Math.cos(a)*d/S3,y:by+Math.sin(a)*d/S3,h:(pz||0)+V.up+q[1]+D.lift+(Math.random()-.5)*1.4,vx:-Math.cos(a)*d/S3*2.2,vy:-Math.sin(a)*d/S3*2.2,vh:0,life:.4,max:.4,col:Math.random()<.5?'#fff6d0':'#ffc85a',size:1.3,g:0});}});}
+// ground shock wave: soft gaussian band (fades both sides) + faint fill inside, additive
+const LG_WAVE_VS='varying vec2 q;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+const LG_WAVE_FS=`uniform float op,rv,bw;uniform vec3 col;varying vec2 q;
+void main(){float d=length(q),b=exp(-pow((d-rv)/bw,2.)),f=smoothstep(rv,rv*.2,d)*.22*smoothstep(0.,.3,rv);
+  vec3 c=mix(col,vec3(1.,.97,.88),b*.6)*1.7;gl_FragColor=vec4(c,op*clamp(b+f,0.,1.)*(1.-smoothstep(.92,1.,d)));}`;
+let _lgWvGeo=null;
+function lgLanceWave(x,y,h,R,T,bw,col){_lgWvGeo||=new THREE.CircleGeometry(1,64);_lgWvGeo.userData.keep=true;
+  const u={op:{value:1},rv:{value:0},bw:{value:bw},col:{value:new THREE.Color(col)}};
+  const m=new THREE.Mesh(_lgWvGeo,new THREE.ShaderMaterial({uniforms:u,vertexShader:LG_WAVE_VS,fragmentShader:LG_WAVE_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));   // normal blend: additive vanishes on bright floors
+  m.name='Prism Lance wave';m.renderOrder=5;m.rotation.x=-Math.PI/2;m.position.copy(lgWorld(x,y,h));m.scale.setScalar(R);scene.add(m);
+  LGV.fx.push({t:0,max:T,fresh:true,fn:k=>{const e=1-(1-k)**3;u.rv.value=.08+.88*e;u.op.value=k<.15?1:Math.max(0,1-(k-.15)/.85);},end:()=>{scene.remove(m);m.material.dispose();}});}
+function lgLanceBoom(x,y,h,r){
+  _lgGdGeoH||=new THREE.SphereGeometry(1,32,12,0,Math.PI*2,0,Math.PI/2);
+  const u={op:{value:1},t:{value:0},rv:{value:.5},col:{value:new THREE.Color(LG_LN.col)}};
+  const m=new THREE.Mesh(_lgGdGeoH,new THREE.ShaderMaterial({uniforms:u,vertexShader:LG_GDOME_VS,fragmentShader:LG_GDOME_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
+  const gh=Math.max(0,h-1.2);m.name='Prism Lance dome';m.renderOrder=5;m.position.copy(lgWorld(x,y,gh));scene.add(m);
+  const R=(r||110)*S3,Ti=.13,Th=.12,To=.6,T=Ti+Th+To;
+  LGV.fx.push({t:0,max:T,fresh:true,fn:k=>{const tt=k*T,a=Math.min(1,tt/Ti),e=1-(1-a)**4,o=tt<Ti+Th?1:1-(tt-Ti-Th)/To;   // slams out fast, overshoots, settles, fades
+    const over=tt<Ti?e*1.14:1.14-.14*Math.min(1,(tt-Ti)/Th);m.scale.set(R*over,R*over*(.85+.15*e),R*over);
+    u.rv.value=.5+.56*e;u.op.value=Math.max(0,o)*(1+.8*(1-Math.min(1,tt/(Ti+Th))));u.t.value=tt*3;},end:()=>{scene.remove(m);m.material.dispose();}});
+  lgLanceWave(x,y,gh+.05,R*1.9,.7,.07,'#ffc85a');   // ground shock wave runs out past the dome
+  lgLanceWave(x,y,gh+1,R*1.35,.38,.05,'#fff2c8');   // fast air ring at chest height
+  lgGuardShatter(lgWorld(x,y,gh),{r:R*.55,cy:.4,shards:26,outT:.75});   // hex crystal shards thrown out
+  FX.flashSprite(x,y,h,'#fff1c0',.22,1.6,.12,2.4);FX.flashSprite(x,y,gh+.3,'#ffd27a',.4,R*1.1,.18,1.4);
+  burst(x,y,'#ffd47a',36,380,.5,2.2,{h,vh:[2,8],g:9});burst(x,y,'#ffffff',14,240,.3,1.6,{h,vh:[0,4],g:5});}
