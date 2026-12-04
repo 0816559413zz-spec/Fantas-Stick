@@ -1,6 +1,6 @@
 # Storm — Orb kit (user design, 2026-12-05)
 
-Status: design agreed in chat (update 2 below overrides older lines); numbers marked *(default)* are Claude's starting values, tune in play. Not built yet. Replaces the whole old Storm kit (Tracer-style dashes, Lightning stacks).
+Status: **built 2026-12-05 on branch `storm-orb`** (js/09-storm-orb.js host, js/68-storm-orb-view.js view; sheets/GIFs in `designs/storm-orb/`), waiting for the user's review before it goes to main. Update 2 below overrides older lines; numbers marked *(default)* are Claude's starting values, tune in play. Replaces the whole old Storm kit (Tracer-style dashes, Lightning stacks).
 
 ## Core rules (user)
 - One lightning orb. Every skill has **2 modes: orb with you / orb outside**.

@@ -105,6 +105,15 @@ const SKANIM={ringofembers:'sweep',blazeform:'fireflare',colossus:'novaup',kindl
   stonebreaker:'punchcmd',mudswamp:'ground',tectoniccrush:'dome',tectoniccrush_2:'clap',dustburst:'burst',terraauger:'pullback',rampart:'rampcast',wrath:'ultraise',
   riptide:'wavecast',tidecaller:'tidecall',aquacage:'cagecast',abyssalbeam:'pullback',moonwater:'moonarts',dragondeep:'dragoncall',dragondeep_dive:'dragoncommand',voidspheres:'windvoid',aegisgale_push:'wallpush',aegisgale_place:'ground',featherwing_2:'wingflick',eyeofheaven:'heavenslam'};
 Object.assign(SKANIM,{poisondart:'natthrow',bloom:'natthrow',sporecloud:'natspell',vinelash:'natraise',thornburst:'natraise',worldtree:'natsummon',radiantsovereign:'novaup',lgrecall:'pullback'});
+// Storm orb kit (js/09-storm-orb, 2026-12-05): BA flick / lightning line, overhand Orb Shot, both arms up for Overload, Aim Mode raise + laser recoil
+Object.assign(CANIM,{
+  so_ba_throw:{d:.34,st:.4,tr:[.15,.45],k:[[.3,-2.3,-.35,.45,-.08,-.4,.35,0,.02,'i'],[.55,-1.35,.15,-.4,.16,-.55,.4,0,-.06,'o'],[1,-.7,-.2,-.15,.04,-.3,.3,0,0,'s']]},
+  so_ba_line:{d:.36,st:.5,tr:[.2,.5],k:[[.25,-1.2,-.2,.2,0,-.3,.3,0,0,'i'],[.5,-1.62,0,-.1,.12,-.35,.4,0,-.04,'o'],[1,-1.45,-.05,0,.05,-.3,.4,0,0,'s']]},
+  so_shot:{d:.55,st:.5,tr:[.25,.55],k:[[.35,-2.9,-.2,.55,-.18,-.9,.6,0,.04,'s'],[.55,-1.2,.2,-.5,.25,-.6,.5,0,-.12,'o'],[1,-.9,-.1,-.2,.08,-.4,.4,0,-.04,'s']]},
+  so_ov:{two:1,d:.75,st:.5,tr:[.1,.5],k:[[.4,-2.7,.25,0,-.15,-2.7,-.25,0,.06,'o'],[.55,-3.05,.4,0,-.2,-3.05,-.4,0,.1,'s'],[.7,-1.6,.9,0,.2,-1.6,-.9,0,-.15,'o'],[1,-1.2,.5,0,.05,-1.2,-.5,0,-.05,'s']]},
+  so_aimon:{d:.4,st:.5,k:[[.4,-1.5,-.1,.15,.05,-1.4,.2,0,-.05,'o'],[1,-1.4,-.1,.1,.05,-1.3,.2,0,-.03,'s']]},
+  so_aimshot:{d:.4,st:.6,tr:[.1,.4],k:[[.15,-1.7,0,.1,.1,-1.5,.2,0,-.05,'o'],[.4,-1.9,-.1,.25,-.1,-1.2,.3,0,0,'o'],[1,-1.5,-.1,.1,0,-.9,.3,0,0,'s']]}});
+Object.assign(SKANIM,{so_ba_throw:'so_ba_throw',so_ba_line:'so_ba_line',so_aimshot:'so_aimshot',orbshot:'so_shot',overload:'so_ov',stormaura:'dome',lshield:'wrap',aimmode:'so_aimon'});
 SKANIM.railgun_release='railrelease';SKANIM.terraauger_release='ground';
 SKFEET.rendfar=[-0.75,0.5,0.1,-0.08];   /* ขาหน้าก้าวออกไปด้านหน้า ขาหลังยันหลัง ให้ท่าก้มดูมีน้ำหนักตามฟิสิกส์ (ผู้ใช้ 2026-11-16) */SKANIM.dragonfall_land='dragonland';SKFEET.dragonland=[-0.8,0.3,0.12,-0.1];SKFEET.wingflick=[-0.45,0.3,0.12,-0.12];
 function skAnim(ev){const o=PM3.get(ev.id);let n=SKANIM[ev.s];if(ev.s==='glacierrend'){const v=VIEW.cur&&VIEW.cur.P.find(q=>q.id===ev.id);if(v&&v.fr&&v.fr[0]!==0)n='rendfar';}{const v=STORM_ANIM_V||STORM_ANIM_PICK[ev.s],sv=v&&'st_'+ev.s+'_'+v;if(sv&&CANIM[sv]&&ev.s!=='triplestrike')n=sv;}if(!o||!n)return;o.caN=n;o.caT=0;o.cpT=0;}
@@ -1010,7 +1019,7 @@ function syncPlayers(P,mode,now,dt){
     windFX(o,p,pz,now,dt);waterFX(o,p,pz,now,dt);lightFX(o,p,pz,now,dt,v);
     if(o.caN){lateSkillPose(o,p,dt,now);castBaseR.copy(o.armR.quaternion);castBaseL.copy(o.armL.quaternion);}
     if(o.novaT>0||o.nvFx||o.nvFx2)pyroNovaCharge(o,dt,now);if(o.mlcT>0||o.mlcX)frostMlCast(o,p,dt,now);
-    waterCharacterPose(o,p,dt,now);windCharacterPose(o,p,dt,now,v);windLatePose(o,p,dt);stormBowView(o,p,dt,now);stormStaffView(o,p,dt,now);dashPose(o,p,dt,now);   // ท่าพุ่ง (js/72) ทับท่าอื่นตอนพุ่ง
+    waterCharacterPose(o,p,dt,now);windCharacterPose(o,p,dt,now,v);windLatePose(o,p,dt);stormBowView(o,p,dt,now);stormStaffView(o,p,dt,now);stormOrbView(o,p,dt,now);dashPose(o,p,dt,now);   // ท่าพุ่ง (js/72) ทับท่าอื่นตอนพุ่ง
     natHookPose(o);natEmpPose(o);
     if(o.wandL&&(casting||o.fPose||o.castPoseWeight!=null)){const sc=o.castPoseWeight!=null&&o.armR.quaternion.equals(castBaseR)&&o.armL.quaternion.equals(castBaseL);
       poseMirror(o);if(sc){castBaseR.copy(o.armR.quaternion);castBaseL.copy(o.armL.quaternion);}}   // Nature Dash / thorn line poses must run before rigSync or the rigged arm never sees them

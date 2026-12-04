@@ -1,6 +1,36 @@
 {
- "next": 223,
+ "next": 224,
  "items": [
+  {
+   "id": 223,
+   "title": "Storm: ชุดสกิลออร์บใหม่ทั้งชุด (branch storm-orb ยังไม่ขึ้นเว็บ)",
+   "text": "สร้างครบตาม designs/storm-orb-kit.md: BA ขว้างออร์บ / เส้นสายฟ้า (ออร์บอยู่ข้างนอก), Orb Shot (กดซ้ำ = ดึงกลับ), Overload โดมสายฟ้าแบบรูปอ้างอิง (ออร์บอยู่ข้างนอก = วาร์ปไปหาออร์บ), Storm Aura (สายฟ้าวิ่งตามพื้น + วงระยะ ตามพื้นเนิน), Lightning Shield (แผง 2 แผ่นลายสายฟ้า / โซนรอบออร์บ), Aim Mode (ซูม เลเซอร์ฟ้าขอบนุ่ม, ยิงโดนออร์บ = Relay Shot โดมทรงสูงสีม่วงฟ้า) • ตัวเลขเทสแล้วตรงทุกอัน • ยังอยู่ branch storm-orb ไม่ขึ้น main จนกว่าจะผ่าน",
+   "kind": "Skill",
+   "who": "Storm",
+   "status": "wait",
+   "created": "2026-12-05T05:00:00",
+   "updated": "2026-12-05T05:00:00",
+   "imgs": [],
+   "links": [
+    "/designs/storm-orb/gif_overload.gif",
+    "/designs/storm-orb/gif_relay.gif",
+    "/designs/storm-orb/gif_ba_throw.gif",
+    "/designs/storm-orb/gif_orbshot.gif",
+    "/designs/storm-orb/sheet_aura.jpg",
+    "/designs/storm-orb/sheet_shield.jpg",
+    "/designs/storm-orb/sheet_aim.jpg"
+   ],
+   "checks": [
+    {
+     "t": "git checkout storm-orb แล้วเปิดเกม เลือก Storm เล่นโหมดฝึก",
+     "ok": false
+    },
+    {
+     "t": "ดูออร์บ/BA/ทุกสกิล ทั้งตอนออร์บอยู่กับตัวและอยู่ข้างนอก",
+     "ok": false
+    }
+   ]
+  },
   {
    "id": 220,
    "title": "Castle Strike: อาวุธ Laser Pulse / Rapid Bolt",

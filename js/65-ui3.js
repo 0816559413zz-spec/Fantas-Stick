@@ -56,7 +56,7 @@ const GICO={
   friends:'<circle cx="8.5" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M14.5 14.3c.6-.2 1.3-.3 2-.3 2.3 0 4 1.4 4.5 4.5"/>',
   credits:'<path d="M5 4h11l3 3v13H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4.5"/>'};
 const GROW=(k,v)=>`<div class="gRow"><kbd>${k}</kbd><span>${v}</span></div>`;
-const GPATH=pi=>{const P=PATHS[pi];if(!P)return '';const sp=SPELL_LIST.filter(s=>s.path===pi&&!s.ult),ul=SPELL_LIST.find(s=>s.path===pi&&s.ult);
+const GPATH=pi=>{const P=PATHS[pi];if(!P)return '';const sp=SPELL_LIST.filter(s=>s.path===pi&&!s.ult&&!s.retired),ul=SPELL_LIST.find(s=>s.path===pi&&s.ult&&!s.retired);
   const one=s=>`<div class="gSp"><b>${esc(s.n)}</b><em>${s.cd?s.cd+' วิ':''}</em><p title="${esc(s.d||'')}">${esc(s.d||'')}</p></div>`;
   return `<p class="gLead">${esc(P.d||'')}</p>${P.combo?`<p class="gTip"><b>คอมโบ</b> ${esc(P.combo)}</p>`:''}
     <h4>คาถาของสาย <i>${sp.length}</i></h4><div class="gSps">${sp.map(one).join('')}</div>${ul?`<h4>เวทโบราณ (X)</h4><div class="gSps one">${one(ul)}</div>`:''}`;};

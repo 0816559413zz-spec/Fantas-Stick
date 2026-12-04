@@ -119,7 +119,7 @@ function skwRing(k){
   const box=SKW.el.querySelector('.skwSp');
   if(SKW.ringLib!==SKW.lib||SKW.ringPath!==k.path){
     SKW.ringLib=SKW.lib;SKW.ringPath=k.path;SKW.ang={};
-    const L=SPELL_LIST.filter(x=>x.path===SKW.lib&&!x.ult).sort((a,b)=>ROLE_ORDER.indexOf(a.role)-ROLE_ORDER.indexOf(b.role)),n=L.length;
+    const L=SPELL_LIST.filter(x=>x.path===SKW.lib&&!x.ult&&!x.retired).sort((a,b)=>ROLE_ORDER.indexOf(a.role)-ROLE_ORDER.indexOf(b.role)),n=L.length;
     box.innerHTML=L.map((S,j)=>{
       const a=j*360/n,c=Math.cos(a*Math.PI/180)*-1,c2=PATHS[S.path].col;SKW.ang[S.i]=a;
       // ชื่อใต้ไอคอน (ตัวล่างสุด = เหนือไอคอน ไม่ชนห้าเหลี่ยม) — ไม่วางข้างๆ เพราะชนคอลัมน์ซ้าย/ขวา

@@ -146,7 +146,7 @@ function crRenderKit(){
   // เหรียญตราสาย
   $('#sbPaths').innerHTML=PATHS.map((p,i)=>{if(p.off)return '';const has=SPELL_LIST.some(x=>x.path===i&&!x.ult);return `<button class="sbP ${k.path===i?'on':''}" style="--c:${p.col}" ${has?`data-kp="${i}"`:'disabled'}><span class="med">${icoHTML('p_'+p.id,p.col,28)}</span><span><b>${p.n.replace('สาย','')}</b><small>${(SB_THEME[p.id]||{}).tag||''}</small></span>${DESIGNED.includes(p.id)?'<i class="new">ใหม่</i>':''}</button>`;}).join('');
   // หัวข้อสาย + ลำดับคอมโบ (เรียงตามบทบาท)
-  const mine=SPELL_LIST.filter(x=>x.path===k.path&&!x.ult).sort((a,b)=>ROLE_ORDER.indexOf(a.role)-ROLE_ORDER.indexOf(b.role));
+  const mine=SPELL_LIST.filter(x=>x.path===k.path&&!x.ult&&!x.retired).sort((a,b)=>ROLE_ORDER.indexOf(a.role)-ROLE_ORDER.indexOf(b.role));
   $('#sbHero').innerHTML=`<h1>${P.n}</h1><span class="em">${icoHTML('p_'+P.id,P.col,36)}</span><div class="tl">${P.d}</div>
     <div class="chain">${mine.map((S,i)=>`${i?'<span class="ar">➜</span>':''}<span class="st" style="--rc:${ROLE_COL[S.role]||'#fff'}" data-ksp-info="${S.i}">${icoHTML(S.id,P.col,22)}<b>${ROLE_N[S.role]||''}</b></span>`).join('')}<span class="ar">➜</span><span class="st" style="--rc:#ffe27a" data-kult="1">${icoHTML(ult.id,P.col,22)}<b>เวทโบราณ</b></span></div>
     <div class="cb">✦ ${P.combo}</div><button type="button" class="tutBtn" id="tutOpen">📖 วิธีเล่นสายนี้</button>`;   // js/57
@@ -159,7 +159,7 @@ function crRenderKit(){
   const libOk=PATHS.map((p,i)=>i===k.path&&!p.off&&SPELL_LIST.some(x=>x.path===i&&!x.ult));
   if(!libOk[crLib])crLib=k.path;
   $('#sbTabs').innerHTML=PATHS.map((p,i)=>libOk[i]?`<button class="sbT ${crLib===i?'on':''}" style="--c:${p.col}" data-klib="${i}" title="${p.n}${i===k.path?' (สายหลัก)':' (ใส่ได้ไม่เกิน 2 ช่อง)'}">${icoHTML('p_'+p.id,p.col,20)}</button>`:'').join('');
-  const L=SPELL_LIST.filter(x=>x.path===crLib&&!x.ult);
+  const L=SPELL_LIST.filter(x=>x.path===crLib&&!x.ult&&!x.retired);
   $('#sbGrid').innerHTML=L.map(S=>{const used=k.ids.includes(S.i),blocked=!used&&S.path!==k.path&&off>=2&&SPELL_LIST[k.ids[crSlot]].path===k.path,c=PATHS[S.path].col;
     return `<button class="sc ${used?'used':''} ${blocked?'off':''}" data-ksp="${S.i}" draggable="true" style="--c:${c};--rc:${ROLE_COL[S.role]||'#fff'}">${used?`<i class="eq">${keyName(KEYS[SLOTK[k.ids.indexOf(S.i)]]||'')}</i>`:''}<span class="rune">${icoHTML(S.id,c,34)}</span><b>${S.n}</b><span class="rb">${ROLE_N[S.role]||''}</span><span class="mt">⏱ ${S.cd} วิ${S.melee?' • ⚔️ ประชิด':''}${S.dual?' • ⇄ 2 โหมด':''}</span></button>`;}).join('');
   $('#kdesc').innerHTML=spellDescHTML(SPELL_LIST[k.ids[crSlot]]);

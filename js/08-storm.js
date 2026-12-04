@@ -106,6 +106,7 @@ function stormShieldBlast(p,broken=false){
 }
 // ทุกเฟรม (สายฟ้า): เวลาโล่ / อัลติ / ร่ายเส้นสายฟ้า / Thunderbomb / Lightning Mark / ออร์บ / Dash
 function stormTick(p,dt){
+  if(SORB_ON&&p.pathIdx===2)stormOrbTick(p,dt);   // Orb kit (js/09-storm-orb)
   if(p.stBn>0){p.stBn-=dt;if(p.stBn<=0){p.stBn=0;p.vx=p.vy=0;}}
   if(p.stS){p.stS.t-=dt;if(p.stS.t<=0)stormShieldBlast(p);}
   else if(p.stCd>0)p.stCd-=dt;

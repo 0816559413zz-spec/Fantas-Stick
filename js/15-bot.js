@@ -15,7 +15,7 @@ const BOT_LV=[
 // ชุดคาถาสุ่มต่อบอท (4 ท่าจากสายนั้น ไม่เอาท่าที่ยังสอนบอทไม่ได้) — หลายตัวสายเดียวกันจะได้ไม่เล่นเหมือนกัน
 const BOT_SKIP=[];   // ท่าที่ยังสอนบอทไม่ได้ (ตอนนี้สอนครบแล้ว)
 function botKit(P){
-  const L=SPELL_LIST.filter(x=>x.path===P&&!x.ult&&!BOT_SKIP.includes(x.id));
+  const L=SPELL_LIST.filter(x=>x.path===P&&!x.ult&&!x.retired&&!BOT_SKIP.includes(x.id));
   for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]];}
   const core=P===WINDP?'featherwing':P===NATUREP?'poisondart':null;
   const f=L.findIndex(x=>x.id===core);if(f>0)L.unshift(L.splice(f,1)[0]);

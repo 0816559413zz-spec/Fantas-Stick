@@ -93,6 +93,24 @@ Sonic Boom: ตอนชาร์จกล้องค่อยๆ ถอยอ�
 
 > **Claude ตอบ:** ทำแล้ว รอดู
 
+## #223 Storm: ชุดสกิลออร์บใหม่ทั้งชุด (branch storm-orb ยังไม่ขึ้นเว็บ)
+- สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Skill • สาย/ส่วน: Storm
+
+**วิธีดู / อะไรรอรีวิว:**
+สร้างครบตาม designs/storm-orb-kit.md: BA ขว้างออร์บ / เส้นสายฟ้า (ออร์บอยู่ข้างนอก), Orb Shot (กดซ้ำ = ดึงกลับ), Overload โดมสายฟ้าแบบรูปอ้างอิง (ออร์บอยู่ข้างนอก = วาร์ปไปหาออร์บ), Storm Aura (สายฟ้าวิ่งตามพื้น + วงระยะ ตามพื้นเนิน), Lightning Shield (แผง 2 แผ่นลายสายฟ้า / โซนรอบออร์บ), Aim Mode (ซูม เลเซอร์ฟ้าขอบนุ่ม, ยิงโดนออร์บ = Relay Shot โดมทรงสูงสีม่วงฟ้า) • ตัวเลขเทสแล้วตรงทุกอัน • ยังอยู่ branch storm-orb ไม่ขึ้น main จนกว่าจะผ่าน
+
+- ลิงก์/ไฟล์: `/designs/storm-orb/gif_overload.gif`
+- ลิงก์/ไฟล์: `/designs/storm-orb/gif_relay.gif`
+- ลิงก์/ไฟล์: `/designs/storm-orb/gif_ba_throw.gif`
+- ลิงก์/ไฟล์: `/designs/storm-orb/gif_orbshot.gif`
+- ลิงก์/ไฟล์: `/designs/storm-orb/sheet_aura.jpg`
+- ลิงก์/ไฟล์: `/designs/storm-orb/sheet_shield.jpg`
+- ลิงก์/ไฟล์: `/designs/storm-orb/sheet_aim.jpg`
+
+**เช็กลิสต์:**
+- [ ] git checkout storm-orb แล้วเปิดเกม เลือก Storm เล่นโหมดฝึก
+- [ ] ดูออร์บ/BA/ทุกสกิล ทั้งตอนออร์บอยู่กับตัวและอยู่ข้างนอก
+
 ## #223 Earth: คลิกขวา 3 ก้อน + ท่ารีโหลด
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Skill • สาย/ส่วน: Earth
 
