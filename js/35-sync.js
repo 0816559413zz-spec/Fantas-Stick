@@ -1172,7 +1172,7 @@ function syncProj(v,now){
   const ex=VIEW.ex!==null?VIEW.ex:clamp((now-VIEW.tCur)/1000,0,0.1),seen=new Set();
   for(const j of v.J){
     seen.add(j.id);
-    const vt=(j.t==='pfire'||j.t==='pfireb')?'fire':j.t,col=j.rf?'#7ff6ff':PCOL[j.t],r=PDEF[j.t].r*S3*(vt==='fire'?1.4:1),fist=j.t.startsWith('efist');
+    const vt=(j.t==='pfire'||j.t==='pfireb')?'fire':j.t,col=j.c!==undefined?(PATHS[j.c]||PATHS[0]).col:j.rf?'#7ff6ff':PCOL[j.t],r=PDEF[j.t].r*S3*(vt==='fire'?1.4:1),fist=j.t.startsWith('efist');
     let o=JM3.get(j.id);
     if(!o){o=makeProj(col,j.t,!!j.lf);o.pt=j.t;JM3.set(j.id,o);if(j.t==='swave')stormWaveMake(o,j);
       if(j.t==='pfire'||j.t==='pfireb'||j.t==='spark'){let bo=null,bd=60;for(const q of (v.P||[])){const d=Math.hypot(q.x-j.x,q.y-j.y);if(d<bd){bd=d;bo=q;}}const so=bo&&PM3.get(bo.id);   // ลูกไฟ/Kindle เริ่มที่ปลายไม้จริง (ผู้ใช้ 2026-11-14) แล้วค่อยเข้ารางจริง

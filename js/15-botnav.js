@@ -98,6 +98,21 @@ const _navFoe=p=>{let b=null,bd=1e18;for(const q of plist()){if(q===p||!q.alive|
   if(!b)for(const e of G.en){if(e.dead||e.type==='dummy')continue;const d=(e.x-p.x)**2+(e.y-p.y)**2;if(d<bd){bd=d;b=e;}}return b;};
 // สมองบอท 1 เฟรม: สมองต่อสู้เดิม + หาทาง (เรียกจาก hostTick)
 function botThink(p,dt){
+  const c0=p.kp?Object.assign({},p.inp.c):null;
+  botThink0(p,dt);
+  if(c0)botArcade(p,c0);
+}
+// Arcade loadout bots (Castle Strike, user 2026-12-04): play like Battlefield/Battlefront players —
+// basic attack most of the time, a card only every few seconds (BOT_ARC.gap), never the old personal ult.
+const BOT_ARC={gap:[6,14]};
+function botArcade(p,c0){
+  const inp=p.inp;inp.c.x=c0.x|0;
+  const used=SLOTK.filter(k=>(inp.c[k]|0)!==(c0[k]|0));if(!used.length)return;
+  if(G.time<(p.bArcT||0)){for(const k of used)inp.c[k]=c0[k]|0;return;}
+  for(const k of used.slice(1))inp.c[k]=c0[k]|0;   // one card at a time
+  p.bArcT=G.time+rnd(BOT_ARC.gap[0],BOT_ARC.gap[1]);
+}
+function botThink0(p,dt){
   if(G.mode==='siege'&&p.ai&&G.sg&&navOn()){sgBotThink(p,dt);return;}   // บุกปราสาท: เดินตามภารกิจ (js/15-siege)
   if(!navOn())(p.ai?aiBot:botBrain)(p,dt);
   else{

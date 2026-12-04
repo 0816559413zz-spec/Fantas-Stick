@@ -50,23 +50,25 @@ function parseKit(str){
   const arc=String(str||'')[0]==='a',a=String(str===undefined||str===null?'':str).replace(/^a/,'').split('.').map(Number);
   let path=Number.isInteger(a[0])&&a[0]>=0&&a[0]<PATHS.length?a[0]:0;
   if(!SPELL_LIST.some(x=>x.path===path&&!x.ult)||PATHS[path].off)path=0;
+  const wt=arc&&Number.isInteger(a[5])&&WEAP[a[5]]?a[5]:0;   // arcade weapon type (js/09-weapons)
   const ids=[];let off=0;
   // PATHS[path].def = ลำดับสกิลชุดเริ่มต้น (เช่นสายลม: Featherwing แทน Tailwind — ผู้ใช้ 2026-11-15) แล้วต่อด้วยลำดับเดิม
   const main=[...new Set([...(PATHS[path].def||[]).map(id=>SPELLS[id]&&SPELLS[id].i).filter(i=>i!==undefined),...SPELL_LIST.filter(x=>x.path===path&&!x.ult).map(x=>x.i)])];
   for(let k=1;k<=4;k++){
     const i=a[k],S=Number.isInteger(i)&&SPELL_LIST[i];
-    if(S&&!S.ult&&!PATHS[S.path].off&&!ids.includes(i)&&(arc?cardFor(S,path):S.path===path)){if(S.path!==path)off++;ids.push(i);}else ids.push(null);
+    if(S&&!S.ult&&!PATHS[S.path].off&&!ids.includes(i)&&(arc?cardFor(S,path,wt):S.path===path)){if(S.path!==path)off++;ids.push(i);}else ids.push(null);
   }
-  for(let k=0;k<4;k++)if(ids[k]===null){const c=main.find(i=>!ids.includes(i));ids[k]=c!==undefined?c:SPELL_LIST.find(x=>!x.ult&&!PATHS[x.path].off&&!ids.includes(x.i)).i;}
+  const fit=i=>!ids.includes(i)&&(!arc||cardFor(SPELL_LIST[i],path,wt));   // arcade: refill only with cards this weapon may hold
+  for(let k=0;k<4;k++)if(ids[k]===null){const c=main.find(fit);ids[k]=c!==undefined?c:SPELL_LIST.find(x=>!x.ult&&!PATHS[x.path].off&&fit(x.i)).i;}
   const k={path,ids,ult:SPELL_LIST.find(x=>x.path===path&&x.ult&&!x.retired).i};
-  k.arc=arc;k.str=(arc?'a':'')+[path,...ids].join('.');
+  k.arc=arc;k.wt=wt;k.str=(arc?'a':'')+[path,...ids].join('.')+(wt?'.'+wt:'');
   return KITP[str]=k;
 }
 // Cards a loadout may hold: any normal (non-ult, non-retired) spell of an enabled path, minus CARD_OFF (fails when cast without its own path)
 const CARD_OFF=new Set([]);
 // Cards that spend their path's own resource (Storm Lightning stacks come only from the Storm basic attack): need that weapon
 const CARD_W=new Set(['speedsiphon','triplestrike','stormorbs','railgun','stormdome']);
-function cardFor(S,w){return cardOk(S)&&(!CARD_W.has(S.id)||S.path===w);}
+function cardFor(S,w,wt){return cardOk(S)&&(!CARD_W.has(S.id)||(S.path===w&&!wt));}   // wt>0 = Laser/Rapid: no Storm basic = no stacks
 function cardOk(S){return !!S&&!S.ult&&!S.retired&&!PATHS[S.path].off&&!CARD_OFF.has(S.id);}
 // Path tick needed: the weapon path, or (arcade) a card of that path in the loadout
 function hasPath(p,x){return p.pathIdx===x||!!(p.kp&&p.kp.has(x));}
@@ -74,7 +76,7 @@ function cardList(){return SPELL_LIST.filter(cardOk);}
 // Arcade kit from a normal one (bots, first visit): same weapon path + its own 4 spells
 function arcKit(str){const k=parseKit(String(str||'0').replace(/^a/,''));return cleanKit('a'+k.str);}
 function cleanKit(s){return parseKit(parseKit(s).str).str;}
-function setKit(p,str){const old=p.pathIdx;p.fmode=0;p.orbs=0;p.orbBlk=0;p.kit=cleanKit(str);const k=parseKit(p.kit);p.pathIdx=k.path;p.kitIds=k.ids.map(i=>SPELL_LIST[i].id);p.ultId=SPELL_LIST[k.ult].id;p.kp=k.arc?new Set([k.path,...k.ids.map(i=>SPELL_LIST[i].path)]):null;
+function setKit(p,str){const old=p.pathIdx;p.fmode=0;p.orbs=0;p.orbBlk=0;p.kit=cleanKit(str);const k=parseKit(p.kit);p.pathIdx=k.path;p.kitIds=k.ids.map(i=>SPELL_LIST[i].id);p.ultId=SPELL_LIST[k.ult].id;p.kp=k.arc?new Set([k.path,...k.ids.map(i=>SPELL_LIST[i].path)]):null;if((p.wt|0)!==(k.arc?k.wt:0)&&typeof weaponReset==='function')weaponReset(p);p.wt=k.arc?k.wt:0;
   if(old!==undefined&&old!==p.pathIdx&&G&&G.ph!=='lobby')pathReset(p);}
 // เปลี่ยนสายกลางเกม (เมนูทดลอง): ล้างท่าค้างของสายเก่า — ไม่งั้นค้างลอยฟ้า (Wrath) / เดินไม่ได้ (Auger) / ร่างเทพค้าง
 function pathReset(p){p.fheat=0;clearStatus(p);earthReset(p);windReset(p);waterReset(p);natureReset(p);lightReset(p,true);darkReset(p);Object.assign(p,{stS:null,stCd:0,god:0,clQ:null,cEmp:0,cEmpT:0,clT:0,xhp:0,sdome:null,stMarkAim:null,stPulse:0,stAllyMark:null,slnT:0,sorb:null,beam:0,sdHit:null,slam:false,slam3:null,frostCut:null,chg:0,dash:0,dashSp:0,trail:null,fpath:null,shieldOn:false});}

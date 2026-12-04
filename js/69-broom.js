@@ -106,8 +106,8 @@ function broomAct(p,inp,pr,dt){
 }
 function broomOff(p){p.bab=p.bwm=false;p.lsc=0;p.lsd=null;p.ibN=0;p.bbf=0;}
 // ลำแสง: ยิงตรงไปที่เป้ากลางจอ (aimRay3 หยุดที่พื้น/ตึก) แล้วโดนศัตรูตัวแรกที่อยู่ใกล้เส้น
-function broomBeam(p){
-  const h0=p.z+1.2,R=BRM.rng,r=aimRay3(p,h0,R);
+function broomBeam(p,o){   // o = arcade Laser weapon (js/09-weapons): {rng,dmg,w,lz,f} — no element status
+  const h0=p.z+1.2,R=o?o.rng:BRM.rng,DM=o?o.dmg:BRM.dmg,W=o?o.w:BRM.w,r=aimRay3(p,h0,R);
   let ex,ey,eh;
   if(r){ex=r.x;ey=r.y;eh=r.h;}
   else{const ap=clamp((p.inp&&p.inp.ap)||0,-0.9,0.9);ex=p.x+Math.cos(p.ang)*R;ey=p.y+Math.sin(p.ang)*R;eh=h0+Math.tan(ap)*R/20;}
@@ -117,15 +117,16 @@ function broomBeam(p){
     if(t.gh)continue;
     const qx=t.x-p.x,qy=t.y-p.y,qh=(cH(t)-0.3-h0)*20,u=clamp((qx*dx+qy*dy+qh*dh)/L2,0,1);
     const d=Math.hypot(qx-dx*u,qy-dy*u,(qh-dh*u)*0.6);
-    if(d<(t.r||PR)+BRM.w&&u<bu){bu=u;best=t;}
+    if(d<(t.r||PR)+W&&u<bu){bu=u;best=t;}
   }
-  if(wbr&&(!best||wbr.u<=bu)){best=null;ex=wbr.x;ey=wbr.y;windWallHurt(wbr.w,BRM.dmg);emit({k:'efx',z:'wnwblk',x:Math.round(ex),y:Math.round(ey),h:h0,n:wbr.w.id});}
+  if(wbr&&(!best||wbr.u<=bu)){best=null;ex=wbr.x;ey=wbr.y;windWallHurt(wbr.w,DM);emit({k:'efx',z:'wnwblk',x:Math.round(ex),y:Math.round(ey),h:h0,n:wbr.w.id});}
   else if(best){ex=p.x+dx*bu;ey=p.y+dy*bu;eh=h0+dh*bu/20;
     const pi=p.pathIdx|0;p.baHit=1;
-    aoeHit(p,best,BRM.dmg,t=>{if(pi===0)addBurn(t,1,p.id);else if(pi===1)addSlow(t,0.7,1.2);else if(pi===2)shock(t,p.id,0.2);});
+    aoeHit(p,best,DM,t=>{if(o)return;if(pi===0)addBurn(t,1,p.id);else if(pi===1)addSlow(t,0.7,1.2);else if(pi===2)shock(t,p.id,0.2);});
     p.baHit=0;}
-  else if(r&&r.hit==='bld')damagePropsIn(ex,ey,30,BRM.dmg,p.id);
-  emit({k:'bbm',id:p.id,x:Math.round(p.x),y:Math.round(p.y),h:Math.round(h0*10)/10,x2:Math.round(ex),y2:Math.round(ey),h2:Math.round(eh*10)/10,c:p.pathIdx|0,ht:best?1:0});
+  else if(r&&r.hit==='bld')damagePropsIn(ex,ey,30,DM,p.id);
+  emit({k:'bbm',id:p.id,x:Math.round(p.x),y:Math.round(p.y),h:Math.round(h0*10)/10,x2:Math.round(ex),y2:Math.round(ey),h2:Math.round(eh*10)/10,c:p.pathIdx|0,ht:best?1:0,lz:o?1:undefined,f:o&&o.f?1:undefined});
+  return best;
 }
 
 // ---------- ฝั่งจอ ----------
@@ -185,10 +186,12 @@ function broomBeamFx(ev){
   const a=new THREE.Vector3(tx(ev.x),ev.h+GY(ev.x,ev.y),tz(ev.y)),b=new THREE.Vector3(tx(ev.x2),ev.h2+GY(ev.x2,ev.y2),tz(ev.y2));
   const o=PM3.get(ev.id);if(o){o.castT=0.2;const t=o.tip&&o.tip.getWorldPosition?o.tip.getWorldPosition(new THREE.Vector3()):null;if(t&&t.distanceTo(a)<2.5)a.copy(t);}
   const L=a.distanceTo(b);if(L<0.2)return;
+  const lz=!!ev.lz,lf=lz?0.13:0.3,ws=lz?0.75:1;   // lz = arcade Laser pulse tick (short, thin; one sound per pulse)
   for(const [w,col,k] of [[0.07,'#ffffff',1.5],[0.2,c,1.0],[0.45,c,0.3]]){
     const m=new THREE.Mesh(_bbGeo,new THREE.MeshBasicMaterial({color:hdr(col,k),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
-    m.position.copy(a);m.lookAt(b);m.scale.set(w,w,L);scene.add(m);BBEAM.push({m,w,life:0.3,max:0.3});
+    m.position.copy(a);m.lookAt(b);m.scale.set(w*ws,w*ws,L);scene.add(m);BBEAM.push({m,w:w*ws,life:lf,max:lf});
   }
+  if(lz){FX.flashSprite(ev.x2,ev.y2,ev.h2,c,0.3,ev.ht?1.6:0.9,0.12,1.3);if(ev.ht)burst(ev.x2,ev.y2,c,5,110,0.25,1.4,{h:ev.h2});if(ev.f)snd('cast_bolt',ev);return;}
   if(ev.c===2)FX.bolt(ev.x,ev.y,ev.h,ev.x2,ev.y2,ev.h2,0.18,c);
   FX.flashSprite(ev.x,ev.y,ev.h,c,0.3,0.9,0.12,1.2);
   FX.flashSprite(ev.x2,ev.y2,ev.h2,c,0.4,ev.ht?2.2:1.3,0.2,1.5);

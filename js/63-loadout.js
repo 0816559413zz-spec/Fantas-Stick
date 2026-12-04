@@ -10,27 +10,30 @@ function ldOpen(){
   LDP.on=true;LDP.slot=0;LDP.hov=-1;LDP.el.classList.remove('hidden');ldRender();
 }
 function ldClose(){if(!LDP.on)return;LDP.on=false;LDP.el.classList.add('hidden');store('wd_ld',myLd);try{lobbyKitSend();}catch(e){console.warn(e);}if(typeof hubLobby==='function')hubLobby();}
-function ldSet(w,ids){myLd=cleanKit('a'+[w,...ids].join('.'));}
-function ldWeapon(i){const k=parseKit(myLd);ldSet(i,k.ids);ldRender();snd('ui_click');}   // cards that need another weapon fall back in parseKit
+function ldSet(w,ids,wt){myLd=cleanKit('a'+[w,...ids,wt|0].join('.'));}
+function ldWeapon(i){const k=parseKit(myLd);ldSet(i,k.ids,k.wt);ldRender();snd('ui_click');}   // element = look/colour (+ its basic attack when type = element)
+function ldType(t){const k=parseKit(myLd);ldSet(k.path,k.ids,t);ldRender();snd('ui_click');}   // weapon type (js/09-weapons)   // cards that need another weapon fall back in parseKit
 function ldPick(si){
-  const k=parseKit(myLd),S=SPELL_LIST[si];if(!S||!cardFor(S,k.path))return;
+  const k=parseKit(myLd),S=SPELL_LIST[si];if(!S||!cardFor(S,k.path,k.wt))return;
   const ids=k.ids.slice(),cur=ids.indexOf(si);
   if(cur>=0&&cur!==LDP.slot)ids[cur]=ids[LDP.slot];   // already in another slot → swap
-  ids[LDP.slot]=si;ldSet(k.path,ids);LDP.slot=(LDP.slot+1)%4;ldRender();snd('ui_click');
+  ids[LDP.slot]=si;ldSet(k.path,ids,k.wt);LDP.slot=(LDP.slot+1)%4;ldRender();snd('ui_click');
 }
 // Icon with emoji fallback (some spells have no SVG icon yet)
 function ldIco(S,c,sz){return icoURL(S.id)?icoHTML(S.id,c,sz):`<span class="ldE" style="width:${sz}px;font-size:${Math.round(sz*.75)}px">${S.ic||'✦'}</span>`;}
-function ldWName(i){const B=PBASIC[i]||{};return B.n||PATHS[i].n;}
+function ldWName(i,wt){return wpnName(wt|0,i);}
 function ldRender(){
   const k=parseKit(myLd),P=PATHS[k.path];
   const weap=PATHS.map((Q,i)=>Q.off?'':`<button class="ldW ${i===k.path?'on':''}" data-ldw="${i}" style="--c:${Q.col}" title="${esc(ldWName(i))}">${icoHTML((PBASIC[i]&&PBASIC[i].id&&ICONS.has(PBASIC[i].id))?PBASIC[i].id:'p_'+Q.id,Q.col,26)}<span>${Q.n.replace('สาย','')}</span></button>`).join('');
   const slots=k.ids.map((si,i)=>{const S=SPELL_LIST[si],c=PATHS[S.path].col;return `<button class="ldS ${i===LDP.slot?'on':''}" data-lds="${i}" style="--c:${c}"><i>${keyName(KEYS[SLOTK[i]]||'Key'+'QERF'[i])}</i>${ldIco(S,c,30)}<b>${esc(S.n)}</b></button>`;}).join('');
+  const types=[0,1,2].map(t=>`<button class="ldW ldT ${t===k.wt?'on':''}" data-ldt="${t}" style="--c:${P.col}" title="${esc(t?WEAP[t].d:'โจมตีพื้นฐานของธาตุที่เลือก')}"><span class="ldE" style="width:26px;font-size:20px">${t?WEAP[t].ic:'✦'}</span><span>${t?WEAP[t].n:'ธาตุ: '+esc(ldWName(k.path,0))}</span></button>`).join('');
   const groups=PATHS.map((Q,pi)=>{if(Q.off)return '';const cs=cardList().filter(S=>S.path===pi);if(!cs.length)return '';
-    return `<div class="ldG"><h4 style="--c:${Q.col}">${Q.n.replace('สาย','')}</h4><div class="ldCs">${cs.map(S=>{const ok=cardFor(S,k.path),inS=k.ids.indexOf(S.i);
-      return `<button class="ldC ${inS>=0?'in':''} ${ok?'':'lk'}" data-ldc="${S.i}" style="--c:${Q.col}" ${ok?'':'disabled'}>${ldIco(S,Q.col,26)}<b>${esc(S.n)}</b>${inS>=0?`<i>${keyName(KEYS[SLOTK[inS]]||'Key'+'QERF'[inS])}</i>`:''}${ok?'':`<em>ต้องใช้อาวุธ${Q.n.replace('สาย','')}</em>`}</button>`;}).join('')}</div></div>`;}).join('');
+    return `<div class="ldG"><h4 style="--c:${Q.col}">${Q.n.replace('สาย','')}</h4><div class="ldCs">${cs.map(S=>{const ok=cardFor(S,k.path,k.wt),inS=k.ids.indexOf(S.i);
+      return `<button class="ldC ${inS>=0?'in':''} ${ok?'':'lk'}" data-ldc="${S.i}" style="--c:${Q.col}" ${ok?'':'disabled'}>${ldIco(S,Q.col,26)}<b>${esc(S.n)}</b>${inS>=0?`<i>${keyName(KEYS[SLOTK[inS]]||'Key'+'QERF'[inS])}</i>`:''}${ok?'':`<em>ต้องใช้อาวุธธาตุ${Q.n.replace('สาย','')}</em>`}</button>`;}).join('')}</div></div>`;}).join('');
   LDP.el.innerHTML=`<div class="ldBox">
     <header><div><small>CASTLE STRIKE</small><h2>LOADOUT</h2></div><button class="ldDone" data-ldx="1">เสร็จ</button></header>
-    <section><h3>อาวุธ <span>คลิกซ้าย = ${esc(ldWName(k.path))}</span></h3><div class="ldWs">${weap}</div></section>
+    <section><h3>ธาตุ <span>สี/หน้าตา</span></h3><div class="ldWs">${weap}</div></section>
+    <section><h3>อาวุธ <span>คลิกซ้าย = ${esc(ldWName(k.path,k.wt))}</span></h3><div class="ldWs">${types}</div>${k.wt?`<p class="ldTd">${esc(WEAP[k.wt].d)}</p>`:''}</section>
     <section><h3>การ์ด <span>เลือกช่อง แล้วกดการ์ดด้านล่าง</span></h3><div class="ldSs">${slots}</div></section>
     <div class="ldInfo"></div>
     <div class="ldLib">${groups}</div></div>`;
@@ -45,6 +48,7 @@ function ldClick(e){
   const b=e.target.closest('button');if(!b){if(e.target===LDP.el)ldClose();return;}
   if(b.dataset.ldx){ldClose();return;}
   if(b.dataset.ldw!==undefined){ldWeapon(+b.dataset.ldw);return;}
+  if(b.dataset.ldt!==undefined){ldType(+b.dataset.ldt);return;}
   if(b.dataset.lds!==undefined){LDP.slot=+b.dataset.lds;ldRender();snd('ui_click');return;}
   if(b.dataset.ldc!==undefined){ldPick(+b.dataset.ldc);return;}
 }

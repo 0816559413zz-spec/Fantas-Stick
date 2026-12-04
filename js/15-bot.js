@@ -254,7 +254,7 @@ function aiBot(p,dt){
   const pals=bots().filter(q=>q!==p&&q.ai.tg===tg&&q.alive&&!q.downed);
   const classPlan=botClassPlanFor(p);
   if(classPlan)botClassPlan(p,tg);
-  else if(BOT_PB[p.pathIdx])botPlay(p,dt,tg,c0);
+  else if(BOT_PB[p.pathIdx]&&!p.kp)botPlay(p,dt,tg,c0);
   if(!classPlan&&p.ultId!=='colossus'&&(inp.c.x|0)!==(c0.x|0)&&!tg.isE&&tg.hp>tg.maxHp*L.ult)inp.c.x=c0.x|0;
   const used=SLOTK.concat(['x']).some(k=>(inp.c[k]|0)!==(c0[k]|0));
   // ผลัดกัน: เพื่อนบอทที่ตีเป้าเดียวกันเพิ่งกดสกิล → รอแป๊บ (ไม่ปล่อยสกิลซ้อนวินาทีเดียวกัน)

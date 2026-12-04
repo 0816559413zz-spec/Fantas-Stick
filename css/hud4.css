@@ -388,6 +388,11 @@
 #h4[data-el=darkness] .h4Au .fm,.h4UX.e-darkness .fm{display:none}   /* user: no fire around the Darkness ult card */
 /* Earth rock ammo pips (2026-11-24): minimal, under the crosshair */
 #h4Ammo{position:fixed;left:50%;top:calc(50% + 26px);transform:translateX(-50%);display:flex;gap:3px;pointer-events:none;z-index:5}
+#h4Heat{position:fixed;left:50%;top:calc(50% + 36px);transform:translateX(-50%);width:64px;height:4px;border-radius:2px;background:rgba(0,0,0,.45);pointer-events:none;z-index:5;overflow:hidden}
+#h4Heat b{display:block;height:100%;width:0;background:#ffe9a8;transition:width .08s}
+#h4Heat.hot b{background:#ff9a4a}
+#h4Heat.lk b{background:#ff4a3a;animation:h4HeatLk .3s steps(2) infinite}
+@keyframes h4HeatLk{50%{opacity:.35}}
 #h4Ammo i{width:5px;height:5px;border-radius:1px;background:#e9d2a6;box-shadow:0 0 2px rgba(0,0,0,.6);transition:opacity .12s}
 /* HUD animation off (Settings > Screen, SET.hudanim 0 → html.hudStill, 2026-11-28): looping decoration stops and the particles go
    (they cost ~2.6 ms a frame in a 6v6 fight). State cues keep their static look (low HP red, regen outline, ult ready edge,

@@ -121,7 +121,7 @@ function botLightSupport(p){
 
 // Both combat bots and balance bots use these inputs. Combos advance from the actual
 // spell state, so a cast denied by reaction timing, navigation, or a shield is retried.
-const botClassPlanFor=p=>p.pathIdx===WINDP||p.pathIdx===NATUREP;
+const botClassPlanFor=p=>!p.kp&&(p.pathIdx===WINDP||p.pathIdx===NATUREP);   // arcade loadout = generic brain (cards from any path)
 function botClassAim(p,t){
   const h=cH(t)+terrT(t.x,t.y)-terrT(p.x,p.y);
   Object.assign(p.inp,{ax:t.x,ay:t.y,ah:h});

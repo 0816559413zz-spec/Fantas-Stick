@@ -476,7 +476,8 @@ function updatePlayer(p,dt,acting){
   if(p.pathIdx===DARKP&&p.dark?.shieldStart!=null)return;
   if(p.shieldOn&&!B.shieldSwing)return;
   if(!natureWhip){
-    if(B.tick)B.tick(p,inp,dt,setCd);
+    if(p.wt&&weaponTick(p,inp,dt,setCd)){}   // arcade weapon type (js/09-weapons)
+    else if(B.tick)B.tick(p,inp,dt,setCd);
     else if(inp.fire&&p.cd.basic<=0){darkReveal(p);shoot(p,B.type,{sp:B.id});setCd('basic',0.35);}
   }
   if(p.shieldOn)return;
@@ -503,7 +504,7 @@ function useProp(p){
 }
 
 // ---------- Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md) ----------
-// MODES[m].sq = max members per squad. Squads per team = ceil(tmax / sq) (10v10 → ALPHA/BRAVO/CHARLIE = 4+4+2).
+// MODES[m].sq = max members per squad. Squads per team = ceil(tmax / sq) (12v12 → ALPHA/BRAVO/CHARLIE = 4+4+4).
 // p.sq = squad index inside p.lteam, p.sqTm = team that index belongs to, p.sqT = join order (lowest = leader).
 // G.sqLock['team-sq'] = locked squad: join only by the leader's invite. p.sqInv = {s, n} pending invite (squad, leader name).
 const SQ_NAMES=['ALPHA','BRAVO','CHARLIE','DELTA','ECHO','FOXTROT'];
@@ -553,5 +554,7 @@ function sqCmd(p,d){
 // ---------- Arcade loadout (Castle Strike, notes/arcade-strike.md) ----------
 // p.kitN = normal class kit, p.ldK = arcade loadout ('a' + weapon path + 4 cards, js/03 parseKit). Modes with MODES[m].arc use the loadout.
 function arcMode(){const M=MODES[G&&G.mode];return !!(M&&M.arc);}
-function kitFor(p){const n=p.kitN||cleanKit(String(p.kit||'0').replace(/^a/,''));return arcMode()?(p.ldK||arcKit(n)):n;}
+function kitFor(p){const n=p.kitN||cleanKit(String(p.kit||'0').replace(/^a/,''));
+  if(arcMode()&&p.bot&&!p.ldK)p.ldK=cleanKit(arcKit(n)+'.'+[0,0,1,1,2,2][Math.random()*6|0]);   // bots: random weapon type (js/09-weapons)
+  return arcMode()?(p.ldK||arcKit(n)):n;}
 function kitModeFix(){if(!G||G.ph!=='lobby')return;for(const p of plist()){const k=kitFor(p);if(p.kit!==k)setKit(p,k);}}

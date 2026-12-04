@@ -41,7 +41,7 @@ function vfxEnd(){VFXB.k=1;VFXB.on=false;}
 function vfxOnce(fn){const k=VFXB.k;VFXB.k=1;try{fn();}finally{VFXB.k=k;}}
 // ชั้นเสริมสวยงาม — ข้ามเมื่อกราฟิกประหยัด หรืออัตโนมัติลดระดับแล้ว
 function vfxExtra(){return !combatVfxReduced()&&VFXB.mul>=1;}
-const PCOL={nature_thorn: PDEF.nature_thorn.col,nature_pea: PDEF.nature_pea.col,bolt:'#ffe27a',fire:'#ff6a2a',stun:'#5ad1ff',pull:'#c77dff',ebolt:'#7dff6a',web:'#e8e8f0',ice:'#9fe8ff',zap:'#fff27a',vine:'#6fd57f',dart:'#b6e86a',hex:'#b57dff',ember:'#ff9a4a',spike:'#d8f4ff',pb0:'#ff8a3a',pb1:'#9fe8ff',pb2:'#fff27a',pb3:'#8ef07a',pb4:'#b57dff',pb5:'#ff9ad5',spark:'#ffb347',pfire:'#ff6a2a',pfireb:'#ff5a1a',icicle:'#bfeaff',iceboulder:'#9fe0ff'};
+const PCOL={nature_thorn: PDEF.nature_thorn.col,nature_pea: PDEF.nature_pea.col,bolt:'#ffe27a',rbolt:'#fff2c0',fire:'#ff6a2a',stun:'#5ad1ff',pull:'#c77dff',ebolt:'#7dff6a',web:'#e8e8f0',ice:'#9fe8ff',zap:'#fff27a',vine:'#6fd57f',dart:'#b6e86a',hex:'#b57dff',ember:'#ff9a4a',spike:'#d8f4ff',pb0:'#ff8a3a',pb1:'#9fe8ff',pb2:'#fff27a',pb3:'#8ef07a',pb4:'#b57dff',pb5:'#ff9ad5',spark:'#ffb347',pfire:'#ff6a2a',pfireb:'#ff5a1a',icicle:'#bfeaff',iceboulder:'#9fe0ff'};
 
 function setScreen(s){
   if(s!=='game'&&HUDAUTO&&HUDAUTO.on){HUDAUTO.on=false;HUDAUTO.hold=0;document.documentElement.classList.toggle('hudStill',!SET.hudanim);}   // HUD auto-pause (js/38) ends with the match

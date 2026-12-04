@@ -322,6 +322,7 @@ const an=a+rnd(-1.05,1.05),rr=R*rnd(0.55,1.05);PARTS.push({x:px+Math.cos(an)*rr,
     case 'bigboom':explosionFX(x,y,Math.max(0.3,H),0.6);ring(x,y,'#ffb347',ev.r*0.7,0.35,0.15);   // Kindle ระเบิดเล็กลง (ผู้ใช้ 2026-11-11)
       for(let i=0;i<24;i++){const an=i/24*6.283;flame(x+Math.cos(an)*12,y+Math.sin(an)*12,0.15,{vx:Math.cos(an)*ev.r*3,vy:Math.sin(an)*ev.r*3,vh:rnd(1.5,4),life:0.38,size:rnd(9,13),drag:5});}
       for(let i=0;i<10;i++)flame(x+rnd(-15,15),y+rnd(-15,15),0.2,{vh:rnd(6,10),life:0.45,size:rnd(10,14),g:-1});if(near){snd('boom',ev);shake(4);}break;
+    case 'ovht':burst(x,y,'#ff9a5a',10,90,0.5,2,{h:ev.h,smoke:true});if(ev.id===NET.myId||near)snd('hiss',ev);break;   // arcade Rapid Bolt overheat (js/09-weapons)
     case 'jump':if(ev.id===NET.myId||near)burst(x,y,'#d8d0c0',6,70,0.3,2.2,{h:0.15,g:1,smoke:true});break;
     case 'brn':burst(x,y,'#ff8a2a',8,90,0.4,2,{h:H-0.4,vh:[0.5,2],g:-1});break;
     case 'kindle':

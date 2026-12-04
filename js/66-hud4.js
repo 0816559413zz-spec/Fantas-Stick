@@ -129,7 +129,11 @@ function hud4Draw(me,v){
   h4Set('mini',!!SET.mini||pf,x=>Q.map.classList.toggle('off',!x));
 }
 // Earth rock ammo: 8 tiny pips under the crosshair, refilling one shows partial (shared by Full + Minimal HUD)
-function h4Ammo(me){const ek=me.ek,on=ek!==undefined&&me.al;let A=document.getElementById('h4Ammo');
+// Arcade Rapid Bolt heat bar under the crosshair (me.wh = heat 0..100, +1000 = overheated lock)
+function h4Heat(me){const on=me.wh!==undefined&&me.al;let A=document.getElementById('h4Heat');
+  if(on&&!A){A=document.body.appendChild(Object.assign(document.createElement('div'),{id:'h4Heat'}));A.innerHTML='<b></b>';}
+  if(A){A.style.display=on?'':'none';if(on&&A._v!==me.wh){A._v=me.wh;const lk=me.wh>=1000,h=lk?100:me.wh;A.classList.toggle('lk',lk);A.firstChild.style.width=h+'%';A.classList.toggle('hot',h>70);}}}
+function h4Ammo(me){h4Heat(me);const ek=me.ek,on=ek!==undefined&&me.al;let A=document.getElementById('h4Ammo');
   if(on&&!A){A=document.body.appendChild(Object.assign(document.createElement('div'),{id:'h4Ammo'}));A.innerHTML='<i></i>'.repeat(EROCK.max);}
   if(A){A.style.display=on?'':'none';if(on&&A._ek!==ek){A._ek=ek;const k=A.children;for(let i=0;i<k.length;i++){const f=clamp(ek-i,0,1);k[i].style.opacity=f>=1?'0.95':(0.15+0.35*f).toFixed(2);k[i].style.transform=f>=1?'':'scale('+(0.6+0.4*f).toFixed(2)+')';}}}}
 // Secondary bar: shield HP, Darkness guard time, or Stand HP → [fill 0..1, text, Stand broken, hidden]

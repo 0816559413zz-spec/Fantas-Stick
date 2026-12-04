@@ -330,13 +330,14 @@ const MODES={
   race:{name:'🏁 แข่งไม้กวาด',d:'1-6 คน บินลอดห่วงครบ 2 รอบ',min:1,max:6},
   br:{name:'🌀 แบทเทิลรอยัล',d:'2-6 คน เก็บคาถา วงหด คนสุดท้ายชนะ',min:2,max:6,map:'lake'},
   imp:{name:'🐍 หาลอร์ดโวลเดอมอร์',d:'4-6 คน ทำภารกิจ จับตัวโวลเดอมอร์ (แบบ Among Us)',min:4,max:6},
-  siege:{name:'🏰 บุกปราสาท',d:'2-20 คน (10v10, squad ละ 4) ทีมฟ้าบุก ทีมแดงรับ — ยืนในเขตยึดจุด 3 จุดตามลำดับก่อนหมดเวลา (ฝ่ายรับเข้าเขต = หยุดยึด)',min:2,max:20,team:true,tmax:10,sq:4,arc:1,map:'fcs',mapF:'fcs-file'}
+  siege:{name:'🏰 บุกปราสาท',d:'2-24 คน (12v12, squad ละ 4) ทีมฟ้าบุก ทีมแดงรับ — ยืนในเขตยึดจุด 3 จุดตามลำดับก่อนหมดเวลา (ฝ่ายรับเข้าเขต = หยุดยึด)',min:2,max:24,team:true,tmax:12,sq:4,arc:1,map:'fcs',mapF:'fcs-file'}
 };
 const hostModeEnabled=mode=>Object.hasOwn(MODES,mode)&&!MODES[mode].paused;
 // ค่าพื้นฐานผู้เล่น (ปรับได้ในเครื่องมือปรับค่า tune.html / F8) • เลือด, เดิน, บิน, กระโดด, เดินช้าตอนถือโล่, เกิดใหม่ (วิ)
 const PLAY={hp:200,walk:175,fly:540,jump:11.1,shSlow:0.5,respawn:3,respawnFast:2};
 const PDEF={
   bolt:{spd:950,r:7,dmg:10,life:1.1,col:'#ffe27a'},
+  rbolt:{spd:1600,r:6,dmg:5,life:0.55,col:'#ffe27a'},   // arcade Rapid Bolt (js/09-weapons) — colour = shooter element (snapshot c)
   fire:{spd:640,r:12,dmg:20,life:1.6,col:'#ff6a2a'},
   stun:{spd:820,r:9,dmg:8,life:1.2,col:'#5ad1ff'},
   pull:{spd:860,r:9,dmg:6,life:1.0,col:'#c77dff'},

@@ -1,6 +1,38 @@
 {
- "next": 220,
+ "next": 221,
  "items": [
+  {
+   "id": 220,
+   "title": "Castle Strike: อาวุธ Laser Pulse / Rapid Bolt",
+   "text": "Loadout มีแถวอาวุธแยกจากธาตุ: ธาตุ (โจมตีพื้นฐานเดิม) / Laser Pulse (ยิงลำแสงสั้น 0.4 วิ 4 จังหวะ × 8 พัก 0.6 วิ ระยะ 720) / Rapid Bolt (กดค้างยิงรัว 5 ดาเมจ ทุก 0.14 วิ ร้อน +8/นัด เต็ม 100 = ล็อก 1.5 วิ แถบความร้อนใต้เป้าเล็ง) • ธาตุ = สี/หน้าตาเท่านั้น ตัวเลขเท่ากันทุกธาตุ ไม่ปลิว ไม่มีสถานะธาตุ • ท่าใช้ท่าเล็งไม้เดิม เอฟเฟกต์ใช้ลำแสงไม้กวาด/กระสุนเดิมแต่สีตามธาตุ • บอทใน Castle Strike สุ่มอาวุธ ยิงพื้นฐานเป็นหลัก ใช้การ์ด 1 ใบทุก 6-14 วิ • 12v12",
+   "kind": "Skill",
+   "who": "Castle Strike",
+   "status": "wait",
+   "created": "2026-12-04T20:00:00",
+   "updated": "2026-12-04T20:00:00",
+   "imgs": [],
+   "links": [
+    "/designs/weapon_laser_storm.gif",
+    "/designs/weapon_laser_earth.gif",
+    "/designs/weapon_rapid_fire.gif"
+   ],
+   "checks": [
+    {
+     "t": "ล็อบบี้ บุกปราสาท → LOADOUT → เลือก Laser Pulse / Rapid Bolt แล้วเล่นกับบอท",
+     "ok": false
+    },
+    {
+     "t": "ดูท่า/เอฟเฟกต์ลำแสง กระสุนรัว แถบความร้อน",
+     "ok": false
+    },
+    {
+     "t": "ดูบอทว่ายิงพื้นฐานเป็นหลักไหม",
+     "ok": false
+    }
+   ],
+   "feedback": "",
+   "reply": ""
+  },
   {
    "id": 216,
    "title": "Storm อัลติใหม่ Thunder Flash",

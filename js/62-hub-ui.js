@@ -260,7 +260,7 @@ function hubLobby(){
       <h3><span>LOADOUT</span><em>${arc?'อาวุธ + การ์ด 4 ใบ':'ชุดคาถาของคุณ'}</em></h3>
       <button class="kitBox" id="hrKit">
         <span class="kEm" style="--c:${P.col}">${icoHTML('p_'+P.id,P.col,34)}</span>
-        <span class="kNm"><b>${arc?esc(ldWName(K.path)):P.n}</b><small>${arc?'อาวุธ • คลิกเพื่อเลือกอาวุธ / การ์ด':'คลิกเพื่อเลือกสาย / คาถา'}</small></span>
+        <span class="kNm"><b>${arc?esc(ldWName(K.path,K.wt)):P.n}</b><small>${arc?'อาวุธ • คลิกเพื่อเลือกอาวุธ / การ์ด':'คลิกเพื่อเลือกสาย / คาถา'}</small></span>
         <span class="kSl">${K.ids.map((id,i)=>{const S=SPELL_LIST[id],c=PATHS[arc?S.path:K.path].col;return `<span class="pg" style="--c:${c}"><svg viewBox="0 0 100 100"><polygon points="50,4 96,38 78,94 22,94 4,38"/></svg>${ldIco(S,c,24)}<i>${keyName(KEYS[SLOTK[i]]||'Key'+'QERF'[i])}</i></span>`;}).join('')}
           ${arc?'':`<span class="pg ult" style="--c:${P.col}"><svg viewBox="0 0 100 100"><polygon points="50,4 96,38 78,94 22,94 4,38"/></svg>${ult?icoHTML(ult.id,P.col,24):''}<i>${keyName(KEYS.ult||'KeyX')}</i></span>`}</span>
       </button>
