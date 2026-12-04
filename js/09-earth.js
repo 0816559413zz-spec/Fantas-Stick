@@ -240,7 +240,7 @@ const MUDS=defSpell(EARTH,{id:'mudswamp',v:{len:280,ang:0.3,warn:0.38,time:5,slo
       addZone({x,y,h:mh,r:V.len+PR,t:V.time,tick:0.15,owner:p.id,team:p.team,kind:'mudc',hit(t){if(!earthInCone(t,x,y,a,V.len,V.ang))return;addSlow(t,V.slow,0.3);t.mudT=Math.max(t.mudT||0,0.3);}});}});}});
 // target inside the triangle (apex at the hands, straight-ish far edge • edge counts the body radius)
 function earthInCone(t,x,y,a,len,ang){const dx=t.x-x,dy=t.y-y,c=Math.cos(a),s=Math.sin(a),u=dx*c+dy*s,w=-dx*s+dy*c,r=t.r||PR;
-  if(u<-r||u>len+r)return false;return Math.abs(w)<=Math.max(0,u)*Math.tan(ang)+r+10;}
+  if(u<-r||u>len+r)return false;return Math.abs(w)<=Math.max(0,u)*Math.tan(ang)+40+r;}
 
 // ---------- สกิล 3: Tectonic Crush ----------
 // กำแพงหินคู่ขนานหน้าตัวเรา (ยาว 300 ห่างกัน 240 HP 200) • กดซ้ำก่อนคูลดาวน์ครบ = Crush (ง้าง 0.5 วิ) • ไม่กดทัน = กำแพงอยู่ต่อเป็นที่กำบังจนพัง/ร่ายคู่ใหม่

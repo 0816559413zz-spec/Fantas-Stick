@@ -26,12 +26,12 @@ Target time to kill (200 HP, no ult): keep ~5.6 s, same as before.
 - Hits the first enemy: 30 damage + Ragdoll (1 s, 1.5 m up, push 350), slab breaks, we hop off backward.
 - Wall in the way or time out = slab breaks. Stun / freeze / being launched while riding = falls off.
 - No BA, Dash or other skills while riding. Cooldown 12 s.
-- Pose: whole body turned sideways, feet planted (no walking steps), arms out for balance, head looks forward. Grit/dust spray off the tail.
+- Pose (round 3): body only slightly turned, leaning forward into the ride, front leg forward and bent, back leg pushing straight back, front arm reaches forward, back arm trails. No walking steps. Grit/dust spray off the tail.
 - Board (round 2): bigger lumpy rounded rock (~3 m × 1.8 m), flat top to stand on, plain colours (light warm top, darker cool bottom), no texture.
 
 ## Mud Swamp → Mud Cone (`mudswamp`, same id)
 - Crouch and slap the ground with both hands (`CANIM.mudslap`, slap at 0.38 s), mud spreads forward as a cone.
-- Shape (round 2): long triangle in front, apex at the hands, rounded wobbly edges, glossy wet mud. Length 280 (~14 m), half-angle 0.3 rad (far end ~9 m wide).
+- Shape (round 2): long triangle in front, apex at the hands, rounded wobbly edges, glossy wet mud. Length 280 (~14 m), half-angle 0.3 rad, already ~4 m wide at the hands (round 3: wider start, border bulges out and curls back in like water).
 - No damage. Enemies inside: 40% slower, no Dash / jump, feet sink. Lasts 5 s. Cooldown 12 s.
 
 ## Still open

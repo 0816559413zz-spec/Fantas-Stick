@@ -965,7 +965,7 @@ function syncPlayers(P,mode,now,dt){
       o.broom.rotation.x=-0.1+Math.sin(now/300)*0.04;o.broom.rotation.z=clamp(-v.lvx*0.02,-0.4,0.4);
       if(detail&&Math.random()<0.8){const ha=o.fhS!==undefined?o.fhS:p.a,bx=p.x-Math.cos(ha)*30,by=p.y-Math.sin(ha)*30;PARTS.push({x:bx+rnd(-4,4),y:by+rnd(-4,4),h:(p.z||0)+0.8+rnd(-0.1,0.1),vx:rnd(-20,20),vy:rnd(-20,20),vh:rnd(-0.3,0.3),life:0.6,max:0.6,col:Math.random()<0.5?'#ffe9a8':'#ffffff',size:1.6,g:0.5});}
     }else{
-      const wfly=hoverPose||p.wn&&p.wn[5]>=1||!!(p.ea&&p.ea[4]);if(!wfly)o.walk+=dt*Math.min(v.sp,10)*(nature?.64:.68);   // บิน Featherwing: ไม่ก้าวขา ไม่มีเสียงเท้า
+      const wfly=hoverPose||p.wn&&p.wn[5]>=1||!!(p.ea&&p.ea[4])||(p.z||0)>groundH(p.x,p.y,p.z)+0.35;if(!wfly)o.walk+=dt*Math.min(v.sp,10)*(nature?.64:.68);   // บิน Featherwing: ไม่ก้าวขา ไม่มีเสียงเท้า
       const sw=wfly?0:Math.sin(o.walk)*Math.min(1,v.sp/5);
       if(p.dn){o.b.rotation.x=-1.4;o.b.position.y=0.4;}
       else{o.b.rotation.x=p.ds?0.4:wfly?0:Math.min(0.12,v.sp*0.01);o.b.position.y=wfly?0:Math.abs(Math.cos(o.walk))*0.05*Math.min(1,v.sp/5);}

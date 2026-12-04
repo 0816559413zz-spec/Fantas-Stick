@@ -631,7 +631,7 @@ WB:298 wbInit:299 wbBegin:309 wbEnd:310 fxWarpMake:311 fxWarpTick:324
 §332 ไฟ 3 มิติจากการจำลอง (ชั้น vol) — ไฟล์รูปแบบเดียวกับที่เพื่อน bake จา…
 FXVOL:335 fxVolLoad:336 fxVolTex:340 fxVolSet:343 fxVolReady:344 fxVolMake:345 fxVolTick:348 fxPreAssets:353 fxAssetsWait:355
 
-## js/47-earth-view.js (1323) — 
+## js/47-earth-view.js (1330) — 
 ECOL:9 EGUARD_BIG:14 EGUARD:14 EV:15 eW:16 EARTH_FIST_SCALE:17 eYaw:18
 §19 ลายผิว (วาดเองบน canvas: หิน/ทราย + รอยร้าว + ขอบบล็อกแบบ Roblox)
 ETEX:20 eTex:21 eFadeTex:35 eMat:37 eTMat:38 rockGeo:39 ROCKU:45 rockMesh:46 coneMesh:48 _eChunkM:50 eChunks:51
@@ -652,17 +652,17 @@ earthFistMat:517 makeEarthFist:521 eFistCrumble:537 earthProjMesh:560 SLAB:571 m
 §658 สิ่งก่อสร้าง + ฝุ่น (เรียกจาก render loop)
 earthClear:659 eMergePartial:667 eMergeKids:672 eMakeSO:680
 §699 Rampart wall (user 2026-11-23 v2): fused rounded boulders, uneven top…
-ERAMP:700 eRng:701 eBlock:704 eRampGeo:719 eRampMats:735 eRampMesh:746 eRampHolo:750 eRampPlace:751 eRampTick:753
-§771 Terra Isle (user 2026-11-24, ref: floating island chunk): earthy top …
-_erv:801 _erv2:801 eReloadFx:802 ESTN:835 eCoatMat:836 eCoatMake:847 earthStoneVis:854 eStoneUpd:855 eStoneCrust:871 ERING:879 earthRockRing:883 EISLE:900 eIsleGeo:901 eIsleTint:921 eIsleMesh:923 eIsleTick:927 syncEarth:935 earthFog:989 eMudScreen:992 _eOlMat:999 eOutlines:1001 _eCamT:1006 eAnim:1007 eDebris:1008 eWave:1010 eAirWave:1012 esbImpact:1015
-§1022 event "efx" ของสายดิน (เรียกจากต้น efxFX) — คืน true = จัดการแล้ว
-earthEfx:1023 eWindOut:1180 eAirCone:1186 eDrillFly:1188
-§1192 บึงโคลน (Mud Swamp + บึงจากเสาอัลติ): คลื่นกระเพื่อมจากกลางไปขอบ แล้ว…
-earthMudZone:1193 earthMudSink:1200
-§1201 HUD ใต้เป้าเล็ง
-ESM:1203 eSmooth:1204 ESF:1207 eShieldFx:1208 eChips:1213 eShieldSegs:1216 eShieldNum:1230 eShieldArc:1234 drawEarthHud:1247
-§1266 TDM rework (user 2026-12-04): Mud Cone + Rock Surf visuals
-earthMudCone:1271 ESURFV:1290 eSurfRockGeo:1292 eSurfBoard:1302 eSurfView:1304
+ERAMP:700 eRng:701 _eBlkCol:705 eBlock:706 eRampGeo:723 eRampMats:740 eRampMesh:751 eRampHolo:755 eRampPlace:756 eRampTick:758
+§776 Terra Isle (user 2026-11-24, ref: floating island chunk): earthy top …
+_erv:806 _erv2:806 eReloadFx:807 ESTN:840 eCoatMat:841 eCoatMake:852 earthStoneVis:859 eStoneUpd:860 eStoneCrust:876 ERING:884 earthRockRing:888 EISLE:905 eIsleGeo:906 eIsleTint:926 eIsleMesh:928 eIsleTick:932 syncEarth:940 earthFog:994 eMudScreen:997 _eOlMat:1004 eOutlines:1006 _eCamT:1011 eAnim:1012 eDebris:1013 eWave:1015 eAirWave:1017 esbImpact:1020
+§1027 event "efx" ของสายดิน (เรียกจากต้น efxFX) — คืน true = จัดการแล้ว
+earthEfx:1028 eWindOut:1185 eAirCone:1191 eDrillFly:1193
+§1197 บึงโคลน (Mud Swamp + บึงจากเสาอัลติ): คลื่นกระเพื่อมจากกลางไปขอบ แล้ว…
+earthMudZone:1198 earthMudSink:1205
+§1206 HUD ใต้เป้าเล็ง
+ESM:1208 eSmooth:1209 ESF:1212 eShieldFx:1213 eChips:1218 eShieldSegs:1221 eShieldNum:1235 eShieldArc:1239 drawEarthHud:1252
+§1271 TDM rework (user 2026-12-04): Mud Cone + Rock Surf visuals
+ESURF_MUDB:1275 earthMudCone:1277 ESURFV:1297 eSurfRockGeo:1299 eSurfBoard:1309 eSurfView:1311
 
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
@@ -1020,4 +1020,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(124 files, 39951 lines)
+(124 files, 39958 lines)

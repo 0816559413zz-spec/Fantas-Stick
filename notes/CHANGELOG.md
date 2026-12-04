@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-04 — Earth round 3: Rampart has more colour (each stone pillar its own hue, warm lit tops, cool shadowed base); the mud starts wider and its border waves in and out like water; Rock Surf pose leans forward with the front leg bent and the back leg pushing. All classes: legs no longer do the running cycle while in the air.
 - 2026-12-04 — Earth round 2: Rock Surf rides a bigger round lumpy rock with a flat top (plain colours) and the feet stay planted; the mud is now a long triangle reaching ~14 m; Rampart is thinner and a bit longer, its gold seams sit inside the cracks instead of floating.
 - 2026-12-04 — Earth reworked for 5v5 Team Deathmatch: Terra Isle is now Rock Surf (ride a stone slab like a surfboard, steer freely up/down, the first enemy hit takes 30 and is knocked flying), Mud Swamp is now a soft mud cone in front (no damage, 40% slow, no Dash), Rampart is smaller (8 m, 150 HP, 6 s, cooldown 15 s). Protocol v135.
 - 2026-12-03 Lobby: the Elf Gate test map can now be picked for Castle Strike (siege) in the map picker, so friends can play it together.
