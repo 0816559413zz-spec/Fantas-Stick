@@ -7,7 +7,9 @@ await HL.solo({kit});
 for(let i=0;i<160;i++){HL.step(1);await HL.sleep(30);if(i>30&&!WD.warm.busy&&!WD.warm.q.length)break;}
 await HL.sleep(400);HL.aim(0,0.12);HL.step(30);
 const p=HL.me(),G=WD.G;
-HL.cam('side',{dist:7,h:1.8,look:[0,1.0,0.3]});
+{const a0=p.ang,c=Math.cos(a0),s=Math.sin(a0);let cx=p.x,cy=p.y,cz=p.z||0;   // steady side camera from the sim position (HL.cam follows the model rotation, which spins in the flip)
+  WD.camHook=(cam)=>{cx+=(p.x-cx)*0.15;cy+=(p.y-cy)*0.15;cz+=((p.z||0)-cz)*0.1;const fx=WD.tx(cx),fz=WD.tz(cy),gy=WD.groundH(cx,cy,0)+cz*0.5;
+    cam.position.set(fx+s*7.5-c*1.2,gy+2.0,fz-c*7.5-s*1.2);cam.lookAt(fx,gy+1.2,fz);};}
 const images={},log=[];let n=0;
 const shot=lbl=>{const c=HL.snap(560),ctx=c.getContext('2d');ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(0,0,c.width,24);ctx.font='bold 14px sans-serif';ctx.fillStyle='#fff';
   ctx.fillText(lbl+'  z='+(p.z||0).toFixed(2)+'  cd='+(p.cd.dodge||0).toFixed(1),8,17);images['motion_'+TAG+'_'+String(n++).padStart(3,'0')]=c.toDataURL('image/jpeg',0.86);};
