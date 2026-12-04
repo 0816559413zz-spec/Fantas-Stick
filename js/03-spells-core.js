@@ -65,9 +65,12 @@ function parseKit(str){
   return KITP[str]=k;
 }
 // Cards a loadout may hold: any normal (non-ult, non-retired) spell of an enabled path, minus CARD_OFF (fails when cast without its own path)
-const CARD_OFF=new Set([]);
+// User 2026-12-04: cards that only work with their own element's basic attack/resource are not offered at all:
+// Storm stack spenders • Ignition Snap (Burning from Pyro BA) • Frostforge (changes the Frost blade) • Stone Mark (layers from Earth BA rocks)
+// • Moonwater (turns the Water BA into a beam) • Empower Light (boosts the Light beam) • Vine Lash (only moves Nature plants)
+const CARD_OFF=new Set(['speedsiphon','triplestrike','stormorbs','railgun','stormdome','ignitionsnap','frostforge','stonemark','moonwater','empowerlight','vinelash']);
 // Cards that spend their path's own resource (Storm Lightning stacks come only from the Storm basic attack): need that weapon
-const CARD_W=new Set(['speedsiphon','triplestrike','stormorbs','railgun','stormdome']);
+const CARD_W=new Set([]);   // was: Storm stack cards need the Storm weapon (now in CARD_OFF)
 function cardFor(S,w,wt){return cardOk(S)&&(!CARD_W.has(S.id)||(S.path===w&&!wt));}   // wt>0 = Laser/Rapid: no Storm basic = no stacks
 function cardOk(S){return !!S&&!S.ult&&!S.retired&&!PATHS[S.path].off&&!CARD_OFF.has(S.id);}
 // Path tick needed: the weapon path, or (arcade) a card of that path in the loadout

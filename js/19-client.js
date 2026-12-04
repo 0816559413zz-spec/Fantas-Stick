@@ -41,6 +41,8 @@ function vfxEnd(){VFXB.k=1;VFXB.on=false;}
 function vfxOnce(fn){const k=VFXB.k;VFXB.k=1;try{fn();}finally{VFXB.k=k;}}
 // ชั้นเสริมสวยงาม — ข้ามเมื่อกราฟิกประหยัด หรืออัตโนมัติลดระดับแล้ว
 function vfxExtra(){return !combatVfxReduced()&&VFXB.mul>=1;}
+// VFX event that throws: log once per kind, keep applying the snapshot (2026-12-05: lightEfx 'now' bug froze fights)
+const FXERR=new Set();function fxErr(ev,e){const k=ev.k+'|'+(ev.z||ev.t||'');if(FXERR.has(k))return;FXERR.add(k);console.error('fx '+k,e);}
 const PCOL={nature_thorn: PDEF.nature_thorn.col,nature_pea: PDEF.nature_pea.col,bolt:'#ffe27a',rbolt:'#fff2c0',fire:'#ff6a2a',stun:'#5ad1ff',pull:'#c77dff',ebolt:'#7dff6a',web:'#e8e8f0',ice:'#9fe8ff',zap:'#fff27a',vine:'#6fd57f',dart:'#b6e86a',hex:'#b57dff',ember:'#ff9a4a',spike:'#d8f4ff',pb0:'#ff8a3a',pb1:'#9fe8ff',pb2:'#fff27a',pb3:'#8ef07a',pb4:'#b57dff',pb5:'#ff9ad5',spark:'#ffb347',pfire:'#ff6a2a',pfireb:'#ff5a1a',icicle:'#bfeaff',iceboulder:'#9fe0ff'};
 
 function setScreen(s){
@@ -86,7 +88,7 @@ function snapApply(s,live){
   PROPON=!!s.PB;if(s.PB)for(let i=0;i<PROPS.length;i++)PROPS[i].st=+(s.PB[i]||0);
   if(!NET.isHost){brkParse(s.BK);efsParse(s.EF);bskParse(s.BS);cityParse(s.CB,s.CS);pnlParse(s.PN);}
   if(live){VIEW.prev=VIEW.cur;VIEW.tPrev=VIEW.tCur;VIEW.cur=s;VIEW.tCur=performance.now();VIEW.a=VIEW.ex=null;if(NET.isHost)hbPush(s);}
-  if(s.ev&&!(NET.isHost&&document.hidden)&&!window.__novfx)for(const ev of s.ev)fx(ev);   // __novfx: bench only (tools/bench-6v6-ablate novfx)
+  if(s.ev&&!(NET.isHost&&document.hidden)&&!window.__novfx)for(const ev of s.ev){try{fx(ev);}catch(e){fxErr(ev,e);}}   // one broken effect must not stop the rest of the snapshot • __novfx: bench only (tools/bench-6v6-ablate novfx)
     // โฮสต์ย่อแท็บ: ไม่สร้างเอฟเฟกต์ (ไม่มีใครเห็น กันอนุภาคค้างเต็มหน่วยความจำ)
   syncOverlays(s);
 }

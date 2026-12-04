@@ -2033,7 +2033,7 @@ function lightEfx(ev){
       return true;
     }
     case 'lgultba':lgUltVolleyFx(ev);return true;
-    case 'lglance':{const s=LGV.st.get(ev.id);if(s)s.lnT0=now;if(near)snd('buff',ev);return true;}
+    case 'lglance':{const s=LGV.st.get(ev.id);if(s)s.lnT0=performance.now();if(near)snd('buff',ev);return true;}
     case 'lglancego':{const s=LGV.st.get(ev.id);if(s){lgLanceHide(s);s.lnGone=1;}
       FX.flashSprite(x,y,ev.h,'#fff3c4',.12,1.1,.08,1.6);burst(x,y,'#ffd86b',10,220,.25,1.4,{h:ev.h,vh:[-1,2],g:2});if(near)snd('whoosh',ev);return true;}
     case 'lglancex':{const s=LGV.st.get(ev.id);if(s)lgLanceHide(s);return true;}
