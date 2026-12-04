@@ -340,7 +340,7 @@ function lobbyBotFill(path,lv){
 }
 function lobbyBotCmd(id,c){
   const p=G&&G.ph==='lobby'&&G.players[id];if(!p||!p.ai||!p.ai.lb)return;
-  if(c==='x')hostRemove(id);else if(c==='t'){p.lteam^=1;broadcastLobby();}
+  if(c==='x')hostRemove(id);else if(c==='t'){const t=p.lteam;lobbyTeam(p);if(p.lteam===t)toast('ทีมนั้นเต็มแล้ว');}   // lobbyTeam: team cap + squad reset
 }
 // ตอนเริ่มแมตช์ (hostStart หลังวางจุดเกิด): ทีมตามโหมด + จุดกลับ = จุดเกิด + ล้างความจำเป้า/ทาง
 function lobbyBotsStart(){for(const p of lobbyBots()){p.ai.team=p.team;p.ai.home={x:p.x,y:p.y};p.ai.tg=null;p.nav=null;p.inp=emptyInput();}}

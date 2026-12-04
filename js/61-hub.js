@@ -741,6 +741,7 @@ const HL_TEAM=[[[-0.85,1.1],[-1.6,-0.4],[0.35,-1.35],[0.55,0.15],[-0.75,-2.6],[-
 function hubLobbyLayout(L){
   const out=[],team=MODES[L.mode]&&MODES[L.mode].team,P=L.players.slice();
   const me=P.findIndex(p=>p.id===NET.myId);if(me>0)P.unshift(P.splice(me,1)[0]);
+  const M=MODES[L.mode],mp=P[0];if(team&&M.sq&&mp&&mp.id===NET.myId){const q=P.filter(p=>p.tm===mp.tm&&p.sq===mp.sq);P.length=0;P.push(...q);}   // squad modes (up to 20 players): stage shows only my squad
   if(team){const n=[0,0];for(const p of P){const tm=p.tm|0,s=HL_TEAM[tm][Math.min(HL_TEAM[tm].length-1,n[tm]++)];out.push({p,x:s[0],z:s[1],tm});}}
   else P.forEach((p,i)=>{const s=HL_SPOTS[Math.min(i,HL_SPOTS.length-1)];out.push({p,x:s[0],z:s[1],tm:-1});});
   return out;

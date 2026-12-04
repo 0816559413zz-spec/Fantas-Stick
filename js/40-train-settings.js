@@ -199,6 +199,11 @@ function lobbyJoinTeam(v){   // v = 0/1 or undefined (toggle)
   if(NET.isHost){const p=G.players[NET.myId];if(p)lobbyTeam(p,v);}
   else if(NET.hostConn)NET.hostConn.send(v===undefined?{t:'team'}:{t:'team',v});
 }
+// Squad commands (js/11-host sqCmd): host runs them, guests send {t:'sq',...}
+function lobbySquad(d){
+  if(NET.isHost){const p=G&&G.players[NET.myId];if(p)sqCmd(p,d);}
+  else if(NET.hostConn)NET.hostConn.send(Object.assign({t:'sq'},d));
+}
 $('#btnTeam').onclick=()=>lobbyJoinTeam();
 $('#modes').addEventListener('click',e=>{
   const b=e.target.closest('[data-mode]');

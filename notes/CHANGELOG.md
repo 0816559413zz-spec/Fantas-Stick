@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-04 — Castle Strike: up to 10v10 with squads of 4 (ALPHA / BRAVO / CHARLIE). In the lobby you can join a squad, the squad leader (★) can invite teammates, lock the squad so only invited players get in, and hand leadership to someone else. The lobby stage now shows only your own squad.
 - 2026-12-04 — Second Dash on the ground is the jump flip again (the roll looked wrong with the long robe).
 - 2026-12-04 — Rock Surf backflip quicker again (lower jump).
 - 2026-12-04 — Ground roll fixed (no more sinking into the floor or popping up at the end), robes stay on the body during flips and rolls; Rock Surf backflip slows down even less at the end.

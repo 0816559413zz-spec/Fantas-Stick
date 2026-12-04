@@ -319,7 +319,7 @@ const TEAMC=['#4da3ff','#ff5a5a'], TEAMN=['ทีมฟ้า','ทีมแด�
 // โหมดที่ไม่มีไม้กวาด (กด B ไม่ได้ + ไม่มีไอคอน B บน HUD)
 const NOBROOM=new Set(['imp','ffa','siege']);   // บุกปราสาท: เอนไปทางไม่มีไม้กวาด (designs/castle-gameplay-concept.md)
 // ห้องรับคนได้สูงสุด 12 (FFA 12 / ทีม 6v6) — โหมดอื่นยังเช็ค max ของโหมดตอนกดเริ่ม (ผู้ใช้ 2026-11-05)
-const ROOM_MAX=12;
+const ROOM_MAX=24;   // room hard cap (Castle Strike test 12v12, user 2026-12-04); each mode caps itself with MODES[m].max
 const MODES={
   coop:{name:'🗝️ ดันเจียน Co-op',d:'1-6 คน ฝ่าทีละชั้น บอสเรดทุก 5 ชั้น',min:1,max:6,paused:true},
   train:{name:'🎯 ห้องฝึก',d:'1-6 คน Test Place: ลองคาถา เสกมอนสเตอร์ ปรับไม่มีคูลดาวน์ได้',min:1,max:6,map:'test'},
@@ -330,7 +330,7 @@ const MODES={
   race:{name:'🏁 แข่งไม้กวาด',d:'1-6 คน บินลอดห่วงครบ 2 รอบ',min:1,max:6},
   br:{name:'🌀 แบทเทิลรอยัล',d:'2-6 คน เก็บคาถา วงหด คนสุดท้ายชนะ',min:2,max:6,map:'lake'},
   imp:{name:'🐍 หาลอร์ดโวลเดอมอร์',d:'4-6 คน ทำภารกิจ จับตัวโวลเดอมอร์ (แบบ Among Us)',min:4,max:6},
-  siege:{name:'🏰 บุกปราสาท',d:'2-12 คน ทีมฟ้าบุก ทีมแดงรับ — ยืนในเขตยึดจุด 3 จุดตามลำดับก่อนหมดเวลา (ฝ่ายรับเข้าเขต = หยุดยึด)',min:2,max:12,team:true,tmax:6,map:'fcs',mapF:'fcs-file'}
+  siege:{name:'🏰 บุกปราสาท',d:'2-20 คน (10v10, squad ละ 4) ทีมฟ้าบุก ทีมแดงรับ — ยืนในเขตยึดจุด 3 จุดตามลำดับก่อนหมดเวลา (ฝ่ายรับเข้าเขต = หยุดยึด)',min:2,max:20,team:true,tmax:10,sq:4,map:'fcs',mapF:'fcs-file'}
 };
 const hostModeEnabled=mode=>Object.hasOwn(MODES,mode)&&!MODES[mode].paused;
 // ค่าพื้นฐานผู้เล่น (ปรับได้ในเครื่องมือปรับค่า tune.html / F8) • เลือด, เดิน, บิน, กระโดด, เดินช้าตอนถือโล่, เกิดใหม่ (วิ)

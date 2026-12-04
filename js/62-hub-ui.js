@@ -213,6 +213,18 @@ function hubFlipEnd(){
 
 // ---------- แผงห้อง (การ์ดที่ขยายแล้ว) ----------
 const HUI_MAPN=k=>k&&MAPS[k]?MAPS[k].name.replace(/^[^\p{L}\p{N}]+/u,'').trim():'สุ่มแผนที่';
+// Squads in one team column (Castle Strike arcade, notes/arcade-strike.md): header = name, count, lock, join
+function hubSquads(L,M,t,me,plRow){
+  const n=Math.ceil((M.tmax||3)/M.sq),lk=new Set(L.sqk||[]),mine=me&&me.tm===t;let h='';
+  for(let s=0;s<n;s++){
+    const ps=L.players.filter(p=>p.tm===t&&p.sq===s),locked=lk.has(t+'-'+s),here=mine&&me.sq===s,inv=mine&&me.inv&&me.inv.s===s;
+    const can=mine&&!here&&ps.length<M.sq&&(!locked||inv);
+    h+=`<div class="sq ${here?'my':''}"><h5><b>${SQ_NAMES[s]||s+1}</b><em>${ps.length}/${M.sq}</em>${locked?'<span class="lk" title="ล็อก: เข้าได้เมื่อหัวหน้าเชิญ">🔒</span>':''}`+
+      `${here&&me.sl?`<button class="sqB" data-sqa="lock">${locked?'ปลดล็อก':'ล็อก'}</button>`:''}${can?`<button class="sqB" data-sqjoin="${s}">เข้า Squad</button>`:''}</h5>`+
+      `${ps.map(plRow).join('')}${ps.length?'':'<div class="pl empty">ว่าง</div>'}</div>`;
+  }
+  return h;
+}
 function hubLobby(){
   const L=LOBBY,el=$('#hRoom');if(!L||!el)return;
   if(HUI.st==='flip'){if(HUI.flipDone)hubFlipEnd();else return;}
@@ -223,11 +235,12 @@ function hubLobby(){
   const K=parseKit(myKit),P=PATHS[K.path]||PATHS[0],ult=SPELL_LIST[K.ult];
   const alt=M.map&&L.mode!=='train'&&MAPS[L.mpk]&&(MAPS[L.mpk].allModes||L.mode==='siege'&&MAPS[L.mpk].fcs&&MAPS[L.mpk].fm&&mapOkFor(L.mpk,'siege')),fixed=M.map&&!alt?modeMap(M):null,mk=fixed||L.mpk||'',canAlt=M.map&&L.mode!=='train',img=mk?`url('${HUI_IMG}maps/${mk}.jpg')`:'none';
   const err=host?validate():'';
-  const plRow=p=>{const kk=parseKit(p.kt!==undefined?p.kt:'0'),pp=PATHS[kk.path]||PATHS[0];return `<div class="pl ${p.id===NET.myId?'me':''}">${typeof prfAvatar==='function'?prfAvatar(p.n,p.fr,pp.col,30,icoHTML('p_'+pp.id,pp.col,15)):`<span class="em">${icoHTML('p_'+pp.id,pp.col,18)}</span>`}<span class="nm">${esc(p.n)}</span>${p.id===L.host?`<span class="cr" title="โฮสต์">${hSvg('crown')}</span>`:''}${speakingIds().has(p.id)?'<span class="spk">♪</span>':''}${p.b&&host?`${team?`<button class="bt" data-bott="${p.id}" title="ย้ายทีม">⇄</button>`:''}<button class="bt" data-botx="${p.id}" title="ลบบอท">✕</button>`:''}</div>`;};
+  const sqOn=team&&M.sq>0,iLead=sqOn&&me&&me.sl,sqBt=p=>{if(!iLead||p.id===NET.myId||p.tm!==me.tm)return '';return p.sq===me.sq?`<button class="bt" data-sqlead="${p.id}" title="ให้เป็นหัวหน้า Squad">👑</button>`:`<button class="bt" data-sqinv="${p.id}" title="เชิญเข้า Squad ของคุณ">＋</button>`;};
+  const plRow=p=>{const kk=parseKit(p.kt!==undefined?p.kt:'0'),pp=PATHS[kk.path]||PATHS[0];return `<div class="pl ${p.id===NET.myId?'me':''}">${typeof prfAvatar==='function'?prfAvatar(p.n,p.fr,pp.col,sqOn?22:30,icoHTML('p_'+pp.id,pp.col,15)):`<span class="em">${icoHTML('p_'+pp.id,pp.col,18)}</span>`}<span class="nm">${esc(p.n)}</span>${p.id===L.host?`<span class="cr" title="โฮสต์">${hSvg('crown')}</span>`:''}${sqOn&&p.sl?'<span class="sqL" title="หัวหน้า Squad">★</span>':''}${speakingIds().has(p.id)?'<span class="spk">♪</span>':''}${sqBt(p)}${p.b&&host?`${team?`<button class="bt" data-bott="${p.id}" title="ย้ายทีม">⇄</button>`:''}<button class="bt" data-botx="${p.id}" title="ลบบอท">✕</button>`:''}</div>`;};
   // เพิ่มบอท (โฮสต์): เลือกธาตุ + ความเก่ง แล้วกด + บอท (js/15-bot lobbyBotAdd) • โหมดที่บอทยังเล่นไม่เป็น = บอกไว้
   const botBar=!host||L.mode==='train'?'':BOT_MODES.includes(L.mode)?`<div class="rBot"><select id="hrBotP"><option value="-1">🎲 สุ่มธาตุ</option>${PATHS.map((P,i)=>P.off?'':`<option value="${i}" ${HUI.botP===i?'selected':''}>${P.n}</option>`).join('')}</select><select id="hrBotL">${BOT_LV.map((B,i)=>`<option value="${i}" ${HUI.botL===i?'selected':''}>${B.n}</option>`).join('')}</select><button id="hrBotAdd" ${L.players.length>=Math.min(ROOM_MAX,M.max||6)?'disabled':''}>🤖 + บอท</button><button id="hrBotFill" ${L.players.length>=Math.min(ROOM_MAX,M.max||6)?'disabled':''}>🤖 เติมจนเต็ม</button></div>`:'<div class="rBot off">โหมดนี้ยังไม่รองรับบอท</div>';
   const slots=L.online?Math.max(0,(M.max||6)-L.players.length):0;
-  const players=team?`<div class="teams">${[0,1].map(t=>`<div class="tm t${t}"><h4><i style="background:${TEAMC[t]}"></i>${t?'RED':'BLUE'}<span>${TEAMN[t]}</span>${me&&me.tm!==t?`<button class="tmJoin" data-tjoin="${t}">⇄ เข้าทีมนี้</button>`:''}</h4>${L.players.filter(p=>p.tm===t).map(plRow).join('')||'<div class="pl empty">ว่าง</div>'}</div>`).join('')}</div>
+  const players=team?`<div class="teams${sqOn?' sqd':''}">${[0,1].map(t=>`<div class="tm t${t}"><h4><i style="background:${TEAMC[t]}"></i>${t?'RED':'BLUE'}<span>${TEAMN[t]}</span>${me&&me.tm!==t?`<button class="tmJoin" data-tjoin="${t}">⇄ เข้าทีมนี้</button>`:''}</h4>${sqOn?hubSquads(L,M,t,me,plRow):L.players.filter(p=>p.tm===t).map(plRow).join('')||'<div class="pl empty">ว่าง</div>'}</div>`).join('')}</div>
 `
     :`<div class="plist">${L.players.map(plRow).join('')}${'<div class="pl empty">รอเพื่อน…</div>'.repeat(Math.min(slots,2))}</div>`;
   el.innerHTML=`
@@ -242,7 +255,7 @@ function hubLobby(){
       <div><h2>${hm.en}</h2><p>${hm.th}${hm.th?' · ':''}${M.d}</p></div>
     </div>
     ${host?`<div class="rModes">${HMODES.map(m=>`<button class="${m.k===L.mode?'on':''}" data-rmode="${m.k}" title="${m.en}">${hHex(m.k)}<span>${m.en}</span></button>`).join('')}</div>`:''}
-    <section class="rSec"><h3><span>PLAYERS</span><em>${L.players.length} / ${M.max||6}</em></h3>${players}${botBar}</section>
+    <section class="rSec"><h3><span>PLAYERS</span><em>${L.players.length} / ${M.max||6}${sqOn?` · ${M.tmax}v${M.tmax} · SQUAD ${M.sq}`:''}</em></h3>${sqOn&&me&&me.inv?`<div class="sqInv"><span><b>${esc(me.inv.n)}</b> เชิญคุณเข้า Squad <b>${SQ_NAMES[me.inv.s]||''}</b></span><button data-sqa="ok">รับ</button><button data-sqa="no" class="no">ไม่</button></div>`:''}${players}${botBar}</section>
     <section class="rSec rKit">
       <h3><span>LOADOUT</span><em>ชุดคาถาของคุณ</em></h3>
       <button class="kitBox" id="hrKit">
@@ -283,6 +296,10 @@ const hubRoomClick=e=>{
   if(id==='hrLeave'){hubUnflip(hubLeaveRoom);return;}
   if(id==='hrCopy'){$('#btnCopy').click();return;}
   if(b.dataset.tjoin!==undefined){lobbyJoinTeam(+b.dataset.tjoin);return;}
+  if(b.dataset.sqjoin!==undefined){lobbySquad({a:'join',s:+b.dataset.sqjoin});return;}
+  if(b.dataset.sqinv){lobbySquad({a:'inv',id:b.dataset.sqinv});return;}
+  if(b.dataset.sqlead){lobbySquad({a:'lead',id:b.dataset.sqlead});return;}
+  if(b.dataset.sqa){lobbySquad({a:b.dataset.sqa});return;}
   if(id==='hrKit'){skwOpen();return;}
   if(id==='hrLook'){openCreator(false);return;}
   if(id==='hrSet'){openSettings();return;}

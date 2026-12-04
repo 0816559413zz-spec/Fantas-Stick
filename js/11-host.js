@@ -37,10 +37,10 @@ function initHostLobby(mode){
   broadcastLobby();
   setScreen('lobby');
 }
-function lobbyMsg(){return {t:'lobby',ph:G.ph,mode:G.mode,map:G.map,mpk:G.mapPick||'',code:NET.code,online:NET.online,host:NET.myId,players:plist().map(p=>({id:p.id,n:p.name,c:p.color,lk:p.lk,kt:p.kit,tm:p.lteam,fr:p.fr||'b_def',b:p.ai?1:0}))};}   // b = บอท (js/15-bot)
+function lobbyMsg(){return {t:'lobby',ph:G.ph,mode:G.mode,map:G.map,mpk:G.mapPick||'',code:NET.code,online:NET.online,host:NET.myId,players:plist().map(p=>({id:p.id,n:p.name,c:p.color,lk:p.lk,kt:p.kit,tm:p.lteam,fr:p.fr||'b_def',b:p.ai?1:0,sq:p.sq,sl:sqLeader(p)?1:0,inv:p.sqInv||null})),sqk:Object.keys(G.sqLock||{})};}   // b = บอท (js/15-bot)
 // Lobby team switch: v = 0/1 joins that team (refused when it is full), undefined = toggle (user 2026-12-03)
-function lobbyTeam(p,v){const t=v===undefined?p.lteam^1:v?1:0;if(t===p.lteam)return;const M=MODES[G.mode],n=plist().filter(q=>q.lteam===t).length;if(M.team&&n>=(M.tmax||3)){if(p.id===NET.myId)toast('ทีมนั้นเต็มแล้ว');else{const c=NET.conns.get(p.id);try{c&&c.send({t:'toast',m:'ทีมนั้นเต็มแล้ว'});}catch(e){}}return;}p.lteam=t;broadcastLobby();}
-function broadcastLobby(){const m=lobbyMsg();sendAll(m);onLobby(m);}
+function lobbyTeam(p,v){const t=v===undefined?p.lteam^1:v?1:0;if(t===p.lteam)return;const M=MODES[G.mode],n=plist().filter(q=>q.lteam===t).length;if(M.team&&n>=(M.tmax||3)){if(p.id===NET.myId)toast('ทีมนั้นเต็มแล้ว');else{const c=NET.conns.get(p.id);try{c&&c.send({t:'toast',m:'ทีมนั้นเต็มแล้ว'});}catch(e){}}return;}p.lteam=t;p.sq=-1;p.sqInv=null;broadcastLobby();}
+function broadcastLobby(){sqFix();const m=lobbyMsg();sendAll(m);onLobby(m);}
 
 const INPN=['ax','ay','ah','ap','gx','gy','mx','my'];
 function hostOnData(conn,d){
@@ -70,6 +70,7 @@ function hostOnData(conn,d){
   if(d.t==='in')frzIn(conn,p);
   if(d.t==='in'&&d.i&&d.i.c&&typeof d.i.c==='object'){const i=d.i;for(const k of INPN)if(i[k]!==undefined&&!Number.isFinite(i[k]))delete i[k];p.inp=i;}   // ค่าเล็งที่ไม่ใช่ตัวเลข = ตัด (กัน NaN ลามทั้งเกม)
   else if(d.t==='team'&&G.ph==='lobby')lobbyTeam(p,d.v);
+  else if(d.t==='sq'&&G.ph==='lobby')sqCmd(p,d);
   else if(d.t==='kit'&&(G.ph==='lobby'||G.mode==='train')){setKit(p,String(d.k||'').slice(0,24));broadcastLobby();}
   else if(d.t==='tr')trCmd(p,d);
   else if(d.t==='pick')hostPick(p,d.i|0);
@@ -499,4 +500,52 @@ function useProp(p){
   const o=nearUseProp(p.x,p.y);if(!o)return;
   o.st=2;emit({k:'prop',e:'u',i:o.i,x:Math.round(o.x),y:Math.round(o.y),h:PROPDEF[o.k].hgt,id:p.id});
   const f=PROP_USE[o.k];if(f)f(p,o);
+}
+
+// ---------- Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md) ----------
+// MODES[m].sq = max members per squad. Squads per team = ceil(tmax / sq) (10v10 → ALPHA/BRAVO/CHARLIE = 4+4+2).
+// p.sq = squad index inside p.lteam, p.sqTm = team that index belongs to, p.sqT = join order (lowest = leader).
+// G.sqLock['team-sq'] = locked squad: join only by the leader's invite. p.sqInv = {s, n} pending invite (squad, leader name).
+const SQ_NAMES=['ALPHA','BRAVO','CHARLIE','DELTA','ECHO','FOXTROT'];
+function sqSize(){const M=MODES[G&&G.mode];return M&&M.team&&M.sq||0;}
+function sqCount(){const M=MODES[G.mode];return sqSize()?Math.ceil((M.tmax||3)/M.sq):0;}
+function sqMembers(t,s){return plist().filter(q=>q.lteam===t&&q.sqTm===t&&q.sq===s);}
+function sqLeader(p){if(!sqSize()||!(p.sq>=0))return false;return sqMembers(p.lteam,p.sq).reduce((a,q)=>!a||q.sqT<a.sqT?q:a,null)===p;}
+function sqPut(p,s){p.sq=s;p.sqTm=p.lteam;p.sqT=G.sqN=(G.sqN||0)+1;p.sqInv=null;}
+// Keep every player in a valid squad: new / moved / overflow players go to the fullest open squad (fill squads up first)
+function sqFix(){
+  if(!G)return;const n=sqCount(),cap=sqSize();if(!n){for(const p of plist())p.sqInv=null;return;}
+  G.sqLock=G.sqLock||{};
+  for(const t of [0,1]){
+    const ps=plist().filter(q=>q.lteam===t).sort((a,b)=>(a.sqT||1e9)-(b.sqT||1e9)),cnt=new Array(n).fill(0),bad=[];
+    for(const p of ps){if(p.sqTm===t&&p.sq>=0&&p.sq<n&&cnt[p.sq]<cap)cnt[p.sq]++;else bad.push(p);}
+    for(const p of bad){
+      let best=-1;
+      for(const lockOk of [false,true]){for(let s=0;s<n;s++){if(cnt[s]>=cap||(!lockOk&&G.sqLock[t+'-'+s]))continue;if(best<0||cnt[s]>cnt[best])best=s;}if(best>=0)break;}
+      if(best<0)best=0;sqPut(p,best);cnt[best]++;
+    }
+    for(let s=0;s<n;s++)if(!ps.some(q=>q.sq===s&&!q.ai))delete G.sqLock[t+'-'+s];   // no human left in the squad = unlocked again
+  }
+}
+function sqToast(p,m){if(p.id===NET.myId)toast(m);else{const c=NET.conns.get(p.id);try{c&&c.send({t:'toast',m});}catch(e){}}}
+// d.a: 'join' s | 'inv' id | 'ok' (accept invite) | 'no' (decline) | 'lock' (leader toggles) | 'lead' id (leader hands over)
+function sqCmd(p,d){
+  const n=sqCount(),cap=sqSize();if(!n)return;sqFix();
+  const t=p.lteam,a=String(d.a||'');
+  const join=(s,viaInv)=>{if(!(s>=0&&s<n)||s===p.sq)return;
+    if(sqMembers(t,s).length>=cap)return sqToast(p,'Squad '+SQ_NAMES[s]+' เต็มแล้ว');
+    if(G.sqLock[t+'-'+s]&&!viaInv)return sqToast(p,'Squad '+SQ_NAMES[s]+' ล็อกอยู่ — ต้องให้หัวหน้าเชิญ');
+    sqPut(p,s);};
+  if(a==='join')join(d.s|0,false);
+  else if(a==='ok'){const v=p.sqInv;if(v)join(v.s,true);p.sqInv=null;}
+  else if(a==='no')p.sqInv=null;
+  else if(a==='lock'){if(!sqLeader(p))return;const k=t+'-'+p.sq;if(G.sqLock[k])delete G.sqLock[k];else G.sqLock[k]=1;}
+  else if(a==='inv'||a==='lead'){
+    const q=G.players[String(d.id||'')];if(!q||q===p||q.lteam!==t||!sqLeader(p))return;
+    if(a==='lead'){if(q.sq!==p.sq)return;const x=p.sqT;p.sqT=q.sqT;q.sqT=x;}
+    else{if(q.sq===p.sq)return;if(sqMembers(t,p.sq).length>=cap)return sqToast(p,'Squad เต็มแล้ว');
+      if(q.ai){sqPut(q,p.sq);}   // bots accept right away (testing)
+      else{q.sqInv={s:p.sq,n:p.name};sqToast(q,p.name+' เชิญคุณเข้า Squad '+SQ_NAMES[p.sq]);sqToast(p,'ส่งคำเชิญให้ '+q.name+' แล้ว');}}
+  }
+  broadcastLobby();
 }

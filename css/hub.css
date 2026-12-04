@@ -261,6 +261,15 @@ body.hS-room .hRoom.on{display:block;animation:hRoomIn .45s ease both}
 .teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px}
 .tm h4{display:flex;align-items:center;gap:8px;margin:0 0 4px;font:500 11px var(--h-serif);letter-spacing:.32em;color:var(--h-ink)}
 .tm h4 .tmJoin{margin-left:auto;background:none;border:1px solid var(--h-cyan);border-radius:3px;padding:2px 8px;cursor:pointer;font:400 12px var(--h-sans);letter-spacing:0;color:var(--h-cyan);opacity:.85}.tm h4 .tmJoin:hover{opacity:1;background:rgba(120,220,255,.12)}
+/* squads (Castle Strike arcade) */
+.teams.sqd .pl{padding:3px 2px;font-size:13px;gap:7px}
+.sq{margin:0 0 8px;padding:2px 0 0;border-left:2px solid transparent;padding-left:6px}.sq.my{border-left-color:var(--h-gold);background:linear-gradient(90deg,rgba(255,210,120,.06),transparent)}
+.sq h5{display:flex;align-items:center;gap:7px;margin:4px 0 2px;font:500 10px var(--h-serif);letter-spacing:.28em;color:var(--h-violet)}
+.sq h5 em{font:300 11px var(--h-sans);font-style:normal;letter-spacing:0;color:var(--h-mute)}.sq h5 .lk{font-size:10px;letter-spacing:0}
+.sq h5 .sqB{margin-left:auto;background:none;border:1px solid var(--h-cyan);border-radius:3px;padding:1px 7px;cursor:pointer;font:400 11px var(--h-sans);letter-spacing:0;color:var(--h-cyan);opacity:.85}.sq h5 .sqB:hover{opacity:1}.sq h5 .sqB+.sqB{margin-left:0}
+.pl .sqL{color:var(--h-gold);font-size:12px;flex:none}
+.sqInv{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:7px 10px;border:1px solid var(--h-gold);border-radius:6px;background:rgba(255,210,120,.08);font:300 13px var(--h-sans)}
+.sqInv span{flex:1}.sqInv button{padding:3px 12px;border:1px solid var(--h-gold);border-radius:4px;background:rgba(255,210,120,.15);color:inherit;cursor:pointer;font:400 13px var(--h-sans)}.sqInv button.no{border-color:var(--h-line);background:none}
 .tm h4 i{width:7px;height:7px;transform:rotate(45deg)}.tm h4 span{font:300 12px var(--h-sans);letter-spacing:.04em;color:var(--h-mute)}
 .hLink{align-self:flex-start;background:none;border:0;padding:6px 0 0;cursor:pointer;font:300 13px var(--h-sans);color:var(--h-cyan);opacity:.85;transition:opacity .3s}
 .hLink:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
