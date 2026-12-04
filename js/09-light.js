@@ -10,7 +10,7 @@ ICONS.add('radiantsovereign');
 PATHS.push({id:'light',n:'สายแสง',ic:'✨',col:'#ffe9a8',d:'ซัพพอร์ตคู่หู — แบ่งคริสตัล 3 ชิ้นให้ตัวเองหรือเพื่อนที่ลิงก์ ยิงลำแสง ฮีลพื้นที่ วางกับดักล่องหน',
   combo:'Crystal Bond ส่งคริสตัลให้เพื่อน (กัน/ตีแรงขึ้น) • เก็บไว้เอง = ลำแสงแรงสุด • Empower Light บัฟทั้งเราและเพื่อน • Light Step วาร์ปไปหาเพื่อน ให้โล่ลดดาเมจ'});
 const LTV=PATHS[LIGHTP].v={max:3,linkR:650,linkPick:160,sendT:0.3,holdT:0.4,allyDR:0.05,allyDmg:0.05,
-  baRange:600,baCharge:0,heatT:8,heatIdle:2,heatDrain:2,ohT:2,baFloat:0,baRise:1.3,baMove:0.85,ba0:[8,0.6],ba1:[10,0.5],ba2:[14,0.4],ba3:[16,0.35],   // TDM 2026-12-04: fire at once, no hover, walk 85% while firing, more damage (2 crystals = ~5.7 s TTK)baW:[10,14,18,22],
+  baRange:600,baCharge:0,heatT:8,heatIdle:2,heatDrain:2,ohT:2,baFloat:0,baRise:1.3,baMove:0.85,ba0:[8,0.6],ba1:[10,0.5],ba2:[14,0.4],ba3:[16,0.35],baW:[10,14,18,22],   // TDM 2026-12-04: fire at once, no hover, walk 85% while firing, more damage (2 crystals = ~5.7 s TTK)
   shHp:[0,50,80,120],shReg:1,   // user 2026-11-25: shield back for Radiance only, less health (was 120/180/300)
   dsDist:250,dsAllyR:900,dsPick:180,dsCd:8,dsDmg:15,dsR:150,dsDR:0.3,dsDRT:2,
   prismT:0};   // 0 = ปริซึมอยู่ตลอดจนเรียกคืน/ลิงก์ใหม่ (ผู้ใช้ 2026-11-18)
