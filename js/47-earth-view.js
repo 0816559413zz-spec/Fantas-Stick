@@ -1313,8 +1313,8 @@ function earthMudCone(ev){const x=ev.x,y=ev.y,a=ev.a||0,len=ev.r||280,ang=ev.n||
 // right knee tucked to the chest, left leg trailing lower and straighter.
 const _sm=x=>{x=clamp(x,0,1);return x*x*x*(x*(6*x-15)+10);};
 function eSurfFlip(o,p,A,s,z0,now){const t=now/1000,dur=Math.max(0.5,A[6]||0.9);if(s.flip0==null)s.flip0=t;const u=clamp((t-s.flip0)/dur,0,1);
-  // spin speeds up right away, light brake near the end, still ~25 deg short when the feet touch (finished in eSurfLand) (user 2026-12-04, spinEase js/72)
-  const sx=clamp((u-0.02)/0.9,0,1),turn=0.94*spinEase(sx,SPINB),ang=-Math.PI*2*turn,tuck=Math.sin(Math.PI*Math.pow(clamp(u/0.86,0,1),0.7)),c=0.95,open=_sm((u-0.75)/0.2);
+  // spin starts at full speed and slows gently (user 2026-12-04), still ~25 deg short when the feet touch (finished in eSurfLand) (user 2026-12-04, spinEase js/72)
+  const sx=clamp((u-0.01)/0.84,0,1),turn=0.94*spinEase(sx,SPINB),ang=-Math.PI*2*turn,tuck=Math.sin(Math.PI*Math.pow(clamp(u/0.86,0,1),0.7)),c=0.95,open=_sm((u-0.75)/0.2);
   s.fAng=ang;const g=o.g;g.rotation.order='YXZ';g.rotation.x=ang;const yaw=g.rotation.y,dy=c-c*Math.cos(ang),dz=-c*Math.sin(ang);g.position.x+=Math.sin(yaw)*dz;g.position.z+=Math.cos(yaw)*dz;g.position.y+=dy;
   const R=o.armR.rotation,L=o.armL.rotation,up=1-_sm(u/0.25);   // arms swing up to throw the flip, hug the shins in the turn, open for the landing
   R.x=lerp(lerp(-1.0,-2.7,up),-0.9,tuck*(1-up))*(1-open)+(-0.5)*open;R.z=lerp(-0.25,-0.9,open);L.x=lerp(lerp(-0.9,-2.5,up),-1.2,tuck*(1-up))*(1-open)+(-0.4)*open;L.z=lerp(0.3,0.85,open);

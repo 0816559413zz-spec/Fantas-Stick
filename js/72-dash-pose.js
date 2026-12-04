@@ -57,8 +57,8 @@ function dpStyle(p){
 }
 const DPDBG={pose:null};   // ดีบัก: WD.DPDBG.pose='hero' = ค้างท่านั้นทุกตัว (ตรวจท่านิ่ง ๆ)
 // spin profile for flips (user 2026-12-04): speed ramps up fast (0.3 -> 1 in the first 22%), full speed, then slows a little (to 0.6) at the end
-// profile: speed v0 -> 1 over [0,up], full until `down`, then down to v1 at the end. SPINB = Earth backflip: speeds up right at the start, light brake near the end
-const SPINV={v0:0.3,up:0.22,down:0.62,v1:0.6},SPINB={v0:0.55,up:0.1,down:0.75,v1:0.82};
+// profile: speed v0 -> 1 over [0,up], full until `down`, then down to v1 at the end. SPINB = Earth backflip: full speed at once, then slows gently; ROLLV = Dash ground roll
+const SPINV={v0:0.3,up:0.22,down:0.62,v1:0.6},SPINB={v0:1,up:0.001,down:0.04,v1:0.55},ROLLV={v0:0.7,up:0.12,down:0.7,v1:0.75};
 function spinEase(x,V=SPINV){let T=V._t;if(!T){const N=64;T=[0];let a=0;const sm=t=>t*t*(3-2*t);
     for(let i=1;i<=N;i++){const m=(i-0.5)/N,v=m<V.up?V.v0+(1-V.v0)*sm(m/V.up):m<V.down?1:1+(V.v1-1)*sm((m-V.down)/(1-V.down));a+=v;T.push(a);}
     T=V._t=T.map(t=>t/a);}
@@ -68,7 +68,8 @@ function spinEase(x,V=SPINV){let T=V._t;if(!T){const N=64;T=[0];let a=0;const sm
 const D2V={c:0.95,spinStart:0.06,spinEnd:0.62,land:0.45};
 const _d2Q=new THREE.Quaternion(),_d2K=new THREE.Vector3(),_d2V=new THREE.Vector3();
 function dash2Flip(o,p,dt){
-  const on=p.d2&&p.d2[1]===2;let S=o.d2s;if(on&&p.al&&!S)S=o.d2s={t:0,a:p.d2[0],dur:Math.max(0.45,p.d2[2]||0.7)};
+  const on=p.d2&&p.d2[1]>=2;let S=o.d2s;if(on&&p.al&&!S)S=o.d2s={t:0,a:p.d2[0],roll:p.d2[1]===3,dur:p.d2[1]===3?Math.max(0.3,p.d2[2]||0.42):Math.max(0.45,p.d2[2]||0.7)};
+  if(S&&S.roll)return dash2Roll(o,p,dt,S,on);
   if(!S)return false;
   const g=o.g;if(!p.al||S.t>S.dur+D2V.land){g.rotation.x=0;g.rotation.z=0;if(!on)o.d2s=null;else S.t=1e9;return false;}
   S.t+=dt;const u=Math.min(1,S.t/S.dur);
@@ -89,6 +90,23 @@ function dash2Flip(o,p,dt){
   o.legs[0].rotation.x=-1.35*tuck;o.legs[1].rotation.x=0.75*tuck;o.legs[0].rotation.z=-0.08*tuck;o.legs[1].rotation.z=0.12*tuck;   // scissor split, not together
   dpKnees(o,1.25*tuck,0.35*tuck);if(o.ring)o.ring.visible=false;
   return true;
+}
+// Dash 2nd press on the ground: forward roll along the floor toward the dash (tight ball, pivot low), short soak after
+const D2R={c:0.5,land:0.28};
+function dash2Roll(o,p,dt,S,on){
+  const g=o.g;if(!p.al||S.t>S.dur+D2R.land){g.rotation.x=0;g.rotation.z=0;if(!on)o.d2s=null;else S.t=1e9;return false;}
+  S.t+=dt;const u=Math.min(1,S.t/S.dur);
+  if(S.t>=S.dur){g.rotation.x=0;g.rotation.z=0;const k=(S.t-S.dur)/D2R.land,c=1-_cs(k);   // come up from the crouch
+    o.dp=null;o.b.position.y-=0.3*c;o.b.rotation.x+=0.4*c;o.legs[0].rotation.x=-0.7*c;o.legs[1].rotation.x=0.35*c;dpKnees(o,1.5*c,1.2*c);
+    const R=o.armR.rotation,L=o.armL.rotation;R.x=lerp(R.x,-0.6,c);R.z=lerp(R.z,-0.6,c);L.x=lerp(L.x,-0.5,c);L.z=lerp(L.z,0.6,c);return true;}
+  const turn=spinEase((u-0.04)/0.9,ROLLV),ang=Math.PI*2*turn,ball=Math.sin(Math.PI*Math.min(1,u/0.96))**0.5;
+  g.rotation.set(0,g.rotation.y,0);
+  const dx=Math.cos(S.a),dz=Math.sin(S.a);_d2K.set(dz,0,-dx);_d2Q.setFromAxisAngle(_d2K,ang);g.quaternion.premultiply(_d2Q);
+  const c=D2R.c;_d2V.set(0,c,0).applyQuaternion(_d2Q);g.position.x-=_d2V.x;g.position.y+=c-_d2V.y-0.45*ball;g.position.z-=_d2V.z;   // roll around a low point, body tucked down
+  o.dp=null;o.bz=1;o.b.rotation.x=0.9*ball;o.b.position.y-=0.15*ball;
+  o.legs[0].rotation.x=-1.9*ball;o.legs[1].rotation.x=-1.5*ball;o.legs[0].rotation.z=-0.05*ball;o.legs[1].rotation.z=0.1*ball;dpKnees(o,2.2*ball,1.9*ball);   // knees to chest, one a bit ahead
+  const R=o.armR.rotation,L=o.armL.rotation;R.x=lerp(R.x,-1.3,ball);R.z=lerp(R.z,-0.35,ball);L.x=lerp(L.x,-1.1,ball);L.z=lerp(L.z,0.35,ball);
+  if(o.ring)o.ring.visible=false;return true;
 }
 function dashPose(o,p,dt,now){
   if(dash2Flip(o,p,dt))return;

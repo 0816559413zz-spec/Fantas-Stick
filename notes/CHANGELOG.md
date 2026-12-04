@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-04 — Rock Surf backflip spins fastest at the start and is quicker overall; second Dash on the ground is now a roll along the floor (in the air it is still the jump flip).
 - 2026-12-04 — Rock Surf backflip faster (a bit lower jump, quicker spin); second Dash starts flipping just after take-off.
 - 2026-12-04 — Rock Surf backflip speeds up right away with a light brake; second Dash jumps like a normal jump, flips at the top, and lands with a knee soak like Rock Surf.
 - 2026-12-04 — Rock Surf backflip keeps speeding up and lands still a bit tilted; second Dash is a quick leap-out flip with legs split.
