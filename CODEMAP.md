@@ -13,7 +13,7 @@ CITY_MID:140 CITY_C2:140 cityModeData:141 mapArea:157 AREA:158 areaClamp:160
 ## js/02-citytest.js (28) — แมพทดสอบเมืองใหญ่ (กล่องเทา) — ใช้วัดความลื่นของเครื่องยนต์ก่อนสร้างเ…
 CITY_N:4 CITY_B:4 CITY_ROAD:4 genCityTest:5 cityTestProps:19
 
-## js/02-data.js (404) — 
+## js/02-data.js (405) — 
 W:4 H:4 PR:4 PILLARS:6 SPAWNF:7 mulberry:9 genForest:10 genPitch:27 genHogsmeade:36
 §54 แผนที่โล่ง 3 แบบ (ผู้ใช้: ป่ามืดไม่สนุก อยากได้ที่โล่งๆ)
 genMeadow:55 genLake:61 genRuins:66
@@ -24,7 +24,7 @@ FMAPS:172 b64i16:173 regFileMap:174 loadMapData:197 loadAllMapData:205 mapReady:
 §211 ของประกอบฉากที่พังได้ / ใช้ได้ (prop)
 PROPDEF:215 PROP_OFF_MODES:222 PROP_USE:224 PROPS:225 PROPON:225 genProps:226
 §246 ตัวละคร: บ้านฮอกวอตส์ + หน้าตา
-HOUSES:248 HAIRC:253 HAIRSTY:255 WOODC:258 WOODN:259 WCOREC:260 WCOREN:261 WANDSTY:262 WANDN:267 WANDNN:282 EYEC:283 SKINC:284 CLOAKC:285 TIESTY:286 GENDERN:287 LOOKK:288 LOOKN:288 lookStr:289 parseLook:290 randLook:291 LOOKS:292 LOOKP:292 KITS:292 getKit:293 getLook:294 CREST_SH:295 CREST_PAT:296 starPts:301 CREST_ANI:303 crestSVG:309 houseColor:317 TEAMC:318 TEAMN:318 NOBROOM:320 ROOM_MAX:322 MODES:323 hostModeEnabled:335 PLAY:337 PDEF:338 EDEF:368 POOLS:381 CDK:391 BUFFS:394 BRAR:403 rollRar:404
+HOUSES:248 HAIRC:253 HAIRSTY:255 WOODC:258 WOODN:259 WCOREC:260 WCOREN:261 WANDSTY:262 WANDN:267 WANDNN:282 EYEC:283 SKINC:284 CLOAKC:285 TIESTY:286 GENDERN:287 LOOKK:288 LOOKN:288 lookStr:289 parseLook:290 randLook:291 LOOKS:292 LOOKP:292 KITS:292 getKit:293 getLook:294 CREST_SH:295 CREST_PAT:296 starPts:301 CREST_ANI:303 crestSVG:309 houseColor:317 TEAMC:318 TEAMN:318 NOBROOM:320 ROOM_MAX:322 MODES:323 hostModeEnabled:335 PLAY:337 PDEF:338 EDEF:369 POOLS:382 CDK:392 BUFFS:395 BRAR:404 rollRar:405
 
 ## js/02-fcs-data.js (3) — 
 FCS_DATA:3
@@ -169,8 +169,8 @@ waterDragonTick:204
 §218 ทุกเฟรม (ทั้งเกม)
 updateWater:219 waterSnapP:225 waterSnapW:229 WT_RP:232 WT_HEAL:237 waterHealTick:240 WT_FM:246 WT_CG:248 WT_AB:253 WT_MW:256 WT_UL:258
 
-## js/09-weapons.js (34) — Arcade weapon types (Castle Strike, user 2026-12-04, notes/arcade-str…
-WEAP:6 WEAP_N:12 weaponTick:14 weaponReset:32 wpnName:34
+## js/09-weapons.js (39) — Arcade weapon types (Castle Strike, user 2026-12-04, notes/arcade-str…
+WEAP:6 WEAP_N:12 ARCV:14 EBA:15 arcElemBA:16 elemBoltTick:17 weaponTick:19 weaponReset:37 wpnName:39
 
 ## js/09-wind.js (602) — 
 WINDP:8 WNV:12
@@ -219,14 +219,14 @@ W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 ## js/10-net.js (211) — เครือข่าย (PeerJS / WebRTC)
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
-## js/11-host.js (561) — 
+## js/11-host.js (562) — 
 G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 freshStats:11 newPlayer:18 emptyInput:21 frameOk:23 addPlayer:24 initHostLobby:33 lobbyMsg:40 lobbyTeam:42 broadcastLobby:43 INPN:45 hostOnData:46 hostDrop:79 hostRemove:88 validate:104 hostMapNext:120 hostStart:131 hostToLobby:156 MIDJOIN:163 modeCap:164 midJoin:165 CHATT:181 chatRelay:182 emoHost:190 resetBody:192 fmap:198 spawnPts:199 teamPts:201 spSpread:203 placeAll:204 respawn:216
 §235 ลูปหลักฝั่งโฮสต์
-hostTick:236 angDiff:253 cH:255 vR:256 updatePlayer:258 hitProp:492 damagePropsIn:499 nearUseProp:500 useProp:501
-§507 Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md)
-SQ_NAMES:511 sqSize:512 sqCount:513 sqMembers:514 sqLeader:515 sqPut:516 sqFix:518 sqToast:532 sqCmd:534
-§555 Arcade loadout (Castle Strike, notes/arcade-strike.md)
-arcMode:557 kitFor:558 kitModeFix:561
+hostTick:236 angDiff:253 cH:255 vR:256 updatePlayer:258 hitProp:493 damagePropsIn:500 nearUseProp:501 useProp:502
+§508 Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md)
+SQ_NAMES:512 sqSize:513 sqCount:514 sqMembers:515 sqLeader:516 sqPut:517 sqFix:519 sqToast:533 sqCmd:535
+§556 Arcade loadout (Castle Strike, notes/arcade-strike.md)
+arcMode:558 kitFor:559 kitModeFix:562
 
 ## js/12-buildings.js (466) — environment damage / rays / collision shared by breakable things
 BLDON:4 bldMoundH:5 damageEnv:7 bldRay:16 aimClip:21 aimLineH:29 aimRay3:30 projEl:57 bldPush:62 updateBldg:68
@@ -510,7 +510,7 @@ ROLE:4 KC:4 roleShowT:4 onPriv:5 MO:10 BREATHS:11 clearModeObjs:12 ITEMC:21 heal
 §140 หน้าประชุมโหวต (หาลอร์ดโวลเดอมอร์)
 meetKey:141 myVoted:141 castVote:142 syncMeeting:148
 
-## js/37-render-loop.js (133) — ลูปเรนเดอร์
+## js/37-render-loop.js (134) — ลูปเรนเดอร์
 lastFrame:2 HSTOP:5 hitStop:6 FXSTUDIO:8
 §9 เก็บ shader ที่ compile แล้วไว้ตลอดเกม (ผู้ใช้ 2026-11-02 "เล่นกับบอท…
 PINMAX:13 PINNED:13 KEEPSRC:16 pinPrograms:22 frame:25 _fpsAcc:42 _fpsN:42 _fpsLast:42 render:43 detailCull:90 viewDetailAt:93 renderGame:100
@@ -540,7 +540,8 @@ bpOpen:53 bpOn:53 bpKey:53 bpShow:55 bpSync:57 hovEl:127
 §128 หน้าตั้งค่า
 setRow:129 setTog:130 setTab:131 XHC:132 XHN:132 setOpts:133 SET_ICO:135 SET_EN:138 gfxPanel:141 renderSettings:148 drawXhPrev:171 openSettings:172 closeSettings:174 lobbyJoinTeam:198 lobbySquad:203 modeIcon:236 modeTitle:237 renderLobby:238
 
-## js/41-debug.js (228) — 
+## js/41-debug.js (228) — เครื่องมือทดสอบสมดุล (ใช้ผ่านคอนโซล WD.bal / WD.dmgTest เท่านั้น ผู้เล่นปกติไม่เห็น)
+§5 บอทต่อสู้แบบง่ายๆ: เล็งนำเป้า เดินรักษาระยะ+ส่ายไปมา ร่ายคาถาทุกครั้ง…
 botBrain:6 _obsKeep:54 balArena:55 _balStash:58 balIsolate:59 balReset:62 balDuel:68 balTour:84 balTeamReset:99 balTeam:108 balCoop:136 balSpellTest:152
 §175 Service Worker (sw.js): เก็บไฟล์เกมไว้ในเครื่อง เปิดครั้งต่อไปเร็วขึ้…
 SWK:176 swSetup:177
@@ -1042,4 +1043,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(128 files, 40765 lines)
+(128 files, 40773 lines)

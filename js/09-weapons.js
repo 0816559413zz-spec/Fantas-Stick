@@ -10,6 +10,11 @@ const WEAP={
      type:'rbolt',rate:0.14,heat:8,cool:40,coolDelay:0.3,lock:1.5,br:[260,520]},
 };
 const WEAP_N=['ธาตุ'].concat([1,2].map(i=>WEAP[i].n));
+// Element basic attack in arc modes for melee elements (Dark scythe, Nature whip): ranged bolt instead (user 2026-12-05)
+let ARCV=false;   // client: current snapshot is an arc mode (set in js/37 render loop) — Dark hides the scythe
+const EBA={type:'abolt',rate:0.32,br:[280,560],d:'คลิก/กดค้าง = ยิงลูกเวทสีธาตุ ทุก 0.32 วิ • ดาเมจ 10 • ระยะ ~700 • ไม่ปลิว (ใน Castle Strike แทนเคียว/แส้หนาม)'};
+function arcElemBA(p){return !p.wt&&arcMode()&&(p.pathIdx===DARKP||p.pathIdx===NATUREP);}
+function elemBoltTick(p,inp,setCd){if(inp.fire&&p.cd.basic<=0){darkReveal(p);shoot(p,EBA.type,{hand:1,pc:p.pathIdx|0});setCd('basic',EBA.rate);}}
 // Host: one frame of the weapon (replaces PBASIC tick/shoot when p.wt>0)
 function weaponTick(p,inp,dt,setCd){
   const W=WEAP[p.wt];if(!W)return false;
@@ -31,4 +36,4 @@ function weaponTick(p,inp,dt,setCd){
 }
 function weaponReset(p){p.lzN=0;p.lzT=0;p.wh=0;p.whL=0;p.whC=0;}
 // Name for UI (lobby box / picker)
-function wpnName(wt,path){return wt>0?WEAP[wt].n:((PBASIC[path]||{}).n||PATHS[path].n);}
+function wpnName(wt,path){return wt>0?WEAP[wt].n:(path===DARKP||path===NATUREP)?'ลูกเวท'+PATHS[path].n.replace('สาย',''):((PBASIC[path]||{}).n||PATHS[path].n);}

@@ -703,7 +703,7 @@ function darknessCharacter(o,p,viewer,now){
     const impact=stDarkEase(landing+.062,landing+.125,waltzAge)*(1-stDarkEase(landing+.15,landing+.37,waltzAge));
     stDarkPose(o,{back:.26*impact,roll:-.13*impact,drop:.19*impact,arms:.4*impact,step:.26*impact});
   }
-  o.darkSwordRoot.visible=gear.visible;
+  o.darkSwordRoot.visible=gear.visible&&!ARCV;   // Castle Strike: Dark shoots bolts, no scythe in hand
   o.darkOrbWas=ball||waltzHidden;
   o.darkUltFx?.updateDarknessUlt?.();
   if(flow>0&&!o.darkFlowView){

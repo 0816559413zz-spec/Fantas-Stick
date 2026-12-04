@@ -446,7 +446,7 @@ function updatePlayer(p,dt,acting){
   // ควิดดิช: ถือบอลอยู่ = คลิกซ้ายเพื่อโยน (ร่ายเวทไม่ได้)
   if(G.ball&&G.ball.holder===p.id){if(canAct&&inp.fire&&!p.fireHeld)quidThrow(p);p.fireHeld=inp.fire;return;}
   p.fireHeld=inp.fire;
-  const natureWhip=p.pathIdx===NATUREP||natureWhipEnabled(p.id);
+  const natureWhip=(p.pathIdx===NATUREP&&!arcMode())||natureWhipEnabled(p.id);   // Castle Strike: no whip (ranged bolt / weapon, js/09-weapons)
   if(p.natAim&&natureAimTick(p,inp,dt,canAct))return;
   if(natureWhip)natureWhipBasic(p,inp,canAct&&!p.fly&&!p.shieldOn&&!p.gh&&!p.colos&&!p.cryo&&!p.god&&!p.natureHook);
   // ควิดดิชและแข่งไม้กวาด ร่ายเวทบนไม้กวาดได้ / โหมดอื่นร่ายไม่ได้ (เหมือนในเกม)
@@ -478,6 +478,7 @@ function updatePlayer(p,dt,acting){
   if(p.shieldOn&&!B.shieldSwing)return;
   if(!natureWhip){
     if(p.wt&&weaponTick(p,inp,dt,setCd)){}   // arcade weapon type (js/09-weapons)
+    else if(arcElemBA(p))elemBoltTick(p,inp,setCd);   // Dark/Nature in Castle Strike: ranged bolt
     else if(B.tick)B.tick(p,inp,dt,setCd);
     else if(inp.fire&&p.cd.basic<=0){darkReveal(p);shoot(p,B.type,{sp:B.id});setCd('basic',0.35);}
   }

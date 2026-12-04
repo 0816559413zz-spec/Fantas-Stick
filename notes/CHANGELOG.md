@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-05 — Castle Strike: Darkness and Nature no longer fight up close with the element weapon. They now shoot magic bolts in their element colour (one every 0.32 s, 10 damage, about 35 m). The scythe is no longer held. Also fixed Nature with Laser or Rapid Bolt still swinging the whip instead of shooting.
 - 2026-12-05 — Castle Strike: no more health bars or names above heads. Teammates show only a small dot in the team colour; enemies show nothing.
 - 2026-12-05 — Castle Strike loadout now uses 7 new basic cards that work with any element (the element only sets the colour): Q and E = attack (Arcane Grenade, Piercing Lance, Seeker Orbs), R = defence (Barrier Wall, Arcane Ward), F = utility (Blink with 2 charges, Scout Pulse that shows enemies to your whole team). The old class skills are no longer in the loadout. Bots use all of them, including walls and shields when hurt.
 - 2026-12-05 — Fixed a freeze in fights whenever someone cast Prism Lance; one broken effect can no longer stall the game. Loadout no longer offers cards that only work with their own element (Storm stack cards, Ignition Snap, Frostforge, Stone Mark, Moonwater, Empower Light, Vine Lash). The new weapon effects are preloaded at game start.

@@ -34,7 +34,7 @@ function ldRender(){
   LDP.el.innerHTML=`<div class="ldBox">
     <header><div><small>CASTLE STRIKE</small><h2>LOADOUT</h2></div><button class="ldDone" data-ldx="1">เสร็จ</button></header>
     <section><h3>ธาตุ <span>สี/หน้าตา</span></h3><div class="ldWs">${weap}</div></section>
-    <section><h3>อาวุธ <span>คลิกซ้าย = ${esc(ldWName(k.path,k.wt))}</span></h3><div class="ldWs">${types}</div>${k.wt?`<p class="ldTd">${esc(WEAP[k.wt].d)}</p>`:''}</section>
+    <section><h3>อาวุธ <span>คลิกซ้าย = ${esc(ldWName(k.path,k.wt))}</span></h3><div class="ldWs">${types}</div>${k.wt?`<p class="ldTd">${esc(WEAP[k.wt].d)}</p>`:(k.path===DARKP||k.path===NATUREP)?`<p class="ldTd">${esc(EBA.d)}</p>`:''}</section>
     <section><h3>การ์ด <span>Q E = โจมตี • R = ป้องกัน • F = utility</span></h3><div class="ldSs">${slots}</div></section>
     <div class="ldInfo"></div>
     <div class="ldLib">${groups}</div></div>`;
