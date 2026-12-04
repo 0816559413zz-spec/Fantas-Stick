@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-04 — Dash is now the same for every class: dash twice in a row (the 2nd one is a roll toward where you dash), then a 2 s cooldown; one dash alone has no cooldown. Dashing in the air stops your fall during the dash. Bumping enemies pushes them a little (no damage).
 - 2026-12-04 — Earth round 7: backflip spins fast right away, then slows down into the landing.
 - 2026-12-04 — Earth round 6: smoother backflip with legs apart, crouch on landing with a dust thud. Mud no longer flickers under the floor; it fades in and the wave rolls forward cleanly.
 - 2026-12-04 — Earth round 5: press Rock Surf again while riding to kick the rock at your crosshair (30 dmg, knocks flying) and backflip off it. Mud rises slower with a wave rolling through it.

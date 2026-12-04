@@ -5,7 +5,11 @@ Context: the team is moving the old game to a 5v5 Team Deathmatch (later port to
 Target time to kill (200 HP, no ult): keep ~5.6 s, same as before.
 
 ## Unchanged
-- BA (stone ring, 9 stones), right-click spread, Dash (pillar jump / air kick)
+- BA (stone ring, 9 stones), right-click spread
+
+## Dash — shared Dash for every class (user 2026-12-04)
+- Earth's own Dash (pillar jump / air rock kick) is off; the air rock kick is removed for now (code kept dormant in `earthDash`).
+- All classes now use one Dash (`js/09-dash2.js`): dash, dash again within 0.9 s = roll toward the dash direction, then 2 s cooldown. One dash alone = no cooldown. In the air = no falling during the dash (2 air dashes max). Bump = small push, no damage, no ragdoll.
 - Stone Mark (mark → 5 stone layers = petrify 1 s)
 - Stone Barrage
 - Ult Wrath

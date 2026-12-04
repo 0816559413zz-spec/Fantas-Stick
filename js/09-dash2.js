@@ -1,0 +1,31 @@
+// =====================================================================
+//  Shared Dash for every class (TDM, user 2026-12-04): replaces each class's own Shift skill while DASH2.on.
+//   • Shift = quick dash toward the move keys (or facing). One dash alone = no cooldown.
+//   • A 2nd dash right after (within `chain` s) = a flip/roll toward the dash direction, then cooldown `cd` s.
+//   • Dash in the air = no falling during the dash (max `airMax` air dashes before touching the ground).
+//   • Bumping an enemy = small push only (no damage, no ragdoll).
+//  Snapshot: `d2` = dash angle while doing the flip dash (js/72 draws the flip).
+// =====================================================================
+const DASH2={on:true,t1:0.18,sp1:900,t2:0.36,sp2:520,chain:0.9,cd:2,airMax:2,push:260,inv:0.2,bumpR:12};
+function dash2(p,inp,pr,dt,mx,my){
+  const D=DASH2,onG=p.z<=groundH(p.x,p.y,p.z)+0.3;
+  if(onG&&!(p.dash>0))p.d2air=0;
+  if(p.d2n&&G.time>p.d2w)p.d2n=0;   // chain window passed: next dash is a fresh first dash
+  if(p.d2on&&p.dash>0){   // bump: small push on enemies we touch, once each per dash
+    for(const t of foesOf(p.team)){if(!t.alive||p.d2hit.has(t))continue;
+      if(Math.hypot(t.x-p.x,t.y-p.y)>PR+(t.r||PR)+D.bumpR||Math.abs((t.z||0)-(p.z||0))>1.8)continue;
+      p.d2hit.add(t);knock(t,p.x,p.y,D.push);}}
+  const left=Math.max(0,(p.d2cd||0)-G.time);p.cd.dodge=left;p.cdMax.dodge=D.cd;
+  if(!pr.sp||left>0||p.dash>0||p.esurf||p.eFlip||p.rgT>0||p.root>0)return false;
+  if(!onG&&(p.d2air|0)>=D.airMax)return false;
+  let dx=mx,dy=my;if(!dx&&!dy){dx=Math.cos(p.ang);dy=Math.sin(p.ang);}const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
+  const second=p.d2n===1;
+  p.d2n=second?0:1;p.d2w=G.time+D.t1+D.chain;
+  if(second)p.d2cd=G.time+D.cd*p.buffs.cdr;
+  p.dash=second?D.t2:D.t1;p.dashSp=second?D.sp2:D.sp1;p.dashX=dx;p.dashY=dy;p.inv=Math.max(p.inv||0,D.inv);p.shieldOn=false;
+  p.d2on=1;p.d2hit=new Set();p.d2f=second?1:0;p.d2a=Math.atan2(dy,dx);
+  if(!onG){p.d2air=(p.d2air|0)+1;p.d2h=1;p.vz=0;}else p.d2h=0;
+  emit({k:'dash',x:p.x,y:p.y});
+  return true;
+}
+function dash2End(p){p.d2on=0;p.d2h=0;p.d2f=0;}

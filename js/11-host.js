@@ -299,6 +299,7 @@ function updatePlayer(p,dt,acting){
   launchTick(p,dt);
   // ตกลงพื้นเมื่อไม่ได้บิน
   const gravity=(regular=false)=>{
+    if(p.d2h&&p.dash>0){p.vz=0;return;}   // shared Dash in the air: no falling while dashing (js/09-dash2)
     const gh=groundH(p.x,p.y,p.z);
     const free=regular&&!p.slam&&!(p.hover>0)&&!(p.boltDown>0)&&!(p.stun>0)&&!(p.rgT>0)&&!cageBusy;
     p.jumpAir=free&&p.jumpAir;
@@ -413,7 +414,7 @@ function updatePlayer(p,dt,acting){
     const ns=Math.max(1,Math.ceil(ds*dashDt/8)),sk=ds*dashDt/ns;
     for(let i=0;i<ns;i++){p.x+=p.dashX*sk;p.y+=p.dashY*sk;if(!p.gh)collideWorld(p,PR,p.z);}
     if(p.trail){p.trail.acc-=dt;if(p.trail.acc<=0){p.trail.acc=0.045;addZone({x:p.x,y:p.y,r:44,t:2.5,tick:0.5,owner:p.id,team:p.team,kind:'fire',hit(t,z){damage(t,2,z.owner,'zone');ignite(t,z.owner,1);}});}}
-    if(p.dash<=1e-6){p.dash=0;p.dashSp=0;p.trail=null;if(p.wfw?.takeoff)p.wfw.takeoff=false;}
+    if(p.dash<=1e-6){p.dash=0;p.dashSp=0;p.trail=null;dash2End(p);if(p.wfw?.takeoff)p.wfw.takeoff=false;}
   }
   else if(p.slideT>0||p.slip>0){
     // ลื่น: ความเร็วค่อยๆ ตามทิศที่กด หยุดทันทีไม่ได้
@@ -465,7 +466,7 @@ function updatePlayer(p,dt,acting){
   }
   if(p.fswT>0)return;   // Frost mode-swap animation (user 2026-11-25): walk/jump only, no attacks/skills/dodge until it ends
   if(p.cryo>0){if(pr.q)castSlot(p,0);if(pr.e)castSlot(p,1);if(pr.r)castSlot(p,2);if(pr.f)castSlot(p,3);return;}
-  if(p.dfall||p.sdome||p.shk>0||(p.mudT>0&&!p.ramp)){}else if(B.dash){if(B.dash(p,inp,pr,dt,setCd))return;}
+  if(p.dfall||p.sdome||p.shk>0||(p.mudT>0&&!p.ramp)){}else if(DASH2.on){if(dash2(p,inp,pr,dt,mx,my))return;}else if(B.dash){if(B.dash(p,inp,pr,dt,setCd))return;}
   else if(pr.sp&&p.cd.dodge<=0&&p.z-groundH(p.x,p.y,p.z)<0.5){   // height above the floor under you (bridges/wall tops count as ground)
     let dx=mx,dy=my;if(!dx&&!dy){dx=Math.cos(p.ang);dy=Math.sin(p.ang);}
     p.dash=0.18;p.dashX=dx;p.dashY=dy;p.inv=0.24;p.shieldOn=false;setCd('dodge',2.5*cdr);

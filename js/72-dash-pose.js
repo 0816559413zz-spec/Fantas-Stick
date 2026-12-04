@@ -51,7 +51,23 @@ function dpStyle(p){
   return 'run';
 }
 const DPDBG={pose:null};   // ดีบัก: WD.DPDBG.pose='hero' = ค้างท่านั้นทุกตัว (ตรวจท่านิ่ง ๆ)
+// shared Dash 2nd press (js/09-dash2, snapshot d2 = dash angle): forward roll toward the dash direction, spin fast then ease out
+const D2V={dur:0.38,c:0.95,pow:1.8,hop:0.55};
+const _d2Q=new THREE.Quaternion(),_d2K=new THREE.Vector3(),_d2V=new THREE.Vector3();
+function dash2Flip(o,p,dt){
+  let S=o.d2s;if(p.d2!=null&&p.al&&!S)S=o.d2s={t:0,a:p.d2};
+  if(!S)return false;
+  const g=o.g;if(S.done||!p.al){if(!S.clr){g.rotation.x=0;g.rotation.z=0;S.clr=1;}if(p.d2==null)o.d2s=null;return false;}
+  S.t+=dt;const u=Math.min(1,S.t/D2V.dur),spin=1-Math.pow(1-u,D2V.pow),ang=Math.PI*2*spin,tuck=Math.sin(Math.PI*Math.pow(u,0.75));
+  g.rotation.set(0,g.rotation.y,0);
+  const dx=Math.cos(S.a),dz=Math.sin(S.a);_d2K.set(dz,0,-dx);_d2Q.setFromAxisAngle(_d2K,ang);g.quaternion.premultiply(_d2Q);   // axis = up x dir: the head rolls toward the dash
+  _d2V.set(0,D2V.c,0).applyQuaternion(_d2Q);g.position.x+=-_d2V.x;g.position.y+=D2V.c-_d2V.y;g.position.z+=-_d2V.z;g.position.y+=D2V.hop*Math.sin(Math.PI*u);   // spin around the waist, small hop so the head clears the floor
+  o.dp=null;dpApply(o,DPOSE.tuck,tuck,1,1,0);dpKnees(o,1.9*tuck,1.6*tuck);if(o.ring)o.ring.visible=false;
+  if(u>=1){S.done=1;g.rotation.x=0;g.rotation.z=0;S.clr=1;}
+  return true;
+}
 function dashPose(o,p,dt,now){
+  if(dash2Flip(o,p,dt))return;
   if(o.tfl){o.dp=null;dpApply(o,DPOSE.tfReady,1,1,1,0);return;}   // Thunder Flash lightning copy pose (js/20)
   if(o.wkn){if(o.dp)o.dp=null;dpKnees(o,o.wkn[0],o.wkn[1]);o.wkn=null;return;}if(o.wsl){if(o.dp)o.dp=null;dpKnees(o,o.wsl.kn||0,o.wsl.kl||0);return;}   // Slipstream มีท่า 4 ทิศของตัวเอง (windLatePose)
   if(DPDBG.pose&&DPOSE[DPDBG.pose]){o.dp=null;dpApply(o,DPOSE[DPDBG.pose],1,1,1,0);return;}
