@@ -1,15 +1,16 @@
 // =====================================================================
 //  Shared Dash for every class (TDM, user 2026-12-04): replaces each class's own Shift skill while DASH2.on.
 //   • Shift = quick dash toward the move keys (or facing). One dash alone = no cooldown.
-//   • A 2nd dash right after (within `chain` s) = a flip/roll toward the dash direction, then cooldown `cd` s.
+//   • A 2nd dash right after (within `chain` s) = jump up (`hop`) and flip toward the dash direction, then cooldown `cd` s.
 //   • Dash in the air = no falling during the dash (max `airMax` air dashes before touching the ground).
 //   • Bumping an enemy = small push only (no damage, no ragdoll).
-//  Snapshot: `d2` = dash angle while doing the flip dash (js/72 draws the flip).
+//  Snapshot `d2` = [dash angle, 1 first dash | 2 flip, flip air time] (js/72: lean pose / jump flip). Body keeps facing the aim.
 // =====================================================================
-const DASH2={on:true,t1:0.18,sp1:900,t2:0.36,sp2:520,chain:0.9,cd:2,airMax:2,push:260,inv:0.2,bumpR:12};
+const DASH2={on:true,t1:0.18,sp1:900,t2:0.45,sp2:440,hop:11,chain:0.9,cd:2,airMax:2,push:260,inv:0.2,bumpR:12};
 function dash2(p,inp,pr,dt,mx,my){
   const D=DASH2,onG=p.z<=groundH(p.x,p.y,p.z)+0.3;
   if(onG&&!(p.dash>0))p.d2air=0;
+  if(p.d2f&&(onG&&G.time-p.d2t>0.15||G.time-p.d2t>2))p.d2f=0;   // jump flip ends on landing
   if(p.d2n&&G.time>p.d2w)p.d2n=0;   // chain window passed: next dash is a fresh first dash
   if(p.d2on&&p.dash>0){   // bump: small push on enemies we touch, once each per dash
     for(const t of foesOf(p.team)){if(!t.alive||p.d2hit.has(t))continue;
@@ -24,8 +25,11 @@ function dash2(p,inp,pr,dt,mx,my){
   if(second)p.d2cd=G.time+D.cd*p.buffs.cdr;
   p.dash=second?D.t2:D.t1;p.dashSp=second?D.sp2:D.sp1;p.dashX=dx;p.dashY=dy;p.inv=Math.max(p.inv||0,D.inv);p.shieldOn=false;
   p.d2on=1;p.d2hit=new Set();p.d2f=second?1:0;p.d2a=Math.atan2(dy,dx);
-  if(!onG){p.d2air=(p.d2air|0)+1;p.d2h=1;p.vz=0;}else p.d2h=0;
+  if(!onG)p.d2air=(p.d2air|0)+1;
+  if(second){const h=Math.max(0,p.z-groundH(p.x,p.y,p.z)),U=D.hop;p.vz=U;p.jumpAir=true;p.d2h=0;p.d2t=G.time;p.d2dur=U/31+Math.sqrt(2*(U*U/62+h)/19.5);}   // jump gravity 31 up / 19.5 down (js/11)
+  else if(!onG){p.d2h=1;p.vz=0;}else p.d2h=0;
   emit({k:'dash',x:p.x,y:p.y});
   return true;
 }
-function dash2End(p){p.d2on=0;p.d2h=0;p.d2f=0;}
+function dash2End(p){p.d2on=0;p.d2h=0;}
+function dash2Snap(p){if(p.d2f&&G.time-p.d2t<2)return [Math.round(p.d2a*100)/100,2,Math.round(p.d2dur*100)/100];if(p.d2on&&p.dash>0)return [Math.round(p.d2a*100)/100,1];}

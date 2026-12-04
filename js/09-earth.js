@@ -287,7 +287,7 @@ const ISLE=({id:'terraisle',v:{range:600,r:72,h0:1.25,hMax:6.5,acc:34,vMax:15,hp
 // ---------- สกิล 4: Rock Surf (TDM rework, user 2026-12-04) — replaces Terra Isle in the same slot ----------
 // A stone slab pops under the feet, we ride it like a surfboard and charge where we aim (free 3D steering, up/down too).
 // Hits the first enemy: damage + medium ragdoll, slab breaks, we hop off. Wall / time out = slab breaks.
-const ESURF=defSpell(EARTH,{id:'rocksurf',v:{throwSpd:1100,throwRange:650,throwDmg:30,flipUp:10,flipBack:380,up:0.25,t:1,spd:300,turn:6,pitch:0.7,hMax:8,dmg:30,hitR:26,rag:{time:1,up:1.5,push:350},hop:7,env:20},
+const ESURF=defSpell(EARTH,{id:'rocksurf',v:{throwSpd:1100,throwRange:650,throwDmg:30,flipUp:13,flipBack:380,up:0.25,t:1,spd:300,turn:6,pitch:0.7,hMax:8,dmg:30,hitR:26,rag:{time:1,up:1.5,push:350},hop:7,env:20},
   vn:{throwSpd:'กดซ้ำ • หินพุ่ง ความเร็ว',throwRange:'กดซ้ำ • หินพุ่ง ระยะ',throwDmg:'กดซ้ำ • หินพุ่ง ดาเมจ',flipUp:'กดซ้ำ • ตีลังกา แรงขึ้น',flipBack:'กดซ้ำ • ตีลังกา แรงถอย',up:'แผ่นหินโผล่ (วิ)',t:'ขี่นาน (วิ)',spd:'ความเร็ว',turn:'เลี้ยวไว',pitch:'เงย/ก้มสุด (เรเดียน)',hMax:'สูงสุดจากพื้น (ม.)',dmg:'ชน • ดาเมจ',hitR:'ชน • ระยะ',hop:'กระโดดลงหลังชน'},
   role:'mobility',n:'Rock Surf',ic:'🏄',cd:12,d:'แผ่นหินโผล่ใต้เท้า ขี่แบบโต้คลื่นพุ่งไปทางที่เล็ง 1 วิ (~15 ม.) เลี้ยวได้อิสระ ขึ้นลงได้ • ชนศัตรูคนแรก = 30 ดาเมจ ตัวปลิว 1 วิ แผ่นหินแตก เรากระโดดลง • กดซ้ำระหว่างขี่ = เตะหินพุ่งออกไป (30 ดาเมจ ตัวปลิว) แล้วเราตีลังกาหลังลงมา',fx:'Ragdoll: 1 วิ • ลอย 1.5 ม. • ผลัก 350 (ทั้งชนและหินพุ่ง) • ชนกำแพง/หมดเวลา = แผ่นหินแตก • โดนสตันระหว่างขี่ = ตกลง',
   toggle(p){if(!p.esurf||p.esurf.ph!==1)return false;earthSurfThrow(p);return true;},   // press again while riding = launch the rock, backflip off
@@ -321,7 +321,7 @@ function earthSurfThrow(p){const S=p.esurf,V=ESURF.v,pr=shoot(p,'esrock',{sp:'es
   if(pr){const d=earthSurfDir(p),hz=Math.hypot(d.x,d.y)||1,i=p.inp||{};pr.x=p.x;pr.y=p.y;pr.h=p.z+0.7;pr.vx=d.x/hz*V.throwSpd;pr.vy=d.y/hz*V.throwSpd;
     const dd=Math.hypot((i.ax??p.x)-p.x,(i.ay??p.y)-p.y);pr.vh=!p.bot&&dd>60&&Number.isFinite(i.ah)?clamp((i.ah-pr.h)/(dd/V.throwSpd),-V.throwSpd/40,V.throwSpd/40):0;}   // flies to the crosshair point now (same rule as normal shots), not along the ride
   const fx=S.dx,fy=S.dy;earthSurfEnd(p,3);p.vz=V.flipUp;p.vx=-fx*V.flipBack;p.vy=-fy*V.flipBack;p.jumpAir=true;
-  const h=Math.max(0,p.z-groundH(p.x,p.y,p.z)),g=LAUNCH.G;p.eFlip=G.time;p.eFlipDur=(V.flipUp+Math.sqrt(V.flipUp*V.flipUp+2*g*h))/g;}   // flip lasts the whole air time
+  const h=Math.max(0,p.z-groundH(p.x,p.y,p.z)),U=V.flipUp;p.eFlip=G.time;p.eFlipDur=U/31+Math.sqrt(2*(U*U/62+h)/19.5);}   // flip lasts the whole air time (jump gravity: 31 up, 19.5 down, js/11)
 // backflip ends when we touch the ground → short landing crouch (visual only)
 function earthFlipTick(p){if(!p.eFlip)return;const el=G.time-p.eFlip,air=p.z>groundH(p.x,p.y,p.z)+0.05;
   if((!air&&el>0.2)||el>2.5||!p.alive){p.eFlip=0;p.eLand=G.time+0.45;emit({k:'efx',z:'eflipland',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});}}

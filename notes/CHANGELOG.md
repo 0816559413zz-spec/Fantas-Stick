@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-04 — Dash round 2: first dash leans toward where you go (forward / back / sideways) without turning your body; second dash jumps up ~2 m and flips with legs apart, then you land with bent knees. Earth backflip goes higher and speeds up before easing a little.
 - 2026-12-04 — Dash is now the same for every class: dash twice in a row (the 2nd one is a roll toward where you dash), then a 2 s cooldown; one dash alone has no cooldown. Dashing in the air stops your fall during the dash. Bumping enemies pushes them a little (no damage).
 - 2026-12-04 — Earth round 7: backflip spins fast right away, then slows down into the landing.
 - 2026-12-04 — Earth round 6: smoother backflip with legs apart, crouch on landing with a dust thud. Mud no longer flickers under the floor; it fades in and the wave rolls forward cleanly.

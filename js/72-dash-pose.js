@@ -29,6 +29,10 @@ const DPOSE={
   bolt: [0.95, 0.55, 1.0,-0.15, 1.0, 0.15,   0.45,0.32,  0.2,0.3, 0, -0.04,0.04],  // God Lightning dash: stretched like a bolt, floating (y up), arms and legs swept back
   // Storm ult Thunder Flash (user 2026-12-02): lightning copy at the start, ready to dash: big forward lean, crouched, legs staggered
   tfReady:[0.6,-0.2, 0.95,-0.3, 0.8,0.3,  0.45,-0.95,  0.5,1.35, 0, -0.1,0.1],
+  // shared Dash 1st press (user 2026-12-04): lean toward the move, body keeps facing the aim; mixed by travel angle like zap
+  d2F: [0.55,-0.14, 0.95,-0.3, 0.85,0.3,  0.6,-0.8,   0.55,1.15, 0, -0.06,0.06],   // forward: chest in, arms trail back, lead knee up, back leg pushes
+  d2B: [-0.4,-0.16,-0.75,-0.55,-0.65,0.6, -0.5,0.5,   1.05,0.35, 0, -0.18,0.18],   // backward: lean back, arms forward for balance, rear leg reaches back
+  d2S: [0.18,-0.16, 0.35,-1.0, 0.35,1.0,  0.2,-0.3,   0.8,0.35, 0.38, -0.5,0.5],   // sideways: roll into the move, arms spread, wide legs
   boltB:[-0.55,0.5,-1.2,-0.35,-1.2,0.35,  -0.5,-0.3,  0.5,0.6, 0, -0.15,0.15],  // God Lightning backward: lean back, arms thrust forward, legs tucked forward
 };
 const DPT={rec:0.32,land:0.62,fallMax:0.9,zapHold:0.12,zapUp:0.3};   // Storm dash: hold the dive pose, then rise back   // เวลา: คืนท่าหลังพุ่ง • ลงท่าฮีโร่ • รอลงพื้นนานสุด
@@ -45,25 +49,42 @@ function dpKnees(o,kr,kl){
     k.base.copy(q);q.multiply(_dpQ.setFromAxisAngle(_dpX,a));k.ap.copy(q);k.on=true;}
 }
 function dpStyle(p){
+  if(p.d2&&p.d2[1]===1)return 'd2';
   if(p.wn&&p.wn[6]===2)return 'wind';
   if(p.fr&&(p.fr[3]&16))return 'slash';
   if(getKit(p.id).path===2&&STANCE_STORM_ZAP)return p.sm&&(p.sm[3]&4)?'bolt':'zap';   // สายน้ำแข็งไม่มี Dash แบบพุ่ง (Shift = ไถล) → ds ระหว่าง Mirror Legion = ดาบเปิดอัลติ
   return 'run';
 }
 const DPDBG={pose:null};   // ดีบัก: WD.DPDBG.pose='hero' = ค้างท่านั้นทุกตัว (ตรวจท่านิ่ง ๆ)
-// shared Dash 2nd press (js/09-dash2, snapshot d2 = dash angle): forward roll toward the dash direction, spin fast then ease out
-const D2V={dur:0.38,c:0.95,pow:1.8,hop:0.55};
+// spin profile for flips (user 2026-12-04): speed ramps up fast (0.3 -> 1 in the first 22%), full speed, then slows a little (to 0.6) at the end
+const SPINV={v0:0.3,up:0.22,down:0.62,v1:0.6};let _spinT=null;
+function spinEase(x){if(!_spinT){const N=64,T=[0];let a=0;const sm=t=>t*t*(3-2*t);
+    for(let i=1;i<=N;i++){const m=(i-0.5)/N,V=SPINV,v=m<V.up?V.v0+(1-V.v0)*sm(m/V.up):m<V.down?1:1+(V.v1-1)*sm((m-V.down)/(1-V.down));a+=v;T.push(a);}
+    _spinT=T.map(t=>t/a);}
+  x=Math.min(1,Math.max(0,x))*64;const i=Math.min(63,Math.floor(x));return _spinT[i]+(_spinT[i+1]-_spinT[i])*(x-i);}
+// shared Dash 2nd press (js/09-dash2, snapshot d2=[angle,2,air time]): jump up and flip toward the dash, legs staggered,
+// spin speeds up, full speed, eases a little on the way down; short knee soak on landing (user 2026-12-04)
+const D2V={c:0.95,spinEnd:0.86,land:0.32};
 const _d2Q=new THREE.Quaternion(),_d2K=new THREE.Vector3(),_d2V=new THREE.Vector3();
 function dash2Flip(o,p,dt){
-  let S=o.d2s;if(p.d2!=null&&p.al&&!S)S=o.d2s={t:0,a:p.d2};
+  const on=p.d2&&p.d2[1]===2;let S=o.d2s;if(on&&p.al&&!S)S=o.d2s={t:0,a:p.d2[0],dur:Math.max(0.45,p.d2[2]||0.7)};
   if(!S)return false;
-  const g=o.g;if(S.done||!p.al){if(!S.clr){g.rotation.x=0;g.rotation.z=0;S.clr=1;}if(p.d2==null)o.d2s=null;return false;}
-  S.t+=dt;const u=Math.min(1,S.t/D2V.dur),spin=1-Math.pow(1-u,D2V.pow),ang=Math.PI*2*spin,tuck=Math.sin(Math.PI*Math.pow(u,0.75));
+  const g=o.g;if(!p.al||S.t>S.dur+D2V.land){g.rotation.x=0;g.rotation.z=0;if(!on)o.d2s=null;else S.t=1e9;return false;}
+  S.t+=dt;const u=Math.min(1,S.t/S.dur);
+  if(S.t>=S.dur){   // landed: knees soak up the drop, arms out, then stand
+    g.rotation.x=0;g.rotation.z=0;const k=(S.t-S.dur)/D2V.land,c=k<0.25?_cs(k/0.25):1-_cs((k-0.25)/0.75);
+    o.dp=null;o.b.position.y-=0.3*c;o.b.rotation.x+=0.28*c;o.legs[0].rotation.x=-0.5*c;o.legs[1].rotation.x=0.3*c;dpKnees(o,1.35*c,1.0*c);
+    const R=o.armR.rotation,L=o.armL.rotation;R.x=lerp(R.x,-0.6,c);R.z=lerp(R.z,-0.8,c);L.x=lerp(L.x,-0.5,c);L.z=lerp(L.z,0.8,c);return true;}
+  const turn=spinEase((u-0.04)/(D2V.spinEnd-0.04)),ang=Math.PI*2*turn,tuck=Math.sin(Math.PI*Math.pow(Math.min(1,u/0.9),0.7)),up=1-_cs(Math.min(1,u/0.2)),open=_cs(Math.min(1,Math.max(0,(u-0.72)/0.22)));
   g.rotation.set(0,g.rotation.y,0);
   const dx=Math.cos(S.a),dz=Math.sin(S.a);_d2K.set(dz,0,-dx);_d2Q.setFromAxisAngle(_d2K,ang);g.quaternion.premultiply(_d2Q);   // axis = up x dir: the head rolls toward the dash
-  _d2V.set(0,D2V.c,0).applyQuaternion(_d2Q);g.position.x+=-_d2V.x;g.position.y+=D2V.c-_d2V.y;g.position.z+=-_d2V.z;g.position.y+=D2V.hop*Math.sin(Math.PI*u);   // spin around the waist, small hop so the head clears the floor
-  o.dp=null;dpApply(o,DPOSE.tuck,tuck,1,1,0);dpKnees(o,1.9*tuck,1.6*tuck);if(o.ring)o.ring.visible=false;
-  if(u>=1){S.done=1;g.rotation.x=0;g.rotation.z=0;S.clr=1;}
+  _d2V.set(0,D2V.c,0).applyQuaternion(_d2Q);g.position.x-=_d2V.x;g.position.y+=D2V.c-_d2V.y;g.position.z-=_d2V.z;   // spin around the waist
+  o.dp=null;
+  const R=o.armR.rotation,L=o.armL.rotation;   // arms swing up on take-off, hug the knees in the spin, open for the landing
+  R.x=lerp(lerp(-1.0,-2.6,up),-0.9,tuck*(1-up))*(1-open)-0.5*open;R.z=lerp(-0.3,-0.9,open);L.x=lerp(lerp(-0.9,-2.4,up),-1.2,tuck*(1-up))*(1-open)-0.4*open;L.z=lerp(0.3,0.85,open);
+  o.b.rotation.x=0.4*tuck;o.b.position.y-=0.08*tuck;o.bz=1;
+  o.legs[0].rotation.x=-1.7*tuck;o.legs[1].rotation.x=-0.5*tuck+0.3*(1-tuck)*(u<0.5?1:0);o.legs[0].rotation.z=-0.1*tuck;o.legs[1].rotation.z=0.16*tuck;   // legs not together
+  dpKnees(o,1.95*tuck,0.6*tuck);if(o.ring)o.ring.visible=false;
   return true;
 }
 function dashPose(o,p,dt,now){
@@ -88,7 +109,7 @@ function dashPose(o,p,dt,now){
   if(S.ph==='go'&&!p.ds){S.ph=S.st==='wind'?(air?'fall':'land'):'rec';S.t=0;}
   if(S.ph==='fall'&&(!air&&vy>-0.5||S.t>DPT.fallMax)){S.ph='land';S.t=0;}
   // ท่าตามช่วง
-  const zapLike=S.st==='zap'||S.st==='bolt';
+  const zapLike=S.st==='zap'||S.st==='bolt'||S.st==='d2';
   const base=zapLike?zapMix(S):S.back>0?DPOSE.back:DPOSE[S.st]||DPOSE.run;let P,w,legW=1;
   if(S.ph==='go'){S.w=Math.min(1,S.w+dt/0.05);w=S.w;P=S.st==='run'&&S.air>0.01&&!S.back?dpMix(base,DPOSE.tuck,S.air):base;}
   else if(S.ph==='rec'&&zapLike){const H=DPT.zapHold,U=DPT.zapUp;P=base;w=S.w*(S.t<H?1:1-_cs(Math.min(1,(S.t-H)/U)));if(S.t>=H+U){o.dp=null;dpKnees(o,0,0);return;}}
@@ -108,9 +129,10 @@ const _zpP=[];
 function zapMix(S){   // blend forward / backward / side poses by the travel angle (rel 0 = forward, + = to the left)
   if(S.st==='bolt'){const rel=S.rel||0,c=Math.cos(rel),f=Math.max(0,c),b=Math.max(0,-c),sd=Math.abs(Math.sin(rel)),n=f+b+sd||1;   // god form: stretched bolt forward, leaning back with arms forward going backward; floats (y up)
     for(let i=0;i<13;i++)_zpP[i]=(DPOSE.bolt[i]*f+DPOSE.boltB[i]*b+DPOSE.zapS[i]*sd)/n;_zpP[10]=.3*Math.sin(rel)/n;return _zpP;}
+  const d2=S.st==='d2',PF=d2?DPOSE.d2F:DPOSE.zapF,PB=d2?DPOSE.d2B:DPOSE.zapB,PS=d2?DPOSE.d2S:DPOSE.zapS;
   const rel=S.rel||0,c=Math.cos(rel),sn=Math.sin(rel),f=Math.max(0,c),b=Math.max(0,-c),sd=Math.abs(sn),n=f+b+sd||1;
-  for(let i=0;i<13;i++){let v=(DPOSE.zapF[i]*f+DPOSE.zapB[i]*b+DPOSE.zapS[i]*sd)/n;_zpP[i]=v;}
-  _zpP[10]=DPOSE.zapS[10]*sn/n;   // roll toward the side we move
+  for(let i=0;i<13;i++){let v=(PF[i]*f+PB[i]*b+PS[i]*sd)/n;_zpP[i]=v;}
+  _zpP[10]=PS[10]*sn/n;   // roll toward the side we move
   return _zpP;
 }
 function dpApply(o,P,w,armW,legW,yaw){
