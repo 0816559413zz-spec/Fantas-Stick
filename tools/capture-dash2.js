@@ -1,4 +1,4 @@
-// Shared Dash (js/09-dash2.js) capture: first dash 3 ways (part 1); ground dash x2 = roll, jump + air dash x2 = jump flip (part 2).
+// Shared Dash (js/09-dash2.js) capture: first dash 3 ways (part 1); ground dash x2 = jump flip, jump + air dash x2 = jump flip (part 2).
 //   python tools/serve.py 8765, then
 //   node tools/headless.js --game --url "index.html?nosw&kit=6&part=1" --js tools/capture-dash2.js --timeout 400 --quiet   (part=2 for the jump flip + air dash)
 //   python tools/pack-motion-gif.py dash2a --fps 20   (dash2b)
@@ -20,7 +20,7 @@ const run=async(lbl,frames,at)=>{for(let f=0;f<frames;f++){if(at[f])at[f]();HL.s
 const one=async(dir,lbl)=>{fresh();HL.input({[dir]:true});await run(lbl,12,{2:press});HL.input({[dir]:false});await run(lbl,8,{});await run('wait',8,{});};
 if(part==='1'){await one('u','dash 1 forward');await one('d','dash 1 back');await one('l','dash 1 left');}else{
 fresh();HL.input({u:true});
-await run('dash x2 (2nd = ground roll)',48,{2:press,12:press,40:press});   // 3rd press blocked by the 2 s cooldown
+await run('dash x2 (2nd = jump flip)',48,{2:press,12:press,40:press});   // 3rd press blocked by the 2 s cooldown
 HL.input({u:false});
 await run('wait',6,{});
 const tJump=()=>{WD.INPUT.c.jp=(WD.INPUT.c.jp|0)+1;};

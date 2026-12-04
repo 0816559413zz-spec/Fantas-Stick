@@ -1,12 +1,13 @@
 // =====================================================================
 //  Shared Dash for every class (TDM, user 2026-12-04): replaces each class's own Shift skill while DASH2.on.
 //   • Shift = quick dash toward the move keys (or facing). One dash alone = no cooldown.
-//   • A 2nd dash right after (within `chain` s), then cooldown `cd` s: on the ground = roll along the floor (`tg`/`spg`); in the air = jump (`hop`) and flip toward the dash.
+//   • A 2nd dash right after (within `chain` s), then cooldown `cd` s: jump (`hop`) and flip toward the dash, on the ground and in the air
+//     (user 2026-12-04; the ground roll `groundRoll` is off: with the long robe it read as floating).
 //   • Dash in the air = no falling during the dash (max `airMax` air dashes before touching the ground).
 //   • Bumping an enemy = small push only (no damage, no ragdoll).
 //  Snapshot `d2` = [dash angle, 1 first dash | 2 air flip | 3 ground roll, flip/roll time] (js/72: lean pose / jump flip). Body keeps facing the aim.
 // =====================================================================
-const DASH2={on:true,t1:0.18,sp1:900,t2:0.4,sp2:540,tg:0.34,spg:560,hop:PLAY.jump,chain:0.9,cd:2,airMax:2,push:260,inv:0.2,bumpR:12};
+const DASH2={on:true,t1:0.18,sp1:900,t2:0.4,sp2:540,tg:0.34,spg:560,groundRoll:false,hop:PLAY.jump,chain:0.9,cd:2,airMax:2,push:260,inv:0.2,bumpR:12};
 function dash2(p,inp,pr,dt,mx,my){
   const D=DASH2,onG=p.z<=groundH(p.x,p.y,p.z)+0.3;
   if(onG&&!(p.dash>0))p.d2air=0;
@@ -27,7 +28,7 @@ function dash2(p,inp,pr,dt,mx,my){
   p.d2on=1;p.d2hit=new Set();p.d2f=second?1:0;p.d2a=Math.atan2(dy,dx);
   if(!onG)p.d2air=(p.d2air|0)+1;
   p.d2g=0;
-  if(second&&onG){p.d2g=1;p.dash=D.tg;p.dashSp=D.spg;p.d2h=0;p.d2t=G.time;p.d2dur=D.tg;}   // ground roll (user 2026-12-04)
+  if(second&&onG&&D.groundRoll){p.d2g=1;p.dash=D.tg;p.dashSp=D.spg;p.d2h=0;p.d2t=G.time;p.d2dur=D.tg;}   // ground roll (user 2026-12-04)
   else if(second){const h=Math.max(0,p.z-groundH(p.x,p.y,p.z)),U=D.hop;p.vz=U;p.jumpAir=true;p.d2h=0;p.d2t=G.time;p.d2dur=U/31+Math.sqrt(2*(U*U/62+h)/19.5);}   // air: jump flip (jump gravity 31 up / 19.5 down, js/11)
   else if(!onG){p.d2h=1;p.vz=0;}else p.d2h=0;
   emit({k:'dash',x:p.x,y:p.y});

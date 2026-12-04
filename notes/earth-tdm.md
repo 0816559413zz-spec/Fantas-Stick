@@ -9,7 +9,7 @@ Target time to kill (200 HP, no ult): keep ~5.6 s, same as before.
 
 ## Dash — shared Dash for every class (user 2026-12-04)
 - Earth's own Dash (pillar jump / air rock kick) is off; the air rock kick is removed for now (code kept dormant in `earthDash`).
-- All classes now use one Dash (`js/09-dash2.js`): dash (leans toward the move, body keeps facing the aim), dash again within 0.9 s = on the ground a roll along the floor; in the air a normal-height jump, flip starts just after take-off toward the dash direction (long body, arms wide, legs split), knee soak on landing like Rock Surf, then 2 s cooldown. One dash alone = no cooldown. In the air = no falling during the dash (2 air dashes max). Bump = small push, no damage, no ragdoll.
+- All classes now use one Dash (`js/09-dash2.js`): dash (leans toward the move, body keeps facing the aim), dash again within 0.9 s = normal-height jump, flip starts just after take-off (ground and air; a ground roll was tried and dropped) toward the dash direction (long body, arms wide, legs split), knee soak on landing like Rock Surf, then 2 s cooldown. One dash alone = no cooldown. In the air = no falling during the dash (2 air dashes max). Bump = small push, no damage, no ragdoll.
 - Stone Mark (mark → 5 stone layers = petrify 1 s)
 - Stone Barrage
 - Ult Wrath
