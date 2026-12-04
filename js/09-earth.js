@@ -15,7 +15,7 @@ PATHS[EARTH].vn={sh:'โล่ Stand • HP',shDelay:'โล่ • เริ่
   cbHold:'หมัดชาร์จ • กดค้างกี่วิเริ่มชาร์จ',cbCharge:'หมัดชาร์จ • ชาร์จ (วิ)',cbDmg:'หมัดชาร์จ • ดาเมจตรง',cbR:'เศษหมัดชาร์จ • ระยะ',cbShardDmg:'เศษหมัดชาร์จ • ดาเมจต่อเป้า',cbStun:'หมัดชาร์จ • สตัน (วิ)',cbCd:'หมัดชาร์จ • คูลดาวน์ (วิ)',cbSlow:'หมัดชาร์จ • ความเร็วเดินตอนชาร์จ (เท่า)',
   rampT:'Rampage • วิ่งนาน (วิ)',rampSp:'Rampage • ความเร็ว',rampDmg:'Rampage • ชนดาเมจ',rampStun:'Rampage • ชนสตัน (วิ)',rampKnock:'Rampage • ชนกระเด็น',rampCd:'Rampage • คูลดาวน์ (วิ)',slamR:'Rampage จบ • รัศมีทุบ',slamDmg:'Rampage จบ • ดาเมจ',slamStun:'Rampage จบ • สตัน (วิ)',
   boostDist:'Rock Boost • ระยะ',boostR:'Rock Boost • รัศมีผลัก',boostKnock:'Rock Boost • แรงผลัก',boostCd:'Rock Boost • คูลดาวน์ (วิ)',env:'ทุกสกิล • ตัวคูณพังบ้าน/ของ'};
-Object.assign(PDEF,{erock:{spd:1250,r:9,dmg:15,life:0.62,col:'#c9a36a'},ekr:{spd:1800,r:20,dmg:20,life:0.3,col:'#c9a36a'},eslab:{spd:1800,r:24,dmg:25,life:0.39,col:'#d8b47a'}});
+Object.assign(PDEF,{esrock:{spd:1100,r:30,dmg:30,life:0.6,col:'#c9a36a'},erock:{spd:1250,r:9,dmg:15,life:0.62,col:'#c9a36a'},ekr:{spd:1800,r:20,dmg:20,life:0.3,col:'#c9a36a'},eslab:{spd:1800,r:24,dmg:25,life:0.39,col:'#d8b47a'}});
 Object.assign(PDEF,{
   efist:{spd:1150,r:13,col:'#b69160'},
   efistc:{spd:1380,r:27,col:'#d2a970'},
@@ -87,7 +87,7 @@ function earthSpd(p){return p.aug?AUGER.v.slow:p.ecb?ERV.cbSlow:p.wr?(p.wr.ph===
 function earthShHit(p,amt){p.ehp=(p.ehp===undefined?ERV.sh:p.ehp)-amt;p.shBlk=(p.shBlk|0)+1;if(p.ehp<=0)earthBreak(p);else p.shieldE=p.ehp/ERV.sh*100;}
 function earthBreak(p){p.ehp=0;p.stdB=ERV.standOff;p.shieldOn=false;p.shieldE=0;p.crush=null;if(p.ecb){p.ecb=null;emit({k:'efx',z:'ecboff',x:p.x,y:p.y,h:p.z,id:p.id});}if(p.tec)p.tec.ok=false;if(p.ramp)earthRampEnd(p,true);
   emit({k:'efx',z:'estdbreak',x:p.x,y:p.y,h:p.z+1.3,id:p.id});}
-function earthReset(p){p.erRl=0;p.erk=EROCK.max;p.erBar=null;p.ehp=ERV.sh;p.stdB=0;p.eShT=0;p.epn=null;p.esb=null;p.aug=null;p.ramp=null;p.crush=null;p.ecb=null;p.ecbCd=0;p.eHold=0;p.mudT=0;p.eRamp=null;p.esurf=null;if(p.wr)earthWrathEnd(p);}
+function earthReset(p){p.erRl=0;p.erk=EROCK.max;p.erBar=null;p.ehp=ERV.sh;p.stdB=0;p.eShT=0;p.epn=null;p.esb=null;p.aug=null;p.ramp=null;p.crush=null;p.ecb=null;p.ecbCd=0;p.eHold=0;p.mudT=0;p.eRamp=null;p.esurf=null;p.eFlip=0;if(p.wr)earthWrathEnd(p);}
 
 // ---------- ท่าพื้นฐาน (คลิกซ้าย) ----------
 // BA (user 2026-11-24): no Stand. A ring of rocks floats behind the back; each shot throws one (splash), the ring refills
@@ -286,9 +286,10 @@ const ISLE=({id:'terraisle',v:{range:600,r:72,h0:1.25,hMax:6.5,acc:34,vMax:15,hp
 // ---------- สกิล 4: Rock Surf (TDM rework, user 2026-12-04) — replaces Terra Isle in the same slot ----------
 // A stone slab pops under the feet, we ride it like a surfboard and charge where we aim (free 3D steering, up/down too).
 // Hits the first enemy: damage + medium ragdoll, slab breaks, we hop off. Wall / time out = slab breaks.
-const ESURF=defSpell(EARTH,{id:'rocksurf',v:{up:0.25,t:1,spd:300,turn:6,pitch:0.7,hMax:8,dmg:30,hitR:26,rag:{time:1,up:1.5,push:350},hop:7,env:20},
-  vn:{up:'แผ่นหินโผล่ (วิ)',t:'ขี่นาน (วิ)',spd:'ความเร็ว',turn:'เลี้ยวไว',pitch:'เงย/ก้มสุด (เรเดียน)',hMax:'สูงสุดจากพื้น (ม.)',dmg:'ชน • ดาเมจ',hitR:'ชน • ระยะ',hop:'กระโดดลงหลังชน'},
-  role:'mobility',n:'Rock Surf',ic:'🏄',cd:12,d:'แผ่นหินโผล่ใต้เท้า ขี่แบบโต้คลื่นพุ่งไปทางที่เล็ง 1 วิ (~15 ม.) เลี้ยวได้อิสระ ขึ้นลงได้ • ชนศัตรูคนแรก = 30 ดาเมจ ตัวปลิว 1 วิ แผ่นหินแตก เรากระโดดลง',fx:'Ragdoll: 1 วิ • ลอย 1.5 ม. • ผลัก 350 • ชนกำแพง/หมดเวลา = แผ่นหินแตก • โดนสตันระหว่างขี่ = ตกลง',
+const ESURF=defSpell(EARTH,{id:'rocksurf',v:{throwSpd:1100,throwRange:650,throwDmg:30,flipUp:10,flipBack:380,up:0.25,t:1,spd:300,turn:6,pitch:0.7,hMax:8,dmg:30,hitR:26,rag:{time:1,up:1.5,push:350},hop:7,env:20},
+  vn:{throwSpd:'กดซ้ำ • หินพุ่ง ความเร็ว',throwRange:'กดซ้ำ • หินพุ่ง ระยะ',throwDmg:'กดซ้ำ • หินพุ่ง ดาเมจ',flipUp:'กดซ้ำ • ตีลังกา แรงขึ้น',flipBack:'กดซ้ำ • ตีลังกา แรงถอย',up:'แผ่นหินโผล่ (วิ)',t:'ขี่นาน (วิ)',spd:'ความเร็ว',turn:'เลี้ยวไว',pitch:'เงย/ก้มสุด (เรเดียน)',hMax:'สูงสุดจากพื้น (ม.)',dmg:'ชน • ดาเมจ',hitR:'ชน • ระยะ',hop:'กระโดดลงหลังชน'},
+  role:'mobility',n:'Rock Surf',ic:'🏄',cd:12,d:'แผ่นหินโผล่ใต้เท้า ขี่แบบโต้คลื่นพุ่งไปทางที่เล็ง 1 วิ (~15 ม.) เลี้ยวได้อิสระ ขึ้นลงได้ • ชนศัตรูคนแรก = 30 ดาเมจ ตัวปลิว 1 วิ แผ่นหินแตก เรากระโดดลง • กดซ้ำระหว่างขี่ = เตะหินพุ่งออกไป (30 ดาเมจ ตัวปลิว) แล้วเราตีลังกาหลังลงมา',fx:'Ragdoll: 1 วิ • ลอย 1.5 ม. • ผลัก 350 (ทั้งชนและหินพุ่ง) • ชนกำแพง/หมดเวลา = แผ่นหินแตก • โดนสตันระหว่างขี่ = ตกลง',
+  toggle(p){if(!p.esurf||p.esurf.ph!==1)return false;earthSurfThrow(p);return true;},   // press again while riding = launch the rock, backflip off
   cast(p,S){if(p.aug||p.ramp||p.ecb||p.wr||p.esurf||p.rgT>0)return false;const d=earthSurfDir(p);
     p.esurf={ph:0,t:ESURF.v.up,dx:d.x,dy:d.y,dz:d.z,hit:false};p.shieldOn=false;p.rmpAim=null;
     emit({k:'efx',z:'esurfon',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(p.ang*100)/100,id:p.id});}});
@@ -314,7 +315,12 @@ function earthSurfTick(p,dt){const S=p.esurf,V=ESURF.v;if(!S)return;
     S.hit=true;aoeHit(p,t,V.dmg,t=>launch(t,p.x,p.y,V.rag,p.id));damageEnv(t.x,t.y,60,V.env*ERV.env,p.id,'rock',p.z+0.5);
     emit({k:'efx',z:'esurfhit',x:Math.round(t.x),y:Math.round(t.y),h:cH(t),id:p.id});earthSurfEnd(p,1);return;}
   if(S.t<=0)earthSurfEnd(p,0);}
-// why: 0 time / cancel • 1 hit someone (hop off) • 2 hit a wall
+SPELLS.esurfrock={hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');earthStoneHit(t);launch(t,pr.x-pr.vx*0.05,pr.y-pr.vy*0.05,ESURF.v.rag,pr.owner);emit({k:'efx',z:'esurfhit',x:Math.round(t.x),y:Math.round(t.y),h:cH(t),id:pr.owner});}};
+function earthSurfThrow(p){const S=p.esurf,V=ESURF.v,pr=shoot(p,'esrock',{sp:'esurfrock',dmg:V.throwDmg,quiet:1,life:V.throwRange/V.throwSpd,noImpact:1});
+  if(pr){const d=earthSurfDir(p),hz=Math.hypot(d.x,d.y)||1,i=p.inp||{};pr.x=p.x;pr.y=p.y;pr.h=p.z+0.7;pr.vx=d.x/hz*V.throwSpd;pr.vy=d.y/hz*V.throwSpd;
+    const dd=Math.hypot((i.ax??p.x)-p.x,(i.ay??p.y)-p.y);pr.vh=!p.bot&&dd>60&&Number.isFinite(i.ah)?clamp((i.ah-pr.h)/(dd/V.throwSpd),-V.throwSpd/40,V.throwSpd/40):0;}   // flies to the crosshair point now (same rule as normal shots), not along the ride
+  const fx=S.dx,fy=S.dy;earthSurfEnd(p,3);p.vz=V.flipUp;p.vx=-fx*V.flipBack;p.vy=-fy*V.flipBack;p.jumpAir=true;p.eFlip=G.time+0.85;}
+// why: 0 time / cancel • 1 hit someone (hop off) • 2 hit a wall • 3 launched the rock (backflip)
 function earthSurfEnd(p,why){if(!p.esurf)return;p.esurf=null;p.esurfWhy=why;p.dash=0;p.dashSp=0;
   if(why===1){p.vz=ESURF.v.hop;p.vx=-Math.cos(p.ang)*120;p.vy=-Math.sin(p.ang)*120;p.jumpAir=true;}
   emit({k:'efx',z:'esurfoff',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(p.ang*100)/100,n:why,id:p.id});}
@@ -458,7 +464,7 @@ function updateEarth(dt){
 // สำหรับ snapshot
 // Wrath: ea[3] = 1 เลือกจุด, 2 ปาเสา, 3 ชาร์จ, 4 ดันขึ้น; ea[13] เวลาและพิกัดสำหรับท่า Stand
 function earthSnapP(p){if(!eOn(p))return undefined;const W=p.wr;
-  const ea=[p.stdB>0?Math.ceil(p.stdB):0,p.ramp?1:0,p.aug?Math.round(p.aug.t*10)/10+0.01:0,W?{aim:1,throw:2,charge:3,lift:4}[W.ph]:0,p.esurf?p.esurf.ph+1:0,W?.ph==='aim'?clamp(E_WRS.aimT+WRATH_READY_T-W.t,0,E_WRS.aimT):0,p.esurf?Math.round(Math.asin(clamp(p.esurf.dz,-1,1))*100)/100:0,Math.round(p.ehp||0),p.tec&&p.tec.ok?1:0,p.ecb?Math.round(p.ecb.t*10)/10+0.01:0,p.ecbCd>0?Math.ceil(p.ecbCd):0];
+  const ea=[p.stdB>0?Math.ceil(p.stdB):0,p.ramp?1:0,p.aug?Math.round(p.aug.t*10)/10+0.01:0,W?{aim:1,throw:2,charge:3,lift:4}[W.ph]:0,p.esurf?p.esurf.ph+1:p.eFlip>G.time?3:0,W?.ph==='aim'?clamp(E_WRS.aimT+WRATH_READY_T-W.t,0,E_WRS.aimT):0,p.esurf?Math.round(Math.asin(clamp(p.esurf.dz,-1,1))*100)/100:p.eFlip>G.time?Math.round((1-(p.eFlip-G.time)/0.85)*100)/100:0,Math.round(p.ehp||0),p.tec&&p.tec.ok?1:0,p.ecb?Math.round(p.ecb.t*10)/10+0.01:0,p.ecbCd>0?Math.ceil(p.ecbCd):0];
   const fist=p.ecb||p.epn;
   if((p.esb||fist)&&p.alive&&!p.downed&&eStand(p)){
     ea.push(null);
