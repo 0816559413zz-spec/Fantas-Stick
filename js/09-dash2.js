@@ -6,7 +6,7 @@
 //   • Bumping an enemy = small push only (no damage, no ragdoll).
 //  Snapshot `d2` = [dash angle, 1 first dash | 2 flip, flip air time] (js/72: lean pose / jump flip). Body keeps facing the aim.
 // =====================================================================
-const DASH2={on:true,t1:0.18,sp1:900,t2:0.45,sp2:440,hop:11,chain:0.9,cd:2,airMax:2,push:260,inv:0.2,bumpR:12};
+const DASH2={on:true,t1:0.18,sp1:900,t2:0.45,sp2:440,hop:8,chain:0.9,cd:2,airMax:2,push:260,inv:0.2,bumpR:12};
 function dash2(p,inp,pr,dt,mx,my){
   const D=DASH2,onG=p.z<=groundH(p.x,p.y,p.z)+0.3;
   if(onG&&!(p.dash>0))p.d2air=0;

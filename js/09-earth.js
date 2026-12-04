@@ -287,7 +287,7 @@ const ISLE=({id:'terraisle',v:{range:600,r:72,h0:1.25,hMax:6.5,acc:34,vMax:15,hp
 // ---------- สกิล 4: Rock Surf (TDM rework, user 2026-12-04) — replaces Terra Isle in the same slot ----------
 // A stone slab pops under the feet, we ride it like a surfboard and charge where we aim (free 3D steering, up/down too).
 // Hits the first enemy: damage + medium ragdoll, slab breaks, we hop off. Wall / time out = slab breaks.
-const ESURF=defSpell(EARTH,{id:'rocksurf',v:{throwSpd:1100,throwRange:650,throwDmg:30,flipUp:13,flipBack:380,up:0.25,t:1,spd:300,turn:6,pitch:0.7,hMax:8,dmg:30,hitR:26,rag:{time:1,up:1.5,push:350},hop:7,env:20},
+const ESURF=defSpell(EARTH,{id:'rocksurf',v:{throwSpd:1100,throwRange:650,throwDmg:30,flipUp:10,flipBack:380,up:0.25,t:1,spd:300,turn:6,pitch:0.7,hMax:8,dmg:30,hitR:26,rag:{time:1,up:1.5,push:350},hop:7,env:20},
   vn:{throwSpd:'กดซ้ำ • หินพุ่ง ความเร็ว',throwRange:'กดซ้ำ • หินพุ่ง ระยะ',throwDmg:'กดซ้ำ • หินพุ่ง ดาเมจ',flipUp:'กดซ้ำ • ตีลังกา แรงขึ้น',flipBack:'กดซ้ำ • ตีลังกา แรงถอย',up:'แผ่นหินโผล่ (วิ)',t:'ขี่นาน (วิ)',spd:'ความเร็ว',turn:'เลี้ยวไว',pitch:'เงย/ก้มสุด (เรเดียน)',hMax:'สูงสุดจากพื้น (ม.)',dmg:'ชน • ดาเมจ',hitR:'ชน • ระยะ',hop:'กระโดดลงหลังชน'},
   role:'mobility',n:'Rock Surf',ic:'🏄',cd:12,d:'แผ่นหินโผล่ใต้เท้า ขี่แบบโต้คลื่นพุ่งไปทางที่เล็ง 1 วิ (~15 ม.) เลี้ยวได้อิสระ ขึ้นลงได้ • ชนศัตรูคนแรก = 30 ดาเมจ ตัวปลิว 1 วิ แผ่นหินแตก เรากระโดดลง • กดซ้ำระหว่างขี่ = เตะหินพุ่งออกไป (30 ดาเมจ ตัวปลิว) แล้วเราตีลังกาหลังลงมา',fx:'Ragdoll: 1 วิ • ลอย 1.5 ม. • ผลัก 350 (ทั้งชนและหินพุ่ง) • ชนกำแพง/หมดเวลา = แผ่นหินแตก • โดนสตันระหว่างขี่ = ตกลง',
   toggle(p){if(!p.esurf||p.esurf.ph!==1)return false;earthSurfThrow(p);return true;},   // press again while riding = launch the rock, backflip off

@@ -64,7 +64,7 @@ function spinEase(x){if(!_spinT){const N=64,T=[0];let a=0;const sm=t=>t*t*(3-2*t
   x=Math.min(1,Math.max(0,x))*64;const i=Math.min(63,Math.floor(x));return _spinT[i]+(_spinT[i+1]-_spinT[i])*(x-i);}
 // shared Dash 2nd press (js/09-dash2, snapshot d2=[angle,2,air time]): jump up and flip toward the dash, legs staggered,
 // spin speeds up, full speed, eases a little on the way down; short knee soak on landing (user 2026-12-04)
-const D2V={c:0.95,spinEnd:0.86,land:0.32};
+const D2V={c:0.95,spinEnd:0.74,land:0.32};
 const _d2Q=new THREE.Quaternion(),_d2K=new THREE.Vector3(),_d2V=new THREE.Vector3();
 function dash2Flip(o,p,dt){
   const on=p.d2&&p.d2[1]===2;let S=o.d2s;if(on&&p.al&&!S)S=o.d2s={t:0,a:p.d2[0],dur:Math.max(0.45,p.d2[2]||0.7)};
