@@ -62,7 +62,7 @@ function h4Build(me,v){
   L+=`<div class="h4Me"><div class="h4Map">${h4PfAvatar(me,E)}<i class="c a"></i><i class="c b"></i><i class="c d"></i><i class="c e"></i></div>
     <div class="h4Hp"><div class="h4Sq"></div><div class="h4Chips"></div><div class="h4Nm">${esc(me.n||'')}<small>${E.n}</small><em>LV ${typeof progLv==='function'?progLv().L:1}</em></div>
     <div class="h4Sub"><i><b></b></i><small></small></div><div class="h4HpR" style="position:relative"><div class="h4RgSp">${[8,46,90,132,176,220].map((x,i)=>`<i style="left:${x}px;animation-delay:${(i*0.27%1.6).toFixed(2)}s">+</i>`).join('')}</div><div class="h4Seg"></div><div class="h4Num"><span class="hp">0</span><small class="mh">/ 0</small><em class="xh"></em></div></div></div></div>`;
-  root.innerHTML=`<div class="h4L">${L}</div><div class="h4R">${R}</div>${h4UltX(P.id,U,au)}`;
+  root.innerHTML=`<div class="h4L">${L}</div><div class="h4R">${R}</div>${k.arc?'':h4UltX(P.id,U,au)}`;   // arcade loadout (Castle Strike): no personal ult card
   H4.el=root;H4.cache={};H4.rdy={};H4.segN=0;H4.uFull=false;
   H4.q={hp:root.querySelector('.hp'),mh:root.querySelector('.mh'),xh:root.querySelector('.xh'),seg:root.querySelector('.h4Seg'),sub:root.querySelector('.h4Sub'),subB:root.querySelector('.h4Sub b'),subT:root.querySelector('.h4Sub small'),
     chips:root.querySelector('.h4Chips'),sq:root.querySelector('.h4Sq'),map:root.querySelector('.h4Map'),pf:root.querySelector('.h4Pf'),uc:root.querySelector('.h4UX'),uFill:root.querySelector('.h4UX .fill'),up:root.querySelector('.h4UX .pct'),ubar:root.querySelector('.h4UX .gb b'),uFace,
@@ -114,9 +114,11 @@ function hud4Draw(me,v){
     H4.rdy[S.ci]=ok;}
   // อัลติ
   const u=Math.min(100,me.u|0),full=u>=100;
+  if(Q.uc){   // no ult card with an arcade loadout
   h4Set('u',u,x=>{Q.uc.style.setProperty('--p',(x/100).toFixed(3));Q.up.textContent=x+'%';Q.ubar.style.width=x+'%';});
   h4Set('ud',!!slotState(me,v,-2).dim,x=>Q.uc.classList.toggle('dim',x));
   if(full!==H4.uFull){if(H4.uFull&&!full)h4UltUse();H4.uFull=full;Q.uc.classList.toggle('full',full);if(full){Q.uc.classList.remove('burst');void Q.uc.offsetWidth;Q.uc.classList.add('burst');}}
+  }
   // รายชื่อทีม: โหมดทีม = คนทีมเดียวกัน • ดันเจียน = ทุกคน • อื่น ๆ = ว่าง (ระบบ Squad ยังไม่มี — แสดงเส้นว่าง)
   {const tm=teamOn(v)||v.mode==='tdm'||v.mode==='quid',L=(v.P||[]).filter(p=>p.id!==me.id&&(v.mode==='coop'||tm&&p.tm===me.tm)).slice(0,5);
     h4Set('sqL',L.map(p=>p.id+':'+(p.n||'')).join('|'),()=>{Q.sq.innerHTML=Array.from({length:5},(_,i)=>{const p=L[i];

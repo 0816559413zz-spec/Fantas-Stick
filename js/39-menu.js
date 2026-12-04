@@ -2,7 +2,7 @@
 //  เมนู / ล็อบบี้ (DOM)
 // =====================================================================
 // ตัวละครของฉัน (เก็บในเครื่อง: wd_look) — ครั้งแรกที่เข้าเกมจะเปิดหน้าสร้างตัวละครให้
-let myLook=parseLook(store('wd_look')),myColor=HOUSES[myLook.h].c,myKit=cleanKit(store('wd_kit2')||'0');
+let myLook=parseLook(store('wd_look')),myColor=HOUSES[myLook.h].c,myKit=cleanKit(store('wd_kit2')||'0'),myLd=cleanKit(store('wd_ld')||arcKit(myKit));   // myLd = arcade loadout (Castle Strike, js/63-loadout)
 function myName(){return cleanName($('#nameIn').value);}
 $('#nameIn').value=store('wd_name')||('พ่อมด'+Math.floor(Math.random()*900+100));
 $('#nameIn').addEventListener('change',()=>store('wd_name',myName()));
@@ -247,8 +247,8 @@ function closeCreator(save){
   document.body.classList.remove('crOpenB','crGame');
 }
 function lobbyKitSend(){
-  if(NET.isHost&&G&&G.players[NET.myId]){setKit(G.players[NET.myId],myKit);broadcastLobby();}
-  else if(NET.hostConn)try{NET.hostConn.send({t:'kit',k:myKit});}catch(e){}
+  if(NET.isHost&&G&&G.players[NET.myId]){const p=G.players[NET.myId];p.kitN=myKit;p.ldK=myLd;setKit(p,kitFor(p));broadcastLobby();}
+  else if(NET.hostConn)try{NET.hostConn.send({t:'kit',k:myKit,ld:myLd});}catch(e){}
 }
 $('#creator').addEventListener('click',e=>{
   if(e.target.closest('#tutOpen')){tutOpen(parseKit(myKit).path);return;}

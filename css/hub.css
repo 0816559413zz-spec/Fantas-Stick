@@ -507,3 +507,28 @@ body.hS-room .hGo.on{display:flex;animation:hUp .6s var(--h-ease) .15s both}
 #creator .sbInfo{background:rgba(4,6,16,.4);border-top-color:var(--h-line)}
 /* ปุ่มกลมไอคอน: ไม่เอา padding ของ button ทั่วไป (game.css 11px 16px) — ไอคอนเยื้องขวา-ล่าง (ผู้ใช้ 2026-10-23) */
 .hIcons button,.mxIc,.hCode button,.mxJoin button,#creator .sbT,#skw .skwX,#skw .skwKc,#mpk .mpkX,#mpk .mpkArr,#hRoom .ico,.hGo .ico{padding:0}
+
+/* arcade loadout picker (js/63-loadout.js) */
+#ldOv{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(6,4,16,.72);backdrop-filter:blur(3px);font-family:var(--h-sans);color:var(--h-ink)}
+#ldOv.hidden{display:none}
+.ldBox{width:min(980px,calc(100vw - 32px));max-height:calc(100vh - 40px);display:flex;flex-direction:column;gap:12px;padding:18px 22px;border:1px solid var(--h-line);border-radius:10px;background:linear-gradient(180deg,rgba(26,20,52,.96),rgba(12,9,26,.97));box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.ldBox header{display:flex;align-items:center}.ldBox header small{font:500 10px var(--h-serif);letter-spacing:.4em;color:var(--h-mute)}.ldBox h2{margin:2px 0 0;font:500 26px var(--h-serif);letter-spacing:.2em}
+.ldDone{margin-left:auto;padding:8px 22px;border:1px solid var(--h-gold);border-radius:6px;background:rgba(255,210,120,.12);color:inherit;font:400 15px var(--h-sans);cursor:pointer}
+.ldBox h3{display:flex;gap:10px;align-items:baseline;margin:0 0 6px;font:500 11px var(--h-serif);letter-spacing:.35em;color:var(--h-violet)}.ldBox h3 span{font:300 12px var(--h-sans);letter-spacing:0;color:var(--h-mute)}
+.ldWs{display:flex;flex-wrap:wrap;gap:6px}
+.ldW{display:flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;border:1px solid var(--h-line);border-radius:20px;background:none;color:inherit;font:300 13px var(--h-sans);cursor:pointer}
+.ldW.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--c) 40%,transparent)}
+.ldSs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ldS{position:relative;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--h-line);border-radius:8px;background:rgba(255,255,255,.03);color:inherit;cursor:pointer;min-width:0;text-align:left}
+.ldS b{font:400 14px var(--h-sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ldS i{font:600 11px var(--h-sans);font-style:normal;color:var(--h-mute);border:1px solid var(--h-line);border-radius:4px;padding:1px 5px}
+.ldS.on{border-color:var(--h-gold);box-shadow:0 0 0 1px var(--h-gold) inset,0 0 16px rgba(255,210,120,.25)}
+.ldInfo{min-height:52px;padding:8px 12px;border-left:2px solid var(--h-line);font:300 13px var(--h-sans);color:var(--h-mute)}.ldInfo b{font-weight:500}.ldInfo p{margin:3px 0 0;color:var(--h-ink);opacity:.85}
+.ldLib{overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+.ldG h4{margin:0 0 5px;font:500 11px var(--h-serif);letter-spacing:.3em;color:var(--c)}
+.ldCs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+.ldC{position:relative;display:flex;align-items:center;gap:7px;padding:6px 8px;border:1px solid var(--h-line);border-radius:6px;background:rgba(255,255,255,.02);color:inherit;cursor:pointer;text-align:left;min-width:0}
+.ldC b{font:300 13px var(--h-sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ldC:hover{border-color:var(--c)}
+.ldC.in{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}.ldC i{margin-left:auto;font:600 10px var(--h-sans);font-style:normal;color:var(--c)}
+.ldC.lk{opacity:.4;cursor:default}.ldC em{position:absolute;right:6px;bottom:1px;font:300 9px var(--h-sans);font-style:normal;color:var(--h-mute)}
+@media (max-width:640px){.ldSs{grid-template-columns:repeat(2,minmax(0,1fr))}.ldBox{padding:14px 16px}}
+.ldE{flex:none;display:inline-grid;place-items:center;line-height:1}

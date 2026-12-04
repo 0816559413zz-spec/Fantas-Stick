@@ -21,10 +21,10 @@ function newPlayer(id,name,color,lk){
 function emptyInput(){return {u:0,d:0,l:0,r:0,ax:0,ay:0,ap:0,fire:0,sh:0,jh:0,ch:0,dh:0,c:{q:0,e:0,r:0,f:0,sp:0,x:0,b:0,v:0,jp:0,g:0}};}
 // กรอบรูปโปรไฟล์ที่ส่งมา: ต้องเป็นกรอบที่มีจริง ไม่งั้นใช้กรอบเริ่มต้น
 function frameOk(f){f=String(f||'');return typeof BORDERS!=='undefined'&&BORDERS.some(q=>q.id===f)?f:'b_def';}
-function addPlayer(id,name,color,lk,kit){
+function addPlayer(id,name,color,lk,kit,ld){
   // หน้าตา: ไม่ส่งมา (บอท) = สุ่มจาก id / สีประจำตัวมาจากสีบ้านเสมอ
   lk=lookStr(parseLook(lk||lookStr(randLook(hashStr(id)))));LOOKS[id]=lk;color=houseColor(lk);
-  const p=newPlayer(id,name,color,lk);setKit(p,kit);
+  const p=newPlayer(id,name,color,lk);p.kitN=cleanKit(String(kit||'0').replace(/^a/,''));p.ldK=ld?cleanKit(ld):null;setKit(p,kitFor(p));
   const ps=plist(),t0=ps.filter(q=>q.lteam===0).length;
   p.lteam=t0<=ps.length-t0?0:1;
   G.players[id]=p;G.order.push(id);
@@ -32,7 +32,7 @@ function addPlayer(id,name,color,lk,kit){
 }
 function initHostLobby(mode){
   G={mode,map:MODES[mode].map||'castle',ph:'lobby',players:{},order:[],proj:[],en:[],feed:[],time:0,pid:0,eid:0,wave:0,round:1,rw:{},teamScore:[0,0],timer:0,banner:null,result:null,queue:[],escale:1,espd:1};
-  const me=addPlayer(NET.myId,myName(),myColor,lookStr(myLook),myKit);
+  const me=addPlayer(NET.myId,myName(),myColor,lookStr(myLook),myKit,myLd);
   me.inp=INPUT;me.fr=myFrame();
   broadcastLobby();
   setScreen('lobby');
@@ -40,7 +40,7 @@ function initHostLobby(mode){
 function lobbyMsg(){return {t:'lobby',ph:G.ph,mode:G.mode,map:G.map,mpk:G.mapPick||'',code:NET.code,online:NET.online,host:NET.myId,players:plist().map(p=>({id:p.id,n:p.name,c:p.color,lk:p.lk,kt:p.kit,tm:p.lteam,fr:p.fr||'b_def',b:p.ai?1:0,sq:p.sq,sl:sqLeader(p)?1:0,inv:p.sqInv||null})),sqk:Object.keys(G.sqLock||{})};}   // b = บอท (js/15-bot)
 // Lobby team switch: v = 0/1 joins that team (refused when it is full), undefined = toggle (user 2026-12-03)
 function lobbyTeam(p,v){const t=v===undefined?p.lteam^1:v?1:0;if(t===p.lteam)return;const M=MODES[G.mode],n=plist().filter(q=>q.lteam===t).length;if(M.team&&n>=(M.tmax||3)){if(p.id===NET.myId)toast('ทีมนั้นเต็มแล้ว');else{const c=NET.conns.get(p.id);try{c&&c.send({t:'toast',m:'ทีมนั้นเต็มแล้ว'});}catch(e){}}return;}p.lteam=t;p.sq=-1;p.sqInv=null;broadcastLobby();}
-function broadcastLobby(){sqFix();const m=lobbyMsg();sendAll(m);onLobby(m);}
+function broadcastLobby(){kitModeFix();sqFix();const m=lobbyMsg();sendAll(m);onLobby(m);}
 
 const INPN=['ax','ay','ah','ap','gx','gy','mx','my'];
 function hostOnData(conn,d){
@@ -58,7 +58,7 @@ function hostOnData(conn,d){
     if(humans().length>=ROOM_MAX)return reject(`ห้องเต็มแล้ว (สูงสุด ${ROOM_MAX} คน)`);
     if(plist().length>=ROOM_MAX){const b=lobbyBots().pop();if(b)hostRemove(b.id);}   // ห้องเต็มเพราะบอท = ให้ที่เพื่อน
     NET.conns.set(id,conn);
-    const p=addPlayer(id,cleanName(d.name),null,String(d.look||'').slice(0,40),String(d.kit||'').slice(0,24));p.tok=tok;p.fr=frameOk(d.fr);
+    const p=addPlayer(id,cleanName(d.name),null,String(d.look||'').slice(0,40),String(d.kit||'').slice(0,24),String(d.ld||'').slice(0,30));p.tok=tok;p.fr=frameOk(d.fr);
     conn.send({t:'welcome',id});
     toast(p.name+' เข้าห้องแล้ว');
     broadcastLobby();
@@ -71,7 +71,7 @@ function hostOnData(conn,d){
   if(d.t==='in'&&d.i&&d.i.c&&typeof d.i.c==='object'){const i=d.i;for(const k of INPN)if(i[k]!==undefined&&!Number.isFinite(i[k]))delete i[k];p.inp=i;}   // ค่าเล็งที่ไม่ใช่ตัวเลข = ตัด (กัน NaN ลามทั้งเกม)
   else if(d.t==='team'&&G.ph==='lobby')lobbyTeam(p,d.v);
   else if(d.t==='sq'&&G.ph==='lobby')sqCmd(p,d);
-  else if(d.t==='kit'&&(G.ph==='lobby'||G.mode==='train')){setKit(p,String(d.k||'').slice(0,24));broadcastLobby();}
+  else if(d.t==='kit'&&(G.ph==='lobby'||G.mode==='train')){p.kitN=cleanKit(String(d.k||'').slice(0,24).replace(/^a/,''));if(d.ld)p.ldK=cleanKit(String(d.ld).slice(0,30));setKit(p,kitFor(p));broadcastLobby();}
   else if(d.t==='tr')trCmd(p,d);
   else if(d.t==='pick')hostPick(p,d.i|0);
   else if(d.t==='vote')hostVote(p,d.v);
@@ -165,7 +165,7 @@ function modeCap(){return Math.min(ROOM_MAX,(MODES[G.mode]||{}).max||6);}
 function midJoin(conn,id,d,tok,reject){
   const name=cleanName(d.name),look=String(d.look||'').slice(0,40),kit=String(d.kit||'').slice(0,24);
   if(MIDJOIN.includes(G.mode)&&G.ph!=='over'&&humans().length<modeCap()){
-    NET.conns.set(id,conn);const p=addPlayer(id,name,null,look,kit);p.tok=tok;p.fr=frameOk(d.fr);Object.assign(p,freshStats());
+    NET.conns.set(id,conn);const p=addPlayer(id,name,null,look,kit,String(d.ld||'').slice(0,30));p.tok=tok;p.fr=frameOk(d.fr);Object.assign(p,freshStats());
     const MD=MODES[G.mode];
     if(G.mode==='coop'||G.mode==='train')p.team=0;
     else if(MD.team){const ps=plist().filter(q=>q!==p),a=ps.filter(q=>q.team===0).length;p.team=p.lteam=a<=ps.length-a?0:1;}
@@ -384,12 +384,12 @@ function updatePlayer(p,dt,acting){
   if(p.darkDrain>G.time)p.shieldE=Math.min(p.shieldE,100*(1-DARK_WARD.v.drain));
   if(p.shWas&&!p.shieldOn){const B=PBASIC[p.pathIdx|0];if(B&&B.shDrop)B.shDrop(p);}
   p.shWas=p.shieldOn;
-  if(p.pathIdx===2)stormTick(p,dt);
-  if(p.pathIdx===EARTH)earthTick(p,dt);
-  if(p.pathIdx===WINDP)windTick(p,dt);
-  if(p.pathIdx===WATERP)waterTick(p,dt);
-  if(p.pathIdx===LIGHTP)lightTick(p,dt);
-  if(p.pathIdx===NATUREP){natureShield(p);natureWallCharges(p,dt);}
+  if(hasPath(p,2))stormTick(p,dt);   // hasPath: arcade loadouts tick the paths of their cards too (js/03)
+  if(hasPath(p,EARTH))earthTick(p,dt);
+  if(hasPath(p,WINDP))windTick(p,dt);
+  if(hasPath(p,WATERP))waterTick(p,dt);
+  if(hasPath(p,LIGHTP))lightTick(p,dt);
+  if(hasPath(p,NATUREP)){natureShield(p);natureWallCharges(p,dt);}
 
   // เคลื่อนที่
   const ox0=p.x,oy0=p.y,oz0=p.z,onG0=!p.fly&&p.z<=groundH(p.x,p.y,p.z)+0.05;
@@ -549,3 +549,9 @@ function sqCmd(p,d){
   }
   broadcastLobby();
 }
+
+// ---------- Arcade loadout (Castle Strike, notes/arcade-strike.md) ----------
+// p.kitN = normal class kit, p.ldK = arcade loadout ('a' + weapon path + 4 cards, js/03 parseKit). Modes with MODES[m].arc use the loadout.
+function arcMode(){const M=MODES[G&&G.mode];return !!(M&&M.arc);}
+function kitFor(p){const n=p.kitN||cleanKit(String(p.kit||'0').replace(/^a/,''));return arcMode()?(p.ldK||arcKit(n)):n;}
+function kitModeFix(){if(!G||G.ph!=='lobby')return;for(const p of plist()){const k=kitFor(p);if(p.kit!==k)setKit(p,k);}}

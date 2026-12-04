@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-04 — Castle Strike loadout: pick a weapon (the basic attack of any element) and any 4 cards from every element's skills. Storm cards that use Lightning stacks need the Storm weapon. No personal ultimate in Castle Strike any more (squad Ultimate Spells come later). Other modes still use the normal class kit.
 - 2026-12-04 — Light for team fights: basic attack fires at once (no more floating), Shard Storm shorter and stronger, Sanctum cooldown 15 s. New skill **Prism Lance** replaces Crystal Guard: a big neon light spear spins in beside you for each crystal you hold (and beside your bonded friend for each crystal you gave them), turns to where you aim (your friend's spears follow their aim), then flies and bursts into a golden dome with a shock wave — 25 damage per spear.
 - 2026-12-04 — Castle Strike: up to 10v10 with squads of 4 (ALPHA / BRAVO / CHARLIE). In the lobby you can join a squad, the squad leader (★) can invite teammates, lock the squad so only invited players get in, and hand leadership to someone else. The lobby stage now shows only your own squad.
 - 2026-12-04 — Second Dash on the ground is the jump flip again (the roll looked wrong with the long robe).
