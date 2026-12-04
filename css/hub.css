@@ -536,3 +536,6 @@ body.hS-room .hGo.on{display:flex;animation:hUp .6s var(--h-ease) .15s both}
 /* arcade weapon type row (js/63-loadout) */
 #ldOv .ldT{min-width:120px}
 #ldOv .ldTd{margin:6px 0 0;font-size:12px;opacity:.75}
+#ldOv .ldG.on h4{opacity:1;text-decoration:underline}
+#ldOv .ldG:not(.on){opacity:.7}
+#ldOv .ldS i{white-space:nowrap}

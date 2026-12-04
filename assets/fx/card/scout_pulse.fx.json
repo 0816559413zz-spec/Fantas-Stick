@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "desc": "การ์ดตาเวท: คลื่นสแกนแผ่ออกเป็นวงใหญ่บนพื้น + วงแนวตั้งรอบตัว • r = รัศมีสแกน (ม.)",
+  "tags": ["card", "pulse"],
+  "pal": "col",
+  "dur": 1.2,
+  "params": {"r": {"def": 45, "desc": "รัศมีสแกน (ม.)"}},
+  "layers": [
+    {"id": "flash", "t": "flash", "at": 0, "life": 0.15, "col": "$core", "size": 2.4, "pos": [0, 1.6, 0]},
+    {"id": "wave", "t": "mesh", "at": 0, "life": 1, "att": "ground", "shape": "ring", "inner": 0.97, "mat": "glow", "col": "$main", "pos": [0, 0.2, 0], "scale": {"0": 0.5, "1": 1, "ease": "out", "x": "r"}, "op": {"0": 1, "0.7": 0.6, "1": 0}},
+    {"id": "wave2", "t": "mesh", "at": 0.12, "life": 0.9, "att": "ground", "shape": "ring", "inner": 0.94, "mat": "glow", "col": "$hi", "pos": [0, 0.15, 0], "scale": {"0": 0.5, "1": 1, "ease": "out", "x": "r*0.8"}, "op": {"0": 0.7, "1": 0}, "x": true},
+    {"id": "eye", "t": "mesh", "at": 0, "life": 0.5, "shape": "ring", "inner": 0.8, "mat": "glow", "col": "$hi", "pos": [0, 2.6, 0], "bill": true, "scale": {"0": 0.2, "1": 1.4, "ease": "out"}, "op": {"0": 1, "1": 0}},
+    {"id": "light", "t": "light", "at": 0, "life": 0.4, "col": "$light", "int": 1.5, "dist": 12, "pos": [0, 1.5, 0]}
+  ]
+}

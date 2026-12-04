@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "desc": "การ์ดกำแพงเวท: กระสุนชนกำแพง — ประกายเล็ก",
+  "tags": ["card", "hit"],
+  "pal": "col",
+  "dur": 0.3,
+  "layers": [
+    {"id": "flash", "t": "flash", "at": 0, "life": 0.08, "col": "$core", "size": 1.2},
+    {"id": "sp", "t": "emit", "at": 0, "life": 0.04, "burst": 8, "dir": "random", "speed": [2, 5], "plife": [0.15, 0.3], "look": "spark", "size": [1.4, 2], "col": "$hi", "c2": "$main", "gravity": 2, "drag": 3}
+  ]
+}

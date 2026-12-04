@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "desc": "การ์ดโล่เวท: โล่แตก — เศษเปลือกแตกกระจาย",
+  "tags": ["card", "break"],
+  "pal": "col",
+  "dur": 0.8,
+  "layers": [
+    {"id": "pop", "t": "flash", "at": 0, "life": 0.12, "att": "chest", "col": "$core", "size": 3},
+    {"id": "shards", "t": "emit", "at": 0, "life": 0.06, "burst": 28, "att": "chest", "from": "sphere", "fr": 1.2, "dir": "out", "speed": [4, 8], "plife": [0.35, 0.7], "look": "streak", "size": [1.8, 2.8], "col": "$hi", "c2": "$deep", "gravity": 6, "drag": 2},
+    {"id": "ring", "t": "ring", "at": 0, "life": 0.3, "att": "ground", "pos": [0, 0.1, 0], "col": "$main", "r": 2.5, "op": 0.5}
+  ]
+}

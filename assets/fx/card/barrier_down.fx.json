@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "desc": "การ์ดกำแพงเวท: กำแพงแตก/หมดเวลา — เศษแสงร่วงตามแนวกำแพง • r = ยาวกำแพง (ม.)",
+  "tags": ["card", "break"],
+  "pal": "col",
+  "dur": 0.9,
+  "params": {"r": {"def": 6, "desc": "ความยาวกำแพง (ม.)"}},
+  "layers": [
+    {"id": "shards", "t": "emit", "at": 0, "life": 0.08, "burst": 36, "att": "ground", "from": "line", "fh": "r", "pos": [0, 1.6, 0], "dir": "random", "speed": [1, 4], "plife": [0.4, 0.8], "look": "spark", "size": [1.8, 2.8], "col": "$hi", "c2": "$deep", "gravity": 5, "drag": 1.5},
+    {"id": "glow", "t": "halo", "at": 0, "life": 0.25, "col": "$main", "size": 4, "pos": [0, 1.5, 0], "k": 0.7}
+  ]
+}

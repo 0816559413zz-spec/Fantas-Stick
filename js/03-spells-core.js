@@ -51,33 +51,29 @@ function parseKit(str){
   let path=Number.isInteger(a[0])&&a[0]>=0&&a[0]<PATHS.length?a[0]:0;
   if(!SPELL_LIST.some(x=>x.path===path&&!x.ult)||PATHS[path].off)path=0;
   const wt=arc&&Number.isInteger(a[5])&&WEAP[a[5]]?a[5]:0;   // arcade weapon type (js/09-weapons)
-  const ids=[];let off=0;
-  // PATHS[path].def = ลำดับสกิลชุดเริ่มต้น (เช่นสายลม: Featherwing แทน Tailwind — ผู้ใช้ 2026-11-15) แล้วต่อด้วยลำดับเดิม
-  const main=[...new Set([...(PATHS[path].def||[]).map(id=>SPELLS[id]&&SPELLS[id].i).filter(i=>i!==undefined),...SPELL_LIST.filter(x=>x.path===path&&!x.ult).map(x=>x.i)])];
-  for(let k=1;k<=4;k++){
-    const i=a[k],S=Number.isInteger(i)&&SPELL_LIST[i];
-    if(S&&!S.ult&&!PATHS[S.path].off&&!ids.includes(i)&&(arc?cardFor(S,path,wt):S.path===path)){if(S.path!==path)off++;ids.push(i);}else ids.push(null);
+  const ids=[];
+  if(arc){   // basic cards (js/09-cards): slot k must hold a card of CARD_SLOT[k]; missing/wrong = first free card of that category
+    for(let k=0;k<4;k++){const i=a[k+1],S=Number.isInteger(i)&&SPELL_LIST[i];ids.push(S&&S.card===CARD_SLOT[k]&&!ids.includes(i)?i:null);}
+    for(let k=0;k<4;k++)if(ids[k]===null){const c=CARDS[CARD_SLOT[k]].find(S=>!ids.includes(S.i));ids[k]=c?c.i:CARDS[CARD_SLOT[k]][0].i;}
+  }else{
+    // PATHS[path].def = ลำดับสกิลชุดเริ่มต้น (เช่นสายลม: Featherwing แทน Tailwind — ผู้ใช้ 2026-11-15) แล้วต่อด้วยลำดับเดิม
+    const main=[...new Set([...(PATHS[path].def||[]).map(id=>SPELLS[id]&&SPELLS[id].i).filter(i=>i!==undefined),...SPELL_LIST.filter(x=>x.path===path&&!x.ult).map(x=>x.i)])];
+    for(let k=1;k<=4;k++){const i=a[k],S=Number.isInteger(i)&&SPELL_LIST[i];ids.push(S&&!S.ult&&!PATHS[S.path].off&&!ids.includes(i)&&S.path===path?i:null);}
+    for(let k=0;k<4;k++)if(ids[k]===null){const c=main.find(i=>!ids.includes(i));ids[k]=c!==undefined?c:SPELL_LIST.find(x=>!x.ult&&!PATHS[x.path].off&&!ids.includes(x.i)).i;}
   }
-  const fit=i=>!ids.includes(i)&&(!arc||cardFor(SPELL_LIST[i],path,wt));   // arcade: refill only with cards this weapon may hold
-  for(let k=0;k<4;k++)if(ids[k]===null){const c=main.find(fit);ids[k]=c!==undefined?c:SPELL_LIST.find(x=>!x.ult&&!PATHS[x.path].off&&fit(x.i)).i;}
   const k={path,ids,ult:SPELL_LIST.find(x=>x.path===path&&x.ult&&!x.retired).i};
   k.arc=arc;k.wt=wt;k.str=(arc?'a':'')+[path,...ids].join('.')+(wt?'.'+wt:'');
   return KITP[str]=k;
 }
-// Cards a loadout may hold: any normal (non-ult, non-retired) spell of an enabled path, minus CARD_OFF (fails when cast without its own path)
-// User 2026-12-04: cards that only work with their own element's basic attack/resource are not offered at all:
-// Storm stack spenders • Ignition Snap (Burning from Pyro BA) • Frostforge (changes the Frost blade) • Stone Mark (layers from Earth BA rocks)
-// • Moonwater (turns the Water BA into a beam) • Empower Light (boosts the Light beam) • Vine Lash (only moves Nature plants)
-const CARD_OFF=new Set(['speedsiphon','triplestrike','stormorbs','railgun','stormdome','ignitionsnap','frostforge','stonemark','moonwater','empowerlight','vinelash']);
-// Cards that spend their path's own resource (Storm Lightning stacks come only from the Storm basic attack): need that weapon
-const CARD_W=new Set([]);   // was: Storm stack cards need the Storm weapon (now in CARD_OFF)
-function cardFor(S,w,wt){return cardOk(S)&&(!CARD_W.has(S.id)||(S.path===w&&!wt));}   // wt>0 = Laser/Rapid: no Storm basic = no stacks
-function cardOk(S){return !!S&&!S.ult&&!S.retired&&!PATHS[S.path].off&&!CARD_OFF.has(S.id);}
+// Cards a loadout may hold (user 2026-12-05): only the basic cards of js/09-cards (S.card = 'atk'|'def'|'utl').
+// The old class spells left the loadout (code kept). cardFor = can this card sit in slot `slot` (undefined = any slot)
+function cardOk(S){return !!S&&!!S.card;}
+function cardFor(S,slot){return cardOk(S)&&(slot===undefined||S.card===CARD_SLOT[slot]);}
 // Path tick needed: the weapon path, or (arcade) a card of that path in the loadout
 function hasPath(p,x){return p.pathIdx===x||!!(p.kp&&p.kp.has(x));}
 function cardList(){return SPELL_LIST.filter(cardOk);}
-// Arcade kit from a normal one (bots, first visit): same weapon path + its own 4 spells
-function arcKit(str){const k=parseKit(String(str||'0').replace(/^a/,''));return cleanKit('a'+k.str);}
+// Arcade kit from a normal one (first visit): same weapon path + default basic cards
+function arcKit(str){const k=parseKit(String(str||'0').replace(/^a/,''));return cleanKit('a'+k.path);}
 function cleanKit(s){return parseKit(parseKit(s).str).str;}
 function setKit(p,str){const old=p.pathIdx;p.fmode=0;p.orbs=0;p.orbBlk=0;p.kit=cleanKit(str);const k=parseKit(p.kit);p.pathIdx=k.path;p.kitIds=k.ids.map(i=>SPELL_LIST[i].id);p.ultId=SPELL_LIST[k.ult].id;p.kp=k.arc?new Set([k.path,...k.ids.map(i=>SPELL_LIST[i].path)]):null;if((p.wt|0)!==(k.arc?k.wt:0)&&typeof weaponReset==='function')weaponReset(p);p.wt=k.arc?k.wt:0;
   if(old!==undefined&&old!==p.pathIdx&&G&&G.ph!=='lobby')pathReset(p);}

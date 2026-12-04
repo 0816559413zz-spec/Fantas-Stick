@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "desc": "การ์ดโล่เวท: โล่อยู่ครบเวลา = ฮีลคืน — แสงฮีลลอยขึ้น",
+  "tags": ["card", "heal"],
+  "pal": "col",
+  "dur": 1,
+  "layers": [
+    {"id": "rise", "t": "emit", "at": 0, "life": 0.3, "rate": 60, "att": "feet", "from": "ring", "fr": 0.8, "dir": "up", "spread": 0.2, "speed": [2, 3.5], "plife": [0.5, 0.8], "look": "glow", "size": [2, 3], "col": "$hi", "c2": "$main", "gravity": -0.5, "drag": 1},
+    {"id": "glow", "t": "halo", "at": 0, "life": 0.4, "att": "chest", "col": "$main", "size": 2.6, "k": 0.8}
+  ]
+}

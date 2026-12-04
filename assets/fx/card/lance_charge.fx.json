@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "desc": "การ์ดหอกทะลุ: ง้าง 0.5 วิ ที่ปลายไม้ (พลังรวมเข้าหา) • สีตามธาตุ",
+  "tags": ["card", "charge"],
+  "pal": "col",
+  "dur": 0.6,
+  "layers": [
+    {"id": "glow", "t": "halo", "at": 0, "life": 0.5, "att": "wand", "col": "$main", "size": 1.4, "k": 1.2},
+    {"id": "core", "t": "flash", "at": 0.35, "life": 0.15, "att": "wand", "col": "$core", "size": 1.2, "k": 1.6},
+    {"id": "suck", "t": "emit", "at": 0, "life": 0.45, "rate": 50, "att": "wand", "from": "sphere", "fr": 1.1, "dir": "in", "speed": [2, 3.5], "plife": [0.25, 0.35], "look": "streak", "size": [1.6, 2.4], "col": "$hi", "c2": "$main", "gravity": 0, "drag": 0},
+    {"id": "ring", "t": "mesh", "at": 0, "life": 0.5, "att": "wand", "shape": "ring", "inner": 0.85, "mat": "glow", "col": "$main", "bill": true, "scale": {"0": 1.2, "1": 0.2, "ease": "in"}, "op": {"0": 0, "0.2": 0.8, "1": 1}}
+  ]
+}

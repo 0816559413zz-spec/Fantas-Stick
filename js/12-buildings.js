@@ -342,6 +342,7 @@ function killProj(pr){if(pr.type==='wshp'&&!pr.dead){pr.dead=true;if(pr.life>0)w
   if(pr.dead)return;
   pr.dead=true;
   if(pr.type==='nature_pea'){naturePeaSplash(pr);return;}
+  if(pr.type==='cgren'){cardGrenadeBoom(pr);return;}   // Arcane Grenade (js/09-cards)
   if(pr.type==='lglance'){lightLanceBoom(pr);return;}   // Light Prism Lance bursts on walls / ground / end of range too
   if(pr.type==='efist'||pr.type==='efistc'){earthFistBreak(pr);return;}
   if(pr.sp==='erockb'){earthRockSplash(pr);return;}   // Earth rock (BA / Stone Barrage) bursts on the ground too
@@ -368,6 +369,7 @@ function hitTarget(pr,t){
   try{hitProjectileTarget(pr,t);}finally{impactProjectile=previous;}
 }
 function hitProjectileTarget(pr,t){
+  if(pr.type==='cgren')return;   // grenade: damage only from the blast (killProj)
   if(pr.type==='nature_pea')return; // The splash applies damage once, including to the direct target.
   if(pr.sp&&SPELLS[pr.sp]&&SPELLS[pr.sp].hit){SPELLS[pr.sp].hit(pr,t);if(!pr.noImpact&&pr.type!=='fire'&&pr.type!=='wbl')emit({k:'imp',x:t.x,y:t.y,h:pr.h,t:pr.type});return;}
   damage(t,pr.dmg,pr.owner,'proj',pr.noImpact);
@@ -394,7 +396,8 @@ function updateProjectiles(dt){
 }
 function projStep(pr,dt,ps){
   if(pr.bz)windCurveStep(pr,dt);
-  if(pr.kc)pyroKindleCurve(pr,dt);   // Kindle side fireballs   // ขนนกสายลม: วิ่งตามเส้นโค้ง
+  if(pr.kc)pyroKindleCurve(pr,dt);
+  if(pr.grav)pr.vh-=pr.grav*dt;if(pr.hm)cardHome(pr,dt);   // basic cards: grenade arc / seeker orbs (js/09-cards)   // Kindle side fireballs   // ขนนกสายลม: วิ่งตามเส้นโค้ง
     if(pr.type==='wcage'){
       waterCageSteer(pr,dt);
       if(pr.cageWait>0){pr.life-=dt;return;}
@@ -413,6 +416,7 @@ function projStep(pr,dt,ps){
       if(w.wood)natureWallDamage(w,pr.dmg||5,pr.x,pr.y,pr.owner,projEl(pr));else w.hp-=pr.dmg||5;
       hp=true;emit({k:'efx',z:'wallhit',x:pr.x,y:pr.y,h:pr.h});break;
     }
+    if(!hp&&cardWallProj(pr))hp=true;   // enemy Barrier Wall (js/09-cards)
     if(!hp&&eProjHit(pr))hp=true;
     if(!hp&&windProjHit(pr,dt))hp=true;
     if(!hp&&pnlProj(pr,dt))hp=true;   // breakable panels (js/12-pnl)

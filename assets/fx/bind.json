@@ -418,5 +418,65 @@
     "fx": "storm/mark_burst",
     "mode": "add",
     "follow": "ev.id"
+  },
+  "efx:cgboom": {
+    "fx": "card/grenade_boom",
+    "mode": "add",
+    "p": {
+      "r": "ev.r/20"
+    }
+  },
+  "efx:clchg": {
+    "fx": "card/lance_charge",
+    "mode": "add",
+    "follow": "ev.id"
+  },
+  "efx:cbarup": {
+    "fx": "card/barrier_up",
+    "mode": "add",
+    "p": {
+      "r": "ev.r/20"
+    }
+  },
+  "efx:cbardn": {
+    "fx": "card/barrier_down",
+    "mode": "add",
+    "p": {
+      "r": "ev.r/20"
+    }
+  },
+  "efx:cbarhit": {
+    "fx": "card/bar_hit",
+    "mode": "add"
+  },
+  "efx:cwardon": {
+    "fx": "card/ward_on",
+    "mode": "add",
+    "follow": "ev.id"
+  },
+  "efx:cwardx": {
+    "fx": "card/ward_break",
+    "mode": "add",
+    "follow": "ev.id"
+  },
+  "efx:cwardok": {
+    "fx": "card/ward_ok",
+    "mode": "add",
+    "follow": "ev.id"
+  },
+  "efx:cblink": {
+    "fx": "card/blink_out",
+    "mode": "add"
+  },
+  "efx:cblink2": {
+    "fx": "card/blink_in",
+    "mode": "add"
+  },
+  "efx:cscout": {
+    "fx": "card/scout_pulse",
+    "mode": "add",
+    "p": {
+      "r": "ev.r/20"
+    }
   }
 }

@@ -1,0 +1,137 @@
+{
+  "v": 1,
+  "desc": "การ์ดกำแพงเวท: ตอนกำแพงขึ้น — ประกายพุ่งขึ้นตามแนวกำแพง + แฟลช • ตัวกำแพงวาดจากโค้ด (js/09-cards) • r = ยาวกำแพง (ม.)",
+  "tags": [
+    "card",
+    "shield"
+  ],
+  "pal": "col",
+  "dur": 0.8,
+  "params": {
+    "r": {
+      "def": 6,
+      "desc": "ความยาวกำแพง (ม.)"
+    }
+  },
+  "layers": [
+    {
+      "id": "flash",
+      "t": "flash",
+      "at": 0,
+      "life": 0.12,
+      "col": "$core",
+      "size": 2,
+      "pos": [
+        0,
+        1.4,
+        0
+      ]
+    },
+    {
+      "id": "line",
+      "t": "emit",
+      "at": 0,
+      "life": 0.08,
+      "burst": 70,
+      "att": "ground",
+      "from": "line",
+      "fh": "r",
+      "dir": "up",
+      "spread": 0.2,
+      "speed": [
+        4,
+        9
+      ],
+      "plife": [
+        0.3,
+        0.6
+      ],
+      "look": "streak",
+      "size": [
+        2.6,
+        3.6
+      ],
+      "col": "$core",
+      "c2": "$main",
+      "gravity": 2,
+      "drag": 2
+    },
+    {
+      "id": "glow",
+      "t": "emit",
+      "at": 0,
+      "life": 0.08,
+      "burst": 16,
+      "att": "ground",
+      "from": "line",
+      "fh": "r",
+      "pos": [
+        0,
+        1.4,
+        0
+      ],
+      "dir": "random",
+      "speed": [
+        0.2,
+        0.6
+      ],
+      "plife": [
+        0.4,
+        0.6
+      ],
+      "look": "glow",
+      "size": [
+        6,
+        9
+      ],
+      "col": "$main",
+      "c2": "$deep",
+      "gravity": 0,
+      "drag": 2
+    },
+    {
+      "id": "dust",
+      "t": "emit",
+      "at": 0,
+      "life": 0.08,
+      "burst": 12,
+      "att": "ground",
+      "from": "line",
+      "fh": "r",
+      "dir": "flat",
+      "speed": [
+        1,
+        2.5
+      ],
+      "plife": [
+        0.5,
+        0.8
+      ],
+      "look": "smoke",
+      "size": [
+        4,
+        6
+      ],
+      "col": "#3a3644",
+      "c2": "#3a3644",
+      "gravity": -0.3,
+      "grow": 1,
+      "drag": 3,
+      "x": true
+    },
+    {
+      "id": "light",
+      "t": "light",
+      "at": 0,
+      "life": 0.3,
+      "col": "$light",
+      "int": 1.5,
+      "dist": 10,
+      "pos": [
+        0,
+        1.5,
+        0
+      ]
+    }
+  ]
+}

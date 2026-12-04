@@ -87,7 +87,7 @@ function stFlush(){if(ST.I){ST.I.classStanceDispose?.();fxKill(ST.I);ST.I=null;}
 function stLayers(){const F=ST.fx;return Object.assign({},F,{layers:(F.layers||[]).filter(L=>!ST.mute[L.id]&&(!ST.solo||ST.solo===L.id))});}
 function stSimKey(){return JSON.stringify(stLayers())+'|'+ST.at+'|'+ST.seed+'|'+ST.map;}
 function stRestart(){ST.simKey=null;if(!ST.fx||!VIEW.cur||MK.ws!=='fx')return;if(ST.skill&&!FXSTUDIO.seek&&!ST.busy)stCastSkill(ST.skill);stFlush();Math.random=stRng(ST.seed*7919+13);ST.t=0;ST.acc=0;ST.run={white:0,parts:0,block:0};ST.simKey=stSimKey();
-  const A=stAnchor();if(!A)return;ST.I=fxStart(stLayers(),{x:A.x,y:A.y,h:A.h,a:A.a,follow:A.follow,own:true},ST.name);}
+  const A=stAnchor();if(!A)return;ST.I=fxStart(stLayers(),{x:A.x,y:A.y,h:A.h,a:A.a,follow:A.follow,own:true,col:SQ.get('col')||undefined},ST.name);}
 function stStep(){ST.t+=STD;if(ST.I&&stIsLoop()&&!ST.I.stop&&ST.t>=stDur())fxStop(ST.I);stRender(STD,false);}
 // กรอไปข้างหน้า = เดินต่อจากเวลาเดิม (ไม่เริ่มใหม่) • ถอยหลัง/ไฟล์เปลี่ยน = เริ่มใหม่ • ระหว่างกรอข้ามตัวละคร (FXSTUDIO.seek) — เดิมกรอครั้งละ ~1 วิ
 function stSeek(t){t=Math.max(0,Math.min(t,stDur()+ST.tail));FXSTUDIO.seek=true;

@@ -108,7 +108,9 @@ const BOT_ARC={gap:[6,14]};
 function botArcade(p,c0){
   const inp=p.inp;inp.c.x=c0.x|0;
   const used=SLOTK.filter(k=>(inp.c[k]|0)!==(c0[k]|0));if(!used.length)return;
-  if(G.time<(p.bArcT||0)){for(const k of used)inp.c[k]=c0[k]|0;return;}
+  const cat=k=>{const S=SPELLS[p.kitIds[SLOTK.indexOf(k)]];return S&&S.card;};
+  used.sort((a,b)=>(cat(a)==='atk')-(cat(b)==='atk'));   // situational cards (defence/utility) first: their moment is rare
+  if(G.time<(p.bArcT||0)&&cat(used[0])!=='def'){for(const k of used)inp.c[k]=c0[k]|0;return;}   // defence cards = survival reaction, not gated
   for(const k of used.slice(1))inp.c[k]=c0[k]|0;   // one card at a time
   p.bArcT=G.time+rnd(BOT_ARC.gap[0],BOT_ARC.gap[1]);
 }

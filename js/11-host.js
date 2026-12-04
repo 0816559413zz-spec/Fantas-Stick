@@ -245,7 +245,7 @@ function hostTick(dt){
   // botThink = สมองบอท + หาทาง (js/15-botnav) • พังที่ผู้เล่นคนเดียว = ข้ามคนนั้นเฟรมนี้ (เดิมทั้งเฟรมหยุด → ทุกคนยืนค้าง เอฟเฟกต์เล่นอยู่กับที่ ผู้ใช้ 2026-11-09)
   for(const p of plist()){try{if(p.bot){if(devFreeze())p.inp=emptyInput();else botThink(p,dt);}updatePlayer(p,dt,acting);fcsCeilClamp(p);}catch(e){if((p._errN=(p._errN|0)+1)%300===1)console.error('player',p.name,e);}}
   if(acting){
-    updateProjectiles(dt);updateSpells(dt);updateMins(dt);
+    updateProjectiles(dt);updateSpells(dt);updateMins(dt);cardWorldTick(dt);
     if(g.mode==='coop'||g.mode==='train')updateEnemies(dt);
   }
   modeLogic(dt);
@@ -384,6 +384,7 @@ function updatePlayer(p,dt,acting){
   if(p.darkDrain>G.time)p.shieldE=Math.min(p.shieldE,100*(1-DARK_WARD.v.drain));
   if(p.shWas&&!p.shieldOn){const B=PBASIC[p.pathIdx|0];if(B&&B.shDrop)B.shDrop(p);}
   p.shWas=p.shieldOn;
+  if(p.kp)cardTick(p,dt);   // basic cards: lance wind-up, ward, blink charges (js/09-cards)
   if(hasPath(p,2))stormTick(p,dt);   // hasPath: arcade loadouts tick the paths of their cards too (js/03)
   if(hasPath(p,EARTH))earthTick(p,dt);
   if(hasPath(p,WINDP))windTick(p,dt);
@@ -555,6 +556,6 @@ function sqCmd(p,d){
 // p.kitN = normal class kit, p.ldK = arcade loadout ('a' + weapon path + 4 cards, js/03 parseKit). Modes with MODES[m].arc use the loadout.
 function arcMode(){const M=MODES[G&&G.mode];return !!(M&&M.arc);}
 function kitFor(p){const n=p.kitN||cleanKit(String(p.kit||'0').replace(/^a/,''));
-  if(arcMode()&&p.bot&&!p.ldK)p.ldK=cleanKit(arcKit(n)+'.'+[0,0,1,1,2,2][Math.random()*6|0]);   // bots: random weapon type (js/09-weapons)
+  if(arcMode()&&p.bot&&!p.ldK)p.ldK=cleanKit('a'+parseKit(n).path+'.'+cardRandIds().join('.')+'.'+[0,0,1,1,2,2][Math.random()*6|0]);   // bots: random basic cards (js/09-cards) + weapon type (js/09-weapons)
   return arcMode()?(p.ldK||arcKit(n)):n;}
 function kitModeFix(){if(!G||G.ph!=='lobby')return;for(const p of plist()){const k=kitFor(p);if(p.kit!==k)setKit(p,k);}}

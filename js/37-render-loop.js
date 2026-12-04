@@ -107,7 +107,7 @@ function renderGame(v,P,E,me,dt,now){
   if(me&&me.al&&!me.fl&&!me.dn){const o=PM3.get(me.id);if(o){const k=Math.floor(o.walk/Math.PI);if(o.stepK!==undefined&&k!==o.stepK)snd('step',{vol:0.35,rev:0.1});o.stepK=k;}}t0=performance.now();
   syncEnemies(E,P,now,dt);pf('enemies',t0);t0=performance.now();
   let t1=t0;   // projMode แยกย่อยให้ WD.PROF (pm.proj / pm.earth / ...) — รวมยังเป็น 'projMode' เหมือนเดิม
-  broomTick(dt);syncProj(v,now);pf('pm.proj',t1);t1=performance.now();syncWalls(v);syncPots(v,now);pf('pm.walls',t1);t1=performance.now();
+  broomTick(dt);syncProj(v,now);pf('pm.proj',t1);t1=performance.now();syncWalls(v);cardViewWalls(v);syncPots(v,now);pf('pm.walls',t1);t1=performance.now();
   syncEarth(v,dt,now);pf('pm.earth',t1);t1=performance.now();syncWind(v,dt,now);pf('pm.wind',t1);t1=performance.now();syncWater(v,dt,now);syncNature(v,P,me,dt,now);pf('pm.water',t1);t1=performance.now();
   syncProps(v);cityCull();cityViewSync(dt);brkSync(dt);efsView(dt);pnlView(dt);fcsPropsView(dt);fcsTorchSync();if(MAPID!=='fcs'&&MAPS[MAPID]&&MAPS[MAPID].deco)fcsCastleTick();fcsParView();fcsShellView(dt);pf('pm.props',t1);t1=performance.now();syncMins(v,now,dt);pf('pm.mins',t1);t1=performance.now();
   syncModeObjs(v,P,me,now,dt);pf('projMode',t0);

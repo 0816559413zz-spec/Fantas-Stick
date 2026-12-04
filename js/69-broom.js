@@ -119,7 +119,9 @@ function broomBeam(p,o){   // o = arcade Laser weapon (js/09-weapons): {rng,dmg,
     const d=Math.hypot(qx-dx*u,qy-dy*u,(qh-dh*u)*0.6);
     if(d<(t.r||PR)+W&&u<bu){bu=u;best=t;}
   }
-  if(wbr&&(!best||wbr.u<=bu)){best=null;ex=wbr.x;ey=wbr.y;windWallHurt(wbr.w,DM);emit({k:'efx',z:'wnwblk',x:Math.round(ex),y:Math.round(ey),h:h0,n:wbr.w.id});}
+  const cwb=cardWallRay(p.team,p.x,p.y,ex,ey,h0,eh);   // enemy Barrier Wall (js/09-cards)
+  if(cwb&&(!best||cwb.u<=bu)&&(!wbr||cwb.u<=wbr.u)){best=null;ex=p.x+(ex-p.x)*cwb.u;ey=p.y+(ey-p.y)*cwb.u;eh=h0+(eh-h0)*cwb.u;cwb.w.hp-=DM;}
+  else if(wbr&&(!best||wbr.u<=bu)){best=null;ex=wbr.x;ey=wbr.y;windWallHurt(wbr.w,DM);emit({k:'efx',z:'wnwblk',x:Math.round(ex),y:Math.round(ey),h:h0,n:wbr.w.id});}
   else if(best){ex=p.x+dx*bu;ey=p.y+dy*bu;eh=h0+dh*bu/20;
     const pi=p.pathIdx|0;p.baHit=1;
     aoeHit(p,best,DM,t=>{if(o)return;if(pi===0)addBurn(t,1,p.id);else if(pi===1)addSlow(t,0.7,1.2);else if(pi===2)shock(t,p.id,0.2);});

@@ -1,0 +1,72 @@
+{
+  "v": 1,
+  "desc": "การ์ดวาร์ปสั้น: จุดที่หายไป — แฟลช + ประกายดูดเข้า",
+  "tags": [
+    "card",
+    "blink"
+  ],
+  "pal": "col",
+  "dur": 0.6,
+  "layers": [
+    {
+      "id": "flash",
+      "t": "flash",
+      "at": 0,
+      "life": 0.12,
+      "col": "$core",
+      "size": 2.4,
+      "pos": [
+        0,
+        1.1,
+        0
+      ]
+    },
+    {
+      "id": "suck",
+      "t": "emit",
+      "at": 0,
+      "life": 0.06,
+      "burst": 34,
+      "from": "sphere",
+      "fr": 1,
+      "pos": [
+        0,
+        1.1,
+        0
+      ],
+      "dir": "in",
+      "speed": [
+        3,
+        5
+      ],
+      "plife": [
+        0.15,
+        0.25
+      ],
+      "look": "streak",
+      "size": [
+        2.4,
+        3.4
+      ],
+      "col": "$hi",
+      "c2": "$main",
+      "gravity": 0,
+      "drag": 0
+    },
+    {
+      "id": "ring",
+      "t": "ring",
+      "at": 0,
+      "life": 0.3,
+      "att": "ground",
+      "pos": [
+        0,
+        0.1,
+        0
+      ],
+      "col": "$main",
+      "r": 1.6,
+      "op": 0.7
+    }
+  ]
+}

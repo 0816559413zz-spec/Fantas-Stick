@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-05 — Castle Strike loadout now uses 7 new basic cards that work with any element (the element only sets the colour): Q and E = attack (Arcane Grenade, Piercing Lance, Seeker Orbs), R = defence (Barrier Wall, Arcane Ward), F = utility (Blink with 2 charges, Scout Pulse that shows enemies to your whole team). The old class skills are no longer in the loadout. Bots use all of them, including walls and shields when hurt.
 - 2026-12-05 — Fixed a freeze in fights whenever someone cast Prism Lance; one broken effect can no longer stall the game. Loadout no longer offers cards that only work with their own element (Storm stack cards, Ignition Snap, Frostforge, Stone Mark, Moonwater, Empower Light, Vine Lash). The new weapon effects are preloaded at game start.
 - 2026-12-05 — Light: the second Dash is now a short blink of light (about 10 m, through walls) instead of the jump flip.
 - 2026-12-04 — Light basic attack (with crystals): hold to fire a laser for 0.8 s, then it ends in one big beam with rings of light racing down it and a strong recoil, then a short 0.9 s rest. More crystals = bigger beam and harder kick. No more overheating. Fixed the character twitching between shots.

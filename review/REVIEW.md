@@ -124,6 +124,20 @@ Sonic Boom: ตอนชาร์จกล้องค่อยๆ ถอยอ�
 
 > **Claude ตอบ:** ทำแล้ว รอดู
 
+## #221 การ์ดพื้นฐาน 7 ใบ (Castle Strike loadout)
+- สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Skill • สาย/ส่วน: ทุกคน (Castle Strike)
+
+**วิธีดู / อะไรรอรีวิว:**
+Loadout ใหม่: Q/E = การ์ดโจมตี, R = ป้องกัน, F = utility • โจมตี: ระเบิดเวท (โยนโค้ง วง 150 กลาง 45/ขอบ 20, ใกล้กลางปลิว), หอกทะลุ (ง้าง 0.5 วิ ลำแสงทะลุ 40), ลูกไล่ล่า (3 ลูกตามเป้า 15/ลูก) • ป้องกัน: กำแพงเวท (6 ม. กันกระสุน/ลำแสงศัตรู 200 HP 5 วิ), โล่เวท (ดูด 60, ไม่แตกครบ 4 วิ = ฮีล 20) • utility: วาร์ปสั้น (8 ม. 2 ชาร์จ ทะลุกำแพงไม่ได้), ตาเวท (สแกน 900 ศัตรูถูกมาร์ค 4 วิ ทั้งทีมเห็น) • ดู: Castle Strike → Loadout แล้วลองในเกม หรือภาพ/contact sheet ในลิงก์ • VFX Studio: studio.html?fx=card/grenade_boom (ใส่ &col=%236fb6ff ดูสีธาตุ)
+
+- ลิงก์/ไฟล์: `/designs/card_grenade.jpg`
+- ลิงก์/ไฟล์: `/designs/card_lance.jpg`
+- ลิงก์/ไฟล์: `/designs/card_barrier.jpg`
+- ลิงก์/ไฟล์: `/designs/card_ward.jpg`
+- ลิงก์/ไฟล์: `/designs/card_scout.jpg`
+- ลิงก์/ไฟล์: `/designs/card_grenade_sheet.jpg`
+- ลิงก์/ไฟล์: `/designs/card_ward_sheet.jpg`
+
 ## #220 Castle Strike: อาวุธ Laser Pulse / Rapid Bolt
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Skill • สาย/ส่วน: Castle Strike
 

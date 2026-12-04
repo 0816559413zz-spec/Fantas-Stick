@@ -337,6 +337,8 @@ const hostModeEnabled=mode=>Object.hasOwn(MODES,mode)&&!MODES[mode].paused;
 const PLAY={hp:200,walk:175,fly:540,jump:11.1,shSlow:0.5,respawn:3,respawnFast:2};
 const PDEF={
   bolt:{spd:950,r:7,dmg:10,life:1.1,col:'#ffe27a'},
+  cgren:{spd:0,r:8,dmg:0,life:1.2,col:'#ffffff'},   // basic card Arcane Grenade (js/09-cards)
+  cseek:{spd:520,r:9,dmg:15,life:1.8,col:'#ffffff'},   // basic card Seeker Orbs
   rbolt:{spd:1600,r:6,dmg:5,life:0.55,col:'#ffe27a'},   // arcade Rapid Bolt (js/09-weapons) — colour = shooter element (snapshot c)
   fire:{spd:640,r:12,dmg:20,life:1.6,col:'#ff6a2a'},
   stun:{spd:820,r:9,dmg:8,life:1.2,col:'#5ad1ff'},
