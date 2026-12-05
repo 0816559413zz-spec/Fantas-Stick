@@ -73,7 +73,8 @@ function fx(ev,raw){   // raw = ภาพเดิมในโค้ดเท่
     case 'hit':{
       const mine=ev.id===NET.myId;
       const now=performance.now(),player=ev.id!==undefined?PM3.get(ev.id):null;
-      if(player)player.lhit={sx:ev.sx,sy:ev.sy,t:now};   // Death and knockback use the last confirmed hit direction.
+      if(player)player.lhit={sx:ev.sx,sy:ev.sy,t:now};
+      if(player&&player.soShV)soShieldHit(ev);   // Storm orb shield flicker (js/68-storm-orb-view)   // Death and knockback use the last confirmed hit direction.
       const dx=ev.x-ev.sx,dy=ev.y-ev.sy,angle=ev.dir??(Math.hypot(dx,dy)>1?Math.atan2(dy,dx):undefined);
       if(player&&ev.kl&&!ev.b&&!ev.quietKill){
         player.deathImpact={angle,weapon:ev.m,power:ev.n,t:now};

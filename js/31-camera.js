@@ -126,8 +126,7 @@ airAim:{dist:6.6,h:2.5,side:0.29},
   darkness:{dist:6.65,h:2.35,side:.28,lift:2.1},
   darknessChase:{dist:7.4,h:2.7,side:.17},
   darknessWaltz:{dist:10.4,h:1.8,side:.12,lift:4.4},
-  darknessMaw:{dist:12,h:3.4,side:.17,lift:4.0},
-  stormAim:{dist:3.1,h:1.95,side:.55}   // Storm Aim Mode: zoom in over the right shoulder (orb kit 2026-12-05)
+  darknessMaw:{dist:12,h:3.4,side:.17,lift:4.0}
 };
 const CAM_FRAME={dist:4.7,h:2.05,side:0.25,lift:0},CAM_TRACK={has:false,key:'',x:0,y:0,z:0,r:0,gy:undefined};
 const _camFocus=new THREE.Vector3(),_camAnchor=new THREE.Vector3(),_camWant=new THREE.Vector3();
@@ -135,7 +134,7 @@ function cameraFrame(me){
   if(me.al){
     if(me.co>0)return CAM_FRAMES.colossus;
     if(STORM_BOMB_CAM>performance.now())return CAM_FRAMES.stormBomb;
-    if(me.so&&me.so[5]>0)return CAM_FRAMES.stormAim;
+    {const f=stormAimFrame();if(f)return f;}   // Storm Aim Mode: eased zoom (js/68-storm-orb-view)
     if(me.lt?.[14]?.[0]>=3)return CAM_FRAMES.radianceStrike;
     if(me.lt?.[14]?.[0]===2)return CAM_FRAMES.radiance;
     if(getKit(me.id).path===DARKP){

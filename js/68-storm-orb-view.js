@@ -1,194 +1,363 @@
 // =====================================================================
 //  Storm — Orb kit, client view (host: js/09-storm-orb.js, design: designs/storm-orb-kit.md)
-//  Orb: neon cyan core + glow + crackling arcs; held at the right shoulder / behind it in Aim Mode / parked bob / flight with trail.
-//  Efx: soXXX events (stormOrbEfx, routed from efxFX js/25). Dome blast = designs/storm-ref-dome.png (cracked blue dome, top core, rim shards, debris).
-//  Per-player state o.soV (orb), aura/shield/aim visuals driven by the snapshot p.so (see stormOrbSnap).
+//  Orb (round 2, user 2026-12-05, ref 1): deep-blue sphere with bright angular white-cyan lightning crawling on it and
+//  shocking out of it all the time; small constant wobble (not when parked); own move for every skill.
+//  Efx: soXXX events (stormOrbEfx, routed from efxFX js/25). Only Overload makes a dome (crisp lines). Orb Shot = sky strike
+//  + ground branches (ref 2). Relay = very bright branches. Aura = soft light-blue disc, bright rim, lightning inside/on rim.
+//  Per-player state o.soV (orb); aura/shield/aim visuals driven by the snapshot p.so (see stormOrbSnap).
+//  Procedural poses here (written after castPose): aim stance, laser recoil, teleport prep + spread-eagle arrival.
 // =====================================================================
 const SO_C={cyan:new THREE.Color('#2be6ff'),deep:new THREE.Color('#0a46ff'),white:new THREE.Color('#e8fdff')};
-const SO_ALL=new Map();let SO_NOW=0,SO_FR=0;   // SO_NOW = render clock (ms) of the last orb view update; event handlers use it so timing matches the frame clock   // player id -> view bundle (so leftovers can be dropped when a player view goes away)
-let _soTex=null,_soShardG=null,_soRockG=null,_soRockM=null,_soDomeG=null,_soBeamG=null;
-const soEase=t=>t<0?0:t>1?1:t*t*(3-2*t),soEO=t=>{t=clamp(t,0,1);return 1-(1-t)*(1-t);};
+const SO_ALL=new Map();let SO_NOW=0,SO_FR=0,SO_AIMW=0;   // SO_NOW = render clock (ms) of the last orb view update (event handlers use it); SO_AIMW = my aim camera weight 0..1
+let _soTex=null,_soShardG=null,_soRockG=null,_soRockM=null,_soDomeG=null,_soBeamG=null,_soOrbG=null;
+const soEase=t=>t<0?0:t>1?1:t*t*(3-2*t),soEO=t=>{t=clamp(t,0,1);return 1-(1-t)*(1-t);},soEO3=t=>{t=clamp(t,0,1);return 1-(1-t)**3;};
 const soW=(x,y,h)=>new THREE.Vector3(tx(x),GY(x,y)+h,tz(y));
 function soGlowTex(){if(_soTex)return _soTex;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
   g.addColorStop(0,'rgba(240,255,255,1)');g.addColorStop(.16,'rgba(130,242,255,.95)');g.addColorStop(.42,'rgba(25,170,255,.35)');g.addColorStop(1,'rgba(0,60,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);_soTex=new THREE.CanvasTexture(c);return _soTex;}
 function soSprite(size,col,op){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:soGlowTex(),color:col||'#ffffff',blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:op??1,toneMapped:false}));s.scale.setScalar(size);return s;}
 function soAdd(o){if(!o.parent)scene.add(o);return o;}
 function soDrop(o){if(!o)return;o.parent&&o.parent.remove(o);o.traverse(m=>{if(m.geometry&&!m.geometry.userData.keep)m.geometry.dispose();if(m.material&&!m.material.userData.keep)m.material.dispose();});}
-// cyan bolt along world points (pooled bolt system js/20)
-function soBoltP(P,life,w,amp){const was=TBLUE;TBLUE=1;try{return tboltP(P,life,w,amp);}finally{TBLUE=was;}}
-function soJag(a,b,n,amp){const P=[],d=b.clone().sub(a);for(let i=0;i<n;i++){const u=i/(n-1),e=Math.sin(Math.PI*u)*amp;P.push(a.clone().addScaledVector(d,u).add(new THREE.Vector3((Math.random()-.5)*e,(Math.random()-.5)*e,(Math.random()-.5)*e)));}return P;}
-// ground-hugging zigzag from sim (x,y) along angle an for len sim units
-function soGroundPath(x,y,an,len,n,lift){const P=[];let a=an;for(let i=0;i<n;i++){const u=i/(n-1),d=len*u;a+=rnd(-.35,.35);const px=x+Math.cos(a)*d,py=y+Math.sin(a)*d;P.push(new THREE.Vector3(tx(px),GY(px,py)+(lift||.07),tz(py)));}return P;}
+function soFlash(P,size,col,life,op){const s=soSprite(size,col,op??1);s.position.copy(P);scene.add(s);natFx().clip(life,t=>{const k=t/life;s.material.opacity=(op??1)*(1-k)*(1-k);s.scale.setScalar(size*(1+k*.6));},()=>soDrop(s));return s;}
+function soLight(P,col,amt,dist,life){const q=simOf(P);FX.flashLight(q.x,q.y,P.y-GY(q.x,q.y),col,amt,dist,life);}
+// bolts (pooled bolt system js/20): cyan (TBLUE) or white-hot main line with a cyan companion
+function soBoltP(P,life,w,amp,white){const was=TBLUE;TBLUE=white?0:1;try{return tboltP(P,life,w,amp);}finally{TBLUE=was;}}
+// angular zigzag a→b: every point kicked sideways (no smoothing = sharp corners like the ref)
+function soJag(a,b,n,amp){const P=[],d=b.clone().sub(a);for(let i=0;i<n;i++){const u=i/(n-1),e=(i===0||i===n-1)?0:amp*(.45+.55*Math.sin(Math.PI*u));P.push(a.clone().addScaledVector(d,u).add(new THREE.Vector3((Math.random()-.5)*e,(Math.random()-.5)*e,(Math.random()-.5)*e)));}return P;}
+// branching bolt: main a→b plus forks off the middle part (each fork = shorter, thinner)
+function soBranch(a,b,n,amp,life,w,forks,white){const P=soJag(a,b,n,amp);soBoltP(P,life,w,amp*.35,white);const L=a.distanceTo(b),dir=b.clone().sub(a).normalize();
+  for(let i=0;i<forks;i++){const k=Math.floor(rnd(n*.3,n*.8)),S=P[k],side=new THREE.Vector3(rnd(-1,1),rnd(-1,1),rnd(-1,1)).normalize();
+    const E=S.clone().addScaledVector(dir.clone().multiplyScalar(.6).add(side).normalize(),L*rnd(.18,.34));soBoltP(soJag(S,E,6,amp*.6),life*.85,w*.5,amp*.3,white);}return P;}
+// ground-hugging zigzag from sim (x,y) along angle an for len sim units (lift = metres above the terrain)
+function soGroundPath(x,y,an,len,n,lift){const P=[];let a=an;for(let i=0;i<n;i++){const u=i/(n-1),d=len*u;a+=rnd(-.4,.4);const px=x+Math.cos(a)*d,py=y+Math.sin(a)*d;P.push(new THREE.Vector3(tx(px),GY(px,py)+(lift||.07),tz(py)));}return P;}
+// ground branches: n main zigzags out from (x,y) to R, each with 1-2 side forks
+function soGroundBranches(x,y,R,n,life,w,lift,white){for(let i=0;i<n;i++){const an=i/n*6.283+rnd(-.25,.25),P=soGroundPath(x,y,an,R*rnd(.7,1),11,lift);soBoltP(P,life,w,.08,white);
+    for(let f=0;f<(Math.random()<.5?2:1);f++){const Q=simOf(P[Math.floor(rnd(3,8))]);soBoltP(soGroundPath(Q.x,Q.y,an+rnd(-1.2,1.2),R*rnd(.18,.34),6,lift),life*.8,w*.55,.06,white);}}}
+const _soQ=new THREE.Vector3();
+function soNear(x,y,r){const me=myPos();return !me||Math.hypot(x-me.x,y-me.y)<(r||1100);}
+function soBig(x,y,mine,amt){const me=myPos(),d=me?Math.hypot(x-me.x,y-me.y):0;if(d<600)shake((mine?1:.65)*amt);}
 
-// ---------------- the orb ----------------
+// ---------------- the orb (ref 1: deep blue ball, bright angular lightning on and out of it) ----------------
+const SO_ORB_FS=`uniform float uT,uA,uSeed,uHot;varying vec3 vP,vN,vV;
+vec3 h3(vec3 p){p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));return fract(sin(p)*43758.5453);}
+float hs(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
+vec2 vor(vec3 x){vec3 p=floor(x),f=fract(x);float d1=8.,d2=8.;vec3 c1=vec3(0),c2=vec3(0),r1=vec3(0),r2=vec3(0);
+  for(int k=-1;k<=1;k++)for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec3 b=vec3(float(i),float(j),float(k)),r=b-f+h3(p+b);float d=dot(r,r);
+    if(d<d1){d2=d1;c2=c1;r2=r1;d1=d;c1=p+b;r1=r;}else if(d<d2){d2=d;c2=p+b;r2=r;}}
+  return vec2(dot(.5*(r1+r2),normalize(r2-r1)),hs(c1+c2));}
+void main(){vec3 n=normalize(vP);float fr=1.-abs(dot(normalize(vN),vV));
+  float st=floor(uT*13.);vec3 q=n*1.9+vec3(st*1.7,st*2.3,st*.9)+uSeed;q+=.08*sin(q.yzx*13.+st);   // few angular cracks that jump every frame-step
+  vec2 v=vor(q);float keep=step(.5-uHot*.12,hs(vec3(v.y,st,1.)));float e=v.x,aa=fwidth(e);
+  float core=(1.-smoothstep(.012,.012+aa*1.5,e))*keep,glow=exp(-e*22.)*keep;
+  vec3 c=mix(vec3(.12,.4,1.1),vec3(.015,.08,.55),pow(fr,.8))+vec3(.3,.85,1.4)*pow(fr,5.)*.9;
+  c=mix(c,vec3(.35,.85,1.4),glow*.7);c=mix(c,vec3(1.6,1.95,2.),core);
+  gl_FragColor=vec4(c,clamp(.93+core,0.,1.)*uA);}`;
+const SO_ORB_VS='varying vec3 vP,vN,vV;void main(){vP=position;vec4 wp=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-wp.xyz);gl_Position=projectionMatrix*viewMatrix*wp;}';
 function soOrbMake(){const F=natFx(),g=new THREE.Group();g.name='stormOrb';
-  const core=new THREE.Mesh(new THREE.SphereGeometry(.1,16,12),new THREE.MeshBasicMaterial({color:new THREE.Color(1.5,2.1,2.2),toneMapped:false}));
-  const shell=new THREE.Mesh(new THREE.SphereGeometry(.19,20,14),new THREE.MeshBasicMaterial({color:'#1fe3ff',transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
-  const glow=soSprite(.62,'#58efff',.85),halo=soSprite(1.15,'#1677ff',.22);g.add(core,shell,glow,halo);
-  const am=F.ADD('#ffffff',{vertexColors:true,toneMapped:false}),arcs=[0,1,2,3].map(()=>F.Tube(7,3,am,g));
+  if(!_soOrbG){_soOrbG=new THREE.SphereGeometry(.2,32,24);_soOrbG.userData.keep=true;}
+  const u={uT:{value:0},uA:{value:1},uSeed:{value:rnd(0,30)},uHot:{value:0}};
+  const body=new THREE.Mesh(_soOrbG,new THREE.ShaderMaterial({uniforms:u,vertexShader:SO_ORB_VS,fragmentShader:SO_ORB_FS,transparent:true,depthWrite:false,toneMapped:false}));body.renderOrder=9;
+  const glow=soSprite(.8,'#2fb8ff',.32),halo=soSprite(1.5,'#1250ff',.16),core=soSprite(.22,'#cfffff',.25);g.add(halo,glow,body,core);
+  const am=F.ADD('#ffffff',{vertexColors:true,toneMapped:false}),arcs=[0,1,2,3,4].map(()=>F.Tube(6,3,am,g));
+  for(const a of arcs){a.castShadow=false;a.receiveShadow=false;}
   const slices=[0,1,2,3,4].map(()=>{const s=soSprite(1,'#7ff4ff',.9);s.visible=false;g.add(s);return s;});
   const root=new THREE.Group();root.add(g);
   const tm=F.ADD('#ffffff',{vertexColors:true,toneMapped:false}),trail=F.Tube(16,5,tm,root);trail.visible=false;trail.castShadow=false;trail.receiveShadow=false;
-  for(const a of arcs){a.castShadow=false;a.receiveShadow=false;}
-  scene.add(root);return {root,g,core,shell,glow,halo,arcs,slices,trail,hist:[],T:0,pos:new THREE.Vector3(),has:0,gl:0,sc:1,seen:0};}
-const _soA=new THREE.Vector3(),_soB=new THREE.Vector3(),_soC=new THREE.Color();
-function soShoulderW(o,p,aim){o.g.updateMatrixWorld();return o.g.localToWorld(aim?new THREE.Vector3(-.46,1.98,-.42):new THREE.Vector3(-.64,1.55,.1));}   // character local: -x = right, +z = front
+  scene.add(root);return {root,g,body,u,glow,halo,core,arcs,slices,trail,hist:[],T:0,sT:0,bT:0,pos:new THREE.Vector3(),has:0,gl:0,sc:1,aw:0,m:0,wb:1};}
+// self-shock: angular arcs hugging the surface + bolts snapping out of it (hot = more / longer, 0..3)
+function soOrbShock(V,dt,hot,vis){const P0=V.pos,sc=V.sc;
+  V.T-=dt;if(V.T<=0){V.T=.045;V.arcs.forEach((a,i)=>{if(Math.random()<.3&&i>1){a.visible=false;return;}a.visible=true;
+      const A=new THREE.Vector3(rnd(-1,1),rnd(-1,1),rnd(-1,1)).normalize(),B=A.clone().add(new THREE.Vector3(rnd(-1.3,1.3),rnd(-1.3,1.3),rnd(-1.3,1.3))).normalize(),P=[];
+      for(let j=0;j<6;j++){const q=A.clone().lerp(B,j/5).normalize().multiplyScalar(.205+(j%2?rnd(.03,.09):rnd(0,.02))*(1+hot*.3));P.push(q);}
+      a.set(P,u=>.016+.008*Math.sin(Math.PI*u),(u,c)=>c.copy(i%2?SO_C.cyan:SO_C.white).multiplyScalar(1.6*vis));});}
+  V.sT-=dt;if(V.sT<=0&&vis>.5){V.sT=hot>1?.025:.05;for(let i=0;i<(hot>1?2:1);i++){const d=new THREE.Vector3(rnd(-1,1),rnd(-.7,1),rnd(-1,1)).normalize(),A=P0.clone().addScaledVector(d,.2*sc),L=rnd(.22,.5)*(1+hot*.45)*sc,P=[A];
+      let q=A.clone();const dir=d.clone();for(let j=1;j<5;j++){dir.add(new THREE.Vector3(rnd(-.9,.9),rnd(-.9,.9),rnd(-.9,.9))).normalize();q=q.clone().addScaledVector(dir,L/4);P.push(q);}
+      soBoltP(P,rnd(.05,.09),rnd(.035,.06)*(1+hot*.25),.03,Math.random()<.45);}}}
+// burst of branches all round the orb (BA at max range, parked pulse)
+function soOrbBurstFx(P,R,n,life,w){for(let i=0;i<n;i++){const d=new THREE.Vector3(rnd(-1,1),rnd(-.6,1),rnd(-1,1)).normalize();soBranch(P.clone().addScaledVector(d,.15),P.clone().addScaledVector(d,R*rnd(.6,1.1)),7,R*.35,life,w,1,Math.random()<.5);}}
+// orb anchor points in character local space (-x = right, +z = front)
+const SO_HELD=new THREE.Vector3(-.64,1.55,.1),SO_AIMP=new THREE.Vector3(-.5,2.4,-.45);
+function soLocal(o,L){o.g.updateMatrixWorld();return o.g.localToWorld(L.clone());}
+// per-skill orb move (orb with you): local point at time now
+function soActLocal(A,now,L){const u=clamp((now-A.t0)/1000/A.T,0,1),out=L.clone();
+  if(A.k==='thw'){const k=soEO3(u/.7);out.add(new THREE.Vector3(-.12*k,.18*k,-.5*k));}   // BA wind-up: pull back behind the shoulder
+  else if(A.k==='shw'){if(u<.78){const a=-Math.PI/2+6.283*soEase(u/.78),r=.85;out.set(Math.sin(a)*r,1.25+.25*Math.sin(u/.78*Math.PI),Math.cos(a)*r);}   // Orb Shot: one lap round the body
+    else out.copy(new THREE.Vector3(-.85,1.25,0).lerp(new THREE.Vector3(-.35,2.45,-.4),soEO((u-.78)/.22)));}   // …then up high behind (the arm is up there)
+  else if(A.k==='aura'){const aE=-Math.PI/2+6.283*1.25,top=new THREE.Vector3(Math.sin(aE)*.9,2,Math.cos(aE)*.9),low=new THREE.Vector3(0,.35,.75);
+    if(u<.36){const a=-Math.PI/2+6.283*1.25*soEO(u/.36);out.set(Math.sin(a)*.9,1.2+.8*soEase(u/.36),Math.cos(a)*.9);}   // circles up over the head
+    else if(u<.46)out.copy(top.lerp(low,soEase((u-.36)/.1)));   // slams down in front with the palms
+    else out.copy(low.lerp(L,soEase((u-.46)/.54)));}
+  else if(A.k==='shield'){if(u<.42){const a=-Math.PI/2+6.283*2*soEO(u/.42);out.set(Math.sin(a)*.78,1.2,Math.cos(a)*.78);}else out.copy(new THREE.Vector3(-.78,1.2,0).lerp(L,soEase((u-.42)/.58)));}   // two fast laps (draws the ring)
+  return out;}
 // called per player per frame from js/35-sync.js
 function stormOrbView(o,p,dt,now){SO_NOW=now;
   const S=p.so;let V=o.soV;
-  if(!S||!p.al||p.dn){if(V){V.root.visible=false;soAuraView(o,null,dt,now);soShieldView(o,p,null,dt,now);}return;}
+  if(!S||!p.al||p.dn){if(V){V.root.visible=false;soAuraView(o,null,dt,now);soShieldView(o,p,null,dt,now);}o.soTpP=o.soTpA=null;return;}
   if(!V){V=o.soV=soOrbMake();SO_ALL.set(p.id,{o});}
   soAdd(V.root);V.root.visible=o.g.visible!==false||S[0]===3;V.fr=SO_FR;
-  const m=S[0],aim=S[5]>0&&S[5]<1000,t=now/1000;
-  let want;
-  const F=o.soFl;   // predicted flight (throw / shot)
-  if(F&&(m===1||m===2||(m===0&&now-F.t0<120)||(m===3&&F.k===2&&now-F.t0<(F.T*1000+60)))){const k=Math.min(1,(now-F.t0)/1000/F.T);want=F.A.clone().lerp(F.B,F.k===2?k:soEO(k)*.25+k*.75);if(k>=1&&m!==1&&m!==2)o.soFl=null;}
-  else if(m===0){const sh=soShoulderW(o,p,aim);sh.y+=Math.sin(t*3.1)*.05;
-    const W=o.soOvW;if(W&&now-W.t0<W.T*1000+180){const k=soEO((now-W.t0)/1000/W.T);want=sh.lerp(W.P,k);}else want=sh;
-    if(V.ret){const d=want.clone().sub(V.pos),L=d.length(),st=110*dt;if(L>st+.05){want=V.pos.clone().addScaledVector(d,st/L);}else V.ret=0;}}
-  else if(m===3){want=soW(S[1],S[2],S[3]);want.y+=Math.sin(t*2.4)*.12+.1;}
-  else if(m===4){V.ret=1;const sh=soShoulderW(o,p,false),d=sh.clone().sub(V.pos),L=d.length(),st=110*dt;want=L>st?V.pos.clone().addScaledVector(d,st/L):sh;}
-  else want=soW(S[1],S[2],S[3]);
+  const m=S[0],aim=S[5]>0,t=now/1000;V.m=m;
+  V.aw+=((aim?1:0)-V.aw)*Math.min(1,dt*(aim?7:8));
+  if(p.id===NET.myId)SO_AIMF=SO_FR;
+  let want,hot=0,wob=1;
+  const F=o.soFl;   // predicted flight (throw k1 / shot k2): owns the orb until blink / burst
+  if(F&&now-F.t0>(F.T+(F.k===1?.6:.25))*1000)o.soFl=null;
+  if(o.soFl){const k=Math.min(1,(now-F.t0)/1000/F.T);wob=0;
+    if(k<1){want=F.A.clone().lerp(F.B,F.k===2?k:soEO(k)*.3+k*.7);hot=1;
+      V.bT-=dt;if(V.bT<=0){V.bT=.03;const d=F.B.clone().sub(F.A).normalize();soBoltP(soJag(want,want.clone().addScaledVector(d,-rnd(.7,1.3)).add(new THREE.Vector3(rnd(-.2,.2),rnd(-.2,.2),rnd(-.2,.2))),6,.25),.08,.07,.05);}}
+    else{want=F.B.clone();hot=3;if(F.k===1){V.bT-=dt;if(V.bT<=0){V.bT=.04;soOrbBurstFx(want,1.3,2,.07,.08);}if(!F.hit){F.hit=1;soOrbBurstFx(want,1.5,6,.09,.1);soLight(want,'#3fd6ff',2,5,.2);}}}}   // BA at max range: shock all round, then blink home
+  else if(m===0){const L=SO_HELD.clone().lerp(SO_AIMP,soEase(V.aw));let Lp=L;
+    const A=o.soAct;if(A){if(now-A.t0>A.T*1000+50)o.soAct=null;else{Lp=soActLocal(A,now,L);hot=1;}}
+    want=soLocal(o,Lp);
+    const W=o.soOvW;if(W&&now-W.t0<W.T*1000+200){const k=soEO((now-W.t0)/1000/W.T),r=.7*(1-k),a=k*12.6;want.lerp(W.P,k);want.x+=Math.cos(a)*r;want.z+=Math.sin(a)*r;hot=2;}   // Overload: spiral up in front
+    if(V.ret){const d=want.clone().sub(V.pos),Ld=d.length(),st=110*dt;if(Ld>st+.05){want=V.pos.clone().addScaledVector(d,st/Ld);}else V.ret=0;}}
+  else if(m===3){want=soW(S[1],S[2],S[3]);want.y+=.1;wob=0;   // parked: no wobble, still shocking
+    const T=o.soTpW;if(T&&now-T.t0<T.T*1000+300){want=T.P0.clone().lerp(T.P1,soEase((now-T.t0)/1000/T.T));hot=3;}   // teleport prep: orb rises
+    const B=o.soPB;if(B){const u=(now-B)/450;if(u>=1)o.soPB=null;else{want.y+=.4*Math.sin(Math.PI*u);hot=2;}}}
+  else if(m===4){V.ret=1;const sh=soLocal(o,SO_HELD),d=sh.clone().sub(V.pos),Ld=d.length(),st=110*dt;want=Ld>st?V.pos.clone().addScaledVector(d,st/Ld):sh;hot=1;wob=0;}
+  else{want=soW(S[1],S[2],S[3]);wob=0;hot=1;}
+  // small constant wobble (user: up/down/left/right, not much, all the time — except parked)
+  V.wb+=((wob?1:0)-V.wb)*Math.min(1,dt*6);
+  if(V.wb>.01){const s=V.wb;want.x+=(Math.sin(t*1.9)*.05+Math.sin(t*4.7+1)*.018)*s;want.y+=(Math.sin(t*2.6+.5)*.055+Math.sin(t*6.1)*.015)*s;want.z+=(Math.cos(t*1.5+2)*.05+Math.sin(t*5.3+3)*.016)*s;}
   if(!V.has){V.pos.copy(want);V.has=1;}else V.pos.copy(want);
   V.g.position.copy(V.pos);
-  // scale: parked a bit bigger, relay shrink -> swell, aim charge pulse
-  let sc=m===3?1.18:1;const R=o.soRel;
-  if(R){const k=(now-R.t0)/1000/R.T;if(k<1)sc*=k<.55?1-.55*soEase(k/.55):.45+1.6*soEase((k-.55)/.45);else if(k<1.6)sc*=lerp(2.05,1.18,soEase((k-1)/.6));else o.soRel=null;}
-  if(aim&&m===0)sc*=1.1+.12*Math.sin(t*22);
+  // scale: parked a bit bigger, relay shrink → swell, aim charge pulse
+  let sc=m===3?1.2:1;const R=o.soRel;
+  if(R){const k=(now-R.t0)/1000/R.T;if(k<1)sc*=k<.55?1-.55*soEase(k/.55):.45+1.6*soEase((k-.55)/.45);else if(k<1.6)sc*=lerp(2.05,1.2,soEase((k-1)/.6));else o.soRel=null;}
+  if(aim&&m===0)sc*=1.12+.1*Math.sin(t*22);
+  if(o.soPB)sc*=1.25;
   V.sc+=(sc-V.sc)*Math.min(1,dt*(R?40:12));V.g.scale.setScalar(V.sc);
   // flicker: parked last 1 s, glitch window
   let vis=1;if(m===3&&S[4]<=10)vis=Math.random()<.35?.25:1;
   V.gl=Math.max(0,V.gl-dt);const gl=V.gl>0;
-  V.core.visible=!gl||Math.random()<.4;V.shell.material.opacity=.55*vis;V.glow.material.opacity=.85*vis;V.halo.material.opacity=(aim?.4:.22)*vis;
+  V.u.uT.value=t%100;V.u.uA.value=vis*(gl&&Math.random()<.5?.2:1);V.u.uHot.value=hot*.5;
+  V.glow.material.opacity=(.32+hot*.06)*vis;V.halo.material.opacity=(aim?.28:.16)*vis;V.core.material.opacity=(.22+.12*Math.sin(t*31))*vis;
   for(const s of V.slices){s.visible=gl;if(gl){s.position.set(rnd(-.4,.4),rnd(-.28,.28),rnd(-.1,.1));s.scale.set(rnd(.5,1.1),rnd(.05,.11),1);s.material.opacity=rnd(.5,1);}}
-  // crackling arcs over the surface
-  V.T-=dt;if(V.T<=0){V.T=.05;V.arcs.forEach((a,i)=>{if(Math.random()<.25&&i>1){a.visible=false;return;}a.visible=true;
-      const A=new THREE.Vector3(rnd(-1,1),rnd(-1,1),rnd(-1,1)).normalize(),B=A.clone().add(new THREE.Vector3(rnd(-1.2,1.2),rnd(-1.2,1.2),rnd(-1.2,1.2))).normalize(),P=[];
-      for(let j=0;j<7;j++){const u=j/6,q=A.clone().lerp(B,u).normalize().multiplyScalar(.19+.16*Math.sin(Math.PI*u)+rnd(-.03,.03));P.push(q);}
-      a.set(P,u=>.012+.006*Math.sin(Math.PI*u),(u,c)=>c.copy(i%2?SO_C.cyan:SO_C.white).multiplyScalar(1.3*vis));});}
+  if(V.root.visible)soOrbShock(V,dt,hot+(aim?1:0),vis);
   // trail while flying
-  const fly=m===1||m===2||m===4||V.ret||(F&&now-F.t0<F.T*1000);
+  const fly=m===1||m===2||m===4||V.ret||(o.soFl&&now-o.soFl.t0<o.soFl.T*1000);
   const H=V.hist;H.push(V.pos.clone());while(H.length>16)H.shift();if(!fly&&H.length>1)H.splice(0,Math.min(H.length-1,3));
   V.trail.visible=H.length>2&&(fly||H.length>3);
   if(V.trail.visible){const n=H.length,P=[];for(let i=0;i<16;i++)P.push(H[Math.min(n-1,Math.floor(i/15*(n-1)))]);
-    V.trail.set(P,u=>.11*Math.pow(u,1.3),(u,c)=>c.copy(SO_C.deep).lerp(SO_C.cyan,u).multiplyScalar(1.4*u));}
-  soAuraView(o,S,dt,now,p);soShieldView(o,p,S,dt,now);
+    V.trail.set(P,u=>.12*Math.pow(u,1.3),(u,c)=>c.copy(SO_C.deep).lerp(SO_C.cyan,u).multiplyScalar(1.5*u));}
+  soAuraView(o,S,dt,now);soShieldView(o,p,S,dt,now);
+  soPose(o,p,S,dt,now);
 }
-// drop orb views of players that are gone (runs from updateStormV)
-function stormOrbGlobalTick(dt){SO_FR++;const now=SO_NOW;for(const [id,b] of SO_ALL){const o=b.o,V=o.soV;if(!V||SO_FR-V.fr>30||PM3.get(id)!==o){if(V){soDrop(V.root);o.soV=null;}soAuraView(o,null,0,now);soShieldView(o,null,null,0,now);SO_ALL.delete(id);}}}
+// procedural poses (after castPose / lateSkillPose so they win): teleport prep + arrival, aim stance + laser recoil
+function soPose(o,p,S,dt,now){const V=o.soV,t=now/1000;
+  const P=o.soTpP,A=o.soTpA;
+  if(P){const u=(now-P.t0)/1000;if(u>P.T+.4){o.soTpP=null;}else{o.caN=null;
+    // prep (user): ready-to-run, body twisted to the left, one leg lifted out to the side; quick coil with a small overshoot, then hold (tremble)
+    const k=u<.12?soEase(u/.12)*.35:u<.26?.35+.75*soEO3((u-.12)/.14):1.1-.1*soEase((u-.26)/.1),tr=Math.sin(now/21)*.015*(u>.3?1:0);
+    o.b.rotation.y=lerp(o.b.rotation.y,.85,clamp(k,0,1.1))+tr;o.b.rotation.x+=.28*k;o.b.rotation.z=-.12*k;o.b.position.y-=.14*k;
+    o.armR.rotation.x=lerp(o.armR.rotation.x,.75,k);o.armR.rotation.z=lerp(o.armR.rotation.z,-.35,k);
+    o.armL.rotation.x=lerp(o.armL.rotation.x,-1.35,k);o.armL.rotation.z=lerp(o.armL.rotation.z,.25,k);
+    o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,-.95,k);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,-.35,k);
+    o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,.25,k);o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,.12,k);
+    o.caJ=[.75*k,1.05*k,1.3*k];return;}}
+  if(A){const u=(now-A)/1000;if(u>.85){o.soTpA=null;}else{o.caN=null;
+    // arrival (user): arms and legs flung out sideways, fully stretched; snap open with overshoot, hold, ease back
+    const k=u<.07?soEO3(u/.07)*1.12:u<.16?1.12-.12*soEase((u-.07)/.09):u<.5?1:1-soEase((u-.5)/.35);
+    o.armR.rotation.x=lerp(o.armR.rotation.x,-.15,k);o.armR.rotation.z=lerp(o.armR.rotation.z,-1.55,k);
+    o.armL.rotation.x=lerp(o.armL.rotation.x,-.15,k);o.armL.rotation.z=lerp(o.armL.rotation.z,1.55,k);
+    o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,.62,k);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,-.62,k);o.legs[0].rotation.x*=1-Math.min(1,k);o.legs[1].rotation.x*=1-Math.min(1,k);
+    o.b.rotation.x-=.12*k;o.b.position.y+=.05*k;o.caJ=[0,0,0];return;}}
+  if(!V||V.aw<.01)return;
+  // aim stance (archer, side-on): left arm points at the target, right hand raised up toward the orb, legs staggered; laser kicks it
+  const w=soEase(V.aw),R=o.soRec?clamp(1-(now-o.soRec)/320,0,1):0,rk=R*R;
+  o.caN=null;
+  o.b.rotation.y=lerp(o.b.rotation.y,-.5+.25*rk,w);o.b.rotation.x+=(.06-.12*rk)*w;
+  o.armL.rotation.x=lerp(o.armL.rotation.x,-1.55-.55*rk,w);o.armL.rotation.z=lerp(o.armL.rotation.z,.12,w);
+  o.armR.rotation.x=lerp(o.armR.rotation.x,-2.55+.25*rk+.04*Math.sin(t*3),w);o.armR.rotation.z=lerp(o.armR.rotation.z,-.3,w);
+  if((o.vsp||0)<.6){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,.32,w*.8);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,-.3,w*.8);o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,.14,w*.8);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,-.12,w*.8);}
+  o.caJ=[.3*w,.2*w,.25*w];}
+// aim camera (js/31 cameraFrame): eased in/out zoom over the right shoulder, character far left, focus up at the orb
+let SO_AIMF=-9,SO_AIMU=0;const SO_AIMFR={dist:4.7,h:2.05,side:.25,k:80};
+function stormAimFrame(){if(SO_AIMW<.001)return null;const b=CAM_FRAMES.base,w=SO_AIMW;
+  SO_AIMFR.dist=lerp(b.dist,2.2,w);SO_AIMFR.h=lerp(b.h,2.45,w);SO_AIMFR.side=lerp(b.side,.52,w);return SO_AIMFR;}
+// drop orb views of players that are gone + my aim camera ease (runs from updateStormV every frame)
+function stormOrbGlobalTick(dt){SO_FR++;const now=SO_NOW;
+  {const me=VIEW.cur&&VIEW.cur.P.find(q=>q.id===NET.myId),on=!!(me&&me.al&&me.so&&me.so[5]>0&&SO_FR-SO_AIMF<4);
+    SO_AIMU=clamp(SO_AIMU+(on?dt/.38:-dt/.32),0,1);SO_AIMW=SO_AIMU*SO_AIMU*(3-2*SO_AIMU);}   // smoothstep in/out (user: smooth keyframe ease)
+  for(const [id,b] of SO_ALL){const o=b.o,V=o.soV;if(!V||SO_FR-V.fr>30||PM3.get(id)!==o){if(V){soDrop(V.root);o.soV=null;}soAuraView(o,null,0,now);soShieldView(o,null,null,0,now);SO_ALL.delete(id);}}}
 
-// ---------------- dome blast (ref: designs/storm-ref-dome.png) ----------------
-const SO_DOME_FS=`uniform float uT,uA,uCr,uSeed,uKind;uniform vec3 uC1,uC2;varying vec3 vP,vN,vV;
+// ---------------- terrain-hugging disc (aura / shield rings / strike cracks) ----------------
+const SO_DISC_VS='varying vec2 vUv;varying vec2 vQ;attribute vec2 q;void main(){vUv=uv;vQ=q;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+function soDiscMesh(fs,NR,NS,uni){const g=new THREE.BufferGeometry(),n=(NR+1)*(NS+1),P=new Float32Array(n*3),U=new Float32Array(n*2),Q=new Float32Array(n*2),ix=[];
+  for(let i=0;i<=NR;i++)for(let s=0;s<=NS;s++){const v=i*(NS+1)+s,a=s/NS*6.2832,r=i/NR;U[v*2]=s/NS;U[v*2+1]=r;Q[v*2]=Math.cos(a)*r;Q[v*2+1]=Math.sin(a)*r;if(i<NR&&s<NS){const b=v+NS+1;ix.push(v,b,v+1,v+1,b,b+1);}}
+  g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setAttribute('q',new THREE.BufferAttribute(Q,2));g.setIndex(ix);
+  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:Object.assign({uT:{value:0},uA:{value:0},uP:{value:0}},uni||{}),vertexShader:SO_DISC_VS,fragmentShader:fs,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false}));
+  m.renderOrder=6;m.frustumCulled=false;m.NR=NR;m.NS=NS;return m;}
+function soDiscSet(m,cx,cy,R,lift){if(m.cx!==undefined&&Math.abs(m.cx-cx)<.6&&Math.abs(m.cy-cy)<.6&&m.R===R)return;m.cx=cx;m.cy=cy;m.R=R;
+  const P=m.geometry.attributes.position.array,NR=m.NR,NS=m.NS;
+  for(let i=0;i<=NR;i++){const r=R*i/NR;for(let s=0;s<=NS;s++){const a=s/NS*6.2832,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r,v=(i*(NS+1)+s)*3;P[v]=tx(x);P[v+1]=GY(x,y)+(lift||.07)+.03*i/NR;P[v+2]=tz(y);}}
+  m.geometry.attributes.position.needsUpdate=true;}
+
+// ---------------- aura (ref 1: soft light-blue disc, bright rim, lightning inside + along the rim) ----------------
+const SO_AURA_FS=`uniform float uT,uA,uP;varying vec2 vUv;varying vec2 vQ;
+void main(){float r=vUv.y;float fill=.06+.34*pow(r,2.6);
+  float rim=exp(-pow((r-.975)*60.,2.))*1.6+exp(-pow((r-.97)*11.,2.))*.42;
+  float wave=uP*exp(-pow((r-(1.-uP*.95))*9.,2.))*.9;
+  float seg=.82+.18*sin(vUv.x*6.2832*26.-uT*3.)*sin(vUv.x*6.2832*7.+uT*1.3);
+  float edge=1.-smoothstep(.985,1.,r);
+  vec3 c=vec3(.22,.68,1.2)*(fill*(1.+uP*.8)+wave)*edge+vec3(.55,.92,1.35)*rim*seg;
+  gl_FragColor=vec4(c,clamp((fill*(1.+uP*.8)+wave)*edge*.9+rim*seg,0.,1.)*uA);}`;
+function soAuraOne(A,key,cx,cy,R,dt,now){let r=A[key];if(!r){r=A[key]={m:soDiscMesh(SO_AURA_FS,12,96),T:0,T2:0};scene.add(r.m);}soAdd(r.m);
+  soDiscSet(r.m,cx,cy,R,.08);const u=r.m.material.uniforms;u.uT.value=now/1000%100;u.uA.value=A.f;u.uP.value=A.pulse||0;
+  if(A.f<.3)return;
+  r.T-=dt;if(r.T<=0){r.T=.07;const an=rnd(0,6.283),d=rnd(.1,.8)*R;soBoltP(soGroundPath(cx+Math.cos(an)*d,cy+Math.sin(an)*d,an+rnd(-1.6,1.6),R*rnd(.16,.32),7,.12),rnd(.08,.12),.11,.06,Math.random()<.4);}   // inside
+  r.T2-=dt;if(r.T2<=0){r.T2=.06;const a0=rnd(0,6.283),da=rnd(.25,.5)*(Math.random()<.5?-1:1),P=[];   // along the rim
+    for(let i=0;i<7;i++){const a=a0+da*i/6,rr=R*(.975+(i%2?rnd(-.05,.05):rnd(-.02,.02))),x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;P.push(new THREE.Vector3(tx(x),GY(x,y)+.14+rnd(0,.12),tz(y)));}
+    soBoltP(P,rnd(.06,.1),.08,.04,Math.random()<.5);}}
+function soAuraView(o,S,dt,now){const A=o.soAu||(o.soAu={f:0});const on=S&&S[6]>0,orb=on&&S[6]>=1000;
+  A.f+=((on&&(!A.t0||now>A.t0)?1:0)-A.f)*Math.min(1,dt*8);A.pulse=Math.max(0,(A.pulse||0)-dt*2.2);
+  if(!on&&A.f<.02){for(const k of ['me','orb'])if(A[k]){soDrop(A[k].m);A[k]=null;}return;}
+  const R=SAURA.v.r,me=simOf(o.g.position);soAuraOne(A,'me',me.x,me.y,R,dt,now);
+  if(orb&&o.soV){const q=simOf(o.soV.pos);soAuraOne(A,'orb',q.x,q.y,R,dt,now);}else if(A.orb){soDrop(A.orb.m);A.orb=null;}}
+// pulse: bright branches race from the centre out to the rim
+function soAuraPulse(x,y,R){soGroundBranches(x,y,R*.97,9,.18,.1,.12,Math.random()<.5);FX.flashLight(x,y,.6,'#3fd6ff',3,R*S3*1.6,.25);soFlash(soW(x,y,.25),2.2,'#9ff4ff',.18,.8);}
+
+// ---------------- Overload dome (crisp: few distinct jagged lines, brighter than the dome) ----------------
+const SO_DOME_FS=`uniform float uT,uA,uCr,uSeed,uHot;uniform vec3 uC1,uC2;varying vec3 vP,vN,vV;
 vec3 h3(vec3 p){p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));return fract(sin(p)*43758.5453);}
-vec2 vor(vec3 x){vec3 p=floor(x),f=fract(x);float d1=8.,d2=8.;for(int k=-1;k<=1;k++)for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec3 b=vec3(float(i),float(j),float(k));vec3 r=b-f+h3(p+b);float d=dot(r,r);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}return vec2(sqrt(d1),sqrt(d2));}
-void main(){vec3 n=normalize(vP);float fr=1.-abs(dot(normalize(vN),vV));fr=pow(fr,2.);
-  vec3 q=uKind>.5?vec3(n.x*5.,n.y*1.1,n.z*5.):n*3.1;   // relay: tall streaks
-  vec2 w=vor(n*11.+uSeed*1.7);vec2 v=vor(q+uSeed+(w.x-.5)*.18);
-  float e=v.y-v.x,crack=smoothstep(.075,0.,e),glowC=smoothstep(.32,0.,e)*.35,fine=smoothstep(.045,0.,w.y-w.x)*.28;
-  float rev=smoothstep(1.08-uCr*1.25,1.2-uCr*1.25,n.y+.12)+step(.999,uCr);rev=clamp(rev,0.,1.);   // cracks run from the top down
-  float top=pow(max(n.y,0.),uKind>.5?3.:7.);
-  float fl=.72+.28*sin(uT*47.+v.x*23.+uSeed);
-  float base=smoothstep(.0,.06,n.y)*(1.-smoothstep(.0,.22,n.y))*.55;   // bright band where the dome meets the ground
-  // normal blending (additive washed out to white on bright ground): deep blue body + fresnel rim, bright cyan cracks, white-hot top
-  float cr=clamp((crack*fl+fine)*rev,0.,1.);
-  vec3 c=mix(uC1*(.55+fr*.9),uC2,cr);c=mix(c,uC2*.75,glowC*rev);c=mix(c,vec3(.92,1.,1.),clamp(top*1.3,0.,1.));c+=uC2*base*.6;
-  float a=clamp(.27+fr*.55+cr*.85+glowC*rev*.35+top*.8+base*.5,0.,1.)*uA;
+float hs(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
+vec2 vor(vec3 x){vec3 p=floor(x),f=fract(x);float d1=8.,d2=8.;vec3 c1=vec3(0),c2=vec3(0),r1=vec3(0),r2=vec3(0);
+  for(int k=-1;k<=1;k++)for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec3 b=vec3(float(i),float(j),float(k)),r=b-f+h3(p+b);float d=dot(r,r);
+    if(d<d1){d2=d1;c2=c1;r2=r1;d1=d;c1=p+b;r1=r;}else if(d<d2){d2=d;c2=p+b;r2=r;}}
+  return vec2(dot(.5*(r1+r2),normalize(r2-r1)),hs(c1+c2));}
+void main(){vec3 n=normalize(vP);float fr=1.-abs(dot(normalize(vN),vV));
+  vec3 q=n*2.4+uSeed;q+=.06*sin(q.yzx*19.+uSeed)+.03*sin(q.zxy*41.);   // small kinks = jagged lightning, not smooth cells
+  vec2 v=vor(q);float keep=step(.45,v.y);float e=v.x,aa=fwidth(e);
+  float core=(1.-smoothstep(.004,.004+aa*1.5,e))*keep,glow=exp(-e*30.)*keep;
+  float rev=clamp(smoothstep(1.08-uCr*1.25,1.16-uCr*1.25,n.y+.1)+step(.999,uCr),0.,1.);   // lines run from the top down
+  float fl=.8+.2*sin(uT*53.+hs(floor(q*3.))*40.);
+  float top=pow(max(n.y,0.),8.),base=smoothstep(.0,.04,n.y)*(1.-smoothstep(.0,.16,n.y));
+  vec3 c=uC1*(.3+fr*1.1)+uC2*base*.5;c=mix(c,uC2,glow*rev*.85);c=mix(c,vec3(1.7,1.95,2.),core*rev*fl);c=mix(c,vec3(1.4,1.8,2.),clamp(top*1.2,0.,1.));
+  float a=clamp(.14+fr*.5+base*.45+glow*rev*.6+core*rev+top*.7,0.,1.)*uA;
   gl_FragColor=vec4(c,a);}`;
-const SO_DOME_VS='varying vec3 vP,vN,vV;void main(){vP=position;vec4 wp=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-wp.xyz);gl_Position=projectionMatrix*viewMatrix*wp;}';
-function soDomeGeo(){if(!_soDomeG){_soDomeG=new THREE.SphereGeometry(1,56,28,0,Math.PI*2,0,Math.PI/2);_soDomeG.userData.keep=true;}return _soDomeG;}
+function soDomeGeo(){if(!_soDomeG){_soDomeG=new THREE.SphereGeometry(1,96,48,0,Math.PI*2,0,Math.PI/2);_soDomeG.userData.keep=true;}return _soDomeG;}
 function soShardGeo(){if(_soShardG)return _soShardG;const s=new THREE.Shape();s.moveTo(-.22,0);s.quadraticCurveTo(-.16,.58,.2,1.02);s.quadraticCurveTo(.04,.6,.24,.0);s.lineTo(.08,.05);s.lineTo(-.22,0);
   const g=new THREE.ShapeGeometry(s,8),P=g.attributes.position,col=new Float32Array(P.count*3),a=new THREE.Color('#2f6dff'),b=new THREE.Color('#f2f8ff'),c=new THREE.Color();
   for(let i=0;i<P.count;i++){c.copy(a).lerp(b,clamp(P.getY(i)*1.25,0,1));col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}g.setAttribute('color',new THREE.BufferAttribute(col,3));g.userData.keep=true;_soShardG=g;return g;}
 function soRocks(){if(!_soRockG){_soRockG=new THREE.IcosahedronGeometry(.16,0);_soRockG.userData.keep=true;_soRockM=new THREE.MeshStandardMaterial({color:'#1f222b',roughness:.95,flatShading:true});_soRockM.userData.keep=true;}return [_soRockG,_soRockM];}
-// kind: 'ov' Overload (big bolts inside) | 'shot' Orb Shot (smaller, no big bolts) | 'relay' Relay Shot (tall, white-violet, pillars)
-function soDome(x,y,h,R,kind,topH){const F=natFx(),Rw=R*S3,relay=kind==='relay',ov=kind==='ov',hs=relay?1.3:.82,base=soW(x,y,h);
-  const u={uT:{value:0},uA:{value:0},uCr:{value:0},uSeed:{value:rnd(0,40)},uKind:{value:relay?1:0},
-    uC1:{value:relay?new THREE.Color(.2,.12,.75):new THREE.Color(.015,.1,.72)},uC2:{value:relay?new THREE.Color(.86,.8,1.):new THREE.Color(.45,.93,1.)}};
-  const mat=new THREE.ShaderMaterial({uniforms:u,vertexShader:SO_DOME_VS,fragmentShader:SO_DOME_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
+function soDebris(base,Rw,n,sp){const F=natFx(),[rg,rm]=soRocks(),rocks=[];for(let i=0;i<n;i++){const m=new THREE.Mesh(rg,rm),an=rnd(0,6.283),v=rnd(.6,1)*sp;m.position.copy(base).add(new THREE.Vector3(Math.cos(an)*Rw*rnd(.1,.6),.3,Math.sin(an)*Rw*rnd(.1,.6)));
+    m.scale.setScalar(rnd(.6,1.7));m.castShadow=true;scene.add(m);rocks.push({m,v:new THREE.Vector3(Math.cos(an)*v,rnd(4,9),Math.sin(an)*v),r:new THREE.Vector3(rnd(-9,9),rnd(-9,9),rnd(-9,9))});}
+  F.clip(1.3,(t,dt)=>{for(const r of rocks){r.v.y-=20*dt;r.m.position.addScaledVector(r.v,dt);r.m.rotation.x+=r.r.x*dt;r.m.rotation.y+=r.r.y*dt;const q=simOf(r.m.position),gy=GY(q.x,q.y);if(r.m.position.y<gy+.08){r.m.position.y=gy+.08;r.v.multiplyScalar(.4);r.v.y=Math.abs(r.v.y)*.3;}if(t>.9)r.m.scale.multiplyScalar(1-dt*5);}},()=>{for(const r of rocks)scene.remove(r.m);});}
+// blades around a ring: white-blue curved (or dark navy petals) bursting out
+function soShards(x,y,h,Rw,N,Lk,tilt,dark){const shards=[],sg=soShardGeo();
+  for(let i=0;i<N;i++){const an=i/N*Math.PI*2+rnd(-.12,.12),g=new THREE.Group(),m=new THREE.Mesh(sg,dark?new THREE.MeshBasicMaterial({color:'#0b1640',transparent:true,side:THREE.DoubleSide,depthWrite:false}):new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,side:THREE.DoubleSide,depthWrite:false,toneMapped:false}));
+    const r=Rw*rnd(.9,1.04),xs=x+Math.cos(an)*r/S3,ys=y+Math.sin(an)*r/S3;g.position.set(tx(xs),GY(xs,ys)+h-.15,tz(ys));g.rotation.y=-an;m.rotation.z=-rnd(tilt[0],tilt[1]);
+    const L=rnd(Lk[0],Lk[1]),W=rnd(.9,1.4)*L*.8;m.scale.set(W,.001,1);m.renderOrder=dark?5:7;g.add(m);scene.add(g);shards.push({g,m,L,W,d:rnd(0,.06)});}
+  return shards;}
+function soShardsTick(shards,t,dt,L){for(const s of shards){const k=soEO((t-s.d)/.09),out=soEase((t-L*.6)/(L*.5));s.m.scale.set(s.W,s.L*Math.max(.001,k)*(1-out*.6),1);s.m.material.opacity=1-out;s.g.position.y-=dt*out*1.2;}}
+function soDome(x,y,h,R,tp){const F=natFx(),Rw=R*S3,hs=.82,base=soW(x,y,h);
+  const u={uT:{value:0},uA:{value:0},uCr:{value:0},uSeed:{value:rnd(0,40)},uHot:{value:tp?1:0},uC1:{value:new THREE.Color(.015,.09,.6)},uC2:{value:new THREE.Color(.4,.9,1.)}};
+  const mat=new THREE.ShaderMaterial({uniforms:u,vertexShader:SO_ORB_VS,fragmentShader:SO_DOME_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
   const dome=new THREE.Mesh(soDomeGeo(),mat);dome.position.copy(base);dome.renderOrder=8;dome.frustumCulled=false;scene.add(dome);
-  const topP=base.clone();topP.y+=Rw*hs*(relay?.98:.92);
-  const core=soSprite(Rw*(relay?.55:.7),relay?'#c9c8ff':'#9ff4ff',1);core.position.copy(topP);scene.add(core);
-  // rim shards: white-blue curved blades bursting out (relay: taller, more upright, fewer)
-  const shards=[],N=relay?10:ov?16:12,sg=soShardGeo();
-  for(let i=0;i<N;i++){const an=i/N*Math.PI*2+rnd(-.12,.12),g=new THREE.Group(),m=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,side:THREE.DoubleSide,depthWrite:false,toneMapped:false}));
-    const r=Rw*rnd(.9,1.04),sx=tx(x)+Math.cos(an)*r,sz=tz(y)+Math.sin(an)*r,sxS=x+Math.cos(an)*r/S3,syS=y+Math.sin(an)*r/S3;
-    g.position.set(sx,GY(sxS,syS)+h-.15,sz);g.rotation.y=-an;m.rotation.z=-(relay?rnd(.05,.25):rnd(.35,.8));const L=(relay?rnd(3,4.4):rnd(2,3.6))*(R/180),W=rnd(.9,1.4)*L*.8;
-    m.scale.set(W,.001,1);g.add(m);scene.add(g);shards.push({g,m,L,W,d:rnd(0,.06)});}
-  // dark debris
-  const [rg,rm]=soRocks(),rocks=[];for(let i=0;i<(relay?6:ov?14:9);i++){const m=new THREE.Mesh(rg,rm),an=rnd(0,6.283),sp=rnd(3,8)*(R/180);m.position.copy(base).add(new THREE.Vector3(Math.cos(an)*Rw*rnd(.2,.8),.3,Math.sin(an)*Rw*rnd(.2,.8)));
-    m.scale.setScalar(rnd(.6,1.6));m.castShadow=true;scene.add(m);rocks.push({m,v:new THREE.Vector3(Math.cos(an)*sp,rnd(4,8),Math.sin(an)*sp),r:new THREE.Vector3(rnd(-9,9),rnd(-9,9),rnd(-9,9))});}
-  const L=relay?.62:ov?.55:.45,G=relay?.2:.12;let bT=0;
-  F.clip(L+.4,(t,dt)=>{const g=soEO(t/G),f=1-soEase((t-L*.42)/(L*.58));
-    dome.scale.set(Rw*(.15+.85*g),Rw*hs*(.15+.85*g),Rw*(.15+.85*g));u.uT.value=t;u.uCr.value=clamp((t-.03)/.22,0,1);u.uA.value=Math.max(0,f);
-    core.material.opacity=Math.max(0,1-t/(L*.7));core.scale.setScalar(Rw*(relay?.55:.7)*(1+t*1.5));
-    for(const s of shards){const k=soEO((t-s.d)/.1),out=soEase((t-L*.62)/(L*.5));s.m.scale.set(s.W,s.L*Math.max(.001,k)*(1-out*.6),1);s.m.material.opacity=1-out;s.g.position.y-=dt*out*1.2;}
-    for(const r of rocks){r.v.y-=20*dt;r.m.position.addScaledVector(r.v,dt);r.m.rotation.x+=r.r.x*dt;r.m.rotation.y+=r.r.y*dt;const gy=GY(simOf(r.m.position).x,simOf(r.m.position).y);if(r.m.position.y<gy+.08){r.m.position.y=gy+.08;r.v.multiplyScalar(.4);r.v.y=Math.abs(r.v.y)*.3;}if(t>L)r.m.scale.multiplyScalar(1-dt*4);}
-    // big bolts inside (Overload), vertical pillars (Relay)
-    bT-=dt;if(bT<=0&&t<L*.6){bT=.045;
-      if(ov)for(let i=0;i<5;i++){const an=rnd(0,6.283),rr=Rw*rnd(.25,.9),gx=x+Math.cos(an)*rr/S3,gyS=y+Math.sin(an)*rr/S3,P=soJag(topP,soW(gx,gyS,h+.05),10,Rw*.22);soBoltP(P,.07,.2,.25);}
-      if(ov&&Math.random()<.6){const an=rnd(0,6.283),el=rnd(.2,1.2),P=soJag(topP,base.clone().add(new THREE.Vector3(Math.cos(an)*Math.cos(el)*Rw,Math.sin(el)*Rw*hs,Math.sin(an)*Math.cos(el)*Rw)),9,Rw*.15);soBoltP(P,.06,.12,.2);}
-      if(relay)for(let i=0;i<3;i++){const an=rnd(0,6.283),gx=x+Math.cos(an)*R*rnd(.85,1),gyS=y+Math.sin(an)*R*rnd(.85,1),A=soW(gx,gyS,h),B=A.clone();B.y+=Rw*hs*rnd(1.1,1.5);soBoltP(soJag(A,B,9,1.1),.07,.16,.2);}
-      if(!ov&&!relay&&Math.random()<.7){const an=rnd(0,6.283),el=rnd(.1,1),P=soJag(topP,base.clone().add(new THREE.Vector3(Math.cos(an)*Math.cos(el)*Rw,Math.sin(el)*Rw*hs,Math.sin(an)*Math.cos(el)*Rw)),8,Rw*.12);soBoltP(P,.06,.09,.15);}}
-  },()=>{scene.remove(dome);mat.dispose();soDrop(core);for(const s of shards)soDrop(s.g);for(const r of rocks)scene.remove(r.m);});
-  // ground: ring, scorch, light, sparks
+  const topP=base.clone();topP.y+=Rw*hs*.92;
+  const core=soSprite(Rw*.7,'#9ff4ff',1);core.position.copy(topP);scene.add(core);
+  const shards=soShards(x,y,h,Rw,tp?20:16,[2.2*(R/180),3.8*(R/180)],[.35,.8]);
+  soDebris(base,Rw,tp?18:12,7*(R/180));
+  const L=tp?.62:.55,G=.11;let bT=0;
+  F.clip(L+.4,(t,dt)=>{const g=soEO(t/G),f=1-soEase((t-L*.45)/(L*.55));
+    dome.scale.set(Rw*(.15+.85*g),Rw*hs*(.15+.85*g),Rw*(.15+.85*g));u.uT.value=t;u.uCr.value=clamp((t-.02)/.2,0,1);u.uA.value=Math.max(0,f);
+    core.material.opacity=Math.max(0,1-t/(L*.7));core.scale.setScalar(Rw*.7*(1+t*1.5));soShardsTick(shards,t,dt,L);
+    bT-=dt;if(bT<=0&&t<L*.55){bT=.06;for(let i=0;i<2;i++){const an=rnd(0,6.283),rr=Rw*rnd(.3,.9);soBranch(topP,soW(x+Math.cos(an)*rr/S3,y+Math.sin(an)*rr/S3,h+.05),10,Rw*.18,.08,.22,1,true);}}
+  },()=>{scene.remove(dome);mat.dispose();soDrop(core);for(const s of shards)soDrop(s.g);});
   SHAPES_Q.push({k:'decal',x,y,col:'#000000',s1:R/34,life:4,op:.45});
-  FX.flashLight(x,y,h+Rw*.6,relay?'#a9a0ff':'#3fd6ff',ov?7:5,Rw*3.2,.45);FX.flashSprite(x,y,h+Rw*.5,'#ffffff',.4,Rw*.9,.12,2);
-  F.sparks(topP,ov?40:26,Rw*1.1,'#e9feff','#2bd6ff',{life:1.2,size:1.6,g:.6});
-  if(relay){const pc=soSprite(1,'#b8b4ff',.9);pc.position.copy(base);pc.position.y+=Rw*hs*.6;pc.scale.set(Rw*.35,Rw*hs*1.9,1);scene.add(pc);F.clip(.35,t=>{pc.material.opacity=.9*(1-t/.35);},()=>soDrop(pc));}
+  soGroundBranches(x,y,R*1.05,10,.2,.1,.1,false);ring(x,y,'#5ce9ff',R*1.1,.4,h+.12);
+  FX.flashLight(x,y,h+Rw*.6,'#3fd6ff',tp?7:5,Rw*3.4,.45);FX.flashSprite(x,y,h+Rw*.5,'#bfefff',.18,Rw*.7,.1,2);
+  F.sparks(topP,tp?60:40,Rw*1.2,'#e9feff','#2bd6ff',{life:1.2,size:1.7,g:.6});
 }
 
-// ---------------- aura (ground lightning + range ring) ----------------
-const SO_RING_FS=`uniform float uT,uA;varying vec2 vUv;
-void main(){float r=vUv.y;float line=exp(-pow((r-.5)*14.,2.)),soft=exp(-pow((r-.5)*3.6,2.));
-  float seg=.6+.4*sin(vUv.x*6.2832*18.-uT*5.);float fl=.85+.15*sin(uT*31.+vUv.x*90.);
-  vec3 c=vec3(.15,.75,1.3)*line*1.6*fl+vec3(.02,.3,1.)*soft*.6;gl_FragColor=vec4(c,(line*(.75+.25*seg)+soft*.25)*uA);}`;
-// ring strip that hugs the terrain (a flat ring sinks into hills): (N+1)×2 verts in world space, rewritten each frame
-function soRingMesh(){const N=128,g=new THREE.BufferGeometry(),P=new Float32Array((N+1)*2*3),U=new Float32Array((N+1)*2*2),ix=[];
-  for(let i=0;i<=N;i++){U[i*4]=i/N;U[i*4+1]=0;U[i*4+2]=i/N;U[i*4+3]=1;if(i<N){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2);}}
-  g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(ix);
-  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{uT:{value:0},uA:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:SO_RING_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false}));
-  m.renderOrder=6;m.frustumCulled=false;m.N=N;return m;}
-function soRingSet(m,cx,cy,ch,R,w){const P=m.geometry.attributes.position.array,N=m.N;
-  for(let i=0;i<=N;i++){const a=i/N*6.2832,c=Math.cos(a),s=Math.sin(a);for(let k=0;k<2;k++){const r=R+(k?w:-w),x=cx+c*r,y=cy+s*r,o=(i*2+k)*3;P[o]=tx(x);P[o+1]=GY(x,y)+ch+.12;P[o+2]=tz(y);}}
-  m.geometry.attributes.position.needsUpdate=true;}
-function soAuraOne(A,key,cx,cy,ch,R,dt,now){let r=A[key];if(!r){r=A[key]={m:soRingMesh(),T:0};scene.add(r.m);}soAdd(r.m);
-  soRingSet(r.m,cx,cy,ch,R,R*.1);r.m.material.uniforms.uT.value=now/1000;r.m.material.uniforms.uA.value=A.f*(1+(A.pulse||0)*1.2);
-  r.T-=dt;if(r.T<=0&&A.f>.3){r.T=.08;for(let i=0;i<2;i++){const an=rnd(0,6.283),d=rnd(.15,.85)*R;soBoltP(soGroundPath(cx+Math.cos(an)*d,cy+Math.sin(an)*d,an+rnd(-1.4,1.4),R*rnd(.12,.25),7,ch+.08),.09,.06,.08);}}}
-function soAuraView(o,S,dt,now){const A=o.soAu||(o.soAu={f:0});const on=S&&S[6]>0,orb=on&&S[6]>=1000;
-  A.f+=((on?1:0)-A.f)*Math.min(1,dt*8);A.pulse=Math.max(0,(A.pulse||0)-dt*4);
-  if(!on&&A.f<.02){for(const k of ['me','orb'])if(A[k]){soDrop(A[k].m);A[k]=null;}return;}
-  const R=SAURA.v.r,b=o.g.position,me=simOf(b);soAuraOne(A,'me',me.x,me.y,0,R,dt,now);
-  if(orb&&o.soV){const q=simOf(o.soV.pos);soAuraOne(A,'orb',q.x,q.y,0,R,dt,now);}else if(A.orb){A.orb.m.material.uniforms.uA.value*=.8;if(A.f<.1||!orb){soDrop(A.orb.m);A.orb=null;}}}
-// pulse: lightning spreads along the ground from the centre out to the ring
-function soAuraPulse(x,y,R){for(let i=0;i<10;i++){const an=i/10*6.283+rnd(-.2,.2),P=soGroundPath(x,y,an,R*rnd(.85,1),11,.1);soBoltP(P,.2,.12,.16);
-    if(Math.random()<.6){const k=Math.floor(rnd(3,8)),Q=P[k],sq=simOf(Q);soBoltP(soGroundPath(sq.x,sq.y,an+rnd(-1,1),R*rnd(.15,.3),6,.1),.16,.07,.1);}}
-  FX.flashLight(x,y,.6,'#3fd6ff',2.5,R*S3*1.6,.22);}
+// ---------------- Orb Shot impact (ref 2): sky strike + crown + dark petals + side claws + ground cracks + branches ----------------
+const SO_CRACK_FS=`uniform float uT,uA,uP;varying vec2 vUv;varying vec2 vQ;
+vec2 h2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}
+float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+vec2 vor(vec2 x){vec2 p=floor(x),f=fract(x);float d1=8.,d2=8.;vec2 c1=vec2(0),c2=vec2(0),r1=vec2(0),r2=vec2(0);
+  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 b=vec2(float(i),float(j)),r=b-f+h2(p+b);float d=dot(r,r);if(d<d1){d2=d1;c2=c1;r2=r1;d1=d;c1=p+b;r1=r;}else if(d<d2){d2=d;c2=p+b;r2=r;}}
+  return vec2(dot(.5*(r1+r2),normalize(r2-r1)),hs(c1+c2));}
+void main(){float r=length(vQ);vec2 q=vQ*5.+uP;q+=.05*sin(q.yx*23.);
+  vec2 v=vor(q);float keep=step(.35,v.y);float aa=fwidth(v.x),core=(1.-smoothstep(.01,.01+aa*1.5,v.x))*keep,glow=exp(-v.x*14.)*keep;
+  float rev=1.-smoothstep(uT,uT+.08,r),fade=(1.-smoothstep(.65,1.,r))*uA;
+  float disc=exp(-r*r*7.)*.55;
+  vec3 c=vec3(.15,.6,1.3)*(glow*.6+disc)+vec3(1.,1.4,1.6)*core;
+  gl_FragColor=vec4(c,clamp(glow*.5+core+disc,0.,1.)*rev*fade);}`;
+function soStrike(x,y,g,R,mine){const F=natFx(),Rw=R*S3,G=soW(x,y,g+.05);
+  // sky bolt: thick white main + 2 re-strikes, flash column
+  const top=G.clone().add(new THREE.Vector3(rnd(-1.5,1.5),18,rnd(-1.5,1.5)));
+  soBranch(top,G,16,2,.24,.6,3,true);later(.06,()=>soBranch(top.clone().add(new THREE.Vector3(rnd(-1,1),0,rnd(-1,1))),G,14,1.8,.15,.42,2,true));later(.13,()=>soBoltP(soJag(top,G,14,1.6),.12,.34,.5,true));
+  const col=soSprite(1,'#bff6ff',1);col.position.copy(G);col.position.y+=8;col.scale.set(1.3,17,1);scene.add(col);F.clip(.22,t=>{const k=t/.22;col.material.opacity=1-k;col.scale.x=1.3*(1-k*.7);},()=>soDrop(col));
+  soFlash(G.clone().add(new THREE.Vector3(0,.6,0)),Rw*1.1,'#ffffff',.16,1);
+  // crown (cyan blades) + dark petals behind it
+  const crown=soShards(x,y,g+.1,Rw*.32,9,[1.5*(R/140),2.3*(R/140)],[.05,.3]),dark=soShards(x,y,g+.05,Rw*.42,11,[1.8*(R/140),2.7*(R/140)],[.5,.9],true);
+  F.clip(.75,(t,dt)=>{soShardsTick(crown,t,dt,.45);soShardsTick(dark,t,dt,.55);},()=>{for(const s of crown)soDrop(s.g);for(const s of dark)soDrop(s.g);});
+  // side claws: thick zigzags snapping out sideways
+  const C=G.clone();C.y+=1.1;for(let i=0;i<5;i++){const an=i/5*6.283+rnd(-.3,.3),E=C.clone().add(new THREE.Vector3(Math.cos(an)*Rw*rnd(.55,.85),rnd(-.4,1.4),Math.sin(an)*Rw*rnd(.55,.85)));soBoltP(soJag(C,E,7,.9),.18,.22,.15,true);}
+  // ground: crack disc + branches in 2 waves
+  const cd=soDiscMesh(SO_CRACK_FS,10,72);soDiscSet(cd,x,y,R*1.05,.06);cd.material.uniforms.uP.value=rnd(0,50);scene.add(cd);
+  F.clip(1.1,t=>{const u=cd.material.uniforms;u.uT.value=Math.min(1.1,t*3.5+.12);u.uA.value=1-soEase((t-.45)/.65);},()=>soDrop(cd));
+  soGroundBranches(x,y,R,9,.24,.15,.1,true);later(.12,()=>soGroundBranches(x,y,R*.9,7,.2,.1,.1,false));
+  ring(x,y,'#5ce9ff',R,.35,g+.12);SHAPES_Q.push({k:'decal',x,y,col:'#000000',s1:R/34,life:4,op:.5});
+  soDebris(G,Rw,8,5);F.sparks(G,34,Rw*1.4,'#e9feff','#2bd6ff',{life:.9,size:1.4,g:.8});
+  FX.flashLight(x,y,g+2,'#7fe8ff',7,Rw*3.6,.4);
+  soBig(x,y,mine,3.5);if(soNear(x,y,700))screenRadial(x,y,g+1,.3,.3);if(mine)hitStop(.03);}
 
-// ---------------- Lightning Shield (2 spinning panels with lightning lines) + orb zone dome ----------------
-const SO_SH_FS=`uniform float uT,uA,uRx,uRy,uDome;uniform vec3 uC;varying vec2 vUv;
-float h1(float x){return fract(sin(x*127.1)*43758.5453);}
-float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
-void main(){vec2 q=vec2(vUv.x*uRx,vUv.y*uRy);float fy=fract(q.y),row=floor(q.y),st=floor(uT*12.);float d=1.;
-  for(int i=0;i<3;i++){float fi=float(i),s=row*13.1+fi*7.3+st*3.7;float y=.2+fi*.3+(n1(q.x*7.+s)-.5)*.22+(n1(q.x*23.+s*1.9)-.5)*.07;d=min(d,abs(fy-y));}
-  float bx=fract(q.x*2.5+n1(fy*5.+st)*.25);float vb=smoothstep(.015,0.,abs(bx-.5)-.0)*step(.55,h1(floor(q.x*2.5)+row*7.+st));d=min(d,mix(1.,.0,vb*.0));
-  float line=exp(-d*d*5200.)+exp(-d*d*260.)*.35+vb*.25;
-  float fx=uDome>.5?1.:smoothstep(0.,.22,vUv.x)*smoothstep(1.,.78,vUv.x),fyE=uDome>.5?smoothstep(1.,.75,vUv.y)*smoothstep(0.,.05,vUv.y):smoothstep(0.,.2,vUv.y)*smoothstep(1.,.8,vUv.y);
-  float fl=.75+.25*sin(uT*37.+q.x*9.);float a=(line*fl*1.1+.07+(uDome>.5?(1.-vUv.y)*.05:0.))*fx*fyE*uA;
-  gl_FragColor=vec4(uC*(1.+line*1.4),a);}`;
-function soShMat(rx,ry,dome){return new THREE.ShaderMaterial({uniforms:{uT:{value:0},uA:{value:0},uRx:{value:rx},uRy:{value:ry},uDome:{value:dome?1:0},uC:{value:new THREE.Color(.2,.85,1.25)}},
-  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:SO_SH_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false});}
-function soShieldMake(){const g=new THREE.Group(),mats=[];for(const k of [0,1]){const m=soShMat(1.6,1,0),me=new THREE.Mesh(new THREE.LatheGeometry(LG_SH.prof.map(([r,y])=>new THREE.Vector2(r*.92,y)),LG_SH.facets,k*Math.PI-LG_SH.arc/2,LG_SH.arc),m);me.renderOrder=7;me.frustumCulled=false;g.add(me);mats.push(m);}scene.add(g);return {g,mats};}
-function soShieldView(o,p,S,dt,now){const H=o.soShV||(o.soShV={k:0,z:0});const on=!!S&&S[7]>0,zone=on&&S[7]>=1000;
+// ---------------- Relay Shot (no dome): very bright branches shocking out all round the orb ----------------
+function soRelayFx(x,y,h,g,R,mine){const F=natFx(),Rw=R*S3,P=soW(x,y,h);
+  const wave=(n,len,w,life)=>{for(let i=0;i<n;i++){const d=new THREE.Vector3(rnd(-1,1),rnd(-.8,.9),rnd(-1,1)).normalize();soBranch(P.clone().addScaledVector(d,.25),P.clone().addScaledVector(d,Rw*len*rnd(.7,1.1)),12,Rw*.14,life,w,1,i%3===0);}};
+  wave(11,1,.15,.22);later(.08,()=>wave(8,.85,.11,.18));later(.17,()=>wave(6,.7,.08,.15));
+  soGroundBranches(x,y,R,10,.22,.08,.1,false);
+  for(let i=0;i<6;i++){const an=rnd(0,6.283),rr=R*rnd(.3,.9),E=soW(x+Math.cos(an)*rr,y+Math.sin(an)*rr,g+.05);soBranch(P,E,10,Rw*.12,.18,.13,1,true);}
+  soFlash(P,Rw*.45,'#9fdcff',.2,.7);soFlash(P,Rw*.18,'#ffffff',.1,1);
+  FX.flashLight(x,y,h,'#bfe8ff',6,Rw*3.8,.4);F.sparks(P,40,Rw*1.3,'#ffffff','#7fd8ff',{life:.9,size:1.5,g:.4});
+  if(soNear(x,y,700)){screenFlash('#cfefff',.12,.12);screenRadial(x,y,h,.45,.35);}soBig(x,y,mine,4.5);if(mine)hitStop(.05);}
+
+// ---------------- Lightning Shield: 2 spinning deep-blue panels with crisp lightning + crawling arcs; orb zone dome ----------------
+const SO_SH_FS=`uniform float uT,uA,uRx,uRy,uDome,uHit,uSeed;uniform vec3 uC;varying vec2 vUv;
+vec2 h2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}
+float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+vec2 vor(vec2 x){vec2 p=floor(x),f=fract(x);float d1=8.,d2=8.;vec2 c1=vec2(0),c2=vec2(0),r1=vec2(0),r2=vec2(0);
+  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 b=vec2(float(i),float(j)),r=b-f+h2(p+b);float d=dot(r,r);if(d<d1){d2=d1;c2=c1;r2=r1;d1=d;c1=p+b;r1=r;}else if(d<d2){d2=d;c2=p+b;r2=r;}}
+  return vec2(dot(.5*(r1+r2),normalize(r2-r1)),hs(c1+c2));}
+void main(){float st=floor(uT*11.);vec2 q=vec2(vUv.x*uRx,vUv.y*uRy)*2.+uSeed;q+=.07*sin(q.yx*17.+st);
+  vec2 v=vor(q+vec2(st*.37,st*.21)*.15);float keep=step(.5-.15*uHit,hs(vec2(v.y,st)));
+  float aa=fwidth(v.x),core=(1.-smoothstep(.008,.008+aa*1.5,v.x))*keep,glow=exp(-v.x*18.)*keep;
+  float ex=min(vUv.x,1.-vUv.x),ey=min(vUv.y,1.-vUv.y);
+  float bord=uDome>.5?0.:(1.-smoothstep(.0,.035+fwidth(ex),ex))+(1.-smoothstep(.0,.03+fwidth(ey),ey));
+  float fx=uDome>.5?1.:smoothstep(0.,.02,vUv.x)*smoothstep(1.,.98,vUv.x),fyE=uDome>.5?smoothstep(1.,.8,vUv.y)*smoothstep(0.,.04,vUv.y):1.;
+  float fl=.8+.2*sin(uT*41.+v.y*30.);
+  vec3 body=vec3(.02,.12,.62)*(1.+uHit),c=body+uC*glow*.7+vec3(1.4,1.8,2.)*(core*fl+bord*.8);
+  float a=(.28+glow*.45+core*fl+bord*.8+uHit*.25)*fx*fyE*uA;
+  gl_FragColor=vec4(c,clamp(a,0.,1.));}`;
+function soShMat(rx,ry,dome){return new THREE.ShaderMaterial({uniforms:{uT:{value:0},uA:{value:0},uRx:{value:rx},uRy:{value:ry},uDome:{value:dome?1:0},uHit:{value:0},uSeed:{value:rnd(0,40)},uC:{value:new THREE.Color(.25,.8,1.3)}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:SO_SH_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});}
+const SO_SHP=LG_SH.prof.map(([r,y])=>[r*.92,y]);
+function soShR(y){const P=SO_SHP;for(let i=1;i<P.length;i++)if(y<=P[i][1]){const k=(y-P[i-1][1])/(P[i][1]-P[i-1][1]);return lerp(P[i-1][0],P[i][0],clamp(k,0,1));}return P[P.length-1][0];}
+function soShieldMake(){const g=new THREE.Group(),mats=[];for(const k of [0,1]){const m=soShMat(1.6,1.1,0),me=new THREE.Mesh(new THREE.LatheGeometry(SO_SHP.map(([r,y])=>new THREE.Vector2(r,y)),24,k*Math.PI-LG_SH.arc/2,LG_SH.arc),m);me.renderOrder=7;me.frustumCulled=false;g.add(me);mats.push(m);}
+  const zr=soDiscMesh(SO_AURA_FS,6,72);scene.add(g);return {g,mats,zr};}
+// world point on panel k at (u across, y) — LatheGeometry: x = r·sinφ, z = r·cosφ, then the group's spin
+function soShPt(H,k,u,y){const g=H.p.g,phi=k*Math.PI-LG_SH.arc/2+LG_SH.arc*u,r=soShR(y)+.02;_soQ.set(r*Math.sin(phi),y,r*Math.cos(phi));return g.localToWorld(_soQ.clone());}
+function soShieldView(o,p,S,dt,now){const H=o.soShV||(o.soShV={k:0,z:0,hit:0,T:0});const on=!!S&&S[7]>0&&(!o.soShT0||now>o.soShT0),zone=on&&S[7]>=1000;
   let inZone=!zone;if(zone&&o.soV){const a=simOf(o.soV.pos),b=simOf(o.g.position);inZone=Math.hypot(a.x-b.x,a.y-b.y)<=LSHLD.v.r;}
-  H.k+=(((on&&inZone)?1:0)-H.k)*Math.min(1,dt*(on?10:6));H.z+=((zone?1:0)-H.z)*Math.min(1,dt*8);
-  if(!S&&H.k<.02&&H.z<.02){if(H.p){soDrop(H.p.g);H.p=null;}if(H.d){soDrop(H.d);H.d=null;}return;}
+  H.k+=(((on&&inZone)?1:0)-H.k)*Math.min(1,dt*(on?12:6));H.z+=((zone?1:0)-H.z)*Math.min(1,dt*8);H.hit=Math.max(0,H.hit-dt*5);
+  if(!S&&H.k<.02&&H.z<.02){if(H.p){soDrop(H.p.g);soDrop(H.p.zr);H.p=null;}if(H.d){soDrop(H.d.zr);soDrop(H.d);H.d=null;}return;}
   const t=now/1000;
   if(H.k>.02){if(!H.p)H.p=soShieldMake();soAdd(H.p.g);H.p.g.visible=o.g.visible!==false;H.p.g.position.copy(o.g.position);H.p.g.position.y+=LG_SH.y;H.p.g.rotation.y=t*LG_SH.spin;
-    const hit=o.soShHit&&now-o.soShHit<160?1.8:1;for(const m of H.p.mats){m.uniforms.uT.value=t%100;m.uniforms.uA.value=.75*H.k*hit;}}
-  else if(H.p){soDrop(H.p.g);H.p=null;}
-  if(H.z>.02&&o.soV){if(!H.d){H.d=new THREE.Mesh(soDomeGeo(),soShMat(9,3,1));H.d.renderOrder=7;H.d.frustumCulled=false;scene.add(H.d);}soAdd(H.d);
-    const q=simOf(o.soV.pos),Rw=LSHLD.v.r*S3;H.d.position.set(tx(q.x),GY(q.x,q.y),tz(q.y));H.d.scale.set(Rw,Rw*.62,Rw);H.d.rotation.y=t*.35;H.d.material.uniforms.uT.value=t%100;H.d.material.uniforms.uA.value=.55*H.z;}
-  else if(H.d){soDrop(H.d);H.d=null;}}
+    const pop=1+.1*Math.max(0,1-H.k*1.15);H.p.g.scale.set(pop,1,pop);H.p.g.updateMatrixWorld();
+    for(const m of H.p.mats){m.uniforms.uT.value=t%100;m.uniforms.uA.value=.85*H.k;m.uniforms.uHit.value=H.hit;}
+    // arcs crawling on the panels
+    H.T-=dt;if(H.T<=0&&H.k>.5){H.T=H.hit>.2?.025:.06;const k=Math.random()<.5?0:1,u0=rnd(.1,.9),P=[];for(let i=0;i<6;i++){const y=-.95+1.9*i/5;P.push(soShPt(H,k,clamp(u0+(i%2?rnd(.06,.16):-rnd(.06,.16)),0,1),y));}
+      soBoltP(P,rnd(.06,.1),.05,.02,Math.random()<.5);}
+    // ring at the feet
+    const me=simOf(o.g.position);soDiscSet(H.p.zr,me.x,me.y,LG_SH.r*1.05/S3,.06);soAdd(H.p.zr);const zu=H.p.zr.material.uniforms;zu.uT.value=t%100;zu.uA.value=.55*H.k;zu.uP.value=H.hit*.6;}
+  else if(H.p){soDrop(H.p.g);soDrop(H.p.zr);H.p=null;}
+  if(H.z>.02&&o.soV){if(!H.d){H.d=new THREE.Mesh(soDomeGeo(),soShMat(4,1.6,1));H.d.renderOrder=7;H.d.frustumCulled=false;H.d.zr=soDiscMesh(SO_AURA_FS,10,96);H.d.T=0;scene.add(H.d);scene.add(H.d.zr);}
+    soAdd(H.d);soAdd(H.d.zr);
+    const q=simOf(o.soV.pos),Rw=LSHLD.v.r*S3;H.d.position.set(tx(q.x),GY(q.x,q.y),tz(q.y));H.d.scale.set(Rw,Rw*.62,Rw);H.d.rotation.y=t*.3;const du=H.d.material.uniforms;du.uT.value=t%100;du.uA.value=.6*H.z;
+    soDiscSet(H.d.zr,q.x,q.y,LSHLD.v.r,.07);const zu=H.d.zr.material.uniforms;zu.uT.value=t%100;zu.uA.value=.8*H.z;
+    H.d.T-=dt;if(H.d.T<=0&&H.z>.5){H.d.T=.08;const a=rnd(0,6.283),e0=rnd(.1,1.2),P=[];for(let i=0;i<6;i++){const aa=a+i*rnd(.06,.12),e=clamp(e0+(i%2?.1:-.1),.05,1.4);P.push(new THREE.Vector3(H.d.position.x+Math.cos(aa)*Math.cos(e)*Rw*1.01,H.d.position.y+Math.sin(e)*Rw*.62*1.01,H.d.position.z+Math.sin(aa)*Math.cos(e)*Rw*1.01));}soBoltP(P,.09,.08,.05,Math.random()<.4);}}
+  else if(H.d){soDrop(H.d.zr);soDrop(H.d);H.d=null;}}
+// hit on a shielded player: flicker brighter + faster arcs (called from the 'hit' event, js/26)
+function soShieldHit(ev){const o=PM3.get(ev.id),H=o&&o.soShV;if(!H||H.k<.3)return;H.hit=1;const P=o.g.position.clone();P.y+=1.1;natFx().sparks(P,10,3,'#e9feff','#2bd6ff',{life:.4,size:1});}
 
 // ---------------- Aim laser (soft-edged, mostly blue) ----------------
 const SO_BEAM_FS=`uniform float uT,uA;varying vec2 vUv;
@@ -199,47 +368,72 @@ function soBeamGeo(){if(_soBeamG)return _soBeamG;const a=new THREE.PlaneGeometry
   const g=new THREE.BufferGeometry(),pa=a.attributes.position.array,pb=b.attributes.position.array,P=new Float32Array(pa.length*2),U=new Float32Array(a.attributes.uv.array.length*2);
   P.set(pa);P.set(pb,pa.length);U.set(a.attributes.uv.array);U.set(b.attributes.uv.array,a.attributes.uv.array.length);const ia=Array.from(a.index.array),n=a.attributes.position.count;
   g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(ia.concat(ia.map(i=>i+n)));g.userData.keep=true;_soBeamG=g;return g;}
-function soLaserFx(A,B,relay){const F=natFx(),u={uT:{value:0},uA:{value:1}},mat=new THREE.ShaderMaterial({uniforms:u,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:SO_BEAM_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false});
+function soLaserFx(A,B){const F=natFx(),u={uT:{value:0},uA:{value:1}},mat=new THREE.ShaderMaterial({uniforms:u,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:SO_BEAM_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false});
   const m=new THREE.Mesh(soBeamGeo(),mat),L=A.distanceTo(B);m.position.copy(A);m.lookAt(B);m.frustumCulled=false;m.renderOrder=9;scene.add(m);
   F.clip(.4,t=>{const k=t/.4,w=1.15*(1-soEase(k))+.08;m.scale.set(w,w,L);u.uT.value=t;u.uA.value=1-k*k;},()=>{scene.remove(m);mat.dispose();});
-  soBoltP(soJag(A,B,12,.5),.1,.045,.35);const s=soSprite(1.6,'#3f9dff',1);s.position.copy(A);scene.add(s);F.clip(.18,t=>{s.material.opacity=1-t/.18;},()=>soDrop(s));}
+  soBranch(A,B,14,.5,.1,.05,3);soFlash(A,1.8,'#3f9dff',.18,1);}
+
+// ---------------- Lightning Line (BA, orb outside): forked line, muzzle flash at the hand, impact at the end ----------------
+function soLineFx(A,B,hit,mine){const F=natFx(),L=A.distanceTo(B),d=B.clone().sub(A).normalize();
+  const P=soJag(A,B,14,Math.min(.7,L*.06));soBoltP(P,.14,.13,.25,true);soBoltP(soJag(A,B,10,Math.min(1,L*.09)),.1,.05,.4);
+  for(let i=0;i<3;i++){const S=P[Math.floor(rnd(6,12))],side=new THREE.Vector3(rnd(-1,1),rnd(-.5,.8),rnd(-1,1)).normalize();soBoltP(soJag(S,S.clone().addScaledVector(d.clone().multiplyScalar(.7).add(side).normalize(),L*rnd(.1,.2)),6,.3),.1,.05,.15,Math.random()<.5);}
+  soFlash(A,1.1,'#bff6ff',.12,1);F.sparks(A,8,2.5,'#e9feff','#2bd6ff',{life:.3,size:.8});
+  soFlash(B,1.6,'#ffffff',.14,1);for(let i=0;i<4;i++){const e=new THREE.Vector3(rnd(-1,1),rnd(-.3,1),rnd(-1,1)).normalize();soBoltP(soJag(B,B.clone().addScaledVector(e,rnd(.6,1.2)),5,.25),.09,.05,.1,true);}
+  F.sparks(B,hit?18:10,4,'#e9feff','#2bd6ff',{life:.55,size:1.1});soLight(B,'#3fd6ff',2,6,.15);
+  if(mine)screenKick(.25);}
 
 // ---------------- events ----------------
-const SO_EV=new Set(['sothrow','soblink','sohit','soline','soshot','soboom','sorecall','sohome','sovwind','sovboom','sotp','soaura','sopulse','soshon','soaim','solaser','sorelayb']);
-function soGlitchAt(P){const F=natFx(),g=new THREE.Group();g.position.copy(P);for(let i=0;i<6;i++){const s=soSprite(1,'#8ff6ff',.9);g.add(s);}scene.add(g);
-  F.clip(.18,t=>{for(const s of g.children){s.visible=Math.random()<.75;s.position.set(rnd(-.5,.5),rnd(-.3,.3),rnd(-.2,.2));s.scale.set(rnd(.5,1.3),rnd(.04,.12),1);s.material.opacity=.9*(1-t/.18);}},()=>soDrop(g));}
+const SO_EV=new Set(['sothw','solnw','soshw','sotpw','sothrow','soblink','sohit','soline','soshot','soboom','sorecall','sohome','sovwind','sovboom','sotp','soaura','sopulse','soshon','soaim','solaser','sorelayb']);
+function soGlitchAt(P,big){const F=natFx(),g=new THREE.Group();g.position.copy(P);for(let i=0;i<(big?10:6);i++){const s=soSprite(1,'#8ff6ff',.9);g.add(s);}scene.add(g);const L=big?.26:.18;
+  F.clip(L,t=>{for(const s of g.children){s.visible=Math.random()<.75;s.position.set(rnd(-.5,.5)*(big?2:1),rnd(-.3,.3)*(big?3:1),rnd(-.2,.2));s.scale.set(rnd(.5,1.3)*(big?1.6:1),rnd(.04,.12),1);s.material.opacity=.9*(1-t/L);}},()=>soDrop(g));}
+// parked orb answers a skill press with a bob + burst
+function soParkPulse(o){if(!o||!o.soV||o.soV.m!==3)return false;o.soPB=SO_NOW;soOrbBurstFx(o.soV.pos.clone(),1.1,5,.08,.08);return true;}
+function soAct(o,k,T){if(o&&o.soV&&o.soV.m===0)o.soAct={k,t0:SO_NOW,T};}
 function stormOrbEfx(ev){if(!SO_EV.has(ev.z))return false;
-  const F=natFx(),x=ev.x,y=ev.y,H=ev.h??1,o=ev.id!=null?PM3.get(ev.id):null,mine=ev.id===NET.myId,me=myPos(),near=!me||Math.hypot(x-me.x,y-me.y)<1100;
+  const F=natFx(),x=ev.x,y=ev.y,H=ev.h??1,o=ev.id!=null?PM3.get(ev.id):null,mine=ev.id===NET.myId,near=soNear(x,y);
   switch(ev.z){
-    case 'sothrow':if(o){o.soFl={A:o.soV&&o.soV.has?o.soV.pos.clone():soW(x,y,H),B:soW(ev.x2,ev.y2,ev.h2),t0:SO_NOW,T:ev.T||.44,k:1};skAnim({id:ev.id,s:'so_ba_throw'});}
-      if(near)snd('whoosh',{x,y,vol:.45});break;
-    case 'soblink':soGlitchAt(soW(x,y,H));if(o&&o.soV){o.soV.gl=.16;o.soV.hist.length=0;o.soFl=null;}if(near)snd('zap',{x,y,vol:.25});break;
-    case 'sohit':{const A=soW(ev.x2,ev.y2,ev.h2),B=soW(x,y,H);soBoltP(soJag(A,B,8,.35),.1,.07,.18);F.sparks(B,10,3.5,'#e9feff','#2bd6ff',{life:.6,size:1});FX.flashLight(x,y,H,'#3fd6ff',1.4,5,.12);if(near)snd('zap',{x,y,vol:.3});break;}
-    case 'soline':{let A=soW(x,y,H);if(o){o.g.updateMatrixWorld(true);A=o.tip.getWorldPosition(new THREE.Vector3());skAnim({id:ev.id,s:'so_ba_line'});}const B=soW(ev.x2,ev.y2,ev.h2);
-      soBoltP(soJag(A,B,12,.6),.13,.11,.32);soBoltP(soJag(A,B,10,.9),.09,.05,.45);FX.flashSprite(ev.x2,ev.y2,ev.h2,'#7fefff',.16,.8,.08,1);if(ev.t)F.sparks(B,12,4,'#e9feff','#2bd6ff',{life:.6});
-      if(near)snd('zap',{x,y,vol:.45});break;}
-    case 'soshot':if(o){const A=o.soV&&o.soV.has?o.soV.pos.clone():soW(x,y,H),B=soW(ev.x2,ev.y2,ev.h2);o.soFl={A,B,t0:SO_NOW,T:Math.max(.08,A.distanceTo(B)/(SOV.shotSp*S3)),k:2};}
-      if(near){snd('whoosh',{x,y,vol:.6});snd('zap',{x,y,vol:.3});}break;
-    case 'soboom':soDome(x,y,ev.g??Math.max(0,H-1),ev.r||140,'shot');if(near){snd('boom',{x,y,vol:.45});snd('zap',{x,y,vol:.5});}if(me&&Math.hypot(x-me.x,y-me.y)<400)shake(2.5);break;
-    case 'sorecall':if(o){o.soFl=null;if(o.soV)o.soV.ret=1;}FX.flashSprite(x,y,H,'#7fefff',.2,1.2,.1,1);if(near)snd('whoosh',{x,y,vol:.35});break;
-    case 'sohome':if(o&&o.soV){o.soV.gl=.1;o.soV.ret=0;}FX.flashSprite(x,y,H,'#bff8ff',.15,.9,.08,1);break;
-    case 'sovwind':if(o){o.soOvW={P:soW(x,y,H),t0:SO_NOW,T:ev.T||.35};}{const P=soW(x,y,H);for(let i=0;i<14;i++){const d=new THREE.Vector3(rnd(-1,1),rnd(-.4,1),rnd(-1,1)).normalize().multiplyScalar(rnd(2,3.5));later(i*.018,()=>soBoltP(soJag(P.clone().add(d),P,6,.35),.06,.05,.12));}}
+    case 'sothw':soAct(o,'thw',ev.T||.14);skAnim({id:ev.id,s:'so_ba_throw'});break;
+    case 'solnw':skAnim({id:ev.id,s:'so_ba_line'});soParkPulse(o);break;
+    case 'soshw':soAct(o,'shw',ev.T||.35);if(near)snd('whoosh',{x,y,vol:.35});break;
+    case 'sotpw':if(o){const P1=soW(x,y,ev.h2??H+2.4);o.soTpP={t0:SO_NOW,T:ev.T||.5};o.caN=null;o.soTpW={P0:o.soV&&o.soV.has?o.soV.pos.clone():soW(x,y,H),P1,t0:SO_NOW,T:ev.T||.5};
+        for(let i=0;i<16;i++){const d=new THREE.Vector3(rnd(-1,1),rnd(-.5,1),rnd(-1,1)).normalize().multiplyScalar(rnd(2,3.5));later(i*.025,()=>soBoltP(soJag(P1.clone().add(d),P1,6,.4),.07,.06,.12,i%2===0));}}
+      FX.flashLight(x,y,H+1,'#3fd6ff',3,8,.5);if(near)snd('zap',{x,y,vol:.55});break;
+    case 'sothrow':if(o){o.soFl={A:o.soV&&o.soV.has?o.soV.pos.clone():soW(x,y,H),B:soW(ev.x2,ev.y2,ev.h2),t0:SO_NOW,T:ev.T||.44,k:1};o.soAct=null;
+        const P=o.soFl.A;soFlash(P,1.2,'#bff6ff',.12,1);soOrbBurstFx(P,.9,3,.07,.07);}
+      if(near){snd('whoosh',{x,y,vol:.5});snd('zap',{x,y,vol:.25});}if(mine)screenKick(.15);break;
+    case 'soblink':soGlitchAt(soW(x,y,H));if(o&&o.soV){o.soV.gl=.16;o.soV.hist.length=0;o.soFl=null;const P=soLocal(o,SO_HELD);soGlitchAt(P);soFlash(P,.9,'#bff6ff',.12,1);}if(near)snd('zap',{x,y,vol:.3});break;
+    case 'sohit':{const A=soW(ev.x2,ev.y2,ev.h2),B=soW(x,y,H);soBranch(A,B,8,.35,.1,.08,1,true);F.sparks(B,12,3.5,'#e9feff','#2bd6ff',{life:.6,size:1});FX.flashLight(x,y,H,'#3fd6ff',1.6,5,.12);if(mine)screenKick(.18);if(near)snd('zap',{x,y,vol:.3});break;}
+    case 'soline':{let A=soW(x,y,H);if(o){o.g.updateMatrixWorld(true);A=o.tip.getWorldPosition(new THREE.Vector3());}soLineFx(A,soW(ev.x2,ev.y2,ev.h2),ev.t,mine);
+      if(near)snd('zap',{x,y,vol:.5});break;}
+    case 'soshot':if(o){const A=o.soV&&o.soV.has?o.soV.pos.clone():soW(x,y,H),B=soW(ev.x2,ev.y2,ev.h2);o.soAct=null;o.soFl={A,B,t0:SO_NOW,T:Math.max(.08,A.distanceTo(B)/(SOV.shotSp*S3)),k:2};soFlash(A,1.4,'#bff6ff',.14,1);soOrbBurstFx(A,1,4,.08,.08);}
+      if(near){snd('whoosh',{x,y,vol:.6});snd('zap',{x,y,vol:.3});}if(mine)screenKick(.2);break;
+    case 'soboom':if(o)o.soFl=null;soStrike(x,y,ev.g??Math.max(0,H-1),ev.r||140,mine);if(near){snd('boom',{x,y,vol:.55});snd('zap',{x,y,vol:.7});}break;
+    case 'sorecall':if(o){o.soFl=null;if(o.soV)o.soV.ret=1;}soFlash(soW(x,y,H),1.2,'#7fefff',.15,1);soOrbBurstFx(soW(x,y,H),1,4,.08,.07);if(near)snd('whoosh',{x,y,vol:.35});break;
+    case 'sohome':if(o&&o.soV){o.soV.gl=.1;o.soV.ret=0;}soFlash(soW(x,y,H),.9,'#bff8ff',.12,1);break;
+    case 'sovwind':if(o){o.soOvW={P:soW(x,y,H),t0:SO_NOW,T:ev.T||.35};}{const P=soW(x,y,H);for(let i=0;i<14;i++){const d=new THREE.Vector3(rnd(-1,1),rnd(-.4,1),rnd(-1,1)).normalize().multiplyScalar(rnd(2,3.5));later(i*.018,()=>soBoltP(soJag(P.clone().add(d),P,6,.35),.06,.05,.12,i%2===0));}}
       FX.flashLight(x,y,H,'#3fd6ff',2.5,8,.35);if(near)snd('zap',{x,y,vol:.5});break;
-    case 'sovboom':if(o)o.soOvW=null;soDome(x,y,H,ev.r||220,'ov',ev.oh);if(near){snd('boom',{x,y,vol:.7});snd('zap',{x,y,vol:.7});}if(me&&Math.hypot(x-me.x,y-me.y)<500)shake(mine?5:3.5);break;
-    case 'sotp':{const A=soW(x,y,H+1),B=soW(ev.x2,ev.y2,ev.h2+1);soGlitchAt(A);soGlitchAt(B);for(let i=0;i<3;i++)soBoltP(soJag(A,B,12,.6+i*.3),.16,i?.06:.16,.3);
+    case 'sovboom':if(o)o.soOvW=null;soDome(x,y,H,ev.r||220,ev.tp);if(near){snd('boom',{x,y,vol:ev.tp?.95:.7});snd('zap',{x,y,vol:.7});}
+      if(ev.tp){   // teleport arrival: very hard impact (impact frame, flash, radial blur, big shake, hit-stop) + sky bolts into the centre
+        if(soNear(x,y,800)){impactFrame(.85,x,y,H+1.2,.2);screenFlash('#e4fbff',.28,.12);screenRadial(x,y,H+1,.7,.45);}soBig(x,y,mine,9);if(mine)hitStop(.08);
+        const G=soW(x,y,H+.05);for(let i=0;i<3;i++)later(i*.05,()=>soBranch(G.clone().add(new THREE.Vector3(rnd(-2,2),16,rnd(-2,2))),G,14,1.6,.16,.45,2,true));
+        later(.06,()=>ring(x,y,'#bff6ff',(ev.r||220)*1.35,.45,H+.15));}
+      else{soBig(x,y,mine,5);if(mine)hitStop(.04);if(soNear(x,y,700))screenRadial(x,y,H+1,.35,.3);}break;
+    case 'sotp':{const A=soW(x,y,H+1),B=soW(ev.x2,ev.y2,ev.h2+1);soGlitchAt(A,1);soGlitchAt(B,1);for(let i=0;i<3;i++)soBoltP(soJag(A,B,12,.6+i*.3),.16,i?.06:.18,.3,i===0);
       const s=soSprite(1,'#7fefff',.8);s.position.copy(A).lerp(B,.5);s.scale.set(A.distanceTo(B),.5,1);scene.add(s);F.clip(.2,t=>{s.material.opacity=.8*(1-t/.2);},()=>soDrop(s));
-      if(o&&o.soV){o.soV.gl=.2;o.soV.hist.length=0;}if(near)snd('whoosh',{x,y,vol:.6});break;}
-    case 'soaura':if(o&&o.soAu)o.soAu.pulse=1;soAuraPulse(x,y,ev.r||280);if(ev.o&&o&&o.soV){const q=simOf(o.soV.pos);soAuraPulse(q.x,q.y,ev.r||280);}if(near)snd('zap',{x,y,vol:.5});break;
+      if(o){o.soTpP=null;o.soTpW=null;o.soTpA=SO_NOW;if(o.soV){o.soV.gl=.2;o.soV.hist.length=0;}}if(near)snd('whoosh',{x,y,vol:.6});break;}
+    case 'soaura':if(o){if(o.soAu)o.soAu.t0=SO_NOW+330;soAct(o,'aura',.9);}{const P=ev.o&&o&&o.soV?simOf(o.soV.pos):null;soParkPulse(o);
+        later(.33,()=>{if(o&&o.soAu)o.soAu.pulse=1;soAuraPulse(x,y,ev.r||280);if(P)soAuraPulse(P.x,P.y,ev.r||280);if(mine)screenKick(.2);if(near)snd('zap',{x,y,vol:.55});});}break;
     case 'sopulse':if(o&&o.soAu)o.soAu.pulse=1;soAuraPulse(x,y,ev.r||280);if(ev.o)soAuraPulse(ev.o[0],ev.o[1],ev.r||280);if(near)snd('zap',{x,y,vol:.3});break;
-    case 'soshon':{const P=o?o.g.position.clone():soW(x,y,H);P.y+=1.1;F.sparks(P,24,4,'#e9feff','#2bd6ff',{life:.6});FX.flashLight(x,y,H+1,'#3fd6ff',2.5,8,.3);
-      if(ev.o){ring(ev.o[0],ev.o[1],'#5ce9ff',ev.r||200,.45,ev.o[2]+.15);soAuraPulse(ev.o[0],ev.o[1],(ev.r||200)*.9);}if(near)snd('buff',{x,y,vol:.5});break;}
-    case 'soaim':if(o&&o.soV)o.soV.gl=.12;FX.flashLight(x,y,H+2,'#3fd6ff',2,6,.25);if(mine)snd('zap',{x,y,vol:.35});break;
-    case 'solaser':{let A=soW(x,y,H);if(o&&o.soV&&o.soV.has&&!ev.rl&&(VIEW.cur?.P.find(q=>q.id===ev.id)?.so?.[0]??1)===0)A=o.soV.pos.clone();else if(o){o.g.updateMatrixWorld(true);A=o.tip.getWorldPosition(new THREE.Vector3());}
-      const B=soW(ev.x2,ev.y2,ev.h2);soLaserFx(A,B,ev.rl);if(o)skAnim({id:ev.id,s:'so_aimshot'});
+    case 'soshon':if(o){o.soShT0=SO_NOW+360;soAct(o,'shield',.55);soParkPulse(o);}
+      later(.36,()=>{const P=o?o.g.position.clone():soW(x,y,H);P.y+=1.1;F.sparks(P,26,4,'#e9feff','#2bd6ff',{life:.6});soFlash(P,2.6,'#7fe8ff',.2,.9);FX.flashLight(x,y,H+1,'#3fd6ff',3,8,.3);
+        if(ev.o){ring(ev.o[0],ev.o[1],'#5ce9ff',ev.r||200,.45,ev.o[2]+.15);soAuraPulse(ev.o[0],ev.o[1],(ev.r||200)*.9);}if(near)snd('buff',{x,y,vol:.5});});break;
+    case 'soaim':if(o&&o.soV){o.soV.gl=.12;soParkPulse(o);}FX.flashLight(x,y,H+2,'#3fd6ff',2,6,.25);if(mine)snd('zap',{x,y,vol:.35});break;
+    case 'solaser':{let A=soW(x,y,H);if(o&&o.soV&&o.soV.has&&!ev.rl&&o.soV.m===0)A=o.soV.pos.clone();else if(o){o.g.updateMatrixWorld(true);A=o.tip.getWorldPosition(new THREE.Vector3());}
+      const B=soW(ev.x2,ev.y2,ev.h2);soLaserFx(A,B);if(o)o.soRec=SO_NOW;
       if(ev.rl){if(o)o.soRel={t0:SO_NOW,T:ev.T||.3};F.sparks(B,16,3,'#f1f0ff','#7d8bff',{life:.5});}
-      else{const R=ev.r||120;ring(ev.x2,ev.y2,'#4fb8ff',R,.35,Math.max(.15,ev.h2-1));for(let i=0;i<7;i++){const an=i/7*6.283;soBoltP(soJag(B,soW(ev.x2+Math.cos(an)*R*rnd(.6,1),ev.y2+Math.sin(an)*R*rnd(.6,1),Math.max(.1,ev.h2-1)),7,.5),.14,.07,.2);}
+      else{const R=ev.r||120;ring(ev.x2,ev.y2,'#4fb8ff',R,.35,Math.max(.15,ev.h2-1));for(let i=0;i<7;i++){const an=i/7*6.283;soBranch(B,soW(ev.x2+Math.cos(an)*R*rnd(.6,1),ev.y2+Math.sin(an)*R*rnd(.6,1),Math.max(.1,ev.h2-1)),7,.5,.14,.08,1,true);}
         F.sparks(B,22,5,'#dff6ff','#2a7dff',{life:.7});FX.flashLight(ev.x2,ev.y2,ev.h2,'#3f9dff',3.5,12,.3);}
-      if(near){snd('zap',{x,y,vol:.8});snd('whoosh',{x,y,vol:.4});}if(mine)shake(2);break;}
-    case 'sorelayb':soDome(x,y,ev.g??Math.max(0,H-1.2),ev.r||200,'relay');if(near){snd('boom',{x,y,vol:.75});snd('zap',{x,y,vol:.7});}if(me&&Math.hypot(x-me.x,y-me.y)<500)shake(4);break;
+      if(near){snd('zap',{x,y,vol:.8});snd('whoosh',{x,y,vol:.4});}if(mine){shake(2);screenKick(.3);}break;}
+    case 'sorelayb':soRelayFx(x,y,H,ev.g??Math.max(0,H-1.2),ev.r||200,mine);if(near){snd('boom',{x,y,vol:.75});snd('zap',{x,y,vol:.8});}break;
   }
   return true;}

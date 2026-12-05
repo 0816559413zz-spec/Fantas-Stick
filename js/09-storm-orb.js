@@ -7,7 +7,7 @@
 // =====================================================================
 const SORB_ON=true;
 const SOV=PATHS[2].sov={
-  throwR:400,throwSp:900,throwW:70,throwDmg:8,throwSlow:.8,throwSlowT:1,throwCd:.1,   // BA with the orb (slow = speed factor: .8 = 20% slower)
+  throwWind:.14,lineWind:.1,shotWind:.35,tpWind:.5,tpRise:2.4,throwHold:.22,throwR:400,throwSp:900,throwW:70,throwDmg:8,throwSlow:.8,throwSlowT:1,throwCd:.1,   // BA with the orb (slow = speed factor: .8 = 20% slower)
   lineCd:.8,lineR:600,lineDmg:10,lineSlow:.85,lineSlowT:.8,lineW:28,                   // BA with the orb outside (hitscan lightning line)
   park:8,homeSp:2200,shotSp:1500,                                                      // parked time, fly-home speed, Orb Shot fly speed
   h0:1.55                                                                               // orb height above the feet (shoulder)
@@ -43,18 +43,24 @@ function soHome(p,blink){const so=soState(p),s=soShoulder(p);
   so.m=4;so.t=0;emit({k:'efx',z:'sorecall',x:SO_R(so.x),y:SO_R(so.y),h:SO_R1(so.h),id:p.id});}
 // ---------- per tick (from stormTick, js/08) ----------
 function stormOrbTick(p,dt){
-  if(!p.alive||p.downed){if(p.so&&p.so.m!==0){p.so.m=0;p.so.hit=null;}p.soAim=null;p.soOv=null;p.soAura=null;p.soSh=null;p.soRel=null;return;}
+  if(!p.alive||p.downed){if(p.so&&p.so.m!==0){p.so.m=0;p.so.hit=null;}p.soAim=null;p.soOv=null;p.soAura=null;p.soSh=null;p.soRel=null;p.soThW=null;p.soShW=null;p.soTp=null;p.soLnW=null;return;}
   const so=soState(p);
+  const busy=p.stun>0||p.frz>0;
+  if(p.soThW){p.soThW.t-=dt;if(busy)p.soThW=null;else if(p.soThW.t<=0){p.soThW=null;soThrow(p);}}   // BA wind-up (orb pulls back) → throw
+  if(p.soLnW){p.soLnW.t-=dt;if(busy)p.soLnW=null;else if(p.soLnW.t<=0){p.soLnW=null;soLine(p);}}
+  if(p.soShW){p.soShW.t-=dt;if(busy)p.soShW=null;else if(p.soShW.t<=0){p.soShW=null;soShotFire(p);}}   // Orb Shot wind-up (orb circles the body) → fire
+  if(p.soTp)soTpTick(p,dt,busy);
   if(so.m===0&&!p.soOv){const s=soShoulder(p);so.x=s.x;so.y=s.y;so.h=s.h;}
+  else if(so.m===1&&so.hd>0){so.hd-=dt;if(so.hd<=0){so.hd=0;soHome(p,true);p.cd.basic=Math.max(p.cd.basic||0,SOV.throwCd);}}   // at max range: shock around for a moment, then blink home
   else if(so.m===1){   // BA throw: shock everyone near the path once, blink home at the end
     const x0=so.x,y0=so.y,h0=so.h,end=soFly(so,dt);
     for(const {t} of soSegFoes(p.team,x0,y0,h0,so.x,so.y,so.h,SOV.throwW)){if(so.hit.has(t))continue;so.hit.add(t);p.baHit=1;
       if(aoeHit(p,t,SOV.throwDmg,t=>addSlow(t,SOV.throwSlow,SOV.throwSlowT)))emit({k:'efx',z:'sohit',x:SO_R(t.x),y:SO_R(t.y),h:SO_R1(cH(t)),x2:SO_R(so.x),y2:SO_R(so.y),h2:SO_R1(so.h),id:p.id});p.baHit=0;}
-    if(end){soHome(p,true);p.cd.basic=Math.max(p.cd.basic||0,SOV.throwCd);}
+    if(end)so.hd=SOV.throwHold;
   }else if(so.m===2){   // Orb Shot flight → burst → park
     if(soFly(so,dt)){so.m=3;so.t=SOV.park;soBurst(p,so.x,so.y,so.h,OSHOT.v.r,OSHOT.v.dmg);
       emit({k:'efx',z:'soboom',x:SO_R(so.x),y:SO_R(so.y),h:SO_R1(so.h),g:SO_R1(groundH(so.x,so.y,so.h)),r:OSHOT.v.r,id:p.id});}
-  }else if(so.m===3){so.t-=dt;if(so.t<=0)soHome(p,false);}
+  }else if(so.m===3){so.t-=dt;if(p.soTp)so.t=Math.max(so.t,.5);if(so.t<=0)soHome(p,false);}
   else if(so.m===4){const s=soShoulder(p),dx=s.x-so.x,dy=s.y-so.y,dh=(s.h-so.h)*20,L=Math.hypot(dx,dy,dh),st=SOV.homeSp*dt;
     if(L<=st+4){so.m=0;so.x=s.x;so.y=s.y;so.h=s.h;emit({k:'efx',z:'sohome',x:SO_R(s.x),y:SO_R(s.y),h:SO_R1(s.h),id:p.id});}
     else{so.x+=dx/L*st;so.y+=dy/L*st;so.h+=dh/L*st/20;}}
@@ -66,18 +72,24 @@ function stormOrbTick(p,dt){
     emit({k:'efx',z:'sorelayb',x:SO_R(r.x),y:SO_R(r.y),h:SO_R1(r.h),g:SO_R1(groundH(r.x,r.y,r.h)),r:AIMM.v.relayR,id:p.id});}}
 }
 // ---------- basic attack ----------
-function stormOrbBasic(p,inp,dt,setCd){
-  const so=soState(p),prevSh=p.soShPrv;p.soShPrv=inp.sh;
-  if(p.soOv)return;   // Overload wind-up: hands busy
-  if(p.soAim&&inp.sh&&!prevSh&&!p.soAim.shot){soLaser(p);return;}   // Aim Mode: right click = the special laser (normal BA still works)
-  if(!inp.fire||p.cd.basic>0)return;
-  if(so.m===0){   // Orb Throw
+function soThrow(p){const so=soState(p);if(so.m!==0)return;
     const s=soShoulder(p),a=soAimPt(p,SOV.throwR),d=Math.hypot(a.x-s.x,a.y-s.y)||1,R=SOV.throwR,ex=s.x+(a.x-s.x)/d*R,ey=s.y+(a.y-s.y)/d*R;
     const eh=clamp(s.h+(soAimH(p,s.h)-s.h)*R/Math.max(d,60),(p.z||0)+.3,(p.z||0)+7);
-    so.m=1;so.hit=new Set();soAim3(so,s.x,s.y,s.h,ex,ey,eh,SOV.throwSp);
-    emit({k:'efx',z:'sothrow',x:SO_R(s.x),y:SO_R(s.y),h:SO_R1(s.h),x2:SO_R(ex),y2:SO_R(ey),h2:SO_R1(eh),T:Math.round(so.d/SOV.throwSp*100)/100,id:p.id});
-    setCd('basic',SOV.throwCd);
-  }else if(so.m===3){   // Lightning Line (orb outside)
+    so.m=1;so.hd=0;so.hit=new Set();soAim3(so,s.x,s.y,s.h,ex,ey,eh,SOV.throwSp);
+    emit({k:'efx',z:'sothrow',x:SO_R(s.x),y:SO_R(s.y),h:SO_R1(s.h),x2:SO_R(ex),y2:SO_R(ey),h2:SO_R1(eh),T:Math.round(so.d/SOV.throwSp*100)/100,id:p.id});}
+
+function stormOrbBasic(p,inp,dt,setCd){
+  const so=soState(p),prevSh=p.soShPrv;p.soShPrv=inp.sh;
+  if(p.soOv||p.soThW||p.soShW||p.soTp||p.soLnW)return;   // wind-ups: hands busy
+  if(p.soAim&&inp.sh&&!prevSh&&!p.soAim.shot){soLaser(p);return;}   // Aim Mode: right click = the special laser (normal BA still works)
+  if(!inp.fire||p.cd.basic>0)return;
+  if(so.m===0){   // Orb Throw: short wind-up (orb pulls back behind the shoulder), then soThrow
+    p.soThW={t:SOV.throwWind};emit({k:'efx',z:'sothw',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),T:SOV.throwWind,id:p.id});setCd('basic',SOV.throwWind+SOV.throwCd);
+  }else if(so.m===3){   // Lightning Line (orb outside): tiny wind-up (hand pulls back), then soLine
+    p.soLnW={t:SOV.lineWind};emit({k:'efx',z:'solnw',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),T:SOV.lineWind,id:p.id});setCd('basic',SOV.lineCd);
+  }
+}
+function soLine(p){const so=soState(p);if(so.m!==3)return;
     const h=(p.z||0)+1.35,a=p.ang,c=Math.cos(a),sn=Math.sin(a);let len=windBlockLen(p.team,p.x,p.y,a,SOV.lineR,h);
     const ah=soAimH(p,h),dh=(ah-h)/Math.max(60,Math.hypot((p.inp?.ax??p.x)-p.x,(p.inp?.ay??p.y)-p.y));   // metres per sim unit
     const w=bldRay(p.x,p.y,h,p.x+c*len,p.y+sn*len,h+dh*len);if(w)len*=w.t;
@@ -85,8 +97,6 @@ function stormOrbBasic(p,inp,dt,setCd){
     const L=soSegFoes(p.team,p.x,p.y,h,ex,ey,eh,SOV.lineW);
     if(L.length){hitT=L[0].t;ex=hitT.x;ey=hitT.y;eh=cH(hitT);p.baHit=1;aoeHit(p,hitT,SOV.lineDmg,t=>addSlow(t,SOV.lineSlow,SOV.lineSlowT));p.baHit=0;}
     emit({k:'efx',z:'soline',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(h),x2:SO_R(ex),y2:SO_R(ey),h2:SO_R1(eh),t:hitT?1:0,id:p.id});
-    setCd('basic',SOV.lineCd);
-  }
 }
 PBASIC[2].tick=stormOrbBasic;PBASIC[2].dash=null;PBASIC[2].hit=function(pr,t){damage(t,pr.dmg,pr.owner,'proj');};
 PBASIC[2].n='ขว้างออร์บ / เส้นสายฟ้า';
@@ -97,19 +107,22 @@ PBASIC[2].shd='ไม่มีโล่คลิกขวา — ใน Aim Mode
 const OSHOT=defSpell(2,{id:'orbshot',v:{range:600,r:140,dmg:15},vn:{range:'ระยะยิง',r:'รัศมีระเบิด',dmg:'ดาเมจระเบิด'},role:'damage',n:'Orb Shot',ic:'🔵',cd:10,
   d:'ออร์บอยู่กับตัว: ยิงออร์บไปจุดเล็ง (ไกล 600) ระเบิด 1 ครั้ง r140 15 ดาเมจ แล้วค้างอยู่ตรงนั้น 8 วิ (ไม่ช็อต) • ออร์บอยู่ข้างนอก: กดอีกครั้ง = ดึงออร์บกลับ',fx:'ไม่มี slow',
   toggle(p){if(SORB_ON&&soOut(p)){soHome(p,false);return true;}return false;},
-  cast(p,S){const so=soState(p);if(so.m!==0||p.soOv)return false;const s=soShoulder(p),a=soAimPt(p,S.v.range);
-    const eh=Math.max(groundH(a.x,a.y,(p.z||0)+2)+.9,soAimH(p,(p.z||0)+1)-.0);
+  cast(p,S){const so=soState(p);if(so.m!==0||p.soOv||p.soThW||p.soShW||p.soTp)return false;p.soShW={t:SOV.shotWind};emit({k:'efx',z:'soshw',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),T:SOV.shotWind,id:p.id});}});
+function soShotFire(p){const so=soState(p),S=OSHOT;if(so.m!==0)return;const s=soShoulder(p),a=soAimPt(p,S.v.range);    const eh=Math.max(groundH(a.x,a.y,(p.z||0)+2)+.9,soAimH(p,(p.z||0)+1)-.0);
     so.m=2;soAim3(so,s.x,s.y,s.h,a.x,a.y,Math.min(eh,(p.z||0)+8),SOV.shotSp);
-    emit({k:'efx',z:'soshot',x:SO_R(s.x),y:SO_R(s.y),h:SO_R1(s.h),x2:SO_R(so.x+so.vx*so.d/SOV.shotSp),y2:SO_R(so.y+so.vy*so.d/SOV.shotSp),h2:SO_R1(so.h+so.vh*so.d/SOV.shotSp),id:p.id});}});
+    emit({k:'efx',z:'soshot',x:SO_R(s.x),y:SO_R(s.y),h:SO_R1(s.h),x2:SO_R(so.x+so.vx*so.d/SOV.shotSp),y2:SO_R(so.y+so.vy*so.d/SOV.shotSp),h2:SO_R1(so.h+so.vh*so.d/SOV.shotSp),id:p.id});}
 // 2. Overload (the only stagger): with orb = orb rises above-front (wind-up) and explodes as a dome • outside = teleport to the orb, same burst there, orb collected, BA ready
 const OVLD=defSpell(2,{id:'overload',v:{windup:.35,r:220,dmg:25,stag:.6,up:2.6,fwd:36},vn:{windup:'ท่าเตรียม (วิ)',r:'รัศมีโดม',dmg:'ดาเมจ',stag:'ชะงัก (วิ)',up:'ออร์บลอยสูง (ม.)',fwd:'ออร์บไปข้างหน้า'},role:'control',n:'Overload',ic:'💥',cd:12,
   d:'ออร์บอยู่กับตัว: ออร์บลอยขึ้นเหนือหัวด้านหน้า แล้วระเบิดเป็นโดมสายฟ้า r220 25 ดาเมจ + ชะงัก 0.6 วิ • ออร์บอยู่ข้างนอก: วาร์ปไปหาออร์บ ระเบิดตรงนั้น เก็บออร์บ ขว้างได้ทันที',fx:'สกิลเดียวที่ทำให้ชะงัก',
-  cast(p,S){const so=soState(p);if(p.soOv||so.m===1||so.m===2||so.m===4)return false;
-    if(so.m===3){const fx=p.x,fy=p.y,fh=p.z||0,gz=groundH(so.x,so.y,so.h);p.x=clamp(so.x,30,MW-30);p.y=clamp(so.y,30,MH-30);p.z=Math.max(gz,0);p.vx=p.vy=0;p.vz=0;p.inv=Math.max(p.inv||0,.15);
-      emit({k:'efx',z:'sotp',x:SO_R(fx),y:SO_R(fy),h:SO_R1(fh),x2:SO_R(p.x),y2:SO_R(p.y),h2:SO_R1(p.z),id:p.id});
-      soOverloadBoom(p,so.x,so.y,Math.max(so.h,p.z+1),1);so.m=0;so.hit=null;p.cd.basic=0;return;}
+  cast(p,S){const so=soState(p);if(p.soOv||p.soTp||p.soShW||so.m===1||so.m===2||so.m===4)return false;p.soThW=null;
+    if(so.m===3){p.soTp={t:SOV.tpWind,gh:groundH(so.x,so.y,so.h)};emit({k:'efx',z:'sotpw',x:SO_R(so.x),y:SO_R(so.y),h:SO_R1(so.h),h2:SO_R1(p.soTp.gh+SOV.tpRise),T:SOV.tpWind,id:p.id});return;}   // TP: prep pose + orb rises, then soTpTick teleports
     const a=p.ang,f=S.v.fwd;p.soOv={t:S.v.windup,x:p.x+Math.cos(a)*f,y:p.y+Math.sin(a)*f,h:(p.z||0)+S.v.up};
     emit({k:'efx',z:'sovwind',x:SO_R(p.soOv.x),y:SO_R(p.soOv.y),h:SO_R1(p.soOv.h),T:S.v.windup,id:p.id});}});
+function soTpTick(p,dt,busy){const T=p.soTp,so=soState(p);if(busy||so.m!==3){p.soTp=null;return;}T.t-=dt;so.h+=(T.gh+SOV.tpRise-so.h)*Math.min(1,dt*9);
+  if(T.t>0)return;p.soTp=null;const fx=p.x,fy=p.y,fh=p.z||0;
+  p.x=clamp(so.x,30,MW-30);p.y=clamp(so.y,30,MH-30);p.z=Math.max(so.h+.15,groundH(p.x,p.y,so.h));p.vx=p.vy=0;p.vz=1.5;p.inv=Math.max(p.inv||0,.2);   // appear on top of the orb, middle
+  emit({k:'efx',z:'sotp',x:SO_R(fx),y:SO_R(fy),h:SO_R1(fh),x2:SO_R(p.x),y2:SO_R(p.y),h2:SO_R1(p.z),id:p.id});
+  soOverloadBoom(p,so.x,so.y,so.h,1);so.m=0;so.hit=null;p.cd.basic=0;}
 function soOverloadTick(p,dt){const O=p.soOv,so=soState(p);O.t-=dt;so.x+=(O.x-so.x)*Math.min(1,dt*12);so.y+=(O.y-so.y)*Math.min(1,dt*12);so.h+=(O.h-so.h)*Math.min(1,dt*12);
   if(p.stun>0||p.frz>0){p.soOv=null;return;}
   if(O.t<=0){p.soOv=null;soOverloadBoom(p,O.x,O.y,O.h,0);}}
@@ -160,6 +173,6 @@ function soLaser(p){const V=AIMM.v,A=p.soAim;if(!A||A.shot)return;A.shot=1;A.t=M
 function stormOrbSnap(p){if(!SORB_ON||p.pathIdx!==2||!p.so)return undefined;const so=p.so;
   return [so.m,SO_R(so.x),SO_R(so.y),SO_R1(so.h),so.m===3?Math.ceil(so.t*10):0,p.soAim?Math.ceil(p.soAim.t*10)+(p.soAim.shot?1000:0):0,
     p.soAura?Math.ceil(p.soAura.t*10)+(p.soAura.orb?1000:0):0,p.soSh?Math.ceil(p.soSh.t*10)+(p.soSh.z?1000:0):0,p.soOv?Math.round((1-p.soOv.t/OVLD.v.windup)*100):0];}
-function stormOrbReset(p){p.so=null;p.soAim=null;p.soOv=null;p.soAura=null;p.soSh=null;p.soRel=null;}
+function stormOrbReset(p){p.soThW=null;p.soShW=null;p.soTp=null;p.so=null;p.soAim=null;p.soOv=null;p.soAura=null;p.soSh=null;p.soRel=null;}
 // old Storm spells leave the class picker (code kept): keep Thunder Flash as the ult
 for(const S of SPELL_LIST)if(S.path===2&&!S.ult&&!['orbshot','overload','stormaura','lshield','aimmode'].includes(S.id))S.retired=1;
