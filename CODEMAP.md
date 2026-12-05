@@ -13,7 +13,7 @@ CITY_MID:140 CITY_C2:140 cityModeData:141 mapArea:157 AREA:158 areaClamp:160
 ## js/02-citytest.js (28) — แมพทดสอบเมืองใหญ่ (กล่องเทา) — ใช้วัดความลื่นของเครื่องยนต์ก่อนสร้างเ…
 CITY_N:4 CITY_B:4 CITY_ROAD:4 genCityTest:5 cityTestProps:19
 
-## js/02-data.js (405) — ค่าคงที่ของเกม
+## js/02-data.js (405) — 
 W:4 H:4 PR:4 PILLARS:6 SPAWNF:7 mulberry:9 genForest:10 genPitch:27 genHogsmeade:36
 §54 แผนที่โล่ง 3 แบบ (ผู้ใช้: ป่ามืดไม่สนุก อยากได้ที่โล่งๆ)
 genMeadow:55 genLake:61 genRuins:66
@@ -230,14 +230,14 @@ W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 ## js/10-net.js (211) — 
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
-## js/11-host.js (562) — 
+## js/11-host.js (563) — 
 G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 freshStats:11 newPlayer:18 emptyInput:21 frameOk:23 addPlayer:24 initHostLobby:33 lobbyMsg:40 lobbyTeam:42 broadcastLobby:43 INPN:45 hostOnData:46 hostDrop:79 hostRemove:88 validate:104 hostMapNext:120 hostStart:131 hostToLobby:156 MIDJOIN:163 modeCap:164 midJoin:165 CHATT:181 chatRelay:182 emoHost:190 resetBody:192 fmap:198 spawnPts:199 teamPts:201 spSpread:203 placeAll:204 respawn:216
 §235 ลูปหลักฝั่งโฮสต์
-hostTick:236 angDiff:253 cH:255 vR:256 updatePlayer:258 hitProp:493 damagePropsIn:500 nearUseProp:501 useProp:502
-§508 Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md)
-SQ_NAMES:512 sqSize:513 sqCount:514 sqMembers:515 sqLeader:516 sqPut:517 sqFix:519 sqToast:533 sqCmd:535
-§556 Arcade loadout (Castle Strike, notes/arcade-strike.md)
-arcMode:558 kitFor:559 kitModeFix:562
+hostTick:236 angDiff:253 cH:255 vR:256 updatePlayer:258 hitProp:494 damagePropsIn:501 nearUseProp:502 useProp:503
+§509 Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md)
+SQ_NAMES:513 sqSize:514 sqCount:515 sqMembers:516 sqLeader:517 sqPut:518 sqFix:520 sqToast:534 sqCmd:536
+§557 Arcade loadout (Castle Strike, notes/arcade-strike.md)
+arcMode:559 kitFor:560 kitModeFix:563
 
 ## js/12-buildings.js (467) — environment damage / rays / collision shared by breakable things
 BLDON:4 bldMoundH:5 damageEnv:7 bldRay:16 aimClip:21 aimLineH:29 aimRay3:30 projEl:57 bldPush:62 updateBldg:68
@@ -326,7 +326,7 @@ MY:219 myDB:220 mySave:221 myLoad:224 myDecodeReady:230 myPlay:231 myNext:243 my
 §265 เพลงประกอบ (สร้างสดตามแผนที่)
 MUSIC:266 THEMES:267 padNote:272 musicTick:279 toggleMusic:308
 
-## js/19-client.js (346) — 
+## js/19-client.js (347) — 
 cv:4 cx:4 DPR:5 SW:5 SH:5 resize:6 VIEW:12 screen:13 lastBuffKey:13 overShown:13 lastCount:13 PARTS:14 TEXTS:14
 §15 งบเอฟเฟกต์ (VFX budget)
 VFXB:20 combatFxParams:21 FULL_COMBAT_VFX:22 combatVfxReduced:23 _apush:24 vfxQual:33 vfxBegin:35 vfxEnd:39 vfxOnce:41 vfxExtra:43 FXERR:45 PCOL:46 setScreen:48 onLobby:61
@@ -335,11 +335,11 @@ HVB:71 HBOLD:71 hbReset:72 hbPush:73 hbPair:76 onSnap:80 snapApply:84
 §95 บัฟเฟอร์ snapshot (ลูกข่าย, ผู้ใช้ 2026-10-22 "เล่นออนไลน์ให้ลื่น")
 SBUF:98 NETOLD:99 sbufReset:100 sbufPush:101 sbufAdvance:111
 §123 ทำนายตัวเอง (ลูกข่าย): ตัวเราขยับทันทีที่กด ไม่ต้องรอโฮสต์ตอบ
-PRED:126 predictMe:127 myPos:148
-§150 เอฟเฟกต์
-SMOKE_K:153 burst:154 smoke:167 ring:168 floatText:169 shake:170 weaponContactAge:171 weaponImpactAge:187 wandPos:192 impactFX:194 explosionFX:216
-§228 เอฟเฟกต์คาถาใหม่
-ZV:229 COLB:229 WVV:229 GLV:229 ICEV:229 SLV:229 ULTV:229 OBV:229 _iceDisc:231 _iceEdge:232 _iceSpk:233 iceFloorMat:234 _icePlane:235 _icePathMat:236 _iceWvM:236 iceWvMat:238 _iceShardGeo:251 _isM:254 _isQ:254 _isP:254 _isS:254 _isY:254 iceShardTrail:255 _iceShardMat:260 makeIceFloor:261 ICE_WV:296 updateIceFloors:297 FLASHM:309 FLASHING:310 flashModel:311 endFlash:324 tickFlash:325 GHOSTM:327 SOLIDM:327 ghostOf:328 setGhost:334 hitSparks:342
+PRED:126 predictMe:127 myPos:149
+§151 เอฟเฟกต์
+SMOKE_K:154 burst:155 smoke:168 ring:169 floatText:170 shake:171 weaponContactAge:172 weaponImpactAge:188 wandPos:193 impactFX:195 explosionFX:217
+§229 เอฟเฟกต์คาถาใหม่
+ZV:230 COLB:230 WVV:230 GLV:230 ICEV:230 SLV:230 ULTV:230 OBV:230 _iceDisc:232 _iceEdge:233 _iceSpk:234 iceFloorMat:235 _icePlane:236 _icePathMat:237 _iceWvM:237 iceWvMat:239 _iceShardGeo:252 _isM:255 _isQ:255 _isP:255 _isS:255 _isY:255 iceShardTrail:256 _iceShardMat:261 makeIceFloor:262 ICE_WV:297 updateIceFloors:298 FLASHM:310 FLASHING:311 flashModel:312 endFlash:325 tickFlash:326 GHOSTM:328 SOLIDM:328 ghostOf:329 setGhost:335 hitSparks:343
 
 ## js/20-vfx-pyro-storm.js (1220) — Dragonfall (ภาพ)
 makeDfCircle:3 stormCircleCyan:21 DFV:26 dfCracks:27 updateDfCracks:37 _domeAim:38 domeChargeOrb:39 _spearUp:47 _spearDir:47 _spearA:47 _spearB:47 DOME_SPEAR_LEN:48 stormDomePath:49 stormDomeSpearFX:53 stormDomeHoverFX:84 stormDomeReadyFX:108 stormDomeGroundPoint:129 stormDomeFracture:132 stormDomeFloorPullFX:178 stormDomeFieldFX:205 SDOME_POSE:242 stormDomePose:243 dragonfallFX:307
@@ -1077,4 +1077,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(130 files, 41544 lines)
+(130 files, 41546 lines)

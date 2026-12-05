@@ -123,7 +123,7 @@ function sbufAdvance(now){
 // ---------- ทำนายตัวเอง (ลูกข่าย): ตัวเราขยับทันทีที่กด ไม่ต้องรอโฮสต์ตอบ ----------
 // ตำแหน่ง = ตำแหน่งล่าสุดจากโฮสต์ (+เลื่อนตามความเร็วจริงตั้งแต่ได้รับ) + ระยะของปุ่มที่กดไปแล้วแต่โฮสต์ยังไม่เห็น (ช่วง ~ปิง+40 ms) × ความเร็วเดิน (wv)
 // เดินชนกำแพงแล้วโฮสต์ไม่ขยับ → ค่อย ๆ เลิกทำนาย (ไม่ทะลุ) • ผิดไป = ไหลกลับนุ่ม ๆ (ไม่วาร์ป) • Dash/สตัน/ตรึง = wv 0 = ใช้ตำแหน่งโฮสต์ตรง ๆ
-const PRED={h:[],ex:0,ey:0,dx:null,dy:null,k:1,lt:0,lx:0,ly:0,vx:0,vy:0};
+const PRED={h:[],sx:0,sy:0,ex:0,ey:0,dx:null,dy:null,k:1,lt:0,lx:0,ly:0,vx:0,vy:0};
 function predictMe(P,dt,now){
   if(NET.isHost||NETOLD||!SBUF.q.length)return;
   const L=SBUF.q[SBUF.q.length-1],q=L.P.find(p=>p.id===NET.myId),i=P.findIndex(p=>p.id===NET.myId);
@@ -131,6 +131,7 @@ function predictMe(P,dt,now){
   if(L.T!==PRED.lt){if(PRED.lt&&L.T-PRED.lt<300){const d=(L.T-PRED.lt)/1000;PRED.vx=(q.x-PRED.lx)/d;PRED.vy=(q.y-PRED.ly)/d;}PRED.lt=L.T;PRED.lx=q.x;PRED.ly=q.y;}
   const W=clamp(NET.rtt||60,30,500);   // วัดจริง (lag 150+แกว่ง 40): ปิงพอดี — +40 แล้วหยุดเดินเลยไป ~0.4 ม. แล้วดึงกลับ
   let mx=INPUT.mx||0,my=INPUT.my||0;const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml;}
+  {const k=1-Math.exp(-dt/PLAY.acc);PRED.sx+=(mx-PRED.sx)*k;PRED.sy+=(my-PRED.sy)*k;mx=PRED.sx;my=PRED.sy;}   // same start/stop ease as the host walk
   PRED.h.push({t:now,x:mx,y:my});while(PRED.h.length>2&&PRED.h[1].t<now-W-150)PRED.h.shift();
   let lx=0,ly=0,past=null;
   for(let j=0;j<PRED.h.length;j++){const a=PRED.h[j],t1=j+1<PRED.h.length?PRED.h[j+1].t:now,t0=Math.max(a.t,now-W);

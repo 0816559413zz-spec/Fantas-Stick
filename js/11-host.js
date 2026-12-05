@@ -427,7 +427,8 @@ function updatePlayer(p,dt,acting){
   }
   else if(p.fly)broomMove(p,mx,my,spd,canAct,dt);
   else if(p.wfw&&p.wfw.ph==='focus')windAirMove(p,mx,my,spd,canAct,dt);   // Featherwing บินปกติ: แรงเฉื่อย เลี้ยวเป็นวง
-  else{p.x+=mx*spd*dt;p.y+=my*spd*dt;p.mvx=mx*spd;p.mvy=my*spd;}
+  else{if(p.wSpd){const k=1-Math.exp(-dt/PLAY.acc);p.mvx=(p.mvx||0)+(mx*spd-(p.mvx||0))*k;p.mvy=(p.mvy||0)+(my*spd-(p.mvy||0))*k;}else{p.mvx=mx*spd;p.mvy=my*spd;}   // walk: ~0.1 s ease to full speed / to a stop (stun/root/etc = instant)
+    p.x+=p.mvx*dt;p.y+=p.mvy*dt;}
   if(p.dash>0&&p.ultSlash)for(const t of foesOf(p.team)){if(p.ultSlash.has(t))continue;if(Math.hypot(t.x-p.x,t.y-p.y)<90+(t.r||PR)){p.ultSlash.add(t);p.noMul=true;aoeHit(p,t,MIRROR.v.slash,t=>{t.fslUltT=MIRROR.v.slowT;});p.noMul=false;}}
   if(p.dash<=0)p.ultSlash=null;
   if(p.sdHit)stormDashTick(p);
