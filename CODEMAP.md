@@ -124,16 +124,16 @@ WRATH_READY_T:390 WRATH_THROW_SWING_T:391 WRATH_DRAW_T:392 WRATH_HEAD:393 WRATH:
 §456 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
 updateEarth:457 earthSnapP:471 earthSnapW:487
 
-## js/09-light.js (728) — 
+## js/09-light.js (729) — สายแสง ✨ Radiance (ผู้ใช้ออกแบบทั้งหมด — designs/light.md) • ฝั่งโฮสต์ • รอบแรก 2026-11-1…
 LIGHTP:8 LTV:12 lgOn:19 lightShieldPitch:20 lightShieldGauge:21 lightClearBond:22 lightReset:26 lightAlly:32 lightLinkPos:33 lightUnlink:34 lightReleaseAlly:52 lightBondTarget:59 lightBondTap:79 lightRecall:94
 §95 ทุกเฟรม
 lightTick:96 lightSlotOf:114
 §115 BA Prism Ray: กดค้าง = ลำแสง • 0 ชิ้น = ลำบางทะลุ 5/1 วิ • 1/2/3 ชิ้น…
 lightBeamAng:116 lightBeamPitch:118 lightBeamLength:120 lightHeatTick:135 lightBeamHits:143 lightTapShot:150 lightBasic:159
-§187 Dash Light Step: วาร์ป 250 ตามทิศเดิน • เล็งคู่หู (ไม่เกิน 900) = วาร…
-lightStepBehind:188 lightBlink:203 lightDash:211 lightDmgOut:241 lightDmgIn:242 lightLanceSnap:244 lightSnapP:245
-§253 สกิล
-lightSkillsTick:254 LIGHT_FORM_BASE:294 LIGHT_FORM_SCALE:295 LIGHT_FORM_PIVOT:296 LIGHT_FORM_PALM:297 LIGHT_FORM_PALM_DEPTH:297 LIGHT_FORM_HEART_Y:298 LIGHT_FORM_HEART_Z:298 lightFinishDrive:299 lightFinishPitch:300 lightFinishPush:301 lightFormAngles:302 lightFormRecoil:307 lightFormHand:311 LIGHT_FORM_ARMS:322 lightArmRest:331 _lightArmWork:332 lightArmPose:334 lightFormOpenPalm:362 lightArmAim:374 lightUltSnap:381 lightXGuard:390 lightHexAbsorb:393 lightUltEnd:398 _lightFormAngles:413 _lightFormTurn:413 _lightFormHand:413 _lightFormAimLocal:414 _lightFormUpLocal:414 lightUltOrigin:415 lightUltRay:432 lightUltBeamHit:439 lightUltFinish:454 lightUltTick:465 lightUltCircle:539 lightUltVolley:540 lightBallTick:563 lightPopTick:584 lightSanEnd:587 lightAimPt:588 LT_BOND:590 LT_VO:593 LT_GD:596 LT_LN:601 LT_LNS:609 lightLanceSlots:610 lightLanceAim:613 lightLanceOrigin:615 lightLanceFire:616 lightLanceBoom:624 lightLanceTick:630 lightGuardOwner:633 lightGuardHit:635 LT_EM:645 lightEmpVolley:651 lightEmpAllyTick:659 LT_SC:666 LT_VS_RELEASE:670 LT_VS_TRAVEL:670 LT_VS_S:671 LT_VS:674 LT_UL:677 lightAllyHit:697 lightQueueTick:701
+§188 Dash Light Step: วาร์ป 250 ตามทิศเดิน • เล็งคู่หู (ไม่เกิน 900) = วาร…
+lightStepBehind:189 lightBlink:204 lightDash:212 lightDmgOut:242 lightDmgIn:243 lightLanceSnap:245 lightSnapP:246
+§254 สกิล
+lightSkillsTick:255 LIGHT_FORM_BASE:295 LIGHT_FORM_SCALE:296 LIGHT_FORM_PIVOT:297 LIGHT_FORM_PALM:298 LIGHT_FORM_PALM_DEPTH:298 LIGHT_FORM_HEART_Y:299 LIGHT_FORM_HEART_Z:299 lightFinishDrive:300 lightFinishPitch:301 lightFinishPush:302 lightFormAngles:303 lightFormRecoil:308 lightFormHand:312 LIGHT_FORM_ARMS:323 lightArmRest:332 _lightArmWork:333 lightArmPose:335 lightFormOpenPalm:363 lightArmAim:375 lightUltSnap:382 lightXGuard:391 lightHexAbsorb:394 lightUltEnd:399 _lightFormAngles:414 _lightFormTurn:414 _lightFormHand:414 _lightFormAimLocal:415 _lightFormUpLocal:415 lightUltOrigin:416 lightUltRay:433 lightUltBeamHit:440 lightUltFinish:455 lightUltTick:466 lightUltCircle:540 lightUltVolley:541 lightBallTick:564 lightPopTick:585 lightSanEnd:588 lightAimPt:589 LT_BOND:591 LT_VO:594 LT_GD:597 LT_LN:602 LT_LNS:610 lightLanceSlots:611 lightLanceAim:614 lightLanceOrigin:616 lightLanceFire:617 lightLanceBoom:625 lightLanceTick:631 lightGuardOwner:634 lightGuardHit:636 LT_EM:646 lightEmpVolley:652 lightEmpAllyTick:660 LT_SC:667 LT_VS_RELEASE:671 LT_VS_TRAVEL:671 LT_VS_S:672 LT_VS:675 LT_UL:678 lightAllyHit:698 lightQueueTick:702
 
 ## js/09-nature-ba.js (184) — 
 NATURE_BA_TEST:2 NATURE_WHIP:3 natureWhipEnabled:4 NAT_SLAM:8 NAT_LINE:8 natureEmpNear:9 natureEmpHit:10 natureWhipHit:19 natAimPitch:43 natureWhipBasic:44 NATURE_READY_YAW:68 NW_RINGS:69 NW_SIDES:69 nwCounterTurn:70 nwAimTurn:70 nwArmAim:70 nwRootAim:71 nwUp:71 nwPhase:72 nwEase:73 nwSwingAngle:74 nwRightRelease:80 natureWhipPose:83 natureWhipVisualMake:122 nwWandTipWorld:144 natureWhipWand:145 natureWhipView:165
@@ -1077,4 +1077,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(130 files, 41546 lines)
+(130 files, 41547 lines)

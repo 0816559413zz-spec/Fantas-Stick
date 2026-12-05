@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-05 Light: BA burst 15/20/23, Prism Lance 20, Empower bullet 4; fixed BA click-spam restarting the cycle (extra ticks + Empower volleys). TTK ~6.4 s scripted, ~3 s bot burst.
 - 2026-12-05 — Walking now ramps up and slows down over about a tenth of a second instead of starting and stopping instantly. Stuns and roots still stop you at once.
 - 2026-12-05 — Everyone walks slower now: 5.5 m/s instead of 8.75 (same as Overwatch). Speed buffs and slows scale with it; dashes and jumps are unchanged.
 - 2026-12-05 — Storm orb kit is now live: one lightning orb, Orb Shot, Overload, Storm Aura, Lightning Shield, Aim Mode and Relay.
