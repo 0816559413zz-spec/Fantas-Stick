@@ -150,7 +150,7 @@ castSlot:160 castUlt:178
 ## js/09-storm-flash.js (28) — 
 TFLASH:8 tfTime:13 tfSlamAt:13 tfStart:14 tfTick:19
 
-## js/09-storm-orb.js (178) — 
+## js/09-storm-orb.js (178) — Storm — Orb kit (user design 2026-12-05, designs/storm-orb-kit.md; Update 2 there overrid…
 SORB_ON:8 SOV:9 SO_R:18 SO_R1:18 soState:19 soHeld:20 soOut:21 soShoulder:22 soAimH:23 soAimPt:24 soSegFoes:28 soBurst:33 soFly:35 soAim3:40 soHome:41
 §44 per tick (from stormTick, js/08)
 stormOrbTick:45

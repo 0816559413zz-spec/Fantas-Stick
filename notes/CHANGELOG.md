@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-06 Storm orb: BA throw 15 per ~1 s, Lightning Line 6 per 0.7 s (no slows), Orb Shot 20 r120, Overload 40 r200, Storm Aura 10/s for 5 s. TTK ~8 s.
 - 2026-12-05 Light: BA burst 15/20/23, Prism Lance 20, Empower bullet 4; fixed BA click-spam restarting the cycle (extra ticks + Empower volleys). TTK ~6.4 s scripted, ~3 s bot burst.
 - 2026-12-05 — Walking now ramps up and slows down over about a tenth of a second instead of starting and stopping instantly. Stuns and roots still stop you at once.
 - 2026-12-05 — Everyone walks slower now: 5.5 m/s instead of 8.75 (same as Overwatch). Speed buffs and slows scale with it; dashes and jumps are unchanged.

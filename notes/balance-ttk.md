@@ -33,3 +33,4 @@ Re-check after the 9-rock ring / reload (2026-12-02): `&hold&skills=stonebarrage
 ## Run 3 (2026-12-05, after Storm orb kit / Light + Earth TDM reworks; target ~6 s, user: more or less is fine)
 Best of script/bot: Light 2.3 (fixed below), Earth 5.1, Pyro 5.9, Water 6.4, Darkness 6.9, Frost 7.2, Nature 7.3, Wind 7.8, Storm orb 13.2 (Storm numbers are placeholders, user will set them).
 Light after user numbers (burst 15/20/23, Lance 20, Empower bullet 4) + click-spam fix: script 6.4, hold 6.4, bot 3.1 s.
+Storm orb with user numbers (2026-12-06: throw 15/1 s, line 6/0.7 s, Orb Shot 20, Overload 40, Aura 10/s 5 s): script 8.1, hold 9.1, bot 11.9 s.

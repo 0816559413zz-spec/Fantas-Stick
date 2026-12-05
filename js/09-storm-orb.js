@@ -7,8 +7,8 @@
 // =====================================================================
 const SORB_ON=true;
 const SOV=PATHS[2].sov={
-  throwWind:.14,lineWind:.1,shotWind:.35,tpWind:.5,tpRise:2.4,throwHold:.22,throwR:400,throwSp:900,throwW:70,throwDmg:8,throwSlow:.8,throwSlowT:1,throwCd:.1,   // BA with the orb (slow = speed factor: .8 = 20% slower)
-  lineCd:.8,lineR:600,lineDmg:10,lineSlow:.85,lineSlowT:.8,lineW:28,                   // BA with the orb outside (hitscan lightning line)
+  throwWind:.14,lineWind:.1,shotWind:.35,tpWind:.5,tpRise:2.4,throwHold:.22,throwR:400,throwSp:900,throwW:70,throwDmg:15,throwSlow:1,throwSlowT:0,throwCd:.17,   // BA with the orb (slow = speed factor: .8 = 20% slower)
+  lineCd:.7,lineR:600,lineDmg:6,lineSlow:1,lineSlowT:0,lineW:28,                   // BA with the orb outside (hitscan lightning line)
   park:8,homeSp:2200,shotSp:1500,                                                      // parked time, fly-home speed, Orb Shot fly speed
   h0:1.55                                                                               // orb height above the feet (shoulder)
 };
@@ -55,7 +55,7 @@ function stormOrbTick(p,dt){
   else if(so.m===1){   // BA throw: shock everyone near the path once, blink home at the end
     const x0=so.x,y0=so.y,h0=so.h,end=soFly(so,dt);
     for(const {t} of soSegFoes(p.team,x0,y0,h0,so.x,so.y,so.h,SOV.throwW)){if(so.hit.has(t))continue;so.hit.add(t);p.baHit=1;
-      if(aoeHit(p,t,SOV.throwDmg,t=>addSlow(t,SOV.throwSlow,SOV.throwSlowT)))emit({k:'efx',z:'sohit',x:SO_R(t.x),y:SO_R(t.y),h:SO_R1(cH(t)),x2:SO_R(so.x),y2:SO_R(so.y),h2:SO_R1(so.h),id:p.id});p.baHit=0;}
+      if(aoeHit(p,t,SOV.throwDmg,SOV.throwSlowT>0?t=>addSlow(t,SOV.throwSlow,SOV.throwSlowT):null))emit({k:'efx',z:'sohit',x:SO_R(t.x),y:SO_R(t.y),h:SO_R1(cH(t)),x2:SO_R(so.x),y2:SO_R(so.y),h2:SO_R1(so.h),id:p.id});p.baHit=0;}
     if(end)so.hd=SOV.throwHold;
   }else if(so.m===2){   // Orb Shot flight → burst → park
     if(soFly(so,dt)){so.m=3;so.t=SOV.park;soBurst(p,so.x,so.y,so.h,OSHOT.v.r,OSHOT.v.dmg);
@@ -95,25 +95,25 @@ function soLine(p){const so=soState(p);if(so.m!==3)return;
     const w=bldRay(p.x,p.y,h,p.x+c*len,p.y+sn*len,h+dh*len);if(w)len*=w.t;
     let ex=p.x+c*len,ey=p.y+sn*len,eh=h+dh*len,hitT=null;
     const L=soSegFoes(p.team,p.x,p.y,h,ex,ey,eh,SOV.lineW);
-    if(L.length){hitT=L[0].t;ex=hitT.x;ey=hitT.y;eh=cH(hitT);p.baHit=1;aoeHit(p,hitT,SOV.lineDmg,t=>addSlow(t,SOV.lineSlow,SOV.lineSlowT));p.baHit=0;}
+    if(L.length){hitT=L[0].t;ex=hitT.x;ey=hitT.y;eh=cH(hitT);p.baHit=1;aoeHit(p,hitT,SOV.lineDmg,SOV.lineSlowT>0?t=>addSlow(t,SOV.lineSlow,SOV.lineSlowT):null);p.baHit=0;}
     emit({k:'efx',z:'soline',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(h),x2:SO_R(ex),y2:SO_R(ey),h2:SO_R1(eh),t:hitT?1:0,id:p.id});
 }
 PBASIC[2].tick=stormOrbBasic;PBASIC[2].dash=null;PBASIC[2].hit=function(pr,t){damage(t,pr.dmg,pr.owner,'proj');};
 PBASIC[2].n='ขว้างออร์บ / เส้นสายฟ้า';
-PBASIC[2].d='ออร์บอยู่กับตัว: คลิก = ขว้างออร์บไกล 400 ช็อตทุกคนใกล้ทาง 8 + ช้า 20% 1 วิ สุดระยะแล้ววาร์ปกลับ (glitch) • ออร์บอยู่ข้างนอก: เส้นสายฟ้า 10 ดาเมจ ทุก 0.8 วิ ไกล 600 ช้า 15%';
+PBASIC[2].d='ออร์บอยู่กับตัว: คลิก = ขว้างออร์บไกล 400 ช็อตทุกคนใกล้ทาง 15 (ไม่ช้า) สุดระยะแล้ววาร์ปกลับ (glitch) ขว้างได้ทุก ~1 วิ • ออร์บอยู่ข้างนอก: เส้นสายฟ้า 6 ดาเมจ ทุก 0.7 วิ ไกล 600 (ไม่ช้า)';
 PBASIC[2].shd='ไม่มีโล่คลิกขวา — ใน Aim Mode คลิกขวา = เลเซอร์พิเศษ';
 // ---------- skills ----------
 // 1. Orb Shot: with orb = shoot it to the aim spot, burst once (no slow), it parks there 8 s • outside = pull it back (press again, no cooldown)
-const OSHOT=defSpell(2,{id:'orbshot',v:{range:600,r:140,dmg:15},vn:{range:'ระยะยิง',r:'รัศมีระเบิด',dmg:'ดาเมจระเบิด'},role:'damage',n:'Orb Shot',ic:'🔵',cd:10,
-  d:'ออร์บอยู่กับตัว: ยิงออร์บไปจุดเล็ง (ไกล 600) ระเบิด 1 ครั้ง r140 15 ดาเมจ แล้วค้างอยู่ตรงนั้น 8 วิ (ไม่ช็อต) • ออร์บอยู่ข้างนอก: กดอีกครั้ง = ดึงออร์บกลับ',fx:'ไม่มี slow',
+const OSHOT=defSpell(2,{id:'orbshot',v:{range:600,r:120,dmg:20},vn:{range:'ระยะยิง',r:'รัศมีระเบิด',dmg:'ดาเมจระเบิด'},role:'damage',n:'Orb Shot',ic:'🔵',cd:10,
+  d:'ออร์บอยู่กับตัว: ยิงออร์บไปจุดเล็ง (ไกล 600) ระเบิด 1 ครั้ง r120 20 ดาเมจ แล้วค้างอยู่ตรงนั้น 8 วิ (ไม่ช็อต) • ออร์บอยู่ข้างนอก: กดอีกครั้ง = ดึงออร์บกลับ',fx:'ไม่มี slow',
   toggle(p){if(SORB_ON&&soOut(p)){soHome(p,false);return true;}return false;},
   cast(p,S){const so=soState(p);if(so.m!==0||p.soOv||p.soThW||p.soShW||p.soTp)return false;p.soShW={t:SOV.shotWind};emit({k:'efx',z:'soshw',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),T:SOV.shotWind,id:p.id});}});
 function soShotFire(p){const so=soState(p),S=OSHOT;if(so.m!==0)return;const s=soShoulder(p),a=soAimPt(p,S.v.range);    const eh=Math.max(groundH(a.x,a.y,(p.z||0)+2)+.9,soAimH(p,(p.z||0)+1)-.0);
     so.m=2;soAim3(so,s.x,s.y,s.h,a.x,a.y,Math.min(eh,(p.z||0)+8),SOV.shotSp);
     emit({k:'efx',z:'soshot',x:SO_R(s.x),y:SO_R(s.y),h:SO_R1(s.h),x2:SO_R(so.x+so.vx*so.d/SOV.shotSp),y2:SO_R(so.y+so.vy*so.d/SOV.shotSp),h2:SO_R1(so.h+so.vh*so.d/SOV.shotSp),id:p.id});}
 // 2. Overload (the only stagger): with orb = orb rises above-front (wind-up) and explodes as a dome • outside = teleport to the orb, same burst there, orb collected, BA ready
-const OVLD=defSpell(2,{id:'overload',v:{windup:.35,r:220,dmg:25,stag:.6,up:2.6,fwd:36},vn:{windup:'ท่าเตรียม (วิ)',r:'รัศมีโดม',dmg:'ดาเมจ',stag:'ชะงัก (วิ)',up:'ออร์บลอยสูง (ม.)',fwd:'ออร์บไปข้างหน้า'},role:'control',n:'Overload',ic:'💥',cd:12,
-  d:'ออร์บอยู่กับตัว: ออร์บลอยขึ้นเหนือหัวด้านหน้า แล้วระเบิดเป็นโดมสายฟ้า r220 25 ดาเมจ + ชะงัก 0.6 วิ • ออร์บอยู่ข้างนอก: วาร์ปไปหาออร์บ ระเบิดตรงนั้น เก็บออร์บ ขว้างได้ทันที',fx:'สกิลเดียวที่ทำให้ชะงัก',
+const OVLD=defSpell(2,{id:'overload',v:{windup:.35,r:200,dmg:40,stag:.6,up:2.6,fwd:36},vn:{windup:'ท่าเตรียม (วิ)',r:'รัศมีโดม',dmg:'ดาเมจ',stag:'ชะงัก (วิ)',up:'ออร์บลอยสูง (ม.)',fwd:'ออร์บไปข้างหน้า'},role:'control',n:'Overload',ic:'💥',cd:12,
+  d:'ออร์บอยู่กับตัว: ออร์บลอยขึ้นเหนือหัวด้านหน้า แล้วระเบิดเป็นโดมสายฟ้า r200 40 ดาเมจ + ชะงัก 0.6 วิ • ออร์บอยู่ข้างนอก: วาร์ปไปหาออร์บ ระเบิดตรงนั้น เก็บออร์บ ขว้างได้ทันที',fx:'สกิลเดียวที่ทำให้ชะงัก',
   cast(p,S){const so=soState(p);if(p.soOv||p.soTp||p.soShW||so.m===1||so.m===2||so.m===4)return false;p.soThW=null;
     if(so.m===3){p.soTp={t:SOV.tpWind,gh:groundH(so.x,so.y,so.h)};emit({k:'efx',z:'sotpw',x:SO_R(so.x),y:SO_R(so.y),h:SO_R1(so.h),h2:SO_R1(p.soTp.gh+SOV.tpRise),T:SOV.tpWind,id:p.id});return;}   // TP: prep pose + orb rises, then soTpTick teleports
     const a=p.ang,f=S.v.fwd;p.soOv={t:S.v.windup,x:p.x+Math.cos(a)*f,y:p.y+Math.sin(a)*f,h:(p.z||0)+S.v.up};
@@ -130,8 +130,8 @@ function soOverloadBoom(p,x,y,h,tp){const V=OVLD.v,gh=groundH(x,y,h);
   soBurst(p,x,y,gh,V.r,V.dmg,t=>addStun(t,V.stag));
   emit({k:'efx',z:'sovboom',x:SO_R(x),y:SO_R(y),h:SO_R1(gh),oh:SO_R1(h),r:V.r,tp:tp?1:0,id:p.id});}
 // 3. Aura: 6 s, r 280, pulse every 1 s 5 dmg (no slow) • outside = around you AND around the orb
-const SAURA=defSpell(2,{id:'stormaura',v:{time:6,r:150,dmg:5,tick:1},vn:{time:'นาน (วิ)',r:'รัศมี',dmg:'ดาเมจต่อครั้ง',tick:'ทุก (วิ)'},role:'damage',n:'Storm Aura',ic:'🌀',cd:14,
-  d:'ออร่าสายฟ้า 6 วิ รัศมี 280 ช็อตทุก 1 วิ 5 ดาเมจ (ไม่ slow) • ออร์บอยู่กับตัว: รอบตัวเรา • ออร์บอยู่ข้างนอก: รอบตัวเราและรอบออร์บ',fx:'สายฟ้าวิ่งตามพื้น มีวงบอกระยะ',
+const SAURA=defSpell(2,{id:'stormaura',v:{time:5,r:150,dmg:10,tick:1},vn:{time:'นาน (วิ)',r:'รัศมี',dmg:'ดาเมจต่อครั้ง',tick:'ทุก (วิ)'},role:'damage',n:'Storm Aura',ic:'🌀',cd:14,
+  d:'ออร่าสายฟ้า 5 วิ รัศมี 150 ช็อตทุก 1 วิ 10 ดาเมจ (ไม่ slow) • ออร์บอยู่กับตัว: รอบตัวเรา • ออร์บอยู่ข้างนอก: รอบตัวเราและรอบออร์บ',fx:'สายฟ้าวิ่งตามพื้น มีวงบอกระยะ',
   cast(p,S){p.soAura={t:S.v.time,tk:.25,orb:soOut(p)?1:0};emit({k:'efx',z:'soaura',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),r:S.v.r,T:S.v.time,o:p.soAura.orb,id:p.id});}});
 function soAuraTick(p,dt){const A=p.soAura,V=SAURA.v;A.t-=dt;A.tk-=dt;if(A.orb&&!soOut(p))A.orb=0;
   if(A.tk<=0&&A.t>0){A.tk=V.tick;const hitN=new Set(),pulse=(x,y,h)=>{for(const t of foesIn(p.team,x,y,V.r,h+3.5,h-3)){if(hitN.has(t)||(!t.isE&&t.inv>0))continue;hitN.add(t);aoeHit(p,t,V.dmg);}};
