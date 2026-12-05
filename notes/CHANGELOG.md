@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-05 — Storm orb kit is now live: one lightning orb, Orb Shot, Overload, Storm Aura, Lightning Shield, Aim Mode and Relay.
 - 2026-12-05 — Storm orb (test branch): the aim camera sits higher to follow the orb, and the small yellow sparks on the body are gone for the orb kit.
 - 2026-12-05 — Storm orb (test branch, not live yet), Aim Mode: the camera pushes you to the left with darker screen edges, you hold the staff straight out, and entering/leaving aim is smooth. The orb rises above your right shoulder and fires the laser from there with a big lightning blast and strong screen shake. Fixed a second, frozen orb that could appear.
 - 2026-12-05 — Storm orb (test branch, not live yet), round 3: Storm Aura is smaller (radius 150) and its ground lightning now arcs between points on the ground and flickers in place, following you as you walk. Lightning Shield is clear energy glass with real lightning running over it, a bit further from the body; with the orb outside it only shows a range ring. Overload lines are brighter and thicker, and Relay Shot lasts a little longer.
