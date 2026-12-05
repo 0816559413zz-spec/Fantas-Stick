@@ -43,7 +43,7 @@ function dpMix(A,B,f){const n=Math.max(A.length,B.length);_dpP.length=n;for(let 
 function dpKnees(o,kr,kl){
   const m=o.fileModel;if(!m)return;
   let K=o.dpKB;if(!K||K.m!==m){K=o.dpKB=['shin_R','shin_L'].map(n=>{const b=m.getObjectByName(n);return b?{b,base:new THREE.Quaternion(),ap:new THREE.Quaternion(),on:false}:null;});K.m=m;}
-  for(let i=0;i<2;i++){const k=K[i];if(!k)continue;const q=k.b.quaternion,a=i?kl:kr;
+  for(let i=0;i<2;i++){const k=K[i];if(!k)continue;const q=k.b.quaternion,a=(i?kl:kr)+(o.lkAdd?o.lkAdd[i]:0);   // + locomotion knees (js/72-loco: landing soak, foot shuffle)
     if(k.on&&q.equals(k.ap))q.copy(k.base);
     if(Math.abs(a)<0.003){k.on=false;continue;}
     k.base.copy(q);q.multiply(_dpQ.setFromAxisAngle(_dpX,a));k.ap.copy(q);k.on=true;}
@@ -65,7 +65,8 @@ function spinEase(x,V=SPINV){let T=V._t;if(!T){const N=64;T=[0];let a=0;const sm
   x=Math.min(1,Math.max(0,x))*64;const i=Math.min(63,Math.floor(x));return T[i]+(T[i+1]-T[i])*(x-i);}
 // shared Dash 2nd press (js/09-dash2, snapshot d2=[angle,2,air time]): jump up and flip toward the dash, legs staggered,
 // spin speeds up, full speed, eases a little on the way down; short knee soak on landing (user 2026-12-04)
-const D2V={c:0.95,spinStart:0.16,spinEnd:0.86,land:0.32,out:0.3,kAir:30,kLand:14},D2SP={v0:1,up:0.001,down:0.15,v1:0.25};   // flip (user 2026-12-05): jump first, then a hard fast spin that slows as it finishes; heavy arc (DASH2.grav), every limb eased in/out
+const D2V={c:0.95,spinStart:0.08,spinEnd:0.6,open:0.58,land:0.32,out:0.3,kAir:30,kLand:14,redirT:0.14},D2SP={v0:1,up:0.001,down:0.18,v1:0.22};   // smooth round (user 2026-12-06): longer, higher flip = same fast spin early (one turn over ~0.27 s), then the body opens and reaches for the floor
+const D2R={c:0.95,drop:0.08,sq:0.48,land:0.2,landRun:0.1,tuck:-0.8};   // Dash 1 roll: pivot = tucked ball centre, sunk so the ball rides on the floor • stand-up time (shorter when running out of it)   // flip (user 2026-12-05): jump first, then a hard fast spin that slows as it finishes; heavy arc (DASH2.grav), every limb eased in/out
 const _d2Q=new THREE.Quaternion(),_d2K=new THREE.Vector3(),_d2V=new THREE.Vector3();
 function d2Limbs(o){return [o.armR.rotation,o.armL.rotation,o.legs[0].rotation,o.legs[1].rotation];}
 function d2Ease(o,S,dt,k){   // damp every limb from last frame's pose toward this frame's target: no snaps going in, landing or going out
@@ -73,7 +74,9 @@ function d2Ease(o,S,dt,k){   // damp every limb from last frame's pose toward th
   if(S.pv)for(let i=0;i<cur.length;i++)cur[i]=S.pv[i]+(cur[i]-S.pv[i])*f;
   S.pv=cur;let j=0;for(const r of A){r.x=cur[j++];r.y=cur[j++];r.z=cur[j++];}o.b.rotation.x=cur[j++];o.b.position.y=cur[j++];dpKnees(o,cur[j++],cur[j++]);}
 function dash2Flip(o,p,dt){
-  const on=p.d2&&p.d2[1]>=2;let S=o.d2s;if(on&&p.al&&!S)S=o.d2s={t:0,a:p.d2[0],roll:p.d2[1]===3,dur:p.d2[1]===3?Math.max(0.3,p.d2[2]||0.42):Math.max(0.2,p.d2[2]||0.35)};
+  const on=p.d2&&p.d2[1]>=2;let S=o.d2s;if(on&&p.al&&(!S||S.k!==p.d2[3]))S=o.d2s={t:0,a:p.d2[0],k:p.d2[3],roll:p.d2[1]===3,dur:p.d2[1]===3?Math.max(0.3,p.d2[2]||0.42):Math.max(0.2,p.d2[2]||0.35)};   // k = event id: a new dash restarts even if the last one is still settling
+  if(S&&on&&p.d2[4]!==undefined&&S.a2===undefined){S.a2=p.d2[4];S.a0=S.a;S.rt=0;}   // flip redirect (host js/09-dash2): turn the spin axis toward the new direction
+  if(S&&S.a2!==undefined&&S.rt<1){S.rt=Math.min(1,S.rt+dt/D2V.redirT);S.a=S.a0+angDiff(S.a2,S.a0)*_cs(S.rt);}
   if(S&&S.roll)return dash2Roll(o,p,dt,S,on);
   if(!S)return false;
   const g=o.g;
@@ -87,7 +90,7 @@ function dash2Flip(o,p,dt){
     o.dp=null;o.b.position.y-=0.3*c;o.b.rotation.x+=0.3*c;o.legs[0].rotation.x=-0.55*c;o.legs[1].rotation.x=0.3*c;o.legs[0].rotation.z=-0.12*c;o.legs[1].rotation.z=0.12*c;S.kr=1.45*c;S.kl=1.1*c;
     const R=o.armR.rotation,L=o.armL.rotation;R.x=-0.7*c;R.z=-0.3-0.5*c;L.x=-0.6*c;L.z=0.3+0.5*c;
     d2Ease(o,S,dt,D2V.kLand);return true;}
-  const c01=x=>Math.min(1,Math.max(0,x)),jump=1-_cs(c01(u/D2V.spinStart)),open=_cs(c01((u-0.72)/0.2)),tw=_cs(c01((u-D2V.spinStart*0.6)/0.1))*(1-open);
+  const c01=x=>Math.min(1,Math.max(0,x)),jump=1-_cs(c01(u/D2V.spinStart)),open=_cs(c01((u-D2V.open)/0.22)),tw=_cs(c01((u-D2V.spinStart*0.6)/0.1))*(1-open);
   const turn=spinEase((u-D2V.spinStart)/(D2V.spinEnd-D2V.spinStart),D2SP),ang=Math.PI*2*turn;
   g.rotation.set(0,g.rotation.y,0);
   const dx=Math.cos(S.a),dz=Math.sin(S.a);_d2K.set(dz,0,-dx);_d2Q.setFromAxisAngle(_d2K,ang);g.quaternion.premultiply(_d2Q);   // axis = up x dir: the head rolls toward the dash
@@ -105,20 +108,23 @@ function dash2Flip(o,p,dt){
 function dash2Roll(o,p,dt,S,on){
   const g=o.g;if(!p.al||S.t>S.dur+D2R.land){g.rotation.x=0;g.rotation.z=0;if(!on)o.d2s=null;else S.t=1e9;return false;}
   S.t+=dt;const u=Math.min(1,S.t/S.dur);
-  if(S.t>=S.dur){g.rotation.x=0;g.rotation.z=0;const c=1-_cs((S.t-S.dur)/D2R.land);   // stand up from the crouch (same crouch as the Rock Surf landing)
+  if(S.t>=S.dur){g.rotation.x=0;g.rotation.z=0;if(S.run===undefined)S.run=(p.wv||0)>0&&Math.hypot(o.svx||0,o.svz||0)>2;const LT=S.run?D2R.landRun:D2R.land;if(S.t>S.dur+LT){if(!on)o.d2s=null;else S.t=1e9;return false;}const c=1-_cs((S.t-S.dur)/LT);   // stand up from the crouch (running = straight into the run)
     o.dp=null;o.b.position.y-=0.34*c;o.b.rotation.x+=0.32*c;o.legs[0].rotation.x=-0.55*c;o.legs[1].rotation.x=0.3*c;o.legs[0].rotation.z=-0.12*c;o.legs[1].rotation.z=0.12*c;dpKnees(o,1.45*c,1.1*c);
     const R=o.armR.rotation,L=o.armL.rotation;R.x=lerp(R.x,-0.7,c);R.z=lerp(R.z,-0.8,c);L.x=lerp(L.x,-0.6,c);L.z=lerp(L.z,0.8,c);return true;}
   const turn=spinEase((u-0.02)/0.8,ROLLV),ang=Math.PI*2*turn,ball=u<0.12?_cs(u/0.12):u<0.85?1:1-_cs((u-0.85)/0.15);
   g.rotation.set(0,g.rotation.y,0);
   const dx=Math.cos(S.a),dz=Math.sin(S.a);_d2K.set(dz,0,-dx);_d2Q.setFromAxisAngle(_d2K,ang);g.quaternion.premultiply(_d2Q);
-  const c=D2R.c;_d2V.set(0,c,0).applyQuaternion(_d2Q);g.position.x-=_d2V.x;g.position.y+=c-_d2V.y-D2R.drop*ball;g.position.z-=_d2V.z;   // roll around the tucked ball centre, sunk so the ball rides on the floor
-  o.clRigid=2;o.dp=null;o.bz=1;o.b.rotation.x=1.25*ball;o.b.position.y-=0.12*ball;   // chest folded down onto the knees = small ball
+  const sq=1-D2R.sq*ball,c=D2R.c*sq;g.scale.set(1+0.12*ball,sq,1+0.12*ball);o.rlSc=1;   // squash along the body = tight ball (the long robe cannot fold)
+  _d2V.set(0,c,0).applyQuaternion(_d2Q);g.position.x-=_d2V.x;g.position.y+=c-_d2V.y-D2R.drop*ball;g.position.z-=_d2V.z;   // roll around the tucked ball centre, sunk so the ball rides on the floor
+  o.clRigid=2;o.dp=null;o.bz=1;o.clTuck=D2R.tuck*ball;o.b.rotation.x=1.25*ball;o.b.position.y-=0.12*ball;   // chest folded down onto the knees = small ball
   const cr=1-ball;o.b.position.y-=0.34*cr*(u>0.5?1:0);o.legs[0].rotation.x=-1.9*ball-0.55*cr*(u>0.5?1:0);o.legs[1].rotation.x=-1.5*ball+0.3*cr*(u>0.5?1:0);o.legs[0].rotation.z=-0.05*ball;o.legs[1].rotation.z=0.1*ball;
   dpKnees(o,2.2*ball+(u>0.5?1.45*cr:0),1.9*ball+(u>0.5?1.1*cr:0));   // knees to chest (one a bit ahead), opening into the crouch at the end
   const R=o.armR.rotation,L=o.armL.rotation;R.x=lerp(R.x,-1.3,ball);R.z=lerp(R.z,-0.35,ball);L.x=lerp(L.x,-1.1,ball);L.z=lerp(L.z,0.35,ball);
   if(o.ring)o.ring.visible=false;return true;
 }
 function dashPose(o,p,dt,now){
+  if(o.rlSc){o.g.scale.set(1,1,1);o.rlSc=0;}   // undo last frame's roll squash
+  if(ledgePose(o,p,dt,now))return;   // hanging / pulling up (js/72-loco)
   if(dash2Flip(o,p,dt))return;
   if(o.tfl){o.dp=null;dpApply(o,DPOSE.tfReady,1,1,1,0);return;}   // Thunder Flash lightning copy pose (js/20)
   if(o.wkn){if(o.dp)o.dp=null;dpKnees(o,o.wkn[0],o.wkn[1]);o.wkn=null;return;}if(o.wsl){if(o.dp)o.dp=null;dpKnees(o,o.wsl.kn||0,o.wsl.kl||0);return;}   // Slipstream มีท่า 4 ทิศของตัวเอง (windLatePose)
@@ -176,4 +182,4 @@ function dpApply(o,P,w,armW,legW,yaw){
   if(P.length>11){o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,P[11],lw);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,P[12],lw);}else{o.legs[0].rotation.z*=1-lw;o.legs[1].rotation.z*=1-lw;}
   dpKnees(o,P[8]*lw,P[9]*lw);
 }
-if(window.WD)Object.assign(window.WD,{DPOSE,DPT,DPDBG});
+if(window.WD)Object.assign(window.WD,{DPOSE,DPT,DPDBG,D2R,D2V});

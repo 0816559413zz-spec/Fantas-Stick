@@ -334,7 +334,7 @@ const MODES={
 };
 const hostModeEnabled=mode=>Object.hasOwn(MODES,mode)&&!MODES[mode].paused;
 // ค่าพื้นฐานผู้เล่น (ปรับได้ในเครื่องมือปรับค่า tune.html / F8) • เลือด, เดิน, บิน, กระโดด, เดินช้าตอนถือโล่, เกิดใหม่ (วิ)
-const PLAY={hp:200,walk:110,acc:0.035,fly:540,jump:11.1,shSlow:0.5,respawn:3,respawnFast:2};   // acc = walk start/stop smoothing time constant (s): ~0.1 s to full speed / to a stop (user 2026-12-05)
+const PLAY={hp:200,walk:110,acc:0.035,fly:540,jump:11.1,shSlow:0.5,respawn:3,respawnFast:2,hardV:10.5,hardT:0.32};   // hardV/hardT = landing faster than hardV m/s slows walk for up to hardT s (user 2026-12-06)   // acc = walk start/stop smoothing time constant (s): ~0.1 s to full speed / to a stop (user 2026-12-05)
 const PDEF={
   bolt:{spd:950,r:7,dmg:10,life:1.1,col:'#ffe27a'},
   cgren:{spd:0,r:8,dmg:0,life:1.2,col:'#ffffff'},   // basic card Arcane Grenade (js/09-cards)

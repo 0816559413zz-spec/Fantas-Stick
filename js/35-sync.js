@@ -284,7 +284,7 @@ function jumpLegPose(o,p,dt,locked,phase,hover){
 }
 const jumpCloakTurn=new THREE.Quaternion(),jumpCloakEuler=new THREE.Euler();
 function jumpCloakPose(o,lift){
-  const active=lift>.005,wasActive=o.jumpCloakActive;
+  const active=Math.abs(lift)>.005,wasActive=o.jumpCloakActive;
   if(!o.fileModel||(!active&&!wasActive))return;
   o.jumpCloakActive=active;
   const bones=o.jumpCloak||(o.jumpCloak=['cloak_B','cloak_L','cloak_R'].map(n=>{
@@ -965,7 +965,7 @@ function syncPlayers(P,mode,now,dt){
     o.b.position.set(0,0,0);o.b.rotation.set(0,0,0);   // one-frame pose offsets must not build up (body drifted back / stayed tilted)
     if(o.darkGear?.visible||nature||o.natureWhipView?.vine.visible)o.armR.rotation.y=0;   // BA wand twist is applied fresh each frame
     const hoverPose=(posePath===LIGHTP||!!p.lt?.[0]&&!!p.lt[4])&&!p.fl&&!p.dn;   // Light always floats: no walk cycle on the legs (user 2026-11-25)
-    if(o.anim)animTick(o,{down:!!p.dn,fly:!!p.fl,sp:hoverPose||p.wn&&p.wn[5]>=1||(p.fr&&p.fr[3]&1)||(p.ea&&p.ea[4])||(p.z||0)>groundH(p.x,p.y,p.z)+0.35?0:v.sp,castT:o.castT,hitT:o.hitT},dt,isMe?1:!detail&&!o.castT&&!o.hitT&&!p.ds?3:animLod(g));
+    if(o.anim)animTick(o,{rev:!!(o.lc&&o.lc.back),down:!!p.dn,fly:!!p.fl,sp:hoverPose||p.wn&&p.wn[5]>=1||(p.fr&&p.fr[3]&1)||(p.ea&&p.ea[4])||(p.z||0)>groundH(p.x,p.y,p.z)+0.35?0:v.sp,castT:o.castT,hitT:o.hitT},dt,isMe?1:!detail&&!o.castT&&!o.hitT&&!p.ds?3:animLod(g));
     if(!o.fileModel)updateCloth(o.cloak,v.lvx,v.lvz,v.sp*(p.fl?1.4:1),now,dt);   // มีโมเดลไฟล์ = ผ้าคลุมโค้ดซ่อนอยู่ (ผ้าจริงคือ js/49)
     o.bsp=v.sp;broomView(o,p,dt,now);cardViewWard(p,o,now);o.cocoon.visible=!!p.rt;   // ไม้กวาด: เอียงเลี้ยว + อนิเมชันเรียก/เก็บ (js/69)
     if(p.rt)o.cocoon.rotation.y=now/400;
@@ -995,6 +995,7 @@ function syncPlayers(P,mode,now,dt){
       o.armR.rotation.x=o.cpT>0?-0.35+sw*0.4:lerp(-0.35+sw*0.4,-1.55,ck);o.armR.rotation.z=-0.12;o.b.rotation.y=0;
     }
     if(o.rig)rigStd(o);
+    locoPose(o,p,v,dt,now,isMe);   // move-direction legs, lean, landing soak, foot shuffle (js/72-loco)
     const casting=!!(o.caN||o.cpT>0||o.castT>0);
     readyBaseR.copy(o.armR.quaternion);readyBaseL.copy(o.armL.quaternion);
     o.castPoseWeight=null;o.caJ=null;
@@ -1078,14 +1079,16 @@ function syncPlayers(P,mode,now,dt){
     lightLeanPose(o,p,v,dt,ready);
     if(o.rig){
       if(ready&&o.stSpine)stanceSpine(o,ready);else stanceSpineOff(o);
-      rigSync(o,dt,false,Math.max(jumpWeight,ready),Math.max(jumpArmWeight,ready));windForearm(o);stormBowForearm(o);earthFistForearm(o);natForearmR(o);
-      if(domeKnee)dpKnees(o,0,domeKnee);
+      rigSync(o,dt,false,Math.max(jumpWeight,ready,o.lkW||0),Math.max(jumpArmWeight,ready,o.ldp?1:0));windForearm(o);stormBowForearm(o);earthFistForearm(o);natForearmR(o);
+      if(o.ldp){}   // ledge pose set its own knees (js/72-loco)
+      else if(domeKnee)dpKnees(o,0,domeKnee);
       else if(jumpWeight||o.caJ||ready){
         const kneeR=(o.caJ?.[0]||0)+(o.stK?o.stK[0]:.18)*ready,kneeL=(o.caJ?.[1]||0)+(o.stK?o.stK[1]:.13)*ready;
         dpKnees(o,lerp(kneeR,o.jumpLegs?.p[4]||0,jumpWeight),lerp(kneeL,o.jumpLegs?.p[5]||0,jumpWeight));
       }
       if(o.kdP&&o.kdP.k>.01)dpKnees(o,o.kdP.kr*o.kdP.k,o.kdP.kl*o.kdP.k);   // Kindle hover (js/33)
       if(o.kdP&&o.kdP.k>.01){caElbowL(o,o.kdP.el*o.kdP.k);caElbowR(o,o.kdP.er*o.kdP.k);kindleAimLate(o);}
+      else if(o.ldp){caElbowL(o,o.ldp.el||0);caElbowR(o,o.ldp.el||0);}   // ledge: straight arms on the hang, bent on the pull (js/72-loco)
       else if(!authoredElbows){
         const walkBend=1-0.6*(!p.fl&&!p.dn&&!o.caN&&v.sp>.6?Math.min(1,v.sp/5):0);
         const left=(sharedCast&&o.caJ&&!activeWhip?o.caJ[2]+(o.readyElbowL||0)*ready:lerp(.45*walkBend,o.readyElbowL||0,ready))+(o.cpT>0&&!o.caN?o.cpEL||0:0);
@@ -1098,7 +1101,7 @@ function syncPlayers(P,mode,now,dt){
       if(jumpArmWeight)jumpShoulders(o,jumpArmWeight);
       if(ready)readyHeadPose(o,ready,isMe,nature?activeWhip:null);
     }
-    jumpCloakPose(o,jumpWeight?(o.jumpLegs.p[6]*jumpWeight):0);
+    jumpCloakPose(o,(o.clTuck||0)+(jumpWeight?(o.jumpLegs.p[6]*jumpWeight):0));o.clTuck=0;   // clTuck: roll / flip wrap the robe in (js/72)
     if(activeWhip||o.natureWhipView)natureWhipView(o,activeWhip);
     natureCharacter(o,p,now,dt,detail);
     darknessCharacter(o,p,myP,now);

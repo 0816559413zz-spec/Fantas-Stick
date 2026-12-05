@@ -1,5 +1,5 @@
 {
- "next": 224,
+ "next": 225,
  "items": [
   {
    "id": 223,
@@ -4867,6 +4867,35 @@
    "links": [
     "/designs/motion_ebolt_dark.gif",
     "/designs/motion_ebolt_nature.gif"
+   ],
+   "feedback": "",
+   "reply": ""
+  },
+  {
+   "id": 224,
+   "title": "Smooth movement รอบ 1: เกาะขอบ / กลิ้ง / ตีลังกาเปลี่ยนทิศ / ท่าเดิน / กล้อง",
+   "text": "branch smooth-movement (ยังไม่ขึ้นเว็บ) • แมพทดสอบ arena-test (กล่องเทา ยังไม่ใช่ผังจริง) • ดู GIF: game = กล้องเกมจริง (วิ่ง เกาะขอบ กด W ดึงขึ้น วิ่ง ลงพื้น กลิ้ง ตีลังกา) • เล่นเอง: index.html?playmap=arena-test (หลัง merge) • ปรับได้: LEDGE (js/09-ledge), DASH2 roll/redir (js/09-dash2), LOCO + LDGP (js/72-loco), CAMFX (js/31: pull zoom/drop)",
+   "kind": "Pose",
+   "who": "ทุกสาย",
+   "status": "wait",
+   "created": "2026-12-06T06:00:00",
+   "updated": "2026-12-06T06:00:00",
+   "imgs": [],
+   "links": [
+    "/designs/smooth/game.gif",
+    "/designs/smooth/ledge.gif",
+    "/designs/smooth/yank.gif",
+    "/designs/smooth/roll.gif",
+    "/designs/smooth/flip.gif",
+    "/designs/smooth/redir.gif",
+    "/designs/smooth/drop.gif",
+    "/designs/smooth/walk.gif",
+    "/designs/smooth/strafe.gif",
+    "/designs/smooth/back.gif",
+    "/designs/smooth/diag.gif",
+    "/designs/smooth/turn.gif",
+    "/designs/smooth/jump.gif",
+    "/designs/smooth/rollside.gif"
    ],
    "feedback": "",
    "reply": ""

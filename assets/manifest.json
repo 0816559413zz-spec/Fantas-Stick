@@ -539,6 +539,11 @@
    "file": "maps/test-1.glb",
    "data": "maps/test-1.json",
    "v": 1
+  },
+  "arena-test": {
+   "file": "maps/arena-test.glb",
+   "data": "maps/arena-test.json",
+   "v": 1
   }
  },
  "ptex": {}

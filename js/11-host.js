@@ -313,6 +313,7 @@ function updatePlayer(p,dt,acting){
     if(p.z+1.9>ceiling){p.z=Math.max(gh,ceiling-1.9);if(p.vz>0)p.vz=0;}
     if(p.z<=gh){
       if(p.vz<-12)emit({k:'land',x:p.x,y:p.y});
+      if(p.vz<-PLAY.hardV&&!p.d2f){const k=clamp((-p.vz-PLAY.hardV)/6,0,1);p.landT=G.time+PLAY.hardT*(0.5+0.5*k);p.landK=0.75-0.3*k;}   // hard landing: slowed briefly (user 2026-12-06)
       p.z=gh;p.vz=0;p.jumpAir=false;if(p.slam)frostSlam(p);
     }else if(free)p.airPose=p.vz<=0?2:p.jumpAir?1:0;
   };
@@ -332,6 +333,7 @@ function updatePlayer(p,dt,acting){
   if(p.tfU){tfTick(p,dt);return;}   // Storm ult Thunder Flash: locked 0.8 s (js/09-storm-flash.js)
   if(p.lgUlt){p.jumpAir=false;lightUltTick(p,inp,dt,canAct&&!cageBusy,pr.x);return;}
   if(acting&&(inp.ax||inp.ay))p.ang=Math.atan2(inp.ay-p.y,inp.ax-p.x)+(p.bld>0?rnd(-0.22,0.22):0);
+  if(p.ldg&&ledgeTick(p,inp,pr,dt,canAct&&!cageBusy))return;   // hanging on / pulling up a ledge (js/09-ledge)
   if(p.pathIdx===DARKP){
     if(!canAct&&p.dark){
       if(p.dark.dashStart!=null||p.dark.longUntil>G.time)darkEvent(p,'darkdashcancel');
@@ -404,7 +406,7 @@ function updatePlayer(p,dt,acting){
   else if(p.fear>0){const fa=Math.atan2(p.y-p.fearY,p.x-p.fearX);mx=Math.cos(fa);my=Math.sin(fa);}
   const shieldSlows=p.shieldOn&&p.pathIdx!==WATERP&&p.pathIdx!==DARKP;
   const markWalk=!p.fly&&p.dark?.markWindUntil>G.time?0.5:1;
-  const spd=(p.fly?(p.wfo?W_FW.fastSpd:PLAY.fly)*p.buffs.spd:PLAY.walk*markWalk*p.buffs.spd*(shieldSlows?PLAY.shSlow:1))*(p.boost>0?1.45:1)*moveMul(p)*(p.wr||p.aug||p.ecb?earthSpd(p):1)*(p.wdr||p.wfw||p.wgs?windSpd(p):1)*(p.wsk||p.wab||p.wmsT>0?waterSpd(p):1)*(p.dfall?(p.dfall.ph===2?0.45:0):p.sdome?(p.sdome.ph===2?0.45:0):(p.kindle>0&&p.hover>0)?0.35:p.breath>0?0.7:(p.snapT>0||p.colos>0||p.grT>0)?0.5:1)*(p.slideT>0?1.8:1+(p.iceB||0))*(p.lgBeam?LTV.baMove:1)*(darkFlow(p)?1.25:1);
+  const spd=(p.fly?(p.wfo?W_FW.fastSpd:PLAY.fly)*p.buffs.spd:PLAY.walk*markWalk*p.buffs.spd*(shieldSlows?PLAY.shSlow:1))*(p.boost>0?1.45:1)*moveMul(p)*(p.wr||p.aug||p.ecb?earthSpd(p):1)*(p.wdr||p.wfw||p.wgs?windSpd(p):1)*(p.wsk||p.wab||p.wmsT>0?waterSpd(p):1)*(p.dfall?(p.dfall.ph===2?0.45:0):p.sdome?(p.sdome.ph===2?0.45:0):(p.kindle>0&&p.hover>0)?0.35:p.breath>0?0.7:(p.snapT>0||p.colos>0||p.grT>0)?0.5:1)*(p.slideT>0?1.8:1+(p.iceB||0))*(p.lgBeam?LTV.baMove:1)*(darkFlow(p)?1.25:1)*(p.landT>G.time?p.landK:1);
   p.wSpd=(p.dash>0||p.slideT>0||p.slip>0||!canAct||p.root>0||p.dchgOn||p.cryo>0||p.fear>0||p.gh||p.fly)?0:Math.round(spd);   // ความเร็วเดินตอนนี้ → ลูกข่ายใช้ทำนายตัวเอง (0 = อย่าทำนาย)
   if(p.natureHook&&!canAct)p.natureHook=null;
   if(p.natureHook&&natureHookMove(p,dt)){p.wSpd=0;p.vx=p.vy=0;}
@@ -442,6 +444,7 @@ function updatePlayer(p,dt,acting){
     p.z=terrMove(p,ox0,oy0,p.z,onG0);
     const gh=groundH(p.x,p.y,p.z);if(gh>p.z+TSTEP){p.x=ox0;p.y=oy0;p.z=oz0;}else if(gh>p.z){p.z=gh;p.vz=0;p.jumpAir=false;p.airPose=0;if(p.slam)frostSlam(p);}
   }
+  if(!p.ldg&&canAct&&!p.fly&&!cageBusy)ledgeTry(p,mx,my);   // catch an edge while falling past it (js/09-ledge)
   if(cageBusy)return;
   if(G.mode==='imp'){if(acting)impActions(p,pr,inp,dt);return;}
   // ควิดดิช: ถือบอลอยู่ = คลิกซ้ายเพื่อโยน (ร่ายเวทไม่ได้)

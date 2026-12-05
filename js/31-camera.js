@@ -219,6 +219,15 @@ function combatCameraFrame(me,dt,key){
   const pulse=C.impact<.18?_cs(C.impact/.18):1-_cs((C.impact-.18)/.82);
   return C.weight*castMotion+pulse*C.power*.43;
 }
+// smooth-movement camera (user 2026-12-06, designs/movement-smooth.md): a FOV kick on dash/roll, dip on landings (LOCO.cam.dip from js/72-loco),
+//  ledge pull-up: zoom in (pull 'zoom') or drop a little ('drop'), soft lag while running, small roll with the run lean
+const CAMFX={on:true,kickFov:7,kickDecay:5,dip:0.22,pull:'zoom',pullZoom:0.82,pullDrop:0.35,lag:0.07,lagMax:0.45,roll:1};
+const _cfx={kick:0,ds:0,pull:0,lx:null,lz:0};
+function camFxTick(me,dt){
+  const dsNow=!!(me.ds||me.d2&&me.d2[1]>=2);if(dsNow&&!_cfx.ds)_cfx.kick=1;_cfx.ds=dsNow;
+  _cfx.kick=Math.max(0,_cfx.kick-dt*CAMFX.kickDecay);
+  const pw=me.lgd&&me.lgd[0]>0?Math.sin(Math.PI*Math.min(1,me.lgd[1])):0;_cfx.pull+=(pw-_cfx.pull)*Math.min(1,dt*10);
+}
 function updateCamera(me,dt){
   const lightStep=LGV.st.get(me.id)?.step;
   if(lightStep&&(LGV.now-lightStep.t0)/1000<LGSH.stepOut+LGSH.stepHide){
@@ -229,7 +238,8 @@ function updateCamera(me,dt){
   WBY=me.wt&&me.wt[7]&&me.al?yaw:null;
   AIMZ+=(((me.kd>0&&me.hv)?.35:0)-AIMZ)*Math.min(1,dt*10);if(AIMZ<0.001)AIMZ=0;
   const key=builtKey+'|'+me.id,motion=combatCameraFrame(me,dt,key);
-  {const fv=SET.fov*(1-0.25*AIMZ)+WTLF.fov+motion*2.15;if(Math.abs(cam.fov-fv)>0.01){cam.fov=fv;cam.updateProjectionMatrix();}}
+  if(CAMFX.on)camFxTick(me,dt);
+  {const fv=SET.fov*(1-0.25*AIMZ)+WTLF.fov+motion*2.15+(CAMFX.on?CAMFX.kickFov*_cs(_cfx.kick):0);if(Math.abs(cam.fov-fv)>0.01){cam.fov=fv;cam.updateProjectionMatrix();}}
   let px=tx(me.x),pz=tz(me.y);
   if(me.wn&&me.wn[5]&&me.al){const T=CAM_TRACK,k=1-Math.exp(-16*dt);if(T.fk!==builtKey+'|'+me.id||Math.hypot(px-T.fx,pz-T.fz)>6){T.fx=px;T.fz=pz;T.fk=builtKey+'|'+me.id;}else{T.fx+=(px-T.fx)*k;T.fz+=(pz-T.fz)*k;}px=T.fx;pz=T.fz;}else CAM_TRACK.fk='';   // flight: the view follows a smoothed point, so snapshot or prediction jitter does not shake the screen
   const chase=me.id===NET.myId&&me.al?me.dk?.[11]:null;
@@ -242,7 +252,7 @@ function updateCamera(me,dt){
   const fast=target===CAM_FRAMES.waterDragon||target===CAM_FRAMES.radianceStrike||target===CAM_FRAMES.darknessMaw;
   const blend=cut?1:1-Math.exp(-(target.k||(fast?14:8))*dt);   // k = own blend rate (slow drifts)
   for(const k of ['dist','h','side','lift'])CAM_FRAME[k]=lerp(CAM_FRAME[k],target[k]||0,blend);
-  const dist=CAM_FRAME.dist*(1-0.15*AIMZ),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const dist=CAM_FRAME.dist*(1-0.15*AIMZ)*(CAMFX.on&&CAMFX.pull==='zoom'?1-(1-CAMFX.pullZoom)*_cfx.pull:1),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const side=CAM_FRAME.side*dist*Math.tan(cam.fov*Math.PI/360)*cam.aspect;
   const focus=_camFocus.set(px+rx*side,ground+CAM_FRAME.h+motion*.27,pz+rz*side);
   // กล้องอยู่หลังผู้เล่น: ถ้าหลังชนขอบแผนที่ ให้ "ร่นกล้องเข้าหาตัว + ยกสูงขึ้น" แทนการบีบพิกัดทีละแกน (เดิมกล้องไปทับหัวตัวละคร)
@@ -275,10 +285,17 @@ function updateCamera(me,dt){
   {const roomK=camRoomK(me,anchor,camPos.x,camPos.y,camPos.z);if(roomK<1)camPos.lerpVectors(anchor,camPos,roomK);}
   camPos.x=clamp(camPos.x,-bx,bx);camPos.z=clamp(camPos.z,-bz,bz);
   camPos.y=Math.max(TERR?TW(camPos.x,camPos.z)+0.5:0.5,camPos.y);
+  if(CAMFX.on){   // soft lag while walking (not dashing: big jumps), landing dip, ledge pull drop
+    if(_cfx.lx===null||me.ds||Math.hypot(px-_cfx.lx,pz-_cfx.lz)>CAMFX.lagMax*3){_cfx.lx=px;_cfx.lz=pz;}
+    else{const k=1-Math.exp(-dt/CAMFX.lag);_cfx.lx+=(px-_cfx.lx)*k;_cfx.lz+=(pz-_cfx.lz)*k;}
+    let dx=_cfx.lx-px,dz=_cfx.lz-pz;const dl=Math.hypot(dx,dz);if(dl>CAMFX.lagMax){dx*=CAMFX.lagMax/dl;dz*=CAMFX.lagMax/dl;}
+    camPos.x+=dx;camPos.z+=dz;camPos.y-=CAMFX.dip*(LOCO.cam.dip||0)+(CAMFX.pull==='drop'?CAMFX.pullDrop*_cfx.pull:0);
+  }
   cam.position.copy(camPos);
   if(shakeA>0)cam.position.add(new THREE.Vector3(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(shakeA*0.02));
   camLook.set(focus.x+fx*8*cp,focus.y+gyo-8*sp+1.2*sp,focus.z+fz*8*cp);
   cam.lookAt(camLook);
+  if(CAMFX.on&&CAMFX.roll&&LOCO.cam.roll)cam.rotateZ(LOCO.cam.roll*CAMFX.roll);   // small tilt with the run lean
   if(TF_CAM.w>0)tfCamBlend(cam,TF_CAM.w);   // Storm ult Thunder Flash: lift to watch the rise + slam (js/20)
   // test camera hook (headless captures): aim keeps using the real game camera, else the crosshair ray comes from the test camera
   if(window.WD&&window.WD.camHook){CAMAIM.p.copy(cam.position);CAMAIM.q.copy(cam.quaternion);CAMAIM.on=true;window.WD.camHook(cam);}else CAMAIM.on=false;

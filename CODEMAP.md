@@ -13,7 +13,7 @@ CITY_MID:140 CITY_C2:140 cityModeData:141 mapArea:157 AREA:158 areaClamp:160
 ## js/02-citytest.js (28) — แมพทดสอบเมืองใหญ่ (กล่องเทา) — ใช้วัดความลื่นของเครื่องยนต์ก่อนสร้างเ…
 CITY_N:4 CITY_B:4 CITY_ROAD:4 genCityTest:5 cityTestProps:19
 
-## js/02-data.js (405) — 
+## js/02-data.js (405) — ค่าคงที่ของเกม
 W:4 H:4 PR:4 PILLARS:6 SPAWNF:7 mulberry:9 genForest:10 genPitch:27 genHogsmeade:36
 §54 แผนที่โล่ง 3 แบบ (ผู้ใช้: ป่ามืดไม่สนุก อยากได้ที่โล่งๆ)
 genMeadow:55 genLake:61 genRuins:66
@@ -88,8 +88,8 @@ CVW:182 cardViewWalls:183 cardViewWard:197 cardLanceFx:204 cardHudSpots:213
 ## js/09-darkness.js (481) — 
 DARKP:2 DARK_V:6 DARK_BA:7 DARK_LONG_DASH:8 DARK_CHASE_FLOW:9 DARK_MAW:10 DARK_VEIL_PULL_CLEAR:11 DARK_NF:13 DARK_CHASE_T:14 DARK_LIFT:16 darkNFRoute:18 DARK_WALTZ_ORB:26 darkFlow:27 darkOrbImmune:28 darkAlive:36 darkReset:37 darkState:38 darkEvent:39 darkAim:42 darkTarget:49 darkCone:53 darkBAFloor:60 darkBATargets:64 darkMoveHeading:81 darkClearCooldown:84 darkMark:88 darkReveal:95 darkQueue:96 darkGainFlow:97 darkKill:103 darkTick:106 darkShieldTick:140 darkShieldCrossAt:157 darkShieldCross:166 darkBeamStop:167 darkDash:176 darkBasic:199 DARK_MARK:229 darkWaveTick:247 DARK_CHASE:272 darkMoveWaltz:324 DARK_WALTZ:349 DARK_WARD:371 DARK_VEIL:386 DARK_ULT:394 darkUltBite:409 darkMoveChase:419 darkSnap:459 darkMarked:478
 
-## js/09-dash2.js (41) — 
-DASH2:11 dash2:12 dash2End:39 dash2Sp:40 dash2Snap:41
+## js/09-dash2.js (50) — 
+DASH2:11 dash2:16 dash2End:48 dash2Sp:49 dash2Snap:50
 
 ## js/09-earth.js (495) — 
 EARTH:9 ERV:12
@@ -123,6 +123,9 @@ RAMPART:349 earthRampAimUpd:354 earthRampAimTick:356 earthRampPlace:362 eAugAim:
 WRATH_READY_T:390 WRATH_THROW_SWING_T:391 WRATH_DRAW_T:392 WRATH_HEAD:393 WRATH:394 earthWrathAim:400 earthWrathFlightAngles:401 earthPillarThrow:407 earthPillarImpact:413 earthWrathTick:421 earthWrathEnd:445 E_WRS:449 earthSpikeTick:450
 §456 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
 updateEarth:457 earthSnapP:471 earthSnapW:487
+
+## js/09-ledge.js (74) — 
+LEDGE:9 ledgeFind:11 ledgeTry:25 ledgePlace:37 ledgeLet:38 ledgeTick:40 _ldgS:73 ledgeSnap:74
 
 ## js/09-light.js (729) — สายแสง ✨ Radiance (ผู้ใช้ออกแบบทั้งหมด — designs/light.md) • ฝั่งโฮสต์ • รอบแรก 2026-11-1…
 LIGHTP:8 LTV:12 lgOn:19 lightShieldPitch:20 lightShieldGauge:21 lightClearBond:22 lightReset:26 lightAlly:32 lightLinkPos:33 lightUnlink:34 lightReleaseAlly:52 lightBondTarget:59 lightBondTap:79 lightRecall:94
@@ -230,14 +233,14 @@ W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 ## js/10-net.js (211) — 
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
-## js/11-host.js (563) — 
+## js/11-host.js (566) — 
 G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 freshStats:11 newPlayer:18 emptyInput:21 frameOk:23 addPlayer:24 initHostLobby:33 lobbyMsg:40 lobbyTeam:42 broadcastLobby:43 INPN:45 hostOnData:46 hostDrop:79 hostRemove:88 validate:104 hostMapNext:120 hostStart:131 hostToLobby:156 MIDJOIN:163 modeCap:164 midJoin:165 CHATT:181 chatRelay:182 emoHost:190 resetBody:192 fmap:198 spawnPts:199 teamPts:201 spSpread:203 placeAll:204 respawn:216
 §235 ลูปหลักฝั่งโฮสต์
-hostTick:236 angDiff:253 cH:255 vR:256 updatePlayer:258 hitProp:494 damagePropsIn:501 nearUseProp:502 useProp:503
-§509 Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md)
-SQ_NAMES:513 sqSize:514 sqCount:515 sqMembers:516 sqLeader:517 sqPut:518 sqFix:520 sqToast:534 sqCmd:536
-§557 Arcade loadout (Castle Strike, notes/arcade-strike.md)
-arcMode:559 kitFor:560 kitModeFix:563
+hostTick:236 angDiff:253 cH:255 vR:256 updatePlayer:258 hitProp:497 damagePropsIn:504 nearUseProp:505 useProp:506
+§512 Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md)
+SQ_NAMES:516 sqSize:517 sqCount:518 sqMembers:519 sqLeader:520 sqPut:521 sqFix:523 sqToast:537 sqCmd:539
+§560 Arcade loadout (Castle Strike, notes/arcade-strike.md)
+arcMode:562 kitFor:563 kitModeFix:566
 
 ## js/12-buildings.js (467) — environment damage / rays / collision shared by breakable things
 BLDON:4 bldMoundH:5 damageEnv:7 bldRay:16 aimClip:21 aimLineH:29 aimRay3:30 projEl:57 bldPush:62 updateBldg:68
@@ -359,12 +362,12 @@ FRV:2 _cryG:3 _spkG:3 _plateG:3 _hexG:3 _iceFxM:4 _frostM:4 iceFxM:5 frostM:6 IC
 §133 คลื่นดาบน้ำแข็ง (ผู้ใช้ 2026-11-11): เส้นเสี้ยวบางคม ขอบหน้าขาว หางเป…
 _fsl:135 FSL:135 frostSlashGeo:136 frostSlashGet:141 frostSlashPut:151 updateZV:152 WM3:228
 
-## js/22-models.js (366) — โมเดลจากไฟล์ (.glb จาก Blender) — ข้อตกลงฝั่งคนปั้นอยู่ใน guides/ASSE…
+## js/22-models.js (367) — โมเดลจากไฟล์ (.glb จาก Blender) — ข้อตกลงฝั่งคนปั้นอยู่ใน guides/ASSE…
 MODELS:5 modelManifest:6 gltfLoader:11 loadModel:16 modelInst:31 modelOr:32 prefetchModels:44
 §46 Animation จากไฟล์ (Blender Actions) + โมเดลตัวละคร/ศัตรูจากไฟล์
-ANIM_ALT:49 makeAnimator:50 animResolve:55 animPlay:56 _animN:66 animLod:67 animTick:68 lookTint:88 tintModel:92 shareSkinSkeletons:107 batchStudentSkin:115 _palPx:134 palPixels:135 _s2l:138 mergeStudent:139 _matTw:174 matTwin:175 useFileModel:179 rigStage:205 fileVariants:207 GDX:210 gdParts:211 lookGender:220 fileBroom:229 _rq:233 _rq2:233 _rq3:233 rigBind:234 rigStd:245 rigSync:246 FILE_MODELS:259
-§261 VFX จากไฟล์ (รายละเอียดฝั่งคนทำอยู่ใน guides/ASSETS.md)
-VFXL:267 FLIPL:267 FLIPS:267 prefetchFx:268 playVfx:269 vfxSeq:315 flipTex:320 playFlip:328 fileFx:343 zoneFx:350 clearVfx:351 updateVfx:352
+ANIM_ALT:49 makeAnimator:50 animResolve:55 animPlay:56 _animN:66 animLod:67 animTick:68 lookTint:89 tintModel:93 shareSkinSkeletons:108 batchStudentSkin:116 _palPx:135 palPixels:136 _s2l:139 mergeStudent:140 _matTw:175 matTwin:176 useFileModel:180 rigStage:206 fileVariants:208 GDX:211 gdParts:212 lookGender:221 fileBroom:230 _rq:234 _rq2:234 _rq3:234 rigBind:235 rigStd:246 rigSync:247 FILE_MODELS:260
+§262 VFX จากไฟล์ (รายละเอียดฝั่งคนทำอยู่ใน guides/ASSETS.md)
+VFXL:268 FLIPL:268 FLIPS:268 prefetchFx:269 playVfx:270 vfxSeq:316 flipTex:321 playFlip:329 fileFx:344 zoneFx:351 clearVfx:352 updateVfx:353
 
 ## js/23-props-bld-view.js (276) — prop ฝั่งแสดงผล
 PROP_BATCH_TYPES:2 PROPV:3 propFallback:5 farCull:34 PROP_BATCH_SRC:35 _propMatrix:35 propBatchSource:36 propBatchMesh:51 propBatchWrite:58 propBatchAdd:62 propBatchRemove:74 syncProps:79
@@ -477,8 +480,8 @@ PBLOB:74 PCEL:75 FLAME_STYLE:76 PTIME:77 NOISETEX:79 FLAMETEX_V1:85 FLAMETEX_V2:
 §249 เอฟเฟกต์รูปทรง: แฟลช / วงแหวน / โดม / รอยไหม้ / สายฟ้า / แสงชั่วคราว
 SHAPES_Q:250 SHAPES:250 FLASHL:250 LINES:250 LREQ:251 ringGeo:252 ringVGeo:253 arcGeo:254 domeGeo:255 fullGeo:256 discGeo:257 decalTex:258 FX:259 jag:279 SHB:293 _sbM:293 _sbQ:293 _sbE:293 _sbS:293 _sbC:293 SHB_GEO:294 _sbDecalMat:295 shbMat:296 shbMake:307 spawnShape:319 updateShapes:329 _cp:359 updateLights:360
 
-## js/31-camera.js (302) — กล้องมุมหลังไหล่ (แบบ Hogwarts Legacy)
-yaw:2 pitch:2 lastPh:2 locked:2 CAMRS:3 SENS:4 saveSet:5 applySettings:6 camPos:15 camLook:15 overlayOpen:18 showPause:19 hidePause:20 MAPCAM:21 PLACE:23 placeKey:24 PLN:33 PLR:33 placeGeos:34 updatePlaceGhost:42 _aimD:66 rayTerr:68 CAMAIM:74 aimFromCrosshair:75 AIMZ:108 WBY:108 CAM_FRAMES:112 CAM_FRAME:131 CAM_TRACK:131 _camFocus:132 _camAnchor:132 _camWant:132 cameraFrame:133 camRoomK:168 _camOB:180 camObsK:181 combatCam:192 combatCameraImpact:193 combatCameraCharge:197 combatCameraFrame:209 updateCamera:222 _tfC:288 _tfL:288 _tfD:288 _tfQ:288 _tfM:288 _tfUp:288 TF_CAMP:289 tfCamBlend:290 menuCamera:298
+## js/31-camera.js (319) — กล้องมุมหลังไหล่ (แบบ Hogwarts Legacy)
+yaw:2 pitch:2 lastPh:2 locked:2 CAMRS:3 SENS:4 saveSet:5 applySettings:6 camPos:15 camLook:15 overlayOpen:18 showPause:19 hidePause:20 MAPCAM:21 PLACE:23 placeKey:24 PLN:33 PLR:33 placeGeos:34 updatePlaceGhost:42 _aimD:66 rayTerr:68 CAMAIM:74 aimFromCrosshair:75 AIMZ:108 WBY:108 CAM_FRAMES:112 CAM_FRAME:131 CAM_TRACK:131 _camFocus:132 _camAnchor:132 _camWant:132 cameraFrame:133 camRoomK:168 _camOB:180 camObsK:181 combatCam:192 combatCameraImpact:193 combatCameraCharge:197 combatCameraFrame:209 CAMFX:224 _cfx:225 camFxTick:226 updateCamera:231 _tfC:305 _tfL:305 _tfD:305 _tfQ:305 _tfM:305 _tfUp:305 TF_CAMP:306 tfCamBlend:307 menuCamera:315
 
 ## js/32-stage.js (319) — เวทีเมนู/ล็อบบี้: ห้องโถงมืด แท่นวงเวททอง เทียนลอย (ฉากแยกจากแผนที่)
 stage:2 STAGE:5 STAGE_Y:6 stageSpots:58 stageChar:74 POSES:81 stageIdle:87
@@ -500,7 +503,7 @@ iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
 makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 fwSwing:142 FWL_N:154 fwLink:155 fwMat:158 SLIDE_POSE:161 _slQ:163 frostSlideHead:164 _slAx:170 frostWandLink:171 frostFX:179
 
-## js/35-sync.js (1488) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
+## js/35-sync.js (1491) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
 CPOSE_T:7 _ce:7 _cs:7 _cb:7 _caJ:9 _caJ0:9 CTWIST:12 counterArm:13 FARM:17 freeArmSpring:18 freeElbow:21 AMP_B:22 AMP_S:22 CP_BEND:23 CPOSE:25 _cpT:34 _cpR:34 CP_STEP:35 CPCOL:36 castStyle:37 castStart:38
 §39 ท่าร่ายสกิล / อัลติ / โล่ (ผู้ใช้ 2026-10-22: "เกือบทุกสกิลควรมีการเห…
@@ -512,9 +515,9 @@ STANCE_STYLE:370 STANCES:371 STANCE_PICK:400 stanceOf:401 _stQ:402 _stX:402 _stZ
 §444 Class look (always-on small VFX that tell the class, STANCES[..].fx)
 stBone:446 stLoc:447 stArmPt:448 ST_TEX:451 stTex:452 ST_MAT:460 stMat:461 stMatNew:465 stRibbon:479 stRibbonSet:481 FIRE_TONGUES:482 ST_ARC:485 _stArG:488 stArcBatch:490 stArcWrite:511 stArcFinish:521
 §529 Storm gold hands (user 2026-11-25)
-ST_GOLD:531 _stGT:532 stGoldMat:536 _sgGA:538 _sgGB:538 _sgGC:538 _sgY:538 stTube:539 stormGold:540 _stArA:566 _stArB:566 _stArC:566 _stArD:566 _stArE:566 ST_GEO:567 FCOAT:572 fireCoatMat:573 fireCoatMesh:592 _fcA:597 _fcB:597 _fcD:597 _fcN:597 _fcM:597 _fcUp:597 fireCoatBend:598 stBuild:607 _stF:645 _stH:645 stCyc:646 stanceFX:647 classStance:775 natureReadyEuler:797 natureReadyArm:797 readyStance:798 jumpShoulders:841 CBLOCK:857 CBLOCK_PATH:858 blockPose:859 poseMirror:867 castPose:872 lateSkillPose:878 castPose0:879 clearCharacterCast:910 hitRecoilPose:915 syncPlayers:924 syncEnemies:1122 projGeo:1162 tailGeo:1163 _t1:1164 makeProj:1165 _a:1187 _b:1187 PJFX:1189 syncProj:1190 _awT:1294 animateWorld:1295
-§1336 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
-_v:1337 toScreen:1338 BURNC:1346 burnNum:1347 NAMETAG:1361 nameTag:1362 _hsO:1368 _hsQ:1368 _hsLo:1368 _hsHi:1368 hudSight:1369 SIGHT:1383 sightA:1384 drawLabels:1388 TEXTAG:1425 textTag:1426 drawTexts:1430 HITM:1442 DIRI:1442 drawXh:1444 drawCrosshair:1454
+ST_GOLD:531 _stGT:532 stGoldMat:536 _sgGA:538 _sgGB:538 _sgGC:538 _sgY:538 stTube:539 stormGold:540 _stArA:566 _stArB:566 _stArC:566 _stArD:566 _stArE:566 ST_GEO:567 FCOAT:572 fireCoatMat:573 fireCoatMesh:592 _fcA:597 _fcB:597 _fcD:597 _fcN:597 _fcM:597 _fcUp:597 fireCoatBend:598 stBuild:607 _stF:645 _stH:645 stCyc:646 stanceFX:647 classStance:775 natureReadyEuler:797 natureReadyArm:797 readyStance:798 jumpShoulders:841 CBLOCK:857 CBLOCK_PATH:858 blockPose:859 poseMirror:867 castPose:872 lateSkillPose:878 castPose0:879 clearCharacterCast:910 hitRecoilPose:915 syncPlayers:924 syncEnemies:1125 projGeo:1165 tailGeo:1166 _t1:1167 makeProj:1168 _a:1190 _b:1190 PJFX:1192 syncProj:1193 _awT:1297 animateWorld:1298
+§1339 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
+_v:1340 toScreen:1341 BURNC:1349 burnNum:1350 NAMETAG:1364 nameTag:1365 _hsO:1371 _hsQ:1371 _hsLo:1371 _hsHi:1371 hudSight:1372 SIGHT:1386 sightA:1387 drawLabels:1391 TEXTAG:1428 textTag:1429 drawTexts:1433 HITM:1445 DIRI:1445 drawXh:1447 drawCrosshair:1457
 
 ## js/36-modes-view.js (171) — 
 ROLE:4 KC:4 roleShowT:4 onPriv:5 MO:10 BREATHS:11 clearModeObjs:12 ITEMC:21 healTex:22 makeItem:23 syncModeObjs:39
@@ -992,8 +995,13 @@ WDG_YAW:472 wdgGet:473 wdgStart:474 wdgDive:481 wdgKeep:484 wdgEnd:485 wdgTick:4
 ## js/71-perfhud.js (164) — 
 PERF:9 perfNetSample:11 perfNetSend:14 perfNetReceive:20 perfNetFrame:25 FRZ:40 frzAdd:42 frzOk:45 frzFrame:46 SHW:53 shwDiff:54 shwPath:58 shwSig:60 shwWho:61 shwHead:68 shwSrc:69 shwSame:70 shwFrame:71 frzRecv:87 frzIn:89 frzNote:91 FRZ_NAME:95 frzRows:96 perfFrame:98 perfDom:113 perfStats:121 perfGraph:125 _gpuName:138 gpuIntegrated:139 perfRows:140 perfPanel:160 perfText:161
 
-## js/72-dash-pose.js (179) — 
-DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 _d2Q:69 _d2K:69 _d2V:69 d2Limbs:70 d2Ease:71 dash2Flip:75 dash2Roll:105 dashPose:121 _zpP:159 zapMix:160 dpApply:169
+## js/72-dash-pose.js (185) — 
+DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:69 _d2Q:70 _d2K:70 _d2V:70 d2Limbs:71 d2Ease:72 dash2Flip:76 dash2Roll:108 dashPose:125 _zpP:165 zapMix:166 dpApply:175
+
+## js/72-loco.js (110) — Locomotion feel (smooth-movement round, user 2026-12-06, designs/movement-smooth.md "Loco…
+LOCO:11 _lcQ:14 _lcY:14 _lcW:15 lcBoneYaw:17 locoOff:25 locoPose:27
+§77 ledge grab poses (snapshot lgd = [phase, progress, wall normal angle,…
+LDGP:78 ledgePose:79
 
 ## js/73-tune.js (141) — 
 TUNE:8 tuneNum:9 tuneBuild:15
@@ -1077,4 +1085,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(130 files, 41547 lines)
+(132 files, 41770 lines)

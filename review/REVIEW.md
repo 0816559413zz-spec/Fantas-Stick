@@ -93,6 +93,27 @@ Sonic Boom: ตอนชาร์จกล้องค่อยๆ ถอยอ�
 
 > **Claude ตอบ:** ทำแล้ว รอดู
 
+## #224 Smooth movement รอบ 1: เกาะขอบ / กลิ้ง / ตีลังกาเปลี่ยนทิศ / ท่าเดิน / กล้อง
+- สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Pose • สาย/ส่วน: ทุกสาย
+
+**วิธีดู / อะไรรอรีวิว:**
+branch smooth-movement (ยังไม่ขึ้นเว็บ) • แมพทดสอบ arena-test (กล่องเทา ยังไม่ใช่ผังจริง) • ดู GIF: game = กล้องเกมจริง (วิ่ง เกาะขอบ กด W ดึงขึ้น วิ่ง ลงพื้น กลิ้ง ตีลังกา) • เล่นเอง: index.html?playmap=arena-test (หลัง merge) • ปรับได้: LEDGE (js/09-ledge), DASH2 roll/redir (js/09-dash2), LOCO + LDGP (js/72-loco), CAMFX (js/31: pull zoom/drop)
+
+- ลิงก์/ไฟล์: `/designs/smooth/game.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/ledge.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/yank.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/roll.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/flip.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/redir.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/drop.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/walk.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/strafe.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/back.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/diag.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/turn.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/jump.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/rollside.gif`
+
 ## #223 Storm: ชุดสกิลออร์บสายฟ้า รอบ 2 (branch storm-orb ยังไม่ขึ้นเว็บ)
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Skill • สาย/ส่วน: Storm
 

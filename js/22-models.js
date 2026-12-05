@@ -79,6 +79,7 @@ function animTick(o,st,dt,lod){
     else if(st.sp>4.5)animPlay(A,'run',{speed:clamp(st.sp/7,0.7,1.6)});
     else if(st.sp>0.6)animPlay(A,'walk',{speed:clamp(st.sp/3.5,0.6,1.6)});
     else animPlay(A,'idle');
+    if(st.rev&&A.cur&&A.curName!==animResolve(A,'idle'))A.cur.timeScale=-Math.abs(A.cur.timeScale);   // backpedal: walk/run clip backwards (js/72-loco)
   }
   if(lod>1){A.acc=(A.acc||0)+dt;if(A.skip===undefined)A.skip=_animN++;if(++A.skip%lod)return;dt=A.acc;A.acc=0;}
   else if(A.acc){dt+=A.acc;A.acc=0;}

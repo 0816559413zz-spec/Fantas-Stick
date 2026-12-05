@@ -1,0 +1,44 @@
+// Smooth-movement GIF frames on the arena graybox → shots/motion_<pre>_<clip>_NNN.jpg (pack: python tools/pack-motion-gif.py <pre>_<clip> --fps 30)
+//  node tools/headless.js --game --url "index.html?nosw&playmap=arena-test" --js tools/capture-loco.js --timeout 900 --quiet
+//  &only=walk,strafe,back,diag,turn,jump,drop,roll,rollside,flip,redir,ledge,yank (default all) • &pre=<tag> (default loco)
+const q=new URLSearchParams(location.search),ALL='game,walk,strafe,back,diag,turn,jump,drop,roll,rollside,flip,redir,ledge,yank',ONLY=(q.get('only')||ALL).split(','),PRE=q.get('pre')||'loco';
+for(let i=0;i<300&&WD.screen!=='game';i++)await HL.sleep(100);
+await HL.sleep(300);HL.freeze();for(let i=0;i<400&&WD.G.ph!=='play';i++)HL.step(1);
+for(let i=0;i<200&&!(HL.o()&&HL.o().g);i++){HL.step(1);await HL.sleep(20);}
+if(WD.G.en)for(const e of WD.G.en){e.x=-9999;e.y=-9999;}   // training dummies out of the shots
+const p=HL.me(),I=WD.INPUT,T=WD.THREE,images={},log={};WD.setKit(p,q.get('kit')||'1');HL.step(5);
+const key=(u,d,l,r)=>{I.u=u;I.d=d;I.l=l;I.r=r;};
+const press=k=>{I.c[k]=(I.c[k]|0)+1;};
+const W2=(x,y)=>[(x-WD.MW/2)/20,(y-WD.MH/2)/20];   // sim px → world x,z
+// camera: fixed world direction (set at clip start) that follows the character
+let cam=null;
+const follow=(side,back,up,look=1.0)=>{const yaw=WD.yaw0;const fx=Math.cos(yaw),fz=Math.sin(yaw),rx=-fz,rz=fx;   // sim yaw → world dir (x,z)
+  cam={side,back,up,look,fx,fz,rx,rz};
+  WD.camHook=c=>{const o=HL.o();if(!o)return;const P=o.g.position;c.position.set(P.x+cam.rx*cam.side-cam.fx*cam.back,P.y+cam.up,P.z+cam.rz*cam.side-cam.fz*cam.back);c.lookAt(P.x,P.y+cam.look,P.z);};};
+const place=(x,y,z,yaw)=>{key(0,0,0,0);p.x=x;p.y=y;p.z=z||0;p.vz=0;p.vx=p.vy=0;p.mvx=p.mvy=0;p.ldg=null;p.ldgCd=0;p.dash=0;p.d2f=0;p.d2n=0;p.d2cd=0;p.cd.dodge=0;
+  HL.aim(yaw,0.02);WD.yaw0=yaw;HL.step(40);};
+const clip=(name,n,fn)=>{const fr=[];for(let i=0;i<n;i++){fn(i);HL.step(2);fr.push(HL.snap(440));}
+  fr.forEach((c,i)=>{images['motion_'+PRE+'_'+name+'_'+String(i).padStart(3,'0')]=c.toDataURL('image/jpeg',.84);});log[name]={n,end:[Math.round(p.x),Math.round(p.y),Math.round(p.z*100)/100]};};
+const S=Math.PI/2;
+// walking in the corridor x=17 m (sim 340), heading south (yaw +pi/2)
+if(ONLY.includes('walk')){place(340,300,0,S);follow(4.2,0,1.2);clip('walk',50,i=>key(i<34?1:0,0,0,0));}
+if(ONLY.includes('strafe')){place(340,300,0,0);follow(0.01,4.5,1.6);WD.camHook&&0;clip('strafe',44,i=>key(0,0,0,i<32?1:0));}
+if(ONLY.includes('back')){place(340,460,0,S);follow(4.2,0,1.2);clip('back',44,i=>key(0,i<32?1:0,0,0));}
+if(ONLY.includes('diag')){place(340,300,0,S);follow(4.2,-1.5,1.4);clip('diag',44,i=>key(0,i<32?1:0,i<32?1:0,0));}
+if(ONLY.includes('turn')){place(340,380,0,S);follow(0.01,-4.5,1.8);clip('turn',44,i=>{if(i>=6&&i<22)HL.aim(S+2.4*(i-5)/16,0.02);});}
+if(ONLY.includes('jump')){place(340,300,0,S);follow(4.4,0,1.3);clip('jump',46,i=>{key(i<30?1:0,0,0,0);if(i===6)press('jp');});}
+// hard landing: run off the 3.6 m balcony top (box 2..8 x 3..9 m) heading east
+if(ONLY.includes('drop')){place(120,120,3.6,0);follow(0.01,-5,2.2,0.2);cam.side=4.5;cam.back=0;clip('drop',50,i=>{key(i<14?1:0,0,0,0);if(i===4)press('jp');});}
+// Dash 1 roll forward / sideways, Dash 2 flip, flip with redirect
+if(ONLY.includes('roll')){place(340,300,0,S);follow(4.2,0,1.2);clip('roll',40,i=>{key(i<30?1:0,0,0,0);if(i===4)press('sp');});}
+if(ONLY.includes('rollside')){place(340,380,0,S);follow(0.01,-4.5,1.6);clip('rollside',36,i=>{key(0,0,i<6?1:0,0);if(i===3)press('sp');});}
+if(ONLY.includes('flip')){place(340,300,0,S);follow(4.8,0,1.5);clip('flip',50,i=>{key(i<30?1:0,0,0,0);if(i===3)press('sp');if(i===14)press('sp');});}
+if(ONLY.includes('redir')){place(340,300,0,S);follow(0.01,-6,3.2,0.6);clip('redir',50,i=>{const half=p.d2f===1&&!p.d2g&&WD.G.time-p.d2t>p.d2dur*0.5;key(i<26&&!half?1:0,0,0,half||p.d2rd?1:0);if(i===3)press('sp');if(i===14)press('sp');});log.redir.rd=p.d2rd|0;}
+// ledge: platform 2.4 m (box x 16..22 m, z 7..11 m), south face at sim y 220 → face north
+if(ONLY.includes('ledge')){place(380,262,0,-S);follow(1.8,3.4,2.3,1.5);clip('ledge',96,i=>{const h=p.ldg&&p.ldg.ph===0;key(i<20||h&&p.ldg.t>1.0?1:0,0,0,h&&p.ldg.t>0.3&&p.ldg.t<0.9?1:0);if(i===4)press('jp');});}
+if(ONLY.includes('yank')){place(380,262,0,-S);follow(3.2,2.6,1.8,1.5);clip('yank',62,i=>{const h=p.ldg&&p.ldg.ph===0;key(i<20?1:0,0,0,0);if(i===4)press('jp');if(h&&p.ldg.t>0.35&&p.ldg.t<0.4)press('jp');});}
+// real game camera: run, catch the 2.4 m ledge, hold W (pull zoom), run across, drop off (landing dip), roll, flip
+if(ONLY.includes('game')){place(380,330,0,-S);WD.camHook=null;if(q.has('pull'))WD.CAMFX.pull=q.get('pull');
+  clip('game',150,i=>{const h=p.ldg&&p.ldg.ph===0;key(i<95?1:0,0,0,0);if(i===12)press('jp');if(i===112)press('sp');if(i===124)press('sp');if(i>=108)key(1,0,0,0);});}
+key(0,0,0,0);WD.camHook=null;
+return {log,errs:HL.errs.slice(0,5),images};
