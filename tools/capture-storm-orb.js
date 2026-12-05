@@ -64,11 +64,14 @@ if(ONLY.includes('ovtp')){reset();st(20);press('q');st(75);reset();place(520,60)
   // walk back to the start so the next tests have the dummy in front
   p.x=x0;p.y=y0;st(10);}
 // ---- Aura: with orb outside = 2 auras
-if(ONLY.includes('aura')){reset();st(30);press('q');st(75);reset();place(560,-120);camAt(9,11,7,5);dmg0();press('r');
+if(ONLY.includes('aura')){reset();st(30);press('q');st(75);reset();place(560,-120);camAt(4,4.5,3.4,2.5);dmg0();press('r');
   film(150,3,'Aura');out.aura={dmg:dmgR(),orbAura:p.soAura?p.soAura.orb:null,snap:WD.VIEW.cur.P.find(x=>x.id===p.id).so};sheet('aura','Storm Aura (orb outside = around you AND the orb): ground lightning + range ring',5);
   reset();press('q');st(60);}
+// ---- Aura while walking (orb with you): camera follows the caster, walks a curve
+if(ONLY.includes('aurawalk')){reset();st(30);press('r');st(20);const o=HL.o();WD.camHook=c=>{const P=o.g.position;c.position.set(P.x+3.5,P.y+5,P.z+6);c.lookAt(P.x,P.y+.6,P.z);};
+  film(150,3,'Aura walk',i=>{const a=Math.PI+i/45;I.mx=Math.cos(a);I.my=Math.sin(a);});I.mx=I.my=0;sheet('aurawalk','Storm Aura while walking (r150)',5);}
 // ---- Lightning Shield: self (orb with you) then zone (orb outside)
-if(ONLY.includes('shield')){reset();st(320);camAt(3.4,3.6,2.3,.4);press('f');film(80,2,'Shield self');
+if(ONLY.includes('shield')){reset();st(320);camAt(-3.6,2.2,1.9,0);press('f');film(100,2,'Shield self');
   const hp=p.hp;WD.G&&0;out.shield={on:!!p.soSh,zone:p.soSh?p.soSh.z:null};sheet('shield','Lightning Shield (orb with you): 2 spinning panels with lightning lines',5);
   reset();press('q');st(75);reset();camOrb(9,14,5);press('f');film(70,2,'Shield zone');out.shieldZone={on:!!p.soSh,zone:p.soSh?p.soSh.z:null};sheet('shield_zone','Lightning Shield (orb outside): zone r200 around the orb',5);
   reset();press('q');st(60);}

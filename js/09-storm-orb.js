@@ -130,7 +130,7 @@ function soOverloadBoom(p,x,y,h,tp){const V=OVLD.v,gh=groundH(x,y,h);
   soBurst(p,x,y,gh,V.r,V.dmg,t=>addStun(t,V.stag));
   emit({k:'efx',z:'sovboom',x:SO_R(x),y:SO_R(y),h:SO_R1(gh),oh:SO_R1(h),r:V.r,tp:tp?1:0,id:p.id});}
 // 3. Aura: 6 s, r 280, pulse every 1 s 5 dmg (no slow) • outside = around you AND around the orb
-const SAURA=defSpell(2,{id:'stormaura',v:{time:6,r:280,dmg:5,tick:1},vn:{time:'นาน (วิ)',r:'รัศมี',dmg:'ดาเมจต่อครั้ง',tick:'ทุก (วิ)'},role:'damage',n:'Storm Aura',ic:'🌀',cd:14,
+const SAURA=defSpell(2,{id:'stormaura',v:{time:6,r:150,dmg:5,tick:1},vn:{time:'นาน (วิ)',r:'รัศมี',dmg:'ดาเมจต่อครั้ง',tick:'ทุก (วิ)'},role:'damage',n:'Storm Aura',ic:'🌀',cd:14,
   d:'ออร่าสายฟ้า 6 วิ รัศมี 280 ช็อตทุก 1 วิ 5 ดาเมจ (ไม่ slow) • ออร์บอยู่กับตัว: รอบตัวเรา • ออร์บอยู่ข้างนอก: รอบตัวเราและรอบออร์บ',fx:'สายฟ้าวิ่งตามพื้น มีวงบอกระยะ',
   cast(p,S){p.soAura={t:S.v.time,tk:.25,orb:soOut(p)?1:0};emit({k:'efx',z:'soaura',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),r:S.v.r,T:S.v.time,o:p.soAura.orb,id:p.id});}});
 function soAuraTick(p,dt){const A=p.soAura,V=SAURA.v;A.t-=dt;A.tk-=dt;if(A.orb&&!soOut(p))A.orb=0;

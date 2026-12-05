@@ -150,7 +150,7 @@ castSlot:160 castUlt:178
 ## js/09-storm-flash.js (28) — 
 TFLASH:8 tfTime:13 tfSlamAt:13 tfStart:14 tfTick:19
 
-## js/09-storm-orb.js (178) — Storm — Orb kit (user design 2026-12-05, designs/storm-orb-kit.md; Update 2 there overrid…
+## js/09-storm-orb.js (178) — 
 SORB_ON:8 SOV:9 SO_R:18 SO_R1:18 soState:19 soHeld:20 soOut:21 soShoulder:22 soAimH:23 soAimPt:24 soSegFoes:28 soBurst:33 soFly:35 soAim3:40 soHome:41
 §44 per tick (from stormTick, js/08)
 stormOrbTick:45
@@ -922,28 +922,28 @@ NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 nat
 ## js/68-storm-bow.js (282) — 
 SB_FULL:2 _sbShard:3 sbShard:4 sbMat:5 sbJag:6 SB_TIP:8 _sbBlade:9 sbBlade:10 sbMake:11 SB_START:33 SB_ANCHOR:33 SB_POLE:33 stormBowView:34 _ikS:90 _ikE:90 _ikH:90 _ikT:90 _ikP:90 _ikD:90 _ikA:90 _ikQ:90 _ikQ2:90 sbAim:91 stormBowForearm:94 stormBowFx:106 sbStaffAxis:122 sbStaffMake:123 stormStaffView:140 stormStaffCast:152 stormStaffSwing:155 _sbWaveG:157 sbWaveGeo:158 SB_WAVE_F:159 stormWaveMake:169 stormWaveTick:173 SMK:181 SWAVE_BURSTS:182 WAVE_BURST_CYAN:183 stormWaveBurst:184 stormWaveBurstTick:209 _smkEye:239 _smkRot:239 SMK_ATLAS:244 smkCell:245 SMK_S:249 SMK_SLOT:249 smkSprite:250 stormMarkSet:251 stormMarkClear:260 stormMarkTick:264
 
-## js/68-storm-orb-view.js (439) — 
+## js/68-storm-orb-view.js (480) — Storm — Orb kit, client view (host: js/09-storm-orb.js, design: designs/storm-orb-kit.md)
 SO_C:10 SO_ALL:11 _soTex:12 _soShardG:12 _soRockG:12 _soRockM:12 _soDomeG:12 _soBeamG:12 _soOrbG:12 soEase:13 soEO:13 soEO3:13 soW:14 soGlowTex:15 soSprite:17 soAdd:18 soDrop:19 soFlash:20 soLight:21 soBoltP:23 soJag:25 soBranch:27 soGroundPath:31 soGroundBranches:33 _soQ:35 soNear:36 soBig:37
 §39 the orb (ref 1: deep blue ball, bright angular lightning on and out o…
 SO_ORB_FS:40 SO_ORB_VS:54 soOrbMake:55 soOrbShock:67 soOrbBurstFx:76 SO_HELD:78 SO_AIMP:78 soLocal:79 soActLocal:81 stormOrbView:92 soPose:145 SO_AIMF:173 SO_AIMU:173 stormAimFrame:174 stormOrbGlobalTick:177
 §182 terrain-hugging disc (aura / shield rings / strike cracks)
-SO_DISC_VS:183 soDiscMesh:184 soDiscSet:189
-§194 aura (ref 1: soft light-blue disc, bright rim, lightning inside + alo…
-SO_AURA_FS:195 soAuraOne:203 soAuraView:210 soAuraPulse:216
-§218 Overload dome (crisp: few distinct jagged lines, brighter than the do…
-SO_DOME_FS:219 soDomeGeo:236 soShardGeo:237 soRocks:240 soDebris:241 soShards:245 soShardsTick:250 soDome:251
-§271 Orb Shot impact (ref 2): sky strike + crown + dark petals + side claw…
-SO_CRACK_FS:272 soStrike:284
-§304 Relay Shot (no dome): very bright branches shocking out all round the…
-soRelayFx:305
-§314 Lightning Shield: 2 spinning deep-blue panels with crisp lightning + …
-SO_SH_FS:315 soShMat:331 SO_SHP:333 soShR:334 soShieldMake:335 soShPt:338 soShieldView:339 soShieldHit:360
-§362 Aim laser (soft-edged, mostly blue)
-SO_BEAM_FS:363 soBeamGeo:367 soLaserFx:371
-§376 Lightning Line (BA, orb outside): forked line, muzzle flash at the ha…
-soLineFx:377
-§385 events
-SO_EV:386 soGlitchAt:387 soParkPulse:390 soAct:391 stormOrbEfx:392
+SO_DISC_VS:183 soDiscMesh:184 soDiscSet:189 soShape:196 soStrokeS:198 soStroke:204 soArcNew:208 soArcDraw:215 soArcs:226
+§230 aura (ref 1: soft light-blue disc, bright rim, lightning inside + alo…
+SO_AURA_FS:231 soAuraOne:239 soAuraView:244 soAuraPulse:250
+§252 Overload dome (crisp: few distinct jagged lines, brighter than the do…
+SO_DOME_FS:253 soDomeGeo:270 soShardGeo:271 soRocks:274 soDebris:275 soShards:279 soShardsTick:284 soDome:285
+§305 Orb Shot impact (ref 2): sky strike + crown + dark petals + side claw…
+SO_CRACK_FS:306 soStrike:318
+§338 Relay Shot (no dome): very bright branches shocking out all round the…
+soRelayFx:339
+§348 Lightning Shield: 2 spinning deep-blue panels with crisp lightning + …
+SO_SH_FS:349 soShMat:369 SO_SHARC:371 SO_SHP:371 soShR:372 soShieldMake:373 soShPt:376 soShieldView:377 soShieldHit:401
+§403 Aim laser (soft-edged, mostly blue)
+SO_BEAM_FS:404 soBeamGeo:408 soLaserFx:412
+§417 Lightning Line (BA, orb outside): forked line, muzzle flash at the ha…
+soLineFx:418
+§426 events
+SO_EV:427 soGlitchAt:428 soParkPulse:431 soAct:432 stormOrbEfx:433
 
 ## js/68-water-view.js (321) — 
 WTV:5 WTC:6 WT_BODY:8 WMB_POSE:14 waterMoonPose:15 waterCharacterPose:19 wtState:49 wtStop:50 wtMesh:51 _wtV:53 _wtP:53 wtBakeClone:54 wtLineMat:65 _wtOlMat:72 wtOutline:74 WT_SINKD:80 wtSinkOffset:81 wtAlive:88 wtLoop:90 WT_FR:93 WT_COIL:95 wtFrCoil:96 _wtFc:97 wtFrPathB:98 wtFrPath:99 _wtFa:101 _wtFb:101 _wtFs:101 _wtFn:101 wtFamRiseMesh:102 WT_POOL:107 wtFamRise:108 wtFamRiseOff:116 _wtTube:118 WT_BEAM_V:119 WT_BEAM_F:122 WT_BEAM_O:126 wtBeamMesh:129 wtBeamSync:133 wtBeamOff:143
@@ -1077,4 +1077,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(130 files, 41486 lines)
+(130 files, 41527 lines)
