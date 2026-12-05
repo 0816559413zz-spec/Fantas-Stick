@@ -177,7 +177,7 @@ let SO_AIMBY=.5,SO_AIMRZ=-.35;   // body turn (right shoulder forward) + right a
 // aim camera (js/31 cameraFrame): eased in/out zoom over the right shoulder, character far left, focus up at the orb
 let SO_AIMF=-9,SO_AIMU=0;const SO_AIMFR={dist:4.7,h:2.05,side:.25,k:80};
 function stormAimFrame(){if(SO_AIMW<.001)return null;const b=CAM_FRAMES.base,w=SO_AIMW;
-  SO_AIMFR.dist=lerp(b.dist,3.3,w);SO_AIMFR.h=lerp(b.h,2.2,w);SO_AIMFR.side=lerp(b.side,.74,w);return SO_AIMFR;}
+  SO_AIMFR.dist=lerp(b.dist,3.3,w);SO_AIMFR.h=lerp(b.h,2.75,w);SO_AIMFR.side=lerp(b.side,.74,w);return SO_AIMFR;}
 // drop orb views of players that are gone + my aim camera ease (runs from updateStormV every frame)
 function stormOrbGlobalTick(dt){SO_FR++;const now=SO_NOW;
   {const me=VIEW.cur&&VIEW.cur.P.find(q=>q.id===NET.myId),on=!!(me&&me.al&&me.so&&me.so[5]>0&&SO_FR-SO_AIMF<4);

@@ -651,7 +651,7 @@ function stanceFX(o,p,now,dt,detail){
   }
   const personal=p.id===NET.myId||FXSTUDIO.own||FULL_COMBAT_VFX;
   const {x,y,z}=o.g.position;
-  if(p.dn||p.gh||!o.g.visible||!personal&&(!detail||!viewDetailAt(x,y+1,z,2.6))){
+  if(p.dn||p.gh||!o.g.visible||(kind==='stormArc'&&p.so)||!personal&&(!detail||!viewDetailAt(x,y+1,z,2.6))){   // Storm orb kit: no small yellow body arcs / gold hands (user 2026-12-05)
     if(o.stLk)o.stLk.visible=false;
     return;
   }
