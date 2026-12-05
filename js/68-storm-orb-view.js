@@ -75,7 +75,7 @@ function soOrbShock(V,dt,hot,vis){const P0=V.pos,sc=V.sc;
 // burst of branches all round the orb (BA at max range, parked pulse)
 function soOrbBurstFx(P,R,n,life,w){for(let i=0;i<n;i++){const d=new THREE.Vector3(rnd(-1,1),rnd(-.6,1),rnd(-1,1)).normalize();soBranch(P.clone().addScaledVector(d,.15),P.clone().addScaledVector(d,R*rnd(.6,1.1)),7,R*.35,life,w,1,Math.random()<.5);}}
 // orb anchor points in character local space (-x = right, +z = front)
-const SO_HELD=new THREE.Vector3(-.64,1.55,.1),SO_AIMP=new THREE.Vector3(-.5,2.4,-.45);
+const SO_HELD=new THREE.Vector3(-.64,1.55,.1),SO_AIMP=new THREE.Vector3(-.5,2.4,.18);   // aim: orb rises above the right shoulder, the laser fires from there (user round 4)
 function soLocal(o,L){o.g.updateMatrixWorld();return o.g.localToWorld(L.clone());}
 // per-skill orb move (orb with you): local point at time now
 function soActLocal(A,now,L){const u=clamp((now-A.t0)/1000/A.T,0,1),out=L.clone();
@@ -92,10 +92,12 @@ function soActLocal(A,now,L){const u=clamp((now-A.t0)/1000/A.T,0,1),out=L.clone(
 function stormOrbView(o,p,dt,now){SO_NOW=now;
   const S=p.so;let V=o.soV;
   if(!S||!p.al||p.dn){if(V){V.root.visible=false;soAuraView(o,null,dt,now);soShieldView(o,p,null,dt,now);}o.soTpP=o.soTpA=null;return;}
-  if(!V){V=o.soV=soOrbMake();SO_ALL.set(p.id,{o});}
+  if(!V){const old=SO_ALL.get(p.id);   // model rebuilt (new o): drop the old object's orb, else it stays frozen in the scene (user saw 2 orbs)
+    if(old&&old.o!==o){if(old.o.soV){soDrop(old.o.soV.root);old.o.soV=null;}soAuraView(old.o,null,0,now);soShieldView(old.o,null,null,0,now);}
+    V=o.soV=soOrbMake();SO_ALL.set(p.id,{o});}
   soAdd(V.root);V.root.visible=o.g.visible!==false||S[0]===3;V.fr=SO_FR;
   const m=S[0],aim=S[5]>0,t=now/1000;V.m=m;
-  V.aw+=((aim?1:0)-V.aw)*Math.min(1,dt*(aim?7:8));
+  V.au=clamp((V.au||0)+(aim?dt/.36:-dt/.3),0,1);V.aw=V.au*V.au*(3-2*V.au);   // linear ramp + smoothstep (user: enter/exit popped)
   if(p.id===NET.myId)SO_AIMF=SO_FR;
   let want,hot=0,wob=1;
   const F=o.soFl;   // predicted flight (throw k1 / shot k2): owns the orb until blink / burst
@@ -104,7 +106,7 @@ function stormOrbView(o,p,dt,now){SO_NOW=now;
     if(k<1){want=F.A.clone().lerp(F.B,F.k===2?k:soEO(k)*.3+k*.7);hot=1;
       V.bT-=dt;if(V.bT<=0){V.bT=.03;const d=F.B.clone().sub(F.A).normalize();soBoltP(soJag(want,want.clone().addScaledVector(d,-rnd(.7,1.3)).add(new THREE.Vector3(rnd(-.2,.2),rnd(-.2,.2),rnd(-.2,.2))),6,.25),.08,.07,.05);}}
     else{want=F.B.clone();hot=3;if(F.k===1){V.bT-=dt;if(V.bT<=0){V.bT=.04;soOrbBurstFx(want,1.3,2,.07,.08);}if(!F.hit){F.hit=1;soOrbBurstFx(want,1.5,6,.09,.1);soLight(want,'#3fd6ff',2,5,.2);}}}}   // BA at max range: shock all round, then blink home
-  else if(m===0){const L=SO_HELD.clone().lerp(SO_AIMP,soEase(V.aw));let Lp=L;
+  else if(m===0){const L=SO_HELD.clone().lerp(SO_AIMP,V.aw);let Lp=L;
     const A=o.soAct;if(A){if(now-A.t0>A.T*1000+50)o.soAct=null;else{Lp=soActLocal(A,now,L);hot=1;}}
     want=soLocal(o,Lp);
     const W=o.soOvW;if(W&&now-W.t0<W.T*1000+200){const k=soEO((now-W.t0)/1000/W.T),r=.7*(1-k),a=k*12.6;want.lerp(W.P,k);want.x+=Math.cos(a)*r;want.z+=Math.sin(a)*r;hot=2;}   // Overload: spiral up in front
@@ -123,8 +125,9 @@ function stormOrbView(o,p,dt,now){SO_NOW=now;
   let sc=m===3?1.2:1;const R=o.soRel;
   if(R){const k=(now-R.t0)/1000/R.T;if(k<1)sc*=k<.55?1-.55*soEase(k/.55):.45+1.6*soEase((k-.55)/.45);else if(k<1.6)sc*=lerp(2.05,1.2,soEase((k-1)/.6));else o.soRel=null;}
   if(aim&&m===0)sc*=1.12+.1*Math.sin(t*22);
+  if(V.kick>0){V.kick=Math.max(0,V.kick-dt/.28);sc*=1+.9*V.kick*V.kick;V.gl=Math.max(V.gl,.06*V.kick);}   // laser fire: orb pops big then settles
   if(o.soPB)sc*=1.25;
-  V.sc+=(sc-V.sc)*Math.min(1,dt*(R?40:12));V.g.scale.setScalar(V.sc);
+  V.sc+=(sc-V.sc)*Math.min(1,dt*(R||V.kick>0?40:12));V.g.scale.setScalar(V.sc);
   // flicker: parked last 1 s, glitch window
   let vis=1;if(m===3&&S[4]<=10)vis=Math.random()<.35?.25:1;
   V.gl=Math.max(0,V.gl-dt);const gl=V.gl>0;
@@ -161,22 +164,24 @@ function soPose(o,p,S,dt,now){const V=o.soV,t=now/1000;
     o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,.62,k);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,-.62,k);o.legs[0].rotation.x*=1-Math.min(1,k);o.legs[1].rotation.x*=1-Math.min(1,k);
     o.b.rotation.x-=.12*k;o.b.position.y+=.05*k;o.caJ=[0,0,0];return;}}
   if(!V||V.aw<.01)return;
-  // aim stance (archer, side-on): left arm points at the target, right hand raised up toward the orb, legs staggered; laser kicks it
-  const w=soEase(V.aw),R=o.soRec?clamp(1-(now-o.soRec)/320,0,1):0,rk=R*R;
+  // aim stance (user round 3: staff held straight out forward): right arm + staff level at the target, right shoulder leads,
+  // left hand braced back at the hip, legs staggered wide; laser kicks the staff up and rocks the body back, then it settles
+  const w=V.aw,R=o.soRec?clamp(1-(now-o.soRec)/420,0,1):0,rk=R*R,br=.015*Math.sin(t*2.6);
   o.caN=null;
-  o.b.rotation.y=lerp(o.b.rotation.y,-.5+.25*rk,w);o.b.rotation.x+=(.06-.12*rk)*w;
-  o.armL.rotation.x=lerp(o.armL.rotation.x,-1.55-.55*rk,w);o.armL.rotation.z=lerp(o.armL.rotation.z,.12,w);
-  o.armR.rotation.x=lerp(o.armR.rotation.x,-2.55+.25*rk+.04*Math.sin(t*3),w);o.armR.rotation.z=lerp(o.armR.rotation.z,-.3,w);
-  if((o.vsp||0)<.6){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,.32,w*.8);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,-.3,w*.8);o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,.14,w*.8);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,-.12,w*.8);}
+  o.b.rotation.y=lerp(o.b.rotation.y,SO_AIMBY+.3*rk,w);o.b.rotation.x+=(.08-.3*rk)*w;o.b.position.y-=.05*w;
+  o.armR.rotation.x=lerp(o.armR.rotation.x,-1.5-.8*rk+br,w);o.armR.rotation.z=lerp(o.armR.rotation.z,SO_AIMRZ,w);
+  o.armL.rotation.x=lerp(o.armL.rotation.x,.35+.15*rk,w);o.armL.rotation.z=lerp(o.armL.rotation.z,.45,w);
+  if((o.vsp||0)<.6){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,-.34,w*.8);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,.3,w*.8);o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,.16,w*.8);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,-.14,w*.8);}
   o.caJ=[.3*w,.2*w,.25*w];}
+let SO_AIMBY=.5,SO_AIMRZ=-.35;   // body turn (right shoulder forward) + right arm in toward the centre line
 // aim camera (js/31 cameraFrame): eased in/out zoom over the right shoulder, character far left, focus up at the orb
 let SO_AIMF=-9,SO_AIMU=0;const SO_AIMFR={dist:4.7,h:2.05,side:.25,k:80};
 function stormAimFrame(){if(SO_AIMW<.001)return null;const b=CAM_FRAMES.base,w=SO_AIMW;
-  SO_AIMFR.dist=lerp(b.dist,2.2,w);SO_AIMFR.h=lerp(b.h,2.45,w);SO_AIMFR.side=lerp(b.side,.52,w);return SO_AIMFR;}
+  SO_AIMFR.dist=lerp(b.dist,3.3,w);SO_AIMFR.h=lerp(b.h,2.2,w);SO_AIMFR.side=lerp(b.side,.74,w);return SO_AIMFR;}
 // drop orb views of players that are gone + my aim camera ease (runs from updateStormV every frame)
 function stormOrbGlobalTick(dt){SO_FR++;const now=SO_NOW;
   {const me=VIEW.cur&&VIEW.cur.P.find(q=>q.id===NET.myId),on=!!(me&&me.al&&me.so&&me.so[5]>0&&SO_FR-SO_AIMF<4);
-    SO_AIMU=clamp(SO_AIMU+(on?dt/.38:-dt/.32),0,1);SO_AIMW=SO_AIMU*SO_AIMU*(3-2*SO_AIMU);}   // smoothstep in/out (user: smooth keyframe ease)
+    SO_AIMU=clamp(SO_AIMU+(on?dt/.38:-dt/.32),0,1);SO_AIMW=SO_AIMU*SO_AIMU*(3-2*SO_AIMU);GRADEU.uAimV.value=SO_AIMW*.9;}   // dark screen edges while aiming (user)   // smoothstep in/out (user: smooth keyframe ease)
   for(const [id,b] of SO_ALL){const o=b.o,V=o.soV;if(!V||SO_FR-V.fr>30||PM3.get(id)!==o){if(V){soDrop(V.root);o.soV=null;}soAuraView(o,null,0,now);soShieldView(o,null,null,0,now);SO_ALL.delete(id);}}}
 
 // ---------------- terrain-hugging disc (aura / shield rings / strike cracks) ----------------
@@ -404,15 +409,26 @@ function soShieldHit(ev){const o=PM3.get(ev.id),H=o&&o.soShV;if(!H||H.k<.3)retur
 const SO_BEAM_FS=`uniform float uT,uA;varying vec2 vUv;
 void main(){float v=vUv.y*2.-1.;float core=exp(-v*v*38.),body=exp(-v*v*5.5);float flow=.72+.28*sin(vUv.x*70.-uT*55.);
   float endf=smoothstep(0.,.015,vUv.x)*smoothstep(1.,.985,vUv.x);
-  vec3 c=vec3(.02,.22,1.)*body*1.25+vec3(.22,.62,1.)*core*.95;gl_FragColor=vec4(c,(body*.6*flow+core*.8)*endf*uA);}`;   // mostly blue, soft gaussian edges (user: core not too white)
+  vec3 c=vec3(.03,.28,1.1)*body*1.7+vec3(.45,.85,1.3)*core*1.4;gl_FragColor=vec4(c,(body*.75*flow+core)*endf*uA);}`;   // mostly blue, soft gaussian edges (user: core not too white)
 function soBeamGeo(){if(_soBeamG)return _soBeamG;const a=new THREE.PlaneGeometry(1,1);a.translate(.5,0,0);a.rotateY(-Math.PI/2);const b=a.clone();b.rotateZ(Math.PI/2);
   const g=new THREE.BufferGeometry(),pa=a.attributes.position.array,pb=b.attributes.position.array,P=new Float32Array(pa.length*2),U=new Float32Array(a.attributes.uv.array.length*2);
   P.set(pa);P.set(pb,pa.length);U.set(a.attributes.uv.array);U.set(b.attributes.uv.array,a.attributes.uv.array.length);const ia=Array.from(a.index.array),n=a.attributes.position.count;
   g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(ia.concat(ia.map(i=>i+n)));g.userData.keep=true;_soBeamG=g;return g;}
 function soLaserFx(A,B){const F=natFx(),u={uT:{value:0},uA:{value:1}},mat=new THREE.ShaderMaterial({uniforms:u,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:SO_BEAM_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false});
   const m=new THREE.Mesh(soBeamGeo(),mat),L=A.distanceTo(B);m.position.copy(A);m.lookAt(B);m.frustumCulled=false;m.renderOrder=9;scene.add(m);
-  F.clip(.4,t=>{const k=t/.4,w=1.15*(1-soEase(k))+.08;m.scale.set(w,w,L);u.uT.value=t;u.uA.value=1-k*k;},()=>{scene.remove(m);mat.dispose();});
-  soBranch(A,B,14,.5,.1,.05,3);soFlash(A,1.8,'#3f9dff',.18,1);}
+  F.clip(.6,t=>{const k=t/.6,w=1.5*(1-soEase(k))+.1+1.4*Math.max(0,1-t/.09);m.scale.set(w,w,L);u.uT.value=t;u.uA.value=1-k*k;},()=>{scene.remove(m);mat.dispose();});
+  soBranch(A,B,14,.5,.14,.08,3);later(.07,()=>soBranch(A,B,14,.6,.12,.06,2));later(.15,()=>soBoltP(soJag(A,B,12,.45),.12,.05,.2));soFlash(A,1.8,'#3f9dff',.18,1);}
+
+// laser muzzle blast at the orb (user: a LOT more impact when it shoots): white-hot core pop, crown of bolts round the beam axis,
+// bolts kicked back past the caster, forward spark cone, strong light, camera shake
+function soMuzzleFx(A,B,x,y,mine){const F=natFx(),d=B.clone().sub(A).normalize(),u=Math.abs(d.y)>.9?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0),s1=new THREE.Vector3().crossVectors(d,u).normalize(),s2=new THREE.Vector3().crossVectors(d,s1);
+  soFlash(A,.9,'#ffffff',.1,1);soFlash(A,2.4,'#3fb8ff',.2,.85);later(.05,()=>soFlash(A.clone().addScaledVector(d,.5),1.2,'#9fe8ff',.12,.6));
+  for(let i=0;i<9;i++){const an=i/9*6.283+rnd(-.2,.2),r=rnd(.9,1.5),E=A.clone().addScaledVector(s1,Math.cos(an)*r).addScaledVector(s2,Math.sin(an)*r).addScaledVector(d,rnd(-.25,.35));soBranch(A.clone(),E,6,.28,.13,.07,1,i%3===0);}   // crown
+  for(let i=0;i<4;i++){const e=d.clone().multiplyScalar(-1).addScaledVector(s1,rnd(-.7,.7)).addScaledVector(s2,rnd(-.5,.7)).normalize();soBoltP(soJag(A,A.clone().addScaledVector(e,rnd(1.2,2)),7,.3),.12,.06,.15);}   // kicked back
+  later(.06,()=>{for(let i=0;i<6;i++){const an=rnd(0,6.283),E=A.clone().addScaledVector(s1,Math.cos(an)*rnd(.6,1.1)).addScaledVector(s2,Math.sin(an)*rnd(.6,1.1)).addScaledVector(d,rnd(.2,.6));soBoltP(soJag(A,E,5,.22),.09,.05,.1,true);}});   // second crackle
+  F.sparks(A.clone().addScaledVector(d,.3),34,7,'#ffffff','#2bb8ff',{life:.45,size:1});F.sparks(A,14,3,'#dff6ff','#3f7dff',{life:.35,size:.8});
+  soLight(A,'#5fd8ff',4.5,10,.22);
+  if(mine){shake(7.5);screenKick(.85);}}
 
 // ---------------- Lightning Line (BA, orb outside): forked line, muzzle flash at the hand, impact at the end ----------------
 function soLineFx(A,B,hit,mine){const F=natFx(),L=A.distanceTo(B),d=B.clone().sub(A).normalize();
@@ -470,11 +486,11 @@ function stormOrbEfx(ev){if(!SO_EV.has(ev.z))return false;
         if(ev.o){ring(ev.o[0],ev.o[1],'#5ce9ff',ev.r||200,.45,ev.o[2]+.15);soAuraPulse(ev.o[0],ev.o[1],(ev.r||200)*.9);}if(near)snd('buff',{x,y,vol:.5});});break;
     case 'soaim':if(o&&o.soV){o.soV.gl=.12;soParkPulse(o);}FX.flashLight(x,y,H+2,'#3fd6ff',2,6,.25);if(mine)snd('zap',{x,y,vol:.35});break;
     case 'solaser':{let A=soW(x,y,H);if(o&&o.soV&&o.soV.has&&!ev.rl&&o.soV.m===0)A=o.soV.pos.clone();else if(o){o.g.updateMatrixWorld(true);A=o.tip.getWorldPosition(new THREE.Vector3());}
-      const B=soW(ev.x2,ev.y2,ev.h2);soLaserFx(A,B);if(o)o.soRec=SO_NOW;
+      const B=soW(ev.x2,ev.y2,ev.h2);soLaserFx(A,B);if(o)o.soRec=SO_NOW;if(!ev.rl){soMuzzleFx(A,B,x,y,mine);if(o&&o.soV)o.soV.kick=1;}
       if(ev.rl){if(o)o.soRel={t0:SO_NOW,T:ev.T||.3};F.sparks(B,16,3,'#f1f0ff','#7d8bff',{life:.5});}
       else{const R=ev.r||120;ring(ev.x2,ev.y2,'#4fb8ff',R,.35,Math.max(.15,ev.h2-1));for(let i=0;i<7;i++){const an=i/7*6.283;soBranch(B,soW(ev.x2+Math.cos(an)*R*rnd(.6,1),ev.y2+Math.sin(an)*R*rnd(.6,1),Math.max(.1,ev.h2-1)),7,.5,.14,.08,1,true);}
         F.sparks(B,22,5,'#dff6ff','#2a7dff',{life:.7});FX.flashLight(ev.x2,ev.y2,ev.h2,'#3f9dff',3.5,12,.3);}
-      if(near){snd('zap',{x,y,vol:.8});snd('whoosh',{x,y,vol:.4});}if(mine){shake(2);screenKick(.3);}break;}
+      if(near){snd('zap',{x,y,vol:.8});snd('whoosh',{x,y,vol:.4});}if(mine&&ev.rl){shake(2);screenKick(.3);}break;}
     case 'sorelayb':soRelayFx(x,y,H,ev.g??Math.max(0,H-1.2),ev.r||200,mine);if(near){snd('boom',{x,y,vol:.75});snd('zap',{x,y,vol:.8});}break;
   }
   return true;}

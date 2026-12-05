@@ -37,7 +37,7 @@ const camPt=(ahead,side,up,back,lookUp=1.5)=>{const o=HL.o();const P=o.g.positio
 // camera looking at the parked orb's ground point from the caster's side
 const camOrb=(side,back,up)=>{const o=HL.o(),V=o.soV;const P=V.pos.clone(),ry=o.g.rotation.y,f=new T.Vector3(Math.sin(ry),0,Math.cos(ry)),r=new T.Vector3(-Math.cos(ry),0,Math.sin(ry));P.y-=1.2;
   const pos=P.clone().addScaledVector(f,-back).addScaledVector(r,side).add(new T.Vector3(0,up,0));fixCam={pos,look:P.clone().add(new T.Vector3(0,1.3,0))};WD.camHook=c=>{c.position.copy(fixCam.pos);c.lookAt(fixCam.look);};};
-const frames=[];const shot=(label)=>{if(NOPIC)return;frames.push({c:HL.snap(400),label});};
+let SNAPW=400;const frames=[];const shot=(label)=>{if(NOPIC)return;frames.push({c:HL.snap(SNAPW),label});};
 const GIF=(q.get('gif')||'').split(',');
 const sheet=(name,title,cols=4)=>{if(NOPIC||!frames.length)return;if(GIF.includes(name))frames.forEach((f,i)=>{images['sorbg_'+name+'_'+String(i).padStart(3,'0')]=f.c.toDataURL('image/jpeg',.82);});const all=frames.splice(0),k=Math.max(1,Math.ceil(all.length/15));images['sorb_'+name]=HL.sheet(all.filter((f,i)=>i%k===0),cols,title);};   // GIF = every frame, sheet = ≤15
 const film=(n,every,label,fn)=>{for(let i=0;i<n;i++){if(fn)fn(i);st(1);if(i%every===0)shot(label+' t='+(i/60).toFixed(2));}};
@@ -77,10 +77,12 @@ if(ONLY.includes('shield')){reset();st(320);camAt(-3.6,2.2,1.9,0);press('f');fil
   reset();press('q');st(60);}
 // ---- Aim Mode + laser (orb with you)
 if(ONLY.includes('aim')||ONLY.includes('relay')){p.kitIds[3]='aimmode';}
-if(ONLY.includes('aim')){reset();st(60);place(500);WD.camHook=null;dmg0();press('f');st(2);const mv=p.soAim?WD.SPELL_LIST.find(s=>s.id==='aimmode').v.slow:0;
+if(ONLY.includes('aim')){SNAPW=720;reset();st(60);place(500);WD.camHook=null;dmg0();press('f');st(2);const mv=p.soAim?WD.SPELL_LIST.find(s=>s.id==='aimmode').v.slow:0;
+  if(q.get('orbs')){st(20);const L=[];WD.scene.traverse(m=>{if(m.name==='stormOrb'&&m.isGroup){const w=new T.Vector3();m.getWorldPosition(w);let v=true;for(let z=m;z;z=z.parent)if(!z.visible)v=false;L.push([v,+w.x.toFixed(1),+w.y.toFixed(1),+w.z.toFixed(1)]);}});const P=HL.o().g.position;out.orbs={me:[+P.x.toFixed(1),+P.y.toFixed(1),+P.z.toFixed(1)],L,players:Object.values(WD.G.players).map(b=>[b.id,b.kit,Math.round(b.x),Math.round(b.y)]),meXY:[Math.round(p.x),Math.round(p.y)],d:d?[Math.round(d.x),Math.round(d.y)]:null};}
   film(36,2,'Aim Mode (game camera)');I.sh=1;film(40,2,'Laser',i=>{if(i===2)I.sh=0;});film(150,3,'Aim end');I.sh=0;out.aim={dmg:dmgR(),mv,aimAfter:p.soAim?+p.soAim.t.toFixed(2):null};
-  sheet('aim','Aim Mode: zoom, orb behind right shoulder, special laser 25 + splash r120',5);
-  reset();camAt(4,5,3,6);press('f');st(4);I.sh=1;film(24,2,'Laser side',i=>{if(i===1)I.sh=0;});I.sh=0;sheet('aim_side','Aim laser from the side (soft blue edges)',4);}
+  sheet('aim','Aim Mode: camera right, caster far left, dark edges, orb ahead of the wand, laser 25 + splash r120',5);
+  reset();camAt(4,5,3,6);press('f');st(4);I.sh=1;film(24,2,'Laser side',i=>{if(i===1)I.sh=0;});I.sh=0;sheet('aim_side','Aim laser from the side (soft blue edges)',4);
+  reset();st(60);camAt(-.4,-3.4,1.6,.6);press('f');film(36,3,'Aim pose side');sheet('aim_pose','Aim pose: staff straight out forward',4);}
 // ---- Relay Shot: park the orb next to the dummy, laser the orb → 40 r200 after 0.3 s
 if(ONLY.includes('relay')){reset();st(60);place(2000);press('q');st(75);place(560,-150);out.relayOrb=so();
   // aim at the parked orb

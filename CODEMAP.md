@@ -384,7 +384,7 @@ onfOutlineMat:4 onFireFX:6 statusFX:17 fx:44
 §253 overlay: เลือกบัฟ / สรุปผล
 choosePick:254 syncOverlays:259 showOver:280
 
-## js/27-world.js (660) — 
+## js/27-world.js (661) — 
 S3:4 tx:4 tz:4 CITY_KERB:7 cityKerb:8 GY:9 TW:9 hdr:10 PTG:15 gl:23
 §37 เงานุ่มแบบ PCSS (contact-hardening): ใกล้จุดสัมผัสคม ไกลจากวัตถุที่บั…
 PCSS:40 scene:73 cam:75 composer:76
@@ -393,15 +393,15 @@ rpass:87 fxScene:89 SOFTU:91 SOFT_GLSL:92 FXMATS:94 fxMat:95 softify:97 HAZE_U:1
 §132 Wet ground + reflections (rain, js/76-weather.js) — pixels whose dept…
 WETU:135 WET_GLSL:137 WET_MAIN:145 AO_COPY:164
 §186 TAA (ลบขอบหยักแบบสะสมหลายเฟรม) — กราฟิกสูงเท่านั้น • ปิดด้วย ?notaa
-TAA:189 TAA_FRAG:190 _taaH:205 taaWanted:206 taaBegin:207 taaEnd:215 taaFinish:216 taaQuad:218 taaWarm:221 taaResolve:223 AO_RT:232 fxPass:257 bloom:258 GRADEU:265 gradePass:286 aaPass:304
-§306 คุณภาพกราฟิก: auto = ปรับความละเอียดเองตาม FPS / high = สวยสุด / low …
-GQ_OPT:309 GQ_PRE:333 GQ_NAME:340 GQ:341 gq:344 gqSave:345 gqPreset:346 gqSet:347 gqMode:350 gqSync:351 QUAL:352 QUAL_NAME:354 qDyn:355 qualPR:356 gqShadowSize:361 aoApply:363 applyQuality:364 qualTick:390
-§406 ประหยัด CPU สำหรับเครื่องอ่อน (ผู้ใช้ 2026-11-06 "เครื่องผู้เล่นแย่กว…
-qualCS:410 CULL:411 cullTick:412 texCanvas:423 glowTex:424 stoneTex:425 runeTex:431 glowMats:439 glowMat:440 STONEM:442 stoneMat:443 shadowAll:444
-§447 clear midday sky (user refs 2026-11-24: anime key-art noon) — baked O…
-SKYC:452 skyBakeClear:454 skyBake:541 SKY:546 hemi:578 moonL:580 LDIR:584 setSky:585 SKYB:601 skyFollow:602
-§603 เงาตามผู้เล่น
-SHD:607 _shF:608 _shR:608 _shU:608 _shC:608 _shY:608 SHD_DM:612 shadowDepthSplit:613 shadowFollow:618 shadowSoft:638 LPOOL:640 MLS_N:646 MLS:646 mlsPoint:648 _mlsP:650 mlsInScene:651 mlsTick:652
+TAA:189 TAA_FRAG:190 _taaH:205 taaWanted:206 taaBegin:207 taaEnd:215 taaFinish:216 taaQuad:218 taaWarm:221 taaResolve:223 AO_RT:232 fxPass:257 bloom:258 GRADEU:265 gradePass:287 aaPass:305
+§307 คุณภาพกราฟิก: auto = ปรับความละเอียดเองตาม FPS / high = สวยสุด / low …
+GQ_OPT:310 GQ_PRE:334 GQ_NAME:341 GQ:342 gq:345 gqSave:346 gqPreset:347 gqSet:348 gqMode:351 gqSync:352 QUAL:353 QUAL_NAME:355 qDyn:356 qualPR:357 gqShadowSize:362 aoApply:364 applyQuality:365 qualTick:391
+§407 ประหยัด CPU สำหรับเครื่องอ่อน (ผู้ใช้ 2026-11-06 "เครื่องผู้เล่นแย่กว…
+qualCS:411 CULL:412 cullTick:413 texCanvas:424 glowTex:425 stoneTex:426 runeTex:432 glowMats:440 glowMat:441 STONEM:443 stoneMat:444 shadowAll:445
+§448 clear midday sky (user refs 2026-11-24: anime key-art noon) — baked O…
+SKYC:453 skyBakeClear:455 skyBake:542 SKY:547 hemi:579 moonL:581 LDIR:585 setSky:586 SKYB:602 skyFollow:603
+§604 เงาตามผู้เล่น
+SHD:608 _shF:609 _shR:609 _shU:609 _shC:609 _shY:609 SHD_DM:613 shadowDepthSplit:614 shadowFollow:619 shadowSoft:639 LPOOL:641 MLS_N:647 MLS:647 mlsPoint:649 _mlsP:651 mlsInScene:652 mlsTick:653
 
 ## js/28-city-build.js (386) — เมืองมักเกิ้ล (ลอนดอน) — ภาพ • ข้อมูลอยู่ js/02-city.js • โมเดลจาก as…
 CITY_WIN:4 cityWinTex:5 cityEmTex:10 cityBoxGeo:16 buildCity:21
@@ -922,28 +922,28 @@ NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 nat
 ## js/68-storm-bow.js (282) — 
 SB_FULL:2 _sbShard:3 sbShard:4 sbMat:5 sbJag:6 SB_TIP:8 _sbBlade:9 sbBlade:10 sbMake:11 SB_START:33 SB_ANCHOR:33 SB_POLE:33 stormBowView:34 _ikS:90 _ikE:90 _ikH:90 _ikT:90 _ikP:90 _ikD:90 _ikA:90 _ikQ:90 _ikQ2:90 sbAim:91 stormBowForearm:94 stormBowFx:106 sbStaffAxis:122 sbStaffMake:123 stormStaffView:140 stormStaffCast:152 stormStaffSwing:155 _sbWaveG:157 sbWaveGeo:158 SB_WAVE_F:159 stormWaveMake:169 stormWaveTick:173 SMK:181 SWAVE_BURSTS:182 WAVE_BURST_CYAN:183 stormWaveBurst:184 stormWaveBurstTick:209 _smkEye:239 _smkRot:239 SMK_ATLAS:244 smkCell:245 SMK_S:249 SMK_SLOT:249 smkSprite:250 stormMarkSet:251 stormMarkClear:260 stormMarkTick:264
 
-## js/68-storm-orb-view.js (480) — Storm — Orb kit, client view (host: js/09-storm-orb.js, design: designs/storm-orb-kit.md)
+## js/68-storm-orb-view.js (496) — Storm — Orb kit, client view (host: js/09-storm-orb.js, design: designs/storm-orb-kit.md)
 SO_C:10 SO_ALL:11 _soTex:12 _soShardG:12 _soRockG:12 _soRockM:12 _soDomeG:12 _soBeamG:12 _soOrbG:12 soEase:13 soEO:13 soEO3:13 soW:14 soGlowTex:15 soSprite:17 soAdd:18 soDrop:19 soFlash:20 soLight:21 soBoltP:23 soJag:25 soBranch:27 soGroundPath:31 soGroundBranches:33 _soQ:35 soNear:36 soBig:37
 §39 the orb (ref 1: deep blue ball, bright angular lightning on and out o…
-SO_ORB_FS:40 SO_ORB_VS:54 soOrbMake:55 soOrbShock:67 soOrbBurstFx:76 SO_HELD:78 SO_AIMP:78 soLocal:79 soActLocal:81 stormOrbView:92 soPose:145 SO_AIMF:173 SO_AIMU:173 stormAimFrame:174 stormOrbGlobalTick:177
-§182 terrain-hugging disc (aura / shield rings / strike cracks)
-SO_DISC_VS:183 soDiscMesh:184 soDiscSet:189 soShape:196 soStrokeS:198 soStroke:204 soArcNew:208 soArcDraw:215 soArcs:226
-§230 aura (ref 1: soft light-blue disc, bright rim, lightning inside + alo…
-SO_AURA_FS:231 soAuraOne:239 soAuraView:244 soAuraPulse:250
-§252 Overload dome (crisp: few distinct jagged lines, brighter than the do…
-SO_DOME_FS:253 soDomeGeo:270 soShardGeo:271 soRocks:274 soDebris:275 soShards:279 soShardsTick:284 soDome:285
-§305 Orb Shot impact (ref 2): sky strike + crown + dark petals + side claw…
-SO_CRACK_FS:306 soStrike:318
-§338 Relay Shot (no dome): very bright branches shocking out all round the…
-soRelayFx:339
-§348 Lightning Shield: 2 spinning deep-blue panels with crisp lightning + …
-SO_SH_FS:349 soShMat:369 SO_SHARC:371 SO_SHP:371 soShR:372 soShieldMake:373 soShPt:376 soShieldView:377 soShieldHit:401
-§403 Aim laser (soft-edged, mostly blue)
-SO_BEAM_FS:404 soBeamGeo:408 soLaserFx:412
-§417 Lightning Line (BA, orb outside): forked line, muzzle flash at the ha…
-soLineFx:418
-§426 events
-SO_EV:427 soGlitchAt:428 soParkPulse:431 soAct:432 stormOrbEfx:433
+SO_ORB_FS:40 SO_ORB_VS:54 soOrbMake:55 soOrbShock:67 soOrbBurstFx:76 SO_HELD:78 SO_AIMP:78 soLocal:79 soActLocal:81 stormOrbView:92 soPose:148 SO_AIMBY:176 SO_AIMRZ:176 SO_AIMF:178 SO_AIMU:178 stormAimFrame:179 stormOrbGlobalTick:182
+§187 terrain-hugging disc (aura / shield rings / strike cracks)
+SO_DISC_VS:188 soDiscMesh:189 soDiscSet:194 soShape:201 soStrokeS:203 soStroke:209 soArcNew:213 soArcDraw:220 soArcs:231
+§235 aura (ref 1: soft light-blue disc, bright rim, lightning inside + alo…
+SO_AURA_FS:236 soAuraOne:244 soAuraView:249 soAuraPulse:255
+§257 Overload dome (crisp: few distinct jagged lines, brighter than the do…
+SO_DOME_FS:258 soDomeGeo:275 soShardGeo:276 soRocks:279 soDebris:280 soShards:284 soShardsTick:289 soDome:290
+§310 Orb Shot impact (ref 2): sky strike + crown + dark petals + side claw…
+SO_CRACK_FS:311 soStrike:323
+§343 Relay Shot (no dome): very bright branches shocking out all round the…
+soRelayFx:344
+§353 Lightning Shield: 2 spinning deep-blue panels with crisp lightning + …
+SO_SH_FS:354 soShMat:374 SO_SHARC:376 SO_SHP:376 soShR:377 soShieldMake:378 soShPt:381 soShieldView:382 soShieldHit:406
+§408 Aim laser (soft-edged, mostly blue)
+SO_BEAM_FS:409 soBeamGeo:413 soLaserFx:417 soMuzzleFx:424
+§433 Lightning Line (BA, orb outside): forked line, muzzle flash at the ha…
+soLineFx:434
+§442 events
+SO_EV:443 soGlitchAt:444 soParkPulse:447 soAct:448 stormOrbEfx:449
 
 ## js/68-water-view.js (321) — 
 WTV:5 WTC:6 WT_BODY:8 WMB_POSE:14 waterMoonPose:15 waterCharacterPose:19 wtState:49 wtStop:50 wtMesh:51 _wtV:53 _wtP:53 wtBakeClone:54 wtLineMat:65 _wtOlMat:72 wtOutline:74 WT_SINKD:80 wtSinkOffset:81 wtAlive:88 wtLoop:90 WT_FR:93 WT_COIL:95 wtFrCoil:96 _wtFc:97 wtFrPathB:98 wtFrPath:99 _wtFa:101 _wtFb:101 _wtFs:101 _wtFn:101 wtFamRiseMesh:102 WT_POOL:107 wtFamRise:108 wtFamRiseOff:116 _wtTube:118 WT_BEAM_V:119 WT_BEAM_F:122 WT_BEAM_O:126 wtBeamMesh:129 wtBeamSync:133 wtBeamOff:143
@@ -1077,4 +1077,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(130 files, 41527 lines)
+(130 files, 41544 lines)
