@@ -1,12 +1,12 @@
 // =====================================================================
 //  Ledge grab (smooth-movement round, user 2026-12-06, designs/movement-smooth.md §1) — host side
 //   • Jump at a high edge and come up a little short: falling past the edge while moving / facing into it = the hands catch it, you hang.
-//   • Hang: hold W (into the wall) = slow pull-up (hands, knee, stand) • Jump = strong pull-up (yank, body shoots up over the lip)
+//   • Hang: hold W (into the wall) = quick vault up past the lip (user 2026-12-06: faster, higher) • Jump = strong pull-up (yank, body shoots up over the lip)
 //     • A/D = shimmy along the edge • anything else (S, attack, skill, dash, stun) = let go.
 //   • Only edges up to `maxH` above the floor below can be caught (taller = stairs only, designs/tdm-arena.md).
 //  Snapshot `lgd` = [phase 0 hang | 1 slow pull | 2 jump pull, progress 0..1, wall normal angle, shimmy -1/0/1] (view: js/72-loco.js).
 // =====================================================================
-const LEDGE={on:true,hang:2.0,catchHi:0.5,catchLo:0.5,maxH:2.8,vzMax:1.5,probe:PR+7,face:0.45,pullT:0.78,jumpT:0.34,jumpVz:4.2,jumpIn:0.55,holdW:0.16,shimmy:30,regrab:0.4,catchT:0.1};
+const LEDGE={on:true,hang:2.0,catchHi:0.5,catchLo:0.5,maxH:2.8,vzMax:1.5,probe:PR+7,face:0.45,pullT:0.42,pullUp:0.7,pullVz:1.6,jumpT:0.34,jumpVz:4.2,jumpIn:0.55,holdW:0.16,shimmy:30,regrab:0.4,catchT:0.1};
 // ledge in front of p along (dx,dy): {top (height above main ground), ex,ey (edge point), nx,ny (wall normal, toward p)} or null
 function ledgeFind(p,dx,dy,feet){
   const L=LEDGE,q=feet+L.hang+L.catchHi;   // highest top we may catch from here
@@ -44,11 +44,11 @@ function ledgeTick(p,inp,pr,dt,canAct){
   if(g.ph>0){   // pulling up: scripted path, no collisions (we pass the lip)
     const T=g.ph===2?L.jumpT:L.pullT,u=Math.min(1,g.t/T),hx=g.ex+g.nx*(PR+0.5),hy=g.ey+g.ny*(PR+0.5),ix=g.ex-g.nx*(PR+4),iy=g.ey-g.ny*(PR+4);
     const z0=g.top-L.hang;
-    if(g.ph===1){const rise=_ldgS(u/0.62),over=_ldgS((u-0.4)/0.6);p.z=z0+(L.hang+0.02)*rise;p.x=hx+(ix-hx)*over;p.y=hy+(iy-hy)*over;}
+    if(g.ph===1){const rise=_ldgE(u/0.6),over=_ldgS((u-0.3)/0.7);p.z=z0+(L.hang+L.pullUp)*rise;p.x=hx+(ix-hx)*over;p.y=hy+(iy-hy)*over;}   // W: quick explosive vault (user 2026-12-06): shoots up past the lip, then drops onto it
     else{const rise=_ldgS(u/0.7),over=_ldgS((u-0.3)/0.7);p.z=z0+(L.hang+0.55)*rise;p.x=hx+(ix-hx)*over;p.y=hy+(iy-hy)*over;}
     if(u>=1){p.ldg=null;p.ldgCd=G.time+0.2;
       if(g.ph===2){p.vz=L.jumpVz;p.jumpAir=true;p.airPose=1;const s=PLAY.walk*L.jumpIn;p.mvx=-g.nx*s;p.mvy=-g.ny*s;}   // little air after the yank, carried in over the lip
-      else{p.z=groundH(p.x,p.y,g.top+0.1);}
+      else{p.vz=L.pullVz;p.jumpAir=true;p.airPose=1;const sp=PLAY.walk*0.35;p.mvx=-g.nx*sp;p.mvy=-g.ny*sp;}   // small air over the lip, lands on top
       emit({k:'efx',z:'ldup',x:Math.round(p.x),y:Math.round(p.y),h:Math.round(g.top*10)/10,id:p.id,m:g.ph});
     }
     return true;
@@ -70,5 +70,6 @@ function ledgeTick(p,inp,pr,dt,canAct){
   }
   return true;
 }
+function _ldgE(x){x=Math.min(1,Math.max(0,x));return 1-(1-x)*(1-x)*(1-x);}   // ease-out: fast start
 function _ldgS(x){x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);}
 function ledgeSnap(p){const g=p.ldg;if(!g)return;const T=g.ph===2?LEDGE.jumpT:g.ph===1?LEDGE.pullT:1;return [g.ph,Math.round(Math.min(1,g.ph?g.t/T:g.t)*100)/100,Math.round(Math.atan2(g.ny,g.nx)*100)/100,g.sh];}

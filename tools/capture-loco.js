@@ -1,7 +1,7 @@
 // Smooth-movement GIF frames on the arena graybox → shots/motion_<pre>_<clip>_NNN.jpg (pack: python tools/pack-motion-gif.py <pre>_<clip> --fps 30)
 //  node tools/headless.js --game --url "index.html?nosw&playmap=arena-test" --js tools/capture-loco.js --timeout 900 --quiet
-//  &only=walk,strafe,back,diag,turn,jump,drop,roll,rollside,flip,redir,ledge,yank (default all) • &pre=<tag> (default loco)
-const q=new URLSearchParams(location.search),ALL='game,rollback,walk,strafe,back,diag,turn,jump,drop,roll,rollside,flip,redir,ledge,yank',ONLY=(q.get('only')||ALL).split(','),PRE=q.get('pre')||'loco';
+//  &only=flip2,ledge,walk,strafe,back,diag,turn,jump,drop,roll,rollside,flip,redir,ledge,yank (default all) • &pre=<tag> (default loco)
+const q=new URLSearchParams(location.search),ALL='game,flip2,rollback,walk,strafe,back,diag,turn,jump,drop,roll,rollside,flip,redir,ledge,yank',ONLY=(q.get('only')||ALL).split(','),PRE=q.get('pre')||'loco';
 for(let i=0;i<300&&WD.screen!=='game';i++)await HL.sleep(100);
 await HL.sleep(300);HL.freeze();for(let i=0;i<400&&WD.G.ph!=='play';i++)HL.step(1);
 for(let i=0;i<300&&!(HL.o()&&HL.o().fileModel);i++){HL.step(1);await HL.sleep(20);}
@@ -35,6 +35,8 @@ if(ONLY.includes('roll')){place(340,300,0,S);follow(4.2,0,1.2);clip('roll',48,i=
 if(ONLY.includes('rollback')){place(340,380,0,S);follow(4.2,0,1.2);clip('rollback',44,i=>{key(0,i<6?1:0,0,0);if(i===3)press('sp');});}
 if(ONLY.includes('rollside')){place(340,380,0,S);follow(0.01,-4.5,1.6);clip('rollside',44,i=>{key(0,0,i<6?1:0,0);if(i===3)press('sp');});}
 if(ONLY.includes('flip')){place(340,300,0,S);follow(4.8,0,1.5);clip('flip',50,i=>{key(i<30?1:0,0,0,0);if(i===3)press('sp');if(i===14)press('sp');});}
+// flip in the open (x 14 m, z 28 m, heading east): roll then flip, wide side camera
+if(ONLY.includes('flip2')){place(260,540,0,0);follow(-4.2,0.3,2.2,1.0);clip('flip2',60,i=>{key(i<40?1:0,0,0,0);if(i===3)press('sp');if(i===23)press('sp');});}
 if(ONLY.includes('redir')){place(340,300,0,S);follow(0.01,-6,3.2,0.6);clip('redir',50,i=>{const half=p.d2f===1&&!p.d2g&&WD.G.time-p.d2t>p.d2dur*0.5;key(i<26&&!half?1:0,0,0,half||p.d2rd?1:0);if(i===3)press('sp');if(i===14)press('sp');});log.redir.rd=p.d2rd|0;}
 // ledge: platform 2.4 m (box x 16..22 m, z 7..11 m), south face at sim y 220 → face north
 if(ONLY.includes('ledge')){place(380,262,0,-S);follow(1.8,3.4,2.3,1.5);clip('ledge',96,i=>{const h=p.ldg&&p.ldg.ph===0;key(i<20||h&&p.ldg.t>1.0?1:0,0,0,h&&p.ldg.t>0.3&&p.ldg.t<0.9?1:0);if(i===4)press('jp');});}
