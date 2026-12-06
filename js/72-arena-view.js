@@ -1,6 +1,6 @@
 // =====================================================================
 //  Arena map systems — view (host rules: js/09-arena-sys.js)
-//   Jump pad = glowing disc + chevrons pointing where it throws you • Health cube = spinning red cube with a white cross
+//   Booster = glowing disc + chevrons rising up (it shoots you straight up) • Health cube = spinning red cube with a white cross
 //   (gone while it respawns, only its base ring stays) • events 'ars' (js/26-fx-events) = bursts + sounds.
 // =====================================================================
 const ARSV={hc:'',map:'',g:null,pads:[],cubes:[],t:0};
@@ -17,7 +17,7 @@ function arsBuild(id){
     const o=new THREE.Group();o.position.set(tx(q.x),q.h+GY(q.x,q.y),tz(q.y));o.rotation.y=-q.a;
     const rim=new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.7,0.22,32),rimM);rim.position.y=0.11;o.add(rim);
     const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,0.26,32),padM);disc.position.y=0.13;o.add(disc);
-    const ch=[];for(let i=0;i<3;i++){const c=new THREE.Group();for(const s of [-1,1]){const b=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.04,0.14),chevM);b.position.set(0,0,s*0.2);b.rotation.y=s*0.75;c.add(b);}c.position.set(-0.55+i*0.5,0.3,0);o.add(c);ch.push(c);}
+    const ch=[];for(let i=0;i<3;i++){const c=new THREE.Group();for(const s of [-1,1]){const b=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.04,0.14),chevM);b.position.set(0,0,s*0.2);b.rotation.y=s*0.75;c.add(b);}c.rotation.z=Math.PI/2;c.position.set(0,0.45+i*0.42,0);o.add(c);ch.push(c);}
     g.add(o);ARSV.pads.push({o,ch,disc,k:0});
   }
   for(const c of m.hpc||[]){
@@ -36,7 +36,7 @@ function arsView(dt){
   if(ARSV.map!==id||ARSV.g&&!ARSV.g.parent)arsBuild(id);
   if(!ARSV.g)return;
   ARSV.t+=dt;const t=ARSV.t;
-  for(const p of ARSV.pads){p.k=Math.max(0,p.k-dt*2.5);p.disc.material.emissiveIntensity=0.8+0.3*Math.sin(t*4)+p.k*2;p.ch.forEach((c,i)=>{c.position.y=0.3+0.08*Math.max(0,Math.sin(t*5-i*1.1));});}
+  for(const p of ARSV.pads){p.k=Math.max(0,p.k-dt*2.5);p.disc.material.emissiveIntensity=0.8+0.3*Math.sin(t*4)+p.k*2;p.ch.forEach((c,i)=>{c.position.y=0.45+i*0.42+0.12*Math.max(0,Math.sin(t*5-i*1.1));});}
   ARSV.cubes.forEach((c,i)=>{const on=arsReady(i);c.cube.visible=on;c.glow.material.opacity=on?0.7:0.15;if(on){c.cube.rotation.y=t*1.2+c.ph;c.cube.rotation.x=0.35;c.cube.position.y=c.s*0.9+0.4+0.15*Math.sin(t*2+c.ph);}});
 }
 function arsFx(ev){

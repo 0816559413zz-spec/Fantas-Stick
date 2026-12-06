@@ -7,7 +7,7 @@ take time to walk between; some maps with clearly split levels (fight below / fi
 ## What we took from the reference genre (ideas only, our own layouts)
 - Islands over a void: falling off is not death, you are thrown back and lose 15 % HP → edges and narrow bridges are risky,
   knock-back skills matter.
-- Jump pads: fast routes across gaps / up to high ground.
+- Boosters: straight up to high ground; some high spots have stairs, some are booster-only.
 - Health cubes: small ones off to the side (a detour), one big one in the most exposed spot (risk vs reward). They give
   players a reason to move, so cover is placed around the routes to them.
 - Several heights: low centre, middle islands, a few tall perches. High ground is open on top (strong but seen by everyone)
@@ -17,7 +17,7 @@ take time to walk between; some maps with clearly split levels (fight below / fi
 | System | Rule (first numbers, tune later) |
 |---|---|
 | Void | map `vd` = lowest standing height. Falling 6 m under it = thrown back onto the last ground you stood on (arc 3.5 m over it), −15 % max HP |
-| Jump pad | `jpad`: Rotation = direction, `dist` m, `up` peak m, `dh` landing higher by m. No walking during the flight |
+| Booster | `jpad`: shoots you straight up `up` m (user 2026-12-06: up only); you steer onto the high ground in the air. Put it at the foot of a high spot |
 | Health cube | `hpc`: small +25 % HP, back in 20 s • `big:1` +60 %, back in 45 s |
 
 ## Cover rules (every piece needs a job)
@@ -29,7 +29,7 @@ take time to walk between; some maps with clearly split levels (fight below / fi
 ## The five maps
 | # | Map | Theme | Shape | Status |
 |---|---|---|---|---|
-| 1 | sky-garden (สวนลอยฟ้า) | floating garden, sea below | spawn islands → forecourt → sunken bowl (big cube), orchard north / tower south, mid flank islands, jump pads over the gaps | built, waiting for review |
+| 1 | grand-arena (สนามทัวร์นาเมนต์) | tournament stadium, crowd round the pitch | 286×182 m, sides NOT the same: A terrace 3.5 m (ramp+stairs+booster), B colonnade + grab terrace 2.4 m; bell tower 6 m booster-only; grass hills (no cover on them); sunken bowl with big cube; aqueduct deck 3 m. Generator tools/map-grand-arena.mjs | built, waiting for review (replaces sky-garden, kept as a file) |
 | 2 | Frost Temple (วิหารหิมะ) | snow, ice, grey stone | lower ice court vs upper temple terraces all round, bridge over the void in the middle | planned |
 | 3 | Arcane Stadium (สนามเวทมนตร์) | stadium, crowd, lights | flat pitch for close fights, raised walkways to the corners, jump pads | planned |
 | 4 | Ruined Keep (ซากปราสาทกลางป่า) | forest ruins | broken walls as cover, tall keep in the middle, half indoors | planned |

@@ -549,6 +549,11 @@
    "file": "maps/sky-garden.glb",
    "data": "maps/sky-garden.json",
    "v": 3
+  },
+  "grand-arena": {
+   "file": "maps/grand-arena.glb",
+   "data": "maps/grand-arena.json",
+   "v": 4
   }
  },
  "ptex": {}

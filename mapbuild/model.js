@@ -38,7 +38,7 @@ export const OBJ = {
   espawn: { n: 'Monster Spawn', cat: 'sys', c: '#c77dff', note: 'Co-op' },
   ring: { n: 'Broom Race Ring', cat: 'sys', c: '#f2d45e', note: 'ordered as placed (10 rings)' }, task: { n: 'Task Point', cat: 'sys', c: '#6fcf97', note: 'Find Voldemort mode (6–8)' },
   light: { n: 'Light', cat: 'sys', c: '#ffb060', note: '12 max' },
-  jpad: { n: 'Jump Pad', cat: 'sys', c: '#38e0ff', note: 'Rotation = throw direction • dist (m) / up = peak (m) / dh = landing higher by (m) • y = pad height' },
+  jpad: { n: 'Jump Pad', cat: 'sys', c: '#38e0ff', note: 'booster: shoots straight up `up` m (players steer in the air) • put it at the foot of a high spot • y = pad height' },
   hpc: { n: 'Health Cube', cat: 'sys', c: '#ff5a7a', note: 'big 1 = +60% HP, back in 45 s • else +25%, 20 s • y = height' },
   pcrate: { n: 'Wood Crate', cat: 'game', c: '#a07a46', r: 0.9, h: 1.4 }, pbarrel: { n: 'Wood Barrel', cat: 'game', c: '#8a5a32', r: 0.75, h: 1.6 },
   pchest: { n: 'Treasure Chest', cat: 'game', c: '#e8c060', r: 0.9, h: 1.0, note: '2 max' },

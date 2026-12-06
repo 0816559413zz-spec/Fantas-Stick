@@ -2,9 +2,10 @@
 //  Arena map systems (user 2026-12-06, arena maps in the style of class-skill arena games) — host side
 //   • Void: maps with `vd` (island top height, m). Falling more than ARS.vd.below under it = thrown back up onto the last
 //     ground you stood on (arc peaking ARS.vd.peak m above it), lose ARS.vd.dmg of max HP. Nobody dies to a fall, edges are just risky.
-//   • Jump pads (Map Builder `jpad`): stand on one = launched along its direction: distance d (px), peak up (m), landing dh (m).
+//   • Jump pads / boosters (Map Builder `jpad`): stand on one = shot straight up `up` m; you steer in the air (user 2026-12-06: boost up only).
+//     Place them at the foot of a high spot.
 //   • Health cubes (Map Builder `hpc`): walk into one (not at full HP) = heal; small +25 % / back in 20 s, big +60 % / 45 s.
-//  Flight from a pad / the void: p.jpT > 0 = fixed path (no walking), p.jvx/jvy px/s (js/11 movement uses it).
+//  Void throw-back flight: p.jpT > 0 = fixed path (no walking), p.jvx/jvy px/s (js/11 movement uses it).
 //  Snapshot `HC` = one char per cube, 1 = ready (view js/72-arena-view.js).
 // =====================================================================
 const ARS={vd:{below:6,dmg:0.15,peak:3.5},pad:{r:PR+16,cd:0.6,zTol:0.6},hpc:{r:PR+18,zTol:1.8,small:[0.25,20],big:[0.6,45]},G:22};
@@ -35,8 +36,7 @@ function arsPlayer(p,dt){
   // jump pads
   if(m.jpad&&onG&&!(p.jpT>0)&&G.time>=(p.padCd||0))for(const q of m.jpad){
     if(Math.abs(p.z-q.h)>ARS.pad.zTol||(p.x-q.x)**2+(p.y-q.y)**2>ARS.pad.r**2)continue;
-    const vz=Math.sqrt(2*ARS.G*Math.max(0.5,q.up)),dh=q.dh||0,T=(vz+Math.sqrt(Math.max(0,vz*vz-2*ARS.G*dh)))/ARS.G;
-    p.vz=vz;p.jpT=T;p.jpT0=T;p.jvx=Math.cos(q.a)*q.d/T;p.jvy=Math.sin(q.a)*q.d/T;p.jumpAir=false;p.dash=0;p.mvx=p.mvy=0;p.padCd=G.time+T+ARS.pad.cd;
+    p.vz=Math.sqrt(2*ARS.G*Math.max(0.5,q.up));p.jumpAir=false;p.dash=0;p.padCd=G.time+ARS.pad.cd+0.4;   // straight up only (user 2026-12-06): steer onto the high ground yourself
     emit({k:'ars',z:'pad',x:Math.round(q.x),y:Math.round(q.y),h:q.h,id:p.id});
     break;
   }
