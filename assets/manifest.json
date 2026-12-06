@@ -554,6 +554,11 @@
    "file": "maps/grand-arena.glb",
    "data": "maps/grand-arena.json",
    "v": 4
+  },
+  "hall-arena": {
+   "file": "maps/hall-arena.glb",
+   "data": "maps/hall-arena.json",
+   "v": 3
   }
  },
  "ptex": {}

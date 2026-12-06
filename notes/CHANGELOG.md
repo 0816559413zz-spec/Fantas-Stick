@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-07 Arena map 1 is now Hall Arena (closed hall 120×80 m, balconies on the walls, throne stage, green centre circle); Grand Arena rejected.
 - 2026-12-06 Arena map 1 is now Grand Arena (big tournament pitch, different sides, hills, bowl, bell tower); boosters shoot straight up only.
 - 2026-12-06 Arena systems (void throw-back, jump pads, health cubes) + arena map 1/5 Sky Garden; PREFIX v149.
 - 2026-12-06 arena-test v4: square pit 200×128 m, crowd stands + walkway on the rim, fewer cover, taller high ground with stairs.
