@@ -403,3 +403,13 @@
 .hudStill .h4UX .fill .bd::before,.hudStill .h4UX .fill .bd::after,.hudStill .h4UX .fill .top,.hudStill #h4 .hg svg,.hudStill #h4 .hg .fl,
 .hudStill .h4UC.full .edge,.hudStill .h4UC.full .fc,.hudStill .h4Cd.sel .fc,.hudStill #h4.low .h4Seg,.hudStill #h4.regen .h4Seg>b::after,
 .hudStill #rgFx.on{animation:none}
+/* Hidden decoration must not tick (perf 2026-12-06): the ult aura sits at opacity 0 until the ult is full, the ult card's back face
+   is turned away until then, the hourglass is opacity 0 off cooldown. Their loops still cost style + paint every frame (10-player
+   bench: pausing all HUD loops took the software-GL run from 9 to 15 fps). Pause them while hidden and drop them from paint once
+   the fade-out is over (visibility flips after the opacity transition, so fades look the same). */
+.h4UX:not(.full) .h4Au,.h4UC:not(.full) .h4Au{visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.h4UX:not(.full) .h4Au::before,.h4UX:not(.full) .h4Au *,.h4UX:not(.full) .h4Au *::before,.h4UX:not(.full) .h4Au *::after,
+.h4UC:not(.full) .h4Au::before,.h4UC:not(.full) .h4Au *,.h4UC:not(.full) .h4Au *::before,.h4UC:not(.full) .h4Au *::after,
+.h4UX:not(.full) .bk *,.h4UX:not(.full) .bk *::before,.h4UX:not(.full) .bk *::after,
+#h4 .h4Cd:not(.cd) .fc .hg svg,#h4 .h4Cd:not(.cd) .fc .hg .fl{animation-play-state:paused}
+.h4Cd:not(.cd) .fc .hg{visibility:hidden;transition:opacity .2s,visibility 0s .2s}

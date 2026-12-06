@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-07 Lighter HUD: hidden animations (ult aura before the ult is full, the ult card's back, the cooldown hourglass) no longer run in the background.
 - 2026-12-07 Smoother skill casts: the skill cards no longer force a full page re-layout on every cast (was up to ~30 ms, worst on Storm); Storm's ult no longer freezes the first time it is used.
 - 2026-12-07 Hall Arena: open tops (no white parapets on the platforms, towers without roofs); now live for testing.
 - 2026-12-07 Hall Arena v3: bigger (140×92 m), no balconies, two 7 m watch towers reached by a booster behind them, health packs only on the highest spots, more cover round the middle.
