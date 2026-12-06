@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-07 Hall Arena v3: bigger (140×92 m), no balconies, two 7 m watch towers reached by a booster behind them, health packs only on the highest spots, more cover round the middle.
 - 2026-12-07 Hall Arena: small health cubes spread out (one moved from beside the red terrace to the north-east).
 - 2026-12-07 Hall Arena: no sand/wood grain on blocks (new map option `nosurf` turns off the auto surface detail).
 - 2026-12-07 Hall Arena v2: high ground in layers (1.2 / 3 / 4.5 / 7 m royal box, booster only), taller walls with a higher crowd.

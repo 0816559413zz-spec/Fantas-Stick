@@ -558,7 +558,7 @@
   "hall-arena": {
    "file": "maps/hall-arena.glb",
    "data": "maps/hall-arena.json",
-   "v": 6
+   "v": 7
   }
  },
  "ptex": {}
