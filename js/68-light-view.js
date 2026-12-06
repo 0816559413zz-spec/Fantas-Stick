@@ -2329,7 +2329,7 @@ function lgLanceBoom(x,y,h,r){
     const over=tt<Ti?e*1.14:1.14-.14*Math.min(1,(tt-Ti)/Th);m.scale.set(R*over,R*over*(air?1:.85+.15*e),R*over);
     u.rv.value=.5+.56*e;u.op.value=Math.max(0,o)*(1+.8*(1-Math.min(1,tt/(Ti+Th))));u.t.value=tt*3;},end:()=>{scene.remove(m);mat.dispose();}});
   if(!air)lgLanceWave(x,y,gh+.05,R*1.9,.7,.07,'#ffc85a');   // ground shock wave runs out past the dome
-  lgLanceWave(x,y,air?gh:gh+1,R*1.35,.38,.05,'#fff2c8');   // fast air ring at chest height (ball: round its middle)
+  if(!air)lgLanceWave(x,y,gh+1,R*1.35,.38,.05,'#fff2c8');   // fast air ring at chest height (ball in the air: no ring across its middle, user 2026-12-07)
   lgGuardShatter(lgWorld(x,y,gh),{r:R*.55,cy:.4,shards:26,outT:.75});   // hex crystal shards thrown out
   FX.flashSprite(x,y,h,'#fff1c0',.22,1.6,.12,2.4);FX.flashSprite(x,y,gh+.3,'#ffd27a',.4,R*1.1,.18,1.4);
   burst(x,y,'#ffd47a',36,380,.5,2.2,{h,vh:[2,8],g:9});burst(x,y,'#ffffff',14,240,.3,1.6,{h,vh:[0,4],g:5});}
