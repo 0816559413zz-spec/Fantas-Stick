@@ -919,6 +919,9 @@ LG_SH:2412 LG_SH_FS:2413 LGASH:2427 lgShieldMake:2428 _lgOlMat:2434 lgShieldOutl
 ## js/68-nature-art.js (171) — 
 naturePlantArt:2 Turret:3 auraTextures:44 auraTex:45 LotusAura:88 glowWallTex:92 M_BUB:95 M_BUBRIM:96 M_DRIP:97 M_POOL:98 lotusPetalVeins:100 Lotus:127
 
+## js/68-nature-bow.js (46) — 
+NB_POLY:7 NB_NOCK:7 NB_HOLD:8 _nbGeo:9 _nbEdge:9 nbGeo:10 nbPush:13 nbMake:14 nbOrbReset:29 natBowView:31 _nbS:45
+
 ## js/68-nature-fx.js (195) — 
 _natFx:3 natFxClear:4 natFxMake:5 T:6 S:6 O:6 seed:7 ease:8 outQ:8 inQ:8 phase:8 tipW:9 ALL:10 mesh:11 STD:12 ADD:13 M:14 glowTex:31 GLOWT:32 GLOWG:32 GLOWP:32 GLOWV:32 glow:33 ring:34 Tube:36 TubeSet:55 V3:73 Thorns:75 thornsAlong:87
 §91 อนุภาค
@@ -1095,4 +1098,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(134 files, 42010 lines)
+(135 files, 42056 lines)
