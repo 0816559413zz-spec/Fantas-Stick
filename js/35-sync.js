@@ -1067,10 +1067,12 @@ function syncPlayers(P,mode,now,dt){
       else if(sharedCast&&!p.sh)ready=1-o.castPoseWeight;
       else if(armsFree||o.bkw>.005)ready=1-(o.bkw||0);
     }
+    if(o.nkL&&!domeKnee&&readyAllowed(o,p,now))ready=1;   // Nature bow: keep the ready stance under the late caster pose (js/68)
     const rightReady=ready*(activeWhip?1-whipWeight:1);
     o.readyWeight=rightReady;
     o.stSpine=o.stK=null;o.stHead=o.stHroll=0;
     if(ready)readyStance(o,v,now,ready,nature,activeWhip,whipWeight);
+    if(o.nkL)nkLatePose(o);
     const jumpWeight=jumpLegPose(o,p,dt,domeKnee,airPhase,hover);
     const liftOff=airPhase===1?_cs(clamp((o.jumpLegs?.time||0)/.105,0,1)):1;
     const jumpArmWeight=p.sh||activeWhip?0:jumpWeight*ready*liftOff;

@@ -523,7 +523,7 @@ iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
 makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 fwSwing:142 FWL_N:154 fwLink:155 fwMat:158 SLIDE_POSE:161 _slQ:163 frostSlideHead:164 _slAx:170 frostWandLink:171 frostFX:179
 
-## js/35-sync.js (1495) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
+## js/35-sync.js (1497) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
 CPOSE_T:7 _ce:7 _cs:7 _cb:7 _caJ:9 _caJ0:9 CTWIST:12 counterArm:13 FARM:17 freeArmSpring:18 freeElbow:21 AMP_B:22 AMP_S:22 CP_BEND:23 CPOSE:25 _cpT:34 _cpR:34 CP_STEP:35 CPCOL:36 castStyle:37 castStart:38
 §39 ท่าร่ายสกิล / อัลติ / โล่ (ผู้ใช้ 2026-10-22: "เกือบทุกสกิลควรมีการเห…
@@ -535,9 +535,9 @@ STANCE_STYLE:370 STANCES:371 STANCE_PICK:400 stanceOf:401 _stQ:402 _stX:402 _stZ
 §444 Class look (always-on small VFX that tell the class, STANCES[..].fx)
 stBone:446 stLoc:447 stArmPt:448 ST_TEX:451 stTex:452 ST_MAT:460 stMat:461 stMatNew:465 stRibbon:479 stRibbonSet:481 FIRE_TONGUES:482 ST_ARC:485 _stArG:488 stArcBatch:490 stArcWrite:511 stArcFinish:521
 §529 Storm gold hands (user 2026-11-25)
-ST_GOLD:531 _stGT:532 stGoldMat:536 _sgGA:538 _sgGB:538 _sgGC:538 _sgY:538 stTube:539 stormGold:540 _stArA:566 _stArB:566 _stArC:566 _stArD:566 _stArE:566 ST_GEO:567 FCOAT:572 fireCoatMat:573 fireCoatMesh:592 _fcA:597 _fcB:597 _fcD:597 _fcN:597 _fcM:597 _fcUp:597 fireCoatBend:598 stBuild:607 _stF:645 _stH:645 stCyc:646 stanceFX:647 classStance:775 natureReadyEuler:797 natureReadyArm:797 readyStance:798 jumpShoulders:841 CBLOCK:857 CBLOCK_PATH:858 blockPose:859 poseMirror:867 castPose:872 lateSkillPose:878 castPose0:879 clearCharacterCast:910 hitRecoilPose:915 syncPlayers:924 syncEnemies:1126 projGeo:1166 tailGeo:1167 _t1:1168 makeProj:1169 _a:1192 _b:1192 PJFX:1194 syncProj:1195 _awT:1300 animateWorld:1301
-§1342 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
-_v:1343 toScreen:1344 BURNC:1352 burnNum:1353 NAMETAG:1367 nameTag:1368 _hsO:1374 _hsQ:1374 _hsLo:1374 _hsHi:1374 hudSight:1375 SIGHT:1389 sightA:1390 drawLabels:1394 TEXTAG:1432 textTag:1433 drawTexts:1437 HITM:1449 DIRI:1449 drawXh:1451 drawCrosshair:1461
+ST_GOLD:531 _stGT:532 stGoldMat:536 _sgGA:538 _sgGB:538 _sgGC:538 _sgY:538 stTube:539 stormGold:540 _stArA:566 _stArB:566 _stArC:566 _stArD:566 _stArE:566 ST_GEO:567 FCOAT:572 fireCoatMat:573 fireCoatMesh:592 _fcA:597 _fcB:597 _fcD:597 _fcN:597 _fcM:597 _fcUp:597 fireCoatBend:598 stBuild:607 _stF:645 _stH:645 stCyc:646 stanceFX:647 classStance:775 natureReadyEuler:797 natureReadyArm:797 readyStance:798 jumpShoulders:841 CBLOCK:857 CBLOCK_PATH:858 blockPose:859 poseMirror:867 castPose:872 lateSkillPose:878 castPose0:879 clearCharacterCast:910 hitRecoilPose:915 syncPlayers:924 syncEnemies:1128 projGeo:1168 tailGeo:1169 _t1:1170 makeProj:1171 _a:1194 _b:1194 PJFX:1196 syncProj:1197 _awT:1302 animateWorld:1303
+§1344 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
+_v:1345 toScreen:1346 BURNC:1354 burnNum:1355 NAMETAG:1369 nameTag:1370 _hsO:1376 _hsQ:1376 _hsLo:1376 _hsHi:1376 hudSight:1377 SIGHT:1391 sightA:1392 drawLabels:1396 TEXTAG:1434 textTag:1435 drawTexts:1439 HITM:1451 DIRI:1451 drawXh:1453 drawCrosshair:1463
 
 ## js/36-modes-view.js (171) — 
 ROLE:4 KC:4 roleShowT:4 onPriv:5 MO:10 BREATHS:11 clearModeObjs:12 ITEMC:21 healTex:22 makeItem:23 syncModeObjs:39
@@ -944,12 +944,26 @@ _natFx:3 natFxClear:4 natFxMake:5 T:6 S:6 O:6 seed:7 ease:8 outQ:8 inQ:8 phase:8
 §91 อนุภาค
 Pool:92 leafGeo:100 LEAF:101 SPK:102 DIRT:103 PUFF:104 CHIP:105 POOLS:106 leafCols:107 leaves:108 sparks:109 dirt:110 puff:111 chips:112 TrailRibbon:114 WHIP_N:125 WHIP_L:125 WHIP_LAG:125 Whip:126 CLIPS:189 tick:190 clip:191 drop:192 natFx:195
 
-## js/68-nature-kit-view.js (539) — 
+## js/68-nature-kit-view.js (558) — Nature bow kit — view (host js/09-nature-kit.js). Snapshot p.nk = [draw 0..100, Verdant s…
 NKV:13 NK_TREE_MODEL:14 NK_TREE_H:14 NK_TREE_S:14 _nkV1:15 _nkV2:15 _nkV3:15 _nkQ:15 _nkE:15 nkW:16 nkSm:17 nkOut:17 nkBack:17
 §19 textures + leaf pool
 nkTex:20 nkLeaf:32 nkLeafTick:37 nkFx:45 nkFxTick:46 nkAddMat:48 nkGlow:49 nkDispose:50 nkPlayerObj:51
 §52 per-frame global tick (from js/20 next to stormOrbGlobalTick)
-nkGlobalTick:53 NKP:59 NK_TUNE:60 _nkV7:61 _nkQ5:61 _nkV4:61 _nkV5:61 _nkV6:61 _nkQ2:61 _nkQ3:61 _nkQ4:61 nkVines:63 _nkWT:73 _nkST:73 nkWindTex:74 nkStarTex:79 nkArrowWind:83 nkBowPose:96 NK_CP:191 nkCastPose:195 nkCastStart:200 nkArrowTip:201 nkArrowFit:203 nkFullFlash:204 nkThornForm:210 nkArrowModel:226 nkArrowMesh:233 nkArrowTick:238 nkImpact:241 nkLand:252 NK_MARK_W:259 NK_MARK_H:259 nkMarkPaths:260 nkMarkTex:270 nkMarkSprites:274 nkTargetPos:280 nkMarkSet:281 nkMarksTick:288 nkMarkBurst:297 nkNear:322 nkVeilView:326 nkVeilFx:332 _nkTreeMat:342 nkTreeMat:343 _nkTreeGeo:350 nkTreeGeo:351 nkTreeMake:356 NK_TREE_R:381 nkTreeReveal:382 nkTreeDispose:388 nkTreeAnchor:391 nkTreeStart:393 nkTreeWind:400 nkTreeGo:401 nkTreeBoomView:408 _nkCrack:440 nkCrackTex:441 nkRingWave:448 nkTreeCancel:450 nkTreesView:453 nkTreePose:478 nkVDFx:494 nkTRFx:497 nkShotFx:503 NK_EV:519 nkEfx:520
+nkGlobalTick:53
+§57 Bow pose + forms (called from natBowView every frame)
+NKP:59 NK_TUNE:60 _nkV7:61 _nkQ5:61 _nkV4:61 _nkV5:61 _nkV6:61 _nkQ2:61 _nkQ3:61 _nkQ4:61 nkVines:63 _nkWT:73 _nkST:73 nkWindTex:74 nkStarTex:79 nkArrowWind:83 nkHandPos:97 _nkLq:104 _nkLq2:104 _nkLe:104 _nkLy:104 nkLatePose:105 nkBowPose:121 NK_CP:210 nkCastPose:214 nkCastStart:219 nkArrowTip:220 nkArrowFit:222 nkFullFlash:223 nkThornForm:229
+§243 Arrows
+nkArrowModel:245 nkArrowMesh:252 nkArrowTick:257 nkImpact:260 nkLand:271
+§276 Marks — the user's emblem (2026-12-07): left 3 pieces = stack 1, midd…
+NK_MARK_W:278 NK_MARK_H:278 nkMarkPaths:279 nkMarkTex:289 nkMarkSprites:293
+§297 Marks
+nkTargetPos:299 nkMarkSet:300 nkMarksTick:307 nkMarkBurst:316 nkNear:341
+§343 Leafveil
+nkVeilView:345 nkVeilFx:351
+§359 Timber Lance: tree model + float + flight + burst
+_nkTreeMat:361 nkTreeMat:362 _nkTreeGeo:369 nkTreeGeo:370 nkTreeMake:375 NK_TREE_R:400 nkTreeReveal:401 nkTreeDispose:407 nkTreeAnchor:410 nkTreeStart:412 nkTreeWind:419 nkTreeGo:420 nkTreeBoomView:427 _nkCrack:459 nkCrackTex:460 nkRingWave:467 nkTreeCancel:469 nkTreesView:472 nkTreePose:497
+§511 Skill cast looks
+nkVDFx:513 nkTRFx:516 nkShotFx:522 NK_EV:538 nkEfx:539
 
 ## js/68-nature-view.js (1104) — 
 NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 natEase:7 natOut:8 natStd:9 natAdd:10 natMesh:11 natRing:12 natLeaf:16 natPlantM:19 natGlow:26 natArt:29 natureProjectileModel:31 natSet:37 natAnimate:38 natTube:39 natTrail:50 natSeed:68 natLotus:77 natBall:93 natPlantView:103 natStartStudy:113 natWearWall:131 natTreeGlow:154 natModelTick:174 natMarker:257 natMarks:268 natThorn:288 NAT_SHIELD_K:293 natShieldMake:294 natHandLight:367 natBarkWrap:369 natWrapProfile:371 natWrapShapes:372 NAT_WRAP:374 natSleeveRestore:387 natSleeveFit:393 natBarkStrips:425 natHandGearMake:490 natPlantHand:525 natHandGearTick:529 natureCharacter:555 natOutlineMat:585 natOutline:589 natLinks:601 syncNature:616 natureClear:635 natDome:644 natMuzzle:666 natSlam:676 natHook:693 natCoil:750 _nfQ:771 _nfT:771 _nfX:771 natWandTip:773 HOOK_HIT:776 natPullQ:776 natPullE:776 _nwQ:777 natForearmR:779 natEmpPose:783 natBigSlam:791 natRootWarn:798 natRootUp:802 natThornLine:823 natRest:839 natHookFoePose:844 natHookPose:860 natHookArm:876 natShock:878 natSprout:879 natHealRims:880 natWhipHit:882 natBallRange:883 natSummon:885 NAT_TREE_GREEN:893 NAT_TREE_RED:893 _natGlowRed:894 natFoe:895 natTreeTint:896 natTreeAura:897 natAuraDrop:907 NAT_HOLO:909 natHoloMake:910 natHolo:921 natHoloClear:924 natDirOf:925 natMoment:926 natureEvent:955 NTHUD:1023 drawNatureHud:1024 NPH:1043 NPH_IC:1044 natPortraitObj:1050 natPortrait:1051 natPlantHud:1063
@@ -1122,4 +1136,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(137 files, 42769 lines)
+(137 files, 42790 lines)

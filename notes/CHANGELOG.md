@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-07 Nature: lively shooting pose on the old Nature stance — guard arm across the chest, the other arm pulls in on the draw and whips out to point on release; skill casts snap and settle.
 - 2026-12-07 Nature: the floating bow kicks back on each shot and moves on skill casts; a charged shot wraps the arrow in swirling wind and twinkles when full.
 - 2026-12-07 Nature: the bow floats by itself and moves (draws its own string, kicks and tilts on each shot, spins on a full charge); Timber Lance tree grows from its roots above you, flies faster and lands with a much bigger blast; marks explode harder.
 - 2026-12-07 Nature: whole new bow kit — fast arrows, hold right-click to draw a strong piercing shot, 3-stack mark that bursts and roots, Verdant Draw, Thornrush, Leafveil, Timber Lance (thrown tree) and Rootwall (test branch, waiting for review).
