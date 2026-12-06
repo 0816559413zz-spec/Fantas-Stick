@@ -4935,20 +4935,20 @@
   },
   {
    "id": 238,
-   "title": "แมพประลอง 1 (ใหม่): Hall Arena ห้องโถงประลอง 120×80 ม.",
-   "text": "branch smooth-movement (ยังไม่ขึ้นเว็บ) • ทำตามรูปมุมบนที่ตกลงกัน (designs/arena-maps/hall-plan.png) • ห้องโถงผนัง 9 ม. ธงสีทีม คนดูบนผนัง • พื้นเทาฟ้าอ่อนสีเดียว • ระเบียง 3 ม. 4 ช่วง (บันได 2 / booster 2) • เวทีบัลลังก์ 1.2 ม. • วงเขียวกลาง = กล่องเลือดใหญ่ • cover 9 ชิ้น สองฝั่งไม่เหมือนกัน • ทดสอบแล้ว booster ขึ้นระเบียงได้ทั้ง 2 อัน • ลองเล่น: index.html?nosw&playmap=hall-arena",
+   "title": "แมพประลอง 1: Hall Arena v2 (high ground หลายชั้น + ซุ้มหลวง 7 ม.)",
+   "text": "branch smooth-movement (ยังไม่ขึ้นเว็บ) • ตามรูป v2 (designs/arena-maps/hall-plan-v2.png) • ความสูง 4 ชั้น: เวที 1.2 / แท่น+ระเบียง 2.4–3 / แท่น 4.5 / ซุ้มหลวง 7 ม. (booster บนเวทีอย่างเดียว) • แดง: แท่น 2.4 (เกาะขอบ) → บันได → 4.5 มีกล่องเลือดเล็ก • น้ำเงิน: แท่น 4.5 ทางลาดจากระเบียง • ผนัง 12 ม. คนดู 6 ชั้น • ทดสอบแล้ว: booster 3 อันขึ้นถึง, ทางลาด/บันไดเดินขึ้นได้, กล่องเลือดใช้ได้ • ลองเล่น: index.html?nosw&playmap=hall-arena",
    "kind": "Pose",
    "who": "ทุกสาย",
    "status": "wait",
    "created": "2026-12-07T08:00:00",
-   "updated": "2026-12-07T08:00:00",
+   "updated": "2026-12-07T10:00:00",
    "imgs": [],
    "links": [
     "/designs/arena-maps/hall-arena.jpg",
-    "/designs/arena-maps/hall-plan.png"
+    "/designs/arena-maps/hall-plan-v2.png"
    ],
    "feedback": "",
-   "reply": "ทำแล้ว รอดู"
+   "reply": "แก้แล้ว v2 รอดู"
   }
  ]
 }

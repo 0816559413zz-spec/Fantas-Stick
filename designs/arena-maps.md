@@ -29,7 +29,7 @@ take time to walk between; some maps with clearly split levels (fight below / fi
 ## The five maps
 | # | Map | Theme | Shape | Status |
 |---|---|---|---|---|
-| 1 | hall-arena (ห้องโถงประลอง) | closed hall like class-skill arena games (user pictures 2026-12-07) | 120×80 m, 9 m walls with team banners, crowd above, plain grey-blue floor, 4 balconies 3 m on the long walls (2 stairs, 2 booster-only, N/S offset), throne stage 1.2 m, green centre circle with big cube, 9 cover pieces, sides not the same. Top view designs/arena-maps/hall-plan.png, generator tools/map-hall-arena.mjs | built, waiting for review (grand-arena rejected, kept as a file) |
+| 1 | hall-arena (ห้องโถงประลอง) | closed hall like class-skill arena games (user pictures 2026-12-07) | 120×80 m, 12 m walls with team banners, 6-tier crowd above, plain grey-blue floor; v2 layered high ground: throne stage 1.2, balconies 3 (2 stairs, 2 booster-only), red two-step terrace 2.4 grab → 4.5 stairs, blue 4.5 platform with a ramp from the balcony, royal box 7 m over the stage (booster only); green centre circle with big cube, 8 cover pieces, sides not the same. Top view designs/arena-maps/hall-plan-v2.png, generator tools/map-hall-arena.mjs | built, waiting for review (grand-arena rejected, kept as a file) |
 | 2 | Frost Temple (วิหารหิมะ) | snow, ice, grey stone | lower ice court vs upper temple terraces all round, bridge over the void in the middle | planned |
 | 3 | Arcane Stadium (สนามเวทมนตร์) | stadium, crowd, lights | flat pitch for close fights, raised walkways to the corners, jump pads | planned |
 | 4 | Ruined Keep (ซากปราสาทกลางป่า) | forest ruins | broken walls as cover, tall keep in the middle, half indoors | planned |
