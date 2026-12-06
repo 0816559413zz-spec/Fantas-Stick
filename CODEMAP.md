@@ -13,18 +13,18 @@ CITY_MID:140 CITY_C2:140 cityModeData:141 mapArea:157 AREA:158 areaClamp:160
 ## js/02-citytest.js (28) — แมพทดสอบเมืองใหญ่ (กล่องเทา) — ใช้วัดความลื่นของเครื่องยนต์ก่อนสร้างเ…
 CITY_N:4 CITY_B:4 CITY_ROAD:4 genCityTest:5 cityTestProps:19
 
-## js/02-data.js (405) — ค่าคงที่ของเกม
+## js/02-data.js (406) — 
 W:4 H:4 PR:4 PILLARS:6 SPAWNF:7 mulberry:9 genForest:10 genPitch:27 genHogsmeade:36
 §54 แผนที่โล่ง 3 แบบ (ผู้ใช้: ป่ามืดไม่สนุก อยากได้ที่โล่งๆ)
 genMeadow:55 genLake:61 genRuins:66
 §73 Test Place (ห้องฝึก): พื้นโล่งไม่มีสิ่งกีดขวาง
 TEST_W:75 TEST_H:75 TEST_C:75 TEST_VIL:75 TEST_GW:77 TEST_Z:78 TEST_ST:85 TEST_PH:86 testWalls:88 testDummySpots:90 testFences:92 genTest:105 testProps:120 trZone:133 trBotPad:134 trFixSpots:136 trShow:138 genGreatHall:139 MAPS:147 MAP_OFF:160 MAP_TEST:163 MAP_LOBBY:164 PLAYMAP:165 RANDOM_MAPS:166 MAPID:167 MW:167 MH:167 OBS:167 setMapVars:168
 §169 แผนที่จากไฟล์ (Blender → assets/maps/<id>.json + .glb, สคริปต์ assets…
-FMAPS:172 b64i16:173 regFileMap:174 loadMapData:197 loadAllMapData:205 mapReady:208 modeMap:209 mapOkFor:210
-§211 ของประกอบฉากที่พังได้ / ใช้ได้ (prop)
-PROPDEF:215 PROP_OFF_MODES:222 PROP_USE:224 PROPS:225 PROPON:225 genProps:226
-§246 ตัวละคร: บ้านฮอกวอตส์ + หน้าตา
-HOUSES:248 HAIRC:253 HAIRSTY:255 WOODC:258 WOODN:259 WCOREC:260 WCOREN:261 WANDSTY:262 WANDN:267 WANDNN:282 EYEC:283 SKINC:284 CLOAKC:285 TIESTY:286 GENDERN:287 LOOKK:288 LOOKN:288 lookStr:289 parseLook:290 randLook:291 LOOKS:292 LOOKP:292 KITS:292 getKit:293 getLook:294 CREST_SH:295 CREST_PAT:296 starPts:301 CREST_ANI:303 crestSVG:309 houseColor:317 TEAMC:318 TEAMN:318 NOBROOM:320 ROOM_MAX:322 MODES:323 hostModeEnabled:335 PLAY:337 PDEF:338 EDEF:369 POOLS:382 CDK:392 BUFFS:395 BRAR:404 rollRar:405
+FMAPS:172 b64i16:173 regFileMap:174 loadMapData:198 loadAllMapData:206 mapReady:209 modeMap:210 mapOkFor:211
+§212 ของประกอบฉากที่พังได้ / ใช้ได้ (prop)
+PROPDEF:216 PROP_OFF_MODES:223 PROP_USE:225 PROPS:226 PROPON:226 genProps:227
+§247 ตัวละคร: บ้านฮอกวอตส์ + หน้าตา
+HOUSES:249 HAIRC:254 HAIRSTY:256 WOODC:259 WOODN:260 WCOREC:261 WCOREN:262 WANDSTY:263 WANDN:268 WANDNN:283 EYEC:284 SKINC:285 CLOAKC:286 TIESTY:287 GENDERN:288 LOOKK:289 LOOKN:289 lookStr:290 parseLook:291 randLook:292 LOOKS:293 LOOKP:293 KITS:293 getKit:294 getLook:295 CREST_SH:296 CREST_PAT:297 starPts:302 CREST_ANI:304 crestSVG:310 houseColor:318 TEAMC:319 TEAMN:319 NOBROOM:321 ROOM_MAX:323 MODES:324 hostModeEnabled:336 PLAY:338 PDEF:339 EDEF:370 POOLS:383 CDK:393 BUFFS:396 BRAR:405 rollRar:406
 
 ## js/02-fcs-data.js (3) — 
 FCS_DATA:3
@@ -77,6 +77,9 @@ SORBS:189 stormOrbLaunch:192 STMARK:201 stormAllyMarkAim:204 updateStormAllyMark
 GODL:265
 §267 ลูกสายฟ้าโดม: รวมไฟที่พื้น → ทะยานขึ้น → เล็ง → ฟาดไม้ยิงและค้างชี้เป…
 stormDomeCost:268 stormDomeLaunch:269 stormDomeTick:278 stormDomeFire:298 stormDomeSlam:304 updateStorm:309
+
+## js/09-arena-sys.js (51) — 
+ARS:10 arsMap:11 arsCubes:13 arsTick:14 arsSnap:15 arsFly:17 arsPlayer:19 arsNearSpawn:51
 
 ## js/09-cards.js (219) — Basic cards (Castle Strike arcade loadout, user 2026-12-05, notes/arc…
 CARDP:7 CARD_SLOT:8 CARD_CAT:9 CARDV:11 ccol:20 cdef:21 CARDS:37
@@ -233,14 +236,14 @@ W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 ## js/10-net.js (211) — 
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
-## js/11-host.js (566) — 
-G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 freshStats:11 newPlayer:18 emptyInput:21 frameOk:23 addPlayer:24 initHostLobby:33 lobbyMsg:40 lobbyTeam:42 broadcastLobby:43 INPN:45 hostOnData:46 hostDrop:79 hostRemove:88 validate:104 hostMapNext:120 hostStart:131 hostToLobby:156 MIDJOIN:163 modeCap:164 midJoin:165 CHATT:181 chatRelay:182 emoHost:190 resetBody:192 fmap:198 spawnPts:199 teamPts:201 spSpread:203 placeAll:204 respawn:216
-§235 ลูปหลักฝั่งโฮสต์
-hostTick:236 angDiff:253 cH:255 vR:256 updatePlayer:258 hitProp:497 damagePropsIn:504 nearUseProp:505 useProp:506
-§512 Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md)
-SQ_NAMES:516 sqSize:517 sqCount:518 sqMembers:519 sqLeader:520 sqPut:521 sqFix:523 sqToast:537 sqCmd:539
-§560 Arcade loadout (Castle Strike, notes/arcade-strike.md)
-arcMode:562 kitFor:563 kitModeFix:566
+## js/11-host.js (569) — 
+G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 freshStats:11 newPlayer:18 emptyInput:21 frameOk:23 addPlayer:24 initHostLobby:33 lobbyMsg:40 lobbyTeam:42 broadcastLobby:43 INPN:45 hostOnData:46 hostDrop:79 hostRemove:88 validate:104 hostMapNext:120 hostStart:131 hostToLobby:156 MIDJOIN:163 modeCap:164 midJoin:165 CHATT:181 chatRelay:182 emoHost:190 resetBody:192 fmap:199 spawnPts:200 teamPts:202 spSpread:204 placeAll:205 respawn:217
+§236 ลูปหลักฝั่งโฮสต์
+hostTick:237 angDiff:254 cH:256 vR:257 updatePlayer:259 hitProp:500 damagePropsIn:507 nearUseProp:508 useProp:509
+§515 Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md)
+SQ_NAMES:519 sqSize:520 sqCount:521 sqMembers:522 sqLeader:523 sqPut:524 sqFix:526 sqToast:540 sqCmd:542
+§563 Arcade loadout (Castle Strike, notes/arcade-strike.md)
+arcMode:565 kitFor:566 kitModeFix:569
 
 ## js/12-buildings.js (467) — environment damage / rays / collision shared by breakable things
 BLDON:4 bldMoundH:5 damageEnv:7 bldRay:16 aimClip:21 aimLineH:29 aimRay3:30 projEl:57 bldPush:62 updateBldg:68
@@ -382,10 +385,10 @@ MM3:2 makeMinion:3 syncMins:36 drawMinBars:58
 ## js/25-efx.js (439) — efxFX: ภาพของ event "efx" ทุกคาถา (หนึ่ง case ต่อหนึ่งเอฟเฟกต์)
 efxState:4 efxFX:21 an:43 rr:43
 
-## js/26-fx-events.js (285) — fx(ev): เอฟเฟกต์+เสียงของทุก event จากโฮสต์ • statusFX (สถานะบนตัว) •…
+## js/26-fx-events.js (286) — fx(ev): เอฟเฟกต์+เสียงของทุก event จากโฮสต์ • statusFX (สถานะบนตัว) •…
 onfOutlineMat:4 onFireFX:6 statusFX:17 fx:44
-§253 overlay: เลือกบัฟ / สรุปผล
-choosePick:254 syncOverlays:259 showOver:280
+§254 overlay: เลือกบัฟ / สรุปผล
+choosePick:255 syncOverlays:260 showOver:281
 
 ## js/27-world.js (661) — 
 S3:4 tx:4 tz:4 CITY_KERB:7 cityKerb:8 GY:9 TW:9 hdr:10 PTG:15 gl:23
@@ -995,6 +998,9 @@ WDG_YAW:472 wdgGet:473 wdgStart:474 wdgDive:481 wdgKeep:484 wdgEnd:485 wdgTick:4
 ## js/71-perfhud.js (164) — 
 PERF:9 perfNetSample:11 perfNetSend:14 perfNetReceive:20 perfNetFrame:25 FRZ:40 frzAdd:42 frzOk:45 frzFrame:46 SHW:53 shwDiff:54 shwPath:58 shwSig:60 shwWho:61 shwHead:68 shwSrc:69 shwSame:70 shwFrame:71 frzRecv:87 frzIn:89 frzNote:91 FRZ_NAME:95 frzRows:96 perfFrame:98 perfDom:113 perfStats:121 perfGraph:125 _gpuName:138 gpuIntegrated:139 perfRows:140 perfPanel:160 perfText:161
 
+## js/72-arena-view.js (49) — Arena map systems — view (host rules: js/09-arena-sys.js)
+ARSV:6 arsReady:7 arsBuild:8 arsView:34 arsFx:42
+
 ## js/72-dash-pose.js (218) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:118 _rlB:119 _rlR:119 _rlW:119 _rlT:119 _rlPose:120 dash2Roll:121 dashPose:158 _zpP:198 zapMix:199 dpApply:208
 
@@ -1087,4 +1093,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(132 files, 41843 lines)
+(134 files, 41948 lines)

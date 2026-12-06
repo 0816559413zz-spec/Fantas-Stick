@@ -9,11 +9,9 @@ const images={},T=WD.THREE;
 {const b=new T.Box3(),z=new T.Vector3();WD.scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==='CylinderGeometry'&&o.geometry.parameters.openEnded){b.setFromObject(o);b.getSize(z);if(z.y>8&&z.x<2)o.visible=false;}});}
 const shot=(name,pos,look)=>{WD.camHook=c=>{c.position.set(...pos);c.lookAt(...look);};HL.step(2);images['arena_'+name]=HL.snap(960).toDataURL('image/jpeg',.85);};
 // world: map centre = (0,0,0), x east, z south, 1 unit = 1 m
-shot('top',[0,200,90],[0,0,0]);
-shot('red',[-96,10,0],[-40,2,0]);
-shot('mid',[-70,24,-60],[0,1.5,6]);
-shot('rim',[-40,11.5,-67],[-30,1,-20]);
-shot('gate',[-70,5,12],[-100,4,0]);
-shot('crowd',[30,5,40],[10,13,-80]);
+const MAPCAM={
+  'arena-test':[['top',[0,200,90],[0,0,0]],['red',[-96,10,0],[-40,2,0]],['mid',[-70,24,-60],[0,1.5,6]],['rim',[-40,11.5,-67],[-30,1,-20]],['gate',[-70,5,12],[-100,4,0]],['crowd',[30,5,40],[10,13,-80]]],
+  'sky-garden':[['top',[0,240,110],[0,0,0]],['spawn',[-108,30,0],[-60,25,0]],['bowl',[-34,33,-26],[0,21,2]],['tower',[-58,34,47],[-20,24,10]],['orchard',[-82,31,-62],[-50,25,-42]],['side',[30,70,-170],[0,18,0]]]};
+for(const [n,p,l] of MAPCAM[WD.G.map]||MAPCAM['arena-test'])shot(n,p,l);
 WD.camHook=null;
 return {info:HL.info(),map:WD.G.map,images};

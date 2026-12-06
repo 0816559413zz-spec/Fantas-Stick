@@ -544,6 +544,11 @@
    "file": "maps/arena-test.glb",
    "data": "maps/arena-test.json",
    "v": 7
+  },
+  "sky-garden": {
+   "file": "maps/sky-garden.glb",
+   "data": "maps/sky-garden.json",
+   "v": 3
   }
  },
  "ptex": {}

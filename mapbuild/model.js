@@ -38,6 +38,8 @@ export const OBJ = {
   espawn: { n: 'Monster Spawn', cat: 'sys', c: '#c77dff', note: 'Co-op' },
   ring: { n: 'Broom Race Ring', cat: 'sys', c: '#f2d45e', note: 'ordered as placed (10 rings)' }, task: { n: 'Task Point', cat: 'sys', c: '#6fcf97', note: 'Find Voldemort mode (6–8)' },
   light: { n: 'Light', cat: 'sys', c: '#ffb060', note: '12 max' },
+  jpad: { n: 'Jump Pad', cat: 'sys', c: '#38e0ff', note: 'Rotation = throw direction • dist (m) / up = peak (m) / dh = landing higher by (m) • y = pad height' },
+  hpc: { n: 'Health Cube', cat: 'sys', c: '#ff5a7a', note: 'big 1 = +60% HP, back in 45 s • else +25%, 20 s • y = height' },
   pcrate: { n: 'Wood Crate', cat: 'game', c: '#a07a46', r: 0.9, h: 1.4 }, pbarrel: { n: 'Wood Barrel', cat: 'game', c: '#8a5a32', r: 0.75, h: 1.6 },
   pchest: { n: 'Treasure Chest', cat: 'game', c: '#e8c060', r: 0.9, h: 1.0, note: '2 max' },
   ptree: { n: 'Oak Tree (breakable)', cat: 'game', c: '#4f8f3c', r: 1.1, h: 7.5 }, ppine: { n: 'Pine Tree (breakable)', cat: 'game', c: '#2f6a30', r: 1.0, h: 7 },
@@ -452,6 +454,7 @@ export function gameData(M, dim) {
       const g = gh(M, x, z), h = top - 0.15 - g; if (h === h && h < 1e9 && h > (ramp ? 0.3 : TSTEP)) put({ x, z, r, hgt: h }, null, { k: 'flr' }); }
   }
   const spawns = [], espawn = [], rings = [], tasks = [], props = [], houses = [], lights = [];
+  const jpad = [], hpc = [];
   const sg = { cores: [], zones: [], sp: { A: {}, B: {} }, phases: [], bw: [], hold: { A: {}, B: {} }, loot: {}, items: [] }, ceil = [], lz = [], rprops = [], deco = [], pnl = [], broom = [], wind = [], water = [], phg = [];
   const rect = o => { const w = (o.sx || 1) * PX, d = (o.sz || 1) * PX; return { x0: r1(o.x * PX - w / 2), y0: r1(o.z * PX - d / 2), x1: r1(o.x * PX + w / 2), y1: r1(o.z * PX + d / 2) }; };
   for (const o of allObjs) {
@@ -476,6 +479,8 @@ export function gameData(M, dim) {
     if (isDeco(o.t) && o.col) { const d = dim(o); if (d && d.col) for (const c of objCircles(M, o, d)) put(c, null); } }   // decor box/cylinder with Collides ticked
     else if (isRP(o.t)) rprops.push(Object.assign({ k: o.t.slice(3), x: X, y: Y, a: +(-rot).toFixed(3) }, o.L ? { L: r1(o.L * PX) } : {}, o.y ? { z0: r2(o.y) } : {}));
     else if (o.t === 'spawn' || o.t === 'spawnR' || o.t === 'spawnB') { const s = { x: X, y: Y, a: +Math.atan2(Math.cos(rot), Math.sin(rot)).toFixed(3) }; if (o.t !== 'spawn') s.t = o.t === 'spawnR' ? 1 : 0; spawns.push(s); }
+    else if (o.t === 'jpad') jpad.push({ x: X, y: Y, h: r2(o.y || 0), a: +Math.atan2(Math.cos(rot), Math.sin(rot)).toFixed(3), d: r1((o.dist || 12) * PX), up: r2(o.up || 4), dh: r2(o.dh || 0) });   // js/09-arena-sys
+    else if (o.t === 'hpc') hpc.push({ x: X, y: Y, h: r2(o.y || 0), b: o.big ? 1 : 0 });
     else if (o.t === 'espawn') espawn.push({ x: X, y: Y });
     else if (o.t === 'ring') rings.push({ x: X, y: Y, h: r2(Math.max(1, o.y || 6)) });
     else if (o.t === 'task') tasks.push({ x: X, y: Y });
@@ -517,6 +522,9 @@ export function gameData(M, dim) {
   if (props.length || !M.autoProps) data.props = props;
   if (M.look) data.look = M.look;   // พรีเซ็ต Look (js/74-look.js) • lt = แสง/ฟ้าเฉพาะแมพ (js/28 buildFileMap) — ตั้งโดยแก้ไฟล์ต้นฉบับตรง ๆ (ยังไม่มีช่องใน Editor)
   if (M.lt) data.lt = M.lt;
+  if (M.vd) data.vd = r2(M.vd);   // island maps: void below this height (js/09-arena-sys)
+  if (jpad.length) data.jpad = jpad;
+  if (hpc.length) data.hpc = hpc;
   if (M.bd && M.bd.on) data.bd = bdPack(M.bd);   // backdrop: the game draws it (js/67-coast.js)
   if (M.style) data.style = M.style;
   if (M.style === 'forest-mist' && !M.look) data.look = 'gorge';   // forest look preset (js/74-look.js)

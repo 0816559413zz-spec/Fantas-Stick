@@ -192,6 +192,7 @@ function emoHost(id,e){const p=G.players[id];e=e|0;if(!p||!p.alive||p.downed||G.
 function resetBody(p,x,y){
   Object.assign(p,{x,y,z:0,vz:0,jumpAir:false,airPose:0,fly:false,flyCd:0,root:0,vx:0,vy:0,hp:p.maxHp,alive:true,downed:false,revive:0,stun:0,rgT:0,burn:0,dash:0,inv:0,
     shieldOn:false,shieldE:100,shieldBroken:0,stPulse:0,stAllyMark:null,stMarkAim:null,respawn:0,slam:false,slam3:null,dashSp:0,flyOn:false});   // slam: ตายกลางท่ากระโดดฟาด (น้ำแข็ง) แล้วค้าง = ฟันไม่ได้หลังเกิดใหม่
+  {const m=arsMap();if(m&&m.vd)p.z=groundH(x,y,m.vd+40);p.jpT=0;p.safe=null;}   // island maps: spawn on top of the island (js/09-arena-sys)
   for(const k of CDK)p.cd[k]=0;clearStatus(p);p.trail=null;natureReset(p);earthReset(p);windReset(p);waterReset(p);lightReset(p);darkReset(p);
   p.ang=Math.atan2(MH/2-y,MW/2-x);
 }
@@ -245,7 +246,7 @@ function hostTick(dt){
   // botThink = สมองบอท + หาทาง (js/15-botnav) • พังที่ผู้เล่นคนเดียว = ข้ามคนนั้นเฟรมนี้ (เดิมทั้งเฟรมหยุด → ทุกคนยืนค้าง เอฟเฟกต์เล่นอยู่กับที่ ผู้ใช้ 2026-11-09)
   for(const p of plist()){try{if(p.bot){if(devFreeze())p.inp=emptyInput();else botThink(p,dt);}updatePlayer(p,dt,acting);fcsCeilClamp(p);}catch(e){if((p._errN=(p._errN|0)+1)%300===1)console.error('player',p.name,e);}}
   if(acting){
-    updateProjectiles(dt);updateSpells(dt);updateMins(dt);cardWorldTick(dt);
+    updateProjectiles(dt);updateSpells(dt);updateMins(dt);cardWorldTick(dt);arsTick(dt);
     if(g.mode==='coop'||g.mode==='train')updateEnemies(dt);
   }
   modeLogic(dt);
@@ -402,12 +403,12 @@ function updatePlayer(p,dt,acting){
   const ml=Math.hypot(mx,my);if(ml){mx/=ml;my/=ml;}
   if(p.wr?.ph==='aim'){mx*=0.35;my*=0.35;}   // อัลติดินลอยอยู่: ขยับได้นิดหน่อยทุกทิศ (ผู้ใช้ 2026-11-15) — ตัวค้างท่ารอเหวี่ยงไม้ (js/09 earthWrath จำกัดรัศมี)
   const mawBrace=p.dark?.ultUntil>G.time&&p.dark.ultReleaseAt<=G.time;
-  if(!canAct||p.root>0||p.dchgOn||p.cryo>0||mawBrace||p.dark?.waltzUntil>G.time){mx=my=0;}
+  if(!canAct||p.root>0||p.dchgOn||p.cryo>0||mawBrace||p.dark?.waltzUntil>G.time||p.jpT>0){mx=my=0;}   // jpT = jump pad / void throw-back flight (js/09-arena-sys)
   else if(p.fear>0){const fa=Math.atan2(p.y-p.fearY,p.x-p.fearX);mx=Math.cos(fa);my=Math.sin(fa);}
   const shieldSlows=p.shieldOn&&p.pathIdx!==WATERP&&p.pathIdx!==DARKP;
   const markWalk=!p.fly&&p.dark?.markWindUntil>G.time?0.5:1;
   const spd=(p.fly?(p.wfo?W_FW.fastSpd:PLAY.fly)*p.buffs.spd:PLAY.walk*markWalk*p.buffs.spd*(shieldSlows?PLAY.shSlow:1))*(p.boost>0?1.45:1)*moveMul(p)*(p.wr||p.aug||p.ecb?earthSpd(p):1)*(p.wdr||p.wfw||p.wgs?windSpd(p):1)*(p.wsk||p.wab||p.wmsT>0?waterSpd(p):1)*(p.dfall?(p.dfall.ph===2?0.45:0):p.sdome?(p.sdome.ph===2?0.45:0):(p.kindle>0&&p.hover>0)?0.35:p.breath>0?0.7:(p.snapT>0||p.colos>0||p.grT>0)?0.5:1)*(p.slideT>0?1.8:1+(p.iceB||0))*(p.lgBeam?LTV.baMove:1)*(darkFlow(p)?1.25:1)*(p.landT>G.time?p.landK:1);
-  p.wSpd=(p.dash>0||p.slideT>0||p.slip>0||!canAct||p.root>0||p.dchgOn||p.cryo>0||p.fear>0||p.gh||p.fly)?0:Math.round(spd);   // ความเร็วเดินตอนนี้ → ลูกข่ายใช้ทำนายตัวเอง (0 = อย่าทำนาย)
+  p.wSpd=(p.jpT>0||p.dash>0||p.slideT>0||p.slip>0||!canAct||p.root>0||p.dchgOn||p.cryo>0||p.fear>0||p.gh||p.fly)?0:Math.round(spd);   // ความเร็วเดินตอนนี้ → ลูกข่ายใช้ทำนายตัวเอง (0 = อย่าทำนาย)
   if(p.natureHook&&!canAct)p.natureHook=null;
   if(p.natureHook&&natureHookMove(p,dt)){p.wSpd=0;p.vx=p.vy=0;}
   else if(mawBrace){p.mvx=p.mvy=0;}
@@ -436,6 +437,7 @@ function updatePlayer(p,dt,acting){
   if(p.sdHit)stormDashTick(p);
   if(p.fpath&&!(p.dash>0))pyroPathEnd(p);
   if(p.slideT>0&&Math.hypot(p.x-p.slX,p.y-p.slY)>40){const lx=p.slX,ly=p.slY;p.slX=p.x;p.slY=p.y;addIce({x:p.x,y:p.y,r:42,t:4,team:p.team,owner:p.id,kind:'path',lx,ly});/* narrower slide trail (user 2026-11-23, was 46, then 28, 34) */}
+  if(p.jpT>0){p.vx=p.jvx;p.vy=p.jvy;}   // jump pad / void flight: fixed path (js/09-arena-sys)
   p.x+=p.vx*dt;p.y+=p.vy*dt;
   const fr=Math.exp(-6*dt);p.vx*=fr;p.vy*=fr;
   if(!p.gh){const s0=p.solN|0,svx=p.vx,svy=p.vy;collideWorld(p,PR,p.z);launchWall(p,s0,svx,svy);}else{p.x=clamp(p.x,30,MW-30);p.y=clamp(p.y,30,MH-30);}
@@ -445,6 +447,7 @@ function updatePlayer(p,dt,acting){
     const gh=groundH(p.x,p.y,p.z);if(gh>p.z+TSTEP){p.x=ox0;p.y=oy0;p.z=oz0;}else if(gh>p.z){p.z=gh;p.vz=0;p.jumpAir=false;p.airPose=0;if(p.slam)frostSlam(p);}
   }
   if(!p.ldg&&canAct&&!p.fly&&!cageBusy)ledgeTry(p,mx,my);   // catch an edge while falling past it (js/09-ledge)
+  arsPlayer(p,dt);   // void / jump pads / health cubes (js/09-arena-sys)
   if(cageBusy)return;
   if(G.mode==='imp'){if(acting)impActions(p,pr,inp,dt);return;}
   // ควิดดิช: ถือบอลอยู่ = คลิกซ้ายเพื่อโยน (ร่ายเวทไม่ได้)

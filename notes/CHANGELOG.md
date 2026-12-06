@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-06 Arena systems (void throw-back, jump pads, health cubes) + arena map 1/5 Sky Garden; PREFIX v149.
 - 2026-12-06 arena-test v4: square pit 200×128 m, crowd stands + walkway on the rim, fewer cover, taller high ground with stairs.
 - 2026-12-06 arena-test v3: 144×88 m play area, only cover + high ground, audience stands, entry gates, warm light; no dummies on Map Builder test play.
 - 2026-12-06 arena-test v2: 104×68 m for 5v5/6v6, breakable wooden barricades + crates, no spawn high ground, neutral colours, 180°-turned halves.
