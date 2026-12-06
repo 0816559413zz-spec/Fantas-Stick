@@ -2248,7 +2248,8 @@ preloadReg('light',()=>Promise.all([loadModel(LG_ULT_ASSET),loadModel(LG_CRYSTAL
 // ---------- Prism Lance (TDM 2026-12-04, v2 = user's spear ref): neon light spear beside the shoulder (lt[22] = age, lt[23..25] = aim point) ----------
 // Spawns spinning like a baton in the plane facing the camera, turns to the cursor over 0.6 s, follows the caster, pulls back, flies; bursts into a hex dome + ground shock wave.
 // Silhouette traced from the ref (px, tip y=85 → butt y=1222): dagger blade with diamond slot, ring hub, two hooked crescents, lower diamond, thin shaft, barbed butt.
-const LG_LN={len:4.6,col:'#ffd86b',spin:.8,spinN:2,turn:.6,pull:.35,grow:.45,lift:.9,thick:.035,
+const LG_LN={len:4.6,col:'#ffd86b',spin:.4,spinN:1,turn:.3,pull:.22,grow:.25,   // timings halved with the 1 s wind (was spin .8 ×2, turn .6, pull .35, grow .45)
+  lift:.9,thick:.035,
   head:[[10,150],[20,215],[24,255],[16,285],[22,300],[14,318],[24,335],[40,345],[62,326],[56,350],[72,366],[84,390],[92,420],[72,398],[52,381],[30,386],[22,400],[28,425],[12,452],[10,462],[13,470],[13,492],[8,500]],
   butt:[[8,1000],[14,1012],[14,1028],[40,1042],[24,1051],[17,1068],[11,1100]],
   holes:[[[0,278],[6,300],[0,322],[-6,300]],[[0,412],[6,428],[0,445],[-6,428]]],ring:[0,365,15],shaft:7};

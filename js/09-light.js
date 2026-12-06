@@ -599,7 +599,8 @@ const LT_GD={hp:0.3,inv:2,spd:0.3,spdT:5,res:10,cd:20};   // Crystal Guard is do
 // where you aim after 2 s, splash explodes as a dome"; numbers by Claude): a lance of light forms beside the caster's right shoulder,
 // after `wind` s it flies to the crosshair point and bursts into a hex dome. Damage = dmg + perC × crystals held at launch. No ragdoll.
 // Caster can move / attack / cast while it forms.
-const LT_LN=defSpell(LIGHTP,{id:'prismlance',v:{wind:2,dmg:20,r:110,spd:1500,range:900,side:34,up:3},
+// wind 2 -> 1 s (user 2026-12-07: launch faster)
+const LT_LN=defSpell(LIGHTP,{id:'prismlance',v:{wind:1,dmg:20,r:110,spd:1500,range:900,side:34,up:3},
   vn:{wind:'เกิดจนยิง (วิ)',dmg:'ดาเมจระเบิด/หอก',r:'รัศมีโดมระเบิด',spd:'ความเร็ว',range:'ระยะ',side:'ห่างไหล่',up:'ความสูงเกิด (ม.)'},
   role:'damage',n:'Prism Lance',ic:'🔱',cd:8,
   d:'หอกแสงนีออน 1 อันต่อคริสตัล 1 ชิ้น: คริสตัลที่ถือ = หอกข้างเรา เล็งตามเคอร์เซอร์เรา • คริสตัลที่ส่งให้เพื่อน = หอกข้างเพื่อน เล็งตามเพื่อน • หมุนก่อตัว ครบ 2 วิพุ่งไปจุดเล็ง ระเบิดเป็นโดมแสงรัศมี 110 หอกละ 25 ดาเมจ • ไม่มีคริสตัลเลย = ใช้ไม่ได้ • ระหว่างรอขยับ/ยิง/ใช้สกิลอื่นได้',

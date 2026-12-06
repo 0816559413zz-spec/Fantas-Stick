@@ -130,7 +130,7 @@ updateEarth:457 earthSnapP:471 earthSnapW:487
 ## js/09-ledge.js (75) — 
 LEDGE:9 ledgeFind:11 ledgeTry:25 ledgePlace:37 ledgeLet:38 ledgeTick:40 _ldgE:73 _ldgS:74 ledgeSnap:75
 
-## js/09-light.js (729) — สายแสง ✨ Radiance (ผู้ใช้ออกแบบทั้งหมด — designs/light.md) • ฝั่งโฮสต์ • รอบแรก 2026-11-1…
+## js/09-light.js (730) — 
 LIGHTP:8 LTV:12 lgOn:19 lightShieldPitch:20 lightShieldGauge:21 lightClearBond:22 lightReset:26 lightAlly:32 lightLinkPos:33 lightUnlink:34 lightReleaseAlly:52 lightBondTarget:59 lightBondTap:79 lightRecall:94
 §95 ทุกเฟรม
 lightTick:96 lightSlotOf:114
@@ -139,7 +139,7 @@ lightBeamAng:116 lightBeamPitch:118 lightBeamLength:120 lightHeatTick:135 lightB
 §188 Dash Light Step: วาร์ป 250 ตามทิศเดิน • เล็งคู่หู (ไม่เกิน 900) = วาร…
 lightStepBehind:189 lightBlink:204 lightDash:212 lightDmgOut:242 lightDmgIn:243 lightLanceSnap:245 lightSnapP:246
 §254 สกิล
-lightSkillsTick:255 LIGHT_FORM_BASE:295 LIGHT_FORM_SCALE:296 LIGHT_FORM_PIVOT:297 LIGHT_FORM_PALM:298 LIGHT_FORM_PALM_DEPTH:298 LIGHT_FORM_HEART_Y:299 LIGHT_FORM_HEART_Z:299 lightFinishDrive:300 lightFinishPitch:301 lightFinishPush:302 lightFormAngles:303 lightFormRecoil:308 lightFormHand:312 LIGHT_FORM_ARMS:323 lightArmRest:332 _lightArmWork:333 lightArmPose:335 lightFormOpenPalm:363 lightArmAim:375 lightUltSnap:382 lightXGuard:391 lightHexAbsorb:394 lightUltEnd:399 _lightFormAngles:414 _lightFormTurn:414 _lightFormHand:414 _lightFormAimLocal:415 _lightFormUpLocal:415 lightUltOrigin:416 lightUltRay:433 lightUltBeamHit:440 lightUltFinish:455 lightUltTick:466 lightUltCircle:540 lightUltVolley:541 lightBallTick:564 lightPopTick:585 lightSanEnd:588 lightAimPt:589 LT_BOND:591 LT_VO:594 LT_GD:597 LT_LN:602 LT_LNS:610 lightLanceSlots:611 lightLanceAim:614 lightLanceOrigin:616 lightLanceFire:617 lightLanceBoom:625 lightLanceTick:631 lightGuardOwner:634 lightGuardHit:636 LT_EM:646 lightEmpVolley:652 lightEmpAllyTick:660 LT_SC:667 LT_VS_RELEASE:671 LT_VS_TRAVEL:671 LT_VS_S:672 LT_VS:675 LT_UL:678 lightAllyHit:698 lightQueueTick:702
+lightSkillsTick:255 LIGHT_FORM_BASE:295 LIGHT_FORM_SCALE:296 LIGHT_FORM_PIVOT:297 LIGHT_FORM_PALM:298 LIGHT_FORM_PALM_DEPTH:298 LIGHT_FORM_HEART_Y:299 LIGHT_FORM_HEART_Z:299 lightFinishDrive:300 lightFinishPitch:301 lightFinishPush:302 lightFormAngles:303 lightFormRecoil:308 lightFormHand:312 LIGHT_FORM_ARMS:323 lightArmRest:332 _lightArmWork:333 lightArmPose:335 lightFormOpenPalm:363 lightArmAim:375 lightUltSnap:382 lightXGuard:391 lightHexAbsorb:394 lightUltEnd:399 _lightFormAngles:414 _lightFormTurn:414 _lightFormHand:414 _lightFormAimLocal:415 _lightFormUpLocal:415 lightUltOrigin:416 lightUltRay:433 lightUltBeamHit:440 lightUltFinish:455 lightUltTick:466 lightUltCircle:540 lightUltVolley:541 lightBallTick:564 lightPopTick:585 lightSanEnd:588 lightAimPt:589 LT_BOND:591 LT_VO:594 LT_GD:597 LT_LN:603 LT_LNS:611 lightLanceSlots:612 lightLanceAim:615 lightLanceOrigin:617 lightLanceFire:618 lightLanceBoom:626 lightLanceTick:632 lightGuardOwner:635 lightGuardHit:637 LT_EM:647 lightEmpVolley:653 lightEmpAllyTick:661 LT_SC:668 LT_VS_RELEASE:672 LT_VS_TRAVEL:672 LT_VS_S:673 LT_VS:676 LT_UL:679 lightAllyHit:699 lightQueueTick:703
 
 ## js/09-nature-ba.js (184) — 
 NATURE_BA_TEST:2 NATURE_WHIP:3 natureWhipEnabled:4 NAT_SLAM:8 NAT_LINE:8 natureEmpNear:9 natureEmpHit:10 natureWhipHit:19 natAimPitch:43 natureWhipBasic:44 NATURE_READY_YAW:68 NW_RINGS:69 NW_SIDES:69 nwCounterTurn:70 nwAimTurn:70 nwArmAim:70 nwRootAim:71 nwUp:71 nwPhase:72 nwEase:73 nwSwingAngle:74 nwRightRelease:80 natureWhipPose:83 natureWhipVisualMake:122 nwWandTipWorld:144 natureWhipWand:145 natureWhipView:165
@@ -903,16 +903,16 @@ WATER_LOOK:6 POND:7 pondTick:8 pondMat:12 pondBuild:52
 ## js/68-darkness-view.js (1158) — 
 nightWaltzStrip:2 nightWaltzBorder:80 stDarkVeilGround:118 darkFxMesh:195 drawDarknessHud:201 drawDarkHudBar:220 darknessMarkView:227 darkWaveViews:237 darkActiveViews:237 darkViewRoot:238 darkViewTemp:245 darknessClear:257 darkDeathRoots:265 darkDeathClear:268 darkWorldAt:282 darkMarkWind:285 darkMarkLaunch:313 darkMarkContact:325 darkViewNow:339 darkFlowHud:339 darkIdleWeaponPose:340 darkBAGroundImpact:344 darkSettleWeapon:359 darkBlendWeapon:370 darkShowWeaponReturn:393 darkTrailHistory:400 darkDashView:439 darknessCharacter:485 darknessEfx:728 stDarkShieldInk:1028 stDarkVeilBlade:1071 stWardDrainPool:1108
 
-## js/68-light-view.js (2406) — 
+## js/68-light-view.js (2407) — 
 LGV:7 LGSH:9 LGSH_L:11 _lgM4:14 _lgQ:14 _lgSV:14 _lgS:14 _lgC:14 _lgC2:14 lgGlowTex:15 lgNeon:17 lgEmpOlMat:26 lgEmpOutline:28 LG_EMP_YAW:33 lgEmpFx:34 lgWallBurn:53 lgShardSpawn:69 lgShardTick:73 lgBaCore:74 lgCrDim:117 lgEmpBeam:121 lgNeonCrystal:135 lgSanctumFloorTex:145 lgSanctumMoteTex:156 lgHoneyTex:171 lgShield:175 _lgShieldEuler:211 lightShieldEv:212 LGPOSE:215 _lgLeanBase:216 _lgLeanUndo:216 _lgGlass:217 _lgCore:217 _lgGeo:217 _lgEdge:217 _lgEdgeM:217 lgCrystalMesh:219 lgState:227 _lgV:228 _lgW:228 lgWorld:229 LG_ULT_ASSET:232 LG_CRYSTAL_ASSET:232 LG_ULT_INTRO:233 LG_ULT_ARRIVAL_FX:233 LG_ULT_TIME:234 lgUltMaterials:235 lgSovereignFinishes:236 lgSovereignMaterials:237 lgSovereignFinish:298 lgSovereignCrystal:319 lgSkinSovereign:328 _lgX:382 lgPoseSovereign:383 lgSovereignHeart:470 LG_SASH_X:496 LG_SASH_Z:496 lgSovereignRibbon:497 lgSovereignFlare:556 LG_PALM_TRAVEL:569 LG_PALM_SCORCH_LIFE:570 LG_PALM_SCORCH_SLOTS:570 lgPalmGateOffset:571 lgSovereignPalmWaves:573 lgPosePalmWaves:582 lgPoseBeamWaves:588 lgSovereignPalmGate:600 lgSovereignScorchTrail:610 lgPalmScorch:638 lgSovereignCrossSparks:674 lgSovereignGather:697 lgSovereignWingCurrent:730 lgSovereignChargeSeal:759 lgSovereignChestRecoil:776 lgSovereignSeal:786 lgSovereignArmSigils:802 lgBuildSovereign:833 lgReturnMark:910 _lgHexTex:925 lgHexTex:926 LG_XG:930 lgXIn:931 _lgHP:933 _lgHN:933 _lgHZ:933 lgSelfHex:934 lgHexShield:947 LG_LEAN:961 lightLeanPose:962 lgUltVisual:974 lgWardVisual:1220 _lgBeamM:1236 lgBeamMat:1237 lgSovereignChestBeam:1240 lgSovereignPalmBeam:1277 _lgLinkM:1348 lgLinkMat:1349 lgUnitTube:1352 lgTube:1353 lgAim:1361 lightFX:1362 lgBaseObjects:1612 lgClearBase:1613 lgClear:1614 lightDropView:1621 lgAllyEmpEnd:1627
 §1631 เหตุการณ์
 lgBlip:1633 lgArcFx:1637 lgFlyFx:1640 lgSovereignArrival:1641 _lgGdGeo:1680 LG_GDOME_VS:1682 LG_GDOME_FS:1683 LG_GDOME:1689 _lgShGeo:1690 lgGuardShatter:1692 lgGuardDome:1703 LG_BA:1714 LGBA:1715 lgBaCircleTex:1716 lgBaCircle:1726 _lgBaZ:1735 _lgBaAx:1735 lgBaMuzzle:1737 lgUltVolleyFx:1742 lgUltPop:1763 lgUltPopNow:1767 _lgGdGeoH:1778 lightFxTick:1779 LG_BLAST_EXPAND:1783 LG_BLAST_HOLD:1783 lgImpactDome:1784 lgBlastFloor:1824 lgBlastThreads:1855 lgFitGround:1883 lgGroundWarning:1892 lightEfx:1905 _lgHq:2073 _lgHy:2073 lgProcHead:2075 lightHeadPose:2090 LGHUD:2098 lgBondScreen:2099 drawCrystalBondHud:2100 LGSAN:2124 LGSAN_ICO:2125 lgSanDom:2126 LGPAS:2149 lgPassDom:2150 LGCR:2165 LGCR_GEM:2166 lgCrDom:2167 drawGuardTimer:2181 LG_BADGE:2186 drawBondBadge:2187 drawLightHud:2205
 §2248 Prism Lance (TDM 2026-12-04, v2 = user's spear ref): neon light spear…
-LG_LN:2251 _lgLnGeo:2255 lgLanceGeo:2256 lgLanceMesh:2267 lgLanceProj:2276 _lgLnP:2277 _lgLnD:2277 _lgLnX:2277 _lgLnY:2277 _lgLnF:2277 _lgLnR:2277 _lgLnA:2277 _lgLnM:2277 _lgUp:2278 lgLanceHide:2279 lgLanceForm:2280 LG_WAVE_VS:2306 LG_WAVE_FS:2307 _lgWvGeo:2310 lgLanceWave:2311 lgLanceBoom:2316
-§2330 BA final burst (TDM 2026-12-04): after 0.8 s of laser one thick beam …
-LG_FIN_VS:2332 LG_FIN_FS:2333 LG_FIN:2335 LGKICK:2337 lgKickK:2338 _lgRingGeo:2339 _lgFinM:2340 _lgFinC:2340 lgBaFinal:2341
-§2366 Empower on the linked friend (user 2026-12-05): faint gold hex shield…
-LG_SH:2367 LG_SH_FS:2368 LGASH:2382 lgShieldMake:2383 _lgOlMat:2389 lgShieldOutline:2390 lgAllyShield:2395
+LG_LN:2251 _lgLnGeo:2256 lgLanceGeo:2257 lgLanceMesh:2268 lgLanceProj:2277 _lgLnP:2278 _lgLnD:2278 _lgLnX:2278 _lgLnY:2278 _lgLnF:2278 _lgLnR:2278 _lgLnA:2278 _lgLnM:2278 _lgUp:2279 lgLanceHide:2280 lgLanceForm:2281 LG_WAVE_VS:2307 LG_WAVE_FS:2308 _lgWvGeo:2311 lgLanceWave:2312 lgLanceBoom:2317
+§2331 BA final burst (TDM 2026-12-04): after 0.8 s of laser one thick beam …
+LG_FIN_VS:2333 LG_FIN_FS:2334 LG_FIN:2336 LGKICK:2338 lgKickK:2339 _lgRingGeo:2340 _lgFinM:2341 _lgFinC:2341 lgBaFinal:2342
+§2367 Empower on the linked friend (user 2026-12-05): faint gold hex shield…
+LG_SH:2368 LG_SH_FS:2369 LGASH:2383 lgShieldMake:2384 _lgOlMat:2390 lgShieldOutline:2391 lgAllyShield:2396
 
 ## js/68-nature-art.js (171) — 
 naturePlantArt:2 Turret:3 auraTextures:44 auraTex:45 LotusAura:88 glowWallTex:92 M_BUB:95 M_BUBRIM:96 M_DRIP:97 M_POOL:98 lotusPetalVeins:100 Lotus:127
@@ -1093,4 +1093,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(134 files, 41969 lines)
+(134 files, 41971 lines)
