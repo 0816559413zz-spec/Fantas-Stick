@@ -110,7 +110,7 @@ let AIMZ=0,WBY=null;
 // lift ยกตำแหน่งกล้องแยกจากจุดมอง: Earth มองข้าม Stand ได้ โดยไม่ยกเป้าเล็งหนีขึ้นฟ้า
 // กล้องทุกสายใช้ชุดเดียวกัน; เลือกมุมพิเศษจาก snapshot จึงทำงานกับลูกห้องด้วย
 const CAM_FRAMES={
-  base:{dist:4.7,h:2.05,side:0.25},flight:{dist:7,h:2.4,side:0.28},   // base: แบบเกม hero shooter มุมบุคคลที่ 3 (ผู้ใช้ 2026-11-06) ใกล้ขึ้น ตัวอยู่ ~37% จากซ้าย (เดิม 6.2/2.25/0.30)
+  base:{dist:5.6,h:2.4,side:0.25},flight:{dist:7,h:2.4,side:0.28},   // base 4.7/2.05 -> 5.6/2.4 (user 2026-12-07: too close, zoom out + higher) • base: แบบเกม hero shooter มุมบุคคลที่ 3 (ผู้ใช้ 2026-11-06) ใกล้ขึ้น ตัวอยู่ ~37% จากซ้าย (เดิม 6.2/2.25/0.30)
   colossus:{dist:14.5,h:4.4,side:0.34},stormBomb:{dist:8.8,h:3.3,side:0.18},   // Thunderbomb charge + burst: pull back to see the whole radius (user 2026-11-28)
 airAim:{dist:6.6,h:2.5,side:0.29},
   kindle:{dist:4.2,h:2.2,side:0.6},   // zoom in close, caster pushed further left so the aim stays clear (user 2026-12-02, was 6.4/.31)
@@ -221,7 +221,7 @@ function combatCameraFrame(me,dt,key){
 }
 // smooth-movement camera (user 2026-12-06, designs/movement-smooth.md): a FOV kick on dash/roll, dip on landings (LOCO.cam.dip from js/72-loco),
 //  ledge pull-up: zoom in (pull 'zoom') or drop a little ('drop'), soft lag while running, small roll with the run lean
-const CAMFX={on:true,kickFov:7,kickDecay:5,dip:0.22,pull:'zoom',pullZoom:0.82,pullDrop:0.35,lag:0.07,lagMax:0.45,roll:1};
+const CAMFX={on:true,kickFov:7,kickDecay:5,dip:0.22,pull:'zoom',pullZoom:0.82,pullDrop:0.35,lag:0,lagMax:0.45,roll:0};   // lag + roll off (user 2026-12-07: camera jitters a lot)
 const _cfx={kick:0,ds:0,pull:0,lx:null,lz:0};
 function camFxTick(me,dt){
   const dsNow=!!(me.ds||me.d2&&me.d2[1]>=2);if(dsNow&&!_cfx.ds)_cfx.kick=1;_cfx.ds=dsNow;
@@ -286,7 +286,7 @@ function updateCamera(me,dt){
   camPos.x=clamp(camPos.x,-bx,bx);camPos.z=clamp(camPos.z,-bz,bz);
   camPos.y=Math.max(TERR?TW(camPos.x,camPos.z)+0.5:0.5,camPos.y);
   if(CAMFX.on){   // soft lag while walking (not dashing: big jumps), landing dip, ledge pull drop
-    if(_cfx.lx===null||me.ds||Math.hypot(px-_cfx.lx,pz-_cfx.lz)>CAMFX.lagMax*3){_cfx.lx=px;_cfx.lz=pz;}
+    if(!CAMFX.lag||_cfx.lx===null||me.ds||Math.hypot(px-_cfx.lx,pz-_cfx.lz)>CAMFX.lagMax*3){_cfx.lx=px;_cfx.lz=pz;}
     else{const k=1-Math.exp(-dt/CAMFX.lag);_cfx.lx+=(px-_cfx.lx)*k;_cfx.lz+=(pz-_cfx.lz)*k;}
     let dx=_cfx.lx-px,dz=_cfx.lz-pz;const dl=Math.hypot(dx,dz);if(dl>CAMFX.lagMax){dx*=CAMFX.lagMax/dl;dz*=CAMFX.lagMax/dl;}
     camPos.x+=dx;camPos.z+=dz;camPos.y-=CAMFX.dip*(LOCO.cam.dip||0)+(CAMFX.pull==='drop'?CAMFX.pullDrop*_cfx.pull:0);
