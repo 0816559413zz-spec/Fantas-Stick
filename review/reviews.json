@@ -1,5 +1,5 @@
 {
- "next": 226,
+ "next": 227,
  "items": [
   {
    "id": 223,
@@ -4966,6 +4966,29 @@
    "links": [],
    "feedback": "",
    "reply": "รูป + GIF ทั้งจังหวะ: ถือ / ดูด / โยน / ฝนเศษแสง"
+  },
+  {
+   "id": 226,
+   "title": "Nature: ชุดสกิลธนูใหม่ทั้งหมด (BA, ง้าง, มาร์ค, 5 สกิล)",
+   "text": "BA ยิงลูกธนูเร็ว 6 dmg / คลิกขวาค้างง้าง 1.5 วิ เต็ม = 30 ทะลุ + มาร์ค / มาร์ค 3 ชั้น (รูปสัญลักษณ์ที่ส่งมา ซ้าย-กลาง-ขวา) ระเบิด +25 + ราก 1 วิ / Verdant Draw / Thornrush (หนามขึ้นธนู ยิงเร็ว) / Leafveil (ล่องหน ใบไม้วน) / Timber Lance (ต้นไม้ลอย → ขว้าง → ระเบิด 40 + สตัน) / Rootwall (กำแพงไม้เดิม 1 อัน) วิธีดู: branch smooth-movement เลือก Nature โหมดซ้อม",
+   "kind": "Skill",
+   "who": "Nature",
+   "status": "wait",
+   "created": "2026-12-07T23:30:00",
+   "updated": "2026-12-07T23:30:00",
+   "imgs": [
+    "img/r226-nk-mark.jpg",
+    "img/r226-nk-draw.gif",
+    "img/r226-nk-vd.gif",
+    "img/r226-nk-tr.gif",
+    "img/r226-nk-lv.gif",
+    "img/r226-nk-tl.gif",
+    "img/r226-nk-tlboom.gif",
+    "img/r226-nk-mark.gif"
+   ],
+   "links": [],
+   "feedback": "",
+   "reply": "GIF ทุกสกิล: ง้าง / Verdant / Thornrush / Leafveil / ต้นไม้ / ระเบิด / มาร์ค"
   }
  ]
 }

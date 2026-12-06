@@ -393,7 +393,7 @@ function updatePlayer(p,dt,acting){
   if(hasPath(p,WINDP))windTick(p,dt);
   if(hasPath(p,WATERP))waterTick(p,dt);
   if(hasPath(p,LIGHTP))lightTick(p,dt);
-  if(hasPath(p,NATUREP)){natureShield(p);natureWallCharges(p,dt);}
+  if(hasPath(p,NATUREP)){natureShield(p);natureWallCharges(p,dt);nkTick(p,dt);}
 
   // เคลื่อนที่
   const ox0=p.x,oy0=p.y,oz0=p.z,onG0=!p.fly&&p.z<=groundH(p.x,p.y,p.z)+0.05;
@@ -453,7 +453,7 @@ function updatePlayer(p,dt,acting){
   // ควิดดิช: ถือบอลอยู่ = คลิกซ้ายเพื่อโยน (ร่ายเวทไม่ได้)
   if(G.ball&&G.ball.holder===p.id){if(canAct&&inp.fire&&!p.fireHeld)quidThrow(p);p.fireHeld=inp.fire;return;}
   p.fireHeld=inp.fire;
-  const natureWhip=(p.pathIdx===NATUREP&&!arcMode())||natureWhipEnabled(p.id);   // Castle Strike: no whip (ranged bolt / weapon, js/09-weapons)
+  const natureWhip=(p.pathIdx===NATUREP&&!arcMode()&&!NK_ON)||natureWhipEnabled(p.id);   // Castle Strike: no whip (ranged bolt / weapon, js/09-weapons)
   if(p.natAim&&natureAimTick(p,inp,dt,canAct))return;
   if(natureWhip)natureWhipBasic(p,inp,canAct&&!p.fly&&!p.shieldOn&&!p.gh&&!p.colos&&!p.cryo&&!p.god&&!p.natureHook);
   // ควิดดิชและแข่งไม้กวาด ร่ายเวทบนไม้กวาดได้ / โหมดอื่นร่ายไม่ได้ (เหมือนในเกม)

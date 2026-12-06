@@ -137,6 +137,23 @@ Sonic Boom: ตอนชาร์จกล้องค่อยๆ ถอยอ�
 
 > **Claude ตอบ:** ทำแล้ว รอดู
 
+## #226 Nature: ชุดสกิลธนูใหม่ทั้งหมด (BA, ง้าง, มาร์ค, 5 สกิล)
+- สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Skill • สาย/ส่วน: Nature
+
+**วิธีดู / อะไรรอรีวิว:**
+BA ยิงลูกธนูเร็ว 6 dmg / คลิกขวาค้างง้าง 1.5 วิ เต็ม = 30 ทะลุ + มาร์ค / มาร์ค 3 ชั้น (รูปสัญลักษณ์ที่ส่งมา ซ้าย-กลาง-ขวา) ระเบิด +25 + ราก 1 วิ / Verdant Draw / Thornrush (หนามขึ้นธนู ยิงเร็ว) / Leafveil (ล่องหน ใบไม้วน) / Timber Lance (ต้นไม้ลอย → ขว้าง → ระเบิด 40 + สตัน) / Rootwall (กำแพงไม้เดิม 1 อัน) วิธีดู: branch smooth-movement เลือก Nature โหมดซ้อม
+
+- รูป: `img/r226-nk-mark.jpg`
+- รูป: `img/r226-nk-draw.gif`
+- รูป: `img/r226-nk-vd.gif`
+- รูป: `img/r226-nk-tr.gif`
+- รูป: `img/r226-nk-lv.gif`
+- รูป: `img/r226-nk-tl.gif`
+- รูป: `img/r226-nk-tlboom.gif`
+- รูป: `img/r226-nk-mark.gif`
+
+> **Claude ตอบ:** GIF ทุกสกิล: ง้าง / Verdant / Thornrush / Leafveil / ต้นไม้ / ระเบิด / มาร์ค
+
 ## #225 Radiance: Sun Siphon (แทน Sanctum Crystal)
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Skill • สาย/ส่วน: Radiance
 

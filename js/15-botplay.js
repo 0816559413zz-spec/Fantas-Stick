@@ -73,6 +73,12 @@ function botWant(p,id,tg,d){
     case 'prismlance':return d>150&&d<LT_LN.range*0.85&&lightLanceSlots(p).length>0;
     case 'shardvolley':return (p.lc|0)>=2&&d>200&&d<820&&(stuck||Math.random()<0.35);
     case 'empowerlight':return p.lgBeam>0&&d<LTV.baRange;
+    // ---- Nature bow (js/09-nature-kit) ----
+    case 'verdantdraw':return d>160&&d<900&&!p.nkVD&&!p.nkCh;
+    case 'thornrush':return d<700&&!(p.nkTR>0);
+    case 'leafveil':return hp<0.45&&d<500||d>650&&Math.random()<0.3;
+    case 'timberlance':return d>200&&d<NK.tlRange*0.85&&!p.nkTL;
+    case 'thornburst':return hp<0.55&&d<520&&d>120;
     case 'sunsiphon':return d>140&&d<620&&!p.lgSip&&!p.lgSipB;   // hold the orb in front while foes shoot at us
     case 'veiledshard':return d<260;
   }
@@ -102,7 +108,7 @@ function botLightSupport(p){
 
 // Both combat bots and balance bots use these inputs. Combos advance from the actual
 // spell state, so a cast denied by reaction timing, navigation, or a shield is retried.
-const botClassPlanFor=p=>!p.kp&&(p.pathIdx===WINDP||p.pathIdx===NATUREP);   // arcade loadout = generic brain (cards from any path)
+const botClassPlanFor=p=>!p.kp&&(p.pathIdx===WINDP||p.pathIdx===NATUREP&&!NK_ON);   // Nature bow kit (js/09-nature-kit) = generic brain   // arcade loadout = generic brain (cards from any path)
 function botClassAim(p,t){
   const h=cH(t)+terrT(t.x,t.y)-terrT(p.x,p.y);
   Object.assign(p.inp,{ax:t.x,ay:t.y,ah:h});

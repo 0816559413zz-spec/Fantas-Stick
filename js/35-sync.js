@@ -938,6 +938,7 @@ function syncPlayers(P,mode,now,dt){
     const g=o.g;
     deathVisualSync(o,p,g.visible);
     g.visible=p.al&&!(p.iv&&!p.ds&&!o.tfl&&!(p.d2&&p.d2[1]===3)&&!(p.fr&&(p.fr[3]&2))&&Math.floor(now/80)%2===0);
+    if(p.nk||o.nkVeil)nkVeilView(o,p,myP);   // Nature Leafveil (js/68-nature-kit-view)
     // ผี (หาลอร์ดโวลเดอมอร์): คนเป็นมองไม่เห็นผี / ผีเห็นกันเป็นเงาจางๆ
     if(p.gh&&!meGhost){g.visible=false;const l=LGV.st.get(p.id);if(l)lgClear(l);continue;}
     if(!!p.gh!==!!o.ghost){
@@ -1177,6 +1178,7 @@ function makeProj(col,t,left=false){
   // ลูกไฟชาร์จ / Kindle: ลูกไฟ shader (เปลวไหลไปด้านหลัง) + กรวยหางไฟ
   if(t==='erock'||t==='eslab'||t==='ekr'||t==='esrock'||t==='flak'||t.startsWith('efist')){earthProjMesh(o,t,left);if(t==='flak')o.fileModel.scale.setScalar(1.9);}
   if(t==='lglance')lgLanceProj(o);
+  if(t[0]==='n'&&t[1]==='k')nkArrowMesh(o,t);   // Nature arrows (js/68-nature-kit-view)
   if(t==='pfire'||t==='pfireb'){o.fb=makeFireBall({flow:[0,0,-1]});g.add(o.fb);o.ft=makeFireTail({speed:3.6});g.add(o.ft);}
   if(t==='stun'||t==='zap')for(let i=0;i<2;i++){
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9*3),3));
@@ -1223,6 +1225,7 @@ function syncProj(v,now){
     else if(!fist&&vt!=='wplume'&&vt!=='wshp')LREQ.push({x:X,y:H,z:Z,col,int:vt==='fire'?2.4:1.6,dist:vt==='fire'?11:8});   // ขนนกยิงทีละหลายอัน แสงรวมกันแล้วพื้นขาว
     switch(vt){
       case 'efist':case 'efistc':case 'efistshard':o.halo.visible=false;break;
+      case 'nkarr':case 'nkcp':case 'nkca':nkArrowTick(o,j,x,y,H);break;
       case 'lglance':o.core.visible=o.inner.visible=o.tail.visible=o.halo.visible=false;o.lp=[x,y,H];
         if(Math.random()<0.8)PARTS.push({x:x+rnd(-4,4),y:y+rnd(-4,4),h:H+rnd(-0.1,0.1),vx:-j.vx*0.04+rnd(-25,25),vy:-j.vy*0.04+rnd(-25,25),vh:rnd(-0.3,0.4),life:0.28,max:0.28,col:Math.random()<0.5?'#fff6d0':'#ffc85a',size:1.3,g:0.5});break;   // Light Prism Lance (js/68-light-view lgLanceProj)
       case 'swave':case 'wshp':case 'wball':case 'wplume':case 'wblade':case 'wdrop':case 'wcage':o.core.visible=o.inner.visible=o.tail.visible=o.halo.visible=false;o.lp=[x,y,H];break;   // น้ำ: เห็นแค่ fx ไม่มีลูกแสงขาว
@@ -1410,6 +1413,7 @@ function drawLabels(P,E,v,me,spk){
     if(!p.al||p.id===NET.myId)continue;
     if(p.gh&&!meGh)continue;
     if(p.dk?.[0]&&me&&p.tm!==me.tm)continue;
+    if(p.nk?.[3]>0&&me&&!(teamOn(v)&&p.tm===me.tm))continue;   // Leafveil: no name/HP bar for enemies
     const s=toScreen(p.x,(p.z||0)+2.55,p.y);if(!s)continue;
     const ally=me&&((teamOn(v)&&p.tm===me.tm)||mates.includes(p.id));
     if(arcV){if(ally){cx.globalAlpha=1;const c=TEAMC[p.tm]||'#5ab4ff';cx.fillStyle='rgba(0,0,0,0.55)';cx.beginPath();cx.arc(s[0],s[1]+4,6,0,Math.PI*2);cx.fill();cx.fillStyle=c;cx.beginPath();cx.arc(s[0],s[1]+4,4.4,0,Math.PI*2);cx.fill();}continue;}   // Castle Strike (arc modes): ally = team dot only, enemy = nothing (user 2026-12-05)

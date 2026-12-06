@@ -567,7 +567,7 @@ function stormAllyBranchFx(ev){
 }
 function updateStormV(dt){
   for(let i=LATER.length-1;i>=0;i--){const L=LATER[i];L.t-=dt;if(L.t<=0){LATER.splice(i,1);try{vfxOnce(L.fn);}catch(e){}}}
-  stormWaveBurstTick(dt);stShellTick(dt);stormOrbGlobalTick(dt);stRingTick(dt);updateBolts(dt);updateClaws(dt);updateClawFX(dt);stormMarkTick(dt);
+  stormWaveBurstTick(dt);stShellTick(dt);stormOrbGlobalTick(dt);nkGlobalTick(dt);stRingTick(dt);updateBolts(dt);updateClaws(dt);updateClawFX(dt);stormMarkTick(dt);
   for(let i=STV.length-1;i>=0;i--){const v=STV[i];v.age+=dt;
     const fade=v.reveal?Math.max(0,(v.age-v.reveal)/(v.life-v.reveal)):v.age/v.life;
     v.m.material.opacity=v.op*Math.max(0,1-fade);

@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-07 Nature: whole new bow kit — fast arrows, hold right-click to draw a strong piercing shot, 3-stack mark that bursts and roots, Verdant Draw, Thornrush, Leafveil, Timber Lance (thrown tree) and Rootwall (test branch, waiting for review).
 - 2026-12-07 Nature: new big green neon bow (from the user's design) with small green orbs sparkling round it.
 - 2026-12-07 Radiance: Sun Siphon replaces Sanctum Crystal (absorb orb, thrown up, shard rain = absorbed damage). No more healing on Radiance.
 - 2026-12-06 Radiance: Prism Lance blast is a full ball when it hits in the air (no open-bottom cut).
