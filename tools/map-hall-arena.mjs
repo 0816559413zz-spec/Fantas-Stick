@@ -94,7 +94,7 @@ floor(11, 8, 4, 7, BH, 0, 1, RAIL);         // stairs N-west: top at the balcony
 floor(109, 72, 4, 7, 0, BH, 1, RAIL);       // stairs S-east: top at the balcony (south)
 pad(90, 6.3, 5.5);                          // booster N-east (in the rail gap)
 pad(34, PH - 6.3, 5.5);                     // booster S-west
-cube(30, 8.5);                              // small health N-west: under the balcony edge, red side (a detour)
+cube(80, 10);                               // small health N-east: open floor between the royal box booster and the blue N balcony (red already has one on its 4.5 terrace)
 cube(98, 71);                               // small health S-east: blue side, near the stairs
 
 // ---------- throne stage 1.2 m on the north wall (between the balconies) ----------
