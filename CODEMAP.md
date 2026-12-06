@@ -347,7 +347,7 @@ SMOKE_K:154 burst:155 smoke:168 ring:169 floatText:170 shake:171 weaponContactAg
 §229 เอฟเฟกต์คาถาใหม่
 ZV:230 COLB:230 WVV:230 GLV:230 ICEV:230 SLV:230 ULTV:230 OBV:230 _iceDisc:232 _iceEdge:233 _iceSpk:234 iceFloorMat:235 _icePlane:236 _icePathMat:237 _iceWvM:237 iceWvMat:239 _iceShardGeo:252 _isM:255 _isQ:255 _isP:255 _isS:255 _isY:255 iceShardTrail:256 _iceShardMat:261 makeIceFloor:262 ICE_WV:297 updateIceFloors:298 FLASHM:310 FLASHING:311 flashModel:312 endFlash:325 tickFlash:326 GHOSTM:328 SOLIDM:328 ghostOf:329 setGhost:335 hitSparks:343
 
-## js/20-vfx-pyro-storm.js (1220) — Dragonfall (ภาพ)
+## js/20-vfx-pyro-storm.js (1221) — Dragonfall (ภาพ)
 makeDfCircle:3 stormCircleCyan:21 DFV:26 dfCracks:27 updateDfCracks:37 _domeAim:38 domeChargeOrb:39 _spearUp:47 _spearDir:47 _spearA:47 _spearB:47 DOME_SPEAR_LEN:48 stormDomePath:49 stormDomeSpearFX:53 stormDomeHoverFX:84 stormDomeReadyFX:108 stormDomeGroundPoint:129 stormDomeFracture:132 stormDomeFloorPullFX:178 stormDomeFieldFX:205 SDOME_POSE:242 stormDomePose:243 dragonfallFX:307
 §377 สายฟ้า (ภาพ)
 TBN:380 TBA:380 TBF:380 TBMAX:380 _tv:381 _tt:381 _ts:381 _tw:381 tbFalloff:384 tbLayer:387 TBL:393 TBO_MAX:395 tbOrbLayer:396 TBC:399 _tcc:400 domeCyan:401 domeGold:402 tbGet:403 TBLUE:406 TBFIRE:406 tboltB:407 tbolt:408 tboltP:420 _tbW:423 _tbA:423 _tbC:423 _tbS:423 _tbF:423 tbWrite4:424 tbSet:432 updateBolts:433 LATER:464 STV:464 SBV:464 SDV:464 TSV:464 CLV:464 stTgPos:466 STCLAW:470
@@ -358,7 +358,7 @@ SMKP:911 smkPickTarget:912 aimBrackets:918 smkPickDraw:924 SMKP_ICO:932 smkPickD
 §1005 Storm round 2 (user 2026-11-28): Thunderbomb charge/burst, Storm Dome…
 STORM_BOMB_CAM:1006 stShellMat:1007 stBranches:1013 STRING:1022 stRing:1023 stRingTick:1027 STSHELL:1030 stShell:1031 stShellTick:1037 stormPulseCharge:1042 stormPulseBurst:1054 stormDomeAim:1062 stormDomeMuzzle:1069 SMK3:1080 smkMats:1081 smkBolt:1086 smkOutMat:1093 smkOutline:1095 stormMarkArea:1100
 §1115 Thunder Flash (Storm ult, js/09-storm-flash.js): the body vanishes an…
-TF_KEYS:1122 TF_UP:1122 tfRng:1123 tfPath:1124 TF_MAT:1128 tfCoat:1129 TF_TAIL:1141 TF_BOX:1142 tfBar:1143 tfStarTex:1146 tfStar:1150 _tfA:1153 _tfB:1153 _tfX:1153 tfSetBar:1154 tfTails:1157 tfView:1165 tfZap:1171 tfTailZap:1173 tfPop:1176 TF_CAM:1179 tfGap:1180 tfBarTo:1181 tfBody:1185
+TF_KEYS:1122 TF_UP:1122 tfRng:1123 tfPath:1124 TF_MAT:1128 tfMat:1129 tfCoat:1130 TF_TAIL:1142 TF_BOX:1143 tfBar:1144 tfStarTex:1147 tfStar:1151 _tfA:1154 _tfB:1154 _tfX:1154 tfSetBar:1155 tfTails:1158 tfView:1166 tfZap:1172 tfTailZap:1174 tfPop:1177 TF_CAM:1180 tfGap:1181 tfBarTo:1182 tfBody:1186
 
 ## js/21-vfx-frost.js (228) — น้ำแข็ง (ภาพ): ชิ้นผลึก/หนาม/แผ่นน้ำแข็งชั่วคราว (โผล่ → ค้าง → หด) •…
 FRV:2 _cryG:3 _spkG:3 _plateG:3 _hexG:3 _iceFxM:4 _frostM:4 iceFxM:5 frostM:6 ICEP:8 _im4:8 _iq:8 _ie:8 _ip:8 _is:8 icePool:9 iceBit:10 iceChips:13 updateFRV:14 iceRing:24 chillFX:25 makeSlash:41 _wbGeo:49 crescentGeo:51 makeWaveBlade:54 WGH:68 updateSlashes:69 _glGeo:82 _glMat:82 _glMat2:82 makeGlacier:83 updateGlacierVis:114 updateOrbShots:123
@@ -532,12 +532,12 @@ lastFrame:2 HSTOP:5 hitStop:6 FXSTUDIO:8
 §9 เก็บ shader ที่ compile แล้วไว้ตลอดเกม (ผู้ใช้ 2026-11-02 "เล่นกับบอท…
 PINMAX:13 PINNED:13 KEEPSRC:16 pinPrograms:22 frame:25 _fpsAcc:42 _fpsN:42 _fpsLast:42 render:43 detailCull:90 viewDetailAt:93 renderGame:100
 
-## js/38-hud.js (518) — 
+## js/38-hud.js (519) — 
 hudPips:2 hudArc:6 drawReticleTimer:8
 §17 HUD
 rr:18 SLOTS:19 fmtTime:20
 §21 ชิ้นส่วน HUD ธีมทอง-น้ำเงิน
-HG:22 HG2:22 HUDF:24 hudTick:26 readyPulse:28 diaPath:30 plate:32 frameBox:38 bossTrail:46 drawBossBar:47 spellDia:67 thinBar:96 HUDAUTO:104 hudAutoStill:105 drawHUD:115 raceRankClient:208 drawModeHUD:212 MM:250 MMB:251 _mmO:251 drawMinimap:252 slotKey:331 mySlots:332 STATUS_ICO:341 SLOTS_IMP:342 BR_LOCK:343 CLUSTER:345 E_NEEDSTAND:346 slotState:347 drawBottom:371 drawBoard:386 FHUD:411 FHTEX:412 fhFrame:413 FH_EDGE:416 FH_CORE:416 fhMix:417 FHC:419 fhLayer:420 drawFireHeat:423 SNAPB:507 snapBanner:508 drawSnapBanner:509
+HG:22 HG2:22 HUDF:24 hudTick:26 readyPulse:28 diaPath:30 plate:32 frameBox:38 bossTrail:46 drawBossBar:47 spellDia:67 thinBar:96 HUDAUTO:104 hudAutoStill:105 drawHUD:115 raceRankClient:209 drawModeHUD:213 MM:251 MMB:252 _mmO:252 drawMinimap:253 slotKey:332 mySlots:333 STATUS_ICO:342 SLOTS_IMP:343 BR_LOCK:344 CLUSTER:346 E_NEEDSTAND:347 slotState:348 drawBottom:372 drawBoard:387 FHUD:412 FHTEX:413 fhFrame:414 FH_EDGE:417 FH_CORE:417 fhMix:418 FHC:420 fhLayer:421 drawFireHeat:424 SNAPB:508 snapBanner:509 drawSnapBanner:510
 
 ## js/39-menu.js (355) — 
 myLook:5 myColor:5 myKit:5 myLd:5 myName:6 renderMyHouse:9
@@ -717,18 +717,18 @@ GR_NOISE:173 GR_LIVE:178 SNOWU:199 GR_SNOW:200 grLive:202 GR_GLSL_V:212 GR_BEGIN
 §420 สกิลลม → หญ้า (ภาพล้วน เรียกจาก windEfx js/68)
 WIND_GRASS:422 airWind:436
 
-## js/51-warmup.js (462) — 
-WARM:11 WARM_FXDIR:12 WARM_COMMON:12 WARM_SLICE:13 WARM_X:14 WARM_Y:14 warmKeep:16 warmStaticModels:22 glReady:31 warmCompile:32 warmDraw:35 WARM_SKIP:45 warmAssets:48 warmFx:58 warmNow:71 warmFxRun:79 warmFxEnd:82 warmGather:84 warmPaths:86 warmFrame:88 warmStep:90 preloadCharMat:158 warmTrCopy:161 warmCharVariants:164 warmQueue:184 WARM_LOBBY:193 warmLobbyTick:194 warmTick:201
-§212 Entry loader (PRELOAD-STANDARD step 3, 2026-11-23)
-PRE:218 preloadReg:219 warmDissolve:221 preProg:254 preFin:255 preStart:257
-§270 Event rehearsal (PRELOAD-STANDARD step 4, 2026-11-23)
-WARM_REC_SKIP:276 warmRec:277 warmRecDump:279 WARM_EVFLAGS:280 WARM_EVX:281 WARM_EVY:281 warmEvShift:282 warmRehearse:287 preTick:294
-§304 ภาพจากโค้ดของแต่ละสาย (เฟรมละฟังก์ชัน)
-warmOutline:315
-§332 อุ่นฉากเกมระหว่างรอในห้อง (ผู้ใช้ 2026-10-23: "กระตุกตอนเริ่มแมตช์แรก…
-GWARM:337 gameWarmTick:338 LMAP:371 lobbyMapTick:372 gameWarmFree:382
-§388 Shader never seen before mid-match: compile in the background, hide t…
-SHR:396 shrLights:400 IMZ:405 imzPre:418 imzPost:420 shrCollect:421 shrPending:427 shReadyPre:431 shReadyPost:457
+## js/51-warmup.js (463) — 
+WARM:11 WARM_FXDIR:12 WARM_COMMON:12 WARM_SLICE:13 WARM_X:14 WARM_Y:14 warmKeep:16 warmStaticModels:22 glReady:31 warmCompile:32 warmDraw:35 WARM_SKIP:45 warmAssets:48 warmFx:58 warmNow:71 warmFxRun:79 warmFxEnd:82 warmGather:84 warmPaths:86 warmFrame:88 warmStep:90 preloadCharMat:158 warmTrCopy:161 warmCharVariants:164 warmQueue:185 WARM_LOBBY:194 warmLobbyTick:195 warmTick:202
+§213 Entry loader (PRELOAD-STANDARD step 3, 2026-11-23)
+PRE:219 preloadReg:220 warmDissolve:222 preProg:255 preFin:256 preStart:258
+§271 Event rehearsal (PRELOAD-STANDARD step 4, 2026-11-23)
+WARM_REC_SKIP:277 warmRec:278 warmRecDump:280 WARM_EVFLAGS:281 WARM_EVX:282 WARM_EVY:282 warmEvShift:283 warmRehearse:288 preTick:295
+§305 ภาพจากโค้ดของแต่ละสาย (เฟรมละฟังก์ชัน)
+warmOutline:316
+§333 อุ่นฉากเกมระหว่างรอในห้อง (ผู้ใช้ 2026-10-23: "กระตุกตอนเริ่มแมตช์แรก…
+GWARM:338 gameWarmTick:339 LMAP:372 lobbyMapTick:373 gameWarmFree:383
+§389 Shader never seen before mid-match: compile in the background, hide t…
+SHR:397 shrLights:401 IMZ:406 imzPre:419 imzPost:421 shrCollect:422 shrPending:428 shReadyPre:432 shReadyPost:458
 
 ## js/52-social.js (172) — 
 §6 แชท: Enter = พิมพ์ / Enter อีกที = ส่ง / Esc = ปิด • ข้อความขึ้นมุมซ้…
@@ -859,16 +859,16 @@ BKICO:376 buffShow:380
 §399 จอมืดตอนเริ่มแมตช์ (ผู้ใช้ 2026-10-23: กระตุกตอนเริ่มแมตช์แรก)
 BRIEF_PIC:403 gameCover:404
 
-## js/66-hud4.js (240) — HUD รอบ 4 (ผู้ใช้ 2026-10-23, designs/hud-full-mock.html)
+## js/66-hud4.js (243) — HUD รอบ 4 (ผู้ใช้ 2026-10-23, designs/hud-full-mock.html)
 H4E:5 H4:15 h4God:16 h4Pal:17 hud4Col:19 h4Parts:21 h4AuBits:26 h4Key:41 h4Ico:42 h4Build:43 h4Set:73 hud4Draw:74 h4Heat:133 h4Ammo:136 h4Shield:140
 §145 ไพ่สกิล: นาฬิกาทราย / ท่าใช้ / สลับตำแหน่ง
-h4Glass:147 h4Bits:153 h4Fx:155 h4CardUse:157 h4GlassOut:161 h4Place:165 h4OrdKey:168 h4OrdLoad:169 h4Swap:172 h4Pick:175 h4AltKey:177 h4CardWire:181
-§192 ไพ่อัลติ
-H4SH:194 h4UltCard:196 h4UltUse:201 hud4Frame:203 hud4Hide:204
-§205 ไพ่อัลติกลางจอ (ผู้ใช้ 2026-11-01)
-h4UltX:208
-§215 รูปตัวละครเรา (FFA / TDM แทนแผนที่ย่อ)
-H4PF:217 h4PfMode:218 h4PfAvatar:220 h4Portrait:222 h4PfRead:233 h4MapBox:240
+h4Glass:147 h4Bits:153 h4Re:157 h4Fx:158 h4CardUse:160 h4GlassOut:164 h4Place:168 h4OrdKey:171 h4OrdLoad:172 h4Swap:175 h4Pick:178 h4AltKey:180 h4CardWire:184
+§195 ไพ่อัลติ
+H4SH:197 h4UltCard:199 h4UltUse:204 hud4Frame:206 hud4Hide:207
+§208 ไพ่อัลติกลางจอ (ผู้ใช้ 2026-11-01)
+h4UltX:211
+§218 รูปตัวละครเรา (FFA / TDM แทนแผนที่ย่อ)
+H4PF:220 h4PfMode:221 h4PfAvatar:223 h4Portrait:225 h4PfRead:236 h4MapBox:243
 
 ## js/66-hudlay.js (35) — HUD layout (HUD Editor, user 2026-11-24)
 HUDL_DEF:5 HUDL:11 HL0:12 hlGet:13 hudHs:14 hlSet:16 hlJson:20 hlApplyDom:22 hlBegin:26 hlEnd:28 hlBox:30 HL_DEMO_FEED:31
@@ -1004,7 +1004,7 @@ ARSV:6 arsReady:7 arsBuild:8 arsView:34 arsFx:42
 ## js/72-dash-pose.js (218) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:118 _rlB:119 _rlR:119 _rlW:119 _rlT:119 _rlPose:120 dash2Roll:121 dashPose:158 _zpP:198 zapMix:199 dpApply:208
 
-## js/72-loco.js (134) — Locomotion feel (smooth-movement round, user 2026-12-06, designs/movement-smooth.md "Loco…
+## js/72-loco.js (134) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcW:15 lcBoneYaw:17 locoOff:25 locoPose:27
 §79 ledge grab poses (snapshot lgd = [phase, progress, wall normal angle,…
 LDGP:80 ledgePose:81
@@ -1093,4 +1093,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(134 files, 41948 lines)
+(134 files, 41954 lines)

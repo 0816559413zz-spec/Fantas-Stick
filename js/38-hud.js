@@ -201,8 +201,9 @@ function drawHUD(v,me,P){
   if(me&&me.dn)big('คุณล้ม! รอเพื่อนมายืนข้างๆ เพื่อชุบ',SH*0.62,22,'#ff9a9a');
   if(me&&me.fl&&!showBoard)big(`🧹 บินอยู่ (สูง ${me.z.toFixed(0)} ม.)  •  W เร่ง  •  เมาส์ เลี้ยว/เงยขึ้น-ก้มลง  •  คลิก ยิงลำแสง${broomHud(me)}  •  B ลง`,SH-150,15,'#ffe9a8');
   if(me&&me.rt)big('🕸️ ติดใยแมงมุม! ขยับไม่ได้ชั่วคราว',SH*0.62,20,'#e8e8f0');
-  if(me)drawBottom(me,v);
+  let _pt=PROF.on?performance.now():0;if(me)drawBottom(me,v);if(_pt){pf('hud.bottom',_pt);_pt=performance.now();}   // WD.PROF sub-sections
   if(me&&!showBoard&&SET.mini&&(hudMin()||!h4PfMode(v))){const L=hudMin()?{o:1}:hlGet('left');if(!L.hide){cx.save();cx.globalAlpha=L.o;drawMinimap(v,me,P);cx.restore();}}   // FFA/TDM = รูปตัวละครแทน (js/66) • follows HUD Editor 'left' block
+  if(_pt)pf('hud.mini',_pt);
   if(showBoard)drawBoard(v,P);
 }
 function raceRankClient(P){

@@ -1126,8 +1126,9 @@ function tfPath(x,y,a,s,seed){const K=TF_KEYS,R=tfRng(seed||1),c=Math.cos(a),sn=
   const D=TFLASH.v.slamD,ex=x+c*D,ey=y+sn*D;P.push([ex,ey,TF_UP],[ex,ey,-1],[x,y,0]);return P;}   // -1: slam bar ends at the ground (bar heights are +1 m)
 // lightning copy of the caster left at the start in a ready-to-dash pose (DPOSE.tfReady, js/72): flat yellow copies on the same skeleton
 let TF_MAT=null;
+function tfMat(){if(!TF_MAT){TF_MAT=new THREE.MeshLambertMaterial({color:'#ffd21a',emissive:'#b07a00',toneMapped:false});TF_MAT.userData.keep=true;}return TF_MAT;}   // also compiled at load (js/51 warmCharVariants 'tf'): first Thunderflash froze ~190 ms on the skinned Lambert program
 function tfCoat(o,on){
-  if(!TF_MAT){TF_MAT=new THREE.MeshLambertMaterial({color:'#ffd21a',emissive:'#b07a00',toneMapped:false});TF_MAT.userData.keep=true;}
+  tfMat();
   if(on&&!o.tfCoat){const L=[],body=[];o.g.updateMatrixWorld(true);
     o.g.traverse(m=>{if(!m.isMesh||!m.visible||m.userData.tfc||!m.geometry?.attributes.normal)return;const M=m.material;if(Array.isArray(M)||M.transparent||M.blending===THREE.AdditiveBlending)return;body.push(m);});
     for(const m of body){let c;

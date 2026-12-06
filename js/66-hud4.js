@@ -109,15 +109,15 @@ function hud4Draw(me,v){
     if(!S.gem){   // ไพ่: ใช้แล้ว = ดึงขึ้น + สลาย + ไพ่ใหม่แทรกขึ้นมา • คูลดาวน์จบ = นาฬิกาทรายสลาย
       if(!ok&&H4.rdy[S.ci]===true&&!st.dim&&me.cd[S.ci]>0)h4CardUse(S);
       if(ok&&H4.rdy[S.ci]===false)h4GlassOut(S);}
-    else if(ok&&H4.rdy[S.ci]===false&&(S.ci>=1||S.ci===-4)){S.el.classList.remove('pop');void S.el.offsetWidth;S.el.classList.add('pop');}
-    {const c=me.cd[S.ci]||0,pc=H4.cdp[S.ci];if(!S.gem&&pc!==undefined&&pc-c>0.3&&c>0){S.el.classList.remove('cut');void S.el.offsetWidth;S.el.classList.add('cut');}H4.cdp[S.ci]=c;}   // คูลดาวน์ถูกลด (เช่นขนนกลมโดน = Featherwing −0.5 วิ) = ไพ่วาบขาวนิดเดียว
+    else if(ok&&H4.rdy[S.ci]===false&&(S.ci>=1||S.ci===-4)){h4Re(S.el,'pop');}
+    {const c=me.cd[S.ci]||0,pc=H4.cdp[S.ci];if(!S.gem&&pc!==undefined&&pc-c>0.3&&c>0){h4Re(S.el,'cut');}H4.cdp[S.ci]=c;}   // คูลดาวน์ถูกลด (เช่นขนนกลมโดน = Featherwing −0.5 วิ) = ไพ่วาบขาวนิดเดียว
     H4.rdy[S.ci]=ok;}
   // อัลติ
   const u=Math.min(100,me.u|0),full=u>=100;
   if(Q.uc){   // no ult card with an arcade loadout
   h4Set('u',u,x=>{Q.uc.style.setProperty('--p',(x/100).toFixed(3));Q.up.textContent=x+'%';Q.ubar.style.width=x+'%';});
   h4Set('ud',!!slotState(me,v,-2).dim,x=>Q.uc.classList.toggle('dim',x));
-  if(full!==H4.uFull){if(H4.uFull&&!full)h4UltUse();H4.uFull=full;Q.uc.classList.toggle('full',full);if(full){Q.uc.classList.remove('burst');void Q.uc.offsetWidth;Q.uc.classList.add('burst');}}
+  if(full!==H4.uFull){if(H4.uFull&&!full)h4UltUse();H4.uFull=full;Q.uc.classList.toggle('full',full);if(full){h4Re(Q.uc,'burst');}}
   }
   // รายชื่อทีม: โหมดทีม = คนทีมเดียวกัน • ดันเจียน = ทุกคน • อื่น ๆ = ว่าง (ระบบ Squad ยังไม่มี — แสดงเส้นว่าง)
   {const tm=teamOn(v)||v.mode==='tdm'||v.mode==='quid',L=(v.P||[]).filter(p=>p.id!==me.id&&(v.mode==='coop'||tm&&p.tm===me.tm)).slice(0,5);
@@ -152,15 +152,18 @@ function h4Glass(ci){const t='h4t'+ci,b='h4b'+ci;
 // ประกายที่ปลิวออกตอนไพ่/นาฬิกาสลาย
 const h4Bits=n=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2+Math.random()*0.5,d=40+Math.random()*50;
   return `<i style="--dx:${(Math.cos(a)*d).toFixed(0)}px;--dy:${(Math.sin(a)*d-30).toFixed(0)}px;--de:${(Math.random()*0.15).toFixed(2)}s"></i>`;}).join('');
+// restart a CSS animation class without forcing a whole-page layout (void el.offsetWidth cost 5–30 ms on every skill cast, worst on
+// Storm): drop the class now, add it back on the next animation frame (the browser has re-styled in between) — starts 1 frame later
+function h4Re(el,cls){if(!el.classList.contains(cls)){el.classList.add(cls);return;}el.classList.remove(cls);requestAnimationFrame(()=>el.classList.add(cls));}
 function h4Fx(host,cls,html,ms){const g=document.createElement('div');g.className=cls;g.innerHTML=html;host.appendChild(g);setTimeout(()=>g.remove(),ms);return g;}
 // ใช้สกิล: สำเนาหน้าไพ่ลอยขึ้นแล้วสลาย (ประกายปลิว) • ไพ่จริงเล่นท่าแทรกขึ้นจากใต้จอ (มีนาฬิกาทรายทับอยู่แล้ว)
 function h4CardUse(S){
-  const g=h4Fx(S.el,'h4Gh',`<div class="fc gf">${S.fc.innerHTML}</div><div class="bits">${h4Bits(14)}</div>`,1000);g.querySelector('.hg')?.remove();
-  S.fc.classList.remove('draw');void S.fc.offsetWidth;S.fc.classList.add('draw');}
+  const g=h4Fx(S.el,'h4Gh',`<div class="bits">${h4Bits(14)}</div>`,1000),f=S.fc.cloneNode(true);f.className='fc gf';f.removeAttribute('style');f.querySelector('.hg')?.remove();g.prepend(f);   // clone (no HTML re-parse of the card face)
+  h4Re(S.fc,'draw');}
 // คูลดาวน์จบ: นาฬิกาทรายสำเนาขยาย + จาง + ประกาย • ไพ่สว่างวาบ
 function h4GlassOut(S){const hg=S.fc.querySelector('.hg');if(!hg)return;
   const g=h4Fx(S.el,'h4HgOut',hg.outerHTML+`<div class="bits">${h4Bits(10)}</div>`,900),n=g.querySelector('.n');if(n)n.textContent='';
-  S.fc.classList.remove('draw');S.el.classList.remove('pop');void S.el.offsetWidth;S.el.classList.add('pop');}
+  S.fc.classList.remove('draw');h4Re(S.el,'pop');}
 // วางไพ่ตามลำดับ SKORD (เลื่อนด้วย CSS transition) + ป้ายปุ่มตามตำแหน่ง
 function h4Place(){if(!H4.q)return;for(const S of H4.q.slots){if(S.gem)continue;const p=SKORD.indexOf(S.ci);if(p<0)continue;
   S.el.style.left=(16+p*112)+'px';S.el.style.rotate=((p-1.5)*2.4).toFixed(1)+'deg';S.el.style.translate=`0 ${(Math.abs(p-1.5)*7).toFixed(0)}px`;
@@ -198,7 +201,7 @@ function h4UltCard(face,au){
     return `<div class="sd" data-th="${Math.round((i+1)*100/8)}" style="--dx:${(cx/l*12).toFixed(1)}px;--dy:${(cy/l*12).toFixed(1)}px;--rt:${((i%2?1:-1)*(4+i)).toFixed(0)}deg"><div class="si" style="clip-path:polygon(${P.map(p=>p[0]+'% '+p[1]+'%').join(',')})">${face}</div></div>`;}).join('');
   return `<div class="h4UC" data-ci="-2">${au}<i class="stk"></i><i class="stk b"></i><div class="fc">${sd}<i class="edge"></i></div><span class="k">${esc(h4Key(slotKey('X')))}</span><b class="up">0%</b></div>`;}
 // กดอัลติ: ไพ่สมบูรณ์ถูกดึงออกจากกอง ลอยขึ้น แล้วไหม้สลาย (เหมือนไพ่สกิล) • กองเหลือแต่เงาเศษไพ่ เริ่มสะสมใหม่
-function h4UltUse(){const Q=H4.q;h4Fx(Q.uc,'h4UXuse',`<div class="bits">${h4Bits(26)}</div>`,1100);Q.uc.classList.remove('used');void Q.uc.offsetWidth;Q.uc.classList.add('used');}
+function h4UltUse(){const Q=H4.q;h4Fx(Q.uc,'h4UXuse',`<div class="bits">${h4Bits(26)}</div>`,1100);h4Re(Q.uc,'used');}
 // เรียกท้ายทุกเฟรมจาก render loop: เฟรมนี้ไม่ได้วาด HUD (ชนะ/แพ้, โหมด imp, ไม่มีตัวเรา) = ซ่อน
 function hud4Frame(){if(H4.el&&!H4.drawn&&!H4.el.hidden){H4.el.hidden=true;if(NPH.el)NPH.el.hidden=true;}H4.drawn=false;hudMinFrame();}
 function hud4Hide(){try{if(H4.el)H4.el.hidden=true;if(NPH.el)NPH.el.hidden=true;if(HM.el)HM.el.hidden=true;}catch(e){}}   // setScreen เรียกได้ตั้งแต่ตอนโหลดไฟล์ (H4 ยังไม่พร้อม)

@@ -169,6 +169,7 @@ function warmCharVariants(){
   const V=[['flash',()=>flash,m=>m.isSkinnedMesh||m.isMesh],['ghost',ghostOf,()=>true],['clip',src=>deathClipMat(src,one4),()=>true],['fade',fade,m=>!m.isSkinnedMesh],
     ['dark',src=>stDarkTintMat(src,false,one,one),()=>true],['darkS',src=>stDarkTintMat(src,true,one,one),()=>true],
     ['darkF',()=>stDarkTintMat(flash,false,one,one),()=>true],
+    ['tf',()=>tfMat(),()=>true],   // Storm Thunderflash lightning copy (js/20 tfCoat): flat yellow Lambert on the same skeleton
     ['darkClip',src=>deathClipMat(stDarkTintMat(src,false,one,one),one4),()=>true],   // slash-split death of a Darkness-tinted body   // Darkness tint over a hit flash
     ['darkFClip',()=>deathClipMat(stDarkTintMat(flash,false,one,one),one4),()=>true],   // slash-split death while hit-flashed under the Darkness tint
     ...WARM.cvx,   // registered body overlays (preloadCharMat: class outline shells etc.)
