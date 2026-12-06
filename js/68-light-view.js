@@ -17,11 +17,20 @@ function lgGlowTex(){const c=document.createElement('canvas');c.width=c.height=6
 function lgNeon(o,k){
   if(!(k>0.01)){if(o.lgNeon)for(const m of o.lgNeon)m.visible=false;return;}
   if(!o.lgNeon){o.lgNeon=[];o.lgNeonM=new THREE.MeshBasicMaterial({color:hdr('#ffd77a',0.7),transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false});
-    const src=[];o.g.traverse(m=>{if(m.isMesh&&!m.userData.lgNeon&&m.visible)src.push(m);});
+    const src=[];o.g.traverse(m=>{if(m.isMesh&&!m.userData.lgNeon&&!m.userData.lgEo&&m.visible)src.push(m);});
     for(const m of src){const n=m.isSkinnedMesh?new THREE.SkinnedMesh(m.geometry,o.lgNeonM):new THREE.Mesh(m.geometry,o.lgNeonM);if(m.isSkinnedMesh)n.bind(m.skeleton,m.bindMatrix);
       n.userData.lgNeon=1;n.position.copy(m.position);n.quaternion.copy(m.quaternion);n.scale.copy(m.scale).multiplyScalar(1.03);n.renderOrder=5;n.frustumCulled=false;m.parent.add(n);o.lgNeon.push(n);}}
   o.lgNeonM.opacity=k;for(const m of o.lgNeon)m.visible=true;}
 // ระหว่างบัฟ Empower (ผู้ใช้ 2026-11-17 ขอให้รู้ชัดว่ากำลังบัฟ): ตัวเรืองนีออนทองจาง ๆ เป็นจังหวะ • ห่วงแสงหมุนเหนือหัว • แสงแฟลร์ปลายไม้ • คริสตัลมีหางแสง
+// Empower Light on = gold outline round our body (user 2026-12-07), same hull trick as Blazeform (js/33 blzOutline)
+const lgEmpOlMat=new THREE.MeshBasicMaterial({color:'#ffd35a',side:THREE.BackSide,depthWrite:false,toneMapped:false});lgEmpOlMat.userData.keep=true;
+lgEmpOlMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+String.fromCharCode(10)+'transformed+=normalize(normal)*.06;');};
+function lgEmpOutline(o,on){
+  if(on&&!o.lgEo){const hulls=[];o.g.traverse(m=>{const u=m.userData;if(m.isMesh&&m.visible&&m.material&&!m.material.transparent&&!u.lgNeon&&!u.lgOl&&!u.lgEo&&!u.natOutline&&!u.blzOut&&!u.wtOl&&!u.eOl&&!u.smkOut&&!u.whlOut)hulls.push(m);});   // whole avatar incl. the cloth robe (the robe covers the body hull)
+    o.lgEo=hulls.map(m=>{const c=m.isSkinnedMesh?new THREE.SkinnedMesh(m.geometry,lgEmpOlMat):new THREE.Mesh(m.geometry,lgEmpOlMat);if(m.isSkinnedMesh)c.bind(m.skeleton,m.bindMatrix);c.userData.lgEo=true;c.renderOrder=997;c.frustumCulled=false;m.parent.add(c);return {m,c};});}
+  for(const {m,c} of o.lgEo||[]){c.visible=on&&m.visible;if(on){c.position.copy(m.position);c.quaternion.copy(m.quaternion);c.scale.copy(m.scale);}}
+  if(on)lgEmpOlMat.color.setRGB(1,.8+.08*Math.sin(performance.now()/110),.32);}
+const LG_EMP_YAW=40*Math.PI/180;   // = readyStance default yaw (js/35)
 function lgEmpFx(S,o,on,now,dt){   // ผู้ใช้ 2026-11-17: ไม่มีมงกุฎ ไม่เปลี่ยนสีตัว/ผ้าคลุม → ประกายทองหมุนวนลอยขึ้นรอบตัว + แฟลร์ปลายไม้ + หางคริสตัล
   S.empK=clamp((S.empK||0)+(on?dt/0.3:-dt/0.4),0,1);const k=S.empK;
   if(!S.eMo&&k>0){const T=LGV.glowT||(LGV.glowT=lgGlowTex());S.eMo=[];
@@ -203,7 +212,7 @@ const _lgShieldEuler=new THREE.Euler();
 function lightShieldEv(ev,kind){const S=ev.id!=null&&LGV.st.get(ev.id);if(!S||!(S.shOn0||kind==='brk'&&S.shF&&S.shF.visible))return false;
   const now=LGV.now||performance.now();if(kind==='hit'){S.hitT=now;fxPlay('light/shield_hit',{x:ev.x,y:ev.y,h:ev.h||1.2,a:S.shA,aimPitch:S.shPitch,aim:false});}
   else{S.brkReq=now;S.brk=now;S.shOn0=0;fxPlay('light/shield_break',{x:ev.x,y:ev.y,h:ev.h||1.2,a:S.shA,aimPitch:S.shPitch,aim:false});}return true;}
-const LGPOSE={body:1.45,head:-1.3,ax:-0.1,az:-1.5};   // ท่า BA: หมุนตัว / หัวกลับ / แขนขวา (x,z) — ปรับได้
+const LGPOSE={body:0.9,head:-1.3,ax:-0.1,az:-1.5};   // ท่า BA: หมุนตัว / หัวกลับ / แขนขวา (x,z) — ปรับได้
 const _lgLeanBase=new THREE.Quaternion(),_lgLeanUndo=new THREE.Quaternion();
 let _lgGlass=null,_lgCore=null,_lgGeo=null,_lgEdge=null,_lgEdgeM=null;
 // คริสตัล (ผู้ใช้ 2026-11-16 ออกแบบใหม่): แก้วทองทึบขึ้นเห็นชัด + ขอบเส้นสว่าง + แกนนีออนเหลืองกลางชิ้น
@@ -1384,10 +1393,14 @@ function lightFX(o,p,pz,now,dt,velocity){
     if(t<dt*1.5){const h=hand();fxPlay('light/emp_gather',{x:h.x/S3+MW/2,y:h.z/S3+MH/2,h:h.y-GY(h.x/S3+MW/2,h.z/S3+MH/2),aim:false});}
     const w=t<0.12?t/0.12:(t>HOLD?Math.max(0,1-(t-HOLD)/0.25):1);
     if(o.armL&&w>0){let ax,tw,lx,dy=0,fa=0;
-      if(t<R1){const e=t/R1;ax=-2.5-0.35*e*e;tw=0.3*e;lx=-0.12*e;}   // แบมือ: ยกขึ้นช้า ๆ ตัวบิดเปิดไปทางมือ เอนหลังนิด
-      else{const e=clamp((t-R1)/(R2-R1),0,1),f=1-(1-e)*(1-e);ax=-2.85+1.35*f;tw=0.3-0.75*f;lx=-0.12+0.38*f;dy=-0.1*f;fa=f;}   // กำดึงลง: ศอกลง แขนท่อนล่างงอชี้ขึ้น ตัวบิดเข้าหามือ โน้มหน้า ย่อ
+      if(t<R1){const e=t/R1;ax=-2.5-0.35*e*e;tw=0.15*e;lx=-0.12*e;}   // แบมือ: ยกขึ้นช้า ๆ ตัวบิดเปิดไปทางมือ เอนหลังนิด
+      else{const e=clamp((t-R1)/(R2-R1),0,1),f=1-(1-e)*(1-e);ax=-2.85+1.35*f;tw=0.15-0.41*f;lx=-0.12+0.38*f;dy=-0.1*f;fa=f;}   // กำดึงลง: ศอกลง แขนท่อนล่างงอชี้ขึ้น ตัวบิดเข้าหามือ โน้มหน้า ย่อ
       o.armL.rotation.x=lerp(o.armL.rotation.x,ax,w);o.armL.rotation.z=lerp(o.armL.rotation.z,0.3,w);o.natFaL=Math.max(o.natFaL||0,fa*w);
-      o.b.rotation.y+=tw*w;o.b.rotation.x+=lx*w;o.b.position.y+=dy*w;o.b.updateWorldMatrix(true,true);}
+      // twist around the ready-stance yaw (40°), not around 0: the ready stance is off while the arm is posed, so a twist from 0 turned the
+      //  back to the aim and the body snapped 66° when the stance came back (user 2026-12-07: "ตัวหันผิดทาง"). Twist is now ±15° max and
+      //  the yaw stays on the stance value to the end, so the hand-over to readyStance is seamless.
+      o.b.rotation.y=LG_EMP_YAW+tw*w;o.b.rotation.x+=lx*w;o.b.position.y+=dy*w;o.b.updateWorldMatrix(true,true);}
+    else if(o.empOn)o.b.rotation.y=LG_EMP_YAW;
     if(t>=R1+0.06&&!o.empB){o.empB=1;fxPlay('light/emp_burst',{x:o.g.position.x/S3+MW/2,y:o.g.position.z/S3+MH/2,h:0,a:p.a||0,aim:false});
       if(empOn){fxKill(S.empAura);S.empAura=fxPlay('light/emp_aura',{x:p.x,y:p.y,h:0,follow:p.id,p:{t:LT_EM.t-t},aim:false});}
       if(p.id===NET.myId)shake(0.2);S.empX=now;}
@@ -1406,7 +1419,7 @@ function lightFX(o,p,pz,now,dt,velocity){
   {const k=S.empX?(now-S.empX)/1000:9;const base=(L[5]|0)===1?1.8:1.0;S.empR=S.empRr!=null?S.empRr:(k<1.6?base+0.6*Math.max(0,1-k/1.6)*Math.min(1,k/0.15):base);if(!o.empOn)S.empSp=(S.empSp||0)+dt*Math.max(0,3*(1-k/1.6));}
   const allyId=L[1];
   if(empOn){S.empSp=(S.empSp||0)+dt*3.5;if(allyId&&allyId!=='P')LGV.empA[allyId]=now;}
-  lgEmpFx(S,o,empOn,now,dt);
+  lgEmpFx(S,o,empOn,now,dt);lgEmpOutline(o,empOn&&!S.step&&o.g.visible);
   {const oh=(L[17]|0)===1;if(S.ohOn&&!oh){S.ohEnd=now;for(const c of S.cr)if(c.visible){const P=c.position;fxPlay('light/crystal_in',{x:P.x/S3+MW/2,y:P.z/S3+MH/2,h:P.y-GY(P.x/S3+MW/2,P.z/S3+MH/2),aim:false,s:0.6});}}S.ohOn=oh;   // ร้อนเกิน: คริสตัลหรี่+ห้อยต่ำ 2 วิ → ครบแล้วหมุนตัวเองแวบ = พร้อมยิง
     S.ohK=clamp((S.ohK||0)+(oh?dt/0.25:-dt/0.5),0,1);const sp=S.ohEnd?clamp(1-(now-S.ohEnd)/700,0,1):0;S.crSpin=(S.crSpin||0)+dt*sp*sp*28;lgCrDim(S,S.ohK,sp);}
   // ---------- คริสตัลกับตัว ----------
@@ -2376,7 +2389,7 @@ function lgShieldMake(){const g=new THREE.Group(),mats=[];
 let _lgOlMat=null;
 function lgShieldOutline(o){if(!_lgOlMat){_lgOlMat=new THREE.MeshBasicMaterial({color:'#ffd35a',side:THREE.BackSide,depthWrite:false,toneMapped:false,transparent:true,blending:THREE.AdditiveBlending});
     _lgOlMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=normalize(normal)*'+LG_SH.ol.toFixed(3)+';');};_lgOlMat.userData.keep=true;}
-  const L=[];o.g.traverse(m=>{if(!m.isMesh||m.userData.lgOl||m.userData.wtOl||m.userData.eOl||m.userData.whlOut||m.userData.natOutline||m.userData.blzOut||m.userData.smkOut||!m.parent||m.material.transparent)return;
+  const L=[];o.g.traverse(m=>{if(!m.isMesh||m.userData.lgOl||m.userData.lgEo||m.userData.wtOl||m.userData.eOl||m.userData.whlOut||m.userData.natOutline||m.userData.blzOut||m.userData.smkOut||!m.parent||m.material.transparent)return;
     const c=m.isSkinnedMesh?new THREE.SkinnedMesh(m.geometry,_lgOlMat):new THREE.Mesh(m.geometry,_lgOlMat);if(m.isSkinnedMesh)c.bind(m.skeleton,m.bindMatrix);
     c.userData.lgOl=1;c.renderOrder=996;c.frustumCulled=false;m.parent.add(c);L.push({m,c});});return L;}
 function lgAllyShield(cid,aid,now){let H=LGASH.get(cid);const o=aid?PM3.get(aid):null;

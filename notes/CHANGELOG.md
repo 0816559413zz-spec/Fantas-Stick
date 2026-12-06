@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-07 Radiance: Empower Light no longer snaps the body round (smaller twist, smooth back to stance) and gives a gold outline while active; basic attack turns the body less so the shooting arm stays visible.
 - 2026-12-07 Camera steadier (no run sway/tilt), sits farther back and higher; walking a bit faster (110 → 125).
 - 2026-12-07 Ults removed for now (no gauge, no ult card, not in the menus); fewer HUD sparkles (side embers and card bits cut by about half).
 - 2026-12-07 Lighter HUD: hidden animations (ult aura before the ult is full, the ult card's back, the cooldown hourglass) no longer run in the background.
