@@ -56,14 +56,14 @@ function nkGlobalTick(dt){NKV.t+=dt;
 // =====================================================================
 //  Bow pose + forms (called from natBowView every frame)
 // =====================================================================
-const NKP={gd:[-1.2,-.5,.95,1.75],dr:[-.15,0,-1.45,1.9],cp:{r:[-1.15,-1.0],l0:[-.3,.15],l1:[-.75,1.2],fl:[.25,1.5],tw:.22},pull:.62,cant:-.5,hold:[-.52,1.42,.78],yaw:-.85,roll:-.45,armR:[-1.25,.38],armL0:[-1.42,-.32],armL1:[-1.2,-.92],twist:-.42,lean:.06};
+const NKP={cp:{r:[-1.15,-1.0],l0:[-.3,.15],l1:[-.75,1.2],fl:[.25,1.5],tw:.22},pull:.62,cant:-.5,hold:[-.52,1.42,.78],yaw:-.85,roll:-.45,armR:[-1.25,.38],armL0:[-1.42,-.32],armL1:[-1.2,-.92],twist:-.42,lean:.06};
 let NK_TUNE=null;
 const _nkV7=new THREE.Vector3(),_nkQ5=new THREE.Quaternion(),_nkV4=new THREE.Vector3(),_nkV5=new THREE.Vector3(),_nkV6=new THREE.Vector3(),_nkQ2=new THREE.Quaternion(),_nkQ3=new THREE.Quaternion(),_nkQ4=new THREE.Quaternion();
 // glowing bead vines: left hand -> string nock (the caster draws the floating bow with magic)
 function nkVines(o,B,V,w,k,ts){const on=w>.3&&k>.08;
   if(!V.vines){V.vines=[];for(let j=0;j<2;j++){const row=[];for(let i=0;i<9;i++){const s=nkGlow(i%3?'#7dff8a':'#d8ff9a',.12,.8);s.visible=false;o.g.add(s);row.push(s);}V.vines.push(row);}}
   if(!on){V.vines.forEach(r=>r.forEach(s=>s.visible=false));return;}
-  const Hd=nkHandPos(o,_nkV1);o.g.worldToLocal(Hd);
+  const a=o.armL;a.updateWorldMatrix(true,false);const Hd=_nkV1.set(0,-.6,0);a.localToWorld(Hd);o.g.worldToLocal(Hd);
   B.g.updateMatrixWorld(true);const Nk=_nkV2.set(NB_NOCK[0][0]-NKP.pull*k*w,0,0);B.g.localToWorld(Nk);o.g.worldToLocal(Nk);
   const strong=(V.cak||0)>.5,op=(strong?.9:.45)*Math.min(1,(k-.08)*4);
   V.vines.forEach((row,j)=>row.forEach((s,i)=>{const u=(i+((ts*2.2+j*.5)%1)/1)/row.length;const P=_nkV3.copy(Hd).lerp(Nk,u);
@@ -93,31 +93,6 @@ function nkArrowWind(V,on,full,ts,dt){const A=V.arrow;if(!A)return;
   if(V.full&&on){const t=ts-(V.winkT||ts);if(t<.42){const e=t/.42;a=1-e;sz=.3+1.6*Math.sin(Math.PI*Math.min(1,e*1.6))*(1-e*.3);}
     else{const t2=(t-.42)%.9;if(t2<.3){const e=t2/.3;a=.8*Math.sin(Math.PI*e);sz=.25+1.1*Math.sin(Math.PI*e);}}}
   st.material.opacity=a*V.windK;st.material.rotation=ts*2.5;st.scale.setScalar(Math.max(.001,sz));st.visible=a>.01;}
-// right hand world position (file-model bone when present)
-function nkHandPos(o,out){const h=o.nkHR!==undefined?o.nkHR:(o.nkHR=o.g.getObjectByName('hand_R')||null);
-  if(h)return h.getWorldPosition(out);o.armR.updateWorldMatrix(true,false);return o.armR.localToWorld(out.set(0,-.6,0));}
-// caster ACTION pose (user 2026-12-07), layered on the whip-era Nature ready stance (body turned, breathing, legs).
-// Guard arm (left): raised to the chest, forearm horizontal across it like a guard, elbow out to the side, held firm.
-// Point arm (right): draw folds it like an archer (elbow out, hand pulled to the chest; BA a little, CA fully, ease-in k^2);
-// release = whips open to point HARD (instant snap from the folded pose, overshoot past the aim, settle). Never drops.
-// Arms: Euler [x,y,z] in body space + elbow bend (rad, forearm bone). Point/draw are turned to face the aim, guard follows the body.
-const _nkLq=new THREE.Quaternion(),_nkLq2=new THREE.Quaternion(),_nkLe=new THREE.Euler(),_nkLy=new THREE.Vector3(0,1,0);
-function nkLatePose(o){const L=o.nkL;o.nkL=null;if(!L)return;const wa=L.wa,G=NKP.gd,D=NKP.dr;if(wa<.001)return;
-  let rX=-1.55-L.pt,rY=0,rZ=-.25,eR=0,lX=G[0],lY=G[1],lZ=G[2],eL=G[3],tw=0,ln=0,cr=0,lg=0;
-  const c=Math.max(L.cak*L.k*L.k,.4*L.k*(1-L.cak));rX=lerp(rX,D[0]-L.pt*.5,c);rY=lerp(rY,D[1],c);rZ=lerp(rZ,D[2],c);eR=D[3]*c;
-  tw+=.25*c*L.cak;ln-=.05*c;cr-=.08*c*L.cak;lg=c*L.cak;
-  if(L.cak>.5&&L.k>.95)eR+=(Math.random()-.5)*.08;
-  if(L.ss<.7){const f=L.f,t=L.ss,big=f===2?1:f===1?.75:.5;
-    const jab=t<.03?(t/.03)**2:Math.exp(-(t-.03)*8)*Math.cos((t-.03)*15);
-    rX+=-.3*jab*big;rZ+=-.3*jab*big;eR-=.2*jab*big;tw+=-.3*jab*big;ln+=.08*jab*big;
-    const t2=Math.max(0,t-.03),fol=t2<.05?t2/.05:Math.exp(-(t2-.05)*(f===2?6:10));
-    lX+=.15*fol*big;eL+=.2*fol*big;cr+=-.05*fol*big;if(f===2)lg=Math.max(lg,fol);}
-  o.b.rotation.y+=tw*wa;o.b.rotation.x+=ln*wa;o.b.position.y+=cr*wa;
-  const face=-o.b.rotation.y;   // aim-relative arms: undo the body turn
-  _nkLq.setFromEuler(_nkLe.set(rX,rY,rZ));_nkLq.premultiply(_nkLq2.setFromAxisAngle(_nkLy,face));o.armR.quaternion.slerp(_nkLq,wa);
-  _nkLq.setFromEuler(_nkLe.set(lX,lY,lZ));o.armL.quaternion.slerp(_nkLq,wa);
-  o.readyElbowR=lerp(o.readyElbowR||0,eR,wa);o.readyElbowL=lerp(o.readyElbowL||0,eL,wa);
-  if(lg>0&&o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,-.45,lg*wa);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,.35,lg*wa);}}
 function nkBowPose(o,p,B,dt,now){
   if(!NKV.pre){NKV.pre=1;fxMeshLoad(NK_TREE_MODEL);nkTex();}
   const N=p.nk||null,draw=N?N[0]/100:0,vd=N&&N[1]>0,tr=N&&N[2]>0,tl=N?N[4]:0;
@@ -171,9 +146,16 @@ function nkBowPose(o,p,B,dt,now){
   const spring=sinceShot<.5?Math.exp(-sinceShot*9)*Math.cos(sinceShot*42)*(V.shotK||0):0,flex=clamp(k*w,0,1)-spring,fy=1-.08*flex,fx=1+.28*flex;
   B.g.quaternion.copy(V.bq).premultiply(rq);B.g.scale.set(s0*fy*(NB_HOLD.dx||1)*fx,s0*fy,s0*fy);
   B.g.updateMatrix();_nkV2.set(.09,0,0).applyMatrix4(B.g.matrix).sub(B.g.position);B.g.position.copy(V.bp).add(RC).sub(_nkV2);
-  // caster pose is applied LATE (nkLatePose, called by js/35-sync after the Nature ready stance) so the whip-era stance stays
-  {const on=k>.03||sinceShot<.45;V.act=clamp((V.act||0)+(on?14:-3.5)*dt,0,1);}
-  o.nkL=w>.001&&!o.nkCast&&!tl?{w,wa:w*nkSm(V.act),pt,k,cak:V.cak,ss:sinceShot,f:V.shotF||0}:null;
+  // caster pose (simple, clear): right arm reaches out to the floating bow, palm toward it; left hand rests, or pulls back to the chest
+  // while charging; BA = small push of the right hand per shot; CA release = left hand flings open behind, right hand pushes
+  if(w>.001){const P=H.cp;
+    let rX=P.r[0]-pt*.5,rZ=P.r[1],lX=lerp(P.l0[0],P.l1[0],V.cak*k),lZ=lerp(P.l0[1],P.l1[1],V.cak*k),tw=P.tw*(.6+.4*V.cak*k),ln=-.08*V.cak*k;
+    if(sinceShot<.45){const f=V.shotF||0,r=sinceShot<.05?sinceShot/.05:Math.exp(-(sinceShot-.05)*(f===2?7:14));
+      rX+=-.28*r;if(f>=1){lX=lerp(lX,P.fl[0],r);lZ=lerp(lZ,P.fl[1],r);tw+=-.18*r;ln+=.06*r;}}
+    o.armR.rotation.x=lerp(o.armR.rotation.x,rX,w);o.armR.rotation.z=lerp(o.armR.rotation.z,rZ,w);
+    o.armL.rotation.x=lerp(o.armL.rotation.x,lX,w);o.armL.rotation.z=lerp(o.armL.rotation.z,lZ,w);
+    o.b.rotation.y+=tw*w;o.b.rotation.x+=ln*w;
+    o.b.updateWorldMatrix(true,true);}
   // energy vines from the left hand to the nock while pulling (CA / Verdant strong, BA faint)
   nkVines(o,B,V,w,k,ts);
   // --- string: nock sits on the bow's own aim line (local y 0), pulled straight back; tiny quick shiver on release only ---
@@ -205,17 +187,16 @@ function nkBowPose(o,p,B,dt,now){
   nkCastPose(o);
   // pose while conjuring / launching the tree
   if(tl)nkTreePose(o,p,dt);}
-// short full-body cast poses: keys [t, armR x, armR z, armL x, armL z, twist, lean, crouch, legs, ease]
-// ease into a key: 1 = accelerate (snap), 2 = decelerate (overshoot/settle), else smooth. Timing: anticipation, snap, overshoot, settle
+// short full-body cast poses: keys [t, armR x, armR z, armL x, armL z, twist, lean, crouch, legs]
 const NK_CP={
-  tr:{T:.66,k:[[0,0,0,0,0,0,0,0,0],[.15,-.6,.35,-.6,-.35,0,.2,-.17,.6,2],[.24,-2.9,-.55,-2.9,.55,0,-.2,.08,0,1],[.32,-3.25,-.72,-3.25,.72,0,-.25,.11,0,2],[.46,-2.8,-.5,-2.8,.5,0,-.14,.04,0,2],[.66,0,0,0,0,0,0,0,0]]},
-  lv:{T:.62,k:[[0,0,0,0,0,0,0,0,0],[.12,-1.3,.8,-1.3,-.8,0,.25,-.22,.7,2],[.26,-1.45,.92,-1.45,-.92,0,.32,-.28,.8],[.33,-1.0,-1.0,-1.0,1.0,0,-.12,.06,0,1],[.4,-.9,-1.18,-.9,1.18,0,-.16,.08,0,2],[.5,-.95,-1.05,-.95,1.05,0,-.1,.04,0,2],[.62,0,0,0,0,0,0,0,0]]},
-  vd:{T:.46,k:[[0,0,0,0,0,0,0,0,0],[.11,-1.0,-.2,-2.75,.35,.28,-.06,-.06,.3,2],[.18,-1.8,-.48,-1.0,-.95,-.42,.1,-.07,.3,1],[.25,-1.6,-.4,-1.15,-.75,-.32,.07,-.05,.3,2],[.46,0,0,0,0,0,0,0,0]]}};
+  tr:{T:.62,k:[[0,0,0,0,0,0,0,0,0],[.14,-.5,.15,-.35,.25,.25,-.12,-.14,.5],[.3,-2.95,-.15,-2.5,.3,-.1,-.14,.06,0],[.4,-3.15,-.2,-2.7,.35,-.14,-.18,.09,0],[.5,-2.9,-.15,-2.4,.3,-.1,-.12,.04,0],[.62,0,0,0,0,0,0,0,0]]},
+  lv:{T:.58,k:[[0,0,0,0,0,0,0,0,0],[.12,-1.15,.75,-1.15,-.75,0,.28,-.26,.8],[.3,-1.2,.8,-1.2,-.8,0,.3,-.28,.8],[.42,-.7,-.7,-.7,.7,0,-.05,.04,0],[.58,0,0,0,0,0,0,0,0]]},
+  vd:{T:.42,k:[[0,0,0,0,0,0,0,0,0],[.12,-1.2,-.1,-2.6,.2,.15,-.05,-.04,.3],[.26,-1.55,-.08,-1.1,-.9,-.35,.08,-.06,.3],[.42,0,0,0,0,0,0,0,0]]}};
 function nkCastPose(o){const C=o.nkCast;if(!C)return;const D=NK_CP[C.k],t=performance.now()/1000-C.t0;if(!D||t>D.T){o.nkCast=null;return;}
   let a=D.k[0],b=D.k[D.k.length-1];for(let i=0;i<D.k.length-1;i++)if(t>=D.k[i][0]&&t<=D.k[i+1][0]){a=D.k[i];b=D.k[i+1];break;}
-  const u=clamp((t-a[0])/Math.max(1e-3,b[0]-a[0]),0,1),e=b[9]===1?u*u*u:b[9]===2?1-(1-u)*(1-u):nkSm(u),v=j=>lerp(a[j],b[j],e);
-  o.armR.rotation.x+=v(1);o.armR.rotation.z+=v(2);o.armL.rotation.x+=v(3);o.armL.rotation.z+=v(4);o.b.rotation.y+=v(5);o.b.rotation.x+=v(6);o.b.position.y+=v(7);
-  const lg=v(8);if(lg>0&&o.legs){o.legs[0].rotation.x-=.5*lg;o.legs[1].rotation.x+=.35*lg;}o.b.updateWorldMatrix(true,true);}
+  const e=nkSm((t-a[0])/Math.max(1e-3,b[0]-a[0])),v=j=>lerp(a[j],b[j],e);
+  const q=.4;o.armR.rotation.x+=v(1)*q;o.armR.rotation.z+=v(2)*q;o.armL.rotation.x+=v(3)*q;o.armL.rotation.z+=v(4)*q;o.b.rotation.y+=v(5)*q;o.b.rotation.x+=v(6)*q;o.b.position.y+=v(7)*q;   // toned down (user: small casts)
+  const lg=v(8)*q;if(lg>0&&o.legs){o.legs[0].rotation.x-=.5*lg;o.legs[1].rotation.x+=.35*lg;}o.b.updateWorldMatrix(true,true);}
 function nkCastStart(id,k){const o=PM3.get(id);if(o)o.nkCast={k,t0:performance.now()/1000};}
 function nkArrowTip(B,V){V.arrow.updateMatrixWorld(true);return V.arrow.userData.glow.getWorldPosition(new THREE.Vector3());}
 // stretch the shaft only; head, fins, glow keep their shape at the tip/tail

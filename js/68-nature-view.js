@@ -554,7 +554,7 @@ function natHandGearTick(o,show,dt,now){
 }
 function natureCharacter(o,p,now,dt,detail=true){
   const native=getKit(p.id).path===NATUREP;
-  natHandGearTick(o,native&&p.al,dt,now);
+  natHandGearTick(o,false,dt,now);   // bow kit: no whip-era thorn weave / palm light on the left arm (user 2026-12-07)
   if(native&&p.sh&&p.al&&!p.dn){
     if(!o.natShield)o.natShield=natShieldMake(o);
     o.natShield.visible=true;o.shield.visible=false;
