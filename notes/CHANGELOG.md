@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-06 arena-test v2: 104×68 m for 5v5/6v6, breakable wooden barricades + crates, no spawn high ground, neutral colours, 180°-turned halves.
 - 2026-12-06 Smooth movement round 3: W ledge pull-up = fast vault higher over the lip; arena-test tournament look (patterned concrete, team colours, yellow grab lips, banners).
 - 2026-12-06 Smooth movement round 2 (branch smooth-movement): new Dash 1 roll (crouch, shoulder roll ~0.45 s, crouch, stand; robe wraps in; no class dash VFX), flip back to the approved 12-05 version (+ redirect), weapon on the back while hanging, robe hem kicks toward the walk direction.
 - 2026-12-06 Smooth movement round 1 (branch smooth-movement, PREFIX v148): ledge grab (hang / W pull / jump yank / shimmy), Dash 1 roll, Dash 2 higher flip + redirect, hard-landing slow, locomotion (move-direction legs, lean, turn shuffle, landing soak), camera reactions (CAMFX), graybox map arena-test.

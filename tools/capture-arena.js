@@ -7,9 +7,9 @@ HL.step(30);
 const images={},T=WD.THREE;
 const shot=(name,pos,look)=>{WD.camHook=c=>{c.position.set(...pos);c.lookAt(...look);};HL.step(2);images['arena_'+name]=HL.snap(960).toDataURL('image/jpeg',.85);};
 // world: map centre = (0,0,0), x east, z south, 1 unit = 1 m
-shot('top',[0,58,14],[0,0,0]);
-shot('red',[-38,14,0],[-6,1,0]);
-shot('mid',[-14,9,-18],[4,1.5,2]);
-shot('ledge',[0,4,-12],[0,1.8,-18]);
+shot('top',[0,88,22],[0,0,0]);
+shot('red',[-56,16,0],[-14,1,0]);
+shot('mid',[-22,12,-26],[2,1.5,4]);
+shot('ledge',[-10,7,10],[4,1.5,-4]);
 WD.camHook=null;
 return {info:HL.info(),map:WD.G.map,images};
