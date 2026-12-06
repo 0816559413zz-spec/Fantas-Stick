@@ -263,3 +263,11 @@ ref: `designs/light_ref/ult_god_ref.webp` (ร่างทองเรือง�
 - New in the ult: hold right click = cross arms in an X on the chest (can't shoot); the duo below gets a full-body hexagon shield: −70% damage, but the 70% part only covers 100 damage; minimal bar (no number) while up; winks in fast, fades out. Break: strong jolt + stunned 2 s, then normal pose; the shield icon goes dark and can't be used again this ult (user: no cooldown).
 - Round 2 (user 2026-11-25): the X must animate (arms travel in, head bows), chest crystal glows, thin hexagon patches pop at a few spots around the god form (like the old fire shield). Floating legs must not walk. Cloak stuck out stiff when floating fast → less cloth wind while floating.
 - **Shield back (user 2026-11-25):** "radiance is so suck at surviving" → Crystal Aegis on again for Radiance only (others stay off except Frost), less health 50 / 80 / 120 (1/2/3 crystals). Blocks projectiles and melee from the front; players walk through it. No ragdoll/push.
+
+## สกิลใหม่แทน Sanctum Crystal — ลูกแสงดูดกระสุน (ผู้ใช้ 2026-12-07, กำลังออกแบบ)
+- ผู้ใช้: เอาการฮีลของ Radiance ออก → Sanctum Crystal ทำอย่างอื่น ("maybe the lighting orb kinda big as shield absord projectile")
+- **ลูกแสงใหญ่ลอยหน้าตัวเรา** (หันตามที่เล็ง) ดูดกระสุนศัตรูที่ชน
+- กระสุนที่ผ่านใกล้ ๆ **โค้งเข้าหาลูกแสงนิดหน่อย** ("curve to orb but no much")
+- **ดูดได้สูงสุด 100 ดาเมจ** • ระเบิดแรงตามที่ดูดมา ("explode along to projectile receive max is 100")
+- จบ: **โยนขึ้นเหนือหัว → หน่วงนิด → ระเบิด → เศษแสงตกลงมาจากข้างบน** ("throw up above ur head and it will delay abit then boom explode and shard from above")
+- ยังต้องถาม: ลูกแสงอยู่นานเท่าไหร่ / โยนเมื่อไหร่ (กดซ้ำ / เต็ม 100 / หมดเวลา) • เศษตกใส่ไหน (รอบตัว / ที่เล็ง / ไล่ศัตรู) ดาเมจรวม • เดินช้าตอนถือไหม • คูลดาวน์ • ชื่อ • Ragdoll
