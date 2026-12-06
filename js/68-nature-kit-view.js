@@ -56,7 +56,8 @@ function nkGlobalTick(dt){NKV.t+=dt;
 // =====================================================================
 //  Bow pose + forms (called from natBowView every frame)
 // =====================================================================
-const NKP={cp:{r:[-1.15,-1.0],l0:[-.3,.15],l1:[-.75,1.2],fl:[.25,1.5],tw:.22},pull:.62,cant:-.5,hold:[-.52,1.42,.78],yaw:-.85,roll:-.45,armR:[-1.25,.38],armL0:[-1.42,-.32],armL1:[-1.2,-.92],twist:-.42,lean:.06};
+const _nkPq=new THREE.Quaternion(),_nkPq2=new THREE.Quaternion(),_nkPe=new THREE.Euler(),_nkPy=new THREE.Vector3(0,1,0);
+const NKP={face:.5,cp:{r:[-1.15,-1.0],l0:[-.3,.15],l1:[-.75,1.2],fl:[.25,1.5],tw:.22},pull:.62,cant:-.5,hold:[-.52,1.42,.78],yaw:-.85,roll:-.45,armR:[-1.25,.38],armL0:[-1.42,-.32],armL1:[-1.2,-.92],twist:-.42,lean:.06};
 let NK_TUNE=null;
 const _nkV7=new THREE.Vector3(),_nkQ5=new THREE.Quaternion(),_nkV4=new THREE.Vector3(),_nkV5=new THREE.Vector3(),_nkV6=new THREE.Vector3(),_nkQ2=new THREE.Quaternion(),_nkQ3=new THREE.Quaternion(),_nkQ4=new THREE.Quaternion();
 // glowing bead vines: left hand -> string nock (the caster draws the floating bow with magic)
@@ -146,16 +147,23 @@ function nkBowPose(o,p,B,dt,now){
   const spring=sinceShot<.5?Math.exp(-sinceShot*9)*Math.cos(sinceShot*42)*(V.shotK||0):0,flex=clamp(k*w,0,1)-spring,fy=1-.08*flex,fx=1+.28*flex;
   B.g.quaternion.copy(V.bq).premultiply(rq);B.g.scale.set(s0*fy*(NB_HOLD.dx||1)*fx,s0*fy,s0*fy);
   B.g.updateMatrix();_nkV2.set(.09,0,0).applyMatrix4(B.g.matrix).sub(B.g.position);B.g.position.copy(V.bp).add(RC).sub(_nkV2);
-  // caster pose (simple, clear): right arm reaches out to the floating bow, palm toward it; left hand rests, or pulls back to the chest
-  // while charging; BA = small push of the right hand per shot; CA release = left hand flings open behind, right hand pushes
-  if(w>.001){const P=H.cp;
-    let rX=P.r[0]-pt*.5,rZ=P.r[1],lX=lerp(P.l0[0],P.l1[0],V.cak*k),lZ=lerp(P.l0[1],P.l1[1],V.cak*k),tw=P.tw*(.6+.4*V.cak*k),ln=-.08*V.cak*k;
-    if(sinceShot<.45){const f=V.shotF||0,r=sinceShot<.05?sinceShot/.05:Math.exp(-(sinceShot-.05)*(f===2?7:14));
-      rX+=-.28*r;if(f>=1){lX=lerp(lX,P.fl[0],r);lZ=lerp(lZ,P.fl[1],r);tw+=-.18*r;ln+=.06*r;}}
-    o.armR.rotation.x=lerp(o.armR.rotation.x,rX,w);o.armR.rotation.z=lerp(o.armR.rotation.z,rZ,w);
+  // caster pose v1 + facing (user 2026-12-07): right arm POINTS straight at the target, body turns side-on (right shoulder
+  // leads), head stays on the target. Left hand rests, pulls to the chest on charge, flings open behind on a CA release.
+  // Shot timing: 30 ms snap forward, overshoot, settle (BA small, CA big); body whips back then settles.
+  if(w>.001){const P=H.cp,c=V.cak*k;
+    let lX=lerp(P.l0[0],P.l1[0],c),lZ=lerp(P.l0[1],P.l1[1],c),yaw=NKP.face+.12*c,ln=.05-.06*c,jab=0,ext=0;
+    if(sinceShot<.6){const f=V.shotF||0,t=sinceShot,big=f===2?1:f===1?.7:.4;
+      jab=(t<.03?(t/.03)**2:Math.exp(-(t-.03)*9)*Math.cos((t-.03)*14))*big;
+      const t2=Math.max(0,t-.03),fol=(t2<.05?t2/.05:Math.exp(-(t2-.05)*(f===2?6:11)))*big;
+      if(f>=1){lX=lerp(lX,P.fl[0],fol);lZ=lerp(lZ,P.fl[1],fol);}yaw-=.22*fol;ln+=.07*jab;ext=fol;}
+    o.b.rotation.y=lerp(o.b.rotation.y,yaw,w);o.b.rotation.x+=ln*w;
+    // point arm: aim direction in o.g space -> body space (undo the body yaw), straight elbow
+    _nkPq.setFromEuler(_nkPe.set(-Math.PI/2-pt-.06*jab,0,0));_nkPq2.setFromAxisAngle(_nkPy,-o.b.rotation.y+.05*jab);
+    _nkPq.premultiply(_nkPq2);o.armR.quaternion.slerp(_nkPq,w);
     o.armL.rotation.x=lerp(o.armL.rotation.x,lX,w);o.armL.rotation.z=lerp(o.armL.rotation.z,lZ,w);
-    o.b.rotation.y+=tw*w;o.b.rotation.x+=ln*w;
-    o.b.updateWorldMatrix(true,true);}
+    o.natFaL=Math.max(o.natFaL||0,(.45*c*(1-ext))*w);   // left elbow folds as it pulls to the chest
+    o.b.updateWorldMatrix(true,true);
+    if(o.fileModel&&typeof readyHeadPose==='function')readyHeadPose(o,w,o.isMe,null);}   // head on the target
   // energy vines from the left hand to the nock while pulling (CA / Verdant strong, BA faint)
   nkVines(o,B,V,w,k,ts);
   // --- string: nock sits on the bow's own aim line (local y 0), pulled straight back; tiny quick shiver on release only ---

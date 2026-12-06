@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-07 Nature: when shooting the caster points straight at the target, turns side-on and keeps looking at the target; shots snap forward and settle.
 - 2026-12-07 Nature: shooting pose back to the earlier version; no more thorn wrap on the left arm.
 - 2026-12-07 Nature: lively shooting pose on the old Nature stance — guard arm across the chest, the other arm pulls in on the draw and whips out to point on release; skill casts snap and settle.
 - 2026-12-07 Nature: the floating bow kicks back on each shot and moves on skill casts; a charged shot wraps the arrow in swirling wind and twinkles when full.
