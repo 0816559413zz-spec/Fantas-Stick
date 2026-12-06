@@ -134,8 +134,19 @@ Sonic Boom: ตอนชาร์จกล้องค่อยๆ ถอยอ�
 - ลิงก์/ไฟล์: `/shots/motion_ucam_wind.gif`
 - ลิงก์/ไฟล์: `/shots/motion_ucam_earth.gif`
 - ลิงก์/ไฟล์: `/shots/motion_ucam_light.gif`
+- รูป: `img/r226-nk-mark.jpg`
+- รูป: `img/r226-nk-floatbow_game.gif`
+- รูป: `img/r226-nk-floatbow_side.gif`
+- รูป: `img/r226-nk-cahit.gif`
+- รูป: `img/r226-nk-bahit.gif`
+- รูป: `img/r226-nk-vd.gif`
+- รูป: `img/r226-nk-tr.gif`
+- รูป: `img/r226-nk-lv.gif`
+- รูป: `img/r226-nk-tlgame.gif`
+- รูป: `img/r226-nk-tlboom.gif`
+- รูป: `img/r226-nk-mark.gif`
 
-> **Claude ตอบ:** ทำแล้ว รอดู
+> **Claude ตอบ:** รอบ 2: ธนูลอยเอง (ไม่ถือ) ห่างตัว / BA เอียงซ้ายขวา คันโค้ง+ดีด / CA หมุนควง + เส้นแสงจากมือ / ต้นไม้งอกจากราก เหนือหัว กล้องถอย บินเร็ว ระเบิดหนัก / มาร์คระเบิดแรงขึ้น
 
 ## #226 Nature: ชุดสกิลธนูใหม่ทั้งหมด (BA, ง้าง, มาร์ค, 5 สกิล)
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Skill • สาย/ส่วน: Nature

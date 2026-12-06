@@ -4654,15 +4654,27 @@
    "who": "Wind, Earth, Light",
    "status": "wait",
    "created": "2026-12-02T17:00:00",
-   "updated": "2026-12-02T17:00:00",
-   "imgs": [],
+   "updated": "2026-12-07T23:59:00",
+   "imgs": [
+    "img/r226-nk-mark.jpg",
+    "img/r226-nk-floatbow_game.gif",
+    "img/r226-nk-floatbow_side.gif",
+    "img/r226-nk-cahit.gif",
+    "img/r226-nk-bahit.gif",
+    "img/r226-nk-vd.gif",
+    "img/r226-nk-tr.gif",
+    "img/r226-nk-lv.gif",
+    "img/r226-nk-tlgame.gif",
+    "img/r226-nk-tlboom.gif",
+    "img/r226-nk-mark.gif"
+   ],
    "links": [
     "/shots/motion_ucam_wind.gif",
     "/shots/motion_ucam_earth.gif",
     "/shots/motion_ucam_light.gif"
    ],
    "feedback": "",
-   "reply": "ทำแล้ว รอดู"
+   "reply": "รอบ 2: ธนูลอยเอง (ไม่ถือ) ห่างตัว / BA เอียงซ้ายขวา คันโค้ง+ดีด / CA หมุนควง + เส้นแสงจากมือ / ต้นไม้งอกจากราก เหนือหัว กล้องถอย บินเร็ว ระเบิดหนัก / มาร์คระเบิดแรงขึ้น"
   },
   {
    "id": 227,

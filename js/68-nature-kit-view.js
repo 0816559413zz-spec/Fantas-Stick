@@ -11,7 +11,7 @@
 //    above-right, tilts roots-first to the aim, flies, bursts (wood chips, leaves, ring, root spikes).
 // =====================================================================
 const NKV={lp:[],leaves:[],fx:[],marks:new Map(),trees:new Map(),t:0,tex:null};
-const NK_TREE_MODEL='nature_ult_tree_branches_v1',NK_TREE_H=4.2,NK_TREE_S=NK_TREE_H/27;
+const NK_TREE_MODEL='nature_ult_tree_branches_v1',NK_TREE_H=6,NK_TREE_S=NK_TREE_H/27;
 const _nkV1=new THREE.Vector3(),_nkV2=new THREE.Vector3(),_nkV3=new THREE.Vector3(),_nkQ=new THREE.Quaternion(),_nkE=new THREE.Euler();
 const nkW=(x,y,h,v=new THREE.Vector3())=>v.set(tx(x),h+GY(x,y),tz(y));
 const nkSm=t=>{t=clamp(t,0,1);return t*t*(3-2*t);},nkOut=t=>{t=clamp(t,0,1);return 1-(1-t)**3;},nkBack=t=>{t=clamp(t,0,1);const u=t-1;return 1+2.4*u*u*u+1.4*u*u;};
@@ -56,57 +56,87 @@ function nkGlobalTick(dt){NKV.t+=dt;
 // =====================================================================
 //  Bow pose + forms (called from natBowView every frame)
 // =====================================================================
-const NKP={hold:[-.52,1.42,.78],yaw:-.85,roll:-.45,armR:[-1.5,-.08],armL0:[-1.42,-.32],armL1:[-1.2,-.92],twist:-.42,lean:.06};
+const NKP={pull:.62,cant:-.5,hold:[-.52,1.42,.78],yaw:-.85,roll:-.45,armR:[-1.25,.38],armL0:[-1.42,-.32],armL1:[-1.2,-.92],twist:-.42,lean:.06};
 let NK_TUNE=null;
+const _nkV4=new THREE.Vector3(),_nkV5=new THREE.Vector3(),_nkV6=new THREE.Vector3(),_nkQ2=new THREE.Quaternion(),_nkQ3=new THREE.Quaternion(),_nkQ4=new THREE.Quaternion();
+// glowing bead vines: left hand -> string nock (the caster draws the floating bow with magic)
+function nkVines(o,B,V,w,k,ts){const on=w>.3&&k>.08;
+  if(!V.vines){V.vines=[];for(let j=0;j<2;j++){const row=[];for(let i=0;i<9;i++){const s=nkGlow(i%3?'#7dff8a':'#d8ff9a',.12,.8);s.visible=false;o.g.add(s);row.push(s);}V.vines.push(row);}}
+  if(!on){V.vines.forEach(r=>r.forEach(s=>s.visible=false));return;}
+  const a=o.armL;a.updateWorldMatrix(true,false);const Hd=_nkV1.set(0,-.6,0);a.localToWorld(Hd);o.g.worldToLocal(Hd);
+  B.g.updateMatrixWorld(true);const Nk=_nkV2.set(NB_NOCK[0][0]-NKP.pull*k*w,0,0);B.g.localToWorld(Nk);o.g.worldToLocal(Nk);
+  const strong=(V.cak||0)>.5,op=(strong?.9:.45)*Math.min(1,(k-.08)*4);
+  V.vines.forEach((row,j)=>row.forEach((s,i)=>{const u=(i+((ts*2.2+j*.5)%1)/1)/row.length;const P=_nkV3.copy(Hd).lerp(Nk,u);
+    const sw=Math.sin(u*Math.PI)*(.18+.06*Math.sin(ts*5+j*3));P.y+=sw*(j?1:-.6);P.x+=Math.sin(u*Math.PI*2+ts*4+j)*.06;
+    s.position.copy(P);s.visible=true;s.material.opacity=op*Math.sin(u*Math.PI)**.5;s.scale.setScalar((strong?.16:.1)*(.7+.5*Math.sin(ts*12+i+j*2)));}));}
 function nkBowPose(o,p,B,dt,now){
   if(!NKV.pre){NKV.pre=1;fxMeshLoad(NK_TREE_MODEL);nkTex();}
   const N=p.nk||null,draw=N?N[0]/100:0,vd=N&&N[1]>0,tr=N&&N[2]>0,tl=N?N[4]:0;
-  const V=o.nkv||(o.nkv={w:0,k:0,shotT:-9,full:0,trK:0,vdK:0,ext:null,arrow:null,str:0,rel:0});
+  const V=o.nkv||(o.nkv={w:0,k:0,shotT:-9,full:0,trK:0,vdK:0,ext:null,arrow:null,str:0,rel:0,pt:0,shotF:0});
+  V.pt+=((N&&N[7]?N[7]/100:0)-V.pt)*Math.min(1,dt*14);const pt=V.pt;
+  V.swK=(V.swK||0)+(((performance.now()/1000-V.shotT)<.6?(V.sw||0):0)-(V.swK||0))*Math.min(1,dt*9);   // left/right swing per shot
   const ts=performance.now()/1000,sinceShot=ts-V.shotT;
   // target draw amount: right click draw / Verdant ready = full / BA spam = re-nock between shots
   let want=0,aim=0;
   if(draw>0){want=draw;aim=1;}else if(vd){want=1;aim=1;}
-  else if(sinceShot<.55){aim=1;want=sinceShot<.07?0:Math.min(.5,(sinceShot-.07)/.14*.5);}
+  else if(sinceShot<.6){aim=1;want=sinceShot<.05?0:Math.min(.8,(sinceShot-.05)/.11*.8);}
   if(tl)aim=0;
   V.w+=(aim-V.w)*Math.min(1,dt*(aim?16:7));
-  V.k+=(want-V.k)*Math.min(1,dt*(want<V.k?40:14));
+  V.k+=(want-V.k)*Math.min(1,dt*(want<V.k?60:draw>0||vd?14:30));
   // forms
   V.trK+=((tr?1:0)-V.trK)*Math.min(1,dt*6);V.vdK+=((vd?1:0)-V.vdK)*Math.min(1,dt*8);
   const full=Math.max(V.k>.985?1:0,V.vdK);
   if(full>.5&&!V.full){V.full=1;nkFullFlash(o,B,tr);}else if(full<.5)V.full=0;
-  // --- placement ---
-  const w=nkSm(V.w),H=NKP;
+  // --- placement: the bow FLOATS (nobody holds it; user 2026-12-07). Idle = hovers by the right shoulder facing the camera;
+  // aiming = glides to the front-right and turns so the arrow line lies in the bow, pointing at the aim (pitch too).
+  const w=nkSm(V.w),H=NKP,k=V.k,cak=(draw>0||vd)?1:0;V.cak=(V.cak||0)+(cak-(V.cak||0))*Math.min(1,dt*6);
+  const s0=B.g.scale.y*(1+.18*V.trK);
+  // hover life (always): bob + drift + small wobble
+  const bob=_nkV4.set(.03*Math.sin(ts*1.3),.07*Math.sin(ts*2.1),.03*Math.sin(ts*1.7+1));
+  // spot (o.g space, -x = character's right)
+  const spot=_nkV5.set(lerp(-1.55,lerp(-1.25,-1.05,V.cak),w),lerp(1.55,lerp(1.6,1.9,V.cak),w),lerp(.25,lerp(1.35,1.7,V.cak),w)).add(bob);   // farther from the caster (user 2026-12-07)
+  // orientation: idle (plane faces the camera, slight lean) -> aim (yaw 90°, cant on the aim axis, aim pitch)
+  _nkE.set(.05*Math.sin(ts*1.9),0,.14+.05*Math.sin(ts*1.4),'YXZ');const qI=_nkQ2.setFromEuler(_nkE);
+  _nkE.set(H.cant,-Math.PI/2,0,'YXZ');const qA=_nkQ3.setFromEuler(_nkE);_nkQ.setFromAxisAngle(_nkV3.set(1,0,0),-pt);qA.premultiply(_nkQ);
+  const qT=_nkQ4.copy(qI).slerp(qA,w);
+  // release: recoil back along the aim + roll (BA: tilt left / right in turn; full CA: one whole twirl round the aim axis)
+  const ad=_nkV6.set(0,Math.sin(pt),Math.cos(pt));
+  if(sinceShot<.6){const f=V.shotF||0,RT=f===2?.55:.3,u=Math.min(1,sinceShot/RT);
+    const back=(f===2?.55:f===1?.3:.16)*Math.exp(-sinceShot*(f===2?7:11))*Math.sin(Math.min(1,sinceShot/.05)*Math.PI/2);spot.addScaledVector(ad,-back);spot.y+=back*.25;
+    const roll=f===2?Math.PI*2*nkOut(u):(V.sw||1)*.42*Math.sin(Math.min(1,sinceShot/.06)*Math.PI/2)*Math.exp(-sinceShot*5);
+    _nkQ.setFromAxisAngle(_nkV3.copy(ad),roll);qT.premultiply(_nkQ);}
+  // near-full CA: tremble
+  if(V.cak>.5&&k>.85){spot.x+=(Math.random()-.5)*.012;spot.y+=(Math.random()-.5)*.012;}
+  // follow smoothly (grip point = spot)
+  if(!V.bp){V.bp=spot.clone();V.bq=qT.clone();}
+  const fk=1-Math.exp(-dt*(w>.5?16:7));V.bp.lerp(spot,fk);V.bq.slerp(qT,1-Math.exp(-dt*(sinceShot<.6?30:w>.5?14:6)));
+  // limb flex: string pulled = limbs bend; release = damped spring
+  const spring=sinceShot<.5?Math.exp(-sinceShot*9)*Math.cos(sinceShot*42)*(V.shotK||0):0,flex=clamp(k*w,0,1)-spring,fy=1-.08*flex,fx=1+.28*flex;
+  B.g.quaternion.copy(V.bq);B.g.scale.set(s0*fy*(NB_HOLD.dx||1)*fx,s0*fy,s0*fy);
+  B.g.updateMatrix();_nkV2.set(.09,0,0).applyMatrix4(B.g.matrix).sub(B.g.position);B.g.position.copy(V.bp).sub(_nkV2);
+  // caster: right hand reaches out to command the bow, left hand pulls in the air with the string, body twist / lean
   if(w>.001){
-    o.armR.rotation.x=lerp(o.armR.rotation.x,H.armR[0],w);o.armR.rotation.z=lerp(o.armR.rotation.z,H.armR[1],w);
-    const k=V.k;
-    o.armL.rotation.x=lerp(o.armL.rotation.x,lerp(H.armL0[0],H.armL1[0],k),w);o.armL.rotation.z=lerp(o.armL.rotation.z,lerp(H.armL0[1],H.armL1[1],k),w);
-    o.b.rotation.y+=H.twist*w*(.6+.4*k);o.b.rotation.x+=H.lean*w;
-    // recoil kick after a shot
-    if(sinceShot<.25){const r=1-sinceShot/.25;o.armR.rotation.x+=-.12*r*r;o.b.rotation.x-=.05*r*r;}
-    o.b.updateWorldMatrix(true,true);
-    // bow grip at the right hand, bulge toward the aim
-    const arm=o.armR;arm.updateWorldMatrix(true,false);_nkV1.set(0,-.62,0);arm.localToWorld(_nkV1);o.g.worldToLocal(_nkV1);
-    const sc=B.g.scale,s0=sc.y*(1+.18*V.trK);
-    const ry=lerp(B.g.rotation.y,H.yaw,w),rz=lerp(B.g.rotation.z,H.roll,w),rx=lerp(B.g.rotation.x,0,w);
-    B.g.rotation.set(rx,ry,rz,'YXZ');B.g.scale.set(s0*(NB_HOLD.dx||1),s0,s0);
-    B.g.updateMatrix();_nkV2.set(.09,0,0).applyMatrix4(B.g.matrix).sub(B.g.position);   // grip offset in o.g space
-    const idle=B.g.position.clone();
-    B.g.position.set(_nkV1.x-_nkV2.x,_nkV1.y-_nkV2.y,_nkV1.z-_nkV2.z).lerp(idle,1-w);
-  }else if(V.trK>.01){const s0=B.g.scale.y*(1+.18*V.trK);B.g.scale.set(s0*(NB_HOLD.dx||1),s0,s0);}
-  // --- string: middle point follows the left hand while drawn ---
-  const S=B.str.geometry.attributes.position;let mx=NB_NOCK[0][0],my=0;
-  if(w>.05){const a=o.armL;a.updateWorldMatrix(true,false);_nkV1.set(0,-.6,0);a.localToWorld(_nkV1);B.g.updateMatrixWorld(true);B.g.worldToLocal(_nkV1);
-    const pull=clamp(-(_nkV1.x-NB_NOCK[0][0]),0,.62)*V.k;mx=lerp(NB_NOCK[0][0],NB_NOCK[0][0]-Math.max(pull,.42*V.k),w);my=clamp(_nkV1.y,-.2,.2)*V.k*w;}
-  // string snap after release (quick wobble)
-  V.rel=Math.max(0,V.rel-dt);const wob=V.rel>0?Math.sin(V.rel*90)*.05*V.rel/.2:0;
-  S.setXYZ(1,mx+wob,my,0);S.needsUpdate=true;
-  // --- arrow on the string ---
+    o.armR.rotation.x=lerp(o.armR.rotation.x,H.armR[0]-pt*.8,w);o.armR.rotation.z=lerp(o.armR.rotation.z,H.armR[1],w);
+    o.armL.rotation.x=lerp(o.armL.rotation.x,lerp(H.armL0[0],H.armL1[0],k)-pt*.6,w);o.armL.rotation.z=lerp(o.armL.rotation.z,lerp(H.armL0[1],H.armL1[1],k),w);
+    o.b.rotation.y+=H.twist*w*(.5+.4*k)+.05*V.swK*w;o.b.rotation.x+=H.lean*w-.1*k*w;
+    const RT=V.shotF===2?.42:.22;
+    if(sinceShot<RT){const u=sinceShot/RT,r=u<.18?u/.18:1-(u-.18)/.82,e=r*r*(V.shotF===2?1:V.shotF===1?.6:.35);
+      o.armL.rotation.x+=-.4*e;o.armL.rotation.z+=-.7*e;o.armR.rotation.x+=-.2*e;o.b.rotation.x-=.16*e;o.b.rotation.y+=-.22*e;o.b.position.z-=.12*e;}
+    o.b.updateWorldMatrix(true,true);}
+  // energy vines from the left hand to the nock while pulling (CA / Verdant strong, BA faint)
+  nkVines(o,B,V,w,k,ts);
+  // --- string: nock sits on the bow's own aim line (local y 0), pulled straight back; tiny quick shiver on release only ---
+  const S=B.str.geometry.attributes.position,mx=NB_NOCK[0][0]-NKP.pull*V.k*w;
+  const wob=sinceShot<.12?Math.sin(sinceShot*120)*.025*(1-sinceShot/.12):0;
+  S.setXYZ(1,mx+wob,0,0);S.needsUpdate=true;
+  // --- arrow on the string: nock -> grip = the aim line ---
   const showArrow=w>.3&&V.k>.18;
   if(!V.arrow){V.arrow=nkArrowModel(1.0,'#9dffb0',true);o.g.add(V.arrow);}
   V.arrow.visible=showArrow;
-  if(showArrow){const L=1.5+.5*full;B.g.updateMatrixWorld(true);_nkV1.set(mx+wob,my,0);B.g.localToWorld(_nkV1);o.g.worldToLocal(_nkV1);   // nock on the string, arrow straight at the aim (o.g +z)
-    V.arrow.position.copy(_nkV1);V.arrow.rotation.set(-(o.nkPitch||0),0,0);V.arrow.scale.set(1.3,1.3,L);
-    const hm=V.arrow.userData.head;hm.material.color.copy(hdr(full>.5?'#fff6c0':'#bfffc8',1.6+2*full));V.arrow.userData.glow.material.opacity=.4+.6*full;V.arrow.userData.glow.scale.setScalar(.18+.25*full+.05*Math.sin(ts*30));}
+  if(showArrow){const AS=1.4+1.2*V.k*(draw>0||vd?1:.3);B.g.updateMatrixWorld(true);_nkV1.set(mx,0,0);B.g.localToWorld(_nkV1);o.g.worldToLocal(_nkV1);
+    _nkV2.set(.09,0,0);B.g.localToWorld(_nkV2);o.g.worldToLocal(_nkV2);_nkV2.sub(_nkV1);const L=Math.max(.6,_nkV2.length()+.35+.25*full);_nkV2.normalize();
+    V.arrow.position.copy(_nkV1);V.arrow.quaternion.setFromUnitVectors(_nkV3.set(0,0,1),_nkV2);nkArrowFit(V.arrow,L,AS);
+    const hm=V.arrow.userData.head;hm.material.color.copy(hdr(full>.5?'#fff6c0':'#bfffc8',1.6+2*full));V.arrow.userData.glow.material.opacity=.4+.6*full;V.arrow.userData.glow.scale.setScalar(.2+.35*V.k+.5*full+.06*Math.sin(ts*30));}
   // --- aura (draw charge / Verdant / Thornrush) ---
   const aura=Math.max(V.k*w,V.vdK);
   B.hull.scale.setScalar(1+.05*aura+.04*V.trK);B.mats[2].opacity=.28+.45*aura+.2*V.trK+.06*Math.sin(ts*14)*aura;
@@ -134,7 +164,9 @@ function nkCastPose(o){const C=o.nkCast;if(!C)return;const D=NK_CP[C.k],t=perfor
   o.armR.rotation.x+=v(1);o.armR.rotation.z+=v(2);o.armL.rotation.x+=v(3);o.armL.rotation.z+=v(4);o.b.rotation.y+=v(5);o.b.rotation.x+=v(6);o.b.position.y+=v(7);
   const lg=v(8);if(lg>0&&o.legs){o.legs[0].rotation.x-=.5*lg;o.legs[1].rotation.x+=.35*lg;}o.b.updateWorldMatrix(true,true);}
 function nkCastStart(id,k){const o=PM3.get(id);if(o)o.nkCast={k,t0:performance.now()/1000};}
-function nkArrowTip(B,V){V.arrow.updateMatrixWorld(true);return _nkV3.set(0,0,1.05).applyMatrix4(V.arrow.matrixWorld).clone();}
+function nkArrowTip(B,V){V.arrow.updateMatrixWorld(true);return V.arrow.userData.glow.getWorldPosition(new THREE.Vector3());}
+// stretch the shaft only; head, fins, glow keep their shape at the tip/tail
+function nkArrowFit(a,L,t){const u=a.userData,l0=u.len||1;a.scale.setScalar(1);u.shaft.scale.set(t,L/l0,t);u.shaft.position.z=L/2;u.head.scale.setScalar(t);u.head.position.z=L+.06*t;u.glow.position.z=L+.04*t;u.fins.forEach(f=>f.scale.setScalar(.55*t));}
 function nkFullFlash(o,B,tr){B.g.updateMatrixWorld(true);const P=_nkV1.set(.05,0,0).applyMatrix4(B.g.matrixWorld).clone();
   const g=nkGlow(tr?'#ffe38a':'#c8ffcf',.2,1);g.position.copy(P);scene.add(g);
   nkFx(.32,k=>{g.scale.setScalar(.4+3.2*nkOut(k));g.material.opacity=1-k;},()=>nkDispose(g));
@@ -160,24 +192,28 @@ function nkThornForm(B,k,dt,ts){
 function nkArrowModel(len,col,onBow){const g=new THREE.Group();
   const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,len,6),new THREE.MeshBasicMaterial({color:hdr(col,1.5),toneMapped:false}));shaft.rotation.x=Math.PI/2;shaft.position.z=len/2;g.add(shaft);
   const head=new THREE.Mesh(new THREE.ConeGeometry(.045,.16,6),new THREE.MeshBasicMaterial({color:hdr('#e8ffe8',2),toneMapped:false}));head.rotation.x=Math.PI/2;head.position.z=len+.06;g.add(head);
-  const T=nkTex();for(const s of [-1,1]){const f=new THREE.Mesh(T.geo,T.M.neon);f.scale.set(.55,.55,.55);f.position.set(s*.03,0,.08);f.rotation.set(Math.PI/2,0,s*.9);g.add(f);}
+  const T=nkTex(),fins=[];for(const s of [-1,1]){const f=new THREE.Mesh(T.geo,T.M.neon);f.scale.set(.55,.55,.55);f.position.set(s*.03,0,.08);f.rotation.set(Math.PI/2,0,s*.9);g.add(f);fins.push(f);}
   const glow=nkGlow('#b6ffbf',.2,.6);glow.position.z=len+.04;g.add(glow);
-  g.userData={head,glow,shaft};g.traverse(q=>q.frustumCulled=false);return g;}
+  g.userData={head,glow,shaft,fins,len};g.traverse(q=>q.frustumCulled=false);return g;}
 // makeProj hook (js/35): arrow types
 function nkArrowMesh(o,t){const big=t==='nkca',mid=t==='nkcp',L=big?1.5:mid?1.2:.95;
-  const a=nkArrowModel(L,big?'#d8ffb0':'#8dff9e');a.position.z=-L*.5;a.scale.setScalar(big?1.6:mid?1.25:1);o.g.add(a);o.nkA=a;o.fileModel=a;
+  const a=nkArrowModel(L,big?'#d8ffb0':'#8dff9e');a.position.z=-L*.5;a.scale.setScalar(big?2.3:mid?1.6:1.15);o.g.add(a);o.nkA=a;o.fileModel=a;
   if(big){o.nkSp=[];for(let i=0;i<3;i++){const l=new THREE.Mesh(nkTex().geo,nkTex().M.gold);l.frustumCulled=false;o.g.add(l);o.nkSp.push(l);}
     const g=nkGlow('#fff2b0',1.4,.85);g.position.z=L*.5;o.g.add(g);o.nkG=g;}}
 // syncProj hook: per-frame look of arrows
 function nkArrowTick(o,j,x,y,H){o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.visible=j.t!=='nkarr';o.halo.scale.setScalar(j.t==='nkca'?1.6:.7);o.lp=[x,y,H];
   if(o.nkSp){const t=performance.now()/1000;o.nkSp.forEach((l,i)=>{const a=t*24+i*2.09;l.position.set(Math.cos(a)*.32,Math.sin(a)*.32,-.6+((t*3+i*.33)%1)*-1.2);l.rotation.set(a,a*.5,0);});
     if(Math.random()<.6)PARTS.push({x:x+rnd(-4,4),y:y+rnd(-4,4),h:H+rnd(-.12,.12),vx:-j.vx*.03+rnd(-20,20),vy:-j.vy*.03+rnd(-20,20),vh:rnd(-.3,.5),life:.35,max:.35,col:Math.random()<.5?'#fff2b0':'#9dff8a',size:1.6,g:.4});}}
-function nkImpact(x,y,t,onTarget,H){const big=t==='nkca',P=nkW(x,y,H);
-  burst(x,y,big?'#d8ffb0':'#8dff9e',big?18:8,big?260:160,.3,big?2.4:1.6,{h:H,g:5});
-  FX.flashSprite(x,y,H,big?'#9dff8a':'#b6ffbf',.2,big?1.5:.9,.1,1);
-  for(let i=0;i<(big?10:4);i++){const a=Math.random()*6.283;nkLeaf({p:P,v:_nkV1.set(Math.cos(a)*(1.5+Math.random()*2),1+Math.random()*2,Math.sin(a)*(1.5+Math.random()*2)),life:.6+Math.random()*.4,s:big?.7:.5,c:Math.random()<.5?'neon':'green',g:-3,dr:2});}
-  if(big)SHAPES_Q.push({k:'ringv',x,y,h:H,col:'#5dff7a',s1:1.1,life:.25});
-  if(onTarget)snd('hit',{x,y,vol:big?.8:.4});}
+function nkImpact(x,y,t,onTarget,H){const big=t==='nkca',mid=t==='nkcp',P=nkW(x,y,H),near=nkNear({x,y});
+  burst(x,y,big?'#d8ffb0':'#8dff9e',big?40:mid?18:10,big?520:mid?320:220,.32,big?2.8:1.8,{h:H,g:5});
+  burst(x,y,'#fff2b0',big?14:4,big?380:200,.2,1.4,{h:H,g:2});
+  FX.flashSprite(x,y,H,big?'#5dff7a':'#9dffb0',big?.45:.3,big?3.6:mid?1.8:1.1,big?.2:.1,1.2);
+  if(big){FX.flashSprite(x,y,H,'#fff2b0',.12,1.4,.08,1.6);nkRingWave(_nkV1.copy(P).add(_nkV2.set(0,-.08,0)),2.6,.3,'#7dff8a',.85);setTimeout(()=>nkRingWave(P.clone(),3.6,.4,'#3dff6a',.5),50);}
+  else nkRingWave(_nkV1.copy(P).add(_nkV2.set(0,-.08,0)),mid?1.5:.8,.2,'#9dff8a',.7);
+  for(let i=0;i<(big?26:mid?10:5);i++){const a=Math.random()*6.283,sp=big?3+Math.random()*5:1.5+Math.random()*2.5;nkLeaf({p:P,v:_nkV1.set(Math.cos(a)*sp,1+Math.random()*(big?5:2.5),Math.sin(a)*sp),life:.6+Math.random()*.5,s:big?.8:.5,c:i%5===0?'gold':Math.random()<.5?'neon':'green',g:-4,dr:2,spin:12});}
+  if(big)SHAPES_Q.push({k:'ringv',x,y,h:H,col:'#5dff7a',s1:1.8,life:.3});
+  if(onTarget){snd('hit',{x,y,vol:big?1:.45});if(big)snd('impact',{x,y,vol:.6});}
+  if(near&&onTarget){if(big){shake(.22);hitStop(.06);}else if(mid)shake(.08);}}
 // arrow sticking in the floor / a wall for a moment
 function nkLand(ev){const big=ev.f===2,P=nkW(ev.x,ev.y,ev.h),a=nkArrowModel(big?1.4:.9,'#8dff9e');a.position.copy(P);
   _nkV1.set(ev.vx||1,(ev.vh||-3)*20,ev.vy||0).normalize();a.lookAt(_nkV2.copy(P).add(_nkV1));a.translateZ(-(big?1.0:.65));scene.add(a);
@@ -227,9 +263,16 @@ function nkMarksTick(dt){for(const [key,M] of NKV.marks){
 function nkMarkBurst(ev){const key=(ev.te?'e':'p')+ev.tid,M=NKV.marks.get(key);if(M){nkDispose(M.g);nkDispose(M.ring);NKV.marks.delete(key);}
   const P=nkTargetPos(ev.tid,ev.te,new THREE.Vector3())||nkW(ev.x,ev.y,ev.h-1.2);
   const near=nkNear(ev);
-  FX.flashSprite(ev.x,ev.y,ev.h,'#2fff6a',.3,2.2,.16,.9);
-  burst(ev.x,ev.y,'#8dff9e',22,300,.5,2,{h:ev.h,vh:[-1,5],g:6});
-  nkRingWave(_nkV3.copy(P),2.2,.35,'#7dff8e',.55);
+  FX.flashSprite(ev.x,ev.y,ev.h,'#2fff6a',.4,3.4,.2,.9);FX.flashSprite(ev.x,ev.y,ev.h,'#fff2b0',.1,1.2,.08,1.4);
+  burst(ev.x,ev.y,'#8dff9e',40,420,.5,2.4,{h:ev.h,vh:[-1,7],g:6});burst(ev.x,ev.y,'#ffe38a',12,300,.35,1.6,{h:ev.h,g:3});
+  nkRingWave(_nkV3.copy(P),3.2,.4,'#7dff8e',.8);setTimeout(()=>nkRingWave(P.clone(),4.4,.5,'#3dff6a',.45),70);
+  SHAPES_Q.push({k:'ringv',x:ev.x,y:ev.y,h:ev.h,col:'#5dff7a',s1:1.6,life:.3});
+  {const R=2.4,dome=new THREE.Mesh(new THREE.SphereGeometry(1,28,10,0,6.283,0,Math.PI/2),nkAddMat('#2fd04a',1.2,.25));dome.position.copy(P);dome.frustumCulled=false;scene.add(dome);   // small shock dome
+    nkFx(.35,k=>{const e=nkOut(k);dome.scale.set(R*e+.05,R*.8*e+.05,R*e+.05);dome.material.opacity=.25*(1-k);},()=>nkDispose(dome));
+    const crack=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:nkCrackTex(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,color:hdr('#7dff6a',1.5)}));
+    crack.rotation.x=-Math.PI/2;crack.rotation.z=Math.random()*6.283;crack.position.copy(P).add(_nkV1.set(0,.05,0));crack.frustumCulled=false;scene.add(crack);
+    nkFx(1.4,k=>{crack.scale.setScalar(R*1.6*nkOut(Math.min(1,k*7))+.01);crack.material.opacity=k<.35?1:1-(k-.35)/.65;},()=>nkDispose(crack));}
+  if(near){shake(.2);hitStop(.05);snd('impact',{...ev,vol:.7});}
   {const E=nkMarkSprites();E.g.position.copy(P).add(_nkV2.set(0,2.85,0));scene.add(E.g);E.sp.forEach(s=>{s.material.color.copy(hdr('#d8ffb0',2.4));s.material.opacity=1;s.material.blending=THREE.AdditiveBlending;});   // full emblem flashes, grows, fades
     nkFx(.45,k=>{E.g.scale.setScalar(1+1.2*nkOut(k));E.sp.forEach(s=>s.material.opacity=1-k);E.glow.material.opacity=0;},()=>nkDispose(E.g));}
   for(let i=0;i<22;i++){const a=Math.random()*6.283,s=2+Math.random()*4;nkLeaf({p:_nkV2.copy(P).add(_nkV3.set(0,1.2,0)),v:_nkV3.set(Math.cos(a)*s,1+Math.random()*4,Math.sin(a)*s),life:.8+Math.random()*.5,s:.8,c:i%4?'neon':'gold',g:-5,dr:1.5});}
@@ -266,18 +309,27 @@ let _nkTreeMat=null;
 function nkTreeMat(){if(_nkTreeMat)return _nkTreeMat;const geo=fxMeshGeo(NK_TREE_MODEL);if(!geo)return null;
   const m=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.8,metalness:0,flatShading:false});
   if(geo.getAttribute('color'))m.vertexColors=true;if(geo.getAttribute('aEmit'))fxModelEmission(m);if(typeof stNatureTreeWaist==='function')try{stNatureTreeWaist(m);}catch(e){}
+  m.clippingPlanes=[new THREE.Plane(new THREE.Vector3(0,-1,0),1e6)];gl.localClippingEnabled=true;   // per tree plane copied in onBeforeRender (grow-from-scratch reveal)
   m.userData.keep=true;_nkTreeMat=m;return m;}
 // leaves round the crown (positions from the model's own top vertices), roots hanging under the trunk
+// model roots sprawl flat to r 9.5 (spiky star when the tree lies sideways) -> pull them in to a short natural flare that droops down
+let _nkTreeGeo=null;
+function nkTreeGeo(){if(_nkTreeGeo)return _nkTreeGeo;const g0=fxMeshGeo(NK_TREE_MODEL);if(!g0)return null;
+  const g=g0.clone(),P=g.getAttribute('position');
+  for(let i=0;i<P.count;i++){const y=P.getY(i);if(y>2.2)continue;const x=P.getX(i),z=P.getZ(i),r=Math.hypot(x,z);if(r<1.6)continue;
+    const w=Math.min(1,(2.2-y)/1.4),r2=1.6+(r-1.6)*lerp(1,.28,w),k=r2/r;P.setXYZ(i,x*k,y-(r2-1.6)*.45*w,z*k);}
+  P.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();g.userData.keep=true;_nkTreeGeo=g;return g;}
 function nkTreeMake(){const g=new THREE.Group(),inner=new THREE.Group(),piv=new THREE.Group();g.add(piv);piv.add(inner);piv.position.y=-NK_TREE_H*.45;inner.scale.setScalar(NK_TREE_S);   // g origin = tree middle
-  const geo=fxMeshGeo(NK_TREE_MODEL),mat=nkTreeMat();
-  if(geo&&mat){const m=new THREE.Mesh(geo,mat);m.castShadow=false;m.frustumCulled=false;inner.add(m);}
+  const geo=nkTreeGeo(),mat=nkTreeMat();
+  const plane=new THREE.Plane(new THREE.Vector3(0,-1,0),1e6);
+  if(geo&&mat){const m=new THREE.Mesh(geo,mat);m.castShadow=false;m.frustumCulled=false;m.onBeforeRender=()=>{mat.clippingPlanes[0].copy(plane);};inner.add(m);}
   else{const m=new THREE.Mesh(new THREE.CylinderGeometry(.6,1.3,20,8),new THREE.MeshStandardMaterial({color:'#2b3d22',emissive:'#0f6a24',emissiveIntensity:.6}));m.position.y=10;inner.add(m);
     const c=new THREE.Mesh(new THREE.IcosahedronGeometry(9,1),new THREE.MeshStandardMaterial({color:'#2f6e25',flatShading:true}));c.position.y=21;c.scale.y=.6;inner.add(c);}
   // leaves: instanced quads at crown vertices
   const T=nkTex(),pos=geo?geo.getAttribute('position'):null,pts=[];
   if(pos){for(let i=0;i<pos.count;i+=53){const y=pos.getY(i);if(y>13.5&&Math.hypot(pos.getX(i),pos.getZ(i))>3)pts.push([pos.getX(i),y,pos.getZ(i)]);}}
   else for(let i=0;i<160;i++){const a=Math.random()*6.283,r=3+Math.random()*9;pts.push([Math.cos(a)*r,16+Math.random()*9,Math.sin(a)*r]);}
-  const N=Math.min(420,pts.length),lm=new THREE.MeshStandardMaterial({map:T.leaf,color:'#58c23c',alphaTest:.4,side:THREE.DoubleSide,roughness:.6,emissive:'#1b6a14',emissiveIntensity:.55});lm.userData.keep=false;
+  const N=Math.min(420,pts.length),lm=new THREE.MeshStandardMaterial({map:T.leaf,color:'#58c23c',alphaTest:.4,side:THREE.DoubleSide,roughness:.6,emissive:'#1b6a14',emissiveIntensity:.55});lm.userData.keep=false;lm.clippingPlanes=[plane];
   const L=new THREE.InstancedMesh(T.geo,lm,N*2),M4=new THREE.Matrix4(),q=new THREE.Quaternion(),sv=new THREE.Vector3(),pv=new THREE.Vector3();
   for(let i=0;i<N*2;i++){const P=pts[(i*7919)%pts.length];pv.set(P[0]+(Math.random()-.5)*3,P[1]+(Math.random()-.5)*2.4,P[2]+(Math.random()-.5)*3);
     q.setFromEuler(_nkE.set(Math.random()*6,Math.random()*6,Math.random()*6));sv.setScalar(5+Math.random()*3.5);M4.compose(pv,q,sv);L.setMatrixAt(i,M4);
@@ -285,18 +337,20 @@ function nkTreeMake(){const g=new THREE.Group(),inner=new THREE.Group(),piv=new 
   L.frustumCulled=false;inner.add(L);
   // glowing neon leaf sparkles (additive) over the crown
   const glows=[];for(let i=0;i<14;i++){const s=nkGlow('#9dff8a',.5,.7),P=pts[(i*331)%Math.max(1,pts.length)]||[0,20,0];s.position.set(P[0]*NK_TREE_S,P[1]*NK_TREE_S,P[2]*NK_TREE_S);piv.add(s);glows.push({s,ph:Math.random()*6});}
-  // roots: tapered curved tubes from the trunk base, curling outward + down, neon vein + glowing tip
-  const roots=[];const mR=new THREE.MeshStandardMaterial({color:'#2a2416',roughness:.85,emissive:'#123a10',emissiveIntensity:.5}),mV=nkAddMat('#5dff7a',1.4,.85);
-  for(let i=0;i<7;i++){const a=i/7*6.283+.3*Math.sin(i*2.3),len=1.1+.5*((i*37)%5)/5,pts3=[];
-    for(let j=0;j<=10;j++){const u=j/10,r=.12+u*len*.55,y=-u*len*.8+.18*Math.sin(u*3.1);pts3.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r));}
-    const curve=new THREE.CatmullRomCurve3(pts3),tg=new THREE.TubeGeometry(curve,16,.075,6,false),pa=tg.getAttribute('position');
-    // taper: shrink each ring toward its centre line
-    for(let k=0;k<pa.count;k++){const ring=Math.floor(k/7),u=ring/16,c=curve.getPoint(u),s=1-.85*u;pa.setXYZ(k,c.x+(pa.getX(k)-c.x)*s,c.y+(pa.getY(k)-c.y)*s,c.z+(pa.getZ(k)-c.z)*s);}
-    tg.computeVertexNormals();const rg=new THREE.Group(),rm=new THREE.Mesh(tg,mR);rg.add(rm);
-    const vg=new THREE.TubeGeometry(curve,16,.03,4,false),vm=new THREE.Mesh(vg,mV);vm.scale.setScalar(1.001);rg.add(vm);
-    const tip=nkGlow('#b6ff9a',.28,.9);tip.position.copy(pts3[10]);rg.add(tip);piv.add(rg);roots.push({g:rg,ph:i*1.3,a});}
+  const roots=[],mR=new THREE.MeshBasicMaterial(),mV=new THREE.MeshBasicMaterial();
   g.traverse(q=>q.frustumCulled=false);
-  return {g,inner,roots,glows,leavesMesh:L,mats:[lm,mR,mV]};}
+  // reveal edge: glowing ring + core that climb the tree while it builds
+  const edge=new THREE.Group();const er=new THREE.Mesh(new THREE.RingGeometry(.9,1,48),nkAddMat('#5dff7a',1.3,.5));er.rotation.x=-Math.PI/2;edge.add(er);const ec=nkGlow('#7dff8a',1,.45);edge.add(ec);edge.visible=false;g.add(edge);
+  g.traverse(q=>q.frustumCulled=false);
+  return {g,inner,roots,glows,leavesMesh:L,mats:[lm,mR,mV,er.material],plane,edge,er,ec,rev:1};}
+// reveal k 0..1: everything above the climbing line is cut away; ring width follows the tree's radius there
+const NK_TREE_R=[[0,.35],[.08,.07],[.45,.06],[.52,.12],[.58,.45],[.62,.55],[.8,.42],[1,.22]];
+function nkTreeReveal(T,k){T.rev=k;const H=NK_TREE_H,y0=-H*.47,y1=H*.56,y=lerp(y0,y1,k);
+  T.g.updateMatrixWorld(true);const B=_nkV1.set(0,y,0);T.g.localToWorld(B);const U=_nkV2.set(0,1,0).applyQuaternion(T.g.getWorldQuaternion(_nkQ)).normalize();
+  if(k>=1)T.plane.set(U.negate(),1e6);else T.plane.set(_nkV3.copy(U).negate(),U.dot(B));
+  const on=k>0&&k<1;T.edge.visible=on;if(on){T.edge.position.set(0,y,0);let r=.1;for(let i=1;i<NK_TREE_R.length;i++){const a=NK_TREE_R[i-1],b=NK_TREE_R[i];if(k<=b[0]){r=lerp(a[1],b[1],(k-a[0])/(b[0]-a[0]));break;}}
+    const R=r*H*1.1+.15;T.er.scale.setScalar(R);T.ec.scale.setScalar(.4+R*.45);T.er.material.opacity=.5;}
+  T.glows.forEach(G=>{G.s.visible=k>=.75;});}
 function nkTreeDispose(T){if(!T)return;if(T.g.parent)T.g.parent.remove(T.g);T.g.traverse(q=>{if(q.geometry&&!q.geometry.userData.keep)q.geometry.dispose();});for(const m of T.mats)m.dispose();
   T.g.traverse(q=>{if(q.isSprite)q.material.dispose();});}
 // tree anchor above-right of the caster (matches host nkTreePos)
@@ -318,22 +372,45 @@ function nkTreeGo(ev){let S=NKV.trees.get(ev.id);if(!S||S.st>=2){fxMeshLoad(NK_T
   burst(ev.x,ev.y,'#b6ff9a',20,260,.4,2.2,{h:ev.h,g:2});FX.flashSprite(ev.x,ev.y,ev.h,'#d8ffb0',.25,4,.14,1.6);
   if(nkNear(ev)){snd('whoosh',ev);shake(.08);}}
 function nkTreeBoomView(ev){let S=null,key=null;for(const [k,v] of NKV.trees)if(v.id===ev.id&&v.st===2){S=v;key=k;}
-  if(S){NKV.trees.delete(key);trailStop(S.trail);trailStop(S.trail2);nkTreeDispose(S.T);}
   const R=(ev.r||140)*S3,G0=ev.g!==undefined?ev.g:ev.h,P=nkW(ev.x,ev.y,ev.h),PG=nkW(ev.x,ev.y,G0),near=nkNear(ev);
-  FX.flashSprite(ev.x,ev.y,ev.h,'#fff6d0',.22,6,.14,2.2);FX.flashSprite(ev.x,ev.y,ev.h,'#3dff6a',.55,10,.3,1.2);
-  burst(ev.x,ev.y,'#8dff9e',40,520,.6,2.6,{h:ev.h,vh:[-2,8],g:7});burst(ev.x,ev.y,'#6b4a2a',26,420,.9,3,{h:ev.h,vh:[1,7],g:9});
-  smoke(ev.x,ev.y,G0+.3,10,'#3a4a2a',1.4,9,160);
-  // wood chips + leaves
-  for(let i=0;i<60;i++){const a=Math.random()*6.283,s=3+Math.random()*8;nkLeaf({p:P,v:_nkV1.set(Math.cos(a)*s,2+Math.random()*7,Math.sin(a)*s),life:1+Math.random()*.8,s:.9+Math.random()*.6,c:i%5===0?'gold':i%2?'green':'deep',g:-8,dr:1.2,spin:10});}
-  // ground ring waves (r 7 m) + root spikes in a circle
-  nkRingWave(PG,R,.5,'#9dff8a',.9);nkRingWave(PG,R*.7,.38,'#fff2b0',.6);
-  const g=new THREE.Group();g.position.copy(PG);scene.add(g);const cone=new THREE.ConeGeometry(.18,2.6,6);cone.translate(0,1.3,0);
-  const mD=new THREE.MeshStandardMaterial({color:'#2c4a18',roughness:.6,emissive:'#1fae3c',emissiveIntensity:.8}),mN=nkAddMat('#9dff8a',1.8,.8),sp=[];
-  for(let i=0;i<16;i++){const a=i/16*6.283+Math.random()*.2,r=R*(.45+.5*Math.random()),s=new THREE.Group();s.position.set(Math.cos(a)*r,0,Math.sin(a)*r);s.rotation.y=-a;
-    const m=new THREE.Mesh(cone,mD);m.rotation.z=-.35-.3*Math.random();s.add(m);const e=new THREE.Mesh(cone,mN);e.scale.set(.4,1.02,.4);e.rotation.z=m.rotation.z;s.add(e);g.add(s);sp.push({s,d:r/R*.12,h:.6+Math.random()*.7});}
-  g.traverse(q=>q.frustumCulled=false);
-  nkFx(1.2,(k,dt,t)=>{for(const S2 of sp){const u=t-S2.d,up=u<.1?nkBack(u/.1):u<.75?1:Math.max(0,1-(u-.75)/.35);S2.s.scale.set(1,Math.max(.001,up*S2.h),1);}mN.opacity=.8*(1-k);},()=>{nkDispose(g);mD.dispose();});
-  if(near){snd('break',ev);snd('impact',ev);shake(.32);}}
+  const dir=S?S.dir.clone():new THREE.Vector3(0,0,1);
+  // the tree slams in: squash for a blink, then shatters
+  if(S){NKV.trees.delete(key);trailStop(S.trail);trailStop(S.trail2);const T=S.T;T.g.position.copy(P);
+    nkFx(.09,k=>{T.g.scale.set(1+.35*k,1-.45*k,1+.35*k);},()=>nkTreeDispose(T));}
+  if(near){hitStop(.09);shake(.6);snd('break',ev);snd('impact',ev);setTimeout(()=>snd('impact',{...ev,vol:.7}),60);}
+  // flashes (green, not white) + short light pillar
+  FX.flashSprite(ev.x,ev.y,ev.h,'#fff0b0',.12,5,.1,1.4);FX.flashSprite(ev.x,ev.y,ev.h,'#3dff6a',.7,14,.32,1.3);FX.flashSprite(ev.x,ev.y,G0+.5,'#3dcf4a',.25,R*1.2,.35,.9);
+  // shockwave dome racing out to the full radius
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(1,32,12,0,6.283,0,Math.PI/2),nkAddMat('#2fd04a',1.2,.22));dome.position.copy(PG);dome.frustumCulled=false;scene.add(dome);
+  const domeE=new THREE.Mesh(new THREE.SphereGeometry(1,32,12,0,6.283,0,Math.PI/2),nkAddMat('#9dff6a',1.2,.12));domeE.scale.setScalar(.97);domeE.frustumCulled=false;dome.add(domeE);
+  nkFx(.42,k=>{const e=nkOut(k);dome.scale.set(R*e+.1,R*.55*e+.1,R*e+.1);dome.material.opacity=.22*(1-k);domeE.material.opacity=.12*(1-k)*(1-k);},()=>nkDispose(dome));
+  nkRingWave(PG,R*1.1,.5,'#9dff8a',.95);nkRingWave(PG,R*.75,.38,'#fff2b0',.7);setTimeout(()=>nkRingWave(PG,R*1.25,.6,'#3dff6a',.5),90);
+  // ground crack decal with neon veins + dark scorch, fade slowly
+  const crack=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:nkCrackTex(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,color:hdr('#7dff6a',1.6)}));
+  crack.rotation.x=-Math.PI/2;crack.rotation.z=Math.random()*6.283;crack.position.copy(PG).add(_nkV1.set(0,.06,0));crack.frustumCulled=false;scene.add(crack);
+  const dark=new THREE.Mesh(new THREE.CircleGeometry(.5,32),new THREE.MeshBasicMaterial({color:'#1a2410',transparent:true,opacity:.55,depthWrite:false}));dark.rotation.x=-Math.PI/2;dark.position.copy(PG).add(_nkV1.set(0,.04,0));dark.frustumCulled=false;scene.add(dark);
+  nkFx(2.2,k=>{const e=nkOut(Math.min(1,k*8));crack.scale.setScalar(R*1.5*e+.01);dark.scale.setScalar(R*1.1*e+.01);crack.material.opacity=k<.3?1:1-(k-.3)/.7;dark.material.opacity=.55*(k<.5?1:1-(k-.5)/.5);},()=>{nkDispose(crack);nkDispose(dark);});
+  // wood splinters: bark chunks with neon edges, thrown out, spinning, bounce
+  const bark=new THREE.MeshStandardMaterial({color:'#6a4626',roughness:.9,emissive:'#140c06',emissiveIntensity:.3,flatShading:true}),edge=nkAddMat('#5dcf4a',1,.22),chunks=[],gw=new THREE.Group();scene.add(gw);
+  for(let i=0;i<26;i++){const L=.6+Math.random()*1.4,t=.12+Math.random()*.16,bx=new THREE.IcosahedronGeometry(t*1.6,0),m=new THREE.Mesh(bx,bark);m.scale.set(1,.5+L*.5,.7);   // chunky wood bits, not spikes
+    m.position.copy(P);const a=Math.random()*6.283,sp=6+Math.random()*12,v=new THREE.Vector3(Math.cos(a)*sp,4+Math.random()*9,Math.sin(a)*sp).addScaledVector(dir,4);
+    m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);gw.add(m);chunks.push({m,v,w:new THREE.Vector3((Math.random()-.5)*16,(Math.random()-.5)*16,(Math.random()-.5)*16)});}
+  gw.traverse(q=>q.frustumCulled=false);
+  nkFx(1.6,(k,dt)=>{for(const c of chunks){c.v.y-=22*dt;c.m.position.addScaledVector(c.v,dt);if(c.m.position.y<PG.y+.1){c.m.position.y=PG.y+.1;c.v.y*=-.3;c.v.x*=.6;c.v.z*=.6;c.w.multiplyScalar(.6);}
+      c.m.rotation.x+=c.w.x*dt;c.m.rotation.y+=c.w.y*dt;c.m.rotation.z+=c.w.z*dt;if(k>.7)c.m.scale.setScalar(Math.max(.001,1-(k-.7)/.3));}edge.opacity=.22*(1-k);},()=>{nkDispose(gw);bark.dispose();edge.dispose();});
+  // leaf storm + earth + dust ring
+  for(let i=0;i<110;i++){const a=Math.random()*6.283,s=4+Math.random()*12;nkLeaf({p:P,v:_nkV1.set(Math.cos(a)*s,2+Math.random()*10,Math.sin(a)*s),life:1.2+Math.random(),s:.9+Math.random()*.8,c:i%6===0?'gold':i%3===0?'neon':i%2?'green':'deep',g:-7,dr:1.1,spin:12});}
+  burst(ev.x,ev.y,'#8dff9e',50,700,.6,3,{h:ev.h,vh:[-2,10],g:7});burst(ev.x,ev.y,'#5a3c1e',40,560,1,3.4,{h:G0+.2,vh:[3,11],g:12});
+  for(let i=0;i<10;i++){const a=i/10*6.283,r=(ev.r||140)*.4;smoke(ev.x+Math.cos(a)*r,ev.y+Math.sin(a)*r,G0+.3,3,'#4a5a34',1.6,10,260);}
+  smoke(ev.x,ev.y,G0+.3,10,'#3a4a2a',1.6,12,200);}
+let _nkCrack=null;
+function nkCrackTex(){if(_nkCrack)return _nkCrack;const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.translate(256,256);x.lineCap='round';x.lineJoin='round';
+  for(let i=0;i<14;i++){let a=i/14*6.283+Math.random()*.3,r=20,px=Math.cos(a)*r,py=Math.sin(a)*r;x.beginPath();x.moveTo(px,py);
+    while(r<240){r+=18+Math.random()*22;a+=(Math.random()-.5)*.35;const nx=Math.cos(a)*r,ny=Math.sin(a)*r;x.lineTo(nx,ny);px=nx;py=ny;
+      if(Math.random()<.25){const b=a+(Math.random()<.5?-.6:.6);x.lineTo(px+Math.cos(b)*40,py+Math.sin(b)*40);x.moveTo(px,py);}}
+    x.strokeStyle='rgba(120,255,110,.35)';x.lineWidth=18;x.stroke();x.strokeStyle='rgba(220,255,200,.95)';x.lineWidth=4;x.stroke();}
+  x.globalCompositeOperation='destination-out';const gr=x.createRadialGradient(0,0,0,0,0,255);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.75,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');x.fillStyle=gr;x.fillRect(-256,-256,512,512);
+  _nkCrack=new THREE.CanvasTexture(c);_nkCrack.colorSpace=THREE.SRGBColorSpace;return _nkCrack;}
 function nkRingWave(P,R,T,col,op){const m=new THREE.Mesh(new THREE.RingGeometry(.86,1,64),nkAddMat(col,1.8,op));m.rotation.x=-Math.PI/2;m.position.copy(P).add(_nkV1.set(0,.08,0));m.frustumCulled=false;scene.add(m);
   nkFx(T,k=>{m.scale.setScalar(.2+R*nkOut(k));m.material.opacity=op*(1-k);},()=>nkDispose(m));}
 function nkTreeCancel(ev){const S=NKV.trees.get(ev.id);if(!S)return;NKV.trees.delete(ev.id);const T=S.T;
@@ -343,21 +420,25 @@ function nkTreesView(dt){const now=performance.now()/1000;
   for(const [key,S] of NKV.trees){S.t+=dt;const T=S.T,o=PM3.get(S.id);
     if(S.st<2){if(!o||!o.g.visible&&!o.nkVeil){if(S.t>4){nkTreeDispose(T);NKV.trees.delete(key);}continue;}
       nkTreeAnchor(o,_nkV1);S.P.lerp(_nkV1,Math.min(1,dt*10));
-      const grow=nkBack(Math.min(1,S.t/.55));T.g.scale.setScalar(Math.max(.001,grow));
+      T.g.scale.setScalar(1);const rk=Math.min(1,S.t/.85),re=1-Math.pow(1-rk,2.2);
       T.g.position.copy(S.P);T.g.position.y+=.12*Math.sin(now*2.3);
-      if(!S.wind){T.g.rotation.set(.06*Math.sin(now*1.7),T.g.rotation.y+dt*.35,.06*Math.cos(now*1.3));}
-      else{S.windT+=dt;const k=nkSm(S.windT/NK.tlWind);   // tilt so the roots point at the aim, pull back a little, shake
-        const ry=o.g.rotation.y;_nkV2.set(Math.sin(ry),0,Math.cos(ry));_nkQ.setFromUnitVectors(_nkV3.set(0,-1,0),_nkV2);
-        T.g.quaternion.slerp(_nkQ,Math.min(1,dt*10));T.g.position.addScaledVector(_nkV2,-.3*k);T.g.position.y+=.35*k;T.g.position.x+=(Math.random()-.5)*.08*k;T.g.position.y+=(Math.random()-.5)*.08*k;}
-      if(Math.random()<dt*10){const a=Math.random()*6.283;nkLeaf({p:_nkV3.copy(T.g.position).add(_nkV2.set(Math.cos(a)*1.4,2.6+Math.random()*1.4,Math.sin(a)*1.4)),v:_nkV2.set(0,-.4,0),life:1.4,s:.55,c:Math.random()<.5?'green':'deep',g:-.6,dr:.8,spin:4});}}
+      // lies horizontal from the spawn: roots point where the caster faces (user 2026-12-07), slow roll on its own axis
+      const ry=o.g.rotation.y;_nkV2.set(Math.sin(ry),0,Math.cos(ry));_nkQ.setFromUnitVectors(_nkV3.set(0,-1,0),_nkV2);
+      if(S.t<dt*1.5)T.g.quaternion.copy(_nkQ);else T.g.quaternion.slerp(_nkQ,Math.min(1,dt*10));
+      if(T.rev<1||re<1){nkTreeReveal(T,re);   // builds itself root -> crown, sparks fly off the growing edge
+        if(re<1)for(let i=0;i<3;i++){T.edge.updateMatrixWorld(true);const a=Math.random()*6.283,r=T.er.scale.x;const P=new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r);T.edge.localToWorld(P);
+          nkLeaf({p:P,v:_nkV1.set((Math.random()-.5)*3,(Math.random()-.5)*3,(Math.random()-.5)*3),life:.45,s:.45,c:i?'neon':'gold',g:0,dr:3,spin:14});}}
+      if(S.wind){S.windT+=dt;const k=nkSm(S.windT/NK.tlWind);   // pull back a little, shake
+        T.g.position.addScaledVector(_nkV2,-.6*k);T.g.position.y+=.2*k;T.g.position.x+=(Math.random()-.5)*.08*k;T.g.position.y+=(Math.random()-.5)*.08*k;}
+      if(Math.random()<dt*10){const a=Math.random()*6.283;_nkV1.set(0,1.2+Math.random()*1.2,0).applyQuaternion(T.g.quaternion);nkLeaf({p:_nkV3.copy(T.g.position).add(_nkV1).add(_nkV2.set(Math.cos(a)*1.2,Math.sin(a)*1.2,(Math.random()-.5)*1.2)),v:_nkV2.set(0,-.4,0),life:1.4,s:.55,c:Math.random()<.5?'green':'deep',g:-.6,dr:.8,spin:4});}}
     else{const d=Math.min(S.dist,S.t*S.sp),P=_nkV1.copy(S.P0).addScaledVector(S.dir,d);
-      const k=Math.min(1,S.t/.08);T.g.position.lerpVectors(S.from,P,k);
-      _nkQ.setFromUnitVectors(_nkV2.set(0,-1,0),S.dir);T.g.quaternion.slerp(_nkQ,Math.min(1,dt*20));T.g.rotateY(dt*4);T.g.scale.setScalar(lerp(1,.8,Math.min(1,S.t/.15)));
+      const k=Math.min(1,S.t/.08);T.g.position.lerpVectors(S.from,P,k);if(T.rev<1)nkTreeReveal(T,1);
+      _nkQ.setFromUnitVectors(_nkV2.set(0,-1,0),S.dir);T.g.quaternion.slerp(_nkQ,Math.min(1,dt*20));
       trailPoint(S.trail,T.g.position.x,T.g.position.y,T.g.position.z);_nkV3.copy(T.g.position).addScaledVector(S.dir,-1.2);trailPoint(S.trail2,_nkV3.x,_nkV3.y+.6,_nkV3.z);
       for(let i=0;i<3;i++){const a=Math.random()*6.283;nkLeaf({p:_nkV3.copy(T.g.position).addScaledVector(S.dir,-1.5-Math.random()*2).add(_nkV2.set(Math.cos(a),Math.random()-.5,Math.sin(a))),v:_nkV2.copy(S.dir).multiplyScalar(-2).add(_nkV3.set((Math.random()-.5)*2,Math.random(),(Math.random()-.5)*2)),life:.9,s:.6,c:i?'green':'neon',g:-2,dr:1,spin:9});}
       if(S.t>S.dist/S.sp+1.5){trailStop(S.trail);trailStop(S.trail2);nkTreeDispose(T);NKV.trees.delete(key);}}
     // life: roots wiggle, crown sparkles
-    T.roots.forEach(R=>{R.g.rotation.set(.12*Math.sin(now*3+R.ph),0,.12*Math.cos(now*2.6+R.ph));});
+    T.roots.forEach(R=>{R.g.rotation.set(.04*Math.sin(now*3+R.ph),0,.04*Math.cos(now*2.6+R.ph));});
     T.glows.forEach(G=>{G.s.material.opacity=.35+.35*Math.sin(now*4+G.ph);});}}
 // caster pose while conjuring (arm raised to the tree, can walk) / wind-up (twist back) / launch (thrust forward, overshoot, settle)
 function nkTreePose(o,p,dt){const now=performance.now()/1000,ph=p.nk[4];
@@ -385,9 +466,21 @@ function nkTRFx(ev,on){const o=PM3.get(ev.id),P=o?o.g.position.clone():nkW(ev.x,
     if(nkNear(ev))snd('buff',ev);}
   else for(let i=0;i<10;i++){nkLeaf({p:_nkV1.copy(P).add(_nkV2.set((Math.random()-.5),1.5+Math.random(),(Math.random()-.5))),v:_nkV2.set(0,-.5,0),life:1,s:.5,c:'lime',g:-2,dr:1});}}
 // shot pose trigger + muzzle
-function nkShotFx(ev){const o=PM3.get(ev.id);if(o&&o.nkv){o.nkv.shotT=performance.now()/1000;o.nkv.rel=.2;o.nkv.k=0;}
-  if(ev.f===2){FX.flashSprite(ev.x,ev.y,ev.h,'#fff2b0',.18,2.2,.12,1.8);burst(ev.x,ev.y,'#d8ffb0',10,200,.3,1.8,{h:ev.h,g:1});if(nkNear(ev)){snd('whoosh',ev);shake(.05);}}
-  else if(nkNear(ev))snd('whoosh',{...ev,vol:.18});}
+function nkShotFx(ev){const o=PM3.get(ev.id),f=ev.f||0,near=nkNear(ev);
+  if(o&&o.nkv){o.nkv.shotK=o.nkv.k;o.nkv.shotT=performance.now()/1000;o.nkv.sn=(o.nkv.sn||0)+1;o.nkv.sw=f?0:(o.nkv.sn%2?1:-1);o.nkv.rel=f===2?.35:.25;o.nkv.k=0;o.nkv.shotF=f;}
+  const P=nkW(ev.x,ev.y,ev.h),ry=o?o.g.rotation.y:0,pt=o&&o.nkv?o.nkv.pt:0,D=new THREE.Vector3(Math.sin(ry)*Math.cos(pt),Math.sin(pt),Math.cos(ry)*Math.cos(pt));
+  const big=f===2,mid=f===1,cs=big?1:mid?.6:.32;
+  // muzzle: green flash + ring(s) facing the shot + spark cone
+  FX.flashSprite(ev.x,ev.y,ev.h,big?'#8dff6a':'#9dffb0',big?.45:.3,big?2.2:mid?1.4:.8,big?.14:.08,1.3);
+  const rings=big?3:mid?2:1;
+  for(let j=0;j<rings;j++){const m=new THREE.Mesh(new THREE.RingGeometry(.8,1,40),nkAddMat(j===1?'#c8ff6a':'#5dff7a',1.3,big?.55:.45));m.position.copy(P).addScaledVector(D,.7+j*1.1*cs);m.lookAt(_nkV1.copy(m.position).add(D));m.frustumCulled=false;scene.add(m);
+    const R0=(big?1.3:mid?.85:.45)*(1-j*.2),T=(big?.3:.18)+j*.05;nkFx(T,k=>{m.scale.setScalar(.1+R0*nkOut(k));m.material.opacity=(big?.55:.45)*(1-k)*(1-k);},()=>nkDispose(m));}
+  const n=big?30:mid?14:6;
+  for(let i=0;i<n;i++){const v=_nkV1.copy(D).multiplyScalar(4+Math.random()*(big?14:7)).add(_nkV2.set((Math.random()-.5)*4,(Math.random()-.5)*4,(Math.random()-.5)*4).multiplyScalar(cs));
+    nkLeaf({p:P,v,life:.3+Math.random()*.3,s:big?.6:.4,c:i%4===0?'gold':'neon',g:0,dr:4,spin:16});}
+  if(big){burst(ev.x,ev.y,'#d8ffb0',24,420,.35,2.4,{h:ev.h,g:1});
+    if(o){const F=o.g.position;smoke(simOf(F).x,simOf(F).y,simOf(F).h+.1,6,'#8a9a70',.8,5,140);}}
+  if(near){snd('whoosh',{...ev,vol:big?1:mid?.6:.25});if(big){snd('impact',{...ev,vol:.5});shake(.2);if(o&&o.isMe)hitStop(.05);}else if(mid)shake(.07);else if(o&&o.isMe)shake(.025);}}
 // event router (efxFX js/25)
 const NK_EV=new Set(['nkshot','nkdraw','nkvd','nkvdx','nktr','nktrx','nklv','nklvx','nktl','nktlw','nktlgo','nktlx','nktlc','nkmk','nkmkx','nkland']);
 function nkEfx(ev){if(!NK_EV.has(ev.z))return false;
@@ -409,4 +502,4 @@ function nkEfx(ev){if(!NK_EV.has(ev.z))return false;
     case 'nkmkx':nkMarkBurst(ev);break;
     case 'nkland':nkLand(ev);break;}
   return true;}
-if(window.WD)Object.assign(WD,{NKP,NKV,nkTreeMake,nkTreeReady:()=>!!fxMeshGeo(NK_TREE_MODEL)});
+if(window.WD)Object.assign(WD,{NKP,NKV,nkTreeMake,nkTreeReady:()=>!!fxMeshGeo(NK_TREE_MODEL),nkGeo:()=>fxMeshGeo(NK_TREE_MODEL)});

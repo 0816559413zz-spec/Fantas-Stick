@@ -144,7 +144,7 @@ lightSkillsTick:256 LIGHT_FORM_BASE:281 LIGHT_FORM_SCALE:282 LIGHT_FORM_PIVOT:28
 ## js/09-nature-ba.js (184) — 
 NATURE_BA_TEST:2 NATURE_WHIP:3 natureWhipEnabled:4 NAT_SLAM:8 NAT_LINE:8 natureEmpNear:9 natureEmpHit:10 natureWhipHit:19 natAimPitch:43 natureWhipBasic:44 NATURE_READY_YAW:68 NW_RINGS:69 NW_SIDES:69 nwCounterTurn:70 nwAimTurn:70 nwArmAim:70 nwRootAim:71 nwUp:71 nwPhase:72 nwEase:73 nwSwingAngle:74 nwRightRelease:80 natureWhipPose:83 natureWhipVisualMake:122 nwWandTipWorld:144 natureWhipWand:145 natureWhipView:165
 
-## js/09-nature-kit.js (154) — 
+## js/09-nature-kit.js (157) — 
 NK_ON:11 NK:12 NK_R:25 NK_R1:25 nkOn:26 nkHpFix:27 nkTR:29 nkStart:31 nkShoot:32
 §55 Mark: full draw / Verdant Draw only
 nkMark:56
@@ -156,7 +156,7 @@ nkTick:81 nkReset:92 nkMove:93
 NK_VD:96 NK_TRS:100 NK_LVS:104 nkVeilBreak:107 nkVeiled:108 NK_TLS:110 nkTreePos:114 nkTLTick:115 nkTLGo:120 nkTreesTick:129 nkTreeBoom:141
 §146 basic attack hookup
 §150 snapshot p.nk = [draw 0..100 (+1000 = Thornrush draw), Verdant s×10, …
-nkSnap:151
+nkSnap:151 nkAimPitch:154
 
 ## js/09-nature.js (486) — 
 NATUREP:2 NAT:3 natureDist:5 natureItems:6 natureLive:7 naturePlants:8 natureY:9 natureHead:10 natureTreeReady:11 natureEmit:12 natureWallLocal:15 natureWallContains:21 natureWallPush:28 natureBurnWall:36 natureWallDamage:43 natureWallTick:48 natureTrace:57 natureSight:75 natureGround:76 natureAimPoint:82 naturePlace:89 naturePlant:97 natureCastPlant:107 natureLotusToggle:123 natureMovePlants:131 natureAimSpot:142 natureAimStart:143 natureAimDone:144 natureAimTick:148 natureWallBuild:159 natureCastWall:160 NAT_WALLS:167 natureWallUse:168 natureWallCharges:169 naturePoison:176 natureStatus:181 natureSpore:193 natureSendSpore:200 NAT_SHIELD_HIT:210 natureShield:211 natureHookCandidates:225 NAT_DASH:230 natureDashCharge:231 natureHookPick:233 natureDash:249 natureHookMove:265 natureBall:300 natureBallTick:308 natureTree:327 natureTreeReach:332 natureGuardian:337 natureGuard:343 natureDamage:352 natureEnd:358 natureTurret:364 naturePeaSplash:397 NAT_TREE:404 natureTreeTick:405 natureUpdate:414 natureReset:448 natureSnapP:453 natureLotusCooldown:466 natureSnapW:471
@@ -500,8 +500,8 @@ PBLOB:74 PCEL:75 FLAME_STYLE:76 PTIME:77 NOISETEX:79 FLAMETEX_V1:85 FLAMETEX_V2:
 §249 เอฟเฟกต์รูปทรง: แฟลช / วงแหวน / โดม / รอยไหม้ / สายฟ้า / แสงชั่วคราว
 SHAPES_Q:250 SHAPES:250 FLASHL:250 LINES:250 LREQ:251 ringGeo:252 ringVGeo:253 arcGeo:254 domeGeo:255 fullGeo:256 discGeo:257 decalTex:258 FX:259 jag:279 SHB:293 _sbM:293 _sbQ:293 _sbE:293 _sbS:293 _sbC:293 SHB_GEO:294 _sbDecalMat:295 shbMat:296 shbMake:307 spawnShape:319 updateShapes:329 _cp:359 updateLights:360
 
-## js/31-camera.js (319) — กล้องมุมหลังไหล่ (แบบ Hogwarts Legacy)
-yaw:2 pitch:2 lastPh:2 locked:2 CAMRS:3 SENS:4 saveSet:5 applySettings:6 camPos:15 camLook:15 overlayOpen:18 showPause:19 hidePause:20 MAPCAM:21 PLACE:23 placeKey:24 PLN:33 PLR:33 placeGeos:34 updatePlaceGhost:42 _aimD:66 rayTerr:68 CAMAIM:74 aimFromCrosshair:75 AIMZ:108 WBY:108 CAM_FRAMES:112 CAM_FRAME:131 CAM_TRACK:131 _camFocus:132 _camAnchor:132 _camWant:132 cameraFrame:133 camRoomK:168 _camOB:180 camObsK:181 combatCam:192 combatCameraImpact:193 combatCameraCharge:197 combatCameraFrame:209 CAMFX:224 _cfx:225 camFxTick:226 updateCamera:231 _tfC:305 _tfL:305 _tfD:305 _tfQ:305 _tfM:305 _tfUp:305 TF_CAMP:306 tfCamBlend:307 menuCamera:315
+## js/31-camera.js (321) — กล้องมุมหลังไหล่ (แบบ Hogwarts Legacy)
+yaw:2 pitch:2 lastPh:2 locked:2 CAMRS:3 SENS:4 saveSet:5 applySettings:6 camPos:15 camLook:15 overlayOpen:18 showPause:19 hidePause:20 MAPCAM:21 PLACE:23 placeKey:24 PLN:33 PLR:33 placeGeos:34 updatePlaceGhost:42 _aimD:66 rayTerr:68 CAMAIM:74 aimFromCrosshair:75 AIMZ:108 WBY:108 CAM_FRAMES:112 CAM_FRAME:132 CAM_TRACK:132 _camFocus:133 _camAnchor:133 _camWant:133 cameraFrame:134 camRoomK:170 _camOB:182 camObsK:183 combatCam:194 combatCameraImpact:195 combatCameraCharge:199 combatCameraFrame:211 CAMFX:226 _cfx:227 camFxTick:228 updateCamera:233 _tfC:307 _tfL:307 _tfD:307 _tfQ:307 _tfM:307 _tfUp:307 TF_CAMP:308 tfCamBlend:309 menuCamera:317
 
 ## js/32-stage.js (319) — เวทีเมนู/ล็อบบี้: ห้องโถงมืด แท่นวงเวททอง เทียนลอย (ฉากแยกจากแผนที่)
 stage:2 STAGE:5 STAGE_Y:6 stageSpots:58 stageChar:74 POSES:81 stageIdle:87
@@ -944,12 +944,12 @@ _natFx:3 natFxClear:4 natFxMake:5 T:6 S:6 O:6 seed:7 ease:8 outQ:8 inQ:8 phase:8
 §91 อนุภาค
 Pool:92 leafGeo:100 LEAF:101 SPK:102 DIRT:103 PUFF:104 CHIP:105 POOLS:106 leafCols:107 leaves:108 sparks:109 dirt:110 puff:111 chips:112 TrailRibbon:114 WHIP_N:125 WHIP_L:125 WHIP_LAG:125 Whip:126 CLIPS:189 tick:190 clip:191 drop:192 natFx:195
 
-## js/68-nature-kit-view.js (412) — 
+## js/68-nature-kit-view.js (505) — 
 NKV:13 NK_TREE_MODEL:14 NK_TREE_H:14 NK_TREE_S:14 _nkV1:15 _nkV2:15 _nkV3:15 _nkQ:15 _nkE:15 nkW:16 nkSm:17 nkOut:17 nkBack:17
 §19 textures + leaf pool
 nkTex:20 nkLeaf:32 nkLeafTick:37 nkFx:45 nkFxTick:46 nkAddMat:48 nkGlow:49 nkDispose:50 nkPlayerObj:51
 §52 per-frame global tick (from js/20 next to stormOrbGlobalTick)
-nkGlobalTick:53 NKP:59 NK_TUNE:60 nkBowPose:61 NK_CP:127 nkCastPose:131 nkCastStart:136 nkArrowTip:137 nkFullFlash:138 nkThornForm:144 nkArrowModel:160 nkArrowMesh:167 nkArrowTick:172 nkImpact:175 nkLand:182 NK_MARK_W:189 NK_MARK_H:189 nkMarkPaths:190 nkMarkTex:200 nkMarkSprites:204 nkTargetPos:210 nkMarkSet:211 nkMarksTick:218 nkMarkBurst:227 nkNear:245 nkVeilView:249 nkVeilFx:255 _nkTreeMat:265 nkTreeMat:266 nkTreeMake:271 nkTreeDispose:300 nkTreeAnchor:303 nkTreeStart:305 nkTreeWind:312 nkTreeGo:313 nkTreeBoomView:320 nkRingWave:337 nkTreeCancel:339 nkTreesView:342 nkTreePose:363 nkVDFx:379 nkTRFx:382 nkShotFx:388 NK_EV:392 nkEfx:393
+nkGlobalTick:53 NKP:59 NK_TUNE:60 _nkV4:61 _nkV5:61 _nkV6:61 _nkQ2:61 _nkQ3:61 _nkQ4:61 nkVines:63 nkBowPose:72 NK_CP:157 nkCastPose:161 nkCastStart:166 nkArrowTip:167 nkArrowFit:169 nkFullFlash:170 nkThornForm:176 nkArrowModel:192 nkArrowMesh:199 nkArrowTick:204 nkImpact:207 nkLand:218 NK_MARK_W:225 NK_MARK_H:225 nkMarkPaths:226 nkMarkTex:236 nkMarkSprites:240 nkTargetPos:246 nkMarkSet:247 nkMarksTick:254 nkMarkBurst:263 nkNear:288 nkVeilView:292 nkVeilFx:298 _nkTreeMat:308 nkTreeMat:309 _nkTreeGeo:316 nkTreeGeo:317 nkTreeMake:322 NK_TREE_R:347 nkTreeReveal:348 nkTreeDispose:354 nkTreeAnchor:357 nkTreeStart:359 nkTreeWind:366 nkTreeGo:367 nkTreeBoomView:374 _nkCrack:406 nkCrackTex:407 nkRingWave:414 nkTreeCancel:416 nkTreesView:419 nkTreePose:444 nkVDFx:460 nkTRFx:463 nkShotFx:469 NK_EV:485 nkEfx:486
 
 ## js/68-nature-view.js (1104) — 
 NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 natEase:7 natOut:8 natStd:9 natAdd:10 natMesh:11 natRing:12 natLeaf:16 natPlantM:19 natGlow:26 natArt:29 natureProjectileModel:31 natSet:37 natAnimate:38 natTube:39 natTrail:50 natSeed:68 natLotus:77 natBall:93 natPlantView:103 natStartStudy:113 natWearWall:131 natTreeGlow:154 natModelTick:174 natMarker:257 natMarks:268 natThorn:288 NAT_SHIELD_K:293 natShieldMake:294 natHandLight:367 natBarkWrap:369 natWrapProfile:371 natWrapShapes:372 NAT_WRAP:374 natSleeveRestore:387 natSleeveFit:393 natBarkStrips:425 natHandGearMake:490 natPlantHand:525 natHandGearTick:529 natureCharacter:555 natOutlineMat:585 natOutline:589 natLinks:601 syncNature:616 natureClear:635 natDome:644 natMuzzle:666 natSlam:676 natHook:693 natCoil:750 _nfQ:771 _nfT:771 _nfX:771 natWandTip:773 HOOK_HIT:776 natPullQ:776 natPullE:776 _nwQ:777 natForearmR:779 natEmpPose:783 natBigSlam:791 natRootWarn:798 natRootUp:802 natThornLine:823 natRest:839 natHookFoePose:844 natHookPose:860 natHookArm:876 natShock:878 natSprout:879 natHealRims:880 natWhipHit:882 natBallRange:883 natSummon:885 NAT_TREE_GREEN:893 NAT_TREE_RED:893 _natGlowRed:894 natFoe:895 natTreeTint:896 natTreeAura:897 natAuraDrop:907 NAT_HOLO:909 natHoloMake:910 natHolo:921 natHoloClear:924 natDirOf:925 natMoment:926 natureEvent:955 NTHUD:1023 drawNatureHud:1024 NPH:1043 NPH_IC:1044 natPortraitObj:1050 natPortrait:1051 natPlantHud:1063
@@ -1122,4 +1122,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(137 files, 42637 lines)
+(137 files, 42735 lines)

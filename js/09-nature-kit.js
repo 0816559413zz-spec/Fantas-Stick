@@ -15,7 +15,7 @@ const NK=PATHS[NATUREP].nk={hp:160,
   mkN:3,mkT:8,mkDmg:25,mkRoot:1,                                                 // Mark
   trRate:1.5,trSp:1.5,trCaT:.75,                                                 // Thornrush
   lvSpd:1.2,                                                                      // Leafveil walk
-  tlFloat:1,tlWind:.42,tlRoot:.62,tlSp:900,tlRange:900,tlR:140,tlDmg:40,tlStun:1,tlW:26,tlUp:4.1,tlSide:34,   // Timber Lance (tree above-right: up m / side units)
+  tlFloat:1,tlWind:.42,tlRoot:.62,tlSp:1600,tlRange:900,tlR:140,tlDmg:40,tlStun:1,tlW:26,tlUp:6.6,tlSide:8,   // Timber Lance (tree above-right: up m / side units)
   side:16,nockH:1.62};                                                            // arrow start: units right of the body, metres above the feet
 PDEF.nkarr={spd:1100,r:4,dmg:6,life:1.4,col:'#8dff9e'};PDEF.nkcp={spd:1600,r:5,dmg:20,life:1.2,col:'#b6ffbf'};PDEF.nkca={spd:2200,r:6,dmg:30,life:1.2,col:'#d8ffb0'};   // arrows (view js/68-nature-kit-view)
 PATHS[NATUREP].n='สายธรรมชาติ';
@@ -149,6 +149,9 @@ if(PBASIC[NATUREP]){Object.assign(PBASIC[NATUREP],{tick:nkBasic,dash:null,noShie
   shd:'คลิกขวาค้าง = ง้างธนู (ไม่มีโล่)'});}
 // ---------- snapshot p.nk = [draw 0..100 (+1000 = Thornrush draw), Verdant s×10, Thornrush s×10, Leafveil s×10, tree phase (1 conjure, 2 wind-up, 3 release), phase s×100, draw cd s×10]
 function nkSnap(p){if(!nkOn(p))return undefined;
-  return [p.nkCh?Math.round(Math.min(1,p.nkCh.t)*100):0,Math.ceil((p.nkVD||0)*10),Math.ceil((p.nkTR||0)*10),Math.ceil((p.nkLV||0)*10),p.nkTL?p.nkTL.ph:0,p.nkTL?Math.max(0,Math.round(p.nkTL.t*100)):0,Math.ceil(Math.max(0,p.nkCaCd||0)*10)];}
+  return [p.nkCh?Math.round(Math.min(1,p.nkCh.t)*100):0,Math.ceil((p.nkVD||0)*10),Math.ceil((p.nkTR||0)*10),Math.ceil((p.nkLV||0)*10),p.nkTL?p.nkTL.ph:0,p.nkTL?Math.max(0,Math.round(p.nkTL.t*100)):0,Math.ceil(Math.max(0,p.nkCaCd||0)*10),nkAimPitch(p)];}
+// aim pitch ×100 (bow + arms tilt up/down in the view)
+function nkAimPitch(p){if(p.nkAimOv){const s=nkStart(p);return Math.round(Math.atan2(p.nkAimOv.h-s.h,Math.max(1,Math.hypot(p.nkAimOv.x-s.x,p.nkAimOv.y-s.y)/20))*100);}
+  const i=p.inp||{};if(p.bot||!Number.isFinite(i.ah)||!Number.isFinite(i.ax))return 0;const s=nkStart(p);return Math.round(clamp(Math.atan2(i.ah-s.h,Math.max(1,Math.hypot(i.ax-s.x,i.ay-s.y)/20)),-1.2,1.2)*100);}
 // old Nature spells leave the pickers (code kept)
 for(const S of SPELL_LIST)if(S.path===NATUREP&&!S.ult&&!PATHS[NATUREP].def.includes(S.id))S.retired=1;
