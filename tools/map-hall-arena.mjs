@@ -13,6 +13,7 @@ const PW = 120, PH = 80, MG = 16, WH = 12, BH = 3;            // hall size, stan
 const W = PW + 2 * MG, H = PH + 2 * MG;
 const M = MD.newMap({ id: 'hall-arena', name: 'Hall Arena (ห้องโถงประลอง)', W, H, surf: 6 });
 M.desc = 'ห้องโถงประลอง 120×80 ม. • ระเบียง 3 ม. บนผนัง (บันได/booster) • เวทีบัลลังก์ • วงกลางกล่องเลือดใหญ่ • cover 9 ชิ้น สองฝั่งไม่เหมือนกัน';
+M.nosurf = 1;   // user: no sand/wood texture on blocks — flat clean colours like the reference pictures
 M.modes = ['tdm', 'ffa', 'duel']; M.random = 0; M.autoProps = 0; M.sky = 'day'; M.skirt = 0;
 M.lt = { hemi: ['#eef2fa', '#6a6458', 0.7], sun: ['#fff1dc', 1.35, [40, 95, 30]], exp: 0.82 };
 M.fog = ['#d9e2ec', 220, 900];

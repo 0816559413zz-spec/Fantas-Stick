@@ -522,6 +522,7 @@ export function gameData(M, dim) {
   if (props.length || !M.autoProps) data.props = props;
   if (M.look) data.look = M.look;   // พรีเซ็ต Look (js/74-look.js) • lt = แสง/ฟ้าเฉพาะแมพ (js/28 buildFileMap) — ตั้งโดยแก้ไฟล์ต้นฉบับตรง ๆ (ยังไม่มีช่องใน Editor)
   if (M.lt) data.lt = M.lt;
+  if (M.nosurf) data.nosurf = 1;   // flat clean colours: no auto stone/wood/sand surface detail in game (js/76, arena maps)
   if (M.vd) data.vd = r2(M.vd);   // island maps: void below this height (js/09-arena-sys)
   if (jpad.length) data.jpad = jpad;
   if (hpc.length) data.hpc = hpc;
