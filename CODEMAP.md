@@ -290,20 +290,20 @@ NAV_MAPS:14 NAV_EYE:14 NAV:15 navOn:17 navSig:18 navEnsure:26 navBuild:32 navCel
 ## js/15-botplay.js (327) — 
 BOT_RANGE:7 botMem:10 botWallBehind:12 _bspd:22 botSave:24 botFireCanNova:25 botFireCanSnap:29 botWant:42 botLightSupport:81 botClassPlanFor:124 botClassAim:125 botClassGround:130 botClassTarget:131 botClassLane:137 botClassPlan:140 botWindPlan:156 botNaturePlan:231 botCombo:301
 
-## js/15-modes.js (437) — 
-sendPriv:5 TASKF:9 taskPts:10 raceRings:11 modeInit:17 spawnDummy:64 trainTick:69 TR_KEYS:86 trTeams:88 trCmd:102 hostEndTraining:135
-§137 ควิดดิช
-quidThrow:138 quidDrop:144 quidArea:150 quidTick:151 snitchTick:187
-§210 แข่งไม้กวาด
-raceTick:211 raceRank:233
-§243 แบทเทิลรอยัล
-brTick:244 ITEMN:258 brPick:259
-§268 หาลอร์ดโวลเดอมอร์
-impActions:269 startMeeting:307 hostVote:314 meetTick:319 impCheck:338
-§346 ระเบิดที่ตั้งเวลาไว้ (ลูกไฟมังกร / คลื่นไฟ)
-bombTick:347 modeSnap:360
-§385 สร้าง snapshot ส่งให้ทุกเครื่อง
-r1:386 DEFP:388 packP:389 unpackP:390 makeSnap:391 PROF:409 pf:410 hostSent:411 hostLoop:412 HLW:427 pingN:437
+## js/15-modes.js (441) — 
+sendPriv:5 TASKF:9 taskPts:10 raceRings:11 modeInit:17 spawnDummy:66 trainTick:71 TR_KEYS:90 trTeams:92 trCmd:106 hostEndTraining:139
+§141 ควิดดิช
+quidThrow:142 quidDrop:148 quidArea:154 quidTick:155 snitchTick:191
+§214 แข่งไม้กวาด
+raceTick:215 raceRank:237
+§247 แบทเทิลรอยัล
+brTick:248 ITEMN:262 brPick:263
+§272 หาลอร์ดโวลเดอมอร์
+impActions:273 startMeeting:311 hostVote:318 meetTick:323 impCheck:342
+§350 ระเบิดที่ตั้งเวลาไว้ (ลูกไฟมังกร / คลื่นไฟ)
+bombTick:351 modeSnap:364
+§389 สร้าง snapshot ส่งให้ทุกเครื่อง
+r1:390 DEFP:392 packP:393 unpackP:394 makeSnap:395 PROF:413 pf:414 hostSent:415 hostLoop:416 HLW:431 pingN:441
 
 ## js/15-siege.js (353) — 
 SGV:14 SG_TEAM:28
@@ -1087,4 +1087,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(132 files, 41839 lines)
+(132 files, 41843 lines)

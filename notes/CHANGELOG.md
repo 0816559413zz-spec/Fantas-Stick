@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-06 arena-test v3: 144×88 m play area, only cover + high ground, audience stands, entry gates, warm light; no dummies on Map Builder test play.
 - 2026-12-06 arena-test v2: 104×68 m for 5v5/6v6, breakable wooden barricades + crates, no spawn high ground, neutral colours, 180°-turned halves.
 - 2026-12-06 Smooth movement round 3: W ledge pull-up = fast vault higher over the lip; arena-test tournament look (patterned concrete, team colours, yellow grab lips, banners).
 - 2026-12-06 Smooth movement round 2 (branch smooth-movement): new Dash 1 roll (crouch, shoulder roll ~0.45 s, crouch, stand; robe wraps in; no class dash VFX), flip back to the approved 12-05 version (+ redirect), weapon on the back while hanging, robe hem kicks toward the walk direction.

@@ -543,7 +543,7 @@
   "arena-test": {
    "file": "maps/arena-test.glb",
    "data": "maps/arena-test.json",
-   "v": 4
+   "v": 6
   }
  },
  "ptex": {}

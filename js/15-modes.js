@@ -51,13 +51,15 @@ function modeInit(){
   }else if(m==='train'){
     // Test Place: หุ่นซ้อมเรียงเป็นแถว + 1 ตัวไกลๆ ไว้ฝึกยิงระยะไกล • ค่าตั้ง G.tr คงอยู่ข้ามรอบ
     G.tr=Object.assign({datk:0,mai:1,nocd:0,ult:0,god:0,pvp:0},G.tr||{});G.ar=null;   // หุ่นซ้อมเริ่มต้นไม่ยิงเรา (datk:0)
+    if(!PLAYMAP){   // Map Builder test play (?playmap): empty map, no dummies or bots (user 2026-12-06)
     for(const [x,y] of trFixSpots())spawnBot(0,0,x,y,'fix',null,1);   // หุ่นผู้เล่น (ยืนนิ่ง ฝึกคอมโบ)
     {const S=trShow();spawnBot(0,0,S.t.x,S.t.y,'fix',null,1);spawnBot(0,0,S.c.x,S.c.y,'fix',null,2);}   // หุ่นเป้า + บอทโชว์สกิล
-    trTeams();
     const cy=MH/2-260;
     for(let i=0;i<5;i++)spawnDummy(MW/2+(i-2)*170,cy);
     spawnDummy(MW/2,MH/2-500);   // ไม่เกินรั้วโซนเทสสกิล (y 2100)
-    testDummySpots().forEach(([x,y],i)=>{spawnDummy(x,y);G.en[G.en.length-1].spot=i;});G.spotT=[];   // หุ่นประจำจุดทดสอบ (ลานยิงไกล / วงวัดรัศมี)
+    testDummySpots().forEach(([x,y],i)=>{spawnDummy(x,y);G.en[G.en.length-1].spot=i;});G.spotT=[];
+    }   // หุ่นประจำจุดทดสอบ (ลานยิงไกล / วงวัดรัศมี)
+    trTeams();
     G.tipT=0;G.tipI=0;
   }
 }
@@ -67,12 +69,14 @@ function spawnDummy(x,y){
   emit({k:'spawn',x:o.x,y:o.y,t:'dummy'});
 }
 function trainTick(dt){
+  if(!PLAYMAP){
   const n=G.en.filter(e=>e.type==='dummy'&&e.spot===undefined).length;
   G.dummyT=(G.dummyT||0)-dt;
   if(n<6&&G.dummyT<=0){G.dummyT=2;spawnDummy(MW/2+rnd(-340,340),MH/2-260+rnd(-60,60));}
   // หุ่นประจำจุดทดสอบ: ตายแล้วฟื้นที่เดิมหลัง 3 วิ
   const ST=G.spotT||(G.spotT=[]);
   testDummySpots().forEach(([x,y],i)=>{if(G.en.some(e=>e.spot===i))return;ST[i]=(ST[i]===undefined?3:ST[i])-dt;if(ST[i]<=0){ST[i]=undefined;spawnDummy(x,y);G.en[G.en.length-1].spot=i;}});
+  }
   const T=G.tr||{};
   arenaTick(dt);
   for(const p of humans()){   // ค่าโกง (ไม่มีคูลดาวน์/อัลติเต็ม/อมตะ) ไม่ใช้กับบอท และคนที่กำลังแข่งในสังเวียน
