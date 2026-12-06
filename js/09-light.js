@@ -27,7 +27,7 @@ function lightReset(p,restoreUlt=false){
   if(p.lgUlt)lightUltEnd(p,restoreUlt,restoreUlt);
   p.lgUltWard=null;
   if(p.lgA&&p.lgA!=='prism'){const a=G.players[p.lgA];if(a&&a.lgFrom===p.id)lightClearBond(a);}
-  p.lc=LTV.max;p.lgRes=[];p.lgGd=0;p.lgA=null;p.lgPr=null;p.lgHold=0;p.lgSend=null;p.lgEmp=0;p.lgVol=null;p.lgSan=null;p.lgVeil=null;p.lgUlt=null;p.lgBaT=0;p.lgDch=1;p.lgBeam=0;
+  p.lc=LTV.max;p.lgRes=[];p.lgGd=0;p.lgA=null;p.lgPr=null;p.lgHold=0;p.lgSend=null;p.lgEmp=0;p.lgVol=null;p.lgSan=null;p.lgSip=null;p.lgSipB=null;p.lgVeil=null;p.lgUlt=null;p.lgBaT=0;p.lgDch=1;p.lgBeam=0;
   p.lgChg=p.lgFl=p.lgHeat=p.lgHI=p.lgOH=p.lgFiring=p.lgBeamW=0;p.lgLance=null;p.lgCy=p.lgRest=0;}
 function lightAlly(p){if(!p.lgA||p.lgA==='prism')return null;const a=G.players[p.lgA];return a&&a.alive&&!a.downed?a:null;}
 function lightLinkPos(p){if(p.lgA==='prism'&&p.lgPr)return p.lgPr;const a=lightAlly(p);return a?{x:a.x,y:a.y,h:(a.z||0)}:null;}
@@ -159,7 +159,7 @@ function lightTapShot(p,inp,dt){
 function lightBasic(p,inp,dt,setCd){
   p.lgBeam=0;p.lgBeamW=0;
   if(p.lgOH>0){p.lgChg=0;p.lgBaT=0;return;}   // ร้อนเกิน: คริสตัลกำลังชาร์จใหม่
-  if(p.shieldOn||p.lgUlt||p.lgVol){p.lgChg=0;return;}
+  if(p.shieldOn||p.lgUlt||p.lgVol||p.lgSip){p.lgChg=0;return;}   // Sun Siphon held = no BA
   if(Math.max(0,Math.min(3,p.lc|0))===0){lightTapShot(p,inp,dt);return;}   // ไม่มีคริสตัล = ยิงทีละคลิก
   if(p.lgRest>0){p.lgRest-=dt;p.lgCy=0;p.lgFiring=1;p.lgBeamA=lightBeamAng(p);p.lgBeamP=lightBeamPitch(p);if(p.lgRest>0)return;p.lgRest=0;}   // rest over: fire again this same tick (no empty frame = no facing snap)   // rest after the final burst: still counts as firing (same walk speed, no stutter)
   if(!inp.fire){p.lgChg=0;p.lgIdle=(p.lgIdle||0)+dt;if(p.lgIdle>LTV.baRest){p.lgBaT=0;p.lgCy=0;}return;}   // short release keeps the cycle (click-spam used to restart it: extra laser ticks + Empower volleys every click)
@@ -250,7 +250,8 @@ function lightSnapP(p){if(!lgOn(p)&&!(p.lgN>0)&&!p.lgUltWard)return undefined;
     p.lgUlt?lightUltSnap(p.lgUlt):0,p.lgUltWard?1:0,Math.round((p.lgHeat||0)*100),p.lgOH>0?1:0,p.lgBeamW|0,p.shieldOn&&lgOn(p)?lightShieldPitch(p):0,
     lgOn(p)&&!p.lgUlt&&!p.shieldOn&&lightSlotOf(p,'crystalbond')?lightBondTarget(p)?.id??null:null,
     p.lgRes?.length?[Math.max(1,Math.ceil((p.lgRes[0]-G.time)*10)),p.lgRes.length]:0,
-    p.lgLance?Math.round((G.time-p.lgLance.t0)*100)/100:0,p.lgLance?lightLanceSnap(p.lgLance.L):0,p.lgRest>0?-Math.max(0.01,Math.round(p.lgRest/LTV.baRest*100)/100):p.lgCy>0&&p.lgBeam>0?Math.round(p.lgCy/LTV.baCy*100)/100:0];}   // [24] BA cycle 0..1 (beam swells before the burst), <0 = resting after the burst (pose holds)   // [22] Prism Lance forming: age (s), [23] lances [[hostId,slot,aimX,aimY,aimH]] (spears turn to the host's aim)   // [21] Crystal Guard: tenths until the next crystal is back, crystals missing
+    p.lgLance?Math.round((G.time-p.lgLance.t0)*100)/100:0,p.lgLance?lightLanceSnap(p.lgLance.L):0,p.lgRest>0?-Math.max(0.01,Math.round(p.lgRest/LTV.baRest*100)/100):p.lgCy>0&&p.lgBeam>0?Math.round(p.lgCy/LTV.baCy*100)/100:0,
+    p.lgSip?[Math.round(p.lgSip.ab),Math.round(p.lgSip.t*10),Math.round(p.lgSip.x),Math.round(p.lgSip.y),Math.round(p.lgSip.h*10)/10]:0];}   // [25] Sun Siphon orb [absorbed, time left ×10, x, y, h]   // [24] BA cycle 0..1 (beam swells before the burst), <0 = resting after the burst (pose holds)   // [22] Prism Lance forming: age (s), [23] lances [[hostId,slot,aimX,aimY,aimH]] (spears turn to the host's aim)   // [21] Crystal Guard: tenths until the next crystal is back, crystals missing
 // ---------- สกิล ----------
 function lightSkillsTick(p,dt){lightEmpAllyTick(p);
   lightLanceTick(p);
@@ -263,22 +264,7 @@ function lightSkillsTick(p,dt){lightEmpAllyTick(p);
     while(V.b<V.pts.length&&V.t>=LT_VO.wind+V.b*LT_VO.step+LT_VO.charge){const [x,y,h,r]=V.pts[V.b];for(const t of foesIn(p.team,x,y,r,h+13,h-2))aoeHit(p,t,LT_VO.dmg,null);   // เสาแสงสูง: โดนถึง 13 ม. (Wind บินได้สูงสุด 12)
       emit({k:'efx',z:'lgvolboom',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id,pts:[[Math.round(x),Math.round(y)]],r,i:V.b});V.b++;}
     if(V.b>=V.pts.length&&V.t>=LT_VO.wind+(V.pts.length-1)*LT_VO.step+LT_VO.charge+LT_VO.back){p.lc=Math.min(LTV.max,p.lc+V.n);p.lgVol=null;}}
-  const Z=p.lgSan;   // Sanctum Crystal: ฮีลรอบวง 3/วิ ต่อคริสตัล (ผู้ใช้ 2026-11-18)
-  if(Z){Z.t-=dt;Z.k=(Z.k||0)+dt;
-    if(Z.k>=0.5){
-      Z.k-=0.5;Z.e=(Z.e|0)+1;
-      const radius=LT_SC.r+LT_SC.rUp*(Z.n-1),healed=Z.healed||(Z.healed=new Set());
-      for(const q of plist())if(q.team===p.team&&q.alive&&!q.downed&&Math.hypot(q.x-Z.x,q.y-Z.y)<=radius){
-        const hp=q.hp;healT(q,LT_SC.heal*Z.n*0.5,p);
-        if(q.hp>hp)healed.add(q.id);
-      }
-      if(Z.e%2===0){   // รวมคนที่ฟื้น HP จากทั้งสองจังหวะ ให้ประกายขึ้นทุก 1 วิ
-        if(healed.size)emit({k:'efx',z:'lgsanheal',x:Math.round(Z.x),y:Math.round(Z.y),h:Z.h,id:p.id,ids:[...healed],n:Z.n});
-        healed.clear();
-      }
-    }
-    const k=lightSlotOf(p,'sanctumcrystal');if(k){if(p.inp&&p.inp['h'+k])Z.hold=(Z.hold||0)+dt;else Z.hold=0;}
-    if(Z.t<=0||Z.hold>=LTV.holdT)lightSanEnd(p);}
+  lightSipTick(p,dt);
   const W=p.lgVeil;  // Shard Storm: วงใบมีดคริสตัลอยู่กับที่ ดาเมจทุก tick + ช้า
   if(W){
     const wind=Math.min(W.wind,dt);W.wind-=wind;
@@ -585,7 +571,6 @@ function lightBallTick(dt){
 function lightPopTick(){const Q=G.lgPops;if(!Q?.length)return;
   for(let i=Q.length-1;i>=0;i--){const q=Q[i];if(q.at>G.time)continue;Q.splice(i,1);const caster=G.players[q.src]||{id:q.src,x:q.x,y:q.y,z:q.h};
     const R=q.big?LT_UL.baLastR:LT_UL.baR;for(const t of foesIn(q.team,q.x,q.y,R,q.h+1.6,q.h-2.4))aoeHit(caster,t,q.big?LT_UL.baLastDmg:LT_UL.baDmg,null,true);}}
-function lightSanEnd(p){const Z=p.lgSan;if(!Z)return;p.lc=Math.min(LTV.max,p.lc+Z.n);p.lgSan=null;emit({k:'efx',z:'lgsanend',x:Math.round(Z.x),y:Math.round(Z.y),h:Z.h,id:p.id});}
 function lightAimPt(p,max){const i=p.inp||{};let ax=Number.isFinite(i.ax)?i.ax:p.x+Math.cos(p.ang)*max,ay=Number.isFinite(i.ay)?i.ay:p.y+Math.sin(p.ang)*max;
   const d=Math.hypot(ax-p.x,ay-p.y);if(d>max){ax=p.x+(ax-p.x)/d*max;ay=p.y+(ay-p.y)/d*max;}return [ax,ay,groundH(ax,ay,p.z)];}
 const LT_BOND=defSpell(LIGHTP,{id:'crystalbond',v:{},role:'support',n:'Crystal Bond',ic:'🔗',cd:0.25,
@@ -665,10 +650,38 @@ function lightEmpAllyTick(p){const a=lightAlly(p),V=LT_EM;if(!a||!(a.lgEmpT>G.ti
   if(!best)return;a.lgEmpCd=G.time+V.aT;const n=a.lgN;
   emit({k:'efx',z:'lgbolt',x:Math.round(a.x),y:Math.round(a.y),h:h0,x2:Math.round(best.x),y2:Math.round(best.y),h2:cH(best),n,id:a.id});
   (G.lgq||(G.lgq=[])).push({t:0.25,tg:best,dmg:V.aDmg*n,src:p.id});}
-const LT_SC=defSpell(LIGHTP,{id:'sanctumcrystal',v:{range:400,t:8,r:200,rUp:25,heal:3},vn:{rUp:'รัศมีเพิ่ม/คริสตัลที่เพิ่ม',range:'ยิงได้ไกล',t:'วงอยู่ (วิ)',r:'รัศมีฮีล',heal:'ฮีล/วิ ต่อคริสตัล'},role:'support',n:'Sanctum Crystal',ic:'🔆',cd:15,
-  d:'ชี้ไม้ลงจุด คริสตัลพุ่งโค้งปักพื้น (ไกล 400) คริสตัลแสงใหญ่ลอยขึ้น ฮีลเราและเพื่อนรัศมี 200 วิละ 3 ต่อคริสตัล • กดซ้ำ = เพิ่มคริสตัลเข้าวง • อยู่ 8 วินับจากชิ้นแรก • กดค้าง = เรียกคืน',
-  toggle(p){const Z=p.lgSan;if(!Z)return false;if(p.lc>0){p.lc--;Z.n++;emit({k:'efx',z:'lgsanadd',x:Math.round(p.x),y:Math.round(p.y),h:p.z+1.4,x2:Math.round(Z.x),y2:Math.round(Z.y),h2:Z.h,id:p.id});}return true;},
-  cast(p,S){if(p.lc<=0)return false;const [x,y,h]=lightAimPt(p,S.v.range);p.lc--;p.lgSan={x,y,h,n:1,t:S.v.t};emit({k:'efx',z:'lgsan',x:Math.round(x),y:Math.round(y),h,r:S.v.r,id:p.id});}}).v;
+// Sun Siphon (user 2026-12-07, replaces Sanctum Crystal: Radiance has no healing now). Kept in the same SPELL_LIST slot (kit strings stay valid).
+//  A 2.5 m light orb floats in front of you along your aim for 3 s (no early throw). Enemy shots that touch it are eaten (stored damage, max 100);
+//  shots passing within 1.5 m of its edge bend a little toward it. You walk 30% slower and can't use BA while holding it.
+//  At the end it is thrown high above your head, hangs a moment, bursts, and shards rain down around that spot: every foe within 300 takes
+//  100% of what was stored (nothing stored = no damage). No ragdoll. Units: 20 px = 1 m.
+const LT_SC=defSpell(LIGHTP,{id:'sunsiphon',v:{t:3,cap:100,r:25,pull:30,bend:6,fwd:44,up:1.5,move:0.7,rise:8,riseT:0.5,hang:0.3,fallT:0.4,aoe:300},
+  vn:{t:'ถือ (วิ)',cap:'ดูดได้สูงสุด',r:'รัศมีลูก (px)',pull:'ระยะดูดโค้ง จากขอบ (px)',bend:'แรงโค้ง',fwd:'ห่างหน้าตัว (px)',up:'สูง (ม.)',move:'ความเร็วเดินตอนถือ (เท่า)',rise:'โยนสูง (ม.)',riseT:'เวลาลอยขึ้น',hang:'ค้างก่อนระเบิด',fallT:'เวลาเศษตก',aoe:'รัศมีเศษตก'},
+  role:'damage',n:'Sun Siphon',ic:'☀️',cd:12,
+  d:'ลูกแสงกว้าง 2.5 ม. ลอยหน้าตัวตามเล็ง 3 วิ • กระสุนศัตรูที่โดนลูกถูกดูด (เก็บดาเมจ สูงสุด 100) กระสุนที่ผ่านใกล้ขอบ 1.5 ม. โค้งเข้าหาเบา ๆ • ระหว่างถือ เดินช้า 30% ยิง BA ไม่ได้ • หมดเวลาโยนขึ้นสูงเหนือหัว ระเบิด เศษแสงตกรอบตัว รัศมี 300: ศัตรูโดนเท่าดาเมจที่ดูดไว้ • ไม่ปลิว • คูล 12 วิ',
+  cast(p,S){if(p.lgSip||p.lgSipB||p.lgUlt)return false;p.lgSip={t:S.v.t,ab:0};lightSipPos(p);const Z=p.lgSip;
+    emit({k:'efx',z:'lgsip',x:Math.round(Z.x),y:Math.round(Z.y),h:Math.round(Z.h*10)/10,t:S.v.t,id:p.id});}}).v;
+function lightSipPos(p){const V=LT_SC,Z=p.lgSip;Z.x=p.x+Math.cos(p.ang)*V.fwd;Z.y=p.y+Math.sin(p.ang)*V.fwd;Z.h=(p.z||0)+V.up;}
+function lightSipTick(p,dt){const V=LT_SC,Z=p.lgSip;
+  if(Z){if(!p.alive||p.downed||p.lgUlt){p.lgSip=null;emit({k:'efx',z:'lgsipx',x:Math.round(Z.x),y:Math.round(Z.y),h:Z.h,id:p.id});}
+    else{lightSipPos(p);Z.t-=dt;
+      if(Z.t<=0){p.lgSip=null;const top=(p.z||0)+V.up+V.rise;p.lgSipB={t:0,x:p.x,y:p.y,h:p.z||0,ab:Z.ab};
+        emit({k:'efx',z:'lgsipgo',x:Math.round(Z.x),y:Math.round(Z.y),h:Math.round(Z.h*10)/10,x2:Math.round(p.x),y2:Math.round(p.y),h2:Math.round(top*10)/10,n:Math.round(Z.ab),r:V.aoe,id:p.id});}}}
+  const B=p.lgSipB;
+  if(B){B.t+=dt;if(B.t>=V.riseT+V.hang+V.fallT){p.lgSipB=null;
+    if(B.ab>0){const gh=groundH(B.x,B.y,B.h+1);for(const t of foesIn(p.team,B.x,B.y,V.aoe,gh+4,gh-2))aoeHit(p,t,B.ab);}}}}
+// projectile pass (js/12 projStep): enemy shots touching an orb are eaten, near ones bend toward it • LG_SIPS = players holding one (set each frame)
+let LG_SIPS=[];
+function lightSipList(ps){LG_SIPS.length=0;for(const p of ps)if(p.lgSip)LG_SIPS.push(p);}
+function lightSipProj(pr,dt){const V=LT_SC;
+  for(const p of LG_SIPS){const Z=p.lgSip;if(!Z||pr.team===p.team||pr.owner===p.id)continue;
+    const dx=Z.x-pr.x,dy=Z.y-pr.y,dz=(Z.h-pr.h)*20,d=Math.hypot(dx,dy,dz)||1;
+    if(d<V.r+pr.r*0.5){Z.ab=Math.min(V.cap,Z.ab+(pr.dmg||5));pr.dead=true;
+      emit({k:'efx',z:'lgsipab',x:Math.round(pr.x),y:Math.round(pr.y),h:Math.round(pr.h*10)/10,n:Math.round(Z.ab),id:p.id});return true;}
+    if(d<V.r+V.pull&&pr.vx*dx+pr.vy*dy+pr.vh*20*dz>0){const sp=Math.hypot(pr.vx,pr.vy,pr.vh*20)||1,k=Math.min(1,V.bend*dt);
+      let vx=pr.vx+(dx/d*sp-pr.vx)*k,vy=pr.vy+(dy/d*sp-pr.vy)*k,vz=pr.vh*20+(dz/d*sp-pr.vh*20)*k;const n=sp/(Math.hypot(vx,vy,vz)||1);
+      pr.vx=vx*n;pr.vy=vy*n;pr.vh=vz*n/20;}}
+  return false;}
 const LT_VS_RELEASE=0.58,LT_VS_TRAVEL=0.3;
 const LT_VS_S=defSpell(LIGHTP,{id:'veiledshard',v:{t:2.5,r:220,dmg:12,tick:0.5,slow:0.3},vn:{t:'อยู่นาน (วิ)',r:'รัศมี',dmg:'ดาเมจต่อครั้ง',tick:'ตีทุก (วิ)',slow:'ช้า (สัดส่วน)'},role:'control',n:'Shard Storm',ic:'🌀',cd:12,
   d:'วางพายุใบมีดคริสตัลลงพื้นตรงเพื่อนที่ Bond อยู่ (ไม่มี Bond = ที่ตัวเรา) • หลังผลึกตก พายุอยู่กับที่ 2.5 วิ รัศมี 220 • ศัตรูในวงโดน 12 ดาเมจทุก 0.5 วิ + ช้า 30%',
@@ -694,7 +707,7 @@ const LT_UL=defSpell(LIGHTP,{id:'radiantsovereign',v:{t:10,shield:75,dr:0.3,cast
     p.lgUlt={phase:1,t:S.v.t,cast:S.v.cast,ally:a.id,arm:1,burst:0,rest:0,wind:0,home:{x:p.x,y:p.y,h:p.z},xsh:0,xHp:S.v.xCap,xBrk:0,xStun:0};
     emit({k:'efx',z:'lgult',x:p.x,y:p.y,h:p.z,id:p.id,t:a.id});
   }}).v;
-PATHS[LIGHTP].def=['crystalbond','prismlance','empowerlight','sanctumcrystal'];
+PATHS[LIGHTP].def=['crystalbond','prismlance','empowerlight','sunsiphon'];
 // คู่หูตีโดนตอน Empower Light: คริสตัลยิงกระสุนแสงโค้งตาม (โบนัส 5/ชิ้น ทุก 0.5 วิ) — เรียกจาก damage (js/12)
 function lightAllyHit(src,t){return;   // old Empower on-hit bolts, replaced by lightEmpAllyTick (TDM 2026-12-05)
   if(!src||!(src.lgEmpT>G.time)||!(src.lgN>0)||src.lgEmpCd>G.time||src===t)return;src.lgEmpCd=G.time+LT_EM.icd;

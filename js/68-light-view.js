@@ -1525,51 +1525,7 @@ function lightFX(o,p,pz,now,dt,velocity){
     c.scale.setScalar(LGV.empA[p.id]&&now-LGV.empA[p.id]<300?1.05+0.08*Math.sin(now/90+i):0.85);c.position.copy(o.g.position).add(new THREE.Vector3(Math.cos(a)*0.62,1.55+0.06*Math.sin(S.t*2+i),Math.sin(a)*0.62));c.rotation.y=S.t;}
   if(an>0&&alive&&!ward){if(!S.aura){S.aura=new THREE.Mesh(new THREE.CircleGeometry(0.9,40),new THREE.MeshBasicMaterial({map:LGV.glowT||(LGV.glowT=lgGlowTex()),color:hdr('#ffb847',1),transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false}));S.aura.rotation.x=-Math.PI/2;scene.add(S.aura);}
     S.aura.visible=true;S.aura.position.copy(o.g.position).add(new THREE.Vector3(0,0.04,0));S.aura.scale.setScalar(0.8+0.15*an);S.aura.material.opacity=0.28+0.1*an+0.05*Math.sin(S.t*3);}else if(S.aura)S.aura.visible=false;   // ออร่าทองที่เท้าคู่หู
-  // ---------- Sanctum Crystal: พื้นเหลืองตามจำนวนคริสตัลและประกายลอยขึ้น ----------
-  const Z=L[7];
-  if(Z){if(!S.san){S.san=lgNeonCrystal(4.5);S.sanR=new THREE.Mesh(new THREE.RingGeometry(0.984,1,96),new THREE.MeshBasicMaterial({color:'#f2cd59',transparent:true,opacity:0.64,depthWrite:false,side:THREE.DoubleSide}));S.sanR.rotation.x=-Math.PI/2;
-      S.sanTint=new THREE.Mesh(new THREE.CircleGeometry(1,96),new THREE.MeshBasicMaterial({map:lgSanctumFloorTex(),color:'#ffd965',transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
-      S.sanTint.rotation.x=-Math.PI/2;S.sanO=[];S.sanM=[];scene.add(S.san,S.sanR,S.sanTint);}
-    const P=lgWorld(Z[0],Z[1],0),nz=Z[2]|0,Rt=(LT_SC.r+LT_SC.rUp*Math.max(0,nz-1))*S3;if(!S.sanRc){S.sanRc=Rt;S.sanRv=0;}else{const h=Math.min(dt,0.05);S.sanRv+=((Rt-S.sanRc)*40-S.sanRv*7)*h;S.sanRc+=S.sanRv*h;}const R=S.sanRc;if(!S.sanT0||S.sanKey!==Z[0]+','+Z[1]){S.sanT0=now;S.sanKey=Z[0]+','+Z[1];S.sanN=nz;}
-    if(nz>(S.sanN|0)){S.sanPulse=now;S.sanWr0=S.sanRc;S.sanWr1=Rt;}S.sanN=nz;const pulse=S.sanPulse?Math.max(0,1-(now-S.sanPulse)/500):0;
-    const rise=clamp((now-S.sanT0-250)/900,0,1),re=1-(1-rise)*(1-rise);
-    S.sanLevel=lerp(S.sanLevel??nz,nz,Math.min(1,dt*5.5));
-    const stage=clamp(S.sanLevel-1,0,2);
-    S.san.visible=S.sanR.visible=true;
-    const gt=1+0.3*Math.max(0,nz-1);
-    if(!S.sanG){S.sanG=gt;S.sanGv=0;}else{const h=Math.min(dt,0.05);S.sanGv+=((gt-S.sanG)*30-S.sanGv*5)*h;S.sanG+=S.sanGv*h;}
-    const NS=4.5*(0.4+0.6*re)*S.sanG*(1+0.1*pulse);
-    const lift=0.3+re*(1+stage*(0.56+0.1*stage))+0.38*NS*0.33*1.15;
-    S.san.scale.setScalar(NS);S.san.position.set(P.x,P.y+lift+(0.25+0.045*stage)*Math.sin(now/700),P.z);
-    S.san.rotation.set(0.05*Math.sin(now/1300),now/1100,0.05*Math.cos(now/1500));
-    const U=S.san.userData,bt=0.05*Math.sin(now/260),hs=1+0.18*stage;
-    U.halo[0].rotation.z=now/600;U.halo[1].rotation.z=-now/800;
-    U.core.material.opacity=Math.min(0.95,0.37+0.18*stage+0.17*pulse+bt);
-    U.heart.material.opacity=Math.min(0.95,0.35+0.26*stage+0.18*pulse+bt);
-    U.heart.scale.set(0.2*hs,0.34*hs,0.2*hs);
-    U.glow.material.opacity=0.14+0.095*stage+0.1*pulse;
-    S.sanR.position.copy(P).add(new THREE.Vector3(0,0.05,0));S.sanR.scale.setScalar(R);S.sanR.material.opacity=.68*rise;
-    S.sanTint.visible=true;S.sanTint.position.set(P.x,P.y+0.025,P.z);S.sanTint.scale.copy(S.sanR.scale);
-    S.sanTint.material.opacity=rise*(0.17+0.18*stage);
-    if(!S.sanWv){S.sanWv=new THREE.Mesh(new THREE.RingGeometry(0.982,1,72),new THREE.MeshBasicMaterial({color:'#ffe08a',transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));S.sanWv.rotation.x=-Math.PI/2;scene.add(S.sanWv);}
-    {const e=S.sanPulse?clamp((now-S.sanPulse)/700,0,1):1,eo=1-(1-e)*(1-e)*(1-e);S.sanWv.visible=e<1;if(e<1){S.sanWv.position.copy(P).add(new THREE.Vector3(0,0.07,0));S.sanWv.scale.setScalar(0.3*(S.sanWr0||R)+((S.sanWr1||R)*1.08-0.3*(S.sanWr0||R))*eo);S.sanWv.material.opacity=0.55*(1-e);}}
-    while(S.sanO.length<nz){const c=lgCrystalMesh(1);scene.add(c);S.sanO.push(c);}
-    for(let i=0;i<S.sanO.length;i++){const c=S.sanO[i];c.visible=i<nz&&now-S.sanT0>300;const a=now/450+i*Math.PI*2/Math.max(1,nz);const cy=S.san.position.y-P.y,orr=0.3*NS*0.33+0.55;c.position.copy(P).add(new THREE.Vector3(Math.cos(a)*orr,cy+0.12*Math.sin(now/400+i*2),Math.sin(a)*orr));c.rotation.y=now/300;c.scale.setScalar(1.8);c.traverse(m=>m.renderOrder=9);}
-    if(!S.sanM.length)for(let k=0;k<23;k++){
-      const g=new THREE.Sprite(new THREE.SpriteMaterial({map:lgSanctumMoteTex(),color:hdr('#ffffff',1.4),transparent:true,depthWrite:false}));
-      scene.add(g);S.sanM.push({g,t:Math.random(),a:k*2.39996,r:Math.random(),speed:0.42+Math.random()*0.25});}
-    const live=11+4*nz;
-    for(let k=0;k<S.sanM.length;k++){
-      const M=S.sanM[k];M.t+=dt*M.speed;
-      if(M.t>=1){M.t%=1;M.a+=1.7;M.r=Math.random();}
-      const r=R*(k%2?0.73+0.23*M.r:0.13+0.62*Math.sqrt(M.r));
-      const a=M.a+M.t*0.07,f=Math.sin(M.t*Math.PI);
-      M.g.visible=rise>0.05&&k<live;
-      M.g.position.set(P.x+Math.cos(a)*r,P.y+0.16+M.t*(2+2*M.speed),P.z+Math.sin(a)*r);
-      M.g.scale.set(0.29+0.11*f,0.48+0.55*f,1);M.g.material.rotation=0.07*Math.sin(M.a);
-      M.g.material.opacity=rise*Math.min(0.9,f*1.4);}
-    LREQ.push({x:P.x,y:P.y+0.3,z:P.z,col:'#ffb847',int:0.33+0.16*stage+pulse*0.15,dist:5+nz});}
-  else if(S.san){S.sanRc=0;S.sanG=0;S.sanLevel=null;S.san.visible=S.sanR.visible=S.sanTint.visible=false;if(S.sanWv)S.sanWv.visible=false;for(const c of S.sanO)c.visible=false;for(const M of S.sanM)M.g.visible=false;S.sanT0=0;}
+  lgSipView(p,o,S,L[25],alive,dt,now);   // Sun Siphon orb + hold/throw pose (replaced the Sanctum Crystal view 2026-12-07)
   // ---------- Shard Storm: วงใบมีดคริสตัลหมุนอยู่กับที่ (ไม่ตามตัว) ----------
   const W=L[8];
   if(W){if(!S.veil){S.veil=new THREE.Group();S.veil.name='Shard Storm orbit';S.vB=[];const sm=new THREE.MeshBasicMaterial({color:hdr('#ffb840',1.1),transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
@@ -1974,6 +1930,11 @@ function lightEfx(ev){
       LGV.fx.push({m:null,t:0,max:0.28,fn:k=>{const P=a.clone().lerp(b,k).addScaledVector(side,Math.sin(k*Math.PI)).add(new THREE.Vector3(0,Math.sin(k*Math.PI)*0.4,0));c.position.copy(P);c.rotation.y+=0.5;
         pts.push(P.clone());if(pts.length>4)pts.shift();if(pts.length>1){tr.visible=true;lgAim(tr,pts[0],P);tr.scale.x=tr.scale.y=0.035;}},
         end:()=>{scene.remove(c);scene.remove(tr);fxPlay('light/bolt_hit',{x:ev.x2,y:ev.y2,h:ev.h2||1.2,aim:false});}});return true;}
+    case 'lgsip':{const o=PM3.get(ev.id);if(o){o.sipOn=1;o.sipT=0;o.sipG=-1;}FX.flashSprite(x,y,H,'#ffe2a0',.25,1.6,.12,1.4);if(near)snd('buff',ev);return true;}
+    case 'lgsipab':{const S=lgState(ev.id);S.sipHit=LGV.now||performance.now();FX.flashSprite(x,y,H,'#fff1c0',.16,.9,.08,1.6);
+      if(S.sip){const P=S.sip.position,ph=P.y-GY(x,y);burst(x,y,'#ffd47a',6,120,.25,1.2,{h:H,vh:[ph-H-1,ph-H+1],g:0});}if(near)snd('block',ev);return true;}
+    case 'lgsipgo':lgSipThrow(ev,near);return true;
+    case 'lgsipx':{const S=lgState(ev.id),o=PM3.get(ev.id);if(o){o.sipOn=0;o.sipG=-1;}if(S.sip){lgSipDispose(S.sip);S.sip=null;}burst(x,y,'#ffd47a',14,160,.4,1.6,{h:ev.h,vh:[-1,3],g:4});return true;}
     case 'lgsan':{   // Sanctum: ชี้ไม้ลงจุด → คริสตัลพุ่งโค้งมีหางปักพื้น → แรงกระแทก (คริสตัลนีออนใหญ่ลอยขึ้นใน lightFX)
       const o=PM3.get(ev.id);if(o)castStart(o,'line');const a=o&&o.tip?o.tip.getWorldPosition(new THREE.Vector3()):lgWorld(x,y,1.4);
       lgArcFx(a,lgWorld(x,y,0.1),0.42,2.2,()=>{fxPlay('light/san_plant',{x,y,h:0,aim:false});if(near)shake(0.15);});if(near)snd('buff',ev);return true;}
@@ -2314,6 +2275,84 @@ function lgLanceWave(x,y,h,R,T,bw,col){_lgWvGeo||=new THREE.CircleGeometry(1,64)
   const m=new THREE.Mesh(_lgWvGeo,new THREE.ShaderMaterial({uniforms:u,vertexShader:LG_WAVE_VS,fragmentShader:LG_WAVE_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));   // normal blend: additive vanishes on bright floors
   m.name='Prism Lance wave';m.renderOrder=5;m.rotation.x=-Math.PI/2;m.position.copy(lgWorld(x,y,h));m.scale.setScalar(R);scene.add(m);
   LGV.fx.push({t:0,max:T,fresh:true,fn:k=>{const e=1-(1-k)**3;u.rv.value=.08+.88*e;u.op.value=k<.15?1:Math.max(0,1-(k-.15)/.85);},end:()=>{scene.remove(m);m.material.dispose();}});}
+// ---------- Sun Siphon (user 2026-12-07, replaces Sanctum Crystal) ----------
+// orb: additive glass ball, bright soft rim fading inward, slow swirl bands, core grows with the stored damage, motes drawn in from 1.5 m out
+const LG_SIP_VS='varying vec3 vn,vv,lp;void main(){lp=position;vec4 mv=modelViewMatrix*vec4(position,1.);vn=normalize(normalMatrix*normal);vv=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}';
+const LG_SIP_FS=`uniform float op,t,fill;varying vec3 vn,vv,lp;
+void main(){float f=abs(dot(vn,vv)),fr=1.-f;
+  float a=atan(lp.z,lp.x),sw=.5+.5*sin(a*3.+lp.y*5.-t*4.+2.*sin(lp.y*3.+t*1.3));
+  float rim=pow(fr,2.6),core=pow(f,3.);
+  vec3 c=mix(vec3(1.,.62,.16),vec3(1.,.95,.78),core*.7+rim*.3)*(1.1+.7*fill);
+  float al=op*clamp(rim*.8+sw*(.08+.2*fill)*f+core*(.1+.3*fill),0.,1.);
+  gl_FragColor=vec4(c,al);}`;
+let _lgSipGeo=null;
+function lgSipSprite(col,k,op){return new THREE.Sprite(new THREE.SpriteMaterial({map:LGV.glowT||(LGV.glowT=lgGlowTex()),color:hdr(col,k),transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending}));}
+function lgSipOrb(){_lgSipGeo||=new THREE.SphereGeometry(1,40,24);
+  const u={op:{value:0},t:{value:0},fill:{value:0}},g=new THREE.Group();g.name='Sun Siphon orb';
+  const sh=new THREE.Mesh(_lgSipGeo,new THREE.ShaderMaterial({uniforms:u,vertexShader:LG_SIP_VS,fragmentShader:LG_SIP_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
+  sh.renderOrder=5;g.add(sh);const gl=lgSipSprite('#ffc45a',1.1,.4),core=lgSipSprite('#fff6dc',1.5,.6);g.add(gl,core);
+  const motes=[];for(let i=0;i<14;i++){const m=lgSipSprite('#ffe3a0',1.4,0);m.scale.setScalar(.13);g.add(m);motes.push({m,t:i/14,a:i*2.39996,b:(Math.random()-.5)*1.6});}
+  g.userData={u,gl,core,motes,sh};scene.add(g);return g;}
+function lgSipDispose(g){scene.remove(g);g.traverse(c=>{if(c.material)c.material.dispose();});}
+function lgSipOrbTick(g,R,fill,pulse,dt,now){const U=g.userData,op=U.u.op.value;U.u.t.value+=dt;U.u.fill.value=fill;
+  const s=R*(1+.07*pulse+.02*Math.sin(now/170));U.sh.scale.setScalar(s);
+  U.gl.scale.setScalar(s*(2+.5*fill+.5*pulse));U.gl.material.opacity=op*(.22+.25*fill+.3*pulse);
+  U.core.scale.setScalar(s*(.3+.5*fill)+.25*pulse);U.core.material.opacity=op*(.4+.4*fill);
+  for(const M of U.motes){M.t+=dt*(.8+.8*fill);if(M.t>1){M.t-=1;M.a+=1.3;M.b=(Math.random()-.5)*1.6;}   // drawn in from 1.5 m past the edge (the pull zone)
+    const r=s+1.5*(1-M.t)**1.5,a=M.a+M.t*2.4,cb=Math.cos(M.b);M.m.position.set(Math.cos(a)*r*cb,Math.sin(M.b)*r*.7,Math.sin(a)*r*cb);M.m.material.opacity=op*Math.sin(M.t*Math.PI)*(.45+.4*fill);}}
+function lgSipView(p,o,S,Z,alive,dt,now){
+  if(Z&&alive&&!S.sipGone){if(!S.sip){S.sip=lgSipOrb();S.sipK=0;S.sipP=lgWorld(Z[2],Z[3],Z[4]);}
+    S.sipK=Math.min(1,S.sipK+dt/.22);S.sipP.lerp(lgWorld(Z[2],Z[3],Z[4]),Math.min(1,dt*18));
+    const g=S.sip,e=1-(1-S.sipK)**3,fill=clamp(Z[0]/LT_SC.cap,0,1),pulse=S.sipHit?Math.max(0,1-(now-S.sipHit)/260):0;
+    g.position.copy(S.sipP);g.userData.u.op.value=e;lgSipOrbTick(g,1.25*(.25+.75*e),fill,pulse,dt,now);
+    LREQ.push({x:S.sipP.x,y:S.sipP.y,z:S.sipP.z,col:'#ffb847',int:.3+.35*fill+.3*pulse,dist:6});}
+  else{if(S.sip){lgSipDispose(S.sip);S.sip=null;}if(!Z)S.sipGone=0;if(o&&!(o.sipG>=0))o.sipOn=0;}
+  if(o)lgSipPose(o,dt);}
+// pose: hold = both palms out to the orb, leaning back a little against it • throw = arms dip + knees bend (wind-up), heave overhead fast
+//  with the body stretching back (release), short hang at the top, then ease back into the 40° ready stance (no snap: yaw blends both ways)
+function lgSipPose(o,dt){if(!o.armL||!o.armR)return;
+  let w=0,ax=0,az=.22,yaw=0,lx=0,dy=0;
+  if(o.sipG>=0){o.sipG+=dt;const g=o.sipG,W=.14,UP=.32,END=.78;w=1;
+    if(g<W){const f=(g/W)**2;ax=lerp(-1.35,-.55,f);lx=.18*f;dy=-.09*f;}
+    else if(g<UP){const f=1-(1-(g-W)/(UP-W))**3;ax=lerp(-.55,-3.05,f);lx=lerp(.18,-.2,f);dy=lerp(-.09,.05,f);az=lerp(.22,.12,f);}
+    else{const e=Math.min(1,(g-UP)/(END-UP)),f=e*e*(3-2*e);ax=lerp(-3.05,-2.75,f);lx=-.2*(1-f);dy=.05*(1-f);az=.12;yaw=0;w=1-f;}
+    if(g>END){o.sipG=-1;o.sipOn=0;}}
+  else if(o.sipOn){o.sipT=(o.sipT||0)+dt;const t=o.sipT,e=Math.min(1,t/.2);w=1-(1-e)**3;ax=-1.35+.04*Math.sin(t*9);lx=-.08;}
+  if(w<=0)return;
+  o.armL.rotation.x=lerp(o.armL.rotation.x,ax,w);o.armR.rotation.x=lerp(o.armR.rotation.x,ax,w);
+  o.armL.rotation.z=lerp(o.armL.rotation.z,az,w);o.armR.rotation.z=lerp(o.armR.rotation.z,-az,w);
+  o.b.rotation.y=lerp(LG_EMP_YAW,yaw,w);o.b.rotation.x+=lx*w;o.b.position.y+=dy*w;o.b.updateWorldMatrix(true,true);}
+function lgSipThrow(ev,near){const S=lgState(ev.id),o=PM3.get(ev.id),V=LT_SC;let g=S.sip;S.sip=null;S.sipGone=1;
+  if(!g){g=lgSipOrb();g.position.copy(lgWorld(ev.x,ev.y,ev.h));g.userData.u.op.value=1;}
+  if(o){o.sipOn=1;o.sipG=0;}
+  const fill=clamp((ev.n||0)/V.cap,0,1),A=g.position.clone(),top=lgWorld(ev.x2,ev.y2,ev.h2),ph=ev.h-V.up,gh=groundH(ev.x2,ev.y2,ph+.5);
+  const W=.14,FL=V.riseT,HG=FL+V.hang,END=HG+V.fallT;
+  if(fill>0)lgGroundWarning(ev.x2,ev.y2,gh,V.aoe*S3,END);   // thick ring: readable from far
+  let boom=0;const T=END+.1;
+  LGV.fx.push({t:0,max:T,fresh:true,fn:k=>{const t=k*T,U=g.userData;let R=1.25,pulse=0;
+    if(t<W){const f=t/W;g.position.copy(A);g.position.y-=.35*Math.sin(f*Math.PI/2);R*=1-.08*f;}
+    else if(t<FL){const e=(t-W)/(FL-W),f=1-(1-e)**3;g.position.lerpVectors(A,top,f);R*=1-.35*f;}
+    else if(t<HG){const e=(t-FL)/V.hang;g.position.copy(top);R*=.65+.5*e*e;pulse=e*(.6+.4*Math.sin(t*60));}   // swells + flickers before it bursts
+    if(t<HG){lgSipOrbTick(g,R,fill,pulse,1/60,performance.now());return;}
+    if(!boom){boom=1;U.u.op.value=0;g.visible=false;const X=ev.x2,Y=ev.y2,Hh=ev.h2;
+      FX.flashSprite(X,Y,Hh,'#fff1c0',.25,3+3*fill,.14,2);FX.flashSprite(X,Y,Hh,'#ffb847',.5,5+5*fill,.2,1.2);
+      if(fill>0){lgLanceWave(X,Y,Hh,3+4*fill,.45,.08,'#ffe2a0');lgLanceWave(X,Y,Hh,2+2.5*fill,.3,.05,'#fff6dc');}   // sun ring flashing out round the burst
+      burst(X,Y,'#ffd47a',18+Math.round(24*fill),340,.55,2.2,{h:Hh,vh:[-4,6],g:8});
+      if(near){snd(fill>0?'break':'buff',ev);shake(fill>0?.2:.05);}
+      lgSipRain(top,ev.x2,ev.y2,gh,fill,V);}},end:()=>lgSipDispose(g)});}
+// shards fan out from the burst and rain onto random spots inside the 300 radius; they land when the host deals the damage
+function lgSipRain(top,X,Y,gh,fill,V){const N=fill>0?Math.round(10+22*fill):0;if(!N)return;
+  const up=new THREE.Vector3(0,1,0),d=new THREE.Vector3();
+  for(let i=0;i<N;i++){const a=Math.random()*Math.PI*2,rr=V.aoe*Math.sqrt(.04+.96*Math.random()),tx=X+Math.cos(a)*rr,ty=Y+Math.sin(a)*rr,L=lgWorld(tx,ty,groundH(tx,ty,gh+.5));
+    const S0=top.clone().add(new THREE.Vector3((Math.random()-.5)*.8,(Math.random()-.5)*.6,(Math.random()-.5)*.8)),mid=S0.clone().lerp(L,.25);mid.y=S0.y+.6+Math.random()*.8;   // short pop up/out, then straight down
+    const c=lgCrystalMesh(1.3+.7*fill),gw=lgSipSprite('#ffc45a',1.3,.75);gw.scale.setScalar(1);c.add(gw);c.position.copy(S0);scene.add(c);
+    const tr=lgTube(lgBeamMat(),1);tr.visible=false;scene.add(tr);const pts=[];   // light streak behind each falling shard
+    const T=V.fallT*(.85+.15*Math.random()),P=new THREE.Vector3(),Q=new THREE.Vector3();
+    LGV.fx.push({t:0,max:T,fresh:true,fn:k=>{const e=k*k;P.copy(S0).lerp(mid,1-(1-k)**2).lerp(L,e);Q.subVectors(P,c.position);c.position.copy(P);
+        if(Q.lengthSq()>1e-6){d.copy(Q).normalize().negate();c.quaternion.setFromUnitVectors(up,d);}
+        pts.push(P.clone());if(pts.length>5)pts.shift();if(pts.length>1){tr.visible=true;lgAim(tr,pts[0],P);tr.scale.x=tr.scale.y=.07;}},
+      end:()=>{scene.remove(c);scene.remove(tr);gw.material.dispose();const h=L.y-GY(tx,ty);
+        burst(tx,ty,'#ffd47a',7,170,.4,1.6,{h:h+.1,vh:[1,4],g:6});FX.flashSprite(tx,ty,h+.25,'#ffd27a',.28,1.6,.1,1.4);ring(tx,ty,'#ffc547',34,.35,h+.1);}});}}
 function lgLanceBoom(x,y,h,r){
   _lgGdGeoH||=new THREE.SphereGeometry(1,32,12,0,Math.PI*2,0,Math.PI/2);
   // hit in the air (well above the floor under it) = full ball round the hit point; the half dome showed its open bottom when aimed up (user 2026-12-07)

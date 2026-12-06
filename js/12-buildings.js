@@ -390,7 +390,7 @@ function hitProjectileTarget(pr,t){
   }
 }
 function updateProjectiles(dt){
-  const ps=plist();
+  const ps=plist();lightSipList(ps);
   for(const pr of G.proj){   // กระสุนเร็ว/พุ่งลงชัน ก้าวทีละไม่เกิน ~1.2 ม.แนวตั้ง และไม่เกิน (รัศมี+16) px แนวนอน กันทะลุตัวเป้า (เฟรมช้าด้วย)
     const ns=pr.dead?0:clamp(Math.max(Math.ceil(Math.abs(pr.vh||0)*dt/1.2),Math.ceil(Math.hypot(pr.vx,pr.vy)*dt/(pr.r+16))),1,8);
     for(let si=0;si<ns&&!pr.dead;si++)projStep(pr,dt/ns,ps);
@@ -419,6 +419,7 @@ function projStep(pr,dt,ps){
       if(w.wood)natureWallDamage(w,pr.dmg||5,pr.x,pr.y,pr.owner,projEl(pr));else w.hp-=pr.dmg||5;
       hp=true;emit({k:'efx',z:'wallhit',x:pr.x,y:pr.y,h:pr.h});break;
     }
+    if(!hp&&LG_SIPS.length&&lightSipProj(pr,dt))return;   // Sun Siphon ate it (js/09-light)
     if(!hp&&cardWallProj(pr))hp=true;   // enemy Barrier Wall (js/09-cards)
     if(!hp&&eProjHit(pr))hp=true;
     if(!hp&&windProjHit(pr,dt))hp=true;

@@ -73,20 +73,19 @@ function botWant(p,id,tg,d){
     case 'prismlance':return d>150&&d<LT_LN.range*0.85&&lightLanceSlots(p).length>0;
     case 'shardvolley':return (p.lc|0)>=2&&d>200&&d<820&&(stuck||Math.random()<0.35);
     case 'empowerlight':return p.lgBeam>0&&d<LTV.baRange;
-    case 'sanctumcrystal':return !p.ai&&hp<0.6&&d<520;
+    case 'sunsiphon':return d>140&&d<620&&!p.lgSip&&!p.lgSipB;   // hold the orb in front while foes shoot at us
     case 'veiledshard':return d<260;
   }
 }
 
 function botLightSupport(p){
-  const {inp,ai}=p,tg=ai.tg,ally=lightAlly(p),slot=lightSlotOf(p,'sanctumcrystal');
+  const {inp,ai}=p,tg=ai.tg,ally=lightAlly(p);
   if(!tg||ai.still||!p.alive||p.downed||p.stun>0||p.lgUlt||p.shieldOn||inp.sh)return;
   const pending=k=>k&&(inp.c[k]|0)!==(p.last[k]|0);
   if(pending('sp')||pending(lightSlotOf(p,'crystalbond'))||pending(lightSlotOf(p,'shardvolley'))||pending('x'))return;
   const gap=ally?Math.hypot(ally.x-p.x,ally.y-p.y):Infinity;
   const canStep=ally&&gap>105&&gap<=LTV.dsAllyR&&gap<LTV.linkR&&p.lgDch>=1&&!(p.shk>0)&&p.hp>p.maxHp*.35;
-  const canHeal=slot&&p.lc>0&&!p.lgSan&&p.cd[slot]<=0&&!(p.sil>0)&&!(ai.skT>G.time);
-  if(!canStep&&!canHeal)return;
+  if(!canStep)return;   // Sanctum heal gone (Sun Siphon 2026-12-07): only Light Step here
 
   let threats=0,nearest=null,nearDist=Infinity;
   if(ally)for(const foe of plist()){
@@ -99,24 +98,6 @@ function botLightSupport(p){
     inp.ax=ally.x;inp.ay=ally.y;inp.fire=0;inp.c.sp=(inp.c.sp|0)+1;
     return;
   }
-  if(!canHeal)return;
-  if(ally&&ally.hp<ally.maxHp*.82&&gap<=LT_SC.range+LT_SC.r-36){
-    let x=ally.x,y=ally.y;
-    if(nearest){
-      const dx=(ally.x-nearest.x)/(nearDist||1),dy=(ally.y-nearest.y)/(nearDist||1);
-      const vx=(ally.mvx||0)+(ally.vx||0),vy=(ally.mvy||0)+(ally.vy||0);
-      const lead=clamp((vx*dx+vy*dy)*.5,45,95);
-      x+=dx*lead;y+=dy*lead;
-    }
-    const d=Math.hypot(x-p.x,y-p.y);
-    const scale=Math.min(1,LT_SC.range/(d||1));
-    const tx=clamp(p.x+(x-p.x)*scale,40,MW-40),ty=clamp(p.y+(y-p.y)*scale,40,MH-40);
-    if(Math.hypot(tx-ally.x,ty-ally.y)<LT_SC.r-20){inp.ax=tx;inp.ay=ty;}
-    else return;
-  }else if(p.hp<p.maxHp*.6&&Math.hypot(tg.x-p.x,tg.y-p.y)<520){
-    inp.ax=p.x;inp.ay=p.y;
-  }else return;
-  inp.fire=0;inp.c[slot]=(inp.c[slot]|0)+1;
 }
 
 // Both combat bots and balance bots use these inputs. Combos advance from the actual

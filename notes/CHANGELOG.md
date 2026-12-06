@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-07 Radiance: Sun Siphon replaces Sanctum Crystal (absorb orb, thrown up, shard rain = absorbed damage). No more healing on Radiance.
 - 2026-12-06 Radiance: Prism Lance blast is a full ball when it hits in the air (no open-bottom cut).
 - 2026-12-07 Radiance: Prism Lance fires after 1 s (was 2 s).
 - 2026-12-07 Radiance: Empower Light no longer snaps the body round (smaller twist, smooth back to stance) and gives a gold outline while active; basic attack turns the body less so the shooting arm stays visible.
