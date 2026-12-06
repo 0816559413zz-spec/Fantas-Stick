@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-07 Hall Arena: open tops (no white parapets on the platforms, towers without roofs); now live for testing.
 - 2026-12-07 Hall Arena v3: bigger (140×92 m), no balconies, two 7 m watch towers reached by a booster behind them, health packs only on the highest spots, more cover round the middle.
 - 2026-12-07 Hall Arena: small health cubes spread out (one moved from beside the red terrace to the north-east).
 - 2026-12-07 Hall Arena: no sand/wood grain on blocks (new map option `nosurf` turns off the auto surface detail).

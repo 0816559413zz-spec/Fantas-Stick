@@ -1,7 +1,7 @@
 // Hall Arena v3 (ห้องโถงประลอง, user 2026-12-07, approved top view designs/arena-maps/hall-plan-v3.png + "two towers, booster behind"):
 // closed hall 140×92 m, 12 m walls with team banners, 6-tier crowd on top, plain grey-blue floor, no balconies.
 // High ground: red two-step terrace 2.4 (grab) → stairs → 4.5 • blue 4.5 platform with a ramp from the floor •
-// two watch towers 7 m (north + south-west), booster only, booster on the back side (away from the middle).
+// two watch towers 7 m (north + south-west, open top, no roof), booster only, booster on the back side (away from the middle).
 // Health: big in the green centre circle; small ones only on the highest spots (both tower tops, both 4.5 tops).
 // More cover round the middle (C pieces). Sides NOT the same. Plan coords = metres inside the hall (0..140, 0..92).
 // Run: node tools/map-hall-arena.mjs → export: python tools/serve.py (other window) then
@@ -91,8 +91,6 @@ const tower = (x, z, back) => {   // back: [dx, dz] unit toward the booster side
       wall([[x + mx + ux * 1.6, z + mz + uz * 1.6], [x + b[0], z + b[1]]], { base: 7, c: GOLD, th: 0.35 });
     } else wall([[x + a[0], z + a[1]], [x + b[0], z + b[1]]], { base: 7, c: GOLD, th: 0.35 });
   }
-  for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) deco('box', x + dx * 3.2, z + dz * 3.2, 0.4, 0.4, 3.4, 8, GOLD);
-  deco('dc_pyr', x, z, 8, 8, 2.4, 11.4, '#7a2a35');                                  // canopy (look)
   cube(x, z, 7);
   pad(x + back[0] * 5.3, z + back[1] * 5.3, 8.5);
 };
@@ -104,12 +102,10 @@ box(38, 25, 20, 14, 2.4, '#b8956a'); deco('box', 38, 25, 20.1, 14.1, 0.1, 2.4, '
 deco('box', 38, 32.05, 20.1, 0.22, 0.2, 2.2, '#f2c230'); deco('box', 48.05, 25, 0.22, 14.1, 0.2, 2.2, '#f2c230');
 box(36.5, 22.5, 9, 7, 4.5, '#c06a2a'); deco('box', 36.5, 22.5, 9.1, 7.1, 0.1, 4.5, '#d9772e');
 floor(43, 22.5, 4, 4, 4.5, 2.4, 1, RAIL, Math.PI / 2);                            // stairs: top at the 4.5 block (west), down east onto the 2.4 terrace
-wall([[32.2, 26.2], [37.5, 26.2]], { base: 4.5 });                                // half parapet facing the circle
 cube(35, 23.5, 4.5);
 
-// ---------- blue: 4.5 m platform, ramp up from the floor (south), parapet facing the middle, small health on top ----------
+// ---------- blue: 4.5 m platform, ramp up from the floor (south), open top (user: no parapet), small health on top ----------
 box(103, 64, 14, 12, 4.5, '#c06a2a'); deco('box', 103, 64, 14.1, 12.1, 0.1, 4.5, '#d9772e');
-wall([[96.3, 58.3], [109.7, 58.3]], { base: 4.5 });
 floor(103, 79, 6, 18, 4.5, 0, 0, '#b78a55');                                      // ramp: 4.5 at the platform (north) → floor at z 88
 cube(106.5, 66.5, 4.5);
 
