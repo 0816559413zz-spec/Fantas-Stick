@@ -903,16 +903,16 @@ WATER_LOOK:6 POND:7 pondTick:8 pondMat:12 pondBuild:52
 ## js/68-darkness-view.js (1158) — 
 nightWaltzStrip:2 nightWaltzBorder:80 stDarkVeilGround:118 darkFxMesh:195 drawDarknessHud:201 drawDarkHudBar:220 darknessMarkView:227 darkWaveViews:237 darkActiveViews:237 darkViewRoot:238 darkViewTemp:245 darknessClear:257 darkDeathRoots:265 darkDeathClear:268 darkWorldAt:282 darkMarkWind:285 darkMarkLaunch:313 darkMarkContact:325 darkViewNow:339 darkFlowHud:339 darkIdleWeaponPose:340 darkBAGroundImpact:344 darkSettleWeapon:359 darkBlendWeapon:370 darkShowWeaponReturn:393 darkTrailHistory:400 darkDashView:439 darknessCharacter:485 darknessEfx:728 stDarkShieldInk:1028 stDarkVeilBlade:1071 stWardDrainPool:1108
 
-## js/68-light-view.js (2407) — 
+## js/68-light-view.js (2412) — 
 LGV:7 LGSH:9 LGSH_L:11 _lgM4:14 _lgQ:14 _lgSV:14 _lgS:14 _lgC:14 _lgC2:14 lgGlowTex:15 lgNeon:17 lgEmpOlMat:26 lgEmpOutline:28 LG_EMP_YAW:33 lgEmpFx:34 lgWallBurn:53 lgShardSpawn:69 lgShardTick:73 lgBaCore:74 lgCrDim:117 lgEmpBeam:121 lgNeonCrystal:135 lgSanctumFloorTex:145 lgSanctumMoteTex:156 lgHoneyTex:171 lgShield:175 _lgShieldEuler:211 lightShieldEv:212 LGPOSE:215 _lgLeanBase:216 _lgLeanUndo:216 _lgGlass:217 _lgCore:217 _lgGeo:217 _lgEdge:217 _lgEdgeM:217 lgCrystalMesh:219 lgState:227 _lgV:228 _lgW:228 lgWorld:229 LG_ULT_ASSET:232 LG_CRYSTAL_ASSET:232 LG_ULT_INTRO:233 LG_ULT_ARRIVAL_FX:233 LG_ULT_TIME:234 lgUltMaterials:235 lgSovereignFinishes:236 lgSovereignMaterials:237 lgSovereignFinish:298 lgSovereignCrystal:319 lgSkinSovereign:328 _lgX:382 lgPoseSovereign:383 lgSovereignHeart:470 LG_SASH_X:496 LG_SASH_Z:496 lgSovereignRibbon:497 lgSovereignFlare:556 LG_PALM_TRAVEL:569 LG_PALM_SCORCH_LIFE:570 LG_PALM_SCORCH_SLOTS:570 lgPalmGateOffset:571 lgSovereignPalmWaves:573 lgPosePalmWaves:582 lgPoseBeamWaves:588 lgSovereignPalmGate:600 lgSovereignScorchTrail:610 lgPalmScorch:638 lgSovereignCrossSparks:674 lgSovereignGather:697 lgSovereignWingCurrent:730 lgSovereignChargeSeal:759 lgSovereignChestRecoil:776 lgSovereignSeal:786 lgSovereignArmSigils:802 lgBuildSovereign:833 lgReturnMark:910 _lgHexTex:925 lgHexTex:926 LG_XG:930 lgXIn:931 _lgHP:933 _lgHN:933 _lgHZ:933 lgSelfHex:934 lgHexShield:947 LG_LEAN:961 lightLeanPose:962 lgUltVisual:974 lgWardVisual:1220 _lgBeamM:1236 lgBeamMat:1237 lgSovereignChestBeam:1240 lgSovereignPalmBeam:1277 _lgLinkM:1348 lgLinkMat:1349 lgUnitTube:1352 lgTube:1353 lgAim:1361 lightFX:1362 lgBaseObjects:1612 lgClearBase:1613 lgClear:1614 lightDropView:1621 lgAllyEmpEnd:1627
 §1631 เหตุการณ์
 lgBlip:1633 lgArcFx:1637 lgFlyFx:1640 lgSovereignArrival:1641 _lgGdGeo:1680 LG_GDOME_VS:1682 LG_GDOME_FS:1683 LG_GDOME:1689 _lgShGeo:1690 lgGuardShatter:1692 lgGuardDome:1703 LG_BA:1714 LGBA:1715 lgBaCircleTex:1716 lgBaCircle:1726 _lgBaZ:1735 _lgBaAx:1735 lgBaMuzzle:1737 lgUltVolleyFx:1742 lgUltPop:1763 lgUltPopNow:1767 _lgGdGeoH:1778 lightFxTick:1779 LG_BLAST_EXPAND:1783 LG_BLAST_HOLD:1783 lgImpactDome:1784 lgBlastFloor:1824 lgBlastThreads:1855 lgFitGround:1883 lgGroundWarning:1892 lightEfx:1905 _lgHq:2073 _lgHy:2073 lgProcHead:2075 lightHeadPose:2090 LGHUD:2098 lgBondScreen:2099 drawCrystalBondHud:2100 LGSAN:2124 LGSAN_ICO:2125 lgSanDom:2126 LGPAS:2149 lgPassDom:2150 LGCR:2165 LGCR_GEM:2166 lgCrDom:2167 drawGuardTimer:2181 LG_BADGE:2186 drawBondBadge:2187 drawLightHud:2205
 §2248 Prism Lance (TDM 2026-12-04, v2 = user's spear ref): neon light spear…
 LG_LN:2251 _lgLnGeo:2256 lgLanceGeo:2257 lgLanceMesh:2268 lgLanceProj:2277 _lgLnP:2278 _lgLnD:2278 _lgLnX:2278 _lgLnY:2278 _lgLnF:2278 _lgLnR:2278 _lgLnA:2278 _lgLnM:2278 _lgUp:2279 lgLanceHide:2280 lgLanceForm:2281 LG_WAVE_VS:2307 LG_WAVE_FS:2308 _lgWvGeo:2311 lgLanceWave:2312 lgLanceBoom:2317
-§2331 BA final burst (TDM 2026-12-04): after 0.8 s of laser one thick beam …
-LG_FIN_VS:2333 LG_FIN_FS:2334 LG_FIN:2336 LGKICK:2338 lgKickK:2339 _lgRingGeo:2340 _lgFinM:2341 _lgFinC:2341 lgBaFinal:2342
-§2367 Empower on the linked friend (user 2026-12-05): faint gold hex shield…
-LG_SH:2368 LG_SH_FS:2369 LGASH:2383 lgShieldMake:2384 _lgOlMat:2390 lgShieldOutline:2391 lgAllyShield:2396
+§2336 BA final burst (TDM 2026-12-04): after 0.8 s of laser one thick beam …
+LG_FIN_VS:2338 LG_FIN_FS:2339 LG_FIN:2341 LGKICK:2343 lgKickK:2344 _lgRingGeo:2345 _lgFinM:2346 _lgFinC:2346 lgBaFinal:2347
+§2372 Empower on the linked friend (user 2026-12-05): faint gold hex shield…
+LG_SH:2373 LG_SH_FS:2374 LGASH:2388 lgShieldMake:2389 _lgOlMat:2395 lgShieldOutline:2396 lgAllyShield:2401
 
 ## js/68-nature-art.js (171) — 
 naturePlantArt:2 Turret:3 auraTextures:44 auraTex:45 LotusAura:88 glowWallTex:92 M_BUB:95 M_BUBRIM:96 M_DRIP:97 M_POOL:98 lotusPetalVeins:100 Lotus:127
@@ -1093,4 +1093,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(134 files, 41971 lines)
+(134 files, 41976 lines)

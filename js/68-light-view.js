@@ -2316,15 +2316,20 @@ function lgLanceWave(x,y,h,R,T,bw,col){_lgWvGeo||=new THREE.CircleGeometry(1,64)
   LGV.fx.push({t:0,max:T,fresh:true,fn:k=>{const e=1-(1-k)**3;u.rv.value=.08+.88*e;u.op.value=k<.15?1:Math.max(0,1-(k-.15)/.85);},end:()=>{scene.remove(m);m.material.dispose();}});}
 function lgLanceBoom(x,y,h,r){
   _lgGdGeoH||=new THREE.SphereGeometry(1,32,12,0,Math.PI*2,0,Math.PI/2);
+  // hit in the air (well above the floor under it) = full ball round the hit point; the half dome showed its open bottom when aimed up (user 2026-12-07)
+  // in the air = two half domes back to back (same hex cells, no stretched uv)
+  const air=h-groundH(x,y,h+.5)>1.6;
   const u={op:{value:1},t:{value:0},rv:{value:.5},col:{value:new THREE.Color(LG_LN.col)}};
-  const m=new THREE.Mesh(_lgGdGeoH,new THREE.ShaderMaterial({uniforms:u,vertexShader:LG_GDOME_VS,fragmentShader:LG_GDOME_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
-  const gh=Math.max(0,h-1.2);m.name='Prism Lance dome';m.renderOrder=5;m.position.copy(lgWorld(x,y,gh));scene.add(m);
+  const mat=new THREE.ShaderMaterial({uniforms:u,vertexShader:LG_GDOME_VS,fragmentShader:LG_GDOME_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
+  const m=air?new THREE.Group():new THREE.Mesh(_lgGdGeoH,mat);
+  if(air)for(const sy of [1,-1]){const q=new THREE.Mesh(_lgGdGeoH,mat);q.scale.y=sy;q.renderOrder=5;m.add(q);}
+  const gh=air?h:Math.max(0,h-1.2);m.name='Prism Lance dome';m.renderOrder=5;m.position.copy(lgWorld(x,y,gh));scene.add(m);
   const R=(r||110)*S3,Ti=.13,Th=.12,To=.6,T=Ti+Th+To;
   LGV.fx.push({t:0,max:T,fresh:true,fn:k=>{const tt=k*T,a=Math.min(1,tt/Ti),e=1-(1-a)**4,o=tt<Ti+Th?1:1-(tt-Ti-Th)/To;   // slams out fast, overshoots, settles, fades
-    const over=tt<Ti?e*1.14:1.14-.14*Math.min(1,(tt-Ti)/Th);m.scale.set(R*over,R*over*(.85+.15*e),R*over);
-    u.rv.value=.5+.56*e;u.op.value=Math.max(0,o)*(1+.8*(1-Math.min(1,tt/(Ti+Th))));u.t.value=tt*3;},end:()=>{scene.remove(m);m.material.dispose();}});
-  lgLanceWave(x,y,gh+.05,R*1.9,.7,.07,'#ffc85a');   // ground shock wave runs out past the dome
-  lgLanceWave(x,y,gh+1,R*1.35,.38,.05,'#fff2c8');   // fast air ring at chest height
+    const over=tt<Ti?e*1.14:1.14-.14*Math.min(1,(tt-Ti)/Th);m.scale.set(R*over,R*over*(air?1:.85+.15*e),R*over);
+    u.rv.value=.5+.56*e;u.op.value=Math.max(0,o)*(1+.8*(1-Math.min(1,tt/(Ti+Th))));u.t.value=tt*3;},end:()=>{scene.remove(m);mat.dispose();}});
+  if(!air)lgLanceWave(x,y,gh+.05,R*1.9,.7,.07,'#ffc85a');   // ground shock wave runs out past the dome
+  lgLanceWave(x,y,air?gh:gh+1,R*1.35,.38,.05,'#fff2c8');   // fast air ring at chest height (ball: round its middle)
   lgGuardShatter(lgWorld(x,y,gh),{r:R*.55,cy:.4,shards:26,outT:.75});   // hex crystal shards thrown out
   FX.flashSprite(x,y,h,'#fff1c0',.22,1.6,.12,2.4);FX.flashSprite(x,y,gh+.3,'#ffd27a',.4,R*1.1,.18,1.4);
   burst(x,y,'#ffd47a',36,380,.5,2.2,{h,vh:[2,8],g:9});burst(x,y,'#ffffff',14,240,.3,1.6,{h,vh:[0,4],g:5});}
