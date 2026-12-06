@@ -59,7 +59,7 @@ const GROW=(k,v)=>`<div class="gRow"><kbd>${k}</kbd><span>${v}</span></div>`;
 const GPATH=pi=>{const P=PATHS[pi];if(!P)return '';const sp=SPELL_LIST.filter(s=>s.path===pi&&!s.ult&&!s.retired),ul=SPELL_LIST.find(s=>s.path===pi&&s.ult&&!s.retired);
   const one=s=>`<div class="gSp"><b>${esc(s.n)}</b><em>${s.cd?s.cd+' วิ':''}</em><p title="${esc(s.d||'')}">${esc(s.d||'')}</p></div>`;
   return `<p class="gLead">${esc(P.d||'')}</p>${P.combo?`<p class="gTip"><b>คอมโบ</b> ${esc(P.combo)}</p>`:''}
-    <h4>คาถาของสาย <i>${sp.length}</i></h4><div class="gSps">${sp.map(one).join('')}</div>${ul?`<h4>เวทโบราณ (X)</h4><div class="gSps one">${one(ul)}</div>`:''}`;};
+    <h4>คาถาของสาย <i>${sp.length}</i></h4><div class="gSps">${sp.map(one).join('')}</div>${ul&&!NO_ULT?`<h4>เวทโบราณ (X)</h4><div class="gSps one">${one(ul)}</div>`:''}`;};
 const GUIDE=[
   {k:'welcome',en:'Welcome',th:'เริ่มต้น',html:()=>`<p class="gLead">ดวลเวทมนตร์ 4 ธาตุ — ไฟ น้ำแข็ง สายฟ้า ดิน — เล่นกับเพื่อนได้สูงสุด 6 คนในห้องเดียว ผ่านเว็บ ไม่ต้องติดตั้ง</p>
     <ol class="gSteps"><li><b>สร้างตัวละคร</b>แต่งหน้าตา เลือกไม้กายสิทธิ์ และสายเวทหลัก</li><li><b>กด เล่น</b>หยิบไม้แล้วเลือกโหมดจากการ์ด — ห้องถูกสร้างให้ทันที</li><li><b>ชวนเพื่อน</b>ส่งรหัสห้อง 5 ตัวให้เพื่อน แล้วกดเริ่ม</li><li><b>จัดคาถา</b>ปุ่ม จัดคาถา (GRIMOIRE) เลือกคาถา 4 ช่อง Q E R F</li></ol>

@@ -48,7 +48,7 @@ function h4Build(me,v){
   root.style.cssText=`--c0:${E.c0};--c1:${E.c1};--c2:${E.c2};--cb:${E.cb};--cbot:${E.cbot||'#0a0c18'};--ic:${E.ic||'#fff'};--tx:${E.tx||E.c2};--txs:${E.txs||'0 1px 3px #000'}`;
   const cards=MYS.filter(s=>s[3]>=1&&s[3]<=4),gems=MYS.filter(s=>(s[3]<=0&&s[3]!==-2)||s[3]===5);
   // ไพ่ 4 ใบ: ตำแหน่ง = SKORD (สลับได้) • .fc = หน้าไพ่ (เล่นท่าดึงขึ้น/สลาย/ไพ่ใหม่แทรก) • .hg = นาฬิกาทรายตอนคูลดาวน์
-  let R=`<div class="h4Sh"></div>`+h4Parts(E,16,(a,b)=>[20+a*480,40+b*200]);
+  let R=`<div class="h4Sh"></div>`+h4Parts(E,6,(a,b)=>[20+a*480,40+b*200]);
   // สายฟ้า: ใช้กี่ stack = สายฟ้าเล็กเรียงที่มุมไพ่ (ไม่ใช้ตัวหนังสือ — ผู้ใช้ 2026-11-15) • stack ไม่พอ = ไพ่เทา (slotState)
   const pips=s=>{const S=s[1]&&s[1].id&&SPELLS[s[1].id],n=P.id==='storm'&&S&&S.v&&S.v.cost|0;return n>0?`<span class="h4Pip">${'<i></i>'.repeat(n)}</span>`:'';};
   cards.forEach(s=>{R+=`<div class="h4Cd" data-ci="${s[3]}"><div class="fc"><i class="art"></i>${h4Ico(s[1],62)}<b class="nm">${esc(s[2]||'')}</b><span class="k"></span>${pips(s)}${h4Glass(s[3])}</div></div>`;});
@@ -57,12 +57,12 @@ function h4Build(me,v){
   const au=`<div class="h4Au ${E.pt}"><i class="fl"></i><i class="fl b"></i>${h4AuBits(E.pt)}${h4Parts(E,18,(a,b)=>{const t=a*Math.PI*2,r=50+b*16;return [58+Math.cos(t)*r,58+Math.sin(t)*r];})}</div>`;
   const uFace=`<i class="art"></i>${U?icoHTML(U.id,'#fff',72):''}<b class="nm">${esc(U?U.n:'')}</b>`;
   // ไพ่อัลติย้ายไปกลางล่าง (ผู้ใช้ 2026-11-01) — h4UltX: เติมธาตุจากล่างขึ้นตาม % • เต็ม = พลิกเห็นโลโก้ + เอฟเฟกต์ธาตุ
-  let L=`<div class="h4Sh"></div>`+h4Parts(E,10,(a,b)=>[20+a*260,-30-b*180]);
+  let L=`<div class="h4Sh"></div>`+h4Parts(E,4,(a,b)=>[20+a*260,-30-b*180]);
   // ซ้ายล่าง: กรอบแผนที่ย่อ | รายชื่อทีม (.h4Sq) • ชื่อเรา • โล่ (.h4Sub) • เลือด (.h4Seg + ตัวเลข)
   L+=`<div class="h4Me"><div class="h4Map">${h4PfAvatar(me,E)}<i class="c a"></i><i class="c b"></i><i class="c d"></i><i class="c e"></i></div>
     <div class="h4Hp"><div class="h4Sq"></div><div class="h4Chips"></div><div class="h4Nm">${esc(me.n||'')}<small>${E.n}</small><em>LV ${typeof progLv==='function'?progLv().L:1}</em></div>
     <div class="h4Sub"><i><b></b></i><small></small></div><div class="h4HpR" style="position:relative"><div class="h4RgSp">${[8,46,90,132,176,220].map((x,i)=>`<i style="left:${x}px;animation-delay:${(i*0.27%1.6).toFixed(2)}s">+</i>`).join('')}</div><div class="h4Seg"></div><div class="h4Num"><span class="hp">0</span><small class="mh">/ 0</small><em class="xh"></em></div></div></div></div>`;
-  root.innerHTML=`<div class="h4L">${L}</div><div class="h4R">${R}</div>${k.arc?'':h4UltX(P.id,U,au)}`;   // arcade loadout (Castle Strike): no personal ult card
+  root.innerHTML=`<div class="h4L">${L}</div><div class="h4R">${R}</div>${k.arc||NO_ULT?'':h4UltX(P.id,U,au)}`;   // arcade loadout (Castle Strike): no personal ult card
   H4.el=root;H4.cache={};H4.rdy={};H4.segN=0;H4.uFull=false;
   H4.q={hp:root.querySelector('.hp'),mh:root.querySelector('.mh'),xh:root.querySelector('.xh'),seg:root.querySelector('.h4Seg'),sub:root.querySelector('.h4Sub'),subB:root.querySelector('.h4Sub b'),subT:root.querySelector('.h4Sub small'),
     chips:root.querySelector('.h4Chips'),sq:root.querySelector('.h4Sq'),map:root.querySelector('.h4Map'),pf:root.querySelector('.h4Pf'),uc:root.querySelector('.h4UX'),uFill:root.querySelector('.h4UX .fill'),up:root.querySelector('.h4UX .pct'),ubar:root.querySelector('.h4UX .gb b'),uFace,
@@ -158,11 +158,11 @@ function h4Re(el,cls){if(!el.classList.contains(cls)){el.classList.add(cls);retu
 function h4Fx(host,cls,html,ms){const g=document.createElement('div');g.className=cls;g.innerHTML=html;host.appendChild(g);setTimeout(()=>g.remove(),ms);return g;}
 // ใช้สกิล: สำเนาหน้าไพ่ลอยขึ้นแล้วสลาย (ประกายปลิว) • ไพ่จริงเล่นท่าแทรกขึ้นจากใต้จอ (มีนาฬิกาทรายทับอยู่แล้ว)
 function h4CardUse(S){
-  const g=h4Fx(S.el,'h4Gh',`<div class="bits">${h4Bits(14)}</div>`,1000),f=S.fc.cloneNode(true);f.className='fc gf';f.removeAttribute('style');f.querySelector('.hg')?.remove();g.prepend(f);   // clone (no HTML re-parse of the card face)
+  const g=h4Fx(S.el,'h4Gh',`<div class="bits">${h4Bits(6)}</div>`,1000),f=S.fc.cloneNode(true);f.className='fc gf';f.removeAttribute('style');f.querySelector('.hg')?.remove();g.prepend(f);   // clone (no HTML re-parse of the card face)
   h4Re(S.fc,'draw');}
 // คูลดาวน์จบ: นาฬิกาทรายสำเนาขยาย + จาง + ประกาย • ไพ่สว่างวาบ
 function h4GlassOut(S){const hg=S.fc.querySelector('.hg');if(!hg)return;
-  const g=h4Fx(S.el,'h4HgOut',hg.outerHTML+`<div class="bits">${h4Bits(10)}</div>`,900),n=g.querySelector('.n');if(n)n.textContent='';
+  const g=h4Fx(S.el,'h4HgOut',hg.outerHTML+`<div class="bits">${h4Bits(5)}</div>`,900),n=g.querySelector('.n');if(n)n.textContent='';
   S.fc.classList.remove('draw');h4Re(S.el,'pop');}
 // วางไพ่ตามลำดับ SKORD (เลื่อนด้วย CSS transition) + ป้ายปุ่มตามตำแหน่ง
 function h4Place(){if(!H4.q)return;for(const S of H4.q.slots){if(S.gem)continue;const p=SKORD.indexOf(S.ci);if(p<0)continue;

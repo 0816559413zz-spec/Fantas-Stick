@@ -175,5 +175,5 @@ function castSlot(p,i){
   emit({k:'sk',id:p.id,s:S.id,...(S.id==='stormdome'&&p.sdome?.god?{g:1}:null)});   // ภาพ: ท่าร่ายสกิล (js/35 skAnim)
   return true;
 }
-function castUlt(p){if(p.kp||p.wr||waterCageBusy(p))return false;   // p.kp = arcade loadout: no personal ult (squad Ultimate Spells instead)
+function castUlt(p){if(NO_ULT||p.kp||p.wr||waterCageBusy(p))return false;   // p.kp = arcade loadout: no personal ult (squad Ultimate Spells instead)
   const S=SPELLS[p.ultId];if(!S||p.ult<100||p.sil>0||p.cryo>0)return false;if(S.cast(p,S)===false)return false;p.ult=Math.max(0,p.ult-100);darkReveal(p);emit({k:'sk',id:p.id,s:S.id});return true;}

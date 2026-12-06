@@ -232,7 +232,7 @@ function hubLobby(){
   if(!store('wd_kit2')&&!HUI.kitAsked){HUI.kitAsked=1;setTimeout(()=>{try{skwOpen();}catch(e){console.warn(e);}},400);}   // first match: pick element here (user 2026-11-24, creator no longer has it)
   const host=NET.isHost,M=MODES[L.mode]||MODES.train,hm=HMODES.find(x=>x.k===L.mode)||{k:L.mode,en:modeTitle(M),th:'',d:M.d};
   const team=!!M.team,me=L.players.find(p=>p.id===NET.myId);
-  const arc=!!M.arc,K=parseKit(arc?myLd:myKit),P=PATHS[K.path]||PATHS[0],ult=arc?null:SPELL_LIST[K.ult];   // arc = Castle Strike loadout (js/63-loadout)
+  const arc=!!M.arc,K=parseKit(arc?myLd:myKit),P=PATHS[K.path]||PATHS[0],ult=arc||NO_ULT?null:SPELL_LIST[K.ult];   // arc = Castle Strike loadout (js/63-loadout)
   const alt=M.map&&L.mode!=='train'&&MAPS[L.mpk]&&(MAPS[L.mpk].allModes||L.mode==='siege'&&MAPS[L.mpk].fcs&&MAPS[L.mpk].fm&&mapOkFor(L.mpk,'siege')),fixed=M.map&&!alt?modeMap(M):null,mk=fixed||L.mpk||'',canAlt=M.map&&L.mode!=='train',img=mk?`url('${HUI_IMG}maps/${mk}.jpg')`:'none';
   const err=host?validate():'';
   const sqOn=team&&M.sq>0,iLead=sqOn&&me&&me.sl,sqBt=p=>{if(!iLead||p.id===NET.myId||p.tm!==me.tm)return '';return p.sq===me.sq?`<button class="bt" data-sqlead="${p.id}" title="ให้เป็นหัวหน้า Squad">👑</button>`:`<button class="bt" data-sqinv="${p.id}" title="เชิญเข้า Squad ของคุณ">＋</button>`;};
@@ -262,7 +262,7 @@ function hubLobby(){
         <span class="kEm" style="--c:${P.col}">${icoHTML('p_'+P.id,P.col,34)}</span>
         <span class="kNm"><b>${arc?esc(ldWName(K.path,K.wt)):P.n}</b><small>${arc?'อาวุธ • คลิกเพื่อเลือกอาวุธ / การ์ด':'คลิกเพื่อเลือกสาย / คาถา'}</small></span>
         <span class="kSl">${K.ids.map((id,i)=>{const S=SPELL_LIST[id],c=PATHS[K.path].col;return `<span class="pg" style="--c:${c}"><svg viewBox="0 0 100 100"><polygon points="50,4 96,38 78,94 22,94 4,38"/></svg>${ldIco(S,c,24)}<i>${keyName(KEYS[SLOTK[i]]||'Key'+'QERF'[i])}</i></span>`;}).join('')}
-          ${arc?'':`<span class="pg ult" style="--c:${P.col}"><svg viewBox="0 0 100 100"><polygon points="50,4 96,38 78,94 22,94 4,38"/></svg>${ult?icoHTML(ult.id,P.col,24):''}<i>${keyName(KEYS.ult||'KeyX')}</i></span>`}</span>
+          ${arc||NO_ULT?'':`<span class="pg ult" style="--c:${P.col}"><svg viewBox="0 0 100 100"><polygon points="50,4 96,38 78,94 22,94 4,38"/></svg>${ult?icoHTML(ult.id,P.col,24):''}<i>${keyName(KEYS.ult||'KeyX')}</i></span>`}</span>
       </button>
       <button class="hLink" id="hrLook">แต่งตัวละคร</button>
     </section>
