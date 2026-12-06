@@ -8,10 +8,10 @@
 //   • Light: the 2nd dash is a blink instead (js/09-light lightBlink).
 //  Snapshot `d2` = [dash angle, 1 first dash | 2 air flip | 3 ground roll, flip/roll time] (js/72: lean pose / jump flip). Body keeps facing the aim.
 // =====================================================================
-const DASH2={on:true,t1:0.18,d1:100,t2:0.48,d2:105,grav:1.6,ease:0.85,tg:0.34,spg:560,groundRoll:false,hop:PLAY.jump*1.08,chain:0.9,cd:2,airMax:2,push:260,inv:0.2,bumpR:12,
-  roll:true,rollT:0.36,rollEase:0.55,rollH:1.0,redir:true,redirAt:0.5,redirMin:0.5};
+const DASH2={on:true,t1:0.18,d1:100,t2:0.34,d2:80,grav:2,ease:0.85,tg:0.34,spg:560,groundRoll:false,hop:PLAY.jump*0.9,chain:0.9,cd:2,airMax:2,push:260,inv:0.2,bumpR:12,
+  roll:true,rollT:0.66,rollH:1.0,redir:true,redirAt:0.5,redirMin:0.5};
 // smooth-movement round (user 2026-12-06): Dash 1 on the ground or low in the air (feet < rollH m above the floor) = low tight roll (`rollT`, same distance d1),
-//  higher = the old straight dash • Dash 2 flip jumps higher and lasts longer (hop / grav / t2 / d2) • once past `redirAt` of the flip, a new move direction
+//  higher = the old straight dash • Dash 2 flip = the approved 2026-12-05 flip (user 2026-12-06: the longer one read worse) • once past `redirAt` of the flip, a new move direction
 //  (more than acos(redirMin) away) turns the rest of the flip toward it, once.
 function dash2(p,inp,pr,dt,mx,my){
   const D=DASH2,onG=p.z<=groundH(p.x,p.y,p.z)+0.3;
@@ -36,7 +36,7 @@ function dash2(p,inp,pr,dt,mx,my){
   p.d2on=1;p.d2hit=new Set();p.d2f=second?1:0;p.d2a=Math.atan2(dy,dx);
   if(!onG)p.d2air=(p.d2air|0)+1;
   p.d2g=0;
-  if(roll){p.dash=p.d2T=D.rollT;p.dashSp=D.d1/(D.rollT*(1-D.rollEase/2));p.d2f=1;p.d2g=1;p.d2r=1;p.d2t=G.time;p.d2dur=D.rollT;p.d2h=0;if(!onG)p.d2air=Math.max(0,(p.d2air|0)-1);emit({k:'dash',x:p.x,y:p.y});return true;}   // Dash 1 roll (gravity on: a low air roll drops to the floor)
+  if(roll){p.dash=p.d2T=D.rollT;p.dashSp=D.d1/(D.rollT*ROLL_MEAN);p.d2f=1;p.d2g=1;p.d2r=1;p.d2t=G.time;p.d2dur=D.rollT;p.d2h=0;if(!onG)p.d2air=Math.max(0,(p.d2air|0)-1);emit({k:'dash',x:p.x,y:p.y,r:1});return true;}   // Dash 1 roll (gravity on: a low air roll drops to the floor)
   p.d2r=0;
   if(second&&p.pathIdx===LIGHTP){p.dash=0;p.d2on=0;p.d2f=0;lightBlink(p,dx,dy);return true;}   // Light: 2nd dash = Light Step blink (user 2026-12-04)
   if(second&&onG&&D.groundRoll){p.d2g=1;p.dash=p.d2T=D.tg;p.dashSp=D.spg;p.d2h=0;p.d2t=G.time;p.d2dur=D.tg;}   // ground roll (user 2026-12-04)
@@ -46,5 +46,10 @@ function dash2(p,inp,pr,dt,mx,my){
   return true;
 }
 function dash2End(p){p.d2on=0;p.d2h=0;p.d2T=0;}
-function dash2Sp(p,ds){return p.d2on&&p.d2T>0?ds*(1-(p.d2r?DASH2.rollEase:DASH2.ease)*Math.min(1,1-Math.max(0,p.dash)/p.d2T)):ds;}   // fast start, eases out
+// roll speed over the roll (user 2026-12-06, like action-game dodge rolls): crouch first (slow), most of the distance while rolling, almost still in the crouch at the end
+//  rollT phases (view js/72-dash-pose D2R): dip 0..0.2 • roll 0.2..0.88 • crouch ..1 • the stand-up after it is view-only (you can walk out of it)
+function rollProf(u){const sm=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
+  return u<0.2?0.3*sm(u/0.2):u<0.35?0.3+0.7*sm((u-0.2)/0.15):u<0.72?1:u<0.92?1-0.9*sm((u-0.72)/0.2):0.1*(1-sm((u-0.92)/0.08));}
+const ROLL_MEAN=(()=>{let a=0;for(let i=0;i<200;i++)a+=rollProf((i+0.5)/200);return a/200;})();
+function dash2Sp(p,ds){if(!(p.d2on&&p.d2T>0))return ds;const u=Math.min(1,1-Math.max(0,p.dash)/p.d2T);return p.d2r?ds*rollProf(u):ds*(1-DASH2.ease*u);}   // dash: fast start, eases out • roll: rollProf
 function dash2Snap(p){const a=Math.round(p.d2a*100)/100;if(p.d2f&&G.time-p.d2t<2)return p.d2rd?[a,p.d2g?3:2,Math.round(p.d2dur*100)/100,p.d2k|0,Math.round(p.d2a2*100)/100,Math.round(p.d2rt*100)/100]:[a,p.d2g?3:2,Math.round(p.d2dur*100)/100,p.d2k|0];if(p.d2on&&p.dash>0)return [a,1,0,p.d2k|0];}   // [angle, 1 dash | 2 flip | 3 roll, air/roll time, event id, redirect angle, redirect time]

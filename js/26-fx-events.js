@@ -155,7 +155,7 @@ function fx(ev,raw){   // raw = ภาพเดิมในโค้ดเท่
       FX.flashLight(ev.x,ev.y,0.8,'#ffb070',3,14,0.25);
       if(near){shake(10);snd('slam',ev);}
       break;}
-    case 'dash':burst(ev.x,ev.y,'#bfefff',16,160,0.35,1.8,{h:1});smoke(ev.x,ev.y,0.2,6,'#4a4652',0.7,5,80);snd('dash',ev);break;
+    case 'dash':if(ev.r){smoke(ev.x,ev.y,0.1,4,'#8a8478',0.5,4,60);snd('dash',ev);break;}burst(ev.x,ev.y,'#bfefff',16,160,0.35,1.8,{h:1});smoke(ev.x,ev.y,0.2,6,'#4a4652',0.7,5,80);snd('dash',ev);break;
     case 'revive':
       for(let i=0;i<40;i++){const a=i/40*Math.PI*6;PARTS.push({x:ev.x+Math.cos(a)*24,y:ev.y+Math.sin(a)*24,h:0.1+i*0.05,vx:-Math.sin(a)*60,vy:Math.cos(a)*60,vh:1.5,life:1,max:1,col:'#7dff9a',size:2.4,g:-1,drag:1});}
       ring(ev.x,ev.y,'#7dff9a',60,0.5);FX.flashLight(ev.x,ev.y,1.5,'#7dff9a',3,12,0.6);snd('revive',ev);

@@ -9,7 +9,7 @@
 //  locoPose: called from syncPlayers (js/35) right after rigStd • ledgePose: from dashPose (js/72-dash-pose) • LOCO.cam: read by the camera (js/31).
 // =====================================================================
 const LOCO={on:true,hipMax:1.0,hipK:9,backIn:2.05,backOut:1.8,leanAcc:0.02,leanMax:0.2,runLean:0.07,runRoll:0.07,leanK:7,turnStep:1.05,stepK:13,
-  landMin:5.5,landMax:14,landT:0.42,airHip:0.35,armLag:0.012,camRoll:0.35,
+  landMin:5.5,landMax:14,landT:0.42,airHip:0.35,armLag:0.012,camRoll:0.35,kick:9,kickBias:0.25,kickF:0.68,
   cam:{roll:0,dip:0,pull:0,kick:0}};
 const _lcQ=new THREE.Quaternion(),_lcY=new THREE.Vector3(0,1,0);
 function _lcW(a){return Math.atan2(Math.sin(a),Math.cos(a));}
@@ -22,7 +22,7 @@ function lcBoneYaw(o,name,a){
   if(Math.abs(a)<0.002){k.on=false;return;}
   k.base.copy(q);q.multiply(_lcQ.setFromAxisAngle(_lcY,a));k.ap.copy(q);k.on=true;
 }
-function locoOff(o){if(o.lc){lcBoneYaw(o,'hips',0);lcBoneYaw(o,'spine',0);o.lc.hy=0;}o.lkAdd=null;o.lkW=0;}
+function locoOff(o){o.clKick=null;if(o.lc){lcBoneYaw(o,'hips',0);lcBoneYaw(o,'spine',0);o.lc.hy=0;}o.lkAdd=null;o.lkW=0;}
 // returns true while the walk clip should play backwards (read next frame by animTick st.rev)
 function locoPose(o,p,v,dt,now,isMe){
   if(!LOCO.on||!p.al||p.dn||p.fl||o.rag||p.gh||p.df||o.tfl){locoOff(o);if(isMe){LOCO.cam.roll=0;LOCO.cam.dip=0;}return;}
@@ -72,6 +72,8 @@ function locoPose(o,p,v,dt,now,isMe){
       kr+=1.25*q;kl+=0.95*q;o.armL.rotation.z+=0.45*q;lw=Math.min(1,q*4);dip=q;}}
   o.lkAdd=kr||kl?[kr,kl]:null;o.lkW=Math.max(lw,S.step>0?0.8:0);
   if(isMe){LOCO.cam.roll=S.roll*LOCO.camRoll;LOCO.cam.dip=dip;}
+  // robe hem kicks toward the walk direction with each step (cloth sim js/49 reads o.clKick, world accel) so the move direction reads through the long robe
+  if(moving&&!busy&&LOCO.kick){const sp=Math.max(0.1,Math.hypot(o.svx||0,o.svz||0)),a=LOCO.kick*run*(LOCO.kickBias+(1-LOCO.kickBias)*Math.abs(Math.sin(S.kph=(S.kph||0)+dt*v.sp*LOCO.kickF)));o.clKick=[(o.svx||0)/sp*a,(o.svz||0)/sp*a];}else o.clKick=null;
   return S.back;
 }
 // ---------- ledge grab poses (snapshot lgd = [phase, progress, wall normal angle, shimmy]) ----------
@@ -107,4 +109,26 @@ function ledgePose(o,p,dt,now){
   o.lkAdd=null;o.lkW=1;dpKnees(o,kr,kl);
   return true;
 }
-if(window.WD)Object.assign(window.WD,{LOCO,LDGP,CAMFX});
+
+// ---------- weapon on the back while hanging / pulling up (user 2026-12-06) ----------
+// Runs after syncPlayers (js/37), after every class view placed its weapon: moves the weapon root so the weapon (pivot) sits on the back.
+// LGEAR.<kind> = [pos x,y,z in the body frame (+z front, -x right, +y up), rot x,y,z of the weapon in that frame] • in/out = blend speed
+const LGEAR={inK:12,outK:8,frost:[-0.2,1.62,-0.36,0,0,0.6],dark:[0.1,1.5,-0.38,0,0,0.6]};
+const _lgrM=new THREE.Matrix4(),_lgrM2=new THREE.Matrix4(),_lgrP=new THREE.Vector3(),_lgrQa=new THREE.Quaternion(),_lgrS=new THREE.Vector3(),_lgrP2=new THREE.Vector3(),_lgrQ2=new THREE.Quaternion(),_lgrE=new THREE.Euler(),_lgrQ3=new THREE.Quaternion();
+function lgPlace(o,root,pivot,c,w){
+  if(!root||!pivot||!root.parent||!root.visible)return;
+  o.g.updateMatrixWorld(true);
+  const rel=_lgrM.copy(root.matrixWorld).invert().multiply(pivot.matrixWorld);   // pivot in root space
+  pivot.matrixWorld.decompose(_lgrP,_lgrQa,_lgrS);
+  _lgrP2.set(c[0],c[1],c[2]).applyMatrix4(o.g.matrixWorld);o.g.getWorldQuaternion(_lgrQ2);_lgrE.set(c[3],c[4],c[5]);_lgrQ2.multiply(_lgrQ3.setFromEuler(_lgrE));
+  _lgrP.lerp(_lgrP2,w);_lgrQa.slerp(_lgrQ2,w);
+  _lgrM2.compose(_lgrP,_lgrQa,_lgrS).multiply(rel.invert());   // wanted root world
+  _lgrM.copy(root.parent.matrixWorld).invert().multiply(_lgrM2);_lgrM.decompose(root.position,root.quaternion,_lgrS);root.scale.copy(_lgrS);root.updateMatrixWorld(true);
+}
+function ledgeGearAll(dt){
+  for(const [,o] of PM3){if(!o.g)continue;const want=o.ldp?1:0;let w=o.lgW||0;
+    w+=(want-w)*Math.min(1,dt*(want?LGEAR.inK:LGEAR.outK));if(w<0.002&&!want){o.lgW=0;continue;}o.lgW=w;
+    if(o.fw&&o.fw.g.visible)lgPlace(o,o.fw.g,o.sword&&o.sword.visible?o.sword:o.axe,LGEAR.frost,w);
+    if(o.darkSwordRoot&&o.darkWeapon)lgPlace(o,o.darkSwordRoot,o.darkWeapon,LGEAR.dark,w);}
+}
+if(window.WD)Object.assign(window.WD,{LOCO,LDGP,CAMFX,LGEAR});

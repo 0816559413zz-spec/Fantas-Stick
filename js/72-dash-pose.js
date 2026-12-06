@@ -65,8 +65,15 @@ function spinEase(x,V=SPINV){let T=V._t;if(!T){const N=64;T=[0];let a=0;const sm
   x=Math.min(1,Math.max(0,x))*64;const i=Math.min(63,Math.floor(x));return T[i]+(T[i+1]-T[i])*(x-i);}
 // shared Dash 2nd press (js/09-dash2, snapshot d2=[angle,2,air time]): jump up and flip toward the dash, legs staggered,
 // spin speeds up, full speed, eases a little on the way down; short knee soak on landing (user 2026-12-04)
-const D2V={c:0.95,spinStart:0.08,spinEnd:0.6,open:0.58,land:0.32,out:0.3,kAir:30,kLand:14,redirT:0.14},D2SP={v0:1,up:0.001,down:0.18,v1:0.22};   // smooth round (user 2026-12-06): longer, higher flip = same fast spin early (one turn over ~0.27 s), then the body opens and reaches for the floor
-const D2R={c:0.95,drop:0.08,sq:0.48,land:0.2,landRun:0.1,tuck:-0.8};   // Dash 1 roll: pivot = tucked ball centre, sunk so the ball rides on the floor • stand-up time (shorter when running out of it)   // flip (user 2026-12-05): jump first, then a hard fast spin that slows as it finishes; heavy arc (DASH2.grav), every limb eased in/out
+const D2V={c:0.95,spinStart:0.16,spinEnd:0.86,open:0.72,openT:0.2,land:0.32,out:0.3,kAir:30,kLand:14,redirT:0.14},D2SP={v0:1,up:0.001,down:0.15,v1:0.25};   // approved 2026-12-05 flip (back from the longer 12-06 try, user) • redirT = spin axis turn on a redirect
+// Dash 1 roll look (user 2026-12-06): roll from r0 to r1 of the host roll time, pivot c above the feet, `shoulder` = side tilt, stand-up time rise / riseRun (walking out),
+//  rolling back when the roll is more than backAt from the aim • pose keys [b.rot.x, b.pos.y, legR x, legL x, legR z, legL z, kneeR, kneeL, armR x, armR z, armL x, armL z]
+const D2R={r0:0.2,r1:0.88,lin:0.5,cpK:20,rigid:0,shoulder:0.35,rise:0.2,riseRun:0.12,backAt:1.95,ease:24,
+  stand:[0,0,0,0,0,0,0,0,0,-0.08,0,0.08],
+  dip:[0.6,-0.3,-0.65,0.35,-0.08,0.08,1.55,1.05,-1.05,-0.2,-1.15,0.2],
+  dipBack:[0.25,-0.36,-0.8,-0.2,-0.12,0.12,1.7,1.5,-0.9,-0.35,-0.9,0.35],
+  tuck:[1.15,-0.1,-2.1,-1.85,-0.05,0.1,2.4,2.2,-1.6,-0.45,-1.4,0.45],
+  crouch:[0.24,-0.34,-0.6,0.32,-0.12,0.12,1.5,1.1,-0.7,-0.75,-0.6,0.75]};
 const _d2Q=new THREE.Quaternion(),_d2K=new THREE.Vector3(),_d2V=new THREE.Vector3();
 function d2Limbs(o){return [o.armR.rotation,o.armL.rotation,o.legs[0].rotation,o.legs[1].rotation];}
 function d2Ease(o,S,dt,k){   // damp every limb from last frame's pose toward this frame's target: no snaps going in, landing or going out
@@ -90,7 +97,7 @@ function dash2Flip(o,p,dt){
     o.dp=null;o.b.position.y-=0.3*c;o.b.rotation.x+=0.3*c;o.legs[0].rotation.x=-0.55*c;o.legs[1].rotation.x=0.3*c;o.legs[0].rotation.z=-0.12*c;o.legs[1].rotation.z=0.12*c;S.kr=1.45*c;S.kl=1.1*c;
     const R=o.armR.rotation,L=o.armL.rotation;R.x=-0.7*c;R.z=-0.3-0.5*c;L.x=-0.6*c;L.z=0.3+0.5*c;
     d2Ease(o,S,dt,D2V.kLand);return true;}
-  const c01=x=>Math.min(1,Math.max(0,x)),jump=1-_cs(c01(u/D2V.spinStart)),open=_cs(c01((u-D2V.open)/0.22)),tw=_cs(c01((u-D2V.spinStart*0.6)/0.1))*(1-open);
+  const c01=x=>Math.min(1,Math.max(0,x)),jump=1-_cs(c01(u/D2V.spinStart)),open=_cs(c01((u-D2V.open)/D2V.openT)),tw=_cs(c01((u-D2V.spinStart*0.6)/0.1))*(1-open);
   const turn=spinEase((u-D2V.spinStart)/(D2V.spinEnd-D2V.spinStart),D2SP),ang=Math.PI*2*turn;
   g.rotation.set(0,g.rotation.y,0);
   const dx=Math.cos(S.a),dz=Math.sin(S.a);_d2K.set(dz,0,-dx);_d2Q.setFromAxisAngle(_d2K,ang);g.quaternion.premultiply(_d2Q);   // axis = up x dir: the head rolls toward the dash
@@ -105,25 +112,51 @@ function dash2Flip(o,p,dt){
   d2Ease(o,S,dt,D2V.kAir);
   return true;
 }
+// Dash 1 roll (user 2026-12-06, like action-game dodge rolls): crouch down first, then a shoulder roll over ~0.35 s (eases in and out, not a snap),
+//  land in a crouch, stand up into the walk / run • body turns toward the roll (rolling back = faces the aim, rolls backward) • no squash:
+//  the lowest bone (head / hands / feet) is kept on the floor while rolling • phases match js/09-dash2 rollProf (host speed)
+function _rlS(x){x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);}
+const _rlB=['head','hand_L','hand_R','foot_L','foot_R','shin_L','shin_R','hips','chest'],_rlR={head:0.24,foot_L:0.02,foot_R:0.02},_rlW=new THREE.Vector3(),_rlT=new THREE.Quaternion();
+function _rlPose(A,B,f){const r=[];for(let i=0;i<A.length;i++)r.push(A[i]+(B[i]-A[i])*f);return r;}
 function dash2Roll(o,p,dt,S,on){
-  const g=o.g;if(!p.al||S.t>S.dur+D2R.land){g.rotation.x=0;g.rotation.z=0;if(!on)o.d2s=null;else S.t=1e9;return false;}
-  S.t+=dt;const u=Math.min(1,S.t/S.dur);
-  if(S.t>=S.dur){g.rotation.x=0;g.rotation.z=0;if(S.run===undefined)S.run=(p.wv||0)>0&&Math.hypot(o.svx||0,o.svz||0)>2;const LT=S.run?D2R.landRun:D2R.land;if(S.t>S.dur+LT){if(!on)o.d2s=null;else S.t=1e9;return false;}const c=1-_cs((S.t-S.dur)/LT);   // stand up from the crouch (running = straight into the run)
-    o.dp=null;o.b.position.y-=0.34*c;o.b.rotation.x+=0.32*c;o.legs[0].rotation.x=-0.55*c;o.legs[1].rotation.x=0.3*c;o.legs[0].rotation.z=-0.12*c;o.legs[1].rotation.z=0.12*c;dpKnees(o,1.45*c,1.1*c);
-    const R=o.armR.rotation,L=o.armL.rotation;R.x=lerp(R.x,-0.7,c);R.z=lerp(R.z,-0.8,c);L.x=lerp(L.x,-0.6,c);L.z=lerp(L.z,0.8,c);return true;}
-  const turn=spinEase((u-0.02)/0.8,ROLLV),ang=Math.PI*2*turn,ball=u<0.12?_cs(u/0.12):u<0.85?1:1-_cs((u-0.85)/0.15);
-  g.rotation.set(0,g.rotation.y,0);
-  const dx=Math.cos(S.a),dz=Math.sin(S.a);_d2K.set(dz,0,-dx);_d2Q.setFromAxisAngle(_d2K,ang);g.quaternion.premultiply(_d2Q);
-  const sq=1-D2R.sq*ball,c=D2R.c*sq;g.scale.set(1+0.12*ball,sq,1+0.12*ball);o.rlSc=1;   // squash along the body = tight ball (the long robe cannot fold)
-  _d2V.set(0,c,0).applyQuaternion(_d2Q);g.position.x-=_d2V.x;g.position.y+=c-_d2V.y-D2R.drop*ball;g.position.z-=_d2V.z;   // roll around the tucked ball centre, sunk so the ball rides on the floor
-  o.clRigid=2;o.dp=null;o.bz=1;o.clTuck=D2R.tuck*ball;o.b.rotation.x=1.25*ball;o.b.position.y-=0.12*ball;   // chest folded down onto the knees = small ball
-  const cr=1-ball;o.b.position.y-=0.34*cr*(u>0.5?1:0);o.legs[0].rotation.x=-1.9*ball-0.55*cr*(u>0.5?1:0);o.legs[1].rotation.x=-1.5*ball+0.3*cr*(u>0.5?1:0);o.legs[0].rotation.z=-0.05*ball;o.legs[1].rotation.z=0.1*ball;
-  dpKnees(o,2.2*ball+(u>0.5?1.45*cr:0),1.9*ball+(u>0.5?1.1*cr:0));   // knees to chest (one a bit ahead), opening into the crouch at the end
-  const R=o.armR.rotation,L=o.armL.rotation;R.x=lerp(R.x,-1.3,ball);R.z=lerp(R.z,-0.35,ball);L.x=lerp(L.x,-1.1,ball);L.z=lerp(L.z,0.35,ball);
-  if(o.ring)o.ring.visible=false;return true;
+  const g=o.g,R=D2R;
+  if(S.run===undefined&&S.t>=S.dur)S.run=Math.hypot(o.svx||0,o.svz||0)>2||(p.wv||0)>0;
+  const LT=S.run?R.riseRun:R.rise;
+  if(!p.al||S.t>S.dur+LT){o.clWrap=0;g.rotation.x=0;g.rotation.z=0;if(!on)o.d2s=null;else S.t=1e9;return false;}
+  if(S.yo===undefined){const gy=g.rotation.y,yd=Math.atan2(Math.cos(S.a),Math.sin(S.a));let d=angDiff(yd,gy);S.bk=Math.abs(d)>R.backAt;if(S.bk)d=angDiff(yd+Math.PI,gy);S.yo=d;}
+  if(!S.pv){const A=d2Limbs(o),b=[];for(const r of A)b.push(r.x,r.y,r.z);b.push(o.b.rotation.x,o.b.position.y,0,0);S.pv=b;}   // start from the pose we were in
+  S.t+=dt;const u=Math.min(1,S.t/S.dur),y0=g.position.y;
+  // body pose keys: [b.rot.x, b.pos.y, legR x, legL x, legR z, legL z, kneeR, kneeL, armR x, armR z, armL x, armL z]
+  const P=S.bk?R.dipBack:R.dip,K=u<0.2?_rlPose(R.stand,P,_rlS(u/0.18)):u<0.36?_rlPose(P,R.tuck,_rlS((u-0.2)/0.14)):u<0.74?R.tuck:u<0.92?_rlPose(R.tuck,R.crouch,_rlS((u-0.74)/0.17)):R.crouch;
+  let T=K;if(S.t>S.dur)T=_rlPose(R.crouch,R.stand,_rlS((S.t-S.dur)/LT));
+  // turn toward the roll (in during the dip, out while standing up)
+  const yw=S.t<=S.dur?_rlS(u/0.2):1-_rlS((S.t-S.dur)/LT);
+  g.rotation.set(0,g.rotation.y+S.yo*yw,0);
+  // the roll: head over toward the roll direction around a horizontal axis, a little over the shoulder
+  const x=(u-R.r0)/(R.r1-R.r0),turn=x<=0?0:x>=1?1:R.lin*x+(1-R.lin)*(1-Math.cos(Math.PI*x))/2,ang=Math.PI*2*turn,roll=x>0&&x<1;
+  o.clWrap=u<0.2?0:u<0.36?_rlS((u-0.2)/0.14):u<0.74?1:u<0.92?1-_rlS((u-0.74)/0.18):0;if(S.t>S.dur)o.clWrap=0;   // robe pulled in around the tucked legs (js/49 draw)
+  o.dp=null;o.bz=1;if(R.rigid&&x>0.05&&x<0.9)o.clRigid=2;if(o.ring)o.ring.visible=false;
+  const Ar=o.armR.rotation,Al=o.armL.rotation;
+  Ar.x=T[8];Ar.y=0;Ar.z=T[9];Al.x=T[10];Al.y=0;Al.z=T[11];o.legs[0].rotation.set(T[2],0,T[4]);o.legs[1].rotation.set(T[3],0,T[5]);
+  o.b.rotation.x=T[0];o.b.position.y+=T[1];S.kr=T[6];S.kl=T[7];
+  d2Ease(o,S,dt,R.ease);
+  // spin around the middle of the curled body (centroid of head / hips / hands / feet, smoothed), not a fixed point: the long robe body still rolls round
+  if(o.fileModel&&roll){g.updateMatrixWorld(true);let n=0;_d2V.set(0,0,0);
+    for(const nm of _rlB){let b=o.rlBn&&o.rlBn[nm];if(b===undefined){(o.rlBn||(o.rlBn={}))[nm]=b=o.fileModel.getObjectByName(nm)||null;}if(!b)continue;b.getWorldPosition(_rlW);_d2V.add(_rlW);n++;}
+    if(n){_d2V.multiplyScalar(1/n);g.worldToLocal(_d2V);if(!S.cp)S.cp=_d2V.clone();else S.cp.lerp(_d2V,Math.min(1,dt*R.cpK));}}
+  if(ang>0&&ang<Math.PI*2&&S.cp){const dx=Math.cos(S.a),dz=Math.sin(S.a);
+    _d2K.set(dx,0,dz);_rlT.setFromAxisAngle(_d2K,R.shoulder*Math.sin(ang/2));   // over the shoulder: side tilt, most at the bottom of the roll
+    _d2K.set(dz,0,-dx);_d2Q.setFromAxisAngle(_d2K,ang).multiply(_rlT);
+    _rlW.copy(S.cp);g.localToWorld(_rlW);g.quaternion.premultiply(_d2Q);g.position.sub(_rlW).applyQuaternion(_d2Q).add(_rlW);}
+  // keep the lowest point on the floor while rolling (no squash, no sinking, no floating)
+  const w=roll?1:0;   // lowest point = floor the whole roll (it rolls over hands → back → feet)
+  if(w>0.01&&o.fileModel){g.updateMatrixWorld(true);let lo=1e9;
+    for(const n of _rlB){let b=o.rlBn&&o.rlBn[n];if(b===undefined){(o.rlBn||(o.rlBn={}))[n]=b=o.fileModel.getObjectByName(n)||null;}if(!b)continue;b.getWorldPosition(_rlW);lo=Math.min(lo,_rlW.y-(_rlR[n]||0.11));}
+    if(lo<1e8)g.position.y+=(y0-lo)*w;}
+  return true;
 }
 function dashPose(o,p,dt,now){
-  if(o.rlSc){o.g.scale.set(1,1,1);o.rlSc=0;}   // undo last frame's roll squash
+  o.clWrap=0;   // set again by dash2Roll while rolling
   if(ledgePose(o,p,dt,now))return;   // hanging / pulling up (js/72-loco)
   if(dash2Flip(o,p,dt))return;
   if(o.tfl){o.dp=null;dpApply(o,DPOSE.tfReady,1,1,1,0);return;}   // Thunder Flash lightning copy pose (js/20)

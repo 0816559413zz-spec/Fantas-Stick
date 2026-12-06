@@ -3,6 +3,26 @@
 > เขียนอัตโนมัติจาก `review.html` (ผ่าน `tools/serve.py`) — อย่าแก้ไฟล์นี้ตรง ๆ, แก้ `review/reviews.json` แล้วรัน `python tools/serve.py --review-md`.
 > **Claude:** ทำเฉพาะหัวข้อสถานะ **✏️ ขอแก้** — อ่านความเห็นผู้ใช้ (`ความเห็นผู้ใช้`) + เปิดรูปด้วย Read → แก้ → ตั้ง `status:"wait"` + เขียน `reply` (ไทยสั้น ๆ ว่าแก้อะไร) เพื่อส่งกลับให้ผู้ใช้รีวิวใหม่. อย่าตั้ง `ok` เอง (ผู้ใช้เป็นคนกดผ่าน). งานที่ **⏳ รอ** = รอผู้ใช้ ไม่ต้องทำอะไร
 
+## #235 Smooth movement รอบ 2: กลิ้งใหม่ / ตีลังกาแบบเดิม / ดาบไว้หลังตอนเกาะขอบ / ชายผ้าสะบัด
+- สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Pose • สาย/ส่วน: ทุกสาย
+
+**วิธีดู / อะไรรอรีวิว:**
+branch smooth-movement (ยังไม่ขึ้นเว็บ) • รอบ 2 ตามที่สั่ง: กลิ้ง (Dash 1) ใหม่ = ก้มลง มือแตะพื้น ม้วนตัวกลิ้งข้ามไหล่ 1 รอบ (~0.45 วิ ไม่เร็ว) ลงนั่งยอง แล้วลุกต่อเดิน/วิ่ง ระยะ 5 ม. • ชุดคลุมม้วนเก็บรอบเข่าตอนกลิ้ง (ไม่บีบตัว) • กลิ้งไม่มี VFX ของ dash แต่ละสาย เหลือฝุ่นนิดเดียว • กลิ้งถอยหลัง = หันหน้าเดิมแล้วกลิ้งหลัง • ตีลังกา Dash 2 กลับเป็นแบบที่ผ่านแล้ว (12-05) ยังเปลี่ยนทิศได้ครึ่งหลัง • เกาะขอบ: ดาบ/เคียวย้ายไปไว้ที่หลัง • ชายชุดคลุมสะบัดไปทางที่เดิน • GIF: roll / rollback / rollside / flip / redir / ledge / yank / strafe / walk / diag / game • ลองเล่น: index.html?playmap=arena-test (หลัง merge)
+
+- ลิงก์/ไฟล์: `/designs/smooth/roll.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/rollback.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/rollside.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/flip.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/redir.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/ledge.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/yank.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/strafe.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/walk.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/diag.gif`
+- ลิงก์/ไฟล์: `/designs/smooth/game.gif`
+
+> **Claude ตอบ:** ทำแล้ว รอดู (รอบ 2)
+
 ## #234 Light อัลติ BA รอบ 6 (ลูกแสง + ลูกใหญ่สุดท้าย)
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Skill • สาย/ส่วน: Light
 
@@ -92,27 +112,6 @@ Sonic Boom: ตอนชาร์จกล้องค่อยๆ ถอยอ�
 - ลิงก์/ไฟล์: `/shots/storm_mark_crop.jpg`
 
 > **Claude ตอบ:** ทำแล้ว รอดู
-
-## #224 Smooth movement รอบ 1: เกาะขอบ / กลิ้ง / ตีลังกาเปลี่ยนทิศ / ท่าเดิน / กล้อง
-- สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Pose • สาย/ส่วน: ทุกสาย
-
-**วิธีดู / อะไรรอรีวิว:**
-branch smooth-movement (ยังไม่ขึ้นเว็บ) • แมพทดสอบ arena-test (กล่องเทา ยังไม่ใช่ผังจริง) • ดู GIF: game = กล้องเกมจริง (วิ่ง เกาะขอบ กด W ดึงขึ้น วิ่ง ลงพื้น กลิ้ง ตีลังกา) • เล่นเอง: index.html?playmap=arena-test (หลัง merge) • ปรับได้: LEDGE (js/09-ledge), DASH2 roll/redir (js/09-dash2), LOCO + LDGP (js/72-loco), CAMFX (js/31: pull zoom/drop)
-
-- ลิงก์/ไฟล์: `/designs/smooth/game.gif`
-- ลิงก์/ไฟล์: `/designs/smooth/ledge.gif`
-- ลิงก์/ไฟล์: `/designs/smooth/yank.gif`
-- ลิงก์/ไฟล์: `/designs/smooth/roll.gif`
-- ลิงก์/ไฟล์: `/designs/smooth/flip.gif`
-- ลิงก์/ไฟล์: `/designs/smooth/redir.gif`
-- ลิงก์/ไฟล์: `/designs/smooth/drop.gif`
-- ลิงก์/ไฟล์: `/designs/smooth/walk.gif`
-- ลิงก์/ไฟล์: `/designs/smooth/strafe.gif`
-- ลิงก์/ไฟล์: `/designs/smooth/back.gif`
-- ลิงก์/ไฟล์: `/designs/smooth/diag.gif`
-- ลิงก์/ไฟล์: `/designs/smooth/turn.gif`
-- ลิงก์/ไฟล์: `/designs/smooth/jump.gif`
-- ลิงก์/ไฟล์: `/designs/smooth/rollside.gif`
 
 ## #223 Storm: ชุดสกิลออร์บสายฟ้า รอบ 2 (branch storm-orb ยังไม่ขึ้นเว็บ)
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Skill • สาย/ส่วน: Storm

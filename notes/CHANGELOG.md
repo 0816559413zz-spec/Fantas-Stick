@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-06 Smooth movement round 2 (branch smooth-movement): new Dash 1 roll (crouch, shoulder roll ~0.45 s, crouch, stand; robe wraps in; no class dash VFX), flip back to the approved 12-05 version (+ redirect), weapon on the back while hanging, robe hem kicks toward the walk direction.
 - 2026-12-06 Smooth movement round 1 (branch smooth-movement, PREFIX v148): ledge grab (hang / W pull / jump yank / shimmy), Dash 1 roll, Dash 2 higher flip + redirect, hard-landing slow, locomotion (move-direction legs, lean, turn shuffle, landing soak), camera reactions (CAMFX), graybox map arena-test.
 - 2026-12-06 Storm orb: BA throw 15 per ~1 s, Lightning Line 6 per 0.7 s (no slows), Orb Shot 20 r120, Overload 40 r200, Storm Aura 10/s for 5 s. TTK ~8 s.
 - 2026-12-05 Light: BA burst 15/20/23, Prism Lance 20, Empower bullet 4; fixed BA click-spam restarting the cycle (extra ticks + Empower volleys). TTK ~6.4 s scripted, ~3 s bot burst.

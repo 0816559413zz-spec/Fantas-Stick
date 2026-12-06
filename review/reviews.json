@@ -4872,33 +4872,30 @@
    "reply": ""
   },
   {
-   "id": 224,
-   "title": "Smooth movement รอบ 1: เกาะขอบ / กลิ้ง / ตีลังกาเปลี่ยนทิศ / ท่าเดิน / กล้อง",
-   "text": "branch smooth-movement (ยังไม่ขึ้นเว็บ) • แมพทดสอบ arena-test (กล่องเทา ยังไม่ใช่ผังจริง) • ดู GIF: game = กล้องเกมจริง (วิ่ง เกาะขอบ กด W ดึงขึ้น วิ่ง ลงพื้น กลิ้ง ตีลังกา) • เล่นเอง: index.html?playmap=arena-test (หลัง merge) • ปรับได้: LEDGE (js/09-ledge), DASH2 roll/redir (js/09-dash2), LOCO + LDGP (js/72-loco), CAMFX (js/31: pull zoom/drop)",
+   "id": 235,
+   "title": "Smooth movement รอบ 2: กลิ้งใหม่ / ตีลังกาแบบเดิม / ดาบไว้หลังตอนเกาะขอบ / ชายผ้าสะบัด",
+   "text": "branch smooth-movement (ยังไม่ขึ้นเว็บ) • รอบ 2 ตามที่สั่ง: กลิ้ง (Dash 1) ใหม่ = ก้มลง มือแตะพื้น ม้วนตัวกลิ้งข้ามไหล่ 1 รอบ (~0.45 วิ ไม่เร็ว) ลงนั่งยอง แล้วลุกต่อเดิน/วิ่ง ระยะ 5 ม. • ชุดคลุมม้วนเก็บรอบเข่าตอนกลิ้ง (ไม่บีบตัว) • กลิ้งไม่มี VFX ของ dash แต่ละสาย เหลือฝุ่นนิดเดียว • กลิ้งถอยหลัง = หันหน้าเดิมแล้วกลิ้งหลัง • ตีลังกา Dash 2 กลับเป็นแบบที่ผ่านแล้ว (12-05) ยังเปลี่ยนทิศได้ครึ่งหลัง • เกาะขอบ: ดาบ/เคียวย้ายไปไว้ที่หลัง • ชายชุดคลุมสะบัดไปทางที่เดิน • GIF: roll / rollback / rollside / flip / redir / ledge / yank / strafe / walk / diag / game • ลองเล่น: index.html?playmap=arena-test (หลัง merge)",
    "kind": "Pose",
    "who": "ทุกสาย",
    "status": "wait",
    "created": "2026-12-06T06:00:00",
-   "updated": "2026-12-06T06:00:00",
+   "updated": "2026-12-06T20:00:00",
    "imgs": [],
    "links": [
-    "/designs/smooth/game.gif",
-    "/designs/smooth/ledge.gif",
-    "/designs/smooth/yank.gif",
     "/designs/smooth/roll.gif",
+    "/designs/smooth/rollback.gif",
+    "/designs/smooth/rollside.gif",
     "/designs/smooth/flip.gif",
     "/designs/smooth/redir.gif",
-    "/designs/smooth/drop.gif",
-    "/designs/smooth/walk.gif",
+    "/designs/smooth/ledge.gif",
+    "/designs/smooth/yank.gif",
     "/designs/smooth/strafe.gif",
-    "/designs/smooth/back.gif",
+    "/designs/smooth/walk.gif",
     "/designs/smooth/diag.gif",
-    "/designs/smooth/turn.gif",
-    "/designs/smooth/jump.gif",
-    "/designs/smooth/rollside.gif"
+    "/designs/smooth/game.gif"
    ],
    "feedback": "",
-   "reply": ""
+   "reply": "ทำแล้ว รอดู (รอบ 2)"
   }
  ]
 }

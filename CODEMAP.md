@@ -88,8 +88,8 @@ CVW:182 cardViewWalls:183 cardViewWard:197 cardLanceFx:204 cardHudSpots:213
 ## js/09-darkness.js (481) — 
 DARKP:2 DARK_V:6 DARK_BA:7 DARK_LONG_DASH:8 DARK_CHASE_FLOW:9 DARK_MAW:10 DARK_VEIL_PULL_CLEAR:11 DARK_NF:13 DARK_CHASE_T:14 DARK_LIFT:16 darkNFRoute:18 DARK_WALTZ_ORB:26 darkFlow:27 darkOrbImmune:28 darkAlive:36 darkReset:37 darkState:38 darkEvent:39 darkAim:42 darkTarget:49 darkCone:53 darkBAFloor:60 darkBATargets:64 darkMoveHeading:81 darkClearCooldown:84 darkMark:88 darkReveal:95 darkQueue:96 darkGainFlow:97 darkKill:103 darkTick:106 darkShieldTick:140 darkShieldCrossAt:157 darkShieldCross:166 darkBeamStop:167 darkDash:176 darkBasic:199 DARK_MARK:229 darkWaveTick:247 DARK_CHASE:272 darkMoveWaltz:324 DARK_WALTZ:349 DARK_WARD:371 DARK_VEIL:386 DARK_ULT:394 darkUltBite:409 darkMoveChase:419 darkSnap:459 darkMarked:478
 
-## js/09-dash2.js (50) — 
-DASH2:11 dash2:16 dash2End:48 dash2Sp:49 dash2Snap:50
+## js/09-dash2.js (55) — 
+DASH2:11 dash2:16 dash2End:48 rollProf:51 ROLL_MEAN:53 dash2Sp:54 dash2Snap:55
 
 ## js/09-earth.js (495) — 
 EARTH:9 ERV:12
@@ -694,10 +694,10 @@ ESURF_MUDB:1277 earthMudCone:1279 _sm:1314 eSurfFlip:1315 eSurfLand:1326 ESURFV:
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
 
-## js/49-cloth.js (300) — 
-CLOTH:10 CLOTH_LITE:28 CL_ROWS:29 CL_NC:29 CL_GAP:29 CL_IN:29 _clV:30 _clA:30 _clB:30 clPinK:32 clBind:34 cloakPanelGrid:36 cloakBodyIndices:50 stormCape:59 clothSetup:97 _clM:130 clTargets:131 clReset:143 clCapsuleState:147 clCapsuleUpdate:150 clCapsule:159 _clO:169 clWorld:170 clWorldHit:178 clStep:183 clDraw:195 _clRank:217 clothTick:218 clRun:229
-§246 other players: low-res cloth on the batched body (student_all_batch)
-clLiteSetup:248 clLiteShow:275 clLiteTick:276 clLiteDraw:287 clOuterNormals:294
+## js/49-cloth.js (306) — 
+CLOTH:10 CLOTH_LITE:29 CL_ROWS:30 CL_NC:30 CL_GAP:30 CL_IN:30 _clV:31 _clA:31 _clB:31 clPinK:33 clBind:35 cloakPanelGrid:37 cloakBodyIndices:51 stormCape:60 clothSetup:98 _clM:131 clTargets:132 clReset:144 clCapsuleState:148 clCapsuleUpdate:151 clCapsule:160 _clO:170 clWorld:171 clWorldHit:179 clStep:184 clWrapApply:197 clDraw:200 _clRank:223 clothTick:224 clRun:235
+§252 other players: low-res cloth on the batched body (student_all_batch)
+clLiteSetup:254 clLiteShow:281 clLiteTick:282 clLiteDraw:293 clOuterNormals:300
 
 ## js/50-grass.js (443) — 
 AIR:10 AIR_MAP:17 AIR_NG:20 airGust:21 airGustOff:26 airEnv:27 airGs:28 airMark:30 airForMap:33 _airV:34 airAt:35 airGv:41 airTick:42
@@ -995,13 +995,16 @@ WDG_YAW:472 wdgGet:473 wdgStart:474 wdgDive:481 wdgKeep:484 wdgEnd:485 wdgTick:4
 ## js/71-perfhud.js (164) — 
 PERF:9 perfNetSample:11 perfNetSend:14 perfNetReceive:20 perfNetFrame:25 FRZ:40 frzAdd:42 frzOk:45 frzFrame:46 SHW:53 shwDiff:54 shwPath:58 shwSig:60 shwWho:61 shwHead:68 shwSrc:69 shwSame:70 shwFrame:71 frzRecv:87 frzIn:89 frzNote:91 FRZ_NAME:95 frzRows:96 perfFrame:98 perfDom:113 perfStats:121 perfGraph:125 _gpuName:138 gpuIntegrated:139 perfRows:140 perfPanel:160 perfText:161
 
-## js/72-dash-pose.js (185) — 
-DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:69 _d2Q:70 _d2K:70 _d2V:70 d2Limbs:71 d2Ease:72 dash2Flip:76 dash2Roll:108 dashPose:125 _zpP:165 zapMix:166 dpApply:175
+## js/72-dash-pose.js (218) — ท่าพุ่ง 3D (ผู้ใช้ 2026-11-05: "บางท่า เช่น Windrift เป็นแบบพุ่งตัว … ตอนนี้ไม่เป็น Anima…
+§10 ช่อง: 0 โน้มตัว(+หน้า) 1 ยกตัว y 2 แขนขวา x(+หลัง) 3 แขนขวา z 4 แขนซ้…
+DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:118 _rlB:119 _rlR:119 _rlW:119 _rlT:119 _rlPose:120 dash2Roll:121 dashPose:158 _zpP:198 zapMix:199 dpApply:208
 
-## js/72-loco.js (110) — Locomotion feel (smooth-movement round, user 2026-12-06, designs/movement-smooth.md "Loco…
+## js/72-loco.js (134) — Locomotion feel (smooth-movement round, user 2026-12-06, designs/movement-smooth.md "Loco…
 LOCO:11 _lcQ:14 _lcY:14 _lcW:15 lcBoneYaw:17 locoOff:25 locoPose:27
-§77 ledge grab poses (snapshot lgd = [phase, progress, wall normal angle,…
-LDGP:78 ledgePose:79
+§79 ledge grab poses (snapshot lgd = [phase, progress, wall normal angle,…
+LDGP:80 ledgePose:81
+§113 weapon on the back while hanging / pulling up (user 2026-12-06)
+LGEAR:116 _lgrM:117 _lgrM2:117 _lgrP:117 _lgrQa:117 _lgrS:117 _lgrP2:117 _lgrQ2:117 _lgrE:117 _lgrQ3:117 lgPlace:118 ledgeGearAll:128
 
 ## js/73-tune.js (141) — 
 TUNE:8 tuneNum:9 tuneBuild:15
@@ -1085,4 +1088,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(132 files, 41770 lines)
+(132 files, 41838 lines)

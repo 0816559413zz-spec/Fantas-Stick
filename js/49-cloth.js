@@ -22,7 +22,8 @@ const CLOTH={
     // รัศมีชนลำตัว / ขา / ต้นแขน
   FLUT:0.4,       // ลมพลิ้วเบา ๆ ที่ชายผ้า
   VMAX:30,        // ความเร็วผ้าเทียบกับตัวสูงสุด (หน่วย/วิ) — กันแค่กรณีพุ่งผิดปกติ
-  SNAP:3,         // ตัวกระโดดไกลกว่านี้ในเฟรมเดียว (วาร์ป/เกิดใหม่) = รีเซ็ตผ้า
+  SNAP:3,
+  WRAP:0.6,       // roll: how far the hem is pulled in toward the hips/knees at full tuck (o.clWrap, js/72)         // ตัวกระโดดไกลกว่านี้ในเฟรมเดียว (วาร์ป/เกิดใหม่) = รีเซ็ตผ้า
 };
 // Other players: low-res cloth, only while on screen + near (user 2026-11-24: far fewer faces, just enough to see it move)
 const CLOTH_LITE={ON:true,COLS:[0,4,8,12,16,20,24,28],IT:3,FAR:40,NEAR:8,FARH:1/30,NFULL:4};   // NFULL: only the nearest N others step at 60 Hz   // NEAR (m): closer = 60 Hz sim, else FARH steps (6v6 CPU 2026-11-24; body follow stays every frame)   // 7 rows x 8 cols = 84 faces/side (ours: 13x29 = 672)
@@ -185,13 +186,17 @@ function clStep(C,h,gy,caps,bv,W){const P=C.P,Q=C.Q,T=C.T,pk=C.pk,E=C.E,N=C.N,g=
     if(k>=1){P[i]=Q[i]=T[i];P[i+1]=Q[i+1]=T[i+1];P[i+2]=Q[i+2]=T[i+2];continue;}
     const fl=(1-k)*CLOTH.FLUT*h*h*Math.sin(C.t*7+n*0.37);
     let vx=(P[i]-Q[i])*D,vy=(P[i+1]-Q[i+1])*D,vz=(P[i+2]-Q[i+2])*D;const bx=bv.x*h,by=bv.y*h,bz=bv.z*h,rx=vx-bx,ry=vy-by,rz=vz-bz,vm=Math.sqrt(rx*rx+ry*ry+rz*rz),mx=CLOTH.VMAX*h;if(vm>mx){const s=mx/vm;vx=bx+rx*s;vy=by+ry*s;vz=bz+rz*s;}   // จำกัดความเร็วผ้าเทียบกับตัว (วิ่ง/พุ่งเร็วแค่ไหนผ้าก็ตามทัน)
-    const wk=(1-k)*h*h,ax=C.air.x*wk,az=C.air.z*wk;Q[i]=P[i];Q[i+1]=P[i+1];Q[i+2]=P[i+2];P[i]+=vx+fl+CLW.x*wk+ax;P[i+1]+=vy+g;P[i+2]+=vz+fl+CLW.z*wk+az;   // CLW = ลม ณ ตัวเรา (js/50) • C.air = ลมปะทะตอนวิ่ง
+    const wk=(1-k)*h*h,ck=C.o.clKick,ax=(C.air.x+(ck?ck[0]:0))*wk,az=(C.air.z+(ck?ck[1]:0))*wk;Q[i]=P[i];Q[i+1]=P[i+1];Q[i+2]=P[i+2];P[i]+=vx+fl+CLW.x*wk+ax;P[i+1]+=vy+g;P[i+2]+=vz+fl+CLW.z*wk+az;   // CLW = ลม ณ ตัวเรา (js/50) • C.air = ลมปะทะตอนวิ่ง
     if(k>0)for(let q=0;q<3;q++)P[i+q]+=(T[i+q]-P[i+q])*k;}
   const IT=C.it||CLOTH.IT;for(let it=0;it<IT;it++){
     for(let e=0;e<E.length;e+=4){const a=E[e]*3,b=E[e+1]*3,wa=pk[E[e]]>=1?0:1,wb=pk[E[e+1]]>=1?0:1;if(!(wa+wb))continue;
       const dx=P[b]-P[a],dy=P[b+1]-P[a+1],dz=P[b+2]-P[a+2],d=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-6,s=(d-E[e+2])/d*E[e+3]/(wa+wb);
       P[a]+=dx*s*wa;P[a+1]+=dy*s*wa;P[a+2]+=dz*s*wa;P[b]-=dx*s*wb;P[b+1]-=dy*s*wb;P[b+2]-=dz*s*wb;}
     for(let n=0;n<N;n++){if(pk[n]>=1)continue;const i=n*3;for(const c of caps)clCapsule(P,Q,i,c);if(P[i+1]<gy){P[i+1]=gy;Q[i]=lerp(Q[i],P[i],0.6);Q[i+2]=lerp(Q[i+2],P[i+2],0.6);}if(W&&it===IT-1)clWorldHit(P,Q,i,W);}}}
+// roll wrap (js/72-dash-pose sets o.clWrap 0..1): draw-only — pull the lower robe in around the hips / knees so the curled body reads as a tight ball (the sim keeps running underneath)
+function clWrapApply(C,A){const o=C.o,w=o.clWrap||0;if(w<0.01||!o.fileModel)return;
+  let c=0;_clB.set(0,0,0);for(const n of ['hips','shin_L','shin_R']){const b=o.fileModel.getObjectByName(n);if(b){b.getWorldPosition(_clV);_clB.add(_clV);c++;}}if(!c)return;_clB.multiplyScalar(1/c);
+  const NR=C.NR,NC=C.NC||CL_NC;for(let r=1;r<NR;r++){const f=1-CLOTH.WRAP*w*(r/(NR-1));for(let j=0;j<NC;j++){const i=(r*NC+j)*3;A[i]=_clB.x+(A[i]-_clB.x)*f;A[i+1]=_clB.y+(A[i+1]-_clB.y)*f;A[i+2]=_clB.z+(A[i+2]-_clB.z)*f;}}}
 function clDraw(C){const po=C.mo.geometry.attributes.position,pi=C.mi.geometry.attributes.position;for(let n=0;n<C.N;n++)if(C.pk[n]>=1){const i=n*3;C.P[i]=C.T[i];C.P[i+1]=C.T[i+1];C.P[i+2]=C.T[i+2];}po.array.set(C.P);
   const jump=C.o.jumpLegs;
   if(jump?.weight>.01){
@@ -206,6 +211,7 @@ function clDraw(C){const po=C.mo.geometry.attributes.position,pi=C.mi.geometry.a
       }
     }
   }
+  clWrapApply(C,po.array);
   po.needsUpdate=true;C.mo.geometry.computeVertexNormals();
   // ครั้งแรก: ให้ด้านนอกหันออกจากตัว (กลับลำดับสามเหลี่ยมถ้ากลับด้าน)
   if(!C.flip){C.flip=true;const nm=C.mo.geometry.attributes.normal,n=Math.floor(C.N/2)+3*CL_NC,i=n*3;_clA.set(C.P[i],0,C.P[i+2]);C.o.g.getWorldPosition(_clB);_clA.x-=_clB.x;_clA.z-=_clB.z;
@@ -286,7 +292,7 @@ function clLiteTick(o,dt){
   o.g.updateMatrixWorld(true);clTargets(C);clRun(C,dt,null);clLiteDraw(C);}
 function clLiteDraw(C){const N=C.N,g=C.m.geometry,A=g.attributes.position.array,P=C.P;
   for(let n=0;n<N;n++)if(C.pk[n]>=1){const i=n*3;P[i]=C.T[i];P[i+1]=C.T[i+1];P[i+2]=C.T[i+2];}
-  A.set(P);clOuterNormals(C,g);const nm=g.attributes.normal.array;
+  A.set(P);clWrapApply(C,A);clOuterNormals(C,g);const nm=g.attributes.normal.array;
   if(!C.sgn){const n=3*C.NC+(C.NC>>1),i=n*3;C.o.g.getWorldPosition(_clB);C.sgn=nm[i]*(P[i]-_clB.x)+nm[i+2]*(P[i+2]-_clB.z)<0?-1:1;}   // do outer normals face out?
   const k=-C.sgn*CL_IN;for(let i=0;i<N*3;i++){A[N*3+i]=P[i]+nm[i]*k;nm[N*3+i]=-nm[i];}   // inner sheet: offset + reversed winding = negated normal
   g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true;}
