@@ -56,7 +56,7 @@ function nkGlobalTick(dt){NKV.t+=dt;
 // =====================================================================
 //  Bow pose + forms (called from natBowView every frame)
 // =====================================================================
-const NKP={pull:.62,cant:-.5,hold:[-.52,1.42,.78],yaw:-.85,roll:-.45,armR:[-1.25,.38],armL0:[-1.42,-.32],armL1:[-1.2,-.92],twist:-.42,lean:.06};
+const NKP={cp:{r:[-1.15,-1.0],l0:[-.3,.15],l1:[-.75,1.2],fl:[.25,1.5],tw:.22},pull:.62,cant:-.5,hold:[-.52,1.42,.78],yaw:-.85,roll:-.45,armR:[-1.25,.38],armL0:[-1.42,-.32],armL1:[-1.2,-.92],twist:-.42,lean:.06};
 let NK_TUNE=null;
 const _nkV7=new THREE.Vector3(),_nkQ5=new THREE.Quaternion(),_nkV4=new THREE.Vector3(),_nkV5=new THREE.Vector3(),_nkV6=new THREE.Vector3(),_nkQ2=new THREE.Quaternion(),_nkQ3=new THREE.Quaternion(),_nkQ4=new THREE.Quaternion();
 // glowing bead vines: left hand -> string nock (the caster draws the floating bow with magic)
@@ -146,11 +146,15 @@ function nkBowPose(o,p,B,dt,now){
   const spring=sinceShot<.5?Math.exp(-sinceShot*9)*Math.cos(sinceShot*42)*(V.shotK||0):0,flex=clamp(k*w,0,1)-spring,fy=1-.08*flex,fx=1+.28*flex;
   B.g.quaternion.copy(V.bq).premultiply(rq);B.g.scale.set(s0*fy*(NB_HOLD.dx||1)*fx,s0*fy,s0*fy);
   B.g.updateMatrix();_nkV2.set(.09,0,0).applyMatrix4(B.g.matrix).sub(B.g.position);B.g.position.copy(V.bp).add(RC).sub(_nkV2);
-  // caster: small gestures only (user 2026-12-07: not much casting pose) - right hand lifts a little toward the bow, left hand a light pull
-  if(w>.001){const g=w*.35;
-    o.armR.rotation.x=lerp(o.armR.rotation.x,H.armR[0]-pt*.6,g);o.armR.rotation.z=lerp(o.armR.rotation.z,H.armR[1],g);
-    o.armL.rotation.x=lerp(o.armL.rotation.x,lerp(H.armL0[0],H.armL1[0],k)-pt*.5,g*k);o.armL.rotation.z=lerp(o.armL.rotation.z,lerp(H.armL0[1],H.armL1[1],k),g*k);
-    o.b.rotation.y+=H.twist*g*.5;
+  // caster pose (simple, clear): right arm reaches out to the floating bow, palm toward it; left hand rests, or pulls back to the chest
+  // while charging; BA = small push of the right hand per shot; CA release = left hand flings open behind, right hand pushes
+  if(w>.001){const P=H.cp;
+    let rX=P.r[0]-pt*.5,rZ=P.r[1],lX=lerp(P.l0[0],P.l1[0],V.cak*k),lZ=lerp(P.l0[1],P.l1[1],V.cak*k),tw=P.tw*(.6+.4*V.cak*k),ln=-.08*V.cak*k;
+    if(sinceShot<.45){const f=V.shotF||0,r=sinceShot<.05?sinceShot/.05:Math.exp(-(sinceShot-.05)*(f===2?7:14));
+      rX+=-.28*r;if(f>=1){lX=lerp(lX,P.fl[0],r);lZ=lerp(lZ,P.fl[1],r);tw+=-.18*r;ln+=.06*r;}}
+    o.armR.rotation.x=lerp(o.armR.rotation.x,rX,w);o.armR.rotation.z=lerp(o.armR.rotation.z,rZ,w);
+    o.armL.rotation.x=lerp(o.armL.rotation.x,lX,w);o.armL.rotation.z=lerp(o.armL.rotation.z,lZ,w);
+    o.b.rotation.y+=tw*w;o.b.rotation.x+=ln*w;
     o.b.updateWorldMatrix(true,true);}
   // energy vines from the left hand to the nock while pulling (CA / Verdant strong, BA faint)
   nkVines(o,B,V,w,k,ts);
