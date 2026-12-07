@@ -28,10 +28,10 @@ function earth2Efx(ev){const x=ev.x,y=ev.y,H=ev.h||0,mine=ev.id===NET.myId,me=my
     case 'rroff':{const a=ev.a||0,c=Math.cos(a),s=Math.sin(a);for(let i=0;i<5;i++){const d=-rnd(10,50),j=rnd(-22,22);eSpike(x+c*d-s*j,y+s*d+c*j,H,rnd(0.5,1.1),rnd(0.14,0.22),rnd(0.4,0.6),a+Math.PI,0.06+i*0.015,0.2,0.3);}
       eChunks(x,y,H+0.4,6,160,5,0.15);burst(x,y,ECOL.dust,10,170,0.5,3,{h:H+0.2,vh:[0.5,2.5],g:4,smoke:true});ring(x,y,'#d9bf8a',36,0.25,H+0.08);if(near)snd('break',{x,y,vol:0.3});break;}
     case 'rsup':later(E2S.delay,()=>{ring(x,y,'#d9bf8a',60,0.3,H+0.08);burst(x,y,ECOL.dust,12,150,0.5,3,{h:H+0.2,vh:[0.5,2.5],g:4,smoke:true});if(near)snd('break',{x,y,vol:0.45});if(mine)shake(0.18);});break;
-    case 'rsgo':{const a=ev.a||0;for(let i=0;i<3;i++){const f=3*20,o=(i-1)*24,bx=x+Math.cos(a)*f-Math.sin(a)*o,by=y+Math.sin(a)*f+Math.cos(a)*o;
+    case 'rsgo':{const a=ev.a||0;for(let i=0;i<3;i++){const f=RSP.v.fwd*20,o=(i-1)*24,bx=x+Math.cos(a)*f-Math.sin(a)*o,by=y+Math.sin(a)*f+Math.cos(a)*o;
         ring(bx,by,'#d9bf8a',38,0.28,H+0.08);burst(bx,by,ECOL.dust,9,170,0.45,2.8,{h:H+0.2,vh:[1,3.5],g:5,smoke:true});eChunks(bx,by,H+0.3,5,200,7,0.16);}
       if(near)snd('whoosh',{x,y,vol:0.8});if(mine)shake(0.22);break;}
-    case 'rsend':{const a=ev.a||0;for(let i=0;i<3;i++){const bx=x+Math.cos(a)*60-Math.sin(a)*(i-1)*24,by=y+Math.sin(a)*60+Math.cos(a)*(i-1)*24;burst(bx,by,ECOL.dust,8,120,0.5,2.6,{h:H+0.3,vh:[0.5,2],g:4,smoke:true});eChunks(bx,by,H+0.4,4,120,4,0.14);}break;}
+    case 'rsend':{const a=ev.a||0;for(let i=0;i<3;i++){const bx=x+Math.cos(a)*RSP.v.fwd*20-Math.sin(a)*(i-1)*24,by=y+Math.sin(a)*RSP.v.fwd*20+Math.cos(a)*(i-1)*24;burst(bx,by,ECOL.dust,8,120,0.5,2.6,{h:H+0.3,vh:[0.5,2],g:4,smoke:true});eChunks(bx,by,H+0.4,4,120,4,0.14);}break;}
     case 'rshit':{const a=ev.a||0;burst(x,y,ECOL.dust,12,230,0.5,3,{h:H,vh:[-0.5,3],g:6,smoke:true});burst(x,y,'#8f7a5c',8,260,0.4,2.2,{h:H,vh:[-1,3],g:8,hit:1});eChunks(x,y,H+0.2,7,260,7,0.18);
       FX.flashSprite(x,y,H,'#ffe0a0',0.14,1.4,0.08,1.4);ring(x,y,'#d9bf8a',34,0.22,Math.max(0.1,H));if(near)snd('break',{x,y,vol:0.5});if(me&&Math.hypot(x-me.x,y-me.y)<400)shake(0.14);break;}
     default:return false;}
@@ -39,7 +39,7 @@ function earth2Efx(ev){const x=ev.x,y=ev.y,H=ev.h||0,mine=ev.id===NET.myId,me=my
 // ---------- per-player view ----------
 function earth2View(o,p,dt,now){rrPose(o,p,p.gl&&p.gl[0]===3?p.gl:null,dt,now);rspView(o,p,dt,now);}
 // ----- Rock Ride -----
-const RRV={yaw:0.5,gap:15};
+const RRV={yaw:0.5,gap:11};
 function rrBoard(S){if(S.board)return S.board;if(!ETEX.surfM){ETEX.surfM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.9,metalness:0});ETEX.surfM.userData.keep=true;}
   const outer=new THREE.Group(),m=new THREE.Mesh(eSurfRockGeo(),ETEX.surfM);m.castShadow=m.receiveShadow=true;m.scale.setScalar(0.72);outer.add(m);outer.rotation.order='YXZ';scene.add(outer);return S.board=outer;}
 function rrPose(o,p,A,dt,now){let S=o.rrS;if(!S)S=o.rrS={on:0,age:0,out:9,px:p.x,py:p.y,acc:0,pa:p.a,tv:0,sw:0,board:null};
@@ -77,9 +77,9 @@ function rrPose(o,p,A,dt,now){let S=o.rrS;if(!S)S=o.rrS={on:0,age:0,out:9,px:p.x
   const dx=p.x-S.px,dy=p.y-S.py;S.px=p.x;S.py=p.y;const mv=Math.hypot(dx,dy);if(mv<120)S.acc+=mv;
   const a=p.a,c=Math.cos(a),s=Math.sin(a);let n=0;
   while(S.acc>=RRV.gap&&n++<4){S.acc-=RRV.gap;
-    const d1=-rnd(0,12),j1=rnd(-9,9);eSpike(p.x+c*d1-s*j1,p.y+s*d1+c*j1,z0,rnd(0.45,0.75),rnd(0.14,0.2),rnd(0.35,0.55),a+Math.PI,0.05,0.3,0.25);   // under the feet (the wave crest)
-    const d2=-rnd(16,46),j2=rnd(-16,16);eSpike(p.x+c*d2-s*j2,p.y+s*d2+c*j2,z0,rnd(0.8,1.45),rnd(0.19,0.27),rnd(0.45,0.7),a+Math.PI,0.05,0.35,0.28);   // behind: taller, leaning back
-    const sd=Math.random()<0.5?-1:1;eSpike(p.x-s*sd*22+c*rnd(-26,-6),p.y+c*sd*22+s*rnd(-26,-6),z0,rnd(0.3,0.55),rnd(0.09,0.13),rnd(0.5,0.8),a+sd*1.57,0.06,0.28,0.22);   // side shard
+    const d1=-rnd(0,12),j1=rnd(-9,9);eSpike(p.x+c*d1-s*j1,p.y+s*d1+c*j1,z0,rnd(0.6,1.0),rnd(0.16,0.22),rnd(0.35,0.55),a+Math.PI,0.05,0.3,0.25);   // under the feet (the wave crest)
+    const d2=-rnd(14,50),j2=rnd(-14,14);eSpike(p.x+c*d2-s*j2,p.y+s*d2+c*j2,z0,rnd(1.1,1.9),rnd(0.22,0.32),rnd(0.4,0.65),a+Math.PI,0.05,0.38,0.3);   // behind: tall, leaning back
+    for(const sd of [-1,1]){const dd=rnd(-30,10),lw=rnd(24,34);eSpike(p.x-s*sd*lw+c*dd,p.y+c*sd*lw+s*dd,z0,rnd(0.7,1.3),rnd(0.14,0.22),rnd(0.55,0.85),a+sd*1.57,0.06,0.32,0.25);}   // flanks: visible from behind, leaning outward
     if(Math.random()<0.7)burst(p.x+c*-20,p.y+s*-20,ECOL.dust,2,90,0.4,2.2,{h:z0+0.1,vh:[0.5,2],g:4});
     if(Math.random()<0.45)eChunks(p.x+c*-24,p.y+s*-24,z0+0.2,1,120,4,0.09);}
   if(Math.random()<0.5)PARTS.push({x:p.x-c*26+rnd(-8,8),y:p.y-s*26+rnd(-8,8),h:z0+rnd(0,0.2),vx:-c*rnd(80,200)+rnd(-50,50),vy:-s*rnd(80,200)+rnd(-50,50),vh:rnd(0.8,2.6),life:0.4,max:0.4,col:Math.random()<0.5?'#c9a878':'#8f7a5c',size:rnd(1.2,2.2),g:7});
@@ -91,7 +91,7 @@ function drawRrHud(x,y,A){const k=clamp((A[2]||0)/10/RIDE.v.g,0,1),on=A[0]===3;
 function rspMesh(i){const g=new THREE.Group(),m=new THREE.Mesh(eSpikeGeo(i),eSpikeMat());m.castShadow=true;g.add(m);scene.add(g);return {g,m,sh:[],i};}
 function rspShard(V,i){const m=new THREE.Mesh(eSpikeGeo((i+3)%6),eSpikeMat());m.castShadow=true;scene.add(m);V.shards.push(m);return m;}
 function rspClear(o){const V=o.rsV;if(!V)return;for(const S of V.sp)scene.remove(S.g);for(const m of V.shards)scene.remove(m);o.rsV=null;}
-function rspView(o,p,dt,now){const R=p.rs&&p.al?p.rs:null;let V=o.rsV;if(!R){if(V)rspClear(o);return;}
+function rspView(o,p,dt,now){const R=p.rk&&p.al?p.rk:null;let V=o.rsV;if(!R){if(V)rspClear(o);return;}
   const t=now/1000;
   if(!V){V=o.rsV={sp:[0,1,2].map(rspMesh),shards:[],t0:t,t1:0,ph:0,a:p.a,hold:0,shot:[0,0,0],dust:0};
     for(let i=0;i<3;i++)for(let k=0;k<2;k++)rspShard(V,i*2+k);}
@@ -102,7 +102,7 @@ function rspView(o,p,dt,now){const R=p.rs&&p.al?p.rs:null;let V=o.rsV;if(!R){if(
   const u1=V.ph===1?clamp(V.t1/E2S.turn,0,1):0,ant=0.3;
   // phase 1 timing: 0..0.3 anticipation (dip + pull back from the target), 0.3..1 snap round (eased, small overshoot), lift all the way
   const f=clamp((u1-ant)/(1-ant),0,1),w=V.ph!==1?0:u1<ant?-0.22*_sm(u1/ant):-0.22+1.22*_sm(f)+0.12*Math.sin(Math.PI*f)*f,lift=V.ph!==1?0:0.9*_sm(clamp(u1/0.85,0,1)),sq=V.ph===1&&u1<ant?1-0.08*Math.sin(Math.PI*u1/ant):1;
-  for(let i=0;i<3;i++){const S=V.sp[i],bx=p.x+Math.cos(a)*60+(-Math.sin(a))*(i-1)*24,by=p.y+Math.sin(a)*60+Math.cos(a)*(i-1)*24,gh=groundH(bx,by,zb);
+  for(let i=0;i<3;i++){const S=V.sp[i],bx=p.x+Math.cos(a)*RSP.v.fwd*20+(-Math.sin(a))*(i-1)*24,by=p.y+Math.sin(a)*RSP.v.fwd*20+Math.cos(a)*(i-1)*24,gh=groundH(bx,by,zb);
     const age=t-V.t0-E2S.delay-(i===1?0:0.05),u=clamp(age/0.2,0,1),sy=u<=0?0.0001:_ob(u)*sq,L=E2S.len*sy,rd=E2S.rad*(0.7+0.3*Math.min(1,u*1.5));
     if(age>0&&!V.shot[i]){V.shot[i]=1;eChunks(bx,by,gh+0.2,5,170,6,0.15);burst(bx,by,ECOL.dust,8,150,0.45,2.6,{h:gh+0.15,vh:[1,3],g:5,smoke:true});}
     S.g.visible=age>0;S.m.scale.set(rd,Math.max(0.001,L),rd);S.m.position.y=-L/2;

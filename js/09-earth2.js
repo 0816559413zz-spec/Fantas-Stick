@@ -6,7 +6,7 @@
 //     Snapshot gl = [3 riding / -1 gauge only, 0, gauge*10]. No damage.
 //   • Rock Spikes (replaces Mud Swamp): 3 spikes rise in front pointing up (ph 0). Press again (or `auto` s) = ph 1: they float up and
 //     turn to the aim point (`turn` s), then fly as 3 projectiles (30 dmg each, no ragdoll / knockback).
-//     Snapshot rs = [ph, t*100, aimX, aimY, aimH*10]. Hooks: glTick/glSnap (js/09-glide), snapshot (js/15-modes), killProj (js/12).
+//     Snapshot rk = [ph, t*100, aimX, aimY, aimH*10]. Hooks: glTick/glSnap (js/09-glide), snapshot (js/15-modes), killProj (js/12).
 //  Appended after the other 09-* files so SPELL_LIST indexes of saved kits stay valid.
 // =====================================================================
 const RIDE=defSpell(EARTH,{id:'rockride',v:{g:4,regen:0.3,delay:3,spd:1.6,turn:10,min:0.3,start:0.1,ramp:0.3},
@@ -31,7 +31,7 @@ function rrRegen(p,dt){if(p.rrG!==undefined&&!(p.gl&&p.gl.k===3)&&G.time-(p.rrLa
 function rrSnap(p){if(p.gl&&p.gl.k===3)return [3,0,Math.round(p.rrG*10)];if(p.rrG!==undefined&&p.rrG<RIDE.v.g-0.01)return [-1,0,Math.round(p.rrG*10)];return undefined;}
 
 // ---------- Rock Spikes ----------
-const RSP=defSpell(EARTH,{id:'rockspikes',v:{n:3,gap:1.2,fwd:3,len:1.5,lift:0.9,turn:0.32,auto:4,spd:2200,r:12,dmg:30,life:0.55},
+const RSP=defSpell(EARTH,{id:'rockspikes',v:{n:3,gap:1.2,fwd:5,len:1.5,lift:0.9,turn:0.32,auto:4,spd:2200,r:12,dmg:30,life:0.55},
   vn:{n:'จำนวนหนาม',gap:'ห่างกัน (ม.)',fwd:'โผล่ห่างตัว (ม.)',len:'ความสูงหนาม (ม.)',lift:'ลอยขึ้นก่อนยิง (ม.)',turn:'หมุนเข้าหาเป้า (วิ)',auto:'ไม่กดซ้ำ ยิงเอง (วิ)',spd:'ความเร็วหนามพุ่ง',r:'ขนาดชน',dmg:'ดาเมจต่อดอก',life:'บินนาน (วิ)'},
   role:'damage',n:'Rock Spikes',ic:'🔺',cd:8,
   d:'กระทืบพื้น หนามหิน 3 ดอกโผล่ตรงหน้า ชี้ขึ้นฟ้า เรียงข้างกัน ตามทิศที่เล็ง • กดซ้ำ = หนามลอยขึ้น หมุนชี้ไปที่เป้าแล้วพุ่งเร็วมาก ดอกละ 30 ไม่ทำให้ปลิว/กระเด็น • ไม่กดซ้ำใน 4 วิ ยิงออกไปเอง',fx:'ดาเมจ 30 ต่อดอก • ไม่มี ragdoll',
@@ -66,6 +66,6 @@ function rspSnap(p){const R=p.rsp;return R?[R.ph,Math.round(R.t*100),Math.round(
 // every tick (js/09-glide glTick)
 function earth2Tick(p,dt){rrRegen(p,dt);if(p.rsp)rspTick(p,dt);}
 
-// ---------- kit: Stone Mark • Rock Spikes • Stone Barrage • Rock Surf • Rock Ride ----------
+// ---------- kit: Stone Mark • Rock Spikes • Stone Barrage • Rock Ride • Rock Surf ----------
 SPELLS.mudswamp.retired=1;SPELLS.rampart.retired=1;
-PATHS[EARTH].def=['stonemark','rockspikes','stonebarrage','rocksurf','rockride'];
+PATHS[EARTH].def=['stonemark','rockspikes','stonebarrage','rockride','rocksurf'];
