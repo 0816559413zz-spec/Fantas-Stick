@@ -105,7 +105,8 @@ function ledgePose(o,p,dt,now){
   S.t+=dt;
   // face the wall (normal points from the wall toward us)
   const A=L[2]+Math.PI;o.g.rotation.y=Math.atan2(Math.cos(A),Math.sin(A));
-  o.dp=null;o.clRigid=1;if(o.ring)o.ring.visible=false;
+  o.dp=null;if(o.ring)o.ring.visible=false;   // cloth swings free while hanging / climbing (user 2026-12-07; was clRigid = glued)
+  o.clWall=L[0]===0?L[2]:null;   // hanging: cloth collides with the flat wall face (js/49), not the round obstacle pieces that pushed it out sideways
   const R=o.armR.rotation,Lr=o.armL.rotation,b=o.b,lg=o.legs;
   let kr=0,kl=0;
   if(L[0]===0){   // hang, a soft swing • shimmy = hand over hand

@@ -94,7 +94,7 @@ DARKP:2 DARK_V:6 DARK_BA:7 DARK_LONG_DASH:8 DARK_CHASE_FLOW:9 DARK_MAW:10 DARK_V
 ## js/09-dash2.js (59) — 
 DASH2:11 dash2:16 dash2End:51 rollProf:54 ROLL_MEAN:56 dash2Sp:57 dash2Snap:59
 
-## js/09-earth.js (505) — 
+## js/09-earth.js (506) — 
 EARTH:9 ERV:12
 §24 ตัวช่วย
 eOn:25 eStand:26 eNoStand:27 eSegD:29 eAdd:30 eCollide:32 eProjHit:53 eKill:56
@@ -117,15 +117,15 @@ BARRAGE:260 earthBarrageTick:265 earthCrush:272
 §283 สกิล 4: Dust Burst
 DUSTB:285 ISLE:288
 §297 สกิล 4: Rock Surf (TDM rework, user 2026-12-04) — replaces Terra Isle…
-ESURF:300 earthSurfDir:308 earthSurfTick:312 earthSurfThrow:330 earthFlipTick:336 earthSurfEnd:339 earthIsleTick:343
-§353 สกิล 5: Terra Auger
-AUGER:356
-§357 สกิล 5: Rampart (ผู้ใช้ 2026-11-23 v2) — เลือกจุด (โฮโลแกรม) แล้วคลิก…
-RAMPART:359 earthRampAimUpd:364 earthRampAimTick:366 earthRampPlace:372 eAugAim:384 earthAugFire:385 earthMound:396
-§399 อัลติ: Wrath — ชาร์จบนพื้น หินดันผู้เล่นขึ้นฟ้า Stand ปาเสาลงจุดเล็ง
-WRATH_READY_T:400 WRATH_THROW_SWING_T:401 WRATH_DRAW_T:402 WRATH_HEAD:403 WRATH:404 earthWrathAim:410 earthWrathFlightAngles:411 earthPillarThrow:417 earthPillarImpact:423 earthWrathTick:431 earthWrathEnd:455 E_WRS:459 earthSpikeTick:460
-§466 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
-updateEarth:467 earthSnapP:481 earthSnapW:497
+ESURF:300 earthSurfDir:309 earthSurfTick:313 earthSurfThrow:331 earthFlipTick:337 earthSurfEnd:340 earthIsleTick:344
+§354 สกิล 5: Terra Auger
+AUGER:357
+§358 สกิล 5: Rampart (ผู้ใช้ 2026-11-23 v2) — เลือกจุด (โฮโลแกรม) แล้วคลิก…
+RAMPART:360 earthRampAimUpd:365 earthRampAimTick:367 earthRampPlace:373 eAugAim:385 earthAugFire:386 earthMound:397
+§400 อัลติ: Wrath — ชาร์จบนพื้น หินดันผู้เล่นขึ้นฟ้า Stand ปาเสาลงจุดเล็ง
+WRATH_READY_T:401 WRATH_THROW_SWING_T:402 WRATH_DRAW_T:403 WRATH_HEAD:404 WRATH:405 earthWrathAim:411 earthWrathFlightAngles:412 earthPillarThrow:418 earthPillarImpact:424 earthWrathTick:432 earthWrathEnd:456 E_WRS:460 earthSpikeTick:461
+§467 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
+updateEarth:468 earthSnapP:482 earthSnapW:498
 
 ## js/09-ledge.js (75) — 
 LEDGE:9 ledgeFind:11 ledgeTry:25 ledgePlace:37 ledgeLet:38 ledgeTick:40 _ldgE:73 _ldgS:74 ledgeSnap:75
@@ -497,8 +497,8 @@ PBLOB:74 PCEL:75 FLAME_STYLE:76 PTIME:77 NOISETEX:79 FLAMETEX_V1:85 FLAMETEX_V2:
 §249 เอฟเฟกต์รูปทรง: แฟลช / วงแหวน / โดม / รอยไหม้ / สายฟ้า / แสงชั่วคราว
 SHAPES_Q:250 SHAPES:250 FLASHL:250 LINES:250 LREQ:251 ringGeo:252 ringVGeo:253 arcGeo:254 domeGeo:255 fullGeo:256 discGeo:257 decalTex:258 FX:259 jag:279 SHB:293 _sbM:293 _sbQ:293 _sbE:293 _sbS:293 _sbC:293 SHB_GEO:294 _sbDecalMat:295 shbMat:296 shbMake:307 spawnShape:319 updateShapes:329 _cp:359 updateLights:360
 
-## js/31-camera.js (321) — กล้องมุมหลังไหล่ (แบบ Hogwarts Legacy)
-yaw:2 pitch:2 lastPh:2 locked:2 CAMRS:3 SENS:4 saveSet:5 applySettings:6 camPos:15 camLook:15 overlayOpen:18 showPause:19 hidePause:20 MAPCAM:21 PLACE:23 placeKey:24 PLN:33 PLR:33 placeGeos:34 updatePlaceGhost:42 _aimD:66 rayTerr:68 CAMAIM:74 aimFromCrosshair:75 AIMZ:108 WBY:108 CAM_FRAMES:112 CAM_FRAME:132 CAM_TRACK:132 _camFocus:133 _camAnchor:133 _camWant:133 cameraFrame:134 camRoomK:170 _camOB:182 camObsK:183 combatCam:194 combatCameraImpact:195 combatCameraCharge:199 combatCameraFrame:211 CAMFX:226 _cfx:227 camFxTick:228 updateCamera:233 _tfC:307 _tfL:307 _tfD:307 _tfQ:307 _tfM:307 _tfUp:307 TF_CAMP:308 tfCamBlend:309 menuCamera:317
+## js/31-camera.js (322) — กล้องมุมหลังไหล่ (แบบ Hogwarts Legacy)
+yaw:2 pitch:2 lastPh:2 locked:2 CAMRS:3 SENS:4 saveSet:5 applySettings:6 camPos:15 camLook:15 overlayOpen:18 showPause:19 hidePause:20 MAPCAM:21 PLACE:23 placeKey:24 PLN:33 PLR:33 placeGeos:34 updatePlaceGhost:42 _aimD:66 rayTerr:68 CAMAIM:74 aimFromCrosshair:75 AIMZ:109 WBY:109 CAM_FRAMES:113 CAM_FRAME:133 CAM_TRACK:133 _camFocus:134 _camAnchor:134 _camWant:134 cameraFrame:135 camRoomK:171 _camOB:183 camObsK:184 combatCam:195 combatCameraImpact:196 combatCameraCharge:200 combatCameraFrame:212 CAMFX:227 _cfx:228 camFxTick:229 updateCamera:234 _tfC:308 _tfL:308 _tfD:308 _tfQ:308 _tfM:308 _tfUp:308 TF_CAMP:309 tfCamBlend:310 menuCamera:318
 
 ## js/32-stage.js (319) — เวทีเมนู/ล็อบบี้: ห้องโถงมืด แท่นวงเวททอง เทียนลอย (ฉากแยกจากแผนที่)
 stage:2 STAGE:5 STAGE_Y:6 stageSpots:58 stageChar:74 POSES:81 stageIdle:87
@@ -715,10 +715,10 @@ ESPK:1422 eSpikeGeo:1423 eSpikeMat:1426 eSpike:1427 eSpikeLineStart:1431 eSpikeL
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
 
-## js/49-cloth.js (324) — ผ้าคลุมจริง (cloth sim) — เฉพาะตัวละครของเราเอง • ภาพบนเครื่องตัวเองล้วน ไม่แตะ sim / hit…
-CLOTH:10 CLF:31 _clQ:32 _clQd:32 _clQi:32 _clAx:32 _clPv:32 _clT:32 CLOTH_LITE:34 CL_ROWS:35 CL_NC:35 CL_GAP:35 CL_IN:35 _clV:36 _clA:36 _clB:36 clPinK:38 clBind:40 cloakPanelGrid:42 cloakBodyIndices:56 stormCape:65 clothSetup:103 _clM:136 clTargets:137 clReset:149 clCapsuleState:153 clCapsuleUpdate:156 clCapsule:165 _clO:175 clWorld:176 clWorldHit:184 clStep:189 clWrapApply:203 clDraw:206 _clRank:229 clothTick:230 clRun:241
-§270 other players: low-res cloth on the batched body (student_all_batch)
-clLiteSetup:272 clLiteShow:299 clLiteTick:300 clLiteDraw:311 clOuterNormals:318
+## js/49-cloth.js (328) — 
+CLOTH:10 CLF:31 _clQ:32 _clQd:32 _clQi:32 _clAx:32 _clPv:32 _clT:32 CLOTH_LITE:34 CL_ROWS:35 CL_NC:35 CL_GAP:35 CL_IN:35 _clV:36 _clA:36 _clB:36 clPinK:38 clBind:40 cloakPanelGrid:42 cloakBodyIndices:56 stormCape:65 clothSetup:103 _clM:136 clTargets:137 clReset:149 clCapsuleState:153 clCapsuleUpdate:156 clCapsule:165 _clO:175 clWorld:176 clWorldHit:184 CLWALL:190 _clW:190 clStep:191 clWrapApply:205 clDraw:208 _clRank:231 clothTick:232 clRun:243
+§274 other players: low-res cloth on the batched body (student_all_batch)
+clLiteSetup:276 clLiteShow:303 clLiteTick:304 clLiteDraw:315 clOuterNormals:322
 
 ## js/50-grass.js (443) — 
 AIR:10 AIR_MAP:17 AIR_NG:20 airGust:21 airGustOff:26 airEnv:27 airGs:28 airMark:30 airForMap:33 _airV:34 airAt:35 airGv:41 airTick:42
@@ -1034,12 +1034,12 @@ ARSV:6 arsReady:7 arsBuild:8 arsView:34 arsFx:42
 ## js/72-dash-pose.js (223) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 dashPose:163 _zpP:203 zapMix:204 dpApply:213
 
-## js/72-loco.js (154) — 
+## js/72-loco.js (155) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
 §99 ledge grab poses (snapshot lgd = [phase, progress, wall normal angle,…
 LDGP:100 ledgePose:101
-§133 weapon on the back while hanging / pulling up (user 2026-12-06)
-LGEAR:136 _lgrM:137 _lgrM2:137 _lgrP:137 _lgrQa:137 _lgrS:137 _lgrP2:137 _lgrQ2:137 _lgrE:137 _lgrQ3:137 lgPlace:138 ledgeGearAll:148
+§134 weapon on the back while hanging / pulling up (user 2026-12-06)
+LGEAR:137 _lgrM:138 _lgrM2:138 _lgrP:138 _lgrQa:138 _lgrS:138 _lgrP2:138 _lgrQ2:138 _lgrE:138 _lgrQ3:138 lgPlace:139 ledgeGearAll:149
 
 ## js/73-tune.js (141) — 
 TUNE:8 tuneNum:9 tuneBuild:15
@@ -1123,4 +1123,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(137 files, 43005 lines)
+(137 files, 43012 lines)

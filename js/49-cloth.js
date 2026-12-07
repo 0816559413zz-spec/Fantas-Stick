@@ -186,6 +186,8 @@ function clWorldHit(P,Q,i,W){const sx=P[i]/S3+MW/2,sy=P[i+2]/S3+MH/2,zh=P[i+1]-G
   for(const q of W.s){if(zh>=q[5])continue;const e=eSegD(x,y,{x1:q[0],y1:q[1],x2:q[2],y2:q[3]}),m=q[4]+r;if(e.d<m&&e.d>0.001){x=e.qx+(x-e.qx)/e.d*m;y=e.qy+(y-e.qy)/e.d*m;}}
   if(PNL.length){_clO.x=x;_clO.y=y;if(pnlCollide(_clO,r,Math.max(0,zh))){x=_clO.x;y=_clO.y;}}   // breakable panels / houses
   if(x!==sx||y!==sy){const ax=(x-sx)*S3,az=(y-sy)*S3;P[i]+=ax;P[i+2]+=az;Q[i]+=ax;Q[i+2]+=az;}}
+// ledge hang wall (o.clWall = wall normal angle, js/72 ledgePose): plane through the hips, pushed `CLWALL` m toward the wall; points behind it come back out along the normal
+const CLWALL=0.2,_clW={nx:0,nz:0,x:0,y:0,z:0};
 function clStep(C,h,gy,caps,bv,W){const P=C.P,Q=C.Q,T=C.T,pk=C.pk,E=C.E,N=C.N,g=CLOTH.G*h*h*(C.gS??1),pS=C.pkS??1,FR=C.flr,D=h>CLOTH.STEP*1.5?CLOTH.DAMP*CLOTH.DAMP:CLOTH.DAMP;C.t+=h;   // 30 Hz step: damping per second kept
   for(let n=0;n<N;n++){const i=n*3,k=pk[n];
     if(k>=1){P[i]=Q[i]=T[i];P[i+1]=Q[i+1]=T[i+1];P[i+2]=Q[i+2]=T[i+2];continue;}
@@ -198,7 +200,7 @@ function clStep(C,h,gy,caps,bv,W){const P=C.P,Q=C.Q,T=C.T,pk=C.pk,E=C.E,N=C.N,g=
     for(let e=0;e<E.length;e+=4){const a=E[e]*3,b=E[e+1]*3,wa=pk[E[e]]>=1?0:1,wb=pk[E[e+1]]>=1?0:1;if(!(wa+wb))continue;
       const dx=P[b]-P[a],dy=P[b+1]-P[a+1],dz=P[b+2]-P[a+2],d=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-6,s=(d-E[e+2])/d*E[e+3]/(wa+wb);
       P[a]+=dx*s*wa;P[a+1]+=dy*s*wa;P[a+2]+=dz*s*wa;P[b]-=dx*s*wb;P[b+1]-=dy*s*wb;P[b+2]-=dz*s*wb;}
-    for(let n=0;n<N;n++){if(pk[n]>=1)continue;const i=n*3;for(const c of caps)clCapsule(P,Q,i,c);if(P[i+1]<gy){P[i+1]=gy;Q[i]=lerp(Q[i],P[i],0.6);Q[i+2]=lerp(Q[i+2],P[i+2],0.6);}if(W&&it===IT-1)clWorldHit(P,Q,i,W);}}}
+    for(let n=0;n<N;n++){if(pk[n]>=1)continue;const i=n*3;for(const c of caps)clCapsule(P,Q,i,c);if(P[i+1]<gy){P[i+1]=gy;Q[i]=lerp(Q[i],P[i],0.6);Q[i+2]=lerp(Q[i+2],P[i+2],0.6);}if(C.wl){const L=C.wl,d=(P[i]-L.x)*L.nx+(P[i+2]-L.z)*L.nz;if(d<0){P[i]-=d*L.nx;P[i+2]-=d*L.nz;const dq=(Q[i]-L.x)*L.nx+(Q[i+2]-L.z)*L.nz;if(dq<0){Q[i]-=dq*L.nx;Q[i+2]-=dq*L.nz;}}}else if(W&&it===IT-1)clWorldHit(P,Q,i,W);}}}
 // roll wrap (js/72-dash-pose sets o.clWrap 0..1): draw-only — pull the lower robe in around the hips / knees so the curled body reads as a tight ball (the sim keeps running underneath)
 function clWrapApply(C,A){const o=C.o,w=o.clWrap||0;if(w<0.01||!o.fileModel)return;
   let c=0;_clB.set(0,0,0);for(const n of ['hips','shin_L','shin_R']){const b=o.fileModel.getObjectByName(n);if(b){b.getWorldPosition(_clV);_clB.add(_clV);c++;}}if(!c)return;_clB.multiplyScalar(1/c);
@@ -247,6 +249,8 @@ function clRun(C,dt,W){const o=C.o;
   // ผ้าจำลองในกรอบของตัวละคร: ย้ายทุกจุดตามตัวไปส่วนใหญ่ (ไม่เพิ่มความเร็ว) เหลือแค่เศษ INERT ให้ผ้ารับรู้ — จึงไม่แกว่งตามทุกก้าว/ทุกการหมุน
   const dm=dl.length(),st=Math.max(dt,1e-3),rs=Math.min(dm*CLOTH.INERT,CLOTH.RMAX*st),mv=dm>1e-6?1-rs/dm:0;
   // flip mode (o.clFlip from js/72): w rises at once, fades over CLF.out after landing
+  C.wl=null;if(o.clWall!=null){const a=o.clWall,hb=o.fileModel&&stBone(o,'hips');if(hb)hb.getWorldPosition(_clPv);else _clPv.copy(_clV);
+    _clW.nx=Math.cos(a);_clW.nz=Math.sin(a);_clW.x=_clPv.x-_clW.nx*CLWALL;_clW.z=_clPv.z-_clW.nz*CLWALL;C.wl=_clW;o.clWall=null;}
   const fOn=o.clFlip>0;o.clFlip=0;C.fw=fOn?1:Math.max(0,(C.fw||0)-dt/CLF.out);const fw=C.fw;
   C.gS=1-fw*(1-CLF.g);C.pkS=1-fw*CLF.loose;C.flr=null;
   o.g.getWorldQuaternion(_clQ);if(!C.lq)C.lq=_clQ.clone();

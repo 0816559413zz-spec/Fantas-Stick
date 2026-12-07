@@ -303,6 +303,7 @@ const ESURF=defSpell(EARTH,{id:'rocksurf',v:{throwSpd:1100,throwRange:650,throwD
   toggle(p){if(!p.esurf||p.esurf.ph!==1)return false;earthSurfThrow(p);return true;},   // press again while riding = launch the rock, backflip off
   cast(p,S){if(p.aug||p.ramp||p.ecb||p.wr||p.esurf||p.rgT>0)return false;const d=earthSurfDir(p);
     p.esurf={ph:0,t:ESURF.v.up,dx:d.x,dy:d.y,dz:d.z,hit:false};p.shieldOn=false;p.rmpAim=null;
+    if(p.d2on){dash2End(p);p.d2f=0;}   // a Dash still running kept easing the surf speed down (js/09-dash2 dash2Sp) → wall check broke the slab after 0.33 s (user 2026-12-07: 'sometimes it vanishes')
     emit({k:'efx',z:'esurfon',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(p.ang*100)/100,id:p.id});}});
 // aim direction in 3D (unit vector, z = up) • bots: flat toward where they face
 function earthSurfDir(p){const i=p.inp||{},V=ESURF.v,dx=(i.ax??p.x)-p.x,dy=(i.ay??p.y)-p.y,dist=Math.hypot(dx,dy);

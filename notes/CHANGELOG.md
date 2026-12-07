@@ -1,5 +1,7 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-07 — Ledge hang: the robe hangs and swings against the wall instead of staying stiff or sticking out sideways.
+- 2026-12-07 — Earth Rock Surf: no longer breaks right away when cast just after a Dash, and steers straight where the camera looks.
 - 2026-12-07 — Earth backflip (kicking the rock away in Rock Surf): the robe swings and flares the same way as the second Dash flip.
 - 2026-12-07 — Second Dash flip: the robe now swings with the spin, flares out a little and settles after you land, instead of staying stiff.
 - 2026-12-07 — Faster game pace: walking is 20% faster, jumps reach the same height but land sooner, and the Dash cooldown is 1.5 s (was 2 s).
