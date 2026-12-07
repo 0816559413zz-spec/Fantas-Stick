@@ -16,7 +16,8 @@ globalThis.GLP=GLP;
 const _eb=u=>{const c=1.9;u=clamp(u,0,1);return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2);},_es=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};   // ease-out-back (overshoot), smoothstep
 // per player, after dashPose (js/35)
 function glideView(o,p,dt,now){
-  const G2=p.gl&&p.gl[0]>0?p.gl:null,F=p.flg||null;
+  earth2View(o,p,dt,now);   // Rock Ride pose + Rock Spikes (js/47-earth2-view)
+  const G2=p.gl&&p.gl[0]>0&&p.gl[0]<3?p.gl:null,F=p.flg||null;
   if(G2){if(!o.glOn){o.glOn=1;o.glT=0;o.glFire=G2[0]===1;}o.glT+=dt;o.glOut=0;}
   else if(o.glOn){o.glOn=0;o.glOut=1e-4;}
   else if(o.glOut>0){o.glOut+=dt;if(o.glOut>GLP.out)o.glOut=0;}
@@ -24,7 +25,7 @@ function glideView(o,p,dt,now){
   if(G2||o.glOut>0)glPose(o,p,G2,dt,now);
   if(G2||o.glTr)glTrail(o,!!G2,G2?G2[0]===1:o.glFire,dt);
   if(F||o.flgT>0)flgPose(o,p,F,dt,now);else o.flgPh=0;
-  o.glB=!!o.glP;
+  o.glB=!!o.glP||!!o.rrB;
   if(o.glTilt){o.g.rotation.x=o.glTilt[0];o.g.rotation.z=o.glTilt[1];o.glTilt=null;o.glTiltOn=1;}else if(o.glTiltOn){o.g.rotation.x=0;o.g.rotation.z=0;o.clWrap=0;o.glTiltOn=0;}}   // whole body + robe tilt into the flight   // blocks ready stance + jump legs (js/35)
 // target pose for one moment: anticipation crouch -> launch whip (overshoot) -> hold flight -> brake on exit -> settle
 function glPose(o,p,A,dt,now){const t=now/1000,fire=o.glFire,pt=A?A[1]/100:0,P=GLP;
@@ -97,7 +98,7 @@ function flgWeapon(o,p,P){const F=p.flg;if(!F&&!(o.flgT>0))return null;
   const T=o.flgPT||0,e=_eb(clamp(T/FLP.whip,0,1));
   fwSweep(P,lerp(-2.6,1.5,e),1.25,0);P.rate=40;P.strike=T<FLP.whip+0.04;return 1;}
 // Fire Dash gauge: thin arc right of the crosshair (only while not full)
-function drawGlHud(x,y,A){if(!A||A[0]===2)return;const k=clamp((A[2]||0)/10/FDASH.v.g,0,1),on=A[0]===1;
+function drawGlHud(x,y,A){if(A&&(A[0]===3||A[0]===-1))return drawRrHud(x,y,A);if(!A||A[0]===2)return;const k=clamp((A[2]||0)/10/FDASH.v.g,0,1),on=A[0]===1;
   cx.save();cx.globalAlpha=on?1:0.75;hudArc(x,y,k,k<FDASH.v.min/FDASH.v.g?'#ff5a4a':on?'#ffb347':'#ffd8a0');cx.restore();}
 // events (js/25 efxFX)
 const GL_EV=new Set(['glon','gloff','flgwind','flggo','flghit','flgend']);

@@ -1,0 +1,121 @@
+// =====================================================================
+//  Earth kit v2 views (user 2026-12-08) for js/09-earth2:
+//   • Rock Ride: low slide stance on a rock hump, spikes erupting under and behind the rider (Stone Mark spikes, js/47-earth-view),
+//     mount anticipation (crouch, arms swung back) -> spring into the stance, dismount settle (rise with overshoot)
+//   • Rock Spikes: 3 spikes rise pointing up, follow the aim; on the 2nd press they float up, anticipate, snap round to the aim point;
+//     then they fly as projectiles (type erspike). Cast / throw animations are CANIM keys (js/35-sync format).
+// =====================================================================
+Object.assign(PCOL,{erspike:'#c9a36a'});
+const _ob=x=>{x=clamp(x,0,1);return 1+2.70158*Math.pow(x-1,3)+1.70158*Math.pow(x-1,2);};   // ease out back
+const E2={a:new THREE.Vector3(),b:new THREE.Vector3(),c:new THREE.Vector3(),q:new THREE.Quaternion(),up:new THREE.Vector3(0,1,0)};
+const E2S={len:1.5,rad:0.36,turn:0.32,delay:0.24};   // spike size (m) • turn time must match RSP.v.turn • delay = stomp contact in the cast animation
+// ---------- animations ----------
+// Rock Spikes cast: knee lifts (arms swing down-back), stomp (arms drive down, crouch) at u 0.32 = spikes erupt, then both hands lift high as the spikes stand, hold, settle
+CANIM.rockspikes={d:1.05,st:0,nc:1,k:[[0.14,0.5,-0.4,0.1,0.1,0.5,0.4,0,-0.04,'s'],[0.26,0.62,-0.45,0.14,-0.06,0.62,0.45,0,-0.02,'s'],[0.33,-0.45,-0.2,-0.05,0.3,-0.45,0.2,0,-0.2,'i'],[0.4,-0.4,-0.2,0,0.28,-0.4,0.2,0,-0.2,'s'],[0.62,-2.75,-0.5,0,-0.12,-2.75,0.5,0,0.03,'o'],[0.8,-2.6,-0.45,0,-0.1,-2.6,0.45,0,0.02,'s'],[1,-0.45,-0.3,0,0.02,-0.45,0.3,0,0,'s']],
+  j:[[0.14,1.2,0.35,0.5,-0.9,0.05,0.12,-0.12],[0.26,2.0,0.4,0.5,-1.6,0.08,0.1,-0.1],[0.33,0.7,1.1,0.5,-0.3,-0.35,0.16,-0.16],[0.42,0.7,1.1,0.5,-0.3,-0.35,0.16,-0.16],[0.62,0.3,0.3,0.4,0,0,0.12,-0.12],[1,0.1,0.1,0.4,0,0,0.08,-0.08]]};
+SKANIM.rockspikes='rockspikes';
+// Rock Spikes throw (2nd press): both hands pulled back to the right shoulder, body twisted away and crouched, then a whole-body push
+// at u 0.34 (= host turn 0.32 s / d 0.95): twist unwinds, lunge forward, arms thrust out and a little past, hold (hit-stop), slow settle
+CANIM.rockspikes_2={d:0.95,st:0,nc:1,k:[[0.1,-1.6,-0.1,0.5,-0.14,-1.5,0.7,0.05,-0.1,'o'],[0.24,-1.7,-0.15,0.62,-0.18,-1.6,0.75,0.07,-0.13,'s'],[0.34,-1.5,0.2,-0.5,0.5,-1.5,-0.2,-0.07,-0.2,'i'],[0.42,-1.7,0.22,-0.58,0.58,-1.7,-0.22,-0.08,-0.22,'o'],[0.6,-1.62,0.2,-0.54,0.52,-1.62,-0.2,-0.07,-0.2,'s'],[1,-0.45,-0.3,0,0.02,-0.45,0.3,0,0,'s']],
+  j:[[0.1,0.9,0.7,1.1,-0.3,0.2,0.2,-0.2],[0.24,1.1,0.8,1.2,-0.4,0.25,0.25,-0.25],[0.34,0.5,1.0,0.5,-1.0,0.2,0.2,-0.12],[0.6,0.55,1.0,0.5,-0.95,0.2,0.2,-0.12],[1,0.1,0.1,0.4,0,0,0.08,-0.08]]};
+SKANIM.rockspikes_2='rockspikes_2';
+// ---------- events ----------
+function earth2Efx(ev){const x=ev.x,y=ev.y,H=ev.h||0,mine=ev.id===NET.myId,me=myPos(),near=!me||Math.hypot(x-me.x,y-me.y)<1000;
+  switch(ev.z){
+    case 'rron':{for(let i=0;i<7;i++){const a=i*0.9+rnd(-0.2,0.2),r=rnd(16,30);eSpike(x+Math.cos(a)*r,y+Math.sin(a)*r,H,rnd(0.45,1.0),rnd(0.14,0.2),rnd(0.35,0.6),a,0.07+i*0.012,0.25,0.3);}
+      eChunks(x,y,H+0.5,8,200,6,0.18);burst(x,y,ECOL.dust,14,200,0.5,3,{h:H+0.2,vh:[1,3.5],g:5,smoke:true});ring(x,y,'#d9bf8a',50,0.3,H+0.08);
+      if(near)snd('break',{x,y,vol:0.5});if(mine)shake(0.2);break;}
+    case 'rroff':{const a=ev.a||0,c=Math.cos(a),s=Math.sin(a);for(let i=0;i<5;i++){const d=-rnd(10,50),j=rnd(-22,22);eSpike(x+c*d-s*j,y+s*d+c*j,H,rnd(0.5,1.1),rnd(0.14,0.22),rnd(0.4,0.6),a+Math.PI,0.06+i*0.015,0.2,0.3);}
+      eChunks(x,y,H+0.4,6,160,5,0.15);burst(x,y,ECOL.dust,10,170,0.5,3,{h:H+0.2,vh:[0.5,2.5],g:4,smoke:true});ring(x,y,'#d9bf8a',36,0.25,H+0.08);if(near)snd('break',{x,y,vol:0.3});break;}
+    case 'rsup':later(E2S.delay,()=>{ring(x,y,'#d9bf8a',60,0.3,H+0.08);burst(x,y,ECOL.dust,12,150,0.5,3,{h:H+0.2,vh:[0.5,2.5],g:4,smoke:true});if(near)snd('break',{x,y,vol:0.45});if(mine)shake(0.18);});break;
+    case 'rsgo':{const a=ev.a||0;for(let i=0;i<3;i++){const f=RSP.v.fwd*20,o=(i-1)*24,bx=x+Math.cos(a)*f-Math.sin(a)*o,by=y+Math.sin(a)*f+Math.cos(a)*o;
+        ring(bx,by,'#d9bf8a',38,0.28,H+0.08);burst(bx,by,ECOL.dust,9,170,0.45,2.8,{h:H+0.2,vh:[1,3.5],g:5,smoke:true});eChunks(bx,by,H+0.3,5,200,7,0.16);}
+      if(near)snd('whoosh',{x,y,vol:0.8});if(mine)shake(0.22);break;}
+    case 'rsend':{const a=ev.a||0;for(let i=0;i<3;i++){const bx=x+Math.cos(a)*RSP.v.fwd*20-Math.sin(a)*(i-1)*24,by=y+Math.sin(a)*RSP.v.fwd*20+Math.cos(a)*(i-1)*24;burst(bx,by,ECOL.dust,8,120,0.5,2.6,{h:H+0.3,vh:[0.5,2],g:4,smoke:true});eChunks(bx,by,H+0.4,4,120,4,0.14);}break;}
+    case 'rshit':{const a=ev.a||0;burst(x,y,ECOL.dust,12,230,0.5,3,{h:H,vh:[-0.5,3],g:6,smoke:true});burst(x,y,'#8f7a5c',8,260,0.4,2.2,{h:H,vh:[-1,3],g:8,hit:1});eChunks(x,y,H+0.2,7,260,7,0.18);
+      FX.flashSprite(x,y,H,'#ffe0a0',0.14,1.4,0.08,1.4);ring(x,y,'#d9bf8a',34,0.22,Math.max(0.1,H));if(near)snd('break',{x,y,vol:0.5});if(me&&Math.hypot(x-me.x,y-me.y)<400)shake(0.14);break;}
+    default:return false;}
+  return true;}
+// ---------- per-player view ----------
+function earth2View(o,p,dt,now){rrPose(o,p,p.gl&&p.gl[0]===3?p.gl:null,dt,now);rspView(o,p,dt,now);}
+// ----- Rock Ride -----
+const RRV={yaw:0.5,gap:11};
+function rrBoard(S){if(S.board)return S.board;if(!ETEX.surfM){ETEX.surfM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.9,metalness:0});ETEX.surfM.userData.keep=true;}
+  const outer=new THREE.Group(),m=new THREE.Mesh(eSurfRockGeo(),ETEX.surfM);m.castShadow=m.receiveShadow=true;m.scale.setScalar(0.72);outer.add(m);outer.rotation.order='YXZ';scene.add(outer);return S.board=outer;}
+function rrPose(o,p,A,dt,now){let S=o.rrS;if(!S)S=o.rrS={on:0,age:0,out:9,px:p.x,py:p.y,acc:0,pa:p.a,tv:0,sw:0,board:null};
+  const on=!!A&&p.al;if(on&&!S.on){S.on=1;S.age=0;S.px=p.x;S.py=p.y;S.acc=0;S.pa=p.a;S.tv=0;}else if(!on&&S.on){S.on=0;S.out=0;}
+  if(on)S.age+=dt;else S.out+=dt;
+  const t=now/1000,z0=Math.max(0,(o.zs||0)-GY(p.x,p.y)),show=on||S.out<0.4;o.rrB=on||S.out<0.6;
+  if(S.board){S.board.visible=show;if(!show){scene.remove(S.board);S.board=null;}}
+  if(!o.rrB){if(o.rrDirty){o.rrDirty=0;}return;}
+  o.rrDirty=1;
+  // turn rate -> lean into the turn
+  const dA=angDiff(p.a,S.pa)/Math.max(dt,1e-3);S.pa=p.a;S.tv+=(clamp(dA,-6,6)-S.tv)*Math.min(1,dt*6);
+  // weights: kIn eases the pose in (anticipation first), mount = spring from the crouch into the stance (overshoots), dismount = rise with overshoot
+  const m=on?S.age:9,o2=on?0:S.out;
+  const kIn=on?_sm(m/0.08):1-_sm((o2-0.3)/0.3),aW=on?clamp(1-(m-0.09)/0.08,0,1)*_sm(m/0.08):0,rW=on?_ob((m-0.09)/0.32):1;   // aW: anticipation weight • rW: stance blend (>1 = overshoot)
+  const dis=on?0:_sm(o2/0.22),dOv=on?0:Math.sin(Math.PI*clamp((o2-0.12)/0.4,0,1));   // dismount: dis = leaving the stance, dOv = stretch up bump
+  // stance targets: A anticipation • R ride • D dismount
+  const sw=Math.sin(t*2.4),sw2=Math.sin(t*2.4+0.9),bob=Math.sin(t*9)*0.02;
+  const pr=(a,b,c)=>on?lerp(a,b,rW):lerp(b,c,dis);
+  const lean=pr(0.2,0.46+S.tv*0.02,0.12-0.1*dOv),crouch=pr(0.3,0.34+bob,0.04-0.06*dOv),yaw=pr(0.12,RRV.yaw,0.1),twist=pr(0.3,-0.22,0.05),tilt=pr(0,clamp(-S.tv*0.07,-0.3,0.3)+0.05*sw,0);
+  const Rx=pr(0.55,-0.5+0.1*sw2,-0.3+0.2*dOv),Rz=pr(-0.4,-0.95+0.18*sw+bob*4,-0.3),Lx=pr(0.55,-0.15-0.1*sw,-0.3+0.2*dOv),Lz=pr(0.4,0.95-0.18*sw2-bob*4,0.3);
+  const lR=pr(0.15,-0.2,0),lL=pr(-0.1,0.25,0),zR=pr(-0.12,-0.42,-0.1),zL=pr(0.12,0.3,0.1),kR=pr(1.0,1.25,0.15),kL=pr(0.8,0.8,0.1);
+  const k=kIn;
+  o.g.position.y+=0.04*k*(on?1:1-dis);o.g.rotation.y+=yaw*k;
+  const R=o.armR.rotation,L=o.armL.rotation;
+  R.x=lerp(R.x,Rx,k);R.z=lerp(R.z,Rz,k);L.x=lerp(L.x,Lx,k);L.z=lerp(L.z,Lz,k);
+  o.b.rotation.x=lerp(o.b.rotation.x,lean,k);o.b.rotation.y=lerp(o.b.rotation.y,twist,k);o.b.rotation.z=lerp(o.b.rotation.z,tilt,k);o.b.position.y-=crouch*k;
+  if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,lR,k);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,lL,k);o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,zR,k);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,zL,k);}
+  if(typeof dpKnees==='function')dpKnees(o,kR*k,kL*k);
+  o.slHead=-yaw*0.85*k;frostSlideHead(o);
+  // rock hump under the feet: pops out of the floor, rolls with the turn, sinks away after the dismount
+  if(show){const B=rrBoard(S),a=p.a,rise=on?_sm(S.age/0.2):1-_sm(S.out/0.4);B.visible=true;
+    B.position.copy(eW(p.x,p.y,z0+0.02-0.7*(1-rise)));B.rotation.y=Math.atan2(Math.cos(a),Math.sin(a));B.rotation.z=clamp(-S.tv*0.05,-0.2,0.2)+Math.sin(t*9)*0.015;B.rotation.x=0;}
+  if(!on)return;
+  // spikes erupting under and behind the rider (the Stone Mark spike look), dust + chunks off the tail
+  const dx=p.x-S.px,dy=p.y-S.py;S.px=p.x;S.py=p.y;const mv=Math.hypot(dx,dy);if(mv<120)S.acc+=mv;
+  const a=p.a,c=Math.cos(a),s=Math.sin(a);let n=0;
+  while(S.acc>=RRV.gap&&n++<4){S.acc-=RRV.gap;
+    const d1=-rnd(0,12),j1=rnd(-9,9);eSpike(p.x+c*d1-s*j1,p.y+s*d1+c*j1,z0,rnd(0.6,1.0),rnd(0.16,0.22),rnd(0.35,0.55),a+Math.PI,0.05,0.3,0.25);   // under the feet (the wave crest)
+    const d2=-rnd(14,50),j2=rnd(-14,14);eSpike(p.x+c*d2-s*j2,p.y+s*d2+c*j2,z0,rnd(1.1,1.9),rnd(0.22,0.32),rnd(0.4,0.65),a+Math.PI,0.05,0.38,0.3);   // behind: tall, leaning back
+    for(const sd of [-1,1]){const dd=rnd(-30,10),lw=rnd(24,34);eSpike(p.x-s*sd*lw+c*dd,p.y+c*sd*lw+s*dd,z0,rnd(0.7,1.3),rnd(0.14,0.22),rnd(0.55,0.85),a+sd*1.57,0.06,0.32,0.25);}   // flanks: visible from behind, leaning outward
+    if(Math.random()<0.7)burst(p.x+c*-20,p.y+s*-20,ECOL.dust,2,90,0.4,2.2,{h:z0+0.1,vh:[0.5,2],g:4});
+    if(Math.random()<0.45)eChunks(p.x+c*-24,p.y+s*-24,z0+0.2,1,120,4,0.09);}
+  if(Math.random()<0.5)PARTS.push({x:p.x-c*26+rnd(-8,8),y:p.y-s*26+rnd(-8,8),h:z0+rnd(0,0.2),vx:-c*rnd(80,200)+rnd(-50,50),vy:-s*rnd(80,200)+rnd(-50,50),vh:rnd(0.8,2.6),life:0.4,max:0.4,col:Math.random()<0.5?'#c9a878':'#8f7a5c',size:rnd(1.2,2.2),g:7});
+  if(Math.random()<0.25)SHAPES_Q.push({k:'decal',x:p.x,y:p.y,col:'#000000',s1:0.7,life:1.2,op:0.35});}
+// gauge arc at the crosshair (same look as Fire Dash, earth colours)
+function drawRrHud(x,y,A){const k=clamp((A[2]||0)/10/RIDE.v.g,0,1),on=A[0]===3;
+  cx.save();cx.globalAlpha=on?1:0.75;hudArc(x,y,k,k<RIDE.v.min/RIDE.v.g?'#ff5a4a':on?'#e0b070':'#e8d4b0');cx.restore();}
+// ----- Rock Spikes (standing spikes before the launch) -----
+function rspMesh(i){const g=new THREE.Group(),m=new THREE.Mesh(eSpikeGeo(i),eSpikeMat());m.castShadow=true;g.add(m);scene.add(g);return {g,m,sh:[],i};}
+function rspShard(V,i){const m=new THREE.Mesh(eSpikeGeo((i+3)%6),eSpikeMat());m.castShadow=true;scene.add(m);V.shards.push(m);return m;}
+function rspClear(o){const V=o.rsV;if(!V)return;for(const S of V.sp)scene.remove(S.g);for(const m of V.shards)scene.remove(m);o.rsV=null;}
+function rspView(o,p,dt,now){const R=p.rk&&p.al?p.rk:null;let V=o.rsV;if(!R){if(V)rspClear(o);return;}
+  const t=now/1000;
+  if(!V){V=o.rsV={sp:[0,1,2].map(rspMesh),shards:[],t0:t,t1:0,ph:0,a:p.a,hold:0,shot:[0,0,0],dust:0};
+    for(let i=0;i<3;i++)for(let k=0;k<2;k++)rspShard(V,i*2+k);}
+  if(R[0]!==V.ph){V.ph=R[0];if(R[0]===1)V.t1=0;}
+  if(V.ph===1)V.t1+=dt;
+  V.a+=angDiff(p.a,V.a)*Math.min(1,dt*18);   // follows the aim a little softly
+  const zb=Math.max(0,(o.zs||0)-GY(p.x,p.y)),a=V.a,AIM=eW(R[2],R[3],R[4]/10);
+  const u1=V.ph===1?clamp(V.t1/E2S.turn,0,1):0,ant=0.3;
+  // phase 1 timing: 0..0.3 anticipation (dip + pull back from the target), 0.3..1 snap round (eased, small overshoot), lift all the way
+  const f=clamp((u1-ant)/(1-ant),0,1),w=V.ph!==1?0:u1<ant?-0.22*_sm(u1/ant):-0.22+1.22*_sm(f)+0.12*Math.sin(Math.PI*f)*f,lift=V.ph!==1?0:0.9*_sm(clamp(u1/0.85,0,1)),sq=V.ph===1&&u1<ant?1-0.08*Math.sin(Math.PI*u1/ant):1;
+  for(let i=0;i<3;i++){const S=V.sp[i],bx=p.x+Math.cos(a)*RSP.v.fwd*20+(-Math.sin(a))*(i-1)*24,by=p.y+Math.sin(a)*RSP.v.fwd*20+Math.cos(a)*(i-1)*24,gh=groundH(bx,by,zb);
+    const age=t-V.t0-E2S.delay-(i===1?0:0.05),u=clamp(age/0.2,0,1),sy=u<=0?0.0001:_ob(u)*sq,L=E2S.len*sy,rd=E2S.rad*(0.7+0.3*Math.min(1,u*1.5));
+    if(age>0&&!V.shot[i]){V.shot[i]=1;eChunks(bx,by,gh+0.2,5,170,6,0.15);burst(bx,by,ECOL.dust,8,150,0.45,2.6,{h:gh+0.15,vh:[1,3],g:5,smoke:true});}
+    S.g.visible=age>0;S.m.scale.set(rd,Math.max(0.001,L),rd);S.m.position.y=-L/2;
+    E2.a.copy(eW(bx,by,gh+(V.ph===1?lift:0)+L/2));   // pivot = centre of the spike
+    S.g.position.copy(E2.a);
+    const sway=V.ph===0?Math.sin(t*3+i*2)*0.03:0;
+    if(V.ph===1){E2.b.copy(AIM).sub(E2.a).normalize();const ang=Math.acos(clamp(E2.b.y,-1,1));E2.c.crossVectors(E2.up,E2.b);
+      if(E2.c.lengthSq()<1e-6)E2.c.set(1,0,0);E2.c.normalize();S.g.quaternion.setFromAxisAngle(E2.c,ang*w);}
+    else S.g.rotation.set(sway,0,sway*0.7);
+    // ground shards around the base crumble when the spike lifts off
+    for(let k=0;k<2;k++){const m=V.shards[i*2+k],sa=a+(k?1:-1)*1.9+i,sr=0.5+0.1*k,up=V.ph===1?1-_sm(u1/0.5):1,ua=clamp((age-0.04)/0.14,0,1),hh=(0.4+0.12*k)*_ob(ua)*up;
+      m.visible=age>0&&hh>0.01;m.scale.set(0.15,Math.max(0.001,hh),0.15);m.position.copy(eW(bx+Math.cos(sa)*sr*20,by+Math.sin(sa)*sr*20,gh-0.04));m.rotation.set(Math.cos(sa)*0.5,0,Math.sin(sa)*0.5);}}
+  if(V.ph===1&&u1>=ant&&!V.dust){V.dust=1;for(let i=0;i<3;i++){const S=V.sp[i];E2.a.copy(S.g.position);const q=simOf(E2.a);burst(q.x,q.y,ECOL.dust,5,100,0.4,2.2,{h:0.2,vh:[0.5,2],g:3,smoke:true});}}}
+// flying spike (type erspike): same rock spike as the standing one, tip toward +Z (the projectile group looks along its velocity)
+function rspProjMesh(o){const m=new THREE.Mesh(eSpikeGeo(2),eSpikeMat());m.rotation.x=Math.PI/2;m.scale.set(E2S.rad,E2S.len,E2S.rad);m.position.z=-E2S.len/2;m.castShadow=true;
+  const g=new THREE.Group();g.add(m);o.g.add(g);o.fileModel=g;o.halo.material=glowMat(ECOL.dust,0.4);}
