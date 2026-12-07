@@ -1243,7 +1243,7 @@ function syncProj(v,now){
       if(PJFX[j.t])o.fx=fxPlay(PJFX[j.t][0],{x:j.x,y:j.y,h:j.h!==undefined?j.h:1.35,a:Math.atan2(j.vy,j.vx)});
       {const bp=pjPal(j.t);if(BF.on&&(bp==='fire'||bp==='ice')&&j.t!=='icicle'&&j.t!=='iceboulder')o.bt=fxPlay('env/bf_'+bp+'_trail',{x:j.x,y:j.y,h:j.h!==undefined?j.h:1.35,s:(j.t==='iceboulder'||j.t==='pfireb')?1.8:1});}   // สนามรบ: หางควัน/ไอเย็น (js/44 BF)
       if(j.t==='wcage')o.tr=trailNew({col:'#dff6ff',col2:'#2a8ad8',w:0.3,life:0.4,k:1.4});   // ลูกขังน้ำ: หางน้ำตามหลัง (ผู้ใช้ 2026-11-15)
-      else if(j.t==='erock')o.tr=trailNew({col:'#ffe6b0',col2:'#8a6440',w:.22,life:.26,k:1.25});   // Earth rock: clear dusty-gold tail (user 2026-12-07)
+      else if(j.t==='erock'){o.tr=trailNew({col:'#fff2c8',col2:'#c98a44',w:j.br?.62:.5,life:j.br?.52:.42,k:2.1});o.tr2=trailNew({col:'#d9c3a0',col2:'#6b4f32',w:j.br?1.05:.85,life:j.br?.7:.55,k:.85});}   // Earth rock: clear dusty-gold tail (user 2026-12-07)
       else if(fist)o.tr=trailNew({col:'#bb9569',col2:'#76573b',w:j.t==='efistc'?.13:.065,life:.11,k:.65});
       else if(!o.fx&&j.t!=='swave'&&j.t!=='iceboulder'&&j.t!=='icicle'){const P=palOf(pjPal(j.t),col),big=j.t==='iceboulder'||j.t==='pfireb';o.tr=trailNew({col:P.hi,col2:P.deep,w:big?0.32:vt==='fire'?0.2:0.11,life:big?0.28:0.17,k:1.7});}}   // หางแสงทุกกระสุน (สีตามธาตุ)
     if(o.col!==col){o.halo.material=glowMat(col,0.9);o.inner.material.color.copy(hdr(col,2.2));o.tail.material.color.copy(hdr(col,1.6));o.col=col;}
@@ -1253,7 +1253,7 @@ function syncProj(v,now){
     if(o.fx){o.fx.x=x;o.fx.y=y;o.fx.h=H;o.fx.a=Math.atan2(j.vy,j.vx);}
     if(o.bt){o.bt.x=x;o.bt.y=y;o.bt.h=H;}
     if(o.swv)stormWaveTick(o,X,H+GY(x,y),Z);
-    {const Hw=H+GY(x,y);o.g.position.set(X,Hw,Z);if(o.tr)trailPoint(o.tr,X,Hw,Z);o.g.lookAt(_t1.set(X+j.vx*S3,Hw+(j.vh||0),Z+j.vy*S3));}
+    {const Hw=H+GY(x,y);o.g.position.set(X,Hw,Z);if(o.tr)trailPoint(o.tr,X,Hw,Z);if(o.tr2)trailPoint(o.tr2,X,Hw,Z);o.g.lookAt(_t1.set(X+j.vx*S3,Hw+(j.vh||0),Z+j.vy*S3));}
     if(j.t==='web'){o.core.material.color.set('#f4f4ff');o.tail.visible=false;if(Math.random()<0.6)PARTS.push({x,y,h:H,vx:rnd(-30,30),vy:rnd(-30,30),vh:rnd(-0.5,0.5),life:0.5,max:0.5,col:'#e8e8f0',size:2.5,g:1,smoke:true});}
     const fl=1+0.15*Math.sin(now/30+j.id);
     o.core.scale.setScalar(r*0.6);o.inner.scale.setScalar(r*1.3*fl);
@@ -1265,6 +1265,7 @@ function syncProj(v,now){
     else if(!fist&&vt!=='wplume'&&vt!=='wshp')LREQ.push({x:X,y:H,z:Z,col,int:vt==='fire'?2.4:1.6,dist:vt==='fire'?11:8});   // ขนนกยิงทีละหลายอัน แสงรวมกันแล้วพื้นขาว
     switch(vt){
       case 'efist':case 'efistc':case 'efistshard':o.halo.visible=false;break;
+      case 'erock':earthRockFly(o,j,x,y,H);break;   // js/47-earth-view.js
       case 'nkarr':case 'nkcp':case 'nkca':nkArrowTick(o,j,x,y,H);break;
       case 'lglance':o.core.visible=o.inner.visible=o.tail.visible=o.halo.visible=false;o.lp=[x,y,H];
         if(Math.random()<0.8)PARTS.push({x:x+rnd(-4,4),y:y+rnd(-4,4),h:H+rnd(-0.1,0.1),vx:-j.vx*0.04+rnd(-25,25),vy:-j.vy*0.04+rnd(-25,25),vh:rnd(-0.3,0.4),life:0.28,max:0.28,col:Math.random()<0.5?'#fff6d0':'#ffc85a',size:1.3,g:0.5});break;   // Light Prism Lance (js/68-light-view lgLanceProj)
@@ -1325,7 +1326,7 @@ function syncProj(v,now){
       for(let i=0;i<n;i++){const an=rnd(0,6.283),v=rnd(.4,1)*sp;PARTS.push({x,y,h:H,vx:Math.cos(an)*v,vy:Math.sin(an)*v,vh:rnd(1.5,big?7:4.5),life:rnd(.35,.6),max:.6,col:i%3?'#8a6a48':'#c9a46a',size:rnd(big?3:2,big?5:3.4),g:12,drag:1,sh:4,rot:rnd(0,6.283),vr:rnd(-9,9)});}
       smoke(x,y,Math.max(0.2,H-0.4),big?10:5,'#b49a74',big?1.1:.8,big?9:6,big?120:70);FX.flashSprite(x,y,H,'#ffe6b0',.18,big?2.4:1.4,.08,1.4);
       if(big){ring(x,y,'#d9b46a',140,.35,Math.max(0.1,H-1));const me=myPos();if(me&&Math.hypot(x-me.x,y-me.y)<600)shake(4);}}
-    if(o.tr)trailStop(o.tr);
+    if(o.tr)trailStop(o.tr);if(o.tr2)trailStop(o.tr2);
     if(o.bt)fxStop(o.bt);
     if(o.fx&&o.pt==='wshp'){fxKill(o.fx);o.fx=null;}   // โล่ลมที่ปาไป: ชั้นโมเดลยาว 3 วิ ถ้าแค่ stop จะค้างกลางอากาศ (บั๊กผู้ใช้ 2026-11-15)
     if(o.fx){fxStop(o.fx);const hf=PJFX[o.pt]&&PJFX[o.pt][1];if(hf&&o.lp)fxPlay(hf,{x:o.lp[0],y:o.lp[1],h:o.lp[2],a:o.fx.a,s:o.pt==='spark'?(o.lp[2]<0.8?0.5:0.8):1});}   // ประกายไฟชนพื้น: กระเซ็นเล็กลง (ผู้ใช้ 2026-11-11)
