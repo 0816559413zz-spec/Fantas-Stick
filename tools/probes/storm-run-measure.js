@@ -21,5 +21,6 @@ const f=new T.Vector3().subVectors(b,a);f.y=0;f.normalize();const side=new T.Vec
 const r=x=>Math.round(x*100)/100;
 for(const nm of ['head','neck','chest','hand_R','hand_L','foot_R','foot_L','shin_R','forearm_R']){if(!bones[nm])continue;const d=W(bones[nm]).sub(W(bones.hips||o.g));out[nm]=[r(d.dot(f)),r(d.y),r(d.dot(side))];}
 out.armR=r(o.armR.rotation.x);out.bx=r(o.b.rotation.x);out.legs=[r(o.legs[0].rotation.x),r(o.legs[1].rotation.x)];out.bones=Object.keys(bones).join(',');
-I.u=0;
+const samp=[];for(let i=0;i<8;i++){HL.step(3);const hipW=W(bones.hips),q=nm=>{const d=W(bones[nm]).sub(hipW);return [r(d.dot(f)),r(d.y),r(d.dot(side))].join("/")};samp.push([q("hand_R"),q("hand_L"),q("head"),q("foot_R"),q("foot_L"),r(o.armL.rotation.x)].join(" "));}
+out.samp=samp;I.u=0;
 return out;

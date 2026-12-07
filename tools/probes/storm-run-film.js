@@ -15,11 +15,11 @@ WD.camHook=(cam)=>{const a=p.ang,c=Math.cos(a),s=Math.sin(a),fx=WD.tx(p.x),fz=WD
 const shot=()=>{images['motion_srun_'+view+'_'+String(n++).padStart(4,'0')]=HL.snap(540).toDataURL('image/jpeg',0.8);};
 let yaw=0;const stepF=()=>{HL.aim(yaw,0.02);HL.step(4);shot();};
 const info=[];
-for(const v of ['behind']){view=v;n=0;
+for(const v of ['behind','side']){view=v;n=0;
   I.u=0;p.x=cx-250;p.y=cy;p.z=0;p.cd.q=p.cd.e=p.cd.r=p.cd.f=0;p.soAura=null;yaw=-Math.PI/2*0+0;HL.aim(yaw,0.02);HL.step(60);
   for(let i=0;i<6;i++)stepF();   // stand
   WD.castSlot(p,p.kitIds.indexOf('stormaura'));I.u=1;
-  for(let i=0;i<2*15+2;i++){yaw+=0.075;if(i===999)I.u=0;stepF();if(v==='behind'&&i%15===0)info.push(Math.round(p.x)+','+Math.round(p.y));}
+  for(let i=0;i<3*15+2;i++){yaw+=0.075;if(i===999)I.u=0;stepF();if(v==='behind'&&i%15===0)info.push(Math.round(p.x)+','+Math.round(p.y));}
   I.u=0;for(let i=0;i<30;i++)stepF();
   info.push(v+' frames '+n);}
 WD.camHook=null;
