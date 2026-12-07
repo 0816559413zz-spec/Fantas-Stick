@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-07 — Walking sideways or diagonally no longer tilts the upper body; the chest stays upright and keeps facing where you aim.
 - 2026-12-07 — Team Deathmatch bots now spread out into left, middle and right lanes for a while, then regroup into one big fight, and switch it up again.
 - 2026-12-07 — Bots now find their way around walls on every built map (on Hall Arena one team used to stay stuck behind the low wall at its spawn).
 - 2026-12-07 — Hall Arena: the long ramp up to the blue platform is shorter.

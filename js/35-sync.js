@@ -1103,6 +1103,7 @@ function syncPlayers(P,mode,now,dt){
     lightLeanPose(o,p,v,dt,ready);
     if(o.rig){
       if(ready&&o.stSpine)stanceSpine(o,ready);else stanceSpineOff(o);
+      lcSpineLate(o);   // loco spine counter-turn on top of the stance spine (js/72-loco)
       rigSync(o,dt,false,Math.max(jumpWeight,ready,o.lkW||0),Math.max(jumpArmWeight,ready,o.ldp?1:0));windForearm(o);stormBowForearm(o);earthFistForearm(o);natForearmR(o);
       if(o.ldp){}   // ledge pose set its own knees (js/72-loco)
       else if(domeKnee)dpKnees(o,0,domeKnee);
