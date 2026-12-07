@@ -11,7 +11,7 @@
 const NK_ON=true;
 const NK=PATHS[NATUREP].nk={hp:160,
   baCd:.35,baDmg:8,baSp:1100,baG:9,baLife:1.4,                                  // arrow: 55 m/s, gravity m/s²
-  caT:1.5,caMin:10,caMax:30,caSp0:1300,caSp:2200,caG0:6,caG:2.2,caLife:1.2,caCd:0,caWalk:.5,knock:96,   // draw; knock = sim units/s (~0.8 m slide)
+  caT:1.5,caMin:10,caMax:30,caSp0:1300,caSp:2200,caG0:6,caG:2.2,caLife:1.2,caCd:0,caWalk:1,knock:96,   // draw; knock = sim units/s (~0.8 m slide)
   mkN:3,mkT:8,mkDmg:25,mkRoot:1,                                                 // Mark
   trRate:1.5,trSp:1.5,trCaT:.75,                                                 // Thornrush
   lvSpd:1.2,                                                                      // Leafveil walk
@@ -145,7 +145,7 @@ function nkTreeBoom(tr){const p=G.players[tr.id],gh=groundH(tr.x,tr.y,tr.h+.5),V
 if(SPELLS.thornburst)Object.assign(SPELLS.thornburst,{n:'Rootwall',d:'กำแพงไม้ (1 ชาร์จ) เลือกจุดวาง กดซ้ายค้างหมุน คลิกยืนยัน 175 HP อยู่ 8 วิ กว้าง ~10 ม. สูง 3.6 ม. บังทางเดินทั้งสองทีมและกระสุนศัตรู ไฟติดได้ 3 โซน'});
 // ---------- basic attack hookup ----------
 if(PBASIC[NATUREP]){Object.assign(PBASIC[NATUREP],{tick:nkBasic,dash:null,noShield:()=>true,n:'ธนู: ยิงรัว / ง้าง',
-  d:'คลิกซ้าย = ยิงธนูรัว 8 ดาเมจ ทุก 0.35 วิ ลูกตกตามแรงโน้มถ่วง • คลิกขวาค้าง = ง้าง เต็มใน 1.5 วิ: 30 ดาเมจ ทะลุตัว เร็ว ตกน้อย ผลัก 0.8 ม. + มาร์ค (ปล่อยก่อน = 10–30) เดินช้า 50% ระหว่างง้าง ไม่มีคูลดาวน์ • มาร์คครบ 3 = ระเบิด 25 + ตรึง 1 วิ',
+  d:'คลิกซ้าย = ยิงธนูรัว 8 ดาเมจ ทุก 0.35 วิ ลูกตกตามแรงโน้มถ่วง • คลิกขวาค้าง = ง้าง เต็มใน 1.5 วิ: 30 ดาเมจ ทะลุตัว เร็ว ตกน้อย ผลัก 0.8 ม. + มาร์ค (ปล่อยก่อน = 10–30) เดินเร็วปกติระหว่างง้าง ไม่มีคูลดาวน์ • มาร์คครบ 3 = ระเบิด 25 + ตรึง 1 วิ',
   shd:'คลิกขวาค้าง = ง้างธนู (ไม่มีโล่)'});}
 // ---------- snapshot p.nk = [draw 0..100 (+1000 = Thornrush draw), Verdant s×10, Thornrush s×10, Leafveil s×10, tree phase (1 conjure, 2 wind-up, 3 release), phase s×100, draw cd s×10]
 function nkSnap(p){if(!nkOn(p))return undefined;
