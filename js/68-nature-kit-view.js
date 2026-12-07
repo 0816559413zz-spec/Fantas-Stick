@@ -6,11 +6,11 @@
 //    Thornrush = bigger bow, thorns + leaves, green-gold, flames, more orbs.
 //  • Arrows (makeProj/syncProj js/35): neon shaft + head + leaf fletching; full shot = big glowing arrow + leaf spiral.
 //  • Marks: leaf pips above the target; 3 = thorn roots burst out of the ground round it.
-//  • Leafveil: leaf whirl, then enemies see only a faint shimmer (model hidden), self/allies see a ghost.
+//  • Leafveil: green low-opacity sprint form, glowing thread trail, Naruto run pose (nkRunPose, called from js/35 before rigSync).
 //  • Timber Lance: the old Nature ult tree (fx mesh nature_ult_tree_branches_v1) at 1/6 size + leaves + glowing roots, floats
 //    above-right, tilts roots-first to the aim, flies, bursts (wood chips, leaves, ring, root spikes).
 // =====================================================================
-const NKV={lp:[],leaves:[],fx:[],marks:new Map(),trees:new Map(),t:0,tex:null};
+const NKV={lp:[],leaves:[],fx:[],trails:new Map(),marks:new Map(),trees:new Map(),t:0,tex:null};
 const NK_TREE_MODEL='nature_ult_tree_branches_v1',NK_TREE_H=6,NK_TREE_S=NK_TREE_H/27;
 const _nkV1=new THREE.Vector3(),_nkV2=new THREE.Vector3(),_nkV3=new THREE.Vector3(),_nkQ=new THREE.Quaternion(),_nkE=new THREE.Euler();
 const nkW=(x,y,h,v=new THREE.Vector3())=>v.set(tx(x),h+GY(x,y),tz(y));
@@ -50,9 +50,9 @@ function nkGlow(col,size,op=1){const s=new THREE.Sprite(new THREE.SpriteMaterial
 function nkDispose(o){if(!o)return;if(o.parent)o.parent.remove(o);o.traverse(q=>{if(q.geometry&&!q.geometry.userData.keep)q.geometry.dispose();const m=q.material;if(m&&!m.userData?.keep&&m.dispose)m.dispose();});}
 function nkPlayerObj(id){return PM3.get(id);}
 // ---------- per-frame global tick (from js/20 next to stormOrbGlobalTick) ----------
-function nkGlobalTick(dt){NKV.t+=dt;
+function nkGlobalTick(dt){NKV.t+=dt;NKV.dtv=dt;
   if(NKV.pre&&!NKV.warm&&fxMeshGeo(NK_TREE_MODEL)){NKV.warm=1;try{const T=nkTreeMake();T.g.position.set(0,-50,0);scene.add(T.g);gl.compile(T.g,cam,scene);nkTreeDispose(T);}catch(e){}}   // compile the tree shaders before the first cast (else it pops in late)
-  nkLeafTick(dt);nkFxTick(dt);nkMarksTick(dt);nkTreesView(dt);}
+  nkLeafTick(dt);nkFxTick(dt);nkMarksTick(dt);nkTreesView(dt);nkTrailsTick(dt);}
 // =====================================================================
 //  Bow pose + forms (called from natBowView every frame)
 // =====================================================================
@@ -354,21 +354,101 @@ function nkMarkBurst(ev){const key=(ev.te?'e':'p')+ev.tid,M=NKV.marks.get(key);i
   if(near){snd('break',ev);shake(.12);}}
 function nkNear(ev){const me=myPos();return !me||Math.hypot(ev.x-me.x,ev.y-me.y)<900;}
 // =====================================================================
-//  Leafveil
+//  Leafveil (user 2026-12-08): green low-opacity sprint, Naruto-style run (one arm stretched back, the other guards at the chin, torso low),
+//  glowing green thread along the path (Yelan-E style). Host js/09-nature-kit.js (immune, no damage, Marks on pass + on end).
 // =====================================================================
+const NKLV={life:1.1,N:120,col:[['#e8ffe0',2.6,.05,1],['#7dff9a',1.5,.15,1],['#2dff6a',1,.5,0]]};   // trail layers: colour, glow, half-width m, sharp texture
+const NKTM=new WeakMap(),_nkTc=new THREE.Color();
+function nkTintOf(mat){let g=NKTM.get(mat);if(g)return g;
+  g=mat.clone();g.transparent=true;g.opacity=.45*(mat.transparent?mat.opacity:1);g.onBeforeCompile=mat.onBeforeCompile;g.customProgramCacheKey=mat.customProgramCacheKey;
+  if(g.color)g.color.lerp(_nkTc.set('#46ff7a'),.6);
+  if(g.emissive){g.emissive.set('#1fd05a');g.emissiveIntensity=.7;}
+  g.userData.keep=true;NKTM.set(mat,g);return g;}
+function nkTint(o,on){endFlash(o);   // swap to the cached green clone (restored through the shared SOLIDM of setGhost)
+  o.g.traverse(m=>{if(!m.isMesh||!m.material||Array.isArray(m.material)||m.material.isShaderMaterial)return;
+    if(on){if(!SOLIDM.has(m)){SOLIDM.set(m,m.material);m.material=nkTintOf(m.material);}}
+    else if(SOLIDM.has(m)){m.material=SOLIDM.get(m);SOLIDM.delete(m);}});}
+function nkLvTex(sharp){const K=sharp?'lts':'ltg';if(NKV[K])return NKV[K];
+  const c=document.createElement('canvas');c.width=64;c.height=4;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,64,0);
+  const S=sharp?[[0,0],[.3,.5],[.5,1],[.7,.5],[1,0]]:[[0,0],[.2,.1],[.4,.45],[.5,.65],[.6,.45],[.8,.1],[1,0]];
+  for(const [u,a] of S)g.addColorStop(u,'rgba(255,255,255,'+a+')');x.fillStyle=g;x.fillRect(0,0,64,4);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return NKV[K]=t;}
+// ribbon = 2 strips (flat + upright) so the thread reads from behind and from the side
+function nkRibbonMake(L){const N=NKLV.N,V=N*2,geo=new THREE.BufferGeometry(),pos=new Float32Array(V*6),col=new Float32Array(V*6),uv=new Float32Array(V*4),idx=[];
+  for(let s=0;s<2;s++){const b=s*V;for(let i=0;i<N-1;i++){const a=b+i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+    for(let i=0;i<N;i++){const a=(b+i*2)*2;uv[a]=0;uv[a+1]=i/(N-1);uv[a+2]=1;uv[a+3]=i/(N-1);}}
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setIndex(idx);
+  const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:nkLvTex(L[3]),vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
+  m.frustumCulled=false;m.renderOrder=17;scene.add(m);return {m,geo,pos,col,c:hdr(L[0],L[1]),w:L[2]};}
+function nkTrailFor(id){let T=NKV.trails.get(id);if(!T){T={id,pts:[],rib:NKLV.col.map(nkRibbonMake),idle:0};NKV.trails.set(id,T);}return T;}
+function nkTrailFill(T,t){const N=NKLV.N,n=T.pts.length,P=T.pts;let sx=1,sz=0;if(!n)return;
+  for(let i=0;i<N;i++){const j=Math.min(i,n-1),q=P[j],a=P[Math.max(j-1,0)],b=P[Math.min(j+1,n-1)];
+    const age=clamp((t-q.t)/NKLV.life,0,1),f=i<n?Math.pow(1-age,1.4):0;
+    const dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz);if(l>1e-4){sx=-dz/l;sz=dx/l;}
+    for(let s=0;s<2;s++)for(const R of T.rib){const w=R.w*(.2+.8*f)*(s?1:1.15),e=(s*N*2+i*2)*3,hx=s?0:sx*w,hy=s?w:0,hz=s?0:sz*w;
+      R.pos[e]=q.x+hx;R.pos[e+1]=q.y+hy;R.pos[e+2]=q.z+hz;R.pos[e+3]=q.x-hx;R.pos[e+4]=q.y-hy;R.pos[e+5]=q.z-hz;
+      const k=f*(.85+.15*Math.sin(t*30+i*.7));for(let u=0;u<2;u++){R.col[e+u*3]=R.c.r*k;R.col[e+u*3+1]=R.c.g*k;R.col[e+u*3+2]=R.c.b*k;}}}
+  for(const R of T.rib){R.geo.attributes.position.needsUpdate=true;R.geo.attributes.color.needsUpdate=true;}}
+function nkTrailsTick(dt){const t=NKV.t;
+  for(const [id,T] of NKV.trails){const o=PM3.get(id),on=!!(o&&o.nkLvOn&&o.g.visible);
+    if(on){const ry=o.g.rotation.y,P=o.g.position,x=P.x-Math.sin(ry)*.2,y=P.y+1.0,z=P.z-Math.cos(ry)*.2,L=T.pts[T.pts.length-1];
+      if(!L||Math.hypot(x-L.x,y-L.y,z-L.z)>.07)T.pts.push({x,y,z,t});else{L.x=x;L.y=y;L.z=z;}   // head follows the body, older points stay put
+      T.idle=0;
+      if(Math.random()<dt*34&&T.pts.length>3){const q=T.pts[Math.max(0,T.pts.length-1-(Math.random()*30|0))];   // sparks / leaves shed from the thread
+        nkLeaf({p:_nkV1.set(q.x+(Math.random()-.5)*.3,q.y+(Math.random()-.5)*.5,q.z+(Math.random()-.5)*.3),v:_nkV2.set((Math.random()-.5)*.8,.3+Math.random()*.9,(Math.random()-.5)*.8),life:.5+.4*Math.random(),s:.3+.25*Math.random(),c:Math.random()<.5?'neon':'lime',g:0,dr:1.2});}}
+    else T.idle+=dt;
+    while(T.pts.length&&t-T.pts[0].t>NKLV.life)T.pts.shift();
+    nkTrailFill(T,t);
+    for(const R of T.rib)R.m.visible=T.pts.length>1;
+    if(!on&&!T.pts.length&&T.idle>2){for(const R of T.rib){scene.remove(R.m);R.geo.dispose();R.m.material.dispose();}NKV.trails.delete(id);}}}
 function nkVeilView(o,p,viewer){const on=!!(p.nk&&p.nk[3]>0&&p.al&&!p.dn);
-  const foe=on&&viewer&&p.id!==viewer.id&&!(teamOn()&&p.tm===viewer.tm);
-  if(on!==!!o.nkVeil){o.nkVeil=on;if(!o.ghost)setGhost(o,on);}
-  if(foe){o.g.visible=false;   // near invisible: only a faint leaf shimmer now and then
-    if(Math.random()<.05){const P=o.g.position;nkLeaf({p:_nkV1.set(P.x+(Math.random()-.5)*.6,P.y+.4+Math.random()*1.6,P.z+(Math.random()-.5)*.6),v:_nkV2.set(0,.3,0),life:.6,s:.35,c:'deep',g:0,dr:1});}}
-  else if(on&&Math.random()<.35){const P=o.g.position,a=NKV.t*5+Math.random();nkLeaf({p:_nkV1.set(P.x+Math.cos(a)*.7,P.y+.2+Math.random()*1.8,P.z+Math.sin(a)*.7),v:_nkV2.set(0,.4,0),life:.7,s:.45,c:Math.random()<.5?'green':'neon',g:0,dr:.5,swirl:{c:P.clone(),w:4}});}}
+  o.nkLvOn=on;
+  if(on&&!NKV.trails.has(p.id))nkTrailFor(p.id);
+  if(on!==!!o.nkVeil){o.nkVeil=on;if(!o.ghost)nkTint(o,on);}
+  // soft green glow round the body + a small green light
+  const gl=o.nkLvG||(o.nkLvG=(()=>{const s=nkGlow('#4dff80',3.2,0);s.position.y=1;o.g.add(s);return s;})());
+  gl.material.opacity+=((on?.5+.12*Math.sin(NKV.t*9):0)-gl.material.opacity)*Math.min(1,(NKV.dtv||.016)*10);gl.visible=gl.material.opacity>.01;
+  if(on){const P=o.g.position;LREQ.push({abs:1,x:P.x,y:P.y+1,z:P.z,col:'#58ff8a',int:1.3,dist:5});}}
 function nkVeilFx(ev,on){const o=PM3.get(ev.id),P=o?o.g.position.clone():nkW(ev.x,ev.y,ev.h);
-  for(let i=0;i<(on?46:30);i++){const a=Math.random()*6.283,r=on?1.6:.5;
+  for(let i=0;i<(on?46:34);i++){const a=Math.random()*6.283,r=on?1.6:.5;
     nkLeaf({p:_nkV1.set(P.x+Math.cos(a)*r,P.y+Math.random()*2.2,P.z+Math.sin(a)*r),v:on?_nkV2.set(0,.3,0):_nkV2.set(Math.cos(a)*4,1+Math.random()*2,Math.sin(a)*4),life:on?.9:.8,s:.65,c:i%3?'green':'neon',g:on?0:-3,dr:on?0:1.5,
       swirl:on?{c:P.clone(),w:7,pull:-1.6,up:.4}:null});}
-  if(on){burst(ev.x,ev.y,'#7dff8e',12,120,.6,2,{h:ev.h+1,g:-1});}else FX.flashSprite(ev.x,ev.y,ev.h+1.2,'#9dffb0',.25,2,.12,1.2);
-  if(nkNear(ev))snd(on?'whoosh':'buff',{...ev,vol:.5});
-  if(o&&on){o.nkVeilCast=performance.now()/1000;nkCastStart(ev.id,'lv');}}
+  if(on){burst(ev.x,ev.y,'#7dff8e',12,120,.6,2,{h:ev.h+1,g:-1});nkRingWave(P,2.4,.4,'#7dff8e',.55);}else{FX.flashSprite(ev.x,ev.y,ev.h+1.2,'#9dffb0',.25,2,.12,1.2);nkRingWave(P,2.8,.45,'#9dffb0',.5);}
+  if(nkNear(ev))snd(on?'whoosh':'buff',{...ev,vol:.5});}
+function nkVeilPass(ev){const P=nkW(ev.x,ev.y,ev.h+.4);   // ran through a foe: Mark flash
+  for(let i=0;i<14;i++){const a=Math.random()*6.283;nkLeaf({p:P,v:_nkV2.set(Math.cos(a)*3,1+Math.random()*2.5,Math.sin(a)*3),life:.5,s:.5,c:i%3?'neon':'lime',g:-2,dr:2.2,spin:10});}
+  FX.flashSprite(ev.x,ev.y,ev.h+.4,'#9dffb0',.35,2.2,.16,1.4);if(nkNear(ev))snd('whoosh',{...ev,vol:.35});}
+// ---- run pose: springs give anticipation (crouch, arm cocked forward), whip + overshoot, then a brake rock-back at the end ----
+function nkSpring(S,k,target,w,z,dt){const a=w*w*(target-S[k])-2*z*w*S[k+'v'];S[k+'v']+=a*dt;S[k]+=S[k+'v']*dt;}
+const NKRUN={lean:.95,armB:2.35,armBz:-.32,guardX:-.85,guardZ:.55,guardEl:1,stride:1.0,legLean:.45,twist:.16};
+const _nkRq=new THREE.Quaternion(),_nkRe=new THREE.Euler();
+function nkRunPose(o,p,v,dt,now){
+  const on=!!(p.nk&&p.nk[3]>0&&p.al&&!p.dn&&!p.fl&&!p.st&&!p.ds&&!p.d2);let S=o.nkLv;
+  if(!S){if(!on)return;S=o.nkLv={w:0,t:0,off:9,ph:0,f:0,fv:0,a:0,av:0,c:0,cv:0};}
+  const d=Math.min(dt,.05);
+  if(on){if(S.off>0){S.t=0;S.off=0;}S.t+=d;}else{S.off+=d;}
+  const sp=v.sp,amp=clamp(sp/4.5,.15,1),ant=on&&S.t<.15;
+  nkSpring(S,'f',on?(ant?-.12:1):(S.off<.14?-.28:0),on?17:15,on?.55:.5,d);   // lean: back a touch, forward + overshoot, brake rock-back
+  nkSpring(S,'a',on?(ant?-.3:1):(S.off<.16?-.35:0),on?24:16,on?.42:.5,d);    // arm back: cocked forward, whips back past the mark
+  nkSpring(S,'c',on&&ant?1:0,20,.6,d);                                        // crouch
+  S.w=on?Math.min(1,S.w+d*9):(S.off<.12?S.w:Math.max(0,S.w-d*3.4));
+  if(S.w<.003&&!on){o.nkLv=null;o.nkLvKn=null;return;}
+  S.ph+=d*(sp>.8?clamp(sp*1.05,7,17):3);
+  const w=S.w,f=S.f,a=S.a,c=S.c,ph=S.ph,R=NKRUN,sn=Math.sin(ph),cs=Math.cos(ph);
+  const lean=R.lean*f+.2*c,bx=lerp(o.b.rotation.x,lean+.04*Math.abs(cs)*amp*f,w);
+  o.b.rotation.set(bx,lerp(o.b.rotation.y,R.twist*sn*amp*f,w),lerp(o.b.rotation.z,.05*sn*amp*f,w));
+  o.b.position.y=lerp(o.b.position.y,-.13*f-.2*c+.05*Math.cos(ph*2)*amp*f,w);
+  // legs: long stride, thighs counter the lean so the feet stay under the hips; back knee kicks up on the recovery
+  const lg=o.legs,lc=R.legLean*f;
+  lg[0].rotation.x=lerp(lg[0].rotation.x,R.stride*amp*sn*f-lc-.55*c,w);lg[1].rotation.x=lerp(lg[1].rotation.x,-R.stride*amp*sn*f-lc-.55*c,w);
+  lg[0].rotation.z=lerp(lg[0].rotation.z,0,w);lg[1].rotation.z=lerp(lg[1].rotation.z,0,w);
+  const k0=(.2+1.3*Math.max(0,-cs)*amp)*f+1.1*c,k1=(.2+1.3*Math.max(0,cs)*amp)*f+1.1*c;o.nkLvKn=[k0*w,k1*w];
+  // arms: right straight back (with a little flutter), left forearm up guarding the chin
+  const rx=R.armB*a+.07*Math.sin(ph*2)*amp*f,rz=R.armBz*a,lx=R.guardX*f+.05*sn*amp*f,lz=R.guardZ*f;
+  o.armR.quaternion.slerp(_nkRq.setFromEuler(_nkRe.set(rx,0,rz)),w);
+  o.armL.quaternion.slerp(_nkRq.setFromEuler(_nkRe.set(lx,0,lz)),w);
+  o.natFaL=Math.max(o.natFaL||0,R.guardEl*f*w);o.natFaR=0;
+  o.b.updateWorldMatrix(true,true);}
 // =====================================================================
 //  Timber Lance: tree model + float + flight + burst
 // =====================================================================
@@ -549,7 +629,7 @@ function nkShotFx(ev){const o=PM3.get(ev.id),f=ev.f||0,near=nkNear(ev);
     if(o){const F=o.g.position;smoke(simOf(F).x,simOf(F).y,simOf(F).h+.1,6,'#8a9a70',.8,5,140);}}
   if(near){snd('whoosh',{...ev,vol:big?1:mid?.6:.5});if(big){snd('impact',{...ev,vol:.5});shake(.2);if(o&&o.isMe)hitStop(.05);}else if(mid)shake(.07);else if(o&&o.isMe)shake(.04);}}
 // event router (efxFX js/25)
-const NK_EV=new Set(['nkshot','nkdraw','nkvd','nkvdx','nktr','nktrx','nklv','nklvx','nktl','nktlw','nktlgo','nktlx','nktlc','nkmk','nkmkx','nkland']);
+const NK_EV=new Set(['nkshot','nkdraw','nkvd','nkvdx','nktr','nktrx','nklv','nklvx','nklvp','nktl','nktlw','nktlgo','nktlx','nktlc','nkmk','nkmkx','nkland']);
 function nkEfx(ev){if(!NK_EV.has(ev.z))return false;
   switch(ev.z){
     case 'nkshot':nkShotFx(ev);break;
@@ -560,6 +640,7 @@ function nkEfx(ev){if(!NK_EV.has(ev.z))return false;
     case 'nktrx':nkTRFx(ev,0);break;
     case 'nklv':nkVeilFx(ev,1);break;
     case 'nklvx':nkVeilFx(ev,0);break;
+    case 'nklvp':nkVeilPass(ev);break;
     case 'nktl':nkTreeStart(ev);break;
     case 'nktlw':nkTreeWind(ev);break;
     case 'nktlgo':nkTreeGo(ev);break;
