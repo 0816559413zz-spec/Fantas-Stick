@@ -131,6 +131,9 @@ function nkBowPose(o,p,B,dt,now){
     else if(C.k==='vd'){spot.addScaledVector(ad,.6*hb);spot.y+=.25*hb;}
     else if(C.k==='lv'){spot.y-=.45*hb;_nkQ.setFromAxisAngle(_nkV3.copy(ad),Math.PI*nkSm(u));qT.premultiply(_nkQ);}}
   if(tl)spot.y+=.5;
+  // charging pulls the whole bow back toward the caster (user 2026-12-07), released on the shot
+  spot.addScaledVector(ad,-.6*nkSm(clamp(V.cak*k,0,1)));
+  if(p.id===NET.myId){NKHUD.on=(draw>0||vd)?1:0;NKHUD.k=k;NKHUD.full=full;}
   // near-full CA: tremble
   if(V.cak>.5&&k>.85){spot.x+=(Math.random()-.5)*.015;spot.y+=(Math.random()-.5)*.015;}
   // the bow trails the body: lags behind walking and turning, bounces with the steps (user 2026-12-07: bow looked stuck)
@@ -147,7 +150,8 @@ function nkBowPose(o,p,B,dt,now){
   // recoil on the bow itself, on top of the smoothed pose (crisp): snap back in 35 ms along the aim + muzzle kicks up, firm return
   const RC=_nkV7.set(0,0,0),rq=_nkQ5.identity();
   if(sinceShot<.7){const f=V.shotF||0,r=sinceShot<.035?sinceShot/.035:Math.exp(-(sinceShot-.035)*(f===2?6:f===1?9:13));
-    const amp=f===2?.6:f===1?.34:.32,kick=f===2?.3:f===1?.17:.17;RC.copy(ad).multiplyScalar(-amp*r);RC.y+=amp*.18*r;
+    const amp=f===2?.6:f===1?.34:.32,kick=f===2?.3:f===1?.17:.17;   // BA = snap back; CA = lunges forward a bit, then comes back (user 2026-12-07)
+    if(f>=1){const u=sinceShot<.06?nkOut(sinceShot/.06):Math.exp(-(sinceShot-.06)*7);RC.copy(ad).multiplyScalar((f===2?.75:.55)*u);}else{RC.copy(ad).multiplyScalar(-amp*r);RC.y+=amp*.18*r;}
     if(f===2&&sinceShot<.25){RC.x+=(Math.random()-.5)*.05*(1-sinceShot/.25);RC.y+=(Math.random()-.5)*.05*(1-sinceShot/.25);}
     rq.setFromAxisAngle(_nkV3.set(1,0,0),-kick*r);}
   V.pulse=Math.exp(-Math.max(0,sinceShot)*12);
@@ -187,17 +191,15 @@ function nkBowPose(o,p,B,dt,now){
   if(showArrow){const AS=1.4+1.2*V.k*(draw>0||vd?1:.3);B.g.updateMatrixWorld(true);_nkV1.set(mx,0,0);B.g.localToWorld(_nkV1);o.g.worldToLocal(_nkV1);
     _nkV2.set(.09,0,0);B.g.localToWorld(_nkV2);o.g.worldToLocal(_nkV2);_nkV2.sub(_nkV1);const L=Math.max(.6,_nkV2.length()+.35+.25*full);_nkV2.normalize();
     V.arrow.position.copy(_nkV1);V.arrow.quaternion.setFromUnitVectors(_nkV3.set(0,0,1),_nkV2);nkArrowFit(V.arrow,L,AS);
-    const hm=V.arrow.userData.head;hm.material.color.copy(hdr(full>.5?'#fff6c0':'#bfffc8',1.6+2*full));V.arrow.userData.glow.material.opacity=.45+.55*full;V.arrow.userData.glow.scale.setScalar(.25+.5*V.k+1.2*full+(.08+.25*full)*Math.sin(ts*30));}
-  // full draw = a bright pulsing ring + light at the arrow tip, facing the camera (user 2026-12-07: full charge was hard to see from behind)
-  {const on=showArrow&&full>.5;if(on&&!V.fr){V.fr=new THREE.Mesh(new THREE.RingGeometry(.78,1,48),nkAddMat('#d8ffb0',2.2,.9));V.fr.frustumCulled=false;scene.add(V.fr);V.frT=ts;}
-    if(V.fr){V.fr.visible=on;if(on){const P=nkArrowTip(B,V),u=ts-V.frT;V.fr.position.copy(P);V.fr.lookAt(cam.position);V.fr.scale.setScalar((u<.15?.3+1.3*nkOut(u/.15)*(1+(1-u/.15)*.3):1.0+.15*Math.sin(ts*18))*(1+.1*V.trK));
-      V.fr.material.opacity=u<.15?1:.7+.25*Math.sin(ts*18);LREQ.push({abs:1,x:P.x,y:P.y,z:P.z,col:'#b6ff8a',int:2.2,dist:6});}}}
-  nkArrowWind(V,showArrow&&(draw>0||vd),full,ts,dt);   // charge: wind waves wrap the arrow, full: star wink at the tip
+    const hm=V.arrow.userData.head;hm.material.color.copy(hdr(full>.5?'#fff6c0':'#bfffc8',1.6+2*full));V.arrow.userData.glow.material.opacity=.45+.2*full;V.arrow.userData.glow.scale.setScalar(.25+.5*V.k+.05*Math.sin(ts*30));}
+  // full draw = light at the arrow tip only (user 2026-12-07: pulsing ring removed, it covered the crosshair)
+  if(showArrow&&full>.5){const P=nkArrowTip(B,V);LREQ.push({abs:1,x:P.x,y:P.y,z:P.z,col:'#b6ff8a',int:2.2,dist:6});}
+  nkArrowWind(V,showArrow&&(draw>0||vd)&&full<.5,full,ts,dt);   // charge: wind waves wrap the arrow; at full they fade out (user 2026-12-07: no wave at full, crosshair must stay clear)
   // --- aura (draw charge / Verdant / Thornrush) ---
   const aura=Math.max(V.k*w,V.vdK);
   B.hull.scale.setScalar(1+.05*aura+.04*V.trK);B.mats[2].opacity=.28+.45*aura+.2*V.trK+.06*Math.sin(ts*14)*aura;
   B.body.material.color.copy(hdr(V.trK>.5?'#5fd01c':'#18a848',1.1+.7*aura));
-  B.rim.material.color.copy(V.trK>.5?hdr('#fff07a',2.8+1.5*aura+2.5*(V.pulse||0)+2*full):hdr('#9dffb6',2.8+2.2*aura+2.5*(V.pulse||0)+2.5*full));   // flare on each shot
+  B.rim.material.color.copy(V.trK>.5?hdr('#fff07a',2.8+1.5*aura+2.5*(V.pulse||0)+.8*full):hdr('#9dffb6',2.8+2.2*aura+2.5*(V.pulse||0)+.8*full));   // flare on each shot
   B.mats[3].color.copy(hdr(full>.5?'#fff2c0':'#e8ffec',1.7+1.5*aura));
   B.orbN=Math.round(18+12*aura+16*V.trK);B.orbSp=1+1.4*aura+.6*V.trK;
   nkThornForm(B,V.trK,dt,ts);
@@ -235,9 +237,7 @@ function nkArrowTip(B,V){V.arrow.updateMatrixWorld(true);return V.arrow.userData
 // stretch the shaft only; head, fins, glow keep their shape at the tip/tail
 function nkArrowFit(a,L,t){const u=a.userData,l0=u.len||1;a.scale.setScalar(1);u.shaft.scale.set(t,L/l0,t);u.shaft.position.z=L/2;u.head.scale.setScalar(t);u.head.position.z=L+.06*t;u.glow.position.z=L+.04*t;u.fins.forEach(f=>f.scale.setScalar(.55*t));}
 function nkFullFlash(o,B,tr){B.g.updateMatrixWorld(true);const P=_nkV1.set(.05,0,0).applyMatrix4(B.g.matrixWorld).clone();
-  const g=nkGlow(tr?'#ffe38a':'#c8ffcf',.2,1);g.position.copy(P);scene.add(g);
-  nkFx(.32,k=>{g.scale.setScalar(.4+3.2*nkOut(k));g.material.opacity=1-k;},()=>nkDispose(g));
-  for(let i=0;i<14;i++){const a=i/14*6.283;nkLeaf({p:P,v:_nkV2.set(Math.cos(a)*2.6,Math.sin(a)*2.6,(Math.random()-.5)*1.2),life:.45,s:.5,c:i%3?'neon':'gold',g:0,dr:4,spin:12});}
+  for(let i=0;i<8;i++){const a=i/8*6.283;nkLeaf({p:P,v:_nkV2.set(Math.cos(a)*1.6,Math.sin(a)*1.6,(Math.random()-.5)*1.2),life:.35,s:.35,c:i%3?'neon':'gold',g:0,dr:4,spin:12});}
   if(o.isMe||Math.hypot(o.g.position.x-cam.position.x,o.g.position.z-cam.position.z)<25)snd('buff',{x:0,y:0,vol:.25});}
 // Thornrush form: thorns + leaves along the limbs (built once per bow, grown by k)
 function nkThornForm(B,k,dt,ts){
@@ -570,3 +570,17 @@ function nkEfx(ev){if(!NK_EV.has(ev.z))return false;
     case 'nkland':nkLand(ev);break;}
   return true;}
 if(window.WD)Object.assign(WD,{NKP,NKV,nkTreeMake,nkTreeReady:()=>!!fxMeshGeo(NK_TREE_MODEL),nkGeo:()=>fxMeshGeo(NK_TREE_MODEL)});
+
+// CA charge gauge at the crosshair (user 2026-12-07: charge must read without covering the crosshair)
+// two thin brackets left/right fill bottom -> top while drawing, green -> gold + glow at full; no expanding rings
+const NKHUD={on:0,k:0,full:0,a:0,t:0,fl:0,wasF:0};
+function drawNkCharge(x,y){const H=NKHUD,n=performance.now(),dt=H.t?Math.min(.1,(n-H.t)/1000):0;H.t=n;
+  H.a+=((H.on?1:0)-H.a)*Math.min(1,dt*(H.on?18:8));if(H.a<.02)return;
+  if(H.full>.5&&!H.wasF)H.fl=1;H.wasF=H.full>.5?1:0;H.fl=Math.max(0,H.fl-dt*4);
+  const R=24,sp=.75,k=clamp(H.k,0,1),F=H.full>.5,col=F?'#ffd54a':'#7dff8a';
+  cx.save();cx.globalAlpha=H.a;cx.lineCap='round';
+  for(const sd of [-1,1]){const c=sd>0?0:Math.PI,lo=c+sd*sp,hi=c-sd*sp;   // bottom end -> top end
+    cx.strokeStyle='rgba(0,0,0,.45)';cx.lineWidth=4;cx.beginPath();cx.arc(x,y,R,Math.min(lo,hi),Math.max(lo,hi));cx.stroke();
+    const e=lo+(hi-lo)*k;cx.strokeStyle=col;cx.lineWidth=F?3+1.5*H.fl:2.5;if(F){cx.shadowColor=col;cx.shadowBlur=8+10*H.fl;}
+    cx.beginPath();cx.arc(x,y,R,Math.min(lo,e),Math.max(lo,e));cx.stroke();cx.shadowBlur=0;}
+  cx.restore();}

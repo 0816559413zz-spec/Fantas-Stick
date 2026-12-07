@@ -13,18 +13,18 @@ CITY_MID:140 CITY_C2:140 cityModeData:141 mapArea:157 AREA:158 areaClamp:160
 ## js/02-citytest.js (28) — แมพทดสอบเมืองใหญ่ (กล่องเทา) — ใช้วัดความลื่นของเครื่องยนต์ก่อนสร้างเ…
 CITY_N:4 CITY_B:4 CITY_ROAD:4 genCityTest:5 cityTestProps:19
 
-## js/02-data.js (406) — ค่าคงที่ของเกม
+## js/02-data.js (409) — 
 W:4 H:4 PR:4 PILLARS:6 SPAWNF:7 mulberry:9 genForest:10 genPitch:27 genHogsmeade:36
 §54 แผนที่โล่ง 3 แบบ (ผู้ใช้: ป่ามืดไม่สนุก อยากได้ที่โล่งๆ)
 genMeadow:55 genLake:61 genRuins:66
 §73 Test Place (ห้องฝึก): พื้นโล่งไม่มีสิ่งกีดขวาง
-TEST_W:75 TEST_H:75 TEST_C:75 TEST_VIL:75 TEST_GW:77 TEST_Z:78 TEST_ST:85 TEST_PH:86 testWalls:88 testDummySpots:90 testFences:92 genTest:105 testProps:120 trZone:133 trBotPad:134 trFixSpots:136 trShow:138 genGreatHall:139 MAPS:147 MAP_OFF:160 MAP_TEST:163 MAP_LOBBY:164 PLAYMAP:165 RANDOM_MAPS:166 MAPID:167 MW:167 MH:167 OBS:167 setMapVars:168
-§169 แผนที่จากไฟล์ (Blender → assets/maps/<id>.json + .glb, สคริปต์ assets…
-FMAPS:172 b64i16:173 regFileMap:174 loadMapData:198 loadAllMapData:206 mapReady:209 modeMap:210 mapOkFor:211
-§212 ของประกอบฉากที่พังได้ / ใช้ได้ (prop)
-PROPDEF:216 PROP_OFF_MODES:223 PROP_USE:225 PROPS:226 PROPON:226 genProps:227
-§247 ตัวละคร: บ้านฮอกวอตส์ + หน้าตา
-HOUSES:249 HAIRC:254 HAIRSTY:256 WOODC:259 WOODN:260 WCOREC:261 WCOREN:262 WANDSTY:263 WANDN:268 WANDNN:283 EYEC:284 SKINC:285 CLOAKC:286 TIESTY:287 GENDERN:288 LOOKK:289 LOOKN:289 lookStr:290 parseLook:291 randLook:292 LOOKS:293 LOOKP:293 KITS:293 getKit:294 getLook:295 CREST_SH:296 CREST_PAT:297 starPts:302 CREST_ANI:304 crestSVG:310 houseColor:318 TEAMC:319 TEAMN:319 NOBROOM:321 ROOM_MAX:323 MODES:324 hostModeEnabled:336 PLAY:338 PDEF:339 EDEF:370 POOLS:383 CDK:393 BUFFS:396 BRAR:405 rollRar:406
+TEST_W:75 TEST_H:75 TEST_C:75 TEST_VIL:75 TEST_GW:77 TEST_Z:78 TEST_ST:85 TEST_PH:86 testWalls:88 testDummySpots:90 testFences:92 genTest:105 testProps:120 trZone:133 trBotPad:134 trFixSpots:136 trShow:138 genGreatHall:139 MAPS:147 MAP_OFF:160 MAP_ONLY:162 MAP_TEST:166 MAP_LOBBY:167 PLAYMAP:168 RANDOM_MAPS:169 MAPID:170 MW:170 MH:170 OBS:170 setMapVars:171
+§172 แผนที่จากไฟล์ (Blender → assets/maps/<id>.json + .glb, สคริปต์ assets…
+FMAPS:175 b64i16:176 regFileMap:177 loadMapData:201 loadAllMapData:209 mapReady:212 modeMap:213 mapOkFor:214
+§215 ของประกอบฉากที่พังได้ / ใช้ได้ (prop)
+PROPDEF:219 PROP_OFF_MODES:226 PROP_USE:228 PROPS:229 PROPON:229 genProps:230
+§250 ตัวละคร: บ้านฮอกวอตส์ + หน้าตา
+HOUSES:252 HAIRC:257 HAIRSTY:259 WOODC:262 WOODN:263 WCOREC:264 WCOREN:265 WANDSTY:266 WANDN:271 WANDNN:286 EYEC:287 SKINC:288 CLOAKC:289 TIESTY:290 GENDERN:291 LOOKK:292 LOOKN:292 lookStr:293 parseLook:294 randLook:295 LOOKS:296 LOOKP:296 KITS:296 getKit:297 getLook:298 CREST_SH:299 CREST_PAT:300 starPts:305 CREST_ANI:307 crestSVG:313 houseColor:321 TEAMC:322 TEAMN:322 NOBROOM:324 ROOM_MAX:326 MODES:327 hostModeEnabled:339 PLAY:341 PDEF:342 EDEF:373 POOLS:386 CDK:396 BUFFS:399 BRAR:408 rollRar:409
 
 ## js/02-fcs-data.js (3) — 
 FCS_DATA:3
@@ -520,7 +520,7 @@ iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
 makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 fwSwing:142 FWL_N:154 fwLink:155 fwMat:158 SLIDE_POSE:161 _slQ:163 frostSlideHead:164 _slAx:170 frostWandLink:171 frostFX:179
 
-## js/35-sync.js (1535) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
+## js/35-sync.js (1536) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
 CPOSE_T:7 _ce:7 _cs:7 _cb:7 _caJ:9 _caJ0:9 CTWIST:12 counterArm:13 FARM:17 freeArmSpring:18 freeElbow:21 AMP_B:22 AMP_S:22 CP_BEND:23 CPOSE:25 _cpT:34 _cpR:34 CP_STEP:35 CPCOL:36 castStyle:37 castStart:38
 §40 ท่าร่ายสกิล / อัลติ / โล่ (ผู้ใช้ 2026-10-22: "เกือบทุกสกิลควรมีการเห…
@@ -945,14 +945,14 @@ _natFx:3 natFxClear:4 natFxMake:5 T:6 S:6 O:6 seed:7 ease:8 outQ:8 inQ:8 phase:8
 §91 อนุภาค
 Pool:92 leafGeo:100 LEAF:101 SPK:102 DIRT:103 PUFF:104 CHIP:105 POOLS:106 leafCols:107 leaves:108 sparks:109 dirt:110 puff:111 chips:112 TrailRibbon:114 WHIP_N:125 WHIP_L:125 WHIP_LAG:125 Whip:126 CLIPS:189 tick:190 clip:191 drop:192 natFx:195
 
-## js/68-nature-kit-view.js (572) — Nature bow kit — view (host js/09-nature-kit.js). Snapshot p.nk = [draw 0..100, Verdant s…
+## js/68-nature-kit-view.js (586) — Nature bow kit — view (host js/09-nature-kit.js). Snapshot p.nk = [draw 0..100, Verdant s…
 NKV:13 NK_TREE_MODEL:14 NK_TREE_H:14 NK_TREE_S:14 _nkV1:15 _nkV2:15 _nkV3:15 _nkQ:15 _nkE:15 nkW:16 nkSm:17 nkOut:17 nkBack:17
 §19 textures + leaf pool
 nkTex:20 nkLeaf:32 nkLeafTick:37 nkFx:45 nkFxTick:46 nkAddMat:48 nkGlow:49 nkDispose:50 nkPlayerObj:51
 §52 per-frame global tick (from js/20 next to stormOrbGlobalTick)
 nkGlobalTick:53
 §57 Bow pose + forms (called from natBowView every frame)
-_nkPq:59 _nkPq2:59 _nkPe:59 _nkPy:59 NKP:60 NK_TUNE:61 _nkV7:62 _nkQ5:62 _nkV4:62 _nkV5:62 _nkV6:62 _nkQ2:62 _nkQ3:62 _nkQ4:62 nkVines:64 _nkWT:74 _nkST:74 nkWindTex:75 nkStarTex:80 nkArrowWind:84 nkBowPose:97 _nkSY:214 _nkSA:214 _nkSB:214 _nkSC:214 _nkSG:214 _nkSO:214 nkStringLook:215 NK_CP:224 nkCastPose:228 nkCastStart:233 nkArrowTip:234 nkArrowFit:236 nkFullFlash:237 nkThornForm:243
+_nkPq:59 _nkPq2:59 _nkPe:59 _nkPy:59 NKP:60 NK_TUNE:61 _nkV7:62 _nkQ5:62 _nkV4:62 _nkV5:62 _nkV6:62 _nkQ2:62 _nkQ3:62 _nkQ4:62 nkVines:64 _nkWT:74 _nkST:74 nkWindTex:75 nkStarTex:80 nkArrowWind:84 nkBowPose:97 _nkSY:216 _nkSA:216 _nkSB:216 _nkSC:216 _nkSG:216 _nkSO:216 nkStringLook:217 NK_CP:226 nkCastPose:230 nkCastStart:235 nkArrowTip:236 nkArrowFit:238 nkFullFlash:239 nkThornForm:243
 §257 Arrows
 nkArrowModel:259 nkArrowMesh:266 nkArrowTick:271 nkImpact:274 nkLand:285
 §290 Marks — the user's emblem (2026-12-07): left 3 pieces = stack 1, midd…
@@ -964,7 +964,7 @@ nkVeilView:359 nkVeilFx:365
 §373 Timber Lance: tree model + float + flight + burst
 _nkTreeMat:375 nkTreeMat:376 _nkTreeGeo:383 nkTreeGeo:384 nkTreeMake:389 NK_TREE_R:414 nkTreeReveal:415 nkTreeDispose:421 nkTreeAnchor:424 nkTreeStart:426 nkTreeWind:433 nkTreeGo:434 nkTreeBoomView:441 _nkCrack:473 nkCrackTex:474 nkRingWave:481 nkTreeCancel:483 nkTreesView:486 nkTreePose:511
 §525 Skill cast looks
-nkVDFx:527 nkTRFx:530 nkShotFx:536 NK_EV:552 nkEfx:553
+nkVDFx:527 nkTRFx:530 nkShotFx:536 NK_EV:552 nkEfx:553 NKHUD:576 drawNkCharge:577
 
 ## js/68-nature-view.js (1104) — 
 NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 natEase:7 natOut:8 natStd:9 natAdd:10 natMesh:11 natRing:12 natLeaf:16 natPlantM:19 natGlow:26 natArt:29 natureProjectileModel:31 natSet:37 natAnimate:38 natTube:39 natTrail:50 natSeed:68 natLotus:77 natBall:93 natPlantView:103 natStartStudy:113 natWearWall:131 natTreeGlow:154 natModelTick:174 natMarker:257 natMarks:268 natThorn:288 NAT_SHIELD_K:293 natShieldMake:294 natHandLight:367 natBarkWrap:369 natWrapProfile:371 natWrapShapes:372 NAT_WRAP:374 natSleeveRestore:387 natSleeveFit:393 natBarkStrips:425 natHandGearMake:490 natPlantHand:525 natHandGearTick:529 natureCharacter:555 natOutlineMat:585 natOutline:589 natLinks:601 syncNature:616 natureClear:635 natDome:644 natMuzzle:666 natSlam:676 natHook:693 natCoil:750 _nfQ:771 _nfT:771 _nfX:771 natWandTip:773 HOOK_HIT:776 natPullQ:776 natPullE:776 _nwQ:777 natForearmR:779 natEmpPose:783 natBigSlam:791 natRootWarn:798 natRootUp:802 natThornLine:823 natRest:839 natHookFoePose:844 natHookPose:860 natHookArm:876 natShock:878 natSprout:879 natHealRims:880 natWhipHit:882 natBallRange:883 natSummon:885 NAT_TREE_GREEN:893 NAT_TREE_RED:893 _natGlowRed:894 natFoe:895 natTreeTint:896 natTreeAura:897 natAuraDrop:907 NAT_HOLO:909 natHoloMake:910 natHolo:921 natHoloClear:924 natDirOf:925 natMoment:926 natureEvent:955 NTHUD:1023 drawNatureHud:1024 NPH:1043 NPH_IC:1044 natPortraitObj:1050 natPortrait:1051 natPlantHud:1063
@@ -1137,4 +1137,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(137 files, 43037 lines)
+(137 files, 43055 lines)

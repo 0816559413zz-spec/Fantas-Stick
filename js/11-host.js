@@ -125,7 +125,7 @@ function hostMapNext(lobby){
   if(MD.map&&(G.mode==='siege'||!(G.mode!=='train'&&MAPS[G.mapPick]&&MAPS[G.mapPick].allModes)))return G.mode==='siege'&&(sgOk(MD.mapF)||lobby&&MD.mapF&&!FMAPS.fail.has(MD.mapF))?MD.mapF:MD.map;   // siege: Map Builder castle (fcs-file, MAP-STANDARD round 6) when loaded, else code fcs • บุกปราสาท = แผนที่ของโหมดเสมอ   // โหมดที่มีแผนที่ประจำ: เลือกแผนที่ allModes (เมือง) แทนได้
   if(G.mapPick&&MAPS[G.mapPick]&&!MAP_OFF.has(G.mapPick))return G.mapPick;
   const R=G.rndMap;if(R&&R.mode===G.mode&&R.last===G.lastMap&&MAPS[R.id]&&mapOkFor(R.id,G.mode))return R.id;   // random pick made once in the lobby, kept until it starts
-  let ks=RANDOM_MAPS.filter(k=>k!==G.lastMap&&MAPS[k]&&mapOkFor(k,G.mode));if(!ks.length)ks=['castle'];
+  let ks=RANDOM_MAPS.filter(k=>k!==G.lastMap&&MAPS[k]&&mapOkFor(k,G.mode));if(!ks.length)ks=[MAPS[MAP_ONLY]?MAP_ONLY:'castle'];
   const id=ks[Math.floor(Math.random()*ks.length)];G.rndMap={mode:G.mode,last:G.lastMap,id};return id;
 }
 function hostStart(){

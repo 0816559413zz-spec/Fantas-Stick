@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-07 — Maps: only Hall Arena is playable now (pick or random). Nature bow: no more waves or flash over the crosshair at full charge; two small brackets beside the crosshair fill up while you charge and turn gold when full; the bow pulls back while charging and pushes forward when you fire.
 - 2026-12-07 — Nature: charged shot has no cooldown; basic arrows hit harder (8) and feel punchier; the bow stays in shooting position, sways and trails you as you move; the string glows and thickens as you draw and turns gold at full, with a bright ring at the arrow tip; Timber Lance tree appears up on your right, the camera no longer pulls back, and the tree flies faster.
 - 2026-12-07 — Ledge hang: the robe hangs and swings against the wall instead of staying stiff or sticking out sideways.
 - 2026-12-07 — Earth Rock Surf: no longer breaks right away when cast just after a Dash, and steers straight where the camera looks.
