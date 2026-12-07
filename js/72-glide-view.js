@@ -10,20 +10,40 @@ const GLVW={v1:new THREE.Vector3(),fire:['#ffd27a','#ff8a2a','#ff5a1a','#ffb347'
 function fswaveMesh(o){const w=new THREE.Group(),b=makeWaveBlade();b.children[0].position.y=0;b.children[0].scale.set(0.95,0.95,1.1);b.rotation.y=-Math.PI/2;w.add(b);
   o.g.add(w);o.fileModel=w;o.halo.visible=false;o.fsw=w;}
 function fswaveTick(o,j){if(!o.fsw)return;o.fsw.rotation.z=j.sd===0?0:Math.PI/2*(j.sd||1);}   // flat crescent for the side sweeps, upright for the chop
+// Glide pose tunables (rig signs measured 2026-12-08: arm/leg rotation.x + = back, b.rotation.x + = lean forward, R.z - / L.z + = arm out)
+const GLP={lean:0.78,armX:0.8,armZ:0.45,thR:-1.6,knR:1.75,thL:0.3,knL:0.12,ant:0.13,whip:0.2,out:0.5,crouch:0.26};
+globalThis.GLP=GLP;
+const _eb=u=>{const c=1.9;u=clamp(u,0,1);return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2);},_es=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};   // ease-out-back (overshoot), smoothstep
 // per player, after dashPose (js/35)
 function glideView(o,p,dt,now){
   const G2=p.gl&&p.gl[0]>0?p.gl:null,F=p.flg||null;
-  o.glK=(o.glK||0)+((G2?1:0)-(o.glK||0))*Math.min(1,dt*(G2?12:9));
-  o.glB=o.glK>0.05||!!F||o.flgT>0;   // blocks ready stance + jump legs (js/35)
-  if(o.glK>0.01)glPose(o,p,G2,o.glK,dt,now);
+  if(G2){if(!o.glOn){o.glOn=1;o.glT=0;o.glFire=G2[0]===1;}o.glT+=dt;o.glOut=0;}
+  else if(o.glOn){o.glOn=0;o.glOut=1e-4;}
+  else if(o.glOut>0){o.glOut+=dt;if(o.glOut>GLP.out)o.glOut=0;}
+  o.glP=null;
+  if(G2||o.glOut>0)glPose(o,p,G2,dt,now);
   if(G2||o.glTr)glTrail(o,!!G2,G2?G2[0]===1:o.glFire,dt);
-  if(F||o.flgT>0)flgPose(o,p,F,dt,now);else o.flgPh=0;}
-function glPose(o,p,A,k,dt,now){const t=now/1000,fire=A?A[0]===1:o.glFire,pt=A?A[1]/100:0;if(A)o.glFire=fire;
-  const R=o.armR.rotation,L=o.armL.rotation,fl=Math.sin(t*11)*0.05;
-  R.x=lerp(R.x,-0.95-fl,k);R.z=lerp(R.z,-0.5-fl,k);L.x=lerp(L.x,-0.95+fl,k);L.z=lerp(L.z,0.5+fl,k);   // both arms swept back and out (rig: +x = forward)
-  o.b.rotation.x=lerp(o.b.rotation.x,-0.42+pt*0.45,k);o.b.rotation.z=lerp(o.b.rotation.z,Math.sin(t*3)*0.04,k);
-  if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,0.75,k);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,-0.38,k);o.legs[0].rotation.z*=1-k;o.legs[1].rotation.z*=1-k;}   // right knee up front, left leg straight back
-  if(typeof dpKnees==='function')dpKnees(o,1.25*k,0.05*k);
+  if(F||o.flgT>0)flgPose(o,p,F,dt,now);else o.flgPh=0;
+  o.glB=!!o.glP;}   // blocks ready stance + jump legs (js/35)
+// target pose for one moment: anticipation crouch -> launch whip (overshoot) -> hold flight -> brake on exit -> settle
+function glPose(o,p,A,dt,now){const t=now/1000,fire=o.glFire,pt=A?A[1]/100:0,P=GLP;
+  // bank into turns
+  const yaw=o.g.rotation.y,dy=Math.atan2(Math.sin(yaw-(o.glYaw??yaw)),Math.cos(yaw-(o.glYaw??yaw)));o.glYaw=yaw;
+  o.glBank=lerp(o.glBank||0,clamp(-dy/Math.max(dt,1e-3)*0.09,-0.38,0.38),Math.min(1,dt*8));
+  const lean=P.lean-pt*0.7,fl=Math.sin(t*13)*0.06,fl2=Math.sin(t*13+1.3)*0.06;
+  let lx,ax,az,thR,thL,kr,kl,cy,w;
+  if(A){const T=o.glT;w=Math.min(1,T/0.05);
+    if(T<P.ant){const e=_es(T/P.ant);lx=0.3*e;ax=-0.45*e;az=0.15*e;thR=-0.35*e;thL=-0.2*e;kr=1.2*e;kl=1.0*e;cy=P.crouch*e;}   // gather: crouch, arms forward
+    else{const u=(T-P.ant)/P.whip,e=_eb(u);   // launch: arms whip back past the hold and snap back, body drops into the lean
+      lx=lerp(0.3,lean,e);ax=lerp(-0.45,P.armX,e)+fl;az=lerp(0.15,P.armZ,e);thR=lerp(-0.35,P.thR,e);thL=lerp(-0.2,P.thL,e);kr=lerp(1.2,P.knR,e);kl=lerp(1.0,P.knL,_es(u));cy=P.crouch*(1-_es(u))+0.06;}}
+  else{const u=o.glOut/P.out,b1=_es(u/0.3),b2=_es((u-0.3)/0.7);w=1-_es((u-0.45)/0.55);   // brake: torso swings up past upright, arms swing forward, knees soak
+    lx=lerp(lerp(lean,-0.16,b1),0,b2);ax=lerp(lerp(P.armX,-0.55,b1),0,b2);az=lerp(P.armZ,0.2,b1);thR=lerp(P.thR,-0.3,b1);thL=lerp(P.thL,-0.25,b1);kr=lerp(P.knR,0.9,b1);kl=lerp(P.knL,0.8,b1);cy=0.22*Math.sin(Math.PI*clamp(u/0.7,0,1));}
+  const R=o.armR.rotation,L=o.armL.rotation;
+  R.x=lerp(R.x,ax,w);R.z=lerp(R.z,-az-fl2*0.5,w);L.x=lerp(L.x,ax+fl2-fl,w);L.z=lerp(L.z,az+fl*0.5,w);R.y=lerp(R.y,0,w);L.y=lerp(L.y,0,w);
+  o.b.rotation.x=lerp(o.b.rotation.x,lx,w);o.b.rotation.z=lerp(o.b.rotation.z,(o.glBank||0)+Math.sin(t*3)*0.03,w);o.b.rotation.y=lerp(o.b.rotation.y,0,w);o.b.position.y-=cy*w;
+  if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,thR+fl*0.5,w);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,thL-fl*0.5,w);o.legs[0].rotation.z*=1-w;o.legs[1].rotation.z*=1-w;}
+  o.glP={kr:kr*w,kl:kl*w,el:0.25*w,er:0.25*w};
+  if(A)o.g.position.y+=Math.sin(t*7)*0.025;
   if(!A)return;
   // trail from the feet
   o.g.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1),a=p.a||0,fx=Math.cos(a),fy=Math.sin(a),bx=q.x-fx*14,by=q.y-fy*14;
@@ -44,26 +64,37 @@ function glTrail(o,on,fire,dt){let T=o.glTr;
   else if(T.h.length&&T.k<=0)T.h.length=0;
   for(let i=0;i<GLTR_N;i++){const s=T.s[i],q=T.h[i*2];s.visible=!!q&&T.k>0;if(!s.visible)continue;const u=i/(GLTR_N-1),fl=fire?1+Math.sin(performance.now()/40+i*1.7)*0.18:1;
     s.position.copy(q);s.scale.setScalar((fire?1.5:1.1)*(1-u*0.75)*fl);s.material.opacity=T.k*(1-u)*(fire?0.9:0.7);}}
-// Frost Lunge body pose (sword: flgWeapon from frostFX js/34)
-function flgPose(o,p,F,dt,now){
-  if(F&&F[0]!==o.flgPh){o.flgPh=F[0];if(F[0]===3)o.flgT=FLUNGE.v.endT+0.12;}
-  if(!F&&!(o.flgT>0))return;
-  let k=1;if(!F||F[0]===3){o.flgT-=dt;k=1;}
-  const end=!F||F[0]===3,u=end?clamp(1-o.flgT/(FLUNGE.v.endT+0.12),0,1):0,e=1-Math.pow(1-Math.min(1,u/0.55),3),back=end?Math.max(0,1-u*1.6):1;
+// Frost Lunge body pose (sword: flgWeapon from frostFX js/34) • timeline per phase: wind-up gather -> lunge hold -> end slash whip, hit-stop, settle
+const FLP={tw:0.45,lean:0.6,crouch:0.32,endT:0.62,whip:0.2,stop:0.08};
+globalThis.FLP=FLP;
+function flgPose(o,p,F,dt,now){const P=FLP,t=now/1000;
+  const ph=F?F[0]:3;if(ph!==o.flgPh){o.flgPh=ph;o.flgPT=0;}else o.flgPT=(o.flgPT||0)+dt;
+  if(ph===3&&!(o.flgT>0)&&o.flgPT<0.01)o.flgT=P.endT;
+  if(ph===3){o.flgT=Math.max(0,P.endT-o.flgPT);if(!F&&o.flgPT>=P.endT){o.flgT=0;return;}}else o.flgT=P.endT;
+  const T=o.flgPT,tr=Math.sin(t*41)*0.025;
+  let lx,cy,tw,ax,az,lx2,lz,thL,knL,thR,knR,el,w=1;
+  if(ph===1){const e=_es(T/FLEX.wind);w=Math.min(1,T/0.04);   // gather: sink, twist the sword side back, guard up
+    lx=0.35*e;cy=P.crouch*e;tw=P.tw*e;ax=1.15*e;az=0.3;lx2=-1.4*e;lz=-0.35*e;thL=-0.75*e;knL=1.15*e;thR=0.45*e;knR=0.4*e;el=1.8*e;}
+  else if(ph===2){const e=_eb(T/0.08);   // lunge: drop further forward, back leg straight, hold with tremble
+    lx=lerp(0.35,P.lean,e)+tr;cy=P.crouch+0.04;tw=P.tw;ax=1.2+tr;az=0.3;lx2=-1.4;lz=-0.35;thL=-1.0;knL=1.05;thR=0.85;knR=0.08;el=1.8;}
+  else{const u1=clamp(T/P.whip,0,1),e=_eb(u1),hold=T<P.whip+P.stop,s=_es((T-P.whip-P.stop)/(P.endT-P.whip-P.stop));   // whip round, hit-stop, settle
+    w=1-_es((T-P.whip-P.stop)/(P.endT-P.whip-P.stop)*1.1-0.1);
+    tw=lerp(P.tw,-0.6,e);ax=lerp(1.2,-1.45,e);az=lerp(0.3,-0.15,e);lx=lerp(P.lean,0.3,e);cy=lerp(P.crouch,0.2,e);lx2=lerp(-1.4,0.75,e);lz=lerp(-0.35,0.55,e);
+    thL=-0.65;knL=0.95;thR=0.5;knR=0.25;el=lerp(1.8,0.3,e);
+    if(!hold){tw=lerp(tw,0,s);ax=lerp(ax,0,s);lx=lerp(lx,0,s);cy=lerp(cy,0,s);lx2=lerp(lx2,0,s);thL=lerp(thL,0,s);knL=lerp(knL,0.2,s);thR=lerp(thR,0,s);}}
   const R=o.armR.rotation,L=o.armL.rotation;
-  R.x=lerp(1.35,-1.05,back);R.z=lerp(-0.25,-0.35,back);   // right arm stretched back -> whips to the front on the end slash
-  L.x=lerp(L.x,1.45,back);L.z=lerp(L.z,-0.95,back);   // left forearm across, level with the mouth (guard)
-  o.b.rotation.x=lerp(-0.15,-0.42,back);o.b.rotation.y+=lerp(0.25,-0.35,back)*k;o.b.position.y-=0.18*back;
-  if(o.legs){o.legs[0].rotation.x=0.55*back+0.2*e;o.legs[1].rotation.x=-0.5*back;o.legs[0].rotation.z=0;o.legs[1].rotation.z=0;}
-  if(typeof dpKnees==='function')dpKnees(o,0.9*back,0.35*back);
-  if(F&&F[0]===2){o.g.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1),a=F[1]/100;
-    for(let i=0;i<3;i++)PARTS.push({x:q.x-Math.cos(a)*10+rnd(-8,8),y:q.y-Math.sin(a)*10+rnd(-8,8),h:q.h+rnd(0.2,1.6),vx:-Math.cos(a)*rnd(60,180),vy:-Math.sin(a)*rnd(60,180),vh:rnd(-0.3,0.3),life:0.35,max:0.35,col:i?'#bfeaff':'#ffffff',size:rnd(1.4,2.4),g:0});}}
-// sword target while lunging (P = FWP in body space: +x left, +y up, +z front) • returns right-arm angles or null
+  R.x=lerp(R.x,ax,w);R.z=lerp(R.z,-az,w);L.x=lerp(L.x,lx2,w);L.z=lerp(L.z,lz,w);
+  o.b.rotation.x=lerp(o.b.rotation.x,lx,w);o.b.rotation.y=lerp(o.b.rotation.y,tw,w);o.b.position.y-=cy*w;
+  if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,thR,w);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,thL,w);o.legs[0].rotation.z*=1-w;o.legs[1].rotation.z*=1-w;}
+  o.glP={kr:knR*w,kl:knL*w,el:el*w,er:0.2*w};
+  if(F&&F[0]===2){o.g.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1),a=F[1]/100,gh=q.h-GY(q.x,q.y);
+    for(let i=0;i<3;i++)burst(q.x-Math.cos(a)*10+rnd(-8,8),q.y-Math.sin(a)*10+rnd(-8,8),i?'#bfeaff':'#ffffff',1,180,0.35,rnd(1.6,2.6),{h:gh+rnd(0.2,1.6),a:a+Math.PI,spread:0.3,vh:[-0.3,0.3],g:0,drag:2});}}
+const FLEX={wind:0.16};
+// sword target while lunging (P = FWP in body space: +x left, +y up, +z front) • returns 1 or null
 function flgWeapon(o,p,P){const F=p.flg;if(!F&&!(o.flgT>0))return null;
-  const end=!F||F[0]===3;
-  if(!end){P.x=-0.75;P.y=1.35;P.z=-1.25;P.bx=-0.12;P.by=0.12;P.bz=-1;P.nx=0;P.ny=1;P.nz=0;P.rate=F[0]===1?18:26;P.strike=false;return 1;}
-  const u=clamp(1-o.flgT/(FLUNGE.v.endT+0.12),0,1),e=1-Math.pow(1-Math.min(1,u/0.6),3);
-  fwSweep(P,lerp(-2.5,1.5,e),1.25,0);P.rate=34;P.strike=u<0.65;return 1;}
+  if(F&&F[0]!==3){P.x=-0.7;P.y=1.25;P.z=-1.3;P.bx=-0.1;P.by=0.08;P.bz=-1;P.nx=0;P.ny=1;P.nz=0;P.rate=F[0]===1?18:30;P.strike=false;return 1;}   // trailing behind, tip pointing back
+  const T=o.flgPT||0,e=_eb(clamp(T/FLP.whip,0,1));
+  fwSweep(P,lerp(-2.6,1.5,e),1.25,0);P.rate=40;P.strike=T<FLP.whip+0.04;return 1;}
 // Fire Dash gauge: thin arc right of the crosshair (only while not full)
 function drawGlHud(x,y,A){if(!A||A[0]===2)return;const k=clamp((A[2]||0)/10/FDASH.v.g,0,1),on=A[0]===1;
   cx.save();cx.globalAlpha=on?1:0.75;hudArc(x,y,k,k<FDASH.v.min/FDASH.v.g?'#ff5a4a':on?'#ffb347':'#ffd8a0');cx.restore();}

@@ -8,7 +8,7 @@
 //  Moves through p.dash (like Rock Surf, js/09-earth) with gravity off (p.d2h). Snapshots: gl = [kind 1 fire / 2 frost / 0 gauge only,
 //  pitch*100, gauge*10] • flg = [1 wind-up / 2 lunge / 3 end slash, angle*100]
 // =====================================================================
-const FDASH=defSpell(0,{id:'firedash',v:{g:4,regen:0.3,delay:3,spd:1.6,lift:0.6,turn:10,min:0.3},vn:{g:'เกจรวม (วิ)',regen:'เกจคืน /วิ',delay:'เริ่มคืนหลังไม่ใช้ (วิ)',spd:'ความเร็ว (เท่าของเดิน)',lift:'ลอยจากพื้น (ม.)',turn:'เลี้ยวไว',min:'เกจขั้นต่ำที่เปิดได้ (วิ)'},role:'mobility',n:'Fire Dash',ic:'🔥',cd:0.4,
+const FDASH=defSpell(0,{id:'firedash',v:{g:4,regen:0.3,delay:3,spd:1.6,lift:0.3,turn:10,min:0.3},vn:{g:'เกจรวม (วิ)',regen:'เกจคืน /วิ',delay:'เริ่มคืนหลังไม่ใช้ (วิ)',spd:'ความเร็ว (เท่าของเดิน)',lift:'ลอยจากพื้น (ม.)',turn:'เลี้ยวไว',min:'เกจขั้นต่ำที่เปิดได้ (วิ)'},role:'mobility',n:'Fire Dash',ic:'🔥',cd:0.4,
   d:'กดเปิด/กดอีกทีปิด: ลอยจากพื้นเล็กน้อยแล้วพุ่งไปข้างหน้าเร็ว 1.6 เท่า เลี้ยวตามกล้องได้ตลอด • เกจรวม 4 วิ คืน 0.3/วิ หลังไม่ได้ใช้ 3 วิ',fx:'ระหว่างพุ่งตีธรรมดาไม่ได้',
   toggle(p){if(p.gl&&p.gl.k===1){glEnd(p,0);return true;}return false;},
   cast(p,S){if(p.gl||p.esurf||p.dfall)return false;if(p.fdG===undefined)p.fdG=S.v.g;if(p.fdG<S.v.min)return false;glStart(p,1);}});

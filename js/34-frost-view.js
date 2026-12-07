@@ -234,7 +234,7 @@ function frostFX(o,p,pz,now,dt){
   if(o.grDown>0){o.grDown-=dt;const k=1-Math.max(0,o.grDown)/0.3;az=-0.05;by=0;o.fwSub=0;
     if(k<0.35){const e=Math.pow(k/0.35,1.4);ax=lerp(-0.3,-2.85,e);bx=lerp(0.3,-0.25,e);if(fwOn){fwChop(P,lerp(2.35,-0.55,e),ff);P.strike=(o.grPt||0)<=0.05;}}   // งัดขึ้นเร็ว • aimed up = no trail dragging on the ground (user 2026-11-23)
     else{const e=1-Math.pow(1-(k-0.35)/0.65,3),pt=o.grPt||0,th=clamp(Math.PI/2-pt-0.2,0.15,1.75);ax=lerp(-2.85,-1.25-pt*0.9,e);bx=lerp(-0.25,-pt*0.28,e);if(fwOn){fwChop(P,lerp(-0.55,th,e),ff);P.strike=false;P.rate=lerp(30,10,e);}}}   // จบ: ใบชี้ตามแนวเล็ง (ผู้ใช้ 2026-11-11 คลื่นตามเป้า)
-  if(fwOn&&flgWeapon(o,p,P)){ax=p.flg&&p.flg[0]!==3?1.05:-1.35;az=-0.3;bx=0;by=0;o.fwSub=0;}   // Frost Lunge (js/72-glide-view)
+  if(fwOn&&flgWeapon(o,p,P)){o.fwSub=0;}   // Frost Lunge (js/72-glide-view)
   // ฟาดจากที่สูง (กระโดดลง): อาวุธพุ่งนำลงไปข้างหน้า ปลายชี้พื้น
   if(fwOn&&o.slamT>0&&pz>0.2&&!(o.swT>0)){P.x=0;P.y=0.5;P.z=1.4;P.bx=0;P.by=-0.8;P.bz=0.6;P.nx=1;P.ny=0;P.nz=0;P.rate=14;P.strike=false;ax=-0.6;az=-0.1;bx=0.25;}
   // Frostforge เปิด (ผู้ใช้ 2026-10-22 'new animation of axe coming up'): ขวานงอกจากใต้พื้นหน้าขวา หมุนวนขึ้นมาเข้าที่

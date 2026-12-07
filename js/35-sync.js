@@ -1118,7 +1118,8 @@ function syncPlayers(P,mode,now,dt){
       lcSpineLate(o);   // loco spine counter-turn on top of the stance spine (js/72-loco)
       armYawAim(o,o.armR,p.a||0,o.castPoseWeight>0.01&&!o.caN?o.castPoseWeight*CAIM.w:0);   // shot pose: casting arm swings onto the aim line, after every class pose (user 2026-12-07: some poses still pointed out to the side)
       rigSync(o,dt,false,Math.max(jumpWeight,ready,o.lkW||0),Math.max(jumpArmWeight,ready,o.ldp?1:0));windForearm(o);stormBowForearm(o);earthFistForearm(o);natForearmR(o);
-      if(o.ldp){}   // ledge pose set its own knees (js/72-loco)
+      if(o.glP)dpKnees(o,o.glP.kr,o.glP.kl);   // glide / lunge pose knees (js/72-glide-view)
+      else if(o.ldp){}   // ledge pose set its own knees (js/72-loco)
       else if(domeKnee)dpKnees(o,0,domeKnee);
       else if(jumpWeight||o.caJ||ready){
         const kneeR=(o.caJ?.[0]||0)+(o.stK?o.stK[0]:.18)*ready,kneeL=(o.caJ?.[1]||0)+(o.stK?o.stK[1]:.13)*ready;
@@ -1126,6 +1127,7 @@ function syncPlayers(P,mode,now,dt){
       }
       if(o.kdP&&o.kdP.k>.01)dpKnees(o,o.kdP.kr*o.kdP.k,o.kdP.kl*o.kdP.k);   // Kindle hover (js/33)
       if(o.kdP&&o.kdP.k>.01){caElbowL(o,o.kdP.el*o.kdP.k);caElbowR(o,o.kdP.er*o.kdP.k);kindleAimLate(o);}
+      else if(o.glP){caElbowL(o,o.glP.el);caElbowR(o,o.glP.er);}   // glide / lunge elbows (js/72-glide-view)
       else if(o.ldp){caElbowL(o,o.ldp.el||0);caElbowR(o,o.ldp.el||0);}   // ledge: straight arms on the hang, bent on the pull (js/72-loco)
       else if(!authoredElbows){
         const walkBend=1-0.6*(!p.fl&&!p.dn&&!o.caN&&v.sp>.6?Math.min(1,v.sp/5):0);
