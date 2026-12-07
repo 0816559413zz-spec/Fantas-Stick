@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-07 — Hall Arena: you can no longer get out over the outer wall. Walking is 15% faster; Dash cooldown is 2 s. Nature bow: basic arrows fly faster and much farther (~70 m), the charged shot now has a range limit (~60–76 m).
 - 2026-12-07 — Nature: you walk at full speed while charging the bow.
 - 2026-12-07 — Maps: only Hall Arena is playable now (pick or random). Nature bow: no more waves or flash over the crosshair at full charge; two small brackets beside the crosshair fill up while you charge and turn gold when full; the bow pulls back while charging and pushes forward when you fire.
 - 2026-12-07 — Nature: charged shot has no cooldown; basic arrows hit harder (8) and feel punchier; the bow stays in shooting position, sways and trails you as you move; the string glows and thickens as you draw and turns gold at full, with a bright ring at the arrow tip; Timber Lance tree appears up on your right, the camera no longer pulls back, and the tree flies faster.

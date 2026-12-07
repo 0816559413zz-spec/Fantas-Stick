@@ -42,6 +42,8 @@ for (let z = 10; z < PH; z += 10) deco('box', PW / 2, z, PW, 0.12, 0.01, 0.02, L
 // ---------- hall walls 12 m + banners + gates ----------
 M.walls.push({ id: nid(), pts: [[MG, MG], [MG + PW, MG], [MG + PW, MG + PH], [MG, MG + PH]], th: 1.4, h: WH, c: WALLC, m: 'stone', closed: 1, curve: 0, brk: 0 });
 deco('box', PW / 2, -0.75, PW + 1.4, 0.2, 0.5, WH, '#4f4b55'); deco('box', PW / 2, PH + 0.75, PW + 1.4, 0.2, 0.5, WH, '#4f4b55');   // wall caps (look)
+// invisible 80 m collision on the outer wall line (user 2026-12-07: players got out over the 12 m wall at the back)
+for (const [x, z, sx, sz] of [[PW / 2, 0, PW + 1.4, 1.4], [PW / 2, PH, PW + 1.4, 1.4], [0, PH / 2, 1.4, PH + 1.4], [PW, PH / 2, 1.4, PH + 1.4]]) box(x, z, sx, sz, 80, '#ff5a5a', { vis: 0 });
 const banner = (x, z, nx, c) => {   // nx: wall normal axis 'z' (N/S walls) or 'x' (E/W walls)
   const along = nx === 'z' ? [3, 0.12] : [0.12, 3], fr = nx === 'z' ? [3.4, 0.1] : [0.1, 3.4];
   deco('box', x, z, fr[0], fr[1], 7.4, 4.3, GOLD); deco('box', x + (nx === 'x' ? Math.sign(PW / 2 - x) * 0.05 : 0), z + (nx === 'z' ? Math.sign(PH / 2 - z) * 0.05 : 0), along[0], along[1], 7, 4.5, c);

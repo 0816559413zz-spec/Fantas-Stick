@@ -8,7 +8,7 @@
 //   • Light: the 2nd dash is a blink instead (js/09-light lightBlink).
 //  Snapshot `d2` = [dash angle, 1 first dash | 2 air flip | 3 ground roll, flip/roll time] (js/72: lean pose / jump flip). Body keeps facing the aim.
 // =====================================================================
-const DASH2={on:true,t1:0.18,d1:100,t2:0.34,d2:80,grav:1.6,ease:0.85,tg:0.34,spg:560,groundRoll:false,hop:PLAY.jump*1.27,chain:0.9,cd:1.5,airMax:2,push:260,inv:0.2,bumpR:12,
+const DASH2={on:true,t1:0.18,d1:100,t2:0.34,d2:80,grav:1.6,ease:0.85,tg:0.34,spg:560,groundRoll:false,hop:PLAY.jump*1.27,chain:0.9,cd:2,airMax:2,push:260,inv:0.2,bumpR:12,
   flipD:110,flipEase:0.5,roll:true,rollT:0.66,rollH:1.0,redir:true,redirAt:0.5,redirMin:0.5};
 // smooth-movement round (user 2026-12-06): Dash 1 on the ground or low in the air (feet < rollH m above the floor) = low tight roll (`rollT`, same distance d1),
 //  higher = the old straight dash • Dash 2 flip = the approved 2026-12-05 flip (user 2026-12-06: the longer one read worse) • once past `redirAt` of the flip, a new move direction

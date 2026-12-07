@@ -10,14 +10,14 @@
 // =====================================================================
 const NK_ON=true;
 const NK=PATHS[NATUREP].nk={hp:160,
-  baCd:.35,baDmg:8,baSp:1100,baG:9,baLife:1.4,                                  // arrow: 55 m/s, gravity m/s²
-  caT:1.5,caMin:10,caMax:30,caSp0:1300,caSp:2200,caG0:6,caG:2.2,caLife:1.2,caCd:0,caWalk:1,knock:96,   // draw; knock = sim units/s (~0.8 m slide)
+  baCd:.35,baDmg:8,baSp:1500,baG:6,baLife:2.1,                                  // arrow: 75 m/s, gravity m/s² (user 2026-12-07: BA reaches farther, CA range capped ~45-77 m)
+  caT:1.5,caMin:10,caMax:30,caSp0:1300,caSp:2200,caG0:6,caG:2.2,caLife:.7,caCd:0,caWalk:1,knock:96,   // draw; knock = sim units/s (~0.8 m slide)
   mkN:3,mkT:8,mkDmg:25,mkRoot:1,                                                 // Mark
   trRate:1.5,trSp:1.5,trCaT:.75,                                                 // Thornrush
   lvSpd:1.2,                                                                      // Leafveil walk
   tlFloat:1,tlWind:.42,tlRoot:.62,tlSp:2400,tlRange:900,tlR:140,tlDmg:40,tlStun:1,tlW:26,tlUp:3.8,tlSide:80,   // Timber Lance (tree above-right: up m / side units)
   side:16,nockH:1.62};                                                            // arrow start: units right of the body, metres above the feet
-PDEF.nkarr={spd:1100,r:4,dmg:8,life:1.4,col:'#8dff9e'};PDEF.nkcp={spd:1600,r:5,dmg:20,life:1.2,col:'#b6ffbf'};PDEF.nkca={spd:2200,r:6,dmg:30,life:1.2,col:'#d8ffb0'};   // arrows (view js/68-nature-kit-view)
+PDEF.nkarr={spd:1500,r:4,dmg:8,life:2.1,col:'#8dff9e'};PDEF.nkcp={spd:1600,r:5,dmg:20,life:.7,col:'#b6ffbf'};PDEF.nkca={spd:2200,r:6,dmg:30,life:.7,col:'#d8ffb0'};   // arrows (view js/68-nature-kit-view)
 PATHS[NATUREP].n='สายธรรมชาติ';
 PATHS[NATUREP].d='นักธนูยิงรัว ตัวบาง (160 HP) — ดาเมจระยะกลาง–ไกล ต้องเล็งดักทางและเลือกตำแหน่ง ลูกธนูตกตามแรงโน้มถ่วง';
 PATHS[NATUREP].combo='คลิกซ้ายยิงรัว • คลิกขวาค้างง้าง เต็ม = ทะลุ + มาร์ค • Verdant Draw = ลูกง้างเต็มทันที • มาร์คครบ 3 = ระเบิด 25 + ตรึง 1 วิ • Thornrush เร่งยิง • Timber Lance ปิดจบเป็นวง';
