@@ -36,6 +36,7 @@ function stDarkFlowArm(root){   // solid ink sleeve + ink strands spiralling alo
   const frame=u=>{curve.getPointAt(u,pt);curve.getTangentAt(u,tg);nA.crossVectors(tg,Math.abs(tg.y)>.9?nB.set(1,0,0):up).normalize();nB.crossVectors(tg,nA).normalize();};
   return {curve,update(path,t,k){
     curve.points.forEach((p,i)=>p.copy(path[i]));curve.updateArcLengths();
+    {const len=curve.getLength();const ok=len>1e-4&&Number.isFinite(len);sleeve.visible=strands.visible=ok;if(!ok)return;}   // all points on one spot (or NaN): getPointAt would read past the curve and throw
     for(let i=0;i<N;i++){const u=i/(N-1);frame(u);
       const r=(0.105+0.025*Math.sin(u*Math.PI))*(1+0.06*Math.sin(t*7+u*11))*(u>.92?1-(u-.92)/.08*.5:1);
       for(let j=0;j<R;j++){const a=j/R*Math.PI*2,q=(i*R+j)*3;
@@ -58,7 +59,7 @@ function stDarkFlowFlames(root){   // the scythe "spine flame" (darkness-scythe.
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,4));geo.setIndex(idx);
   const mesh=new THREE.Mesh(geo,stScyInk());mesh.name='Flow arm spine flame';mesh.frustumCulled=false;mesh.renderOrder=9;root.add(mesh);
   const at=new THREE.Vector3(),tg=new THREE.Vector3(),SC=1.42*2.1;
-  return (curve,FT,k)=>{mesh.visible=k>.01;if(!mesh.visible)return;
+  return (curve,FT,k)=>{{const len=curve.getLength();mesh.visible=k>.01&&len>1e-4&&Number.isFinite(len);}if(!mesh.visible)return;
     for(let i=0;i<SHC;i++){
       const tt=0.03+0.9*i/(SHC-1);curve.getPointAt(Math.min(1,.04+.92*tt),at);curve.getTangentAt(Math.min(1,.04+.92*tt),tg);
       const n1=Math.sin(tt*38-FT*5.5)*0.5+Math.sin(tt*71+FT*3.7)*0.3+Math.sin(tt*17-FT*2.1)*0.2;
