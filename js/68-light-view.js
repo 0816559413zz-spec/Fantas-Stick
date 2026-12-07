@@ -212,7 +212,17 @@ const _lgShieldEuler=new THREE.Euler();
 function lightShieldEv(ev,kind){const S=ev.id!=null&&LGV.st.get(ev.id);if(!S||!(S.shOn0||kind==='brk'&&S.shF&&S.shF.visible))return false;
   const now=LGV.now||performance.now();if(kind==='hit'){S.hitT=now;fxPlay('light/shield_hit',{x:ev.x,y:ev.y,h:ev.h||1.2,a:S.shA,aimPitch:S.shPitch,aim:false});}
   else{S.brkReq=now;S.brk=now;S.shOn0=0;fxPlay('light/shield_break',{x:ev.x,y:ev.y,h:ev.h||1.2,a:S.shA,aimPitch:S.shPitch,aim:false});}return true;}
-const LGPOSE={body:0.9,head:-1.3,ax:-0.1,az:-1.5};   // ท่า BA: หมุนตัว / หัวกลับ / แขนขวา (x,z) — ปรับได้
+const LGPOSE={body:0.9,head:-1.3,ax:-0.1,az:-1.5,aim:1};   // aim: 0..1 how much the arm is turned so the hand sits on the beam line (lgArmAim)
+const _lgAimQ=new THREE.Quaternion(),_lgAimP=new THREE.Quaternion(),_lgAimE=new THREE.Euler(),_lgAimS=new THREE.Vector3(),_lgAimH=new THREE.Vector3(),_lgAimF=new THREE.Vector3(),_lgAimD=new THREE.Quaternion();
+// turn the right arm (world space) so the upper arm points along the beam (ba yaw, bp pitch); w = blend
+function lgArmAim(o,ba,bp,w){
+  if(w<=0.001||!o.armR)return;
+  o.b.updateWorldMatrix(true,true);o.armR.getWorldQuaternion(_lgAimP);_lgAimH.set(0,-.973,.23).normalize().applyQuaternion(_lgAimP);   // arm axis (same as the Nature caster arm); the elbow bend comes later in rigSync
+  _lgAimF.set(Math.cos(ba)*Math.cos(bp),Math.sin(bp),Math.sin(ba)*Math.cos(bp)).normalize();
+  _lgAimD.setFromUnitVectors(_lgAimH,_lgAimF);_lgAimQ.identity().slerp(_lgAimD,Math.min(1,w));
+  o.armR.parent.getWorldQuaternion(_lgAimP);   // local = P⁻¹ · turn · P · local
+  o.armR.quaternion.premultiply(_lgAimD.copy(_lgAimP).invert().multiply(_lgAimQ).multiply(_lgAimP));
+}   // ท่า BA: หมุนตัว / หัวกลับ / แขนขวา (x,z) — ปรับได้
 const _lgLeanBase=new THREE.Quaternion(),_lgLeanUndo=new THREE.Quaternion();
 let _lgGlass=null,_lgCore=null,_lgGeo=null,_lgEdge=null,_lgEdgeM=null;
 // คริสตัล (ผู้ใช้ 2026-11-16 ออกแบบใหม่): แก้วทองทึบขึ้นเห็นชัด + ขอบเส้นสว่าง + แกนนีออนเหลืองกลางชิ้น
@@ -1446,9 +1456,12 @@ function lightFX(o,p,pz,now,dt,velocity){
         o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,.14,k);
         o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,-.08,k);
       }
-      if(o.armR){o.armR.rotation.x=lerp(o.armR.rotation.x,LP.ax,k);o.armR.rotation.z=lerp(o.armR.rotation.z,LP.az-bp,k);if(kk>0){o.armR.rotation.z+=LGKICK.armZ*kk*S.kick.s;o.armR.rotation.x+=LGKICK.armX*kk*S.kick.s;}   // hand flips up from the recoil
-        const ht=(L[16]||0)/100,hs=ht*ht*0.11*k;if(hs>0.002){const t=now;o.armR.rotation.x+=hs*(Math.sin(t/21)+0.6*Math.sin(t/13.7));o.armR.rotation.z+=hs*(Math.sin(t/17.3)+0.6*Math.sin(t/29));}
-        o.armR.quaternion.premultiply(_lgLeanUndo.copy(o.b.quaternion).invert().multiply(_lgLeanBase));}
+      if(o.armR){o.armR.rotation.x=lerp(o.armR.rotation.x,LP.ax,k);o.armR.rotation.y=lerp(o.armR.rotation.y,0,k);o.armR.rotation.z=lerp(o.armR.rotation.z,LP.az-bp,k);   // y reset: last frame's aim turn must not build up
+        o.armR.quaternion.premultiply(_lgLeanUndo.copy(o.b.quaternion).invert().multiply(_lgLeanBase));
+        lgArmAim(o,ba,bp,k*LP.aim);   // hand on the real beam line (user 2026-12-07: BA arm spread out sideways, not pointing forward)
+        let kx=0,kz=0;if(kk>0){kz+=LGKICK.armZ*kk*S.kick.s;kx+=LGKICK.armX*kk*S.kick.s;}   // hand flips up from the recoil
+        const ht=(L[16]||0)/100,hs=ht*ht*0.11*k;if(hs>0.002){const t=now;kx+=hs*(Math.sin(t/21)+0.6*Math.sin(t/13.7));kz+=hs*(Math.sin(t/17.3)+0.6*Math.sin(t/29));}
+        if(kx||kz)o.armR.quaternion.multiply(_lgAimQ.setFromEuler(_lgAimE.set(kx,0,kz)));}
       o.b.updateWorldMatrix(true,true);}
     o.lgHeadYaw=k>0.01?LGPOSE.head*k:0;}
   if(o.tip){o.tip.getWorldPosition(_lgW);}else _lgW.copy(o.g.position).add(new THREE.Vector3(0,1.4,0));

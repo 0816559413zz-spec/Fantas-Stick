@@ -792,12 +792,12 @@ function stormFX(o,p,pz,now,dt){
       if(used&&o.stFx){o.stFx.k=0.6;if(o.stFx.P)o.stFx.P.k=0.6;}}
     else if(o.stFx){fxStop(o.stFx);o.stFx=null;}
     const dn=f&2&&f&32?fxLoopName('stsh_dash'):null;
-    if(dn){if(!o.stDFx)o.stDFx=fxPlay(dn,{x:p.x,y:p.y,h:pz,follow:p.id,aim:false});if(p.ds){if(!o.stDFx2)o.stDFx2=fxPlay(dn,{x:p.x,y:p.y,h:pz,follow:p.id,aim:false,s:1.08});}else if(o.stDFx2){fxStop(o.stDFx2);o.stDFx2=null;}}
+    if(dn){if(!o.stDFx)o.stDFx=fxPlay(dn,{x:p.x,y:p.y,h:pz,follow:p.id,aim:false});if(p.ds&&!p.d2){if(!o.stDFx2)o.stDFx2=fxPlay(dn,{x:p.x,y:p.y,h:pz,follow:p.id,aim:false,s:1.08});}else if(o.stDFx2){fxStop(o.stDFx2);o.stDFx2=null;}}
     else{if(o.stDFx){fxStop(o.stDFx);o.stDFx=null;}if(o.stDFx2){fxStop(o.stDFx2);o.stDFx2=null;}}
-    if(f&2){o.shield.visible=false;LREQ.push({x:tx(p.x),y:pz+1.2,z:tz(p.y),col:'#ffd23a',int:(used?0.7:1.4)+(p.ds&&!used?1:0)+(STHIT[p.id]&&now-STHIT[p.id][0]<300?0.8:0),dist:8});}}
+    if(f&2){o.shield.visible=false;LREQ.push({x:tx(p.x),y:pz+1.2,z:tz(p.y),col:'#ffd23a',int:(used?0.7:1.4)+(p.ds&&!p.d2&&!used?1:0)+(STHIT[p.id]&&now-STHIT[p.id][0]<300?0.8:0),dist:8});}}
   if(o.stG)o.stG.visible=false;
   // Dash: สายฟ้าหนาหุ้มตัว + เงาติดตา + ร่องสายฟ้าแตกกิ่งที่จางเร็ว
-  if(p.ds){const pv=o.dPrev||[p.x,p.y];
+  if(p.ds&&!p.d2){const pv=o.dPrev||[p.x,p.y];
     {const a1=rnd(0,6.283),q=shellPt(p.x,p.y,pz+0.3,20,a1,rnd(-0.3,0.3)),q2=shellPt(p.x,p.y,pz+2,20,a1+rnd(2,4),rnd(-0.3,0.3));(god?tboltB:tbolt)(q[0],q[1],q[2],q2[0],q2[1],q2[2],0.06,0,0.08).gk=0.4;}   // ผู้ใช้ 2026-11-12: สายฟ้าหุ้มตัวน้อยลง ไม่รวมกันเป็นก้อนขาว
     if(Math.hypot(p.x-pv[0],p.y-pv[1])>4)(god?tboltB:tbolt)(pv[0],pv[1],pz+1+rnd(-0.4,0.4),p.x,p.y,pz+1+rnd(-0.4,0.4),0.22,0,0.1,2).gk=0.6;
     if(!o.dFl||now-o.dFl>60){o.dFl=now;FX.flashSprite(p.x,p.y,pz+1.1,(god?'#38dfff':'#ffd23a'),0.32,1.0,0.1,1.2);}   // ผู้ใช้ 2026-11-12: เดิมสร้างแฟลช 1.9 ทุกเฟรม ซ้อนกันเป็นลูกแสงขาวบังตัว

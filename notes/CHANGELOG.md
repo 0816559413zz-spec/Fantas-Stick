@@ -1,5 +1,10 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-07 — Faster game pace: walking is 20% faster, jumps reach the same height but land sooner, and the Dash cooldown is 1.5 s (was 2 s).
+- 2026-12-07 — Dash has no effects any more (no sparks, fire or lightning), just the sound.
+- 2026-12-07 — Earth Mud Swamp: reaches ~20 m, slows by 25% (was 40%); enemies in the mud still can't jump but can Dash, 40% shorter. New look: a mud wave rolls out from the hands.
+- 2026-12-07 — Earth Stone Mark: stomp sends a fast line of rock spikes along the ground (45 m); the first enemy hit is skewered by a big spike for 30 damage and a 0.5 s stun. The mark is gone.
+- 2026-12-07 — Radiance: basic attack arm points along the beam; walking sideways keeps the chest upright.
 - 2026-12-07 — Walking sideways or diagonally no longer tilts the upper body; the chest stays upright and keeps facing where you aim.
 - 2026-12-07 — Team Deathmatch bots now spread out into left, middle and right lanes for a while, then regroup into one big fight, and switch it up again.
 - 2026-12-07 — Bots now find their way around walls on every built map (on Hall Arena one team used to stay stuck behind the low wall at its spawn).

@@ -15,7 +15,7 @@ PATHS[EARTH].vn={sh:'โล่ Stand • HP',shDelay:'โล่ • เริ่
   cbHold:'หมัดชาร์จ • กดค้างกี่วิเริ่มชาร์จ',cbCharge:'หมัดชาร์จ • ชาร์จ (วิ)',cbDmg:'หมัดชาร์จ • ดาเมจตรง',cbR:'เศษหมัดชาร์จ • ระยะ',cbShardDmg:'เศษหมัดชาร์จ • ดาเมจต่อเป้า',cbStun:'หมัดชาร์จ • สตัน (วิ)',cbCd:'หมัดชาร์จ • คูลดาวน์ (วิ)',cbSlow:'หมัดชาร์จ • ความเร็วเดินตอนชาร์จ (เท่า)',
   rampT:'Rampage • วิ่งนาน (วิ)',rampSp:'Rampage • ความเร็ว',rampDmg:'Rampage • ชนดาเมจ',rampStun:'Rampage • ชนสตัน (วิ)',rampKnock:'Rampage • ชนกระเด็น',rampCd:'Rampage • คูลดาวน์ (วิ)',slamR:'Rampage จบ • รัศมีทุบ',slamDmg:'Rampage จบ • ดาเมจ',slamStun:'Rampage จบ • สตัน (วิ)',
   boostDist:'Rock Boost • ระยะ',boostR:'Rock Boost • รัศมีผลัก',boostKnock:'Rock Boost • แรงผลัก',boostCd:'Rock Boost • คูลดาวน์ (วิ)',env:'ทุกสกิล • ตัวคูณพังบ้าน/ของ'};
-Object.assign(PDEF,{esrock:{spd:1100,r:30,dmg:30,life:0.6,col:'#c9a36a'},erock:{spd:1250,r:9,dmg:15,life:0.62,col:'#c9a36a'},ekr:{spd:1800,r:20,dmg:20,life:0.3,col:'#c9a36a'},eslab:{spd:1800,r:24,dmg:25,life:0.39,col:'#d8b47a'}});
+Object.assign(PDEF,{esrock:{spd:1100,r:30,dmg:30,life:0.6,col:'#c9a36a'},erock:{spd:2600,r:9,dmg:15,life:0.3,col:'#c9a36a'},ekr:{spd:1800,r:20,dmg:20,life:0.3,col:'#c9a36a'},eslab:{spd:1800,r:24,dmg:25,life:0.39,col:'#d8b47a'}});
 Object.assign(PDEF,{
   efist:{spd:1150,r:13,col:'#b69160'},
   efistc:{spd:1380,r:27,col:'#d2a970'},
@@ -57,7 +57,7 @@ function eKill(w,quiet){if(w.dead)return;w.dead=1;if(!quiet)emit({k:'efx',z:'ebr
 
 // ---------- ทุกเฟรมของผู้เล่นสายดิน (เรียกจาก updatePlayer หลังส่วนโล่) ----------
 function earthTick(p,dt){
-  earthRampAimTick(p,dt);
+  earthRampAimTick(p,dt);earthSpikeLineTick(p,dt);
   if(p.ehp===undefined)p.ehp=ERV.sh;
   if(p.stdB>0){p.stdB-=dt;if(p.stdB<=0){p.stdB=0;p.ehp=ERV.sh;emit({k:'efx',z:'estdon',x:p.x,y:p.y,h:p.z,id:p.id});}}
   if(p.shieldOn)p.eShT=0;else{p.eShT=(p.eShT||0)+dt;if(p.eShT>=ERV.shDelay&&!(p.stdB>0))p.ehp=Math.min(ERV.sh,p.ehp+ERV.shRegen*dt);}
@@ -88,14 +88,14 @@ function earthSpd(p){return p.aug?AUGER.v.slow:p.ecb?ERV.cbSlow:p.wr?(p.wr.ph===
 function earthShHit(p,amt){p.ehp=(p.ehp===undefined?ERV.sh:p.ehp)-amt;p.shBlk=(p.shBlk|0)+1;if(p.ehp<=0)earthBreak(p);else p.shieldE=p.ehp/ERV.sh*100;}
 function earthBreak(p){p.ehp=0;p.stdB=ERV.standOff;p.shieldOn=false;p.shieldE=0;p.crush=null;if(p.ecb){p.ecb=null;emit({k:'efx',z:'ecboff',x:p.x,y:p.y,h:p.z,id:p.id});}if(p.tec)p.tec.ok=false;if(p.ramp)earthRampEnd(p,true);
   emit({k:'efx',z:'estdbreak',x:p.x,y:p.y,h:p.z+1.3,id:p.id});}
-function earthReset(p){p.erRl=0;p.erk=EROCK.max;p.erBar=null;p.ehp=ERV.sh;p.stdB=0;p.eShT=0;p.epn=null;p.esb=null;p.aug=null;p.ramp=null;p.crush=null;p.ecb=null;p.ecbCd=0;p.eHold=0;p.mudT=0;p.eRamp=null;p.esurf=null;p.eFlip=0;p.eLand=0;if(p.wr)earthWrathEnd(p);}
+function earthReset(p){p.esl=null;p.esm=null;p.erRl=0;p.erk=EROCK.max;p.erBar=null;p.ehp=ERV.sh;p.stdB=0;p.eShT=0;p.epn=null;p.esb=null;p.aug=null;p.ramp=null;p.crush=null;p.ecb=null;p.ecbCd=0;p.eHold=0;p.mudT=0;p.eRamp=null;p.esurf=null;p.eFlip=0;p.eLand=0;if(p.wr)earthWrathEnd(p);}
 
 // ---------- ท่าพื้นฐาน (คลิกซ้าย) ----------
 // BA (user 2026-11-24): no Stand. A ring of rocks floats behind the back; each shot throws one (splash), the ring refills
 // one rock at a time. Hold = keep throwing every `rate` s while rocks last. No charged attack any more.
 // user 2026-12-02: 9 rocks • not shooting = +1 rock every `regen` s • ring empty = reload (open-hand pull-up) refills all in `reload` s,
 // can walk/Dash/cast meanwhile but not throw • right click = fan of 3 rocks (inaccurate) from the ring, 15 each, no ragdoll
-const EROCK={max:9,rate:0.5,regen:0.5,reload:1.5,splash:34,dmg:15,fan:{n:3,cd:0.75,spread:0.15,jit:0.07}};
+const EROCK={max:9,rate:0.5,regen:0.5,reload:1.5,splash:34,dmg:15,pull:0.12,fan:{n:3,cd:0.75,spread:0.018,jit:0,side:5}};   // pull: rock flies from the ring into the hand first, then leaves the hand (user 2026-12-07: rocks out of the back read confusing) • fan = tight straight volley (user: right click much more accurate)
 function earthRockTick(p,dt){if(p.erk===undefined)p.erk=EROCK.max;
   if(p.erRl>0){p.erRl-=dt;p.erk=p.erRl<=0?EROCK.max:EROCK.max*(1-p.erRl/EROCK.reload);if(p.erRl<=0){p.erRl=0;p.erRlEnd=G.time+0.3;}return;}   // reload fills the ring gradually • then 0.3 s for the fist-to-chest pull
   if(p.erk>=EROCK.max||p.erBar)return;const fast=p.erkFast>G.time;
@@ -103,27 +103,29 @@ function earthRockTick(p,dt){if(p.erk===undefined)p.erk=EROCK.max;
 function earthRockUsed(p){p.erkShot=G.time;if(p.erk<1){p.erk=0;p.erRl=EROCK.reload;emit({k:'efx',z:'erreload',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});emit({k:'sk',id:p.id,s:'erreload'});}}
 // right click: the free hand pushes forward (3 poses in turn) and up to 3 rocks fly out of the ring behind the back in a loose fan
 function earthRockFan(p,setCd){const F=EROCK.fan,n=Math.min(F.n,Math.floor(p.erk)),a=p.ang,c=Math.cos(a),s=Math.sin(a),pose=p.erPush=((p.erPush|0)+1)%3;
-  p.erk-=n;p.erRc=G.time+F.cd;setCd('basic',EROCK.rate);
-  for(let i=0;i<n;i++){const side=n===1?0:i/(n-1)*2-1,off=side*F.spread+(Math.random()-0.5)*2*F.jit;
-    const pr=shoot(p,'erock',{sp:'erockb',hand:1,quiet:1});if(!pr)continue;
-    const cc=Math.cos(off),sn=Math.sin(off),vx=pr.vx;pr.vx=vx*cc-pr.vy*sn;pr.vy=vx*sn+pr.vy*cc;pr.vh+=(Math.random()-0.5)*2.4;
-    pr.x=p.x-c*8-s*side*13;pr.y=p.y-s*8+c*side*13;pr.h=p.z+1.5+0.3*(1-Math.abs(side));pr.life+=0.08;}
-  emit({k:'efx',z:'erockfan',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(a*100)/100,n:pose,id:p.id});emit({k:'sk',id:p.id,s:'erpush'+pose});
+  p.erk-=n;p.erRc=G.time+F.cd;setCd('basic',EROCK.rate);p.erPend={t:G.time+EROCK.pull,n,fan:1};
+  emit({k:'efx',z:'erockfan',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(a*100)/100,n:pose,c:n,id:p.id});emit({k:'sk',id:p.id,s:'erpush'+pose});
   earthRockUsed(p);}
+// pending throw (after the ring → hand pull): BA = 1 rock from the right hand • fan = n rocks side by side from the free (left) hand, straight at the crosshair
+function earthRockRelease(p){const P=p.erPend;if(!P||G.time<P.t)return;p.erPend=null;if(!p.alive||p.downed)return;
+  const F=EROCK.fan,a=p.ang,rx=-Math.sin(a),ry=Math.cos(a);
+  for(let i=0;i<P.n;i++){const side=P.n===1?0:i/(P.n-1)*2-1,pr=shoot(p,'erock',{sp:'erockb',hand:1,quiet:P.fan||i?1:0});if(!pr)continue;
+    if(P.fan){const off=side*F.spread+(Math.random()-0.5)*2*F.jit,cc=Math.cos(off),sn=Math.sin(off),vx=pr.vx;pr.vx=vx*cc-pr.vy*sn;pr.vy=vx*sn+pr.vy*cc;
+      pr.x+=rx*(-18+side*F.side);pr.y+=ry*(-18+side*F.side);}}}   // left hand = 18 px left of the right-hand spawn
 function earthRockSplash(pr){if(pr.splashed)return;pr.splashed=1;const o=G.players[pr.owner];if(!o)return;
   for(const t of foesIn(o.team,pr.x,pr.y,EROCK.splash,pr.h+3,pr.h-3)){const z=t.isE?(t.h||0):(t.z||0);if(Math.abs(z+1-pr.h)<2.6&&aoeHit(o,t,EROCK.dmg))earthStoneHit(t);}
   damageEnv(pr.x,pr.y,EROCK.splash,6*ERV.env,pr.owner,'rock',Math.max(0.3,pr.h));
   emit({k:'efx',z:'erockboom',x:Math.round(pr.x),y:Math.round(pr.y),h:Math.round(pr.h*10)/10});}
 SPELLS.erockb={hit(pr){earthRockSplash(pr);}};
 function earthBasic(p,inp,dt,setCd){
-  const prev=p.eFirePrv;p.eFirePrv=inp.fire;earthRockTick(p,dt);earthBarrageTick(p,dt);if(p.esurf||p.erBar||p.esm||p.esmPost>G.time)return;
+  const prev=p.eFirePrv;p.eFirePrv=inp.fire;earthRockTick(p,dt);earthBarrageTick(p,dt);earthRockRelease(p);if(p.esurf||p.erBar||p.esm||p.esmPost>G.time)return;
   if(p.rmpAim){p.eRcLock=1;return;}if(p.rmpNoFire){if(inp.fire)return;p.rmpNoFire=0;}   // Rampart placing click must not punch
   if(p.eRcLock&&!inp.sh)p.eRcLock=0;   // right click that cancelled Rampart must be released first
   if(p.aug||p.ramp||p.ecb)return;
   if(p.wr){if(p.wr.ph==='aim'&&p.wr.t>=WRATH_READY_T&&inp.fire&&!prev)earthPillarThrow(p);return;}
   if(p.erRl>0||p.erRlEnd>G.time)return;   // reloading (and the fist pull right after): no throwing
   if(inp.sh&&!p.eRcLock&&p.cd.basic<=0&&!(p.erRc>G.time)&&p.erk>=1){earthRockFan(p,setCd);return;}
-  if(inp.fire&&p.cd.basic<=0&&p.erk>=1){p.erk-=1;const slot=Math.floor(p.erk);shoot(p,'erock',{sp:'erockb',hand:1});setCd('basic',EROCK.rate);
+  if(inp.fire&&p.cd.basic<=0&&p.erk>=1){p.erk-=1;const slot=Math.floor(p.erk);p.erPend={t:G.time+EROCK.pull,n:1};setCd('basic',EROCK.rate);
     emit({k:'efx',z:'erockthrow',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n:slot,id:p.id});emit({k:'sk',id:p.id,s:'erockthrow'});earthRockUsed(p);}
   return;
   // (old Stand punch / charged slam below kept dormant)
@@ -175,11 +177,11 @@ function earthDash(p,inp,pr,dt,setCd){
       shoot(p,'ekr',{sp:'ekickrock',dmg:K.dmg,quiet:1,h:p.z+0.6,life:K.range/PDEF.ekr.spd});
       emit({k:'efx',z:'ekick',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(a*100)/100,id:p.id});emit({k:'sk',id:p.id,s:'ekick'});}
     if(!air&&inp.dh&&!(p.eLaunchCd>G.time)&&!(p.mudT>0)&&!(p.stun>0)){p.eLH=(p.eLH||0)+dt;
-      if(p.eLH>=K.hold){p.eLH=0;p.eLaunchCd=G.time+K.cdUp;p.vz=K.v0;p.eLB=K.boost;p.jumpAir=true;p.z+=0.05;
+      if(p.eLH>=K.hold){p.eLH=0;p.eLaunchCd=G.time+K.cdUp;p.vz=K.v0*Math.sqrt(PLAY.gk);p.eLB=K.boost;p.jumpAir=true;p.z+=0.05;
         for(const t of foesIn(p.team,p.x,p.y,K.upR,p.z+3,p.z-1.5))knock(t,p.x,p.y,K.upKnock);
         emit({k:'efx',z:'elaunch',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});}}
     else p.eLH=0;
-    if(p.eLB>0){p.eLB=Math.max(0,p.eLB-dt);const k=1-p.eLB/K.boost;p.vz=K.v0+(K.launch-K.v0)*k*k;p.jumpAir=true;}
+    if(p.eLB>0){p.eLB=Math.max(0,p.eLB-dt);const k=1-p.eLB/K.boost;p.vz=(K.v0+(K.launch-K.v0)*k*k)*Math.sqrt(PLAY.gk);p.jumpAir=true;}
     const r=Math.max(0,(p.eKickCd||0)-G.time);p.cd.dodge=r;p.cdMax.dodge=K.cd;}
   return false;
   // (old Stand Rampage / Rock Boost below kept dormant)
@@ -210,35 +212,42 @@ function earthStoneAim(p,range=60,origin=2){
 const STONEB={v:{delay:0.45,knock:1800,wallDmg:20,wallStun:1,env:40}};
 // ---------- สกิล 1: Stone Mark — ชาร์จไม้สั้น ๆ แล้วยิงเส้นสเปลหัก ๆ ถึงทันที (ไม่ใช่กระสุน) มาร์คศัตรูคนแรก ไม่มีดาเมจ
 // ศัตรูที่โดนมาร์ค: หินทุกก้อนที่โดน (BA วงหิน / Stone Barrage / หินถีบ) เกาะตัว 1 ชั้น (ชั้นละ 4 วิ) • ครบ 5 = กลายเป็นหินทั้งตัว 1 วิ แล้วมาร์คหาย
-const SMARK=defSpell(EARTH,{id:'stonemark',v:{charge:0.8,post:0.35,len:900,w:18,mark:6,win:4,need:5,stone:1},
-  vn:{charge:'ชาร์จก่อนยิง (วิ)',len:'ระยะ',w:'กว้างเส้น',mark:'มาร์คอยู่ (วิ)',win:'หินแต่ละชั้นอยู่ (วิ)',need:'ชั้นที่กลายเป็นหิน',stone:'กลายเป็นหิน (วิ)'},
-  role:'control',n:'Stone Mark',ic:'🪨',cd:8,d:'ชาร์จไม้ 0.8 วิ แล้วยิงเส้นสเปลหัก ๆ ถึงทันที ระยะ 900 มาร์คศัตรูคนแรก 6 วิ (ไม่มีดาเมจ)',fx:'ศัตรูที่โดนมาร์ค: หินที่ปาโดนเกาะตัวทีละชั้น (ชั้นละ 4 วิ) • ครบ 5 ชั้น = กลายเป็นหินทั้งตัว ขยับไม่ได้ 1 วิ แล้วมาร์คหาย',
-  cast(p,S){if(p.aug||p.ramp||p.wr||p.esm||p.esurf)return false;const c=p.esm={at:G.time};
+// v2 (user 2026-12-07): Stone Spike Line — stomp one foot, a line of small sharp rock spikes runs forward along the ground
+// (spd px/s, up to len) until it reaches the first enemy, then a big sharp spike erupts under them: dmg + stun. No mark any more
+// (earthStoneHit / petrify below stay for old snapshots but nothing marks now). Stops at walls / big steps. No ragdoll (user).
+const SMARK=defSpell(EARTH,{id:'stonemark',v:{wind:0.42,spd:1200,len:900,w:22,dmg:30,stun:0.5,post:0.3,step:1.6},
+  vn:{wind:'ยกเท้า → กระทืบ (วิ)',spd:'เส้นหินวิ่ง (px/วิ)',len:'ระยะ',w:'กว้างเส้น (ชนคน)',dmg:'ดาเมจ',stun:'มึน (วิ)',post:'ค้างหลังกระทืบ (วิ)',step:'พื้นสูงขึ้นเกินนี้ (ม.) = ชนกำแพงหยุด'},
+  role:'control',n:'Stone Mark',ic:'🪨',cd:8,d:'กระทืบเท้า แล้วหนามหินวิ่งไปตามพื้นข้างหน้า 45 ม. เจอศัตรูคนแรก = หนามหินใหญ่แทงขึ้น ดาเมจ 30 มึน 0.5 วิ',fx:'หนามหินเล็ก ๆ ขึ้นตามทาง • ชนกำแพงหยุด',
+  cast(p,S){if(p.aug||p.ramp||p.wr||p.esm||p.esurf||p.esl)return false;const c=p.esm={at:G.time};
     emit({k:'efx',z:'esmc',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});
-    G.strikes.push({x:p.x,y:p.y,t:S.v.charge,fn(){if(p.esm!==c)return;p.esm=null;if(p.alive&&!p.downed)earthMarkFire(p);}});}});
-function earthMarkFire(p){const V=SMARK.v,h0=p.z+1.5,inp=p.inp||{},r=aimRay3(p,h0,V.len);let ex,ey,eh;
-  if(r){ex=r.x;ey=r.y;eh=r.h;}else{const ap=clamp(inp.ap||0,-1.5,1.5);ex=p.x+Math.cos(p.ang)*V.len;ey=p.y+Math.sin(p.ang)*V.len;eh=h0+Math.tan(ap)*V.len/20;}
-  const dx=ex-p.x,dy=ey-p.y,dh=(eh-h0)*20,L=Math.max(1,Math.hypot(dx,dy,dh));let best=null,bu=2;
-  for(const t of foesOf(p.team)){if(t.dead||t.alive===false||t.downed)continue;const tx0=t.x-p.x,ty0=t.y-p.y,tz0=(cH(t)-h0)*20,u=(tx0*dx+ty0*dy+tz0*dh)/(L*L);if(u<0||u>1||u>=bu)continue;
-    if(Math.hypot(tx0-dx*u,ty0-dy*u,tz0-dh*u)<=(t.r||PR)+V.w){bu=u;best=t;}}
-  if(best){ex=best.x;ey=best.y;eh=cH(best);best.stMk=G.time+V.mark;best.stnS=[];best.stSrc=p.id;}
-  p.esmPost=G.time+V.post;   // short recovery after the shot (no BA)
-  emit({k:'efx',z:'esmf',x:Math.round(p.x),y:Math.round(p.y),h:h0,x2:Math.round(ex),y2:Math.round(ey),h2:Math.round(eh*10)/10,hit:best?1:0,id:p.id});}
+    G.strikes.push({x:p.x,y:p.y,t:S.v.wind,fn(){if(p.esm!==c)return;p.esm=null;if(p.alive&&!p.downed)earthMarkFire(p);}});}});
+function earthMarkFire(p){const V=SMARK.v,a=p.ang,c=Math.cos(a),s=Math.sin(a),x=p.x+c*14,y=p.y+s*14,h=groundH(x,y,p.z);
+  p.esmK=((p.esmK|0)+1)%100;p.esl={x,y,a,d:0,h0:h,k:p.esmK};p.esmPost=G.time+V.post;
+  emit({k:'efx',z:'esmgo',x:Math.round(x),y:Math.round(y),h:Math.round(h*10)/10,a:Math.round(a*1000)/1000,s:V.spd,l:V.len,n:p.esmK,id:p.id});}
+// host: move the spike head along the ground in small steps; first foe near the head (on / near the floor) gets the big spike
+function earthSpikeLineTick(p,dt){const L=p.esl;if(!L)return;const V=SMARK.v,c=Math.cos(L.a),s=Math.sin(L.a);let go=V.spd*dt;
+  const end=(hx,hy,hh,hit)=>{p.esl=null;emit({k:'efx',z:'esmend',x:Math.round(hx),y:Math.round(hy),h:Math.round(hh*10)/10,hit:hit?1:0,n:L.k,id:p.id});};
+  while(go>0){const st=Math.min(16,go);go-=st;const nd=L.d+st,hx=L.x+c*nd,hy=L.y+s*nd,hh=groundH(hx,hy,L.h0+2);
+    if(hh-L.h0>V.step||hx<0||hy<0||hx>MW||hy>MH){end(L.x+c*L.d,L.y+s*L.d,L.h0,0);return;}   // wall / map edge
+    L.d=nd;L.h0=hh;
+    for(const t of foesOf(p.team)){if(t.dead||t.alive===false||t.downed)continue;if((t.z||0)-groundH(t.x,t.y,t.z)>3)continue;
+      if(Math.hypot(t.x-hx,t.y-hy)<=(t.r||PR)+V.w){damage(t,V.dmg,p.id,'proj',false,{angle:L.a});addStun(t,V.stun);end(t.x,t.y,groundH(t.x,t.y,t.z),1);return;}}
+    if(L.d>=V.len){end(hx,hy,hh,0);return;}}}
 // a stone hit on a marked foe adds one layer; `need` layers inside `win` s = petrified (stun) and the mark is used up
 function earthStoneHit(t){if(!(t.stMk>G.time)||!t.alive&&t.alive!==undefined)return;const V=SMARK.v;
   t.stnS=(t.stnS||[]).filter(x=>G.time-x<V.win);t.stnS.push(G.time);
   if(t.stnS.length>=V.need){t.stnS=[];t.stMk=0;addStun(t,V.stone);t.stoneT=G.time+Math.max(0.3,t.stun||V.stone);
     emit({k:'efx',z:'epetrify',x:Math.round(t.x),y:Math.round(t.y),h:cH(t)});}}
 // snapshot: 0 none • 1+layers while marked • +10 while petrified
-function earthStoneSnap(t){const m=t.stMk>G.time,s=t.stoneT>G.time;if(!m&&!s)return 0;return (m?1+(t.stnS||[]).filter(x=>G.time-x<SMARK.v.win).length:0)+(s?10:0);}
+function earthStoneSnap(t){const m=t.stMk>G.time,s=t.stoneT>G.time;if(!m&&!s)return 0;return (m?1+(t.stnS||[]).filter(x=>G.time-x<(SMARK.v.win||4)).length:0)+(s?10:0);}
 
 // ---------- สกิล 2: Mud Swamp ----------
-// TDM rework (user 2026-12-04): crouch, slap the ground, mud spreads forward as a soft cone (no aim point) • no damage, slow 40%, no Dash/jump
-const MUDS=defSpell(EARTH,{id:'mudswamp',v:{len:280,ang:0.3,warn:0.38,time:5,slow:0.6},vn:{len:'สามเหลี่ยม • ยาว',ang:'สามเหลี่ยม • ครึ่งมุม (เรเดียน)',warn:'ก้มตบพื้น (วิ)',time:'อยู่นาน (วิ)',slow:'ศัตรู • ความเร็ว (เท่า)'},role:'control',n:'Mud Swamp',ic:'🟤',cd:12,d:'ก้มตบพื้น โคลนแผ่เป็นสามเหลี่ยมขอบโค้งไปข้างหน้า ยาว ~14 ม. ปลายกว้าง ~9 ม. อยู่ 5 วิ (โดนเฉพาะศัตรู)',fx:'ศัตรูในโคลน: ช้าลง 40% ใช้ Dash/กระโดดไม่ได้ ขาจมโคลน • ไม่มีดาเมจ',
+// TDM rework (user 2026-12-04): crouch, slap the ground, mud spreads forward as a soft cone (no aim point) • no damage • 2026-12-07: 20 m long, slow 25%, Dash 40% shorter, no jump
+const MUDS=defSpell(EARTH,{id:'mudswamp',v:{len:400,ang:0.3,warn:0.38,time:5,slow:0.75,dash:0.6},vn:{len:'สามเหลี่ยม • ยาว',ang:'สามเหลี่ยม • ครึ่งมุม (เรเดียน)',warn:'ก้มตบพื้น (วิ)',time:'อยู่นาน (วิ)',slow:'ศัตรู • ความเร็ว (เท่า)'},role:'control',n:'Mud Swamp',ic:'🟤',cd:12,d:'ตบพื้น คลื่นโคลนแผ่ไปข้างหน้า ยาว ~20 ม. ปลายกว้าง ~12 ม. อยู่ 5 วิ • ศัตรูในโคลน ช้าลง 25% กระโดดไม่ได้ Dash ได้แต่ระยะสั้นลง 40%',fx:'ศัตรูในโคลน: ช้าลง 40% ใช้ Dash/กระโดดไม่ได้ ขาจมโคลน • ไม่มีดาเมจ',
   cast(p,S){if(p.aug||p.ramp||p.esurf||p.wr)return false;const V=S.v,a=p.ang,x=p.x,y=p.y,mh=groundH(x,y,p.z);
 
     G.strikes.push({x,y,t:V.warn,fn(){emit({k:'efx',z:'emudcone',x:Math.round(x),y:Math.round(y),h:mh,a:Math.round(a*100)/100,r:V.len,n:V.ang,t:V.time,id:p.id});
-      addZone({x,y,h:mh,r:V.len+PR,t:V.time,tick:0.15,owner:p.id,team:p.team,kind:'mudc',hit(t){if(!earthInCone(t,x,y,a,V.len,V.ang))return;addSlow(t,V.slow,0.3);t.mudT=Math.max(t.mudT||0,0.3);}});}});}});
+      addZone({x,y,h:mh,r:V.len+PR,t:V.time,tick:0.15,owner:p.id,team:p.team,kind:'mudc',hit(t){if(!earthInCone(t,x,y,a,V.len,V.ang))return;addSlow(t,V.slow,0.3);t.mudD=Math.max(t.mudD||0,0.3);}});}});}});   // user 2026-12-07: Dash allowed but 40% shorter (mudD, js/09-dash2) • still no jump
 // target inside the triangle (apex at the hands, straight-ish far edge • edge counts the body radius)
 function earthInCone(t,x,y,a,len,ang){const dx=t.x-x,dy=t.y-y,c=Math.cos(a),s=Math.sin(a),u=dx*c+dy*s,w=-dx*s+dy*c,r=t.r||PR;
   if(u<-r||u>len+r)return false;return Math.abs(w)<=Math.max(0,u)*Math.tan(ang)+40+r;}
@@ -255,9 +264,10 @@ const BARRAGE=defSpell(EARTH,{id:'stonebarrage',v:{gap:0.045,spread:0.09,wob:1.6
     emit({k:'efx',z:'erockbar',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n,id:p.id});}});
 function earthBarrageTick(p,dt){const B=p.erBar;if(!B)return;B.t-=dt;
   if(B.left>0&&B.t<=0){B.t=BARRAGE.v.gap;B.left--;p.erk=Math.max(0,(p.erk||0)-1);const V=BARRAGE.v,off=(Math.random()-0.5)*2*V.spread;
-    const pr=shoot(p,'erock',{sp:'erockb',hand:1,quiet:1});
-    if(pr){const c=Math.cos(off),n=Math.sin(off),vx=pr.vx;pr.vx=vx*c-pr.vy*n;pr.vy=vx*n+pr.vy*c;pr.wob=V.wob*(0.6+0.8*Math.random());pr.wf=9+Math.random()*6;pr.wp=Math.random()*6.28;pr.vh+=(Math.random()-0.5)*3;}
-    emit({k:'efx',z:'erockthrow',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n:Math.floor(p.erk),id:p.id});}
+    const pr=shoot(p,'erock',{sp:'erockb',hand:1,quiet:1}),lh=B.left%2;   // alternate hands (CANIM.stonebarrage punches right/left in turn)
+    if(pr){const c=Math.cos(off),n=Math.sin(off),vx=pr.vx;pr.vx=vx*c-pr.vy*n;pr.vy=vx*n+pr.vy*c;pr.wob=V.wob*(0.6+0.8*Math.random());pr.wf=9+Math.random()*6;pr.wp=Math.random()*6.28;pr.vh+=(Math.random()-0.5)*3;
+      if(lh){const rx=-Math.sin(p.ang),ry=Math.cos(p.ang);pr.x-=rx*18;pr.y-=ry*18;}}
+    emit({k:'efx',z:'erockthrow',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n:Math.floor(p.erk),b:1,lh,id:p.id});}
   if(B.left<=0){p.erBar=null;p.erkFast=G.time+BARRAGE.v.refill;}}
 function earthCrush(p){const T=p.tec;p.crush=null;if(!T)return;
   const W=T.ids.map(id=>(G.eso||[]).find(q=>q.id===id&&!q.dead)).filter(Boolean);if(!W.length){emit({k:'efx',z:'ecrushno',x:p.x,y:p.y,h:p.z+2,id:p.id});return;}
@@ -287,7 +297,7 @@ const ISLE=({id:'terraisle',v:{range:600,r:72,h0:1.25,hMax:6.5,acc:34,vMax:15,hp
 // ---------- สกิล 4: Rock Surf (TDM rework, user 2026-12-04) — replaces Terra Isle in the same slot ----------
 // A stone slab pops under the feet, we ride it like a surfboard and charge where we aim (free 3D steering, up/down too).
 // Hits the first enemy: damage + medium ragdoll, slab breaks, we hop off. Wall / time out = slab breaks.
-const ESURF=defSpell(EARTH,{id:'rocksurf',v:{throwSpd:1100,throwRange:650,throwDmg:30,flipUp:6.5,flipBack:380,up:0.25,t:1,spd:300,turn:6,pitch:0.7,hMax:8,dmg:30,hitR:26,rag:{time:1,up:1.5,push:350},hop:7,env:20},
+const ESURF=defSpell(EARTH,{id:'rocksurf',v:{throwSpd:1100,throwRange:650,throwDmg:30,flipUp:6.5,flipBack:380,up:0.25,t:4,spd:300,turn:6,pitch:0.7,hMax:8,dmg:30,hitR:26,rag:{time:1,up:1.5,push:350},hop:7,env:20},
   vn:{throwSpd:'กดซ้ำ • หินพุ่ง ความเร็ว',throwRange:'กดซ้ำ • หินพุ่ง ระยะ',throwDmg:'กดซ้ำ • หินพุ่ง ดาเมจ',flipUp:'กดซ้ำ • ตีลังกา แรงขึ้น',flipBack:'กดซ้ำ • ตีลังกา แรงถอย',up:'แผ่นหินโผล่ (วิ)',t:'ขี่นาน (วิ)',spd:'ความเร็ว',turn:'เลี้ยวไว',pitch:'เงย/ก้มสุด (เรเดียน)',hMax:'สูงสุดจากพื้น (ม.)',dmg:'ชน • ดาเมจ',hitR:'ชน • ระยะ',hop:'กระโดดลงหลังชน'},
   role:'mobility',n:'Rock Surf',ic:'🏄',cd:12,d:'แผ่นหินโผล่ใต้เท้า ขี่แบบโต้คลื่นพุ่งไปทางที่เล็ง 1 วิ (~15 ม.) เลี้ยวได้อิสระ ขึ้นลงได้ • ชนศัตรูคนแรก = 30 ดาเมจ ตัวปลิว 1 วิ แผ่นหินแตก เรากระโดดลง • กดซ้ำระหว่างขี่ = เตะหินพุ่งออกไป (30 ดาเมจ ตัวปลิว) แล้วเราตีลังกาหลังลงมา',fx:'Ragdoll: 1 วิ • ลอย 1.5 ม. • ผลัก 350 (ทั้งชนและหินพุ่ง) • ชนกำแพง/หมดเวลา = แผ่นหินแตก • โดนสตันระหว่างขี่ = ตกลง',
   toggle(p){if(!p.esurf||p.esurf.ph!==1)return false;earthSurfThrow(p);return true;},   // press again while riding = launch the rock, backflip off
@@ -320,14 +330,14 @@ SPELLS.esurfrock={hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');earthStoneHit(t);la
 function earthSurfThrow(p){const S=p.esurf,V=ESURF.v,pr=shoot(p,'esrock',{sp:'esurfrock',dmg:V.throwDmg,quiet:1,life:V.throwRange/V.throwSpd,noImpact:1});
   if(pr){const d=earthSurfDir(p),hz=Math.hypot(d.x,d.y)||1,i=p.inp||{};pr.x=p.x;pr.y=p.y;pr.h=p.z+0.7;pr.vx=d.x/hz*V.throwSpd;pr.vy=d.y/hz*V.throwSpd;
     const dd=Math.hypot((i.ax??p.x)-p.x,(i.ay??p.y)-p.y);pr.vh=!p.bot&&dd>60&&Number.isFinite(i.ah)?clamp((i.ah-pr.h)/(dd/V.throwSpd),-V.throwSpd/40,V.throwSpd/40):0;}   // flies to the crosshair point now (same rule as normal shots), not along the ride
-  const fx=S.dx,fy=S.dy;earthSurfEnd(p,3);p.vz=V.flipUp;p.vx=-fx*V.flipBack;p.vy=-fy*V.flipBack;p.jumpAir=true;
-  const h=Math.max(0,p.z-groundH(p.x,p.y,p.z)),U=V.flipUp;p.eFlip=G.time;p.eFlipDur=U/31+Math.sqrt(2*(U*U/62+h)/19.5);}   // flip lasts the whole air time (jump gravity: 31 up, 19.5 down, js/11)
+  const fx=S.dx,fy=S.dy;earthSurfEnd(p,3);p.vz=V.flipUp*Math.sqrt(PLAY.gk);p.vx=-fx*V.flipBack;p.vy=-fy*V.flipBack;p.jumpAir=true;
+  const h=Math.max(0,p.z-groundH(p.x,p.y,p.z)),U=V.flipUp*Math.sqrt(PLAY.gk),gk=PLAY.gk;p.eFlip=G.time;p.eFlipDur=U/(31*gk)+Math.sqrt(2*(U*U/(62*gk)+h)/(19.5*gk));}   // flip lasts the whole air time (jump gravity: 31 up, 19.5 down, js/11)
 // backflip ends when we touch the ground → short landing crouch (visual only)
 function earthFlipTick(p){if(!p.eFlip)return;const el=G.time-p.eFlip,air=p.z>groundH(p.x,p.y,p.z)+0.05;
   if((!air&&el>0.2)||el>2.5||!p.alive){p.eFlip=0;p.eLand=G.time+0.45;emit({k:'efx',z:'eflipland',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});}}
 // why: 0 time / cancel • 1 hit someone (hop off) • 2 hit a wall • 3 launched the rock (backflip)
 function earthSurfEnd(p,why){if(!p.esurf)return;p.esurf=null;p.esurfWhy=why;p.dash=0;p.dashSp=0;
-  if(why===1){p.vz=ESURF.v.hop;p.vx=-Math.cos(p.ang)*120;p.vy=-Math.sin(p.ang)*120;p.jumpAir=true;}
+  if(why===1){p.vz=ESURF.v.hop*Math.sqrt(PLAY.gk);p.vx=-Math.cos(p.ang)*120;p.vy=-Math.sin(p.ang)*120;p.jumpAir=true;}
   emit({k:'efx',z:'esurfoff',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(p.ang*100)/100,n:why,id:p.id});}
 // isle tick: grow out of the ground to h0, then rise while anyone stands on top; top = walkable (groundH), body = solid
 function earthIsleTick(dt){if(!G.eso)return;const V=ISLE.v;
@@ -461,7 +471,7 @@ function updateEarth(dt){
   if(G.edust){for(const d of G.edust){d.t-=dt;   // ผู้ใช้ 2026-11-18: เมฆอยู่ 3 วิแล้วระเบิดหาย • ศัตรูที่อยู่ข้างในตอนระเบิดยังโดนบังตาจนครบเวลาเดิม คนเดินเข้าทีหลังไม่โดน
       if(!d.boom&&d.max-d.t>=DUSTB.v.cloud){d.boom=1;d.ids=plist().filter(t=>t.alive&&!t.downed&&t.team!==d.team&&Math.hypot(t.x-d.x,t.y-d.y)<d.r).map(t=>t.id);emit({k:'efx',z:'edustboom',x:Math.round(d.x),y:Math.round(d.y),h:0,r:d.r});}}
     G.edust=G.edust.filter(d=>d.t>0);}
-  for(const t of foesOf(-99)){if(t.mudT>0)t.mudT-=dt;
+  for(const t of foesOf(-99)){if(t.mudT>0)t.mudT-=dt;if(t.mudD>0)t.mudD-=dt;
     if(t.sbk>0){t.sbk-=dt;if((t.solN|0)>(t.sbkN|0)&&Math.hypot(t.vx||0,t.vy||0)>120){t.sbk=0;const o=G.players[t.sbkSrc];
       const angle=Math.atan2(t.vy,t.vx);t.vx=t.vy=0;
       if(o){o.baHit=0;damage(t,STONEB.v.wallDmg,o.id,'proj',false,{angle});}addStun(t,STONEB.v.wallStun);emit({k:'efx',z:'esbwall',x:Math.round(t.x),y:Math.round(t.y),h:cH(t)});}}}

@@ -18,8 +18,8 @@ const follow=(side,back,up,look=1.0)=>{const yaw=WD.yaw0;const fx=Math.cos(yaw),
   WD.camHook=c=>{const o=HL.o();if(!o)return;const P=simP();c.position.set(P.x+cam.rx*cam.side-cam.fx*cam.back,P.y+cam.up,P.z+cam.rz*cam.side-cam.fz*cam.back);c.lookAt(P.x,P.y+cam.look,P.z);};};
 const place=(x,y,z,yaw)=>{key(0,0,0,0);p.x=x;p.y=y;p.z=z||0;p.vz=0;p.vx=p.vy=0;p.mvx=p.mvy=0;p.ldg=null;p.ldgCd=0;p.dash=0;p.d2f=0;p.d2n=0;p.d2cd=0;p.cd.dodge=0;
   HL.aim(yaw,0.02);WD.yaw0=yaw;HL.step(40);};
-const clip=(name,n,fn)=>{const fr=[];for(let i=0;i<n;i++){fn(i);HL.step(2);fr.push(HL.snap(440));}
-  fr.forEach((c,i)=>{images['motion_'+PRE+'_'+name+'_'+String(i).padStart(3,'0')]=c.toDataURL('image/jpeg',.84);});log[name]={n,end:[Math.round(p.x),Math.round(p.y),Math.round(p.z*100)/100]};};
+const clip=(name,n,fn)=>{const fr=[];let zMax=0,z0=p.z;for(let i=0;i<n;i++){fn(i);HL.step(2);zMax=Math.max(zMax,p.z-z0);fr.push(HL.snap(440));}
+  fr.forEach((c,i)=>{images['motion_'+PRE+'_'+name+'_'+String(i).padStart(3,'0')]=c.toDataURL('image/jpeg',.84);});log[name]={n,peak:Math.round(zMax*100)/100,end:[Math.round(p.x),Math.round(p.y),Math.round(p.z*100)/100]};};
 const S=Math.PI/2;
 // walking in the corridor x=17 m (sim 340), heading south (yaw +pi/2)
 if(ONLY.includes('walk')){place(340,300,0,S);follow(4.2,0,1.2);clip('walk',50,i=>key(i<34?1:0,0,0,0));}

@@ -40,7 +40,7 @@ function botFireCanSnap(p){
 }
 // จะกดสกิล id ตอนนี้ไหม • tg = เป้า • d = ระยะ
 function botWant(p,id,tg,d){
-  const M=botMem(p),hp=p.hp/p.maxHp,st=(p.lst|0),stuck=tg.stun>0||tg.root>0||tg.mudT>0||tg.frz>0||_bspd(tg)<90;
+  const M=botMem(p),hp=p.hp/p.maxHp,st=(p.lst|0),stuck=tg.stun>0||tg.root>0||tg.mudT>0||tg.mudD>0||tg.frz>0||_bspd(tg)<90;
   switch(id){
     // ---- ไฟ: ยืนไกล สะสมไฟ แล้วระเบิด • ไม่ว่องไว = โดนประชิดแล้วกระโดดหนี ----
     case 'kindle':if(d<240||hp<0.4&&d<420){M.away=0.35;return true;}return false;

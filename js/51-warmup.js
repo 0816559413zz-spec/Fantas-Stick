@@ -329,6 +329,7 @@ WARM.reg.earth=[
   ()=>{eChunks(WARM_X,WARM_Y,0.3,2,10,1,0.1);},   // เศษหิน (InstancedMesh + ลายหิน) — เดิมไม่ได้อุ่น → กด Dash ครั้งแรก compile shader ใหม่ เกมค้าง
   ()=>{for(const k of [0,1,2,3])eMakeSO([0,k,WARM_X,WARM_Y,WARM_X+200,WARM_Y,30,100]);earthMudZone({x:WARM_X,y:WARM_Y,r:100,t:0.2});},
   ()=>warmOutline(_eOlMat),
+  ()=>{earthMudCone({x:WARM_X,y:WARM_Y,a:0,r:120,n:0.3,t:0.4,h:0,warm:1});eSpike(WARM_X,WARM_Y,0,1,0.2,0.2,0,0.05,0.3,0.05);},   // Mud Swamp v3 (swamp + wave crest) + Stone Mark spikes: shReady hid them on the first cast
 ];
 // ---------- อุ่นฉากเกมระหว่างรอในห้อง (ผู้ใช้ 2026-10-23: "กระตุกตอนเริ่มแมตช์แรก" ~1.3 วิ) ----------
 // ห้องรอเริ่มวาดฉากของ hub — ฉากเกม (แผนที่ที่สร้างไว้แล้ว + ตัวละคร) ยังไม่เคยถูกวาดเลย → เฟรมแรกของแมตช์ compile ~18 เชดเดอร์

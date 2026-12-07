@@ -65,7 +65,7 @@ function spinEase(x,V=SPINV){let T=V._t;if(!T){const N=64;T=[0];let a=0;const sm
   x=Math.min(1,Math.max(0,x))*64;const i=Math.min(63,Math.floor(x));return T[i]+(T[i+1]-T[i])*(x-i);}
 // shared Dash 2nd press (js/09-dash2, snapshot d2=[angle,2,air time]): jump up and flip toward the dash, legs staggered,
 // spin speeds up, full speed, eases a little on the way down; short knee soak on landing (user 2026-12-04)
-const D2V={c:0.95,spinStart:0.16,spinEnd:0.86,open:0.72,openT:0.2,land:0.32,out:0.3,kAir:30,kLand:14,redirT:0.14},D2SP={v0:1,up:0.001,down:0.15,v1:0.25};   // approved 2026-12-05 flip (back from the longer 12-06 try, user) • redirT = spin axis turn on a redirect
+const D2V={c:0.95,spinStart:0.08,spinEnd:0.9,open:0.72,openT:0.2,land:0.32,out:0.3,kAir:30,kLand:14,redirT:0.14},D2SP={v0:0.45,up:0.2,down:0.55,v1:0.3};   // approved 2026-12-05 flip (back from the longer 12-06 try, user) • redirT = spin axis turn on a redirect
 // Dash 1 roll look (user 2026-12-06): roll from r0 to r1 of the host roll time, pivot c above the feet, `shoulder` = side tilt, stand-up time rise / riseRun (walking out),
 //  rolling back when the roll is more than backAt from the aim • pose keys [b.rot.x, b.pos.y, legR x, legL x, legR z, legL z, kneeR, kneeL, armR x, armR z, armL x, armL z]
 const D2R={r0:0.2,r1:0.88,lin:0.5,cpK:20,rigid:0,shoulder:0.35,rise:0.2,riseRun:0.12,backAt:1.95,ease:24,
@@ -74,7 +74,7 @@ const D2R={r0:0.2,r1:0.88,lin:0.5,cpK:20,rigid:0,shoulder:0.35,rise:0.2,riseRun:
   dipBack:[0.25,-0.36,-0.8,-0.2,-0.12,0.12,1.7,1.5,-0.9,-0.35,-0.9,0.35],
   tuck:[1.15,-0.1,-2.1,-1.85,-0.05,0.1,2.4,2.2,-1.6,-0.45,-1.4,0.45],
   crouch:[0.24,-0.34,-0.6,0.32,-0.12,0.12,1.5,1.1,-0.7,-0.75,-0.6,0.75]};
-const _d2Q=new THREE.Quaternion(),_d2K=new THREE.Vector3(),_d2V=new THREE.Vector3();
+const _d2Q=new THREE.Quaternion(),_d2K=new THREE.Vector3(),_d2V=new THREE.Vector3(),_d2W=new THREE.Vector3(),_d2C=new THREE.Vector3(),D2CB=['hips','chest','head','foot_L','foot_R'];
 function d2Limbs(o){return [o.armR.rotation,o.armL.rotation,o.legs[0].rotation,o.legs[1].rotation];}
 function d2Ease(o,S,dt,k){   // damp every limb from last frame's pose toward this frame's target: no snaps going in, landing or going out
   const A=d2Limbs(o),f=1-Math.exp(-dt*k),cur=[];for(const r of A)cur.push(r.x,r.y,r.z);cur.push(o.b.rotation.x,o.b.position.y,S.kr||0,S.kl||0);
@@ -99,9 +99,14 @@ function dash2Flip(o,p,dt){
     d2Ease(o,S,dt,D2V.kLand);return true;}
   const c01=x=>Math.min(1,Math.max(0,x)),jump=1-_cs(c01(u/D2V.spinStart)),open=_cs(c01((u-D2V.open)/D2V.openT)),tw=_cs(c01((u-D2V.spinStart*0.6)/0.1))*(1-open);
   const turn=spinEase((u-D2V.spinStart)/(D2V.spinEnd-D2V.spinStart),D2SP),ang=Math.PI*2*turn;
+  // pivot = the body's own centre (bones, last frame, in the model frame), smoothed: the body turns round its middle, no wobble (user 2026-12-07)
+  if(o.fileModel){let n=0;_d2C.set(0,0,0);for(const b of D2CB){const B=stBone(o,b);if(B){B.getWorldPosition(_d2W);g.worldToLocal(_d2W);_d2C.add(_d2W);n++;}}
+    if(n){_d2C.multiplyScalar(1/n);if(!S.cv)S.cv=_d2C.clone();else S.cv.lerp(_d2C,1-Math.exp(-dt*12));}}
+  if(!S.cv)S.cv=new THREE.Vector3(0,D2V.c,0);
   g.rotation.set(0,g.rotation.y,0);
-  const dx=Math.cos(S.a),dz=Math.sin(S.a);_d2K.set(dz,0,-dx);_d2Q.setFromAxisAngle(_d2K,ang);g.quaternion.premultiply(_d2Q);   // axis = up x dir: the head rolls toward the dash
-  _d2V.set(0,D2V.c,0).applyQuaternion(_d2Q);g.position.x-=_d2V.x;g.position.y+=D2V.c-_d2V.y;g.position.z-=_d2V.z;   // spin around the waist
+  const dx=Math.cos(S.a),dz=Math.sin(S.a);_d2K.set(dz,0,-dx);_d2Q.setFromAxisAngle(_d2K,ang);
+  _d2W.copy(S.cv).applyQuaternion(g.quaternion);_d2V.copy(_d2W).applyQuaternion(_d2Q);g.quaternion.premultiply(_d2Q);   // axis = up x dir: the head rolls toward the dash
+  g.position.x+=_d2W.x-_d2V.x;g.position.y+=_d2W.y-_d2V.y;g.position.z+=_d2W.z-_d2V.z;   // spin around the body centre
   o.dp=null;o.clRigid=2;o.bz=1;
   // take-off: arms swing up, body long; then a tight tuck (knees up, arms in, back curled); opens into the landing pose at the end
   const R=o.armR.rotation,L=o.armL.rotation;

@@ -8,8 +8,8 @@
 //   • Light: the 2nd dash is a blink instead (js/09-light lightBlink).
 //  Snapshot `d2` = [dash angle, 1 first dash | 2 air flip | 3 ground roll, flip/roll time] (js/72: lean pose / jump flip). Body keeps facing the aim.
 // =====================================================================
-const DASH2={on:true,t1:0.18,d1:100,t2:0.34,d2:80,grav:2,ease:0.85,tg:0.34,spg:560,groundRoll:false,hop:PLAY.jump*0.9,chain:0.9,cd:2,airMax:2,push:260,inv:0.2,bumpR:12,
-  roll:true,rollT:0.66,rollH:1.0,redir:true,redirAt:0.5,redirMin:0.5};
+const DASH2={on:true,t1:0.18,d1:100,t2:0.34,d2:80,grav:1.6,ease:0.85,tg:0.34,spg:560,groundRoll:false,hop:PLAY.jump*1.27,chain:0.9,cd:1.5,airMax:2,push:260,inv:0.2,bumpR:12,
+  flipD:110,flipEase:0.5,roll:true,rollT:0.66,rollH:1.0,redir:true,redirAt:0.5,redirMin:0.5};
 // smooth-movement round (user 2026-12-06): Dash 1 on the ground or low in the air (feet < rollH m above the floor) = low tight roll (`rollT`, same distance d1),
 //  higher = the old straight dash • Dash 2 flip = the approved 2026-12-05 flip (user 2026-12-06: the longer one read worse) • once past `redirAt` of the flip, a new move direction
 //  (more than acos(redirMin) away) turns the rest of the flip toward it, once.
@@ -25,7 +25,10 @@ function dash2(p,inp,pr,dt,mx,my){
       if(Math.hypot(t.x-p.x,t.y-p.y)>PR+(t.r||PR)+D.bumpR||Math.abs((t.z||0)-(p.z||0))>1.8)continue;
       p.d2hit.add(t);knock(t,p.x,p.y,D.push);}}
   const left=Math.max(0,(p.d2cd||0)-G.time);p.cd.dodge=left;p.cdMax.dodge=D.cd;
-  if(!pr.sp||left>0||p.dash>0||p.esurf||p.eFlip||p.rgT>0||p.root>0)return false;
+  if(pr.sp&&p.dash>0&&p.d2n===1&&left<=0)p.d2buf=G.time;   // 2nd press while the 1st dash / roll is still going: keep it, flip as soon as it ends (was dropped)
+  const want=pr.sp||p.d2buf&&G.time-p.d2buf<0.4&&!(p.dash>0);
+  if(!want||left>0||p.dash>0||p.esurf||p.eFlip||p.rgT>0||p.root>0)return false;
+  p.d2buf=0;
   if(!onG&&(p.d2air|0)>=D.airMax)return false;
   let dx=mx,dy=my;if(!dx&&!dy){dx=Math.cos(p.ang);dy=Math.sin(p.ang);}const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
   const second=p.d2n===1;
@@ -35,12 +38,12 @@ function dash2(p,inp,pr,dt,mx,my){
   p.dash=second?D.t2:D.t1;p.d2T=p.dash;p.dashSp=(second?D.d2:D.d1)/(p.dash*(1-D.ease/2));p.dashX=dx;p.dashY=dy;p.inv=Math.max(p.inv||0,D.inv);p.shieldOn=false;   // peak speed; js/11 eases it down to (1-ease) so the distance stays d1/d2 (user 2026-12-05)
   p.d2on=1;p.d2hit=new Set();p.d2f=second?1:0;p.d2a=Math.atan2(dy,dx);
   if(!onG)p.d2air=(p.d2air|0)+1;
-  p.d2g=0;
+  p.d2g=0;p.d2fe=0;
   if(roll){p.dash=p.d2T=D.rollT;p.dashSp=D.d1/(D.rollT*ROLL_MEAN);p.d2f=1;p.d2g=1;p.d2r=1;p.d2t=G.time;p.d2dur=D.rollT;p.d2h=0;if(!onG)p.d2air=Math.max(0,(p.d2air|0)-1);emit({k:'dash',x:p.x,y:p.y,r:1});return true;}   // Dash 1 roll (gravity on: a low air roll drops to the floor)
   p.d2r=0;
   if(second&&p.pathIdx===LIGHTP){p.dash=0;p.d2on=0;p.d2f=0;lightBlink(p,dx,dy);return true;}   // Light: 2nd dash = Light Step blink (user 2026-12-04)
   if(second&&onG&&D.groundRoll){p.d2g=1;p.dash=p.d2T=D.tg;p.dashSp=D.spg;p.d2h=0;p.d2t=G.time;p.d2dur=D.tg;}   // ground roll (user 2026-12-04)
-  else if(second){const h=Math.max(0,p.z-groundH(p.x,p.y,p.z)),U=D.hop;p.vz=U;p.jumpAir=true;p.d2h=0;p.d2t=G.time;const g=D.grav;p.d2dur=U/(31*g)+Math.sqrt(2*(U*U/(62*g)+h)/(19.5*g));}   // air: jump flip (jump gravity 31 up / 19.5 down, js/11)
+  else if(second){const h=Math.max(0,p.z-groundH(p.x,p.y,p.z)),U=D.hop;p.vz=U;p.jumpAir=true;p.d2h=0;p.d2t=G.time;const g=D.grav*PLAY.gk;p.d2dur=U/(31*g)+Math.sqrt(2*(U*U/(62*g)+h)/(19.5*g));p.dash=p.d2T=p.d2dur;p.dashSp=D.flipD/(p.d2dur*(1-D.flipEase/2));p.d2fe=1;}   // flip: the push lasts the whole jump and ends near run speed (no slow-down then speed-up mid-air, user 2026-12-07)   // air: jump flip (jump gravity 31 up / 19.5 down, js/11)
   else if(!onG){p.d2h=1;p.vz=0;}else p.d2h=0;
   emit({k:'dash',x:p.x,y:p.y});
   return true;
@@ -51,5 +54,6 @@ function dash2End(p){p.d2on=0;p.d2h=0;p.d2T=0;}
 function rollProf(u){const sm=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
   return u<0.2?0.3*sm(u/0.2):u<0.35?0.3+0.7*sm((u-0.2)/0.15):u<0.72?1:u<0.92?1-0.9*sm((u-0.72)/0.2):0.1*(1-sm((u-0.92)/0.08));}
 const ROLL_MEAN=(()=>{let a=0;for(let i=0;i<200;i++)a+=rollProf((i+0.5)/200);return a/200;})();
-function dash2Sp(p,ds){if(!(p.d2on&&p.d2T>0))return ds;const u=Math.min(1,1-Math.max(0,p.dash)/p.d2T);return p.d2r?ds*rollProf(u):ds*(1-DASH2.ease*u);}   // dash: fast start, eases out • roll: rollProf
+function dash2Sp(p,ds){if(!(p.d2on&&p.d2T>0))return ds;if(p.mudD>0)ds*=MUDS.v.dash;   // in Mud Swamp: dash goes 40% less far
+  const u=Math.min(1,1-Math.max(0,p.dash)/p.d2T);return p.d2r?ds*rollProf(u):ds*(1-(p.d2fe?DASH2.flipEase:DASH2.ease)*u);}   // dash: fast start, eases out • roll: rollProf
 function dash2Snap(p){const a=Math.round(p.d2a*100)/100;if(p.d2f&&G.time-p.d2t<2)return p.d2rd?[a,p.d2g?3:2,Math.round(p.d2dur*100)/100,p.d2k|0,Math.round(p.d2a2*100)/100,Math.round(p.d2rt*100)/100]:[a,p.d2g?3:2,Math.round(p.d2dur*100)/100,p.d2k|0];if(p.d2on&&p.dash>0)return [a,1,0,p.d2k|0];}   // [angle, 1 dash | 2 flip | 3 roll, air/roll time, event id, redirect angle, redirect time]

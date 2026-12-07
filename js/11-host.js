@@ -306,7 +306,7 @@ function updatePlayer(p,dt,acting){
     const free=regular&&!p.slam&&!(p.hover>0)&&!(p.boltDown>0)&&!(p.stun>0)&&!(p.rgT>0)&&!cageBusy;
     p.jumpAir=free&&p.jumpAir;
     if(p.z<=gh&&p.vz<=0){p.z=gh;p.jumpAir=false;return;}
-    const pull=(p.slam?40:p.jumpAir?(p.vz>0?31:19.5):22)*(p.d2f&&!p.d2g?DASH2.grav:1);   // Dash flip: heavier arc, no floating (js/09-dash2)
+    const pull=(p.slam?40:p.jumpAir?(p.vz>0?31:19.5)*PLAY.gk:22)*(p.d2f&&!p.d2g?DASH2.grav:1);   // Dash flip: heavier arc, no floating (js/09-dash2)
     p.vz-=pull*dt;
     if(p.hover>0&&p.vz<-0.6)p.vz=-0.6;
     p.z+=p.vz*dt;
@@ -469,7 +469,7 @@ function updatePlayer(p,dt,acting){
   const B=PBASIC[p.pathIdx|0]||PBASIC[0];
   if(pr.v&&p.pathIdx===1&&!(p.fmCd>0)&&!(p.cryo>0)&&!(p.mirror>0)){p.fmode=p.fmode===1?0:1;p.fmCd=FROST_SWAP_T;p.fswT=FROST_SWAP_T;p.cmbT=0;p.shieldOn=false;emit({k:'efx',z:'fswap',x:p.x,y:p.y,h:p.z+1,id:p.id,m:p.fmode});}
   // กระโดด (Space) ทุกสาย
-  if(pr.jp&&!(p.cryo>0)&&!(p.mudT>0)&&!p.wr&&!p.dchgOn&&p.z<=groundH(p.x,p.y,p.z)+(p.pathIdx===LIGHTP?LTV.baFloat+0.05:0.05)&&!(p.colos>0)){
+  if(pr.jp&&!(p.cryo>0)&&!(p.mudT>0)&&!(p.mudD>0)&&!p.wr&&!p.dchgOn&&p.z<=groundH(p.x,p.y,p.z)+(p.pathIdx===LIGHTP?LTV.baFloat+0.05:0.05)&&!(p.colos>0)){
     p.vz=PLAY.jump;p.jumpAir=true;p.airPose=1;
     emit({k:'efx',z:'jump',x:p.x,y:p.y,h:p.z,id:p.id});
   }

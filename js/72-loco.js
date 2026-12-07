@@ -8,7 +8,7 @@
 //   • Ledge grab poses (snapshot lgd, host js/09-ledge): hang, shimmy, slow pull-up (knee onto the lip), jump pull-up (yank + tuck).
 //  locoPose: called from syncPlayers (js/35) right after rigStd • ledgePose: from dashPose (js/72-dash-pose) • LOCO.cam: read by the camera (js/31).
 // =====================================================================
-const LOCO={on:true,hipMax:1.0,hipK:9,backIn:2.05,backOut:1.8,leanAcc:0.02,leanMax:0.2,runLean:0.07,runRoll:0.07,leanK:7,turnStep:1.05,stepK:13,
+const LOCO={on:true,upright:0.85,hipMax:1.0,hipK:9,backIn:2.05,backOut:1.8,leanAcc:0.02,leanMax:0.2,runLean:0.07,runRoll:0.07,leanK:7,turnStep:1.05,stepK:13,
   landMin:5.5,landMax:14,landT:0.42,airHip:0.35,armLag:0.012,camRoll:0.35,kick:9,kickBias:0.25,kickF:0.68,
   cam:{roll:0,dip:0,pull:0,kick:0}};
 const _lcQ=new THREE.Quaternion(),_lcY=new THREE.Vector3(0,1,0),_lcP=new THREE.Quaternion(),_lcA=new THREE.Vector3();
@@ -27,10 +27,21 @@ function lcBoneYaw(o,name,a){
   else q.multiply(_lcQ.setFromAxisAngle(_lcY,a));
   k.ap.copy(q);k.on=true;
 }
-function locoOff(o){o.clKick=null;o.lcSpY=0;if(o.lc){lcBoneYaw(o,'hips',0);lcBoneYaw(o,'spine',0);o.lc.hy=0;}o.lkAdd=null;o.lkW=0;}
+function locoOff(o){o.clKick=null;o.lcSpY=0;o.lcUpW=0;if(o.lc){lcBoneYaw(o,'hips',0);lcBoneYaw(o,'spine',0);o.lc.hy=0;}o.lkAdd=null;o.lkW=0;}
 // spine counter-turn after stanceSpine (js/35): before, the stance reset the spine to rest + bend, so the chest turned with the hips
 // toward the walk direction and the stance's forward bend showed as a sideways lean when strafing (user 2026-12-07)
-function lcSpineLate(o){if(o.lc)lcBoneYaw(o,'spine',o.lcSpY||0);}
+// keep the chest upright sideways while walking (user 2026-12-07 recheck: diagonal / side walks still tipped the upper body 5-9°,
+//  from the walk clip + hip/spine twist): measure the chest's side tilt in the body (facing) frame and turn the chest back
+//  about the facing axis by LOCO.upright of it. Forward lean is kept. The chest is re-posed by the clip every frame, so nothing builds up.
+const _lcU=new THREE.Vector3(),_lcF=new THREE.Vector3(),_lcQ2=new THREE.Quaternion(),_lcQ3=new THREE.Quaternion(),_lcQ4=new THREE.Quaternion();
+function lcUpright(o){const w=o.lcUpW||0;if(w<0.01||!o.fileModel)return;const ch=stBone(o,'chest');if(!ch||!ch.parent)return;
+  const F=o.b||o.g;F.updateWorldMatrix(true,false);ch.updateWorldMatrix(true,false);
+  F.getWorldQuaternion(_lcQ3);ch.getWorldQuaternion(_lcQ2);_lcQ4.copy(_lcQ3).invert().multiply(_lcQ2);   // chest in the facing frame
+  _lcU.set(0,1,0).applyQuaternion(_lcQ4);const side=Math.atan2(_lcU.x,Math.hypot(_lcU.y,_lcU.z));if(Math.abs(side)<0.003)return;
+  _lcF.set(0,0,1).applyQuaternion(_lcQ3);   // facing forward axis (world)
+  ch.parent.getWorldQuaternion(_lcP);_lcA.copy(_lcF).applyQuaternion(_lcP.invert());   // into the chest parent frame
+  ch.quaternion.premultiply(_lcQ.setFromAxisAngle(_lcA,side*LOCO.upright*w));}
+function lcSpineLate(o){if(o.lc){lcBoneYaw(o,'spine',o.lcSpY||0);lcUpright(o);}}
 // returns true while the walk clip should play backwards (read next frame by animTick st.rev)
 function locoPose(o,p,v,dt,now,isMe){
   if(!LOCO.on||!p.al||p.dn||p.fl||o.rag||p.gh||p.df||o.tfl){locoOff(o);if(isMe){LOCO.cam.roll=0;LOCO.cam.dip=0;}return;}
@@ -62,6 +73,7 @@ function locoPose(o,p,v,dt,now,isMe){
     else if(S.step>0||Math.abs(d)>LOCO.turnStep){if(S.step<=0){S.step=1e-3;S.stepL=d>0?1:0;}S.step+=dt;S.fy+=_lcW(gy-S.fy)*Math.min(1,dt*LOCO.stepK);if(Math.abs(_lcW(S.fy-gy))<0.06||S.step>0.4)S.step=0;}}
   let hip=clamp(_lcW(S.fy-gy),-LOCO.turnStep-0.2,LOCO.turnStep+0.2);if(air)hip*=LOCO.airHip;if(busy)hip=0;
   S.hy+=(hip-S.hy)*Math.min(1,dt*18);
+  o.lcUpW=(o.lcUpW||0)+((moving&&!busy?1:0)-(o.lcUpW||0))*Math.min(1,dt*8);   // upright fix fades in while walking (lcUpright)
   lcBoneYaw(o,'hips',S.hy);o.lcSpY=-S.hy*0.92;   // spine counter-turn is applied later (lcSpineLate): the class stance rewrites the spine after this
   // body lean / roll
   o.b.rotation.x+=S.lean;o.b.rotation.z+=S.roll;

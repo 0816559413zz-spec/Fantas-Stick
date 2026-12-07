@@ -783,7 +783,7 @@ CANIM.islecast={d:0.9,st:0,tr:[0.12,0.2],tm:[0.2,0.5],k:[[0.11,-0.5,-0.3,0.5,0.0
   j:[[0.11,0.5,0.4,1.0,-0.35,0.18,0.14,-0.14],[0.17,0.75,0.6,0.5,-0.55,0.1,0.22,-0.22],[0.5,0.85,0.7,0.55,-0.6,0.08,0.22,-0.22],[0.6,0.2,0.15,0.4,-0.25,0.15,0.14,-0.14],[1,0.12,0.1,0.45,-0.2,0.12,0.12,-0.12]]};
 SKANIM.terraisle='islecast';
 // Earth BA throw (user 2026-11-24): quick wand flick toward the aim — tiny wind-up, accelerating snap, short follow-through
-CANIM.erockthrow={d:0.36,st:0,tr:[0.25,0.6],k:[[0.25,-0.55,-0.35,0.18,0.02,-0.45,0.35,0,-0.02,'s'],[0.5,-1.55,-0.1,-0.12,0.1,-0.5,0.4,0,-0.04,'i'],[1,-1.25,-0.15,-0.05,0.04,-0.45,0.35,0,0,'s']]};
+CANIM.erockthrow={d:0.42,st:0,tr:[0.25,0.6],k:[[0.16,-2.5,-0.3,0.45,-0.06,-1.25,0.3,0.05,-0.03,'s'],[0.3,-1.5,-0.05,-0.35,0.2,-0.45,0.55,-0.06,-0.08,'i'],[0.55,-0.95,0.1,-0.45,0.15,-0.35,0.5,-0.05,-0.06,'o'],[1,-0.55,-0.35,0.05,0.02,-0.45,0.35,0,-0.02,'s']]};   // v2 (user 2026-12-07): overhand throw — rock pulled into the raised hand (0.12 s), whip + body twist on the release, follow-through, settle
 SKANIM.erockthrow='erockthrow';
 // Earth right click (user 2026-12-02): the free (left) hand pushes forward — 3 different pushes, used in turn. Each: cock the
 // arm back with the elbow bent and the left shoulder turned away → accelerating push, arm straightens, left shoulder leads →
@@ -812,28 +812,26 @@ function eReloadFx(o,p,dt){const R=EV.rl.get(p.id);if(!R)return;R.t+=dt;const t=
   if(t<T){const k=t/T;
     for(let i=0;i<2;i++)PARTS.push({x:H.x+rnd(-4,4),y:H.y+rnd(-4,4),h:H.h+rnd(-0.08,0.08),vx:rnd(-25,25),vy:rnd(-25,25),vh:rnd(0.4,1.8),life:0.35,max:0.35,col:Math.random()<0.5?'#ffd27a':'#fff2c0',size:rnd(1.5,2.5),g:-1,drag:2});
     if((R.fl=(R.fl||0)-dt)<=0){R.fl=0.12;FX.flashSprite(H.x,H.y,H.h,'#ffcf6a',0.12,0.5,0.14,1.4);}
-    if(C&&Math.random()<0.5+0.4*k){const a=rnd(0,6.283),r=rnd(30,70),x=g.x+Math.cos(a)*r,y=g.y+Math.sin(a)*r,l=rnd(0.35,0.55);
-      PARTS.push({x,y,h:g.h+0.05,vx:(C.x-x)/l,vy:(C.y-y)/l,vh:(C.h-g.h)/l,life:l,max:l,col:Math.random()<0.6?'#a88a62':'#c9ad80',size:rnd(2.2,3.4),g:0,drag:0});
-      if(Math.random()<0.4)burst(x,y,ECOL.dust,1,40,0.45,2.4,{h:g.h+0.05,vh:[0.5,1.5],g:-0.5});}}
+    }   // (pebble stream into the ring removed 2026-12-07: the real rocks now jump up into their slots)
   else{if(!R.fist){const m=new THREE.Mesh(ERING.geo||new THREE.IcosahedronGeometry(0.17,0),new THREE.MeshStandardMaterial({color:'#9c8466',roughness:1,flatShading:true,transparent:true}));scene.add(m);R.fist=m;
       burst(H.x,H.y,'#ffd27a',10,140,0.3,2.2,{h:H.h,vh:[-1,2],g:0});burst(H.x,H.y,ECOL.dust,6,90,0.4,2.6,{h:H.h,vh:[-0.5,1],g:1});
       FX.flashSprite(H.x,H.y,H.h,'#fff2c0',0.2,1.1,0.18,1.6);if(p.id===NET.myId)shake(0.15);if(typeof snd==='function')snd('boom',{x:H.x,y:H.y,vol:0.25});}
     const u=t-T,s=u<0.08?1.4*u/0.08:u<0.16?1.4-0.4*(u-0.08)/0.08:Math.max(0,1-(u-0.4)/0.3);R.fist.position.copy(_erv.set(0,0,0));hb.getWorldPosition(R.fist.position);
     R.fist.scale.setScalar(0.75*s);R.fist.rotation.set(u*3,u*2,0);R.fist.material.opacity=Math.min(1,s*1.5);
     if(u>0.4&&!R.crum){R.crum=1;eChunks(H.x,H.y,H.h,4,90,3,0.08);}}}
-// Stone Barrage cast (user 2026-11-24): short wind-up, both hands thrust forward (accelerating), held with a tremble while
-// the ring empties in a rapid volley, then settle
-CANIM.stonebarrage={d:0.95,st:0,tr:null,tm:[0.25,0.62],k:[[0.15,-0.6,-0.4,0.25,0.04,-0.7,0.6,0,-0.05,'s'],[0.25,-1.55,-0.1,-0.08,0.14,-1.5,0.1,0,-0.1,'i'],[0.62,-1.5,-0.1,-0.08,0.15,-1.45,0.12,0,-0.1,'s'],[1,-1.1,-0.15,0,0.03,-0.8,0.3,0,0,'s']]};
+// Stone Barrage cast: v1 (2026-11-24) two-hand thrust + tremble → v2 (2026-12-07) alternating punches, one rock per fist
+CANIM.stonebarrage={d:0.95,st:0,tr:null,k:[[0.1,-0.9,-0.35,0.3,0,-0.9,0.45,0,-0.08,'s'],[0.16,-1.65,-0.05,-0.3,0.16,-0.8,0.45,-0.04,-0.1,'i'],[0.25,-0.85,-0.3,0.3,0.14,-1.65,0.08,0.04,-0.1,'i'],[0.34,-1.65,-0.05,-0.3,0.16,-0.8,0.45,-0.04,-0.1,'i'],[0.43,-0.85,-0.3,0.3,0.14,-1.65,0.08,0.04,-0.1,'i'],[0.52,-1.65,-0.05,-0.25,0.16,-0.8,0.45,-0.04,-0.1,'i'],[0.75,-1.2,-0.15,-0.1,0.08,-1.0,0.35,0,-0.05,'o'],[1,-0.55,-0.35,0,0.02,-0.45,0.35,0,0,'s']]};   // v2 (user 2026-12-07): rapid punches right/left in turn, body rocks with each, rocks fly from the ring into each fist
 SKANIM.stonebarrage='stonebarrage';
 // Shift kick (user 2026-11-24): tuck in the air, body tilts back, right leg kicks the rock out, flies back still tilted,
 // straightens to almost upright as it lands. [u,kR,kL,elbowL,thighR,thighL,spR,spL] joint keys drive the legs.
 CANIM.ekick={d:0.7,st:0,tr:null,k:[[0.12,-0.9,-0.6,0.1,0.2,-0.9,0.6,0,0.05,'s'],[0.24,-1.3,-0.4,0,-0.45,-1.25,0.5,0,0.02,'i'],[0.72,-1.2,-0.45,0,-0.4,-1.15,0.55,0,0,'s'],[1,-0.6,-0.3,0,-0.06,-0.6,0.35,0,0,'s']],
   j:[[0.12,1.35,1.35,0.9,-0.95,-0.95,0.1,-0.1],[0.24,0.05,1.1,0.6,-1.4,-0.35,0.08,-0.08],[0.72,0.1,1.0,0.6,-1.25,-0.3,0.08,-0.08],[1,0.2,0.25,0.45,-0.2,0.1,0.1,-0.1]]};
 SKANIM.ekick='ekick';
-// Stone Mark cast (user 2026-11-24): draw the wand back beside the body (elbow bent, twist back, left arm out for balance) and
-// hold while sand gathers at the tip (0.45 s) → accelerating flick to point forward → hold → small overshoot → settle
-CANIM.stonemark={d:1.55,st:0,tr:[0.52,0.64],k:[[0.14,-0.35,-0.6,0.35,-0.02,-0.7,0.35,0,-0.04,'s'],[0.5,-0.48,-0.7,0.47,-0.03,-0.78,0.42,0,-0.07,'s'],[0.55,-1.6,-0.05,-0.18,0.08,-0.4,0.3,0,-0.02,'i'],[0.8,-1.55,-0.08,-0.15,0.07,-0.4,0.3,0,-0.02,'s'],[0.88,-1.42,-0.1,-0.08,0.05,-0.45,0.32,0,-0.01,'o'],[1,-1.0,-0.2,0,0,-0.4,0.3,0,0,'s']],   // v3: 0.8 s charge (fires at u~0.52), holds the point ~0.4 s
-  j:[[0.14,0.3,0.2,0.6,-0.15,0.1,0.1,-0.1],[0.5,0.4,0.25,0.65,-0.2,0.12,0.1,-0.1],[0.55,0.15,0.35,0.4,0.1,-0.25,0.1,-0.1],[1,0.1,0.1,0.4,0,0,0.08,-0.08]]};
+// Stone Mark v2 cast (user 2026-12-07): stomp. Right knee lifts high (arms rise out for balance, body leans back a little,
+// slight wind-up twist) → accelerating drop, the foot slams at u 0.42 (= host wind 0.42 s / d 1.0), body drops into a crouch and
+// leans in, arms push down → short hold on the impact → settle back up.
+CANIM.stonemark={d:1.0,st:0,tr:null,k:[[0.3,-1.2,-0.7,0.15,-0.2,-1.0,0.8,0.05,0.16,'s'],[0.37,-1.35,-0.75,0.18,-0.24,-1.1,0.85,0.05,0.2,'s'],[0.43,-0.5,-0.45,-0.1,0.3,-0.4,0.5,-0.03,-0.3,'i'],[0.62,-0.55,-0.45,-0.08,0.27,-0.45,0.5,-0.02,-0.27,'s'],[1,-0.4,-0.25,0,0.02,-0.4,0.25,0,0,'s']],
+  j:[[0.3,1.9,0.35,0.5,-1.55,0.08,0.1,-0.1],[0.37,2.0,0.4,0.5,-1.65,0.1,0.1,-0.1],[0.43,0.5,1.0,0.5,-0.35,-0.35,0.15,-0.15],[0.62,0.55,1.0,0.5,-0.35,-0.35,0.15,-0.15],[1,0.1,0.1,0.4,0,0,0.08,-0.08]]};
 SKANIM.stonemark='stonemark';
 // Stone Mark target look v3 (user 2026-11-24): no loose rocks — each layer spreads a stone crust over the body (a coat
 // copy of every body mesh, shader keeps noise < coverage so patches grow and join; 5 layers / petrified = full coat).
@@ -880,26 +878,52 @@ function eStoneCrust(x,y){const n=28,P=[0,0.03,0],I=[];for(let i=0;i<n;i++){cons
   const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:'#8c7f6c',roughness:1,flatShading:true,transparent:true,polygonOffset:true,polygonOffsetFactor:-2}));m.receiveShadow=true;
   m.position.copy(eW(x,y,0.01));m.rotation.y=Math.random()*6.28;scene.add(m);
   eAnim({g:m,life:3.4,end(){g.dispose();m.material.dispose();scene.remove(m);},fn(a){const t=a.t,u=Math.min(1,t/0.18);m.scale.set(u*(2-u),1,u*(2-u));m.material.opacity=t<2.8?1:Math.max(0,1-(t-2.8)/0.6);}});}
-// rock ring behind the back: 8 small faceted rocks on a slowly turning vertical circle; count follows the ammo (ek),
-// the refilling rock grows in place. One shared geometry, per-rock seed for size/tilt.
+// rock ring behind the back: small faceted rocks on a slowly turning vertical circle; count follows the ammo (ek).
+// One shared geometry, per-rock seed for size/tilt.
 const ERING={geo:null,mat:null};
-// v2 (user 2026-11-24): bigger rocks; rocks are spaced evenly round the ring by how many there are. A refilled rock rises
-// in from the middle of the ring into its slot while the others slide over quickly to make room; a thrown rock leaves and
-// the rest close the gap. The ring keeps turning at the same speed the whole time.
+const _erk=new THREE.Vector3(),_erk2=new THREE.Vector3();
+// queue which hand the next leaving ring rock flies to (efx erockthrow / erockfan) — d = flight time (host EROCK.pull)
+function eRockToHand(ev,hand,n,d){const o=PM3.get(ev.id);if(!o)return;const F=o.eRing&&o.eRing.fly||[];
+  for(const r of F){if(n<=0)break;if(r.fly&&r.fly.un){r.fly.un=0;r.fly.hand=hand;r.fly.d=d;n--;}}   // rock already left the ring this frame
+  const Q=o.eRkQ||(o.eRkQ=[]);for(let i=0;i<n;i++)Q.push({hand,d});if(Q.length>12)Q.splice(0,Q.length-12);}
+// v3 (user 2026-12-07: rocks joining the ring read confusing): fixed slots like an ammo dial — rock k always sits in slot k
+// (EROCK.max slots evenly round the ring), nothing slides around. A new rock (regen or reload) jumps up off the ground beside
+// the feet in a clear arc into the next empty slot (dust where it leaves, gold spark when it lands); a thrown rock leaves from
+// the highest slot and flies to the hand. The ring keeps turning at the same speed the whole time.
+const ERIN={d:0.34,rad:0.85,spin:1.6};
+function eRingSlot(R,k,now){const a=R.rot+k/EROCK.max*Math.PI*2;return [Math.cos(a)*ERIN.rad,Math.sin(a)*ERIN.rad+Math.sin(now/420+k*1.7)*0.03,0];}
 function earthRockRing(o,p,now,dt){const ek=p.ek;if(ek===undefined||!p.al||p.ea&&p.ea[13]&&p.ea[3]!==3){if(o.eRing)o.eRing.g.visible=false;return;}
   if(!ERING.geo){ERING.geo=new THREE.IcosahedronGeometry(0.17,0);ERING.mat=new THREE.MeshStandardMaterial({color:'#b89a72',roughness:0.95,flatShading:true});ERING.mat.userData.keep=true;}
   if(!o.eRing){const g=new THREE.Group();g.position.set(0,1.5,-0.45);o.g.add(g);const pool=[];
     for(let i=0;i<EROCK.max;i++){const m=new THREE.Mesh(ERING.geo,ERING.mat);m.castShadow=true;m.visible=false;g.add(m);pool.push({m,s:0.85+0.3*((i*37)%10)/10,ph:i*1.7});}
-    o.eRing={g,pool,live:[],rot:0};}
-  const R=o.eRing,n=Math.min(EROCK.max,Math.ceil(ek-0.02));R.g.visible=true;R.rot+=dt*2.4;   // constant spin
-  while(R.live.length>n){const r=R.live.shift();r.m.visible=false;R.pool.push(r);}   // thrown: the leading rock leaves
-  while(R.live.length<n&&R.pool.length){const r=R.pool.shift(),k=R.live.length;const prev=R.live[k-1],next=R.live[0];   // refill: enter between the last and first
-    r.off=prev&&next?(prev.off+((next.off+Math.PI*2)-prev.off)/2):prev?prev.off+Math.PI:0;r.rad=0;r.m.visible=true;R.live.push(r);}
-  const m=R.live.length,full=Math.floor(ek+0.02);
-  for(let i=0;i<m;i++){const r=R.live[i],tgt=(R.live[0].off)+i/m*Math.PI*2,d=Math.atan2(Math.sin(tgt-r.off),Math.cos(tgt-r.off));
-    r.off+=d*Math.min(1,dt*12);r.rad+=(0.85-r.rad)*Math.min(1,dt*10);   // fast slide into place / rise out from the centre
-    const a=R.rot+r.off,f=i<full?1:clamp(ek-full,0,1);
-    r.m.position.set(Math.cos(a)*r.rad,Math.sin(a)*r.rad+Math.sin(now/420+r.ph)*0.03,0);r.m.rotation.set(now/900+r.ph,now/1300+r.ph,0);r.m.scale.setScalar(r.s*(0.35+0.65*f));}}
+    o.eRing={g,pool,slot:new Array(EROCK.max).fill(null),rot:0,first:1};}
+  const R=o.eRing,S=R.slot,n=Math.min(EROCK.max,Math.floor(ek+0.02));R.g.visible=true;R.rot+=dt*ERIN.spin;   // constant spin
+  let c=0;for(const r of S)if(r)c++;
+  while(c>n){let k=S.length-1;while(k>0&&!S[k])k--;const r=S[k];S[k]=null;c--;const q=o.eRkQ&&o.eRkQ.shift();   // thrown: the highest-slot rock flies from the ring into the throwing hand (user 2026-12-07)
+    if(o.fileModel){const Q=q||{hand:'hand_R',d:EROCK.pull,un:1};r.fly={t:0,d:Q.d,hand:Q.hand,un:Q.un,x:r.m.position.x,y:r.m.position.y,z:r.m.position.z};(R.fly||(R.fly=[])).push(r);}else{r.m.visible=false;R.pool.push(r);}}   // un = event not seen yet (eRockToHand fills it in)
+  if(R.fly&&R.fly.length){R.g.updateWorldMatrix(true,false);
+    R.fly=R.fly.filter(r=>{const F=r.fly;F.t+=dt;const u=Math.min(1,F.t/F.d),e=u*u*(3-2*u),hb=o.fileModel.getObjectByName(F.hand);
+      if(u>=1||!hb){r.m.visible=false;r.fly=null;R.pool.push(r);return false;}
+      hb.getWorldPosition(_erk);R.g.worldToLocal(_erk);r.m.position.set(F.x+(_erk.x-F.x)*e,F.y+(_erk.y-F.y)*e+Math.sin(Math.PI*u)*0.55,F.z+(_erk.z-F.z)*e);   // arcs up over the shoulder
+      r.m.rotation.x+=dt*14;r.m.scale.setScalar(r.s*(1+0.5*e));
+      if(Math.random()<0.6){const W=_erk2;r.m.getWorldPosition(W);burst(W.x/S3+MW/2,W.z/S3+MH/2,ECOL.dust,1,30,0.25,1.6,{h:W.y-GY(W.x/S3+MW/2,W.z/S3+MH/2),g:0});}
+      return true;});}
+  let stag=0;
+  while(c<n&&R.pool.length){let k=0;while(k<S.length-1&&S[k])k++;const r=R.pool.shift();S[k]=r;c++;r.m.visible=true;
+    if(R.first){r.in=null;continue;}   // spawn / first sight: already full, no flight
+    const sd=(k%2?1:-1);r.in={t:-stag,sx:sd*0.55,sy:-1.42,sz:0.2,dust:0};stag+=0.06;}   // several at once (reload burst): leave one after another
+  R.first=0;
+  R.g.updateWorldMatrix(true,false);
+  for(let k=0;k<S.length;k++){const r=S[k];if(!r)continue;const P=eRingSlot(R,k,now);
+    if(r.in){const I=r.in;I.t+=dt;const u=Math.max(0,Math.min(1,I.t/ERIN.d));
+      if(I.t>=0&&!I.dust){I.dust=1;_erk.set(I.sx,I.sy,I.sz);R.g.localToWorld(_erk);const X=_erk.x/S3+MW/2,Y=_erk.z/S3+MH/2;
+        burst(X,Y,ECOL.dust,4,50,0.35,2.2,{h:0.05,vh:[0.6,1.6],g:1});eChunks(X,Y,0.05,2,50,2,0.06);}
+      if(u>=1){r.in=null;_erk.set(P[0],P[1],P[2]);R.g.localToWorld(_erk);const X=_erk.x/S3+MW/2,Y=_erk.z/S3+MH/2;
+        burst(X,Y,'#ffd27a',4,40,0.22,1.6,{h:_erk.y-GY(X,Y),vh:[-0.5,0.5],g:0});}
+      else{const e=1-(1-u)*(1-u);   // fast up, eases into the slot
+        r.m.position.set(I.sx+(P[0]-I.sx)*e+Math.sin(Math.PI*u)*I.sx*0.5,I.sy+(P[1]-I.sy)*e,I.sz+(P[2]-I.sz)*e+Math.sin(Math.PI*u)*0.25);
+        r.m.rotation.set(I.t*12,I.t*9,0);r.m.scale.setScalar(r.s*(0.45+0.55*e));r.m.visible=I.t>=0;continue;}}
+    r.m.position.set(P[0],P[1],P[2]);r.m.rotation.set(now/900+r.ph,now/1300+r.ph,0);r.m.scale.setScalar(r.s);}}
 
 // Rampart cast v3 (user 2026-11-24): side-on like Terra Isle — body turns so the slapping left side leads, head on target
 if(CANIM.rampcast){const T=[-0.25,-0.55,-0.55,-0.55,-0.1,0];CANIM.rampcast.k.forEach((k,i)=>{k[3]=T[Math.min(i,T.length-1)];});CANIM.rampcast.d=1.4;}   // v7: slower — slam 0.28 s, longer hold, lift 0.75 s (user: rose too soon after the slam)
@@ -988,6 +1012,7 @@ function syncEarth(v,dt,now){
   {const ids=[];if(me&&me.al){for(const p of (v.P||[])){if(p.id===NET.myId||!p.al)continue;
       if(inEnemy||(v.ED||[]).some(d=>d[5]===me.tm&&p.tm!==me.tm&&(d[6]?d[7]&&d[7].includes(p.id):Math.hypot(p.x-d[1],p.y-d[2])<d[3])))ids.push(p.id);}}
     eOutlines(ids);}
+  eSpikeLines(dt);   // Stone Mark v2 spike lines
   for(let i=EV.anims.length-1;i>=0;i--){const a=EV.anims[i];a.t+=dt;if(a.fn(a)===false||a.t>=a.life){if(a.g)disposeObj(a.g);if(a.end)a.end(a);EV.anims.splice(i,1);}}
 }
 // ศัตรูอยู่ในฝุ่น: มองชัดแค่ ~150 รอบตัว ไกลกว่านั้นจางเป็นสีฝุ่น (ใช้ fog ของฉาก)
@@ -1082,11 +1107,10 @@ function earthEfx(ev){
     case 'esbwall':eDebris(x,y,H,26,240);ring(x,y,'#ffd86b',70,0.4,H);burst(x,y,'#ffe7a0',12,120,0.6,2.2,{h:H+0.8,g:0});shake(0.4);if(near)snd('boom',ev);return true;
     // ----- Tectonic Crush -----
     case 'ewallup':shake(0.35);if(near)snd('boom',ev);return true;
-    case 'esmc':{const o=PM3.get(ev.id);if(!o||!o.tip)return true;if(near)snd('whoosh',{x,y,vol:0.25});   // sand gathers at the wand tip during the charge
-      const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshBasicMaterial({color:'#ffe08a',toneMapped:false}));scene.add(orb);
-      eAnim({life:SMARK.v.charge,end(){orb.geometry.dispose();orb.material.dispose();scene.remove(orb);},fn(a){if(!o.tip)return;const w=o.tip.getWorldPosition(new THREE.Vector3()),q=simOf(w),gh=GY(q.x,q.y),u=Math.min(1,a.t/SMARK.v.charge);
-        orb.position.copy(w);orb.scale.setScalar(0.02+0.09*u*u+0.01*Math.sin(a.t*40));
-        for(let k=0;k<4;k++){const a=Math.random()*6.28,r=10+Math.random()*10,dh=(Math.random()-0.5)*1.1,T=0.22;PARTS.push({x:q.x+Math.cos(a)*r,y:q.y+Math.sin(a)*r,h:w.y-gh+dh,vx:-Math.cos(a)*r/T,vy:-Math.sin(a)*r/T,vh:-dh/T,life:T,max:T,col:k?'#ffd27a':'#c9a36a',size:1.6,g:0});}}});return true;}
+    case 'esmc':{if(near)snd('whoosh',{x,y,vol:0.22});return true;}   // Stone Mark v2: foot lifts (the stomp lands with esmgo)
+    case 'esmgo':{eSpikeLineStart(ev);dfCracks(x,y,0.06,40,'#9c8466',0.9);eChunks(x,y,H+0.1,6,160,6,0.12);burst(x,y,ECOL.dust,14,180,0.4,2.6,{h:H+0.1,vh:[0.5,2.5],g:4});ring(x,y,'#d9bf8a',36,0.25,H+0.05);
+      if(mine)shake(0.22);if(near)snd('boom',{x,y,vol:0.4});return true;}
+    case 'esmend':{eSpikeLineEnd(ev);return true;}
     case 'esmf':{const V3=(a=0,b=0,c=0)=>new THREE.Vector3(a,b,c),o=ev.id!=null?PM3.get(ev.id):null;if(o&&o.g)o.g.updateMatrixWorld(true);
       const st=o&&o.tip?o.tip.getWorldPosition(V3()):eW(ev.x,ev.y,ev.h),end=eW(ev.x2,ev.y2,ev.h2);
       // instant spell line with a few sharp kinks (not straight, "breaks itself a little"); solid gold-brown body + bright core, fades in 0.3 s
@@ -1113,8 +1137,8 @@ function earthEfx(ev){
     case 'elaunch':{dfCracks(x,y,0.06,50,'#a98a62',1);eChunks(x,y,0.2,12,220,10,0.24);burst(x,y,ECOL.dust,20,240,0.5,3.2,{h:0.2,vh:[3,9],g:7});ring(x,y,'#e3c690',50,0.3,0.15);
       {const g=rockMesh(0.9,2.2,0.9,0.12,3,eTMat('cliff','#c9b394'));g.position.copy(eW(x,y,-2.2));scene.add(g);eAnim({g,life:0.9,fn(a){const t=a.t;const u=Math.min(1,t/0.18);g.position.y=GY(x,y)+(t<0.18?-2.2+2.6*u*u:t<0.5?0.4:0.4-2.8*((t-0.5)/0.4));}});}
       if(near)snd('boom',{x,y,vol:0.5});shake(0.3);return true;}
-    case 'erockthrow':{if(near)snd('whoosh',{x,y,vol:0.35});return true;}
-    case 'erockfan':{if(near)snd('whoosh',{x,y,vol:0.45});const c=Math.cos(ev.a||0),sn=Math.sin(ev.a||0);burst(x-c*8,y-sn*8,ECOL.dust,6,110,0.35,2.4,{h:H+1.5,vh:[-0.5,1],g:1});
+    case 'erockthrow':{eRockToHand(ev,ev.lh?'hand_L':'hand_R',1,ev.b?0.06:EROCK.pull);if(near)snd('whoosh',{x,y,vol:0.35});return true;}   // b = barrage (fast, no pull delay)
+    case 'erockfan':{eRockToHand(ev,'hand_L',ev.c||3,EROCK.pull);if(near)snd('whoosh',{x,y,vol:0.45});const c=Math.cos(ev.a||0),sn=Math.sin(ev.a||0);burst(x-c*8,y-sn*8,ECOL.dust,6,110,0.35,2.4,{h:H+1.5,vh:[-0.5,1],g:1});
       FX.flashSprite(x+c*22,y+sn*22,H+1.35,'#ffe6b0',0.12,0.9,0.1,1.4);if(mine)shake(0.08);return true;}
     case 'erreload':{EV.rl.set(ev.id,{t:0});ring(x,y,'#e3c690',60,0.45,Math.max(0.1,H));dfCracks(x,y,0.06,40,'#a98a62',0.5);if(near)snd('buff',{x,y,vol:0.4});return true;}
     case 'erockbar':{if(near)snd('buff',{x,y,vol:0.4});burst(x,y,ECOL.dust,8,120,0.4,2.2,{h:1.4,vh:[0,2],g:2});return true;}
@@ -1252,6 +1276,8 @@ function eShieldArc(x,y,v){const s=Math.max(0.72,SH/1080),R=250*s,cy=y-205*s+R,s
   cx.strokeText(String(v),x,ty);cx.fillStyle=k>0.3?'#ffffff':'#ff8a5a';cx.fillText(String(v),x,ty);
   cx.fillStyle='rgba(255,255,255,0.85)';cx.fillRect(x-1.5,y-1.5,3,3);}   // จุดกลางเล็ก ๆ แทนเป้าเล็งที่ซ่อน
 function drawEarthHud(x,y,A,me){
+  {const o=PM3.get(me.id),ride=(A[4]|0)===2;if(o){if(ride&&!o.eSurfT0)o.eSurfT0=performance.now();else if(!ride)o.eSurfT0=0;}   // Rock Surf ride time left: ring round the reticle (user 2026-12-07), timed on this client from the ride start
+    if(ride&&o&&o.eSurfT0)drawReticleTimer(cx,x,y,Math.min(58,SH*.12),1-(performance.now()-o.eSurfT0)/(ESURF.v.t*1000));}
   const y0=y+70;cx.textAlign='center';cx.font='600 15px Kanit,sans-serif';let row=0;
   const txt=()=>{};const _txtOld=(s,col)=>{const yy=y0+row*22;row++;cx.lineWidth=4;cx.strokeStyle='rgba(0,0,0,0.75)';cx.strokeText(s,x,yy);cx.fillStyle=col;cx.fillText(s,x,yy);};
   const arc=(k,col,r)=>{cx.lineWidth=6;cx.strokeStyle='rgba(0,0,0,0.6)';cx.beginPath();cx.arc(x,y,r,-Math.PI/2,Math.PI*1.5);cx.stroke();cx.strokeStyle=col;cx.beginPath();cx.arc(x,y,r,-Math.PI/2,-Math.PI/2+k*Math.PI*2);cx.stroke();};
@@ -1271,11 +1297,23 @@ function drawEarthHud(x,y,A,me){
 }
 
 // ---------- TDM rework (user 2026-12-04): Mud Cone + Rock Surf visuals ----------
-// Mud Swamp: crouch and slap the ground with both hands (slap lands at ~0.38 s = host warn)
-CANIM.mudslap={two:1,d:0.75,st:0,tr:null,k:[[0.3,-2.5,-0.25,0.15,-0.12,-2.4,0.3,0,0.02,'s'],[0.5,-0.55,-0.2,0,0.55,-0.5,0.25,0,-0.32,'o'],[0.78,-0.6,-0.22,0,0.5,-0.55,0.27,0,-0.3,'s'],[1,-0.9,-0.1,0,0.15,-0.4,0.2,0,-0.05,'s']]};
+// Mud Swamp: slap the ground with both hands (slap lands at 0.38 s = host warn)
+CANIM.mudslap={two:1,d:1.0,st:0,tr:null,k:[[0.26,-2.6,-0.3,0,-0.15,-2.6,0.3,0,0.08,'s'],[0.38,-0.7,-0.25,0,0.35,-0.7,0.25,0,-0.4,'i'],[0.48,-0.75,-0.25,0,0.33,-0.75,0.25,0,-0.38,'s'],[0.62,-1.35,-0.2,0,0.22,-1.35,0.2,0,-0.25,'o'],[1,-0.4,-0.25,0,0.02,-0.4,0.25,0,0,'s']],
+  j:[[0.26,0.1,0.1,0.2,0,0,0.08,-0.08],[0.38,1.6,1.6,0.3,-0.9,-0.9,0.22,-0.22],[0.48,1.6,1.6,0.3,-0.9,-0.9,0.22,-0.22],[0.62,1.1,1.1,0.2,-0.6,-0.6,0.18,-0.18],[1,0.1,0.1,0.4,0,0,0.08,-0.08]]};   // v3 (user 2026-12-07): both arms up over the head, rise on the toes → slam both palms down into a deep knee crouch (0.38 s = host warn) → hold → push both hands forward along the ground (sends the wave) → settle
 SKANIM.mudswamp='mudslap';
 const ESURF_MUDB=40;   // mud half-width right at the hands (wider start)
 // long mud triangle: apex at the hands, widens forward, rounded wobbly edges (Chaikin-smoothed outline), glossy wet surface
+// Mud Swamp v3 wave crest (user 2026-12-07): one curling mud wave across the cone, local +x = forward, z = side (-1..1),
+// unit size (scaled by the spread width / height each frame). Profile = steep front face with a curled lip, long back slope.
+let _eMudCG=null,_eMudCM=null;
+function eMudCrest(){if(!_eMudCG){const PR=[[-0.95,0],[-0.65,0.3],[-0.35,0.66],[-0.1,0.92],[0.15,1.0],[0.32,0.82],[0.36,0.55],[0.24,0.42],[0.3,0.2],[0.38,0]],NS=24,pos=[],uv=[],idx=[];
+    for(let j=0;j<=NS;j++){const z=-1+2*j/NS,tp=1-Math.pow(Math.abs(z),4),wob=1+0.08*Math.sin(z*9);
+      for(let i=0;i<PR.length;i++){const [u,h]=PR[i];pos.push(u*(0.6+0.4*tp),h*tp*wob,z);uv.push(i/(PR.length-1),j/NS*3);}}
+    const n=PR.length;for(let j=0;j<NS;j++)for(let i=0;i<n-1;i++){const a=j*n+i,b=a+n;idx.push(a,b,a+1,a+1,b,b+1);}
+    _eMudCG=new THREE.BufferGeometry();_eMudCG.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));_eMudCG.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));_eMudCG.setIndex(idx);_eMudCG.computeVertexNormals();_eMudCG.userData.keep=true;
+    const tx=eTex('mud').clone();tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.needsUpdate=true;
+    _eMudCM=new THREE.MeshStandardMaterial({map:tx,color:'#b08a5e',roughness:0.25,metalness:0.1,side:THREE.DoubleSide});_eMudCM.userData.keep=true;}
+  const m=new THREE.Mesh(_eMudCG,_eMudCM);m.castShadow=true;return m;}
 function earthMudCone(ev){const x=ev.x,y=ev.y,a=ev.a||0,len=ev.r||280,ang=ev.n||0.3,life=ev.t||5,H=ev.h||0,R=eRng((Math.random()*1e9)|0),tn=Math.tan(ang),W=len*tn;
   // coarse outline in (forward u, side w): rounded back at the hands, left edge, bulging far edge, right edge
   const b0=ESURF_MUDB,side=[];for(let k=0;k<=8;k++){const u=len*k/8,lobe=(k%2?1:-1)*(10+R()*8)*Math.min(1,k/2);side.push([u+(R()-0.5)*10,b0+u*tn+lobe]);}   // alternate out/in = water-like scallops
@@ -1293,19 +1331,26 @@ function earthMudCone(ev){const x=ev.x,y=ev.y,a=ev.a||0,len=ev.r||280,ang=ev.n||
   const P0=Float32Array.from(pos),PA=g.attributes.position,edge=i=>i>=1+(NR-1)*n;
   const tex=eTex('mud').clone();tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.needsUpdate=true;
   const mt=new THREE.MeshStandardMaterial({map:tex,color:'#ffffff',roughness:0.22,metalness:0.12,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
-  const m=new THREE.Mesh(g,mt);m.position.copy(o);m.scale.setScalar(0.01);m.receiveShadow=true;m.renderOrder=2;scene.add(m);const y0=o.y;
+  // v3: the swamp appears behind the rolling wave: vertices past the wave front are folded back onto it (no clip plane: it hid the first cast)
+  if(ev.warm)mt.dispose=()=>{};   // warm-up copy: keep its shader program alive for the first real cast
+  const m=new THREE.Mesh(g,mt);m.position.copy(o);m.receiveShadow=true;m.renderOrder=2;scene.add(m);const y0=o.y;
+  const crest=eMudCrest(),WD=0.45;crest.rotation.y=-a;scene.add(crest);   // the wave of mud (crest) that rolls from the hands to the far edge in WD s
+  const frontAt=t=>{const k=Math.min(1,t/WD);return -20+(len+46)*(1-Math.pow(1-k,2.2));};
   // slap splash at the hands, then a wave of mud rolls out to the tip
   burst(x,y,ECOL.mud,16,200,0.5,3,{h:H+0.2,vh:[2,5],g:9});ring(x,y,'#a07a50',40,0.35,H+0.08);
-  for(let i=0;i<12;i++){const u=len*(i+1)/12,w=(R()-0.5)*2*u*tn*0.8,px=x+c*u-s*w,py=y+s*u+c*w;later(1.0*u/len,()=>{burst(px,py,ECOL.mud,7,80,0.6,2.8,{h:H+0.1,vh:[3,7],g:11});burst(px+rnd(-20,20),py+rnd(-20,20),'#3f2c1c',3,40,0.5,2.2,{h:H+0.1,vh:[2,5],g:11});});}   // blobs heave up out of the ground
-  eAnim({g:m,life,fn(A){const k=Math.min(1,A.t/0.9),e=1-Math.pow(1-k,3);m.scale.set(Math.max(0.01,e),1,Math.max(0.01,e));
+  eAnim({g:crest,life:WD+0.25,fn(A){const t=A.t,fu=frontAt(t),half=Math.max(ESURF_MUDB,ESURF_MUDB+fu*tn)*1.05,P=toW(Math.min(fu,len+20),0),dn=t<WD?1:Math.max(0,1-(t-WD)/0.25);
+      crest.position.copy(P);crest.scale.set(0.9+0.4*Math.min(1,t/0.15),(0.35+0.75*Math.min(1,t/0.1))*dn+0.001,half*S3);
+      if(t<WD)for(let i=0;i<3;i++){const w=rnd(-1,1)*half,px=x+c*fu-s*w,py=y+s*fu+c*w;burst(px,py,Math.random()<0.6?ECOL.mud:'#3f2c1c',1,60,0.5,2.6,{h:H+0.5,vh:[1.5,4],g:10});}
+      if(t>=WD&&!A.sp){A.sp=1;for(let i=0;i<8;i++){const w=rnd(-1,1)*half,px=x+c*(len+10)-s*w,py=y+s*(len+10)+c*w;burst(px,py,ECOL.mud,4,90,0.55,2.8,{h:H+0.3,vh:[2,5],g:10});}}}});
+  eAnim({g:m,life,fn(A){const e=Math.min(1,A.t/WD);
     // no sinking under the floor (it z-fought with the ground and popped in patches): the mud stays on top and 'comes up' through the bulge + fade-in
     // wave: a swell rolls from the hands to the tip during the rise, then small slow ripples stay on the surface
     // wave = a soft bulge riding the spreading edge (same clock as the spread, so it never runs ahead of the mud), fading out;
     // afterwards only very gentle slow ripples. Normals every frame (cheap) so the shading does not pop.
-    if(A.t<life-0.6){const front=cu+(len+26-cu)*e,fade=1-_sm((A.t-0.7)/0.6),rip=0.02*Math.min(1,A.t/1.2);
+    if(A.t<life-0.6){const front=frontAt(A.t),fade=1-_sm((A.t-0.7)/0.6),rip=0.02*Math.min(1,A.t/1.2);
       for(let i=0;i<PA.count;i++){const du=U[i]-front,bulge=du<0?Math.exp(-du*du/2600):Math.exp(-du*du/500),sw=bulge*0.15*fade+Math.sin(U[i]*0.05-A.t*2.2)*rip;
-        PA.setY(i,P0[i*3+1]+(edge(i)?sw*0.5:sw));}PA.needsUpdate=true;g.computeVertexNormals();}
-    mt.opacity=0.93*_sm(A.t/0.55)*(A.t>life-0.6?Math.max(0,(life-A.t)/0.6):1);
+        const sh=(Math.min(U[i],front)-U[i])*S3;PA.setXYZ(i,P0[i*3]+c*sh,P0[i*3+1]+(edge(i)?sw*0.5:sw),P0[i*3+2]+s*sh);}PA.needsUpdate=true;g.computeVertexNormals();}
+    mt.opacity=0.93*_sm(A.t/0.12)*(A.t>life-0.6?Math.max(0,(life-A.t)/0.6):1);
     if(A.t>0.45&&Math.random()<0.35){const u=rnd(0.1,0.95)*len,w=rnd(-0.85,0.85)*(u*tn+ESURF_MUDB),bx=x+c*u-s*w,by=y+s*u+c*w;ring(bx,by,'#7a5a38',rnd(10,22),0.6,H+0.07);if(Math.random()<0.4)burst(bx,by,ECOL.mud,2,25,0.5,2,{h:H+0.1,vh:[1,2],g:6});}},end(){tex.dispose();}});}
 // Backflip after kicking the rock away (round 6, user: smoother + legs apart + crouch on landing).
 // Lasts the real air time (host sends it in ea[6]). Turn uses smootherstep over 8%..90% so it is upright before touching down.
@@ -1357,8 +1402,9 @@ function eSurfView(o,p,A,s,z0,dt,now){if(p.al&&A[4]===3){if(s.surf)s.surf.visibl
   // rider: whole body turned sideways, knees bent, arms out for balance, head looks where we go
   o.g.position.y+=ESURFV.lift*k;o.g.rotation.y+=ESURFV.yaw*k;
   const R=o.armR.rotation,L=o.armL.rotation,bob=Math.sin(t*8)*0.04;
-  R.x=lerp(R.x,-0.35,k);R.z=lerp(R.z,-1.2+bob,k);L.x=lerp(L.x,-0.2,k);L.z=lerp(L.z,1.0-bob,k);   // arms out along the ride for balance (right = front side)
-  o.b.rotation.x=lerp(o.b.rotation.x,0.38,k);o.b.rotation.z=lerp(o.b.rotation.z,-0.12+bob,k);o.b.position.y-=(0.24+bob)*k;   // sideways stance, crouched, upper body bent down
+  const sw=Math.sin(t*2.3),sw2=Math.sin(t*2.3+0.7);   // v2 (user 2026-12-07 'Earth looks odd': stiff T-pose arms for the 4 s ride): lower, relaxed arms that keep balancing
+  R.x=lerp(R.x,-0.6+0.12*sw2,k);R.z=lerp(R.z,-0.8+0.22*sw+bob,k);L.x=lerp(L.x,-0.15-0.1*sw,k);L.z=lerp(L.z,0.6-0.2*sw2-bob,k);   // arms out along the ride for balance (right = front side)
+  o.b.rotation.x=lerp(o.b.rotation.x,0.38,k);o.b.rotation.z=lerp(o.b.rotation.z,-0.12+bob+0.06*sw,k);o.b.position.y-=(0.24+bob)*k;   // sideways stance, crouched, upper body bent down
   if(o.legs){o.legs[0].rotation.x=-0.45*k;o.legs[1].rotation.x=0.1*k;o.legs[0].rotation.z=-0.38*k;o.legs[1].rotation.z=0.32*k;}   // body turned sideways: right leg = front (toward the ride) out + deep bend, left leg = back, braced
   if(typeof dpKnees==='function')dpKnees(o,1.1*k,0.35*k);
   o.slHead=-ESURFV.yaw*0.8*k;frostSlideHead(o);
@@ -1367,3 +1413,37 @@ function eSurfView(o,p,A,s,z0,dt,now){if(p.al&&A[4]===3){if(s.surf)s.surf.visibl
     for(let i=0;i<2;i++)PARTS.push({x:bx+rnd(-8,8),y:by+rnd(-8,8),h:bh+rnd(0,0.2),vx:-fx*rnd(80,200)+rnd(-60,60),vy:-fy*rnd(80,200)+rnd(-60,60),vh:rnd(1,3),life:0.45,max:0.45,col:i?'#c9a878':'#8f7a5c',size:rnd(1.2,2.2),g:7});
     if(Math.random()<0.5)burst(bx,by,ECOL.dust,1,40,0.9,4,{h:bh,vh:[0.2,1],g:-0.2,smoke:true,grow:1.6});
     if(z0<0.4&&Math.random()<0.4)SHAPES_Q.push({k:'decal',x:p.x,y:p.y,col:'#000000',s1:0.7,life:1.2,op:0.4});}}
+
+// ---------- Stone Mark v2 VFX (user 2026-12-07): spike line along the ground + big sharp spike on the hit ----------
+// small sharp spikes pop up one after another behind the moving head (tilted, ragged, dark rugged stone), crumble back down after
+// ~0.5 s = the tail; dust + chunks fly off the head. Hit = one big jagged spike (2.6 m) + 4 smaller around it erupt in 0.08 s,
+// hold, then sink. Miss / wall = a medium spike. Head runs on the client at the host speed and stops where the host says.
+const ESPK={gap:13,life:0.55,geo:[],mat:null,lines:new Map()};
+function eSpikeGeo(i){if(ESPK.geo[i])return ESPK.geo[i];const g=new THREE.ConeGeometry(1,1,6,4,false);const P=g.attributes.position,R=eRng(91+i*13);
+  for(let k=0;k<P.count;k++){const y=P.getY(k);if(y>0.49)continue;const j=0.22*(0.6-y);P.setX(k,P.getX(k)*(1+(R()-0.5)*j*2));P.setZ(k,P.getZ(k)*(1+(R()-0.5)*j*2));P.setY(k,y+(R()-0.5)*0.06);}
+  g.translate(0,0.5,0);g.computeVertexNormals();g.userData.keep=true;return ESPK.geo[i]=g;}
+function eSpikeMat(){if(!ESPK.mat){ESPK.mat=eTMat('pillar','#c2a984');ESPK.mat.userData.keep=true;}return ESPK.mat;}
+function eSpike(x,y,h,ht,r,tilt,a,rise,hold,sink){const m=new THREE.Mesh(eSpikeGeo((Math.random()*6)|0),eSpikeMat());m.castShadow=true;
+  m.position.copy(eW(x,y,h-0.05));m.rotation.set(tilt*Math.cos(a+1.57),Math.random()*6.28,tilt*Math.sin(a+1.57));scene.add(m);
+  eAnim({g:m,life:rise+hold+sink,fn(A){const t=A.t;let k;if(t<rise){const u=t/rise;k=1-(1-u)*(1-u)*(1-u);}else if(t<rise+hold)k=1;else k=Math.max(0,1-(t-rise-hold)/sink);
+    m.scale.set(r*(0.6+0.4*k),ht*k+0.001,r*(0.6+0.4*k));}});return m;}
+function eSpikeLineStart(ev){const key=ev.id+'|'+ev.n;ESPK.lines.set(key,{x:ev.x,y:ev.y,a:ev.a,s:ev.s,l:ev.l,d:0,last:-ESPK.gap,stop:null,end:null,id:ev.id});}
+function eSpikeLineEnd(ev){const L=ESPK.lines.get(ev.id+'|'+ev.n);const stop=L?Math.hypot(ev.x-L.x,ev.y-L.y):0;if(L){L.stop=stop;L.end=ev;}else eSpikeBig(ev);}
+function eSpikeBig(ev){const x=ev.x,y=ev.y,H=ev.h||0,hit=!!ev.hit;
+  if(hit){eSpike(x,y,H,3.0,0.6,0.08,0,0.07,0.9,0.35);for(let i=0;i<6;i++){const a=i*1.05+Math.random()*0.5,r=rnd(14,24);eSpike(x+Math.cos(a)*r,y+Math.sin(a)*r,H,rnd(0.9,1.7),0.28,0.5,a,0.09+i*0.015,0.7,0.3);}
+    dfCracks(x,y,0.06,60,'#7f6a50',1.2);eChunks(x,y,H+1,12,280,8,0.22);burst(x,y,ECOL.dust,22,260,0.5,3,{h:H+0.2,vh:[1,5],g:6,smoke:true});ring(x,y,'#d9bf8a',60,0.3,H+0.08);
+    if(typeof snd==='function')snd('break',{x,y,vol:0.6});shake(0.3);}
+  else{eSpike(x,y,H,1.2,0.32,0.2,0,0.08,0.45,0.3);eChunks(x,y,H+0.4,5,160,6,0.14);burst(x,y,ECOL.dust,10,160,0.4,2.4,{h:H+0.1,vh:[0.5,2],g:5});}}
+// warm-up once on the first view frame (training has no countdown warm-up): real swamp + spike far off the map, so shReady
+// does not hide the first real cast while its shader links. The countdown warm-up (js/51 WARM.reg.earth) covers matches.
+let _eWarmed=0;
+function eSpikeLines(dt){if(!_eWarmed){_eWarmed=1;try{earthMudCone({x:WARM_X,y:WARM_Y,a:0,r:120,n:0.3,t:0.4,h:0,warm:1});eSpike(WARM_X,WARM_Y,0,1,0.2,0.2,0,0.05,0.3,0.05);}catch(e){console.warn('earth warm',e);}}
+  for(const [k,L] of ESPK.lines){const c=Math.cos(L.a),s=Math.sin(L.a),lim=L.stop!=null?L.stop:L.l;
+    const nd=Math.min(lim,L.d+L.s*dt);
+    for(let d=L.last+ESPK.gap;d<=nd;d+=ESPK.gap){L.last=d;const j=rnd(-6,6),px=L.x+c*d-s*j,py=L.y+s*d+c*j,gh=0;
+      eSpike(px,py,gh,rnd(0.55,0.9),rnd(0.13,0.18),rnd(0.3,0.55),L.a+Math.PI,0.05,ESPK.life,0.25);   // main spike leaning back along the run
+      const sd=Math.random()<0.5?-1:1;eSpike(px-s*sd*9,py+c*sd*9,gh,rnd(0.25,0.42),rnd(0.08,0.11),rnd(0.5,0.8),L.a+sd*1.57,0.06,ESPK.life*0.8,0.2);   // small side shard tilted outward
+      if(Math.random()<0.6)burst(px,py,ECOL.dust,2,60,0.35,2,{h:0.1,vh:[0.5,1.8],g:4});if(Math.random()<0.35)eChunks(px,py,0.2,1,90,4,0.07);}
+    L.d=nd;
+    if(L.stop!=null&&L.d>=L.stop-0.01){ESPK.lines.delete(k);if(L.end)eSpikeBig(L.end);}
+    else if(L.stop==null&&L.d>=L.l+200)ESPK.lines.delete(k);}}   // lost end event: give up

@@ -47,8 +47,8 @@ function ledgeTick(p,inp,pr,dt,canAct){
     if(g.ph===1){const rise=_ldgE(u/0.6),over=_ldgS((u-0.3)/0.7);p.z=z0+(L.hang+L.pullUp)*rise;p.x=hx+(ix-hx)*over;p.y=hy+(iy-hy)*over;}   // W: quick explosive vault (user 2026-12-06): shoots up past the lip, then drops onto it
     else{const rise=_ldgS(u/0.7),over=_ldgS((u-0.3)/0.7);p.z=z0+(L.hang+0.55)*rise;p.x=hx+(ix-hx)*over;p.y=hy+(iy-hy)*over;}
     if(u>=1){p.ldg=null;p.ldgCd=G.time+0.2;
-      if(g.ph===2){p.vz=L.jumpVz;p.jumpAir=true;p.airPose=1;const s=PLAY.walk*L.jumpIn;p.mvx=-g.nx*s;p.mvy=-g.ny*s;}   // little air after the yank, carried in over the lip
-      else{p.vz=L.pullVz;p.jumpAir=true;p.airPose=1;const sp=PLAY.walk*0.35;p.mvx=-g.nx*sp;p.mvy=-g.ny*sp;}   // small air over the lip, lands on top
+      if(g.ph===2){p.vz=L.jumpVz*Math.sqrt(PLAY.gk);p.jumpAir=true;p.airPose=1;const s=PLAY.walk*L.jumpIn;p.mvx=-g.nx*s;p.mvy=-g.ny*s;}   // little air after the yank, carried in over the lip
+      else{p.vz=L.pullVz*Math.sqrt(PLAY.gk);p.jumpAir=true;p.airPose=1;const sp=PLAY.walk*0.35;p.mvx=-g.nx*sp;p.mvy=-g.ny*sp;}   // small air over the lip, lands on top
       emit({k:'efx',z:'ldup',x:Math.round(p.x),y:Math.round(p.y),h:Math.round(g.top*10)/10,id:p.id,m:g.ph});
     }
     return true;

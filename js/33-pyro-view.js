@@ -151,15 +151,16 @@ function pyroFX(o,p,pz,now,dt){
   }else if(o.fball)o.fball.visible=false;
   // พุ่ง: ตัวเอนไปข้างหน้า หางไฟหนา เศษถ่าน/ประกายแตกออกสองข้าง • จบด้วยไฟปะทุเล็ก ๆ ที่จุดลง
   // หางไฟหนา (กรวย shader) ตามหลังตอนพุ่ง + ระเบิดดันข้างหลังตอนออกตัว
-  if(p.ds&&o.pyroOn){if(!o.dTail){o.dTail=makeFireTail({speed:4.5,heat:-0.08,int:0.95});o.g.add(o.dTail);}o.dTail.visible=true;o.dTail.position.set(0,1.05,-0.15);o.dTail.scale.set(0.62+0.06*Math.sin(now/40),0.62,3.4+0.4*Math.sin(now/55));
+  const cds=p.ds&&!p.d2;   // class dash only: the shared Dash (snapshot d2) has no fire (user 2026-12-07)
+  if(cds&&o.pyroOn){if(!o.dTail){o.dTail=makeFireTail({speed:4.5,heat:-0.08,int:0.95});o.g.add(o.dTail);}o.dTail.visible=true;o.dTail.position.set(0,1.05,-0.15);o.dTail.scale.set(0.62+0.06*Math.sin(now/40),0.62,3.4+0.4*Math.sin(now/55));
     if(!o.wasDs)fireBlast(p.x-ca*22,p.y-sa*22,pz+0.9,1.5,0.4);}
   else if(o.dTail)o.dTail.visible=false;
-  if(p.ds&&o.pyroOn){   // ท่าตัวตอนพุ่ง = dashPose (js/72)
+  if(cds&&o.pyroOn){   // ท่าตัวตอนพุ่ง = dashPose (js/72)
     for(let i=0;i<4;i++)flame(p.x-ca*rnd(10,40)+rnd(-8,8),p.y-sa*rnd(10,40)+rnd(-8,8),pz+rnd(0.3,1.6),{vx:-ca*rnd(100,200),vy:-sa*rnd(100,200),vh:rnd(0.5,2),life:rnd(0.25,0.4),size:rnd(9,13),drag:4});
     for(const sd of [-1,1])for(let i=0;i<2;i++)PARTS.push({x:p.x+rnd(-6,6),y:p.y+rnd(-6,6),h:pz+rnd(0.3,1.5),vx:-sa*sd*rnd(180,320)-ca*80,vy:ca*sd*rnd(180,320)-sa*80,vh:rnd(0,3),life:rnd(0.25,0.45),max:0.45,col:i?'#ffd27a':'#ff7a2a',size:rnd(1.4,2.2),g:6,drag:2});
     LREQ.push({x:tx(p.x),y:pz+1,z:tz(p.y),col:'#ff7a2a',int:3,dist:10});}
-  if(o.pyroOn&&o.wasDs&&!p.ds){ring(p.x,p.y,'#ffb347',50,0.3,pz+0.1);for(let i=0;i<12;i++){const an=i/12*6.283;flame(p.x+Math.cos(an)*12,p.y+Math.sin(an)*12,pz+0.05,{vx:Math.cos(an)*160,vy:Math.sin(an)*160,vh:rnd(2,4),life:0.3,size:rnd(6,9),drag:5});}}
-  o.wasDs=!!p.ds;
+  if(o.pyroOn&&o.wasDs&&!cds){ring(p.x,p.y,'#ffb347',50,0.3,pz+0.1);for(let i=0;i<12;i++){const an=i/12*6.283;flame(p.x+Math.cos(an)*12,p.y+Math.sin(an)*12,pz+0.05,{vx:Math.cos(an)*160,vy:Math.sin(an)*160,vh:rnd(2,4),life:0.3,size:rnd(6,9),drag:5});}}
+  o.wasDs=!!cds;
   // ชาร์จพุ่ง: ย่อตัวทำท่าพร้อมวิ่ง ไฟสะสมที่เท้า
   if(p.dc>0){
     const k=Math.min(1,p.dc);

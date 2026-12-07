@@ -35,7 +35,8 @@ const _cpT=[0,0,0,0,0,0],_cpR=[0,0,0,0,0,0];
 const CP_STEP=[0,0,0.7,1,0.4,0.8,0.3,0.9];   // ก้าวขา (ยืนนิ่ง) ของแต่ละท่า
 const CPCOL=['#ffb347','#bfeaff','#ffe27a','#c9a46a','#c9a46a','#c9a46a','#d8b46a'];   // สีหางแสงปลายไม้ตามสาย (pyro frost storm … earth)
 function castStyle(t,n){if(t==='iceboulder')return [0,6][n%2];   /* Frost ยิงไกลเสริม: มือเดียว สลับฟาดขวา-ย้อนซ้าย (ผู้ใช้ 2026-11-16 ไม่เอาสองมือ) */if(t==='pfire'||t==='pfireb')return 3;if(t==='icicle'||t==='b_frost')return [0,6,2][n%3];return [0,6,2,0,6,1][n%6];}   // ยิงปกติ: ฟันขวา→ย้อนมือซ้าย→แทง... สลับไปมา
-function castStart(o,t,style){o.castN=(o.castN|0)+1;o.cpS=style===undefined?(o.posePath===0&&(t==='pfire'||t==='pfireb')?7:castStyle(t,o.castN)):style;o.cpT=CPOSE_T;o.caN=null;}
+function castStart(o,t,style){if(o.caN&&CANIM[o.caN]&&(o.caT||0)<CANIM[o.caN].d*0.9)return;   // a skill / throw animation is playing (e.g. Earth overhand throw releasing its rock): don't cut it off with the generic shot pose (user 2026-12-07: Earth moves looked odd)
+  o.castN=(o.castN|0)+1;o.cpS=style===undefined?(o.posePath===0&&(t==='pfire'||t==='pfireb')?7:castStyle(t,o.castN)):style;o.cpT=CPOSE_T;o.caN=null;}
 // ---------- ท่าร่ายสกิล / อัลติ / โล่ (ผู้ใช้ 2026-10-22: "เกือบทุกสกิลควรมีการเหวี่ยงไม้คทา ... บิดเอวบิดตัว ... ท่าใหญ่ใช้ 2 มือ")
 // host ส่ง event {k:'sk',id,s:สกิล} ตอนร่ายสำเร็จ → SKANIM เลือกท่า • สกิลที่มีท่าของตัวเองในไฟล์สายอยู่แล้ว (Kindle, Dragonfall,
 // Ignition Snap, Railgun, Triple Strike, ร่างเทพ, Frost ลอยอาวุธ, สายดินสั่ง Stand) ไม่ใส่ที่นี่ — ไฟล์สายรันทีหลังจึงทับท่านี้อยู่แล้ว
@@ -344,20 +345,21 @@ const readyHeadTurn=new THREE.Quaternion(),readyHeadParent=new THREE.Quaternion(
 // Small per-frame changes pass almost straight through (stiff), big jumps (a pose ending, a skill snapping in/out) blend over
 // ~0.1-0.2 s. Next frame poseSmoothBegin puts back the exact target each system wrote, so lerp-from-current code and
 // equality checks (ready head, elbows, arms-free) behave exactly as before. Ragdoll / no file model = off.
-const PSM={kq:[70,11],kp:[60,12],big:.55,bigP:.25,ky:[60,14],bigY:1};
+const PSM={kArm:0,kq:[70,11],kp:[60,12],big:.55,bigP:.25,ky:[60,14],bigY:1};
 function poseSmoothBegin(o){const S=o.psm;if(!S)return;
   if(S.yaw!=null&&o.g.rotation.y===S.yaw)o.g.rotation.y=S.yawT;   // facing: hand back last frame's target too
   for(const e of S.l){const n=e.n;if(n.quaternion.equals(e.d))n.quaternion.copy(e.t);if(e.pos&&n.position.equals(e.dp))n.position.copy(e.tp);}}
 function poseSmoothEnd(o,dt){const m=o.fileModel,t=performance.now();
   if(o.rag||!m||window.PSM_OFF){o.psm=null;return;}
   let S=o.psm;
-  if(!S||S.m!==m||t-S.at>250){const l=[],add=(n,pos)=>l.push({n,pos,t:n.quaternion.clone(),d:n.quaternion.clone(),tp:pos?n.position.clone():null,dp:pos?n.position.clone():null});
+  if(!S||S.m!==m||t-S.at>250){const l=[],add=(n,pos)=>l.push({n,pos,arm:n===o.armR||n===o.armL||/arm|hand|shoulder/i.test(n.name||''),t:n.quaternion.clone(),d:n.quaternion.clone(),tp:pos?n.position.clone():null,dp:pos?n.position.clone():null});
     add(o.b,true);add(o.armR);add(o.armL);if(o.wandG)add(o.wandG,true);m.traverse(n=>{if(n.isBone)add(n,/hips|root/i.test(n.name));});o.psm={m,l,at:t};return;}
   S.at=t;const d=Math.min(dt,.05);
   {const y=o.g.rotation.y;let dy=y-(S.yaw??y);dy=Math.atan2(Math.sin(dy),Math.cos(dy));S.yawT=y;   // facing snaps (e.g. Rock Surf turning to its travel line): ease big turns, small ones pass
     if(S.yaw==null||o.d2s||Math.abs(dy)<.02)S.yaw=y;else{const u=clamp(Math.abs(dy)/PSM.bigY,0,1),k=lerp(PSM.ky[0],PSM.ky[1],u*u*(3-2*u));S.yaw+=dy*(1-Math.exp(-k*d));o.g.rotation.y=S.yaw;}}
+  const cast=o.cpT>0&&!o.caN;   // casting: the arms reach the aim fast (user 2026-12-07: shots left while the arm still pointed out to the side)
   for(const e of S.l){const n=e.n;e.t.copy(n.quaternion);
-    const ang=e.d.angleTo(e.t),u=clamp(ang/PSM.big,0,1),k=lerp(PSM.kq[0],PSM.kq[1],u*u*(3-2*u));
+    const ang=e.d.angleTo(e.t),u=clamp(ang/PSM.big,0,1),k=Math.max(lerp(PSM.kq[0],PSM.kq[1],u*u*(3-2*u)),cast&&e.arm?PSM.kArm:0);
     e.d.slerp(e.t,1-Math.exp(-k*d));n.quaternion.copy(e.d);
     if(e.pos){e.tp.copy(n.position);const dist=e.dp.distanceTo(e.tp),v=clamp(dist/PSM.bigP,0,1),kp=lerp(PSM.kp[0],PSM.kp[1],v*v*(3-2*v));
       e.dp.lerp(e.tp,1-Math.exp(-kp*d));n.position.copy(e.dp);}}}
@@ -891,6 +893,16 @@ function poseMirror(o){const R=o.armR.rotation,L=o.armL.rotation,rx=R.x,rz=R.z,r
   o.b.rotation.y=-o.b.rotation.y;o.b.rotation.z=-o.b.rotation.z;o.b.position.x=-o.b.position.x;
   const a=o.legs[0].rotation,b=o.legs[1].rotation,ax=a.x,az=a.z;a.x=b.x;a.z=-b.z;b.x=ax;b.z=-az;
   if(o.caJ){const j=o.caJ,eR=o.caJR||0;o.caJ=[j[1],j[0],eR];o.caJR=j[2];}}
+// shot pose aim fix (user 2026-12-07: some poses still pointed out to the side while the shot went forward): closed loop on the
+// real hand direction (upper_arm → hand, last frame, after rig + smoother) — the yaw error feeds a turn of the arm about world up,
+// so every cast style ends on the aim line whatever its keys / elbow bend. Arm height is kept.
+const CAIM={w:0.95,minH:0.35,gain:0.45,max:1.3},_caA=new THREE.Vector3(),_caB=new THREE.Vector3(),_caP=new THREE.Quaternion(),_caQ=new THREE.Quaternion(),_caU=new THREE.Vector3(0,1,0);
+function armYawAim(o,arm,yaw,w,side){if(!arm||!arm.parent||w<=0.001||window.CAIM_OFF){o.caFix=(o.caFix||0)*0.8;return;}
+  const u=stBone(o,'upper_arm_'+(side||'R')),h=stBone(o,'hand_'+(side||'R'));
+  if(u&&h){u.getWorldPosition(_caA);h.getWorldPosition(_caB);const dx=_caB.x-_caA.x,dz=_caB.z-_caA.z,L=Math.hypot(dx,_caB.y-_caA.y,dz)||1;
+    if(Math.hypot(dx,dz)/L>CAIM.minH){let e=Math.atan2(dz,dx)-yaw;e=Math.atan2(Math.sin(e),Math.cos(e));o.caFix=clamp((o.caFix||0)+e*CAIM.gain,-CAIM.max,CAIM.max);}}
+  _caQ.setFromAxisAngle(_caU,-(o.caFix||0)*w);   // measured sign (2026-12-07): -Y turn removes a + yaw error
+  arm.parent.getWorldQuaternion(_caP);arm.quaternion.premultiply(_caP.clone().invert().multiply(_caQ).multiply(_caP));}
 function castPose(o,p,v,dt,now){
   if(o.emo&&!o.caN&&!(o.cpT>0)){o.vsp=v.sp;if(emotePose(o,p,dt))return;}   // อีโมต (js/52)
   if(o.caN){if(p.fl||p.dn){o.caN=null;o.b.rotation.z=0;if(o.ctr){trailStop(o.ctr);o.ctr=null;}}else{o.vsp=v.sp;blockPose(o,p,dt,now);return;}}   // ท่าสกิลเล่นทีหลัง (lateSkillPose)
@@ -960,7 +972,7 @@ function syncPlayers(P,mode,now,dt){
     o.posePath=posePath;o.poseStunned=!!p.st;
     const g=o.g;
     deathVisualSync(o,p,g.visible);
-    g.visible=p.al&&!(p.iv&&!p.ds&&!o.tfl&&!(p.d2&&p.d2[1]===3)&&!(p.fr&&(p.fr[3]&2))&&Math.floor(now/80)%2===0);
+    g.visible=p.al&&!(p.iv&&!p.ds&&!p.d2&&!o.tfl&&!(p.d2&&p.d2[1]===3)&&!(p.fr&&(p.fr[3]&2))&&Math.floor(now/80)%2===0);
     if(p.nk||o.nkVeil)nkVeilView(o,p,myP);   // Nature Leafveil (js/68-nature-kit-view)
     // ผี (หาลอร์ดโวลเดอมอร์): คนเป็นมองไม่เห็นผี / ผีเห็นกันเป็นเงาจางๆ
     if(p.gh&&!meGhost){g.visible=false;const l=LGV.st.get(p.id);if(l)lgClear(l);continue;}
@@ -969,7 +981,7 @@ function syncPlayers(P,mode,now,dt){
       setGhost(o,o.ghost);
     }
     const x=tx(p.x),z=tz(p.y);
-    o.zs=o.zs===undefined?(p.z||0)+GY(p.x,p.y):lerp(o.zs,(p.z||0)+GY(p.x,p.y)+(p.gh?0.6+Math.sin(now/500)*0.2:0),1-Math.exp(-(p.ja===1?38:20)*dt));
+    o.zs=o.zs===undefined?(p.z||0)+GY(p.x,p.y):lerp(o.zs,(p.z||0)+GY(p.x,p.y)+(p.gh?0.6+Math.sin(now/500)*0.2:0),1-Math.exp(-(p.d2&&p.d2[1]===2||o.d2s&&!o.d2s.roll?60:p.ja===1?38:20)*dt));   // Dash 2 flip: follow the jump tightly (no late landing)
     g.position.set(x,o.zs,z);
     const isMe=p.id===NET.myId,detail=isMe||viewDetailAt(x,o.zs+1,z,6);
     {const A=broomHead(o,p,dt);g.rotation.y=Math.atan2(Math.cos(A),Math.sin(A));}   // บิน = หันตามไม้กวาด (js/69)
@@ -1104,6 +1116,7 @@ function syncPlayers(P,mode,now,dt){
     if(o.rig){
       if(ready&&o.stSpine)stanceSpine(o,ready);else stanceSpineOff(o);
       lcSpineLate(o);   // loco spine counter-turn on top of the stance spine (js/72-loco)
+      armYawAim(o,o.armR,p.a||0,o.castPoseWeight>0.01&&!o.caN?o.castPoseWeight*CAIM.w:0);   // shot pose: casting arm swings onto the aim line, after every class pose (user 2026-12-07: some poses still pointed out to the side)
       rigSync(o,dt,false,Math.max(jumpWeight,ready,o.lkW||0),Math.max(jumpArmWeight,ready,o.ldp?1:0));windForearm(o);stormBowForearm(o);earthFistForearm(o);natForearmR(o);
       if(o.ldp){}   // ledge pose set its own knees (js/72-loco)
       else if(domeKnee)dpKnees(o,0,domeKnee);
@@ -1138,7 +1151,7 @@ function syncPlayers(P,mode,now,dt){
     poseSmoothEnd(o,dt);   // no pose pops: body + every bone eases toward this frame's pose (user 2026-12-07)
     o.tip.getWorldPosition(o.tipW||(o.tipW=new THREE.Vector3()));o.tipWT=performance.now();
     frostWandLink(o,now);
-    if(detail&&o.wspk)wandSparks(o,dt);
+    if(detail&&o.wspk&&!p.ds&&!p.d2)wandSparks(o,dt);   // no wand sparks while dashing (user 2026-12-07)
     if(ragTick(o,p,v,dt,now))o.tip.scale.setScalar(0.001);   // ล้ม/กระแทกแรง = ragdoll (js/48)
     if(detail){
       if(p.bn&&Math.random()<0.7)burst(p.x,p.y,'#ff6a2a',1,30,0.45,3.5,{h:pz+rnd(0.3,1.8),vh:[1,2.5],g:-1});
@@ -1230,6 +1243,7 @@ function syncProj(v,now){
       if(PJFX[j.t])o.fx=fxPlay(PJFX[j.t][0],{x:j.x,y:j.y,h:j.h!==undefined?j.h:1.35,a:Math.atan2(j.vy,j.vx)});
       {const bp=pjPal(j.t);if(BF.on&&(bp==='fire'||bp==='ice')&&j.t!=='icicle'&&j.t!=='iceboulder')o.bt=fxPlay('env/bf_'+bp+'_trail',{x:j.x,y:j.y,h:j.h!==undefined?j.h:1.35,s:(j.t==='iceboulder'||j.t==='pfireb')?1.8:1});}   // สนามรบ: หางควัน/ไอเย็น (js/44 BF)
       if(j.t==='wcage')o.tr=trailNew({col:'#dff6ff',col2:'#2a8ad8',w:0.3,life:0.4,k:1.4});   // ลูกขังน้ำ: หางน้ำตามหลัง (ผู้ใช้ 2026-11-15)
+      else if(j.t==='erock')o.tr=trailNew({col:'#ffe6b0',col2:'#8a6440',w:.22,life:.26,k:1.25});   // Earth rock: clear dusty-gold tail (user 2026-12-07)
       else if(fist)o.tr=trailNew({col:'#bb9569',col2:'#76573b',w:j.t==='efistc'?.13:.065,life:.11,k:.65});
       else if(!o.fx&&j.t!=='swave'&&j.t!=='iceboulder'&&j.t!=='icicle'){const P=palOf(pjPal(j.t),col),big=j.t==='iceboulder'||j.t==='pfireb';o.tr=trailNew({col:P.hi,col2:P.deep,w:big?0.32:vt==='fire'?0.2:0.11,life:big?0.28:0.17,k:1.7});}}   // หางแสงทุกกระสุน (สีตามธาตุ)
     if(o.col!==col){o.halo.material=glowMat(col,0.9);o.inner.material.color.copy(hdr(col,2.2));o.tail.material.color.copy(hdr(col,1.6));o.col=col;}
