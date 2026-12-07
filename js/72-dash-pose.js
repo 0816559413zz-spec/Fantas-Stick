@@ -168,7 +168,7 @@ function dashPose(o,p,dt,now){
   if(o.wkn){if(o.dp)o.dp=null;dpKnees(o,o.wkn[0],o.wkn[1]);o.wkn=null;return;}if(o.wsl){if(o.dp)o.dp=null;dpKnees(o,o.wsl.kn||0,o.wsl.kl||0);return;}   // Slipstream มีท่า 4 ทิศของตัวเอง (windLatePose)
   if(DPDBG.pose&&DPOSE[DPDBG.pose]){o.dp=null;dpApply(o,DPOSE[DPDBG.pose],1,1,1,0);return;}
   let S=o.dp;
-  if(!p.al||p.dn||p.fl||p.st||o.rag||p.gh||(p.ea&&(p.ea[1]||p.ea[4]))||p.df){if(S)o.dp=null;dpKnees(o,0,0);return;}   // ขี่ Stand (Rampage) / Dragonfall / บิน มีท่าของตัวเอง
+  if(!p.al||p.dn||p.fl||p.st||o.rag||p.gh||(p.ea&&(p.ea[1]||p.ea[4]))||p.df||p.gl&&p.gl[0]>0||p.flg){if(S)o.dp=null;dpKnees(o,0,0);return;}   // ขี่ Stand (Rampage) / Dragonfall / บิน มีท่าของตัวเอง
   const gp=o.g.position;
   if(p.ds&&(!S||S.ph!=='go'))S=o.dp={ph:'go',t:0,w:S?S.w*0.5:0,px:gp.x,pz:gp.z,py:gp.y,rel:S?S.rel:0,back:-1,st:dpStyle(p),air:0,sp:0,caN:o.caN,aw:1};
   if(!S){dpKnees(o,0,0);return;}

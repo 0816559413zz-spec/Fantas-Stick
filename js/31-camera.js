@@ -99,7 +99,7 @@ function aimFromCrosshair(me,P,E){
   let X=o.x+dx*T,Z=o.z+dz*T,Y=Math.max(TW(X,Z)+0.1,o.y+dy*T);
   // จุดเล็งอยู่ใกล้/ข้างหลังตัวเกินไป (ก้มมองเท้า) ให้ยิงตรงไปข้างหน้าระดับอกแทน
   if(Math.hypot(X-px,Z-pz)<1.5||(X-px)*dx+(Z-pz)*dz<=0){X=o.x+dx*60;Z=o.z+dz*60;Y=Math.max(chest,o.y+dy*60);}
-  if(me.ea&&(me.ea[4]===1||me.ea[4]===2)){X=px+dx*40;Z=pz+dz*40;Y=chest+dy*40;}   // Rock Surf: steer with the camera (straight along the view), not toward what the crosshair hits (user 2026-12-07)
+  if(me.ea&&(me.ea[4]===1||me.ea[4]===2)||me.gl&&me.gl[0]>0){X=px+dx*40;Z=pz+dz*40;Y=chest+dy*40;}   // Rock Surf: steer with the camera (straight along the view), not toward what the crosshair hits (user 2026-12-07)
   INPUT.ax=X*20+MW/2;INPUT.ay=Z*20+MH/2;INPUT.ah=Y-gm;   // ความสูงเล็ง นับจากพื้นใต้ตัวเรา (ระบบเกมใช้ความสูงจากพื้น)
   // จุดที่เป้ากลางจอชนพื้น (ใช้กับคาถาวางพื้น / หน้าไม้ของร่างยักษ์)
   const tgG=TERR?rayTerr(o,_aimD,0,90):1e9;

@@ -47,12 +47,12 @@ function frostBasic(p,inp,dt,setCd){
   // อยู่สูง (เช่นบนภูเขาน้ำแข็ง) = กระโดดฟาดลงพื้น
   if(p.z>4){p.slam=true;p.vz=5;p.vx+=Math.cos(p.ang)*420;p.vy+=Math.sin(p.ang)*420;setCd('basic',FROSTV.slamCd);emit({k:'efx',z:'slamgo',x:p.x,y:p.y,h:p.z+1,id:p.id});return;}
   let ci=p.cmbT>0?(p.cmbN|0):0;if(p.ripT>0){ci=2;p.ripT=0;}
-  const FV=FROSTF.v,D=ff?[FV.a1,FV.a2,FV.a3]:[FROSTV.c1,FROSTV.c2,FROSTV.c3],R=ff?FV.axeR:FROSTV.meleeR;
+  const FV=FROSTF.v,D=[FROSTV.c1,FROSTV.c2,FROSTV.c3],R=FROSTV.meleeR;   // Frostforge (user 2026-12-07): own sword, faster swings + slash wave (no axe)
   if(ci===2){p.slam3={t:FROST_SWING3_HIT,R,dm:D[2],ff};}
   else p.frostCut={t:frostContactTime(ci,ff),range:R,dmg:D[ci],side:ci===1?-1:1};
   p.cmbN=(ci+1)%3;p.cmbT=1;p.swN=((p.swN|0)+1)%250;p.swC=ci;
-  emit({k:'efx',z:'swing',x:p.x,y:p.y,h:p.z+1.1,a:Math.round(p.ang*100)/100,c:ci,ax:ff?1:0,r:R,id:p.id,m:p.mirror>0?1:0});
-  setCd('basic',ci===2?FROSTV.swing3Cd:p.shieldOn?FROSTV.swingShCd:ff?FV.axeCd:FROSTV.swingCd);
+  emit({k:'efx',z:'swing',x:p.x,y:p.y,h:p.z+1.1,a:Math.round(p.ang*100)/100,c:ci,ax:0,r:R,id:p.id,m:p.mirror>0?1:0});
+  setCd('basic',(ci===2?FROSTV.swing3Cd:p.shieldOn?FROSTV.swingShCd:FROSTV.swingCd)*(ff?FV.spdK:1));
 }
 function frostCutTick(p,dt){
   const q=p.frostCut;if(!q)return;
@@ -60,12 +60,14 @@ function frostCutTick(p,dt){
   if((q.t-=dt)>0)return;
   p.frostCut=null;
   meleeHit(p,p.x,p.y,q.range,q.dmg,1.0,null,{weapon:'frost',angle:p.ang+q.side*.72});
+  if(p.ffT>0)frostSlashWave(p,q.side);
   if(p.mirror>0)for(const s of [-1,1]){const m=mirrorPos(p,s);meleeHit(p,m.x,m.y,q.range,q.dmg*MIRROR.v.clone,1.0);}
 }
 // จังหวะ 3: ง้างแล้วฟาดลงพื้นตรงหน้า (ดาเมจออกหลังง้าง 0.32 วิ) + ระเบิดน้ำแข็ง
 function frostSlam3(p){
   const q=p.slam3;p.slam3=null;if(!q||!p.alive||p.downed)return;
   const n=meleeHit(p,p.x,p.y,q.R,q.dm,1.0,null,{weapon:'frost',angle:p.ang});
+  if(q.ff)frostSlashWave(p,0);
   if(n>0)healT(p,p.mirror>0?(q.ff?MIRROR.v.healAxe:MIRROR.v.heal):(q.ff?FROSTF.v.heal3:FROSTV.heal3));
   if(p.mirror>0)for(const s of [-1,1]){const m=mirrorPos(p,s);meleeHit(p,m.x,m.y,q.R,q.dm*MIRROR.v.clone,1.0);}
   const fx=p.x+Math.cos(p.ang)*q.R*0.6,fy=p.y+Math.sin(p.ang)*q.R*0.6;
@@ -93,8 +95,8 @@ function updateIces(dt){
     for(const t of all){
       {const dz=(t.z||t.h||0)-(z.h||0);if(dz>2.5||dz<-1.5)continue;}
       if((t.x-z.x)**2+(t.y-z.y)**2>(z.r+(t.r||PR)*0.5)**2)continue;
-      if(t.team===z.team){if(!t.isE&&!t.isM)t.iceB=Math.max(t.iceB||0,z.kind==='ring'?PERMA.v.selfSpd:0.2);continue;}
-      if(z.kind==='ring')t.fslR=0.3;else{t.fslP=0.3;t.slip=0.3;}
+      if(t.team===z.team){if(!t.isE&&!t.isM)t.iceB=Math.max(t.iceB||0,z.kind==='ring'||z.kind==='pf'?PERMA.v.selfSpd:0.2);continue;}
+      if(z.kind==='ring'||z.kind==='pf')t.fslR=0.3;else{t.fslP=0.3;t.slip=0.3;}
     }
   }
   G.ices=G.ices.filter(z=>z.t>0);
@@ -133,6 +135,7 @@ function groundH(x,y,z){
   let g=0;
   if(TERR&&TERR.fl.length){const t=terrT(x,y),a=t+(z||0)+TSTEP;const zz=t+(z||0);for(const f of TERR.fl){const v=floorAt(f,x,y,'top');if((v<=a||(v-zz<1.0&&floorAt(f,x,y,'bot')<=zz))&&v-t>g)g=v-t;}}   // inside a thick slab (roof) near its top = stand on it (fast falls/fliers no longer sink through)
   if(G&&G.glac)for(const s of G.glac)if(s.h>0&&(x-s.x)**2+(y-s.y)**2<s.r*s.r&&s.h>g)g=s.h;
+  if(G&&G.ices)for(const w of G.ices)if(w.st&&w.t>0&&(z||0)>=w.h-0.45&&(x-w.x)**2+(y-w.y)**2<w.r*w.r&&w.h>g)g=w.h;   // Permafrost flight ice slabs: stand on top (js/09-glide)
   if(G&&G.eso)for(const w of G.eso)if(w.k==='isle'&&!w.dead&&(z||0)>=w.h-0.45&&(x-w.x1)**2+(y-w.y1)**2<w.r*w.r&&w.h>g)g=w.h;   // Terra Isle top (only from above)
   if(G&&G.eso)for(const w of G.eso)if(w.k==='mound'&&!w.dead){const d2=(x-w.x1)**2+(y-w.y1)**2,r2=w.r*w.r;if(d2<r2){const v=w.hgt*(1-d2/r2);if(v>g)g=v;}}   // เนินสายดิน = พื้นโดมเดินขึ้นได้
   {const m=bldMoundH(x,y);if(m>g)g=m;}
@@ -141,3 +144,10 @@ function groundH(x,y,z){
   if(OBS&&OBS.length){const t=TERR?terrT(x,y):0,a=t+(z||0)+OBS_STEP;for(const o of sgNear(sgObs(),x,y,0,_stN)){if(o.bi!==undefined||o.hgt<=0||obsD2(o,x,y)>=o.r*o.r)continue;const v=o.top!==undefined?o.top:t+o.hgt;if(v<=a&&v-t>g)g=v-t;}}   // โต๊ะ (st): ลงยืนได้เมื่อกระโดดสูงพอ — เดินชนยังกั้นอยู่ (ก้าวขึ้นได้แค่ 0.35 ไม่ใช่ TSTEP)
   return g;
 }
+
+// Frostforge slash wave (user 2026-12-07): every sword swing while the buff is on sends a flat ice crescent forward, through enemies
+// sd = swing side (1 / -1 sweeps, 0 = beat 3 chop, sent upright)
+PDEF.fswave={spd:1150,r:18,dmg:12,life:0.17,col:'#9fe0ff'};
+SPELLS.fswave={hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');}};
+function frostSlashWave(p,sd){const V=FROSTF.v;Object.assign(PDEF.fswave,{spd:V.wSpd,life:V.wRange/V.wSpd,dmg:V.wDmg});
+  const pr=shoot(p,'fswave',{sp:'fswave',dmg:V.wDmg,quiet:1,noImpact:1});if(!pr)return;pr.pierce=1;pr.hs=new Set();pr.h=p.z+1.0;pr.vh=0;pr.sd=sd;}

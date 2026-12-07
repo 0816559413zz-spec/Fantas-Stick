@@ -128,7 +128,7 @@ function botPlay(p,dt,tg,c0){
     if(botFireCanNova(p)){inp.c.x=(inp.c.x|0)+1;return;}
     const burn=tg.brn|0;
     if(rdy('ignitionsnap')&&botFireCanSnap(p))go('ignitionsnap');
-    else if(rdy('ringofembers')&&d<380&&d>90)go('ringofembers');                              // ขังก่อน แล้วลูกไฟชาร์จ
+    else if(rdy('firedash')&&d>650&&!p.gl)go('firedash');                              // ขังก่อน แล้วลูกไฟชาร์จ
     else if(rdy('blazeform')&&d<300&&hpR>0.5&&(burn>=1||roll(0.4)))go('blazeform');
     else if(rdy('dragonfall')&&d>260&&d<560)go('dragonfall');
     else if(rdy('kindle')&&d>200&&d<650&&!(p.kindle>0))go('kindle');
@@ -141,8 +141,8 @@ function botPlay(p,dt,tg,c0){
     if(p.fmode!==1){
       if(rdy('cryoshell')&&hpR<0.35&&d<400)go('cryoshell');           // รีเซ็ตตัวเองตอนเลือดน้อย
       else if(rdy('frostforge')&&d<330&&!(p.ffT>0))go('frostforge');
-      else if(rdy('permafrost')&&d<260)go('permafrost');
-      else if(rdy('frostaura')&&d<210)go('frostaura');
+      else if(rdy('permafrost')&&d>600)go('permafrost');
+      else if(rdy('frostlunge')&&d<300&&d>110)go('frostlunge');
       else if(rdy('glacierrend')&&d<400&&d>100)go('glacierrend');
     }
     ult(520);

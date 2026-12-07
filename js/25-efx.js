@@ -25,6 +25,7 @@ function efxFX(ev){
   if(ev.z&&ev.z[0]==='w'&&ev.z[1]==='t'&&waterEfx(ev))return;
   if(ev.z?.startsWith('dark')&&darknessEfx(ev))return;
   if(ev.z&&ev.z[0]==='s'&&ev.z[1]==='o'&&stormOrbEfx(ev))return;
+  if(ev.z&&(ev.z[0]==='g'&&ev.z[1]==='l'||ev.z[0]==='f'&&ev.z[1]==='l'&&ev.z[2]==='g')&&glEfx(ev))return;   // Fire Dash / Permafrost / Frost Lunge (js/72-glide-view)
   if(ev.z&&ev.z[0]==='n'&&ev.z[1]==='k'&&nkEfx(ev))return;   // Nature bow kit (js/68-nature-kit-view.js)   // Storm orb kit (js/68-storm-orb-view.js); old sorbXX events fall through
   if(ev.z&&ev.z[0]==='l'&&ev.z[1]==='g'&&lightEfx(ev))return;   // สายแสง (js/68-light-view.js)   // สายน้ำ (js/68-water-view.js)   // สายลม (js/68-wind-view.js)   // สายดิน (js/47-earth-view.js)
   const x=ev.x,y=ev.y,H=ev.h!==undefined?ev.h:1,me=myPos(),near=!me||Math.hypot(x-me.x,y-me.y)<1000;

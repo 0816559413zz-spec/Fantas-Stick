@@ -248,7 +248,7 @@ const JUMP_LEGS={
   land: [-.43,-.28,-.12,.11,.54,.57,.15,-.07,.61,0,.20]
 };
 function jumpLegPose(o,p,dt,locked,phase,hover){
-  if(locked||p.dn||p.fl||p.st||p.gh||p.ds||p.df||p.hv||p.co||o.dp||o.wsl||o.rag){o.jumpLegs=null;return 0;}
+  if(locked||p.dn||p.fl||p.st||p.gh||p.ds||p.df||p.hv||p.co||o.dp||o.glB||o.wsl||o.rag){o.jumpLegs=null;return 0;}
   if(!phase&&!o.jumpLegs)return 0;
   const J=o.jumpLegs||(o.jumpLegs={phase:0,time:0,p:Float32Array.from(JUMP_LEGS.push),weight:0,land:0});
   if(!phase&&J.phase){
@@ -381,7 +381,7 @@ function readyHeadPose(o,weight,isMe,whip){
 
 function readyAllowed(o,p,now){
   return !(p.dk?.[3]>0||now-(o.darkShieldAt??-Infinity)<.6||p.fl||p.dn||p.st||p.gh||
-    p.rt||p.ds||p.df||p.hv||p.co||o.dp||o.wsl||o.rag||o.emo||
+    p.rt||p.ds||p.df||p.hv||p.co||o.dp||o.glB||o.wsl||o.rag||o.emo||
     p.fr&&(p.fr[3]&1)||p.wn&&p.wn[5]>=1||Math.abs(o.lgHeadYaw||0)>.005);
 }
 // ---------- Class stances (designs/class-stances.md, user 2026-11-24) ----------
@@ -1001,7 +1001,7 @@ function syncPlayers(P,mode,now,dt){
     o.b.position.set(0,0,0);o.b.rotation.set(0,0,0);   // one-frame pose offsets must not build up (body drifted back / stayed tilted)
     if(o.darkGear?.visible||nature||o.natureWhipView?.vine.visible)o.armR.rotation.y=0;   // BA wand twist is applied fresh each frame
     const hoverPose=(posePath===LIGHTP||!!p.lt?.[0]&&!!p.lt[4])&&!p.fl&&!p.dn;   // Light always floats: no walk cycle on the legs (user 2026-11-25)
-    if(o.anim)animTick(o,{rev:!!(o.lc&&o.lc.back),down:!!p.dn,fly:!!p.fl,sp:hoverPose||p.wn&&p.wn[5]>=1||(p.fr&&p.fr[3]&1)||(p.ea&&p.ea[4])||(p.z||0)>groundH(p.x,p.y,p.z)+0.35?0:v.sp,castT:o.castT,hitT:o.hitT},dt,isMe?1:!detail&&!o.castT&&!o.hitT&&!p.ds?3:animLod(g));
+    if(o.anim)animTick(o,{rev:!!(o.lc&&o.lc.back),down:!!p.dn,fly:!!p.fl,sp:hoverPose||p.wn&&p.wn[5]>=1||(p.fr&&p.fr[3]&1)||(p.ea&&p.ea[4])||p.gl&&p.gl[0]>0||p.flg||(p.z||0)>groundH(p.x,p.y,p.z)+0.35?0:v.sp,castT:o.castT,hitT:o.hitT},dt,isMe?1:!detail&&!o.castT&&!o.hitT&&!p.ds?3:animLod(g));
     if(!o.fileModel)updateCloth(o.cloak,v.lvx,v.lvz,v.sp*(p.fl?1.4:1),now,dt);   // มีโมเดลไฟล์ = ผ้าคลุมโค้ดซ่อนอยู่ (ผ้าจริงคือ js/49)
     o.bsp=v.sp;broomView(o,p,dt,now);cardViewWard(p,o,now);o.cocoon.visible=!!p.rt;   // ไม้กวาด: เอียงเลี้ยว + อนิเมชันเรียก/เก็บ (js/69)
     if(p.rt)o.cocoon.rotation.y=now/400;
@@ -1020,7 +1020,7 @@ function syncPlayers(P,mode,now,dt){
       o.broom.rotation.x=-0.1+Math.sin(now/300)*0.04;o.broom.rotation.z=clamp(-v.lvx*0.02,-0.4,0.4);
       if(detail&&Math.random()<0.8){const ha=o.fhS!==undefined?o.fhS:p.a,bx=p.x-Math.cos(ha)*30,by=p.y-Math.sin(ha)*30;PARTS.push({x:bx+rnd(-4,4),y:by+rnd(-4,4),h:(p.z||0)+0.8+rnd(-0.1,0.1),vx:rnd(-20,20),vy:rnd(-20,20),vh:rnd(-0.3,0.3),life:0.6,max:0.6,col:Math.random()<0.5?'#ffe9a8':'#ffffff',size:1.6,g:0.5});}
     }else{
-      const wfly=hoverPose||p.wn&&p.wn[5]>=1||!!(p.ea&&p.ea[4])||(p.z||0)>groundH(p.x,p.y,p.z)+0.35;if(!wfly)o.walk+=dt*Math.min(v.sp,10)*(nature?.64:.68);   // บิน Featherwing: ไม่ก้าวขา ไม่มีเสียงเท้า
+      const wfly=hoverPose||p.wn&&p.wn[5]>=1||!!(p.ea&&p.ea[4])||!!(p.gl&&p.gl[0]>0)||!!p.flg||(p.z||0)>groundH(p.x,p.y,p.z)+0.35;if(!wfly)o.walk+=dt*Math.min(v.sp,10)*(nature?.64:.68);   // บิน Featherwing: ไม่ก้าวขา ไม่มีเสียงเท้า
       const sw=wfly?0:Math.sin(o.walk)*Math.min(1,v.sp/5);
       if(p.dn){o.b.rotation.x=-1.4;o.b.position.y=0.4;}
       else{o.b.rotation.x=p.ds?0.4:wfly?0:Math.min(0.12,v.sp*0.01);o.b.position.y=wfly?0:Math.abs(Math.cos(o.walk))*0.05*Math.min(1,v.sp/5);}
@@ -1066,7 +1066,7 @@ function syncPlayers(P,mode,now,dt){
     windFX(o,p,pz,now,dt);waterFX(o,p,pz,now,dt);lightFX(o,p,pz,now,dt,v);
     if(o.caN){lateSkillPose(o,p,dt,now);castBaseR.copy(o.armR.quaternion);castBaseL.copy(o.armL.quaternion);}
     if(o.novaT>0||o.nvFx||o.nvFx2)pyroNovaCharge(o,dt,now);if(o.mlcT>0||o.mlcX)frostMlCast(o,p,dt,now);
-    waterCharacterPose(o,p,dt,now);windCharacterPose(o,p,dt,now,v);windLatePose(o,p,dt);stormBowView(o,p,dt,now);natBowView(o,p,dt,now);stormStaffView(o,p,dt,now);stormOrbView(o,p,dt,now);dashPose(o,p,dt,now);   // ท่าพุ่ง (js/72) ทับท่าอื่นตอนพุ่ง
+    waterCharacterPose(o,p,dt,now);windCharacterPose(o,p,dt,now,v);windLatePose(o,p,dt);stormBowView(o,p,dt,now);natBowView(o,p,dt,now);stormStaffView(o,p,dt,now);stormOrbView(o,p,dt,now);dashPose(o,p,dt,now);glideView(o,p,dt,now);   // ท่าพุ่ง (js/72) ทับท่าอื่นตอนพุ่ง
     natHookPose(o);natEmpPose(o);
     if(o.wandL&&(casting||o.fPose||o.castPoseWeight!=null)){const sc=o.castPoseWeight!=null&&o.armR.quaternion.equals(castBaseR)&&o.armL.quaternion.equals(castBaseL);
       poseMirror(o);if(sc){castBaseR.copy(o.armR.quaternion);castBaseL.copy(o.armL.quaternion);}}   // Nature Dash / thorn line poses must run before rigSync or the rigged arm never sees them
@@ -1217,7 +1217,8 @@ function makeProj(col,t,left=false){
   // ลูกไฟชาร์จ / Kindle: ลูกไฟ shader (เปลวไหลไปด้านหลัง) + กรวยหางไฟ
   if(t==='erock'||t==='eslab'||t==='ekr'||t==='esrock'||t==='flak'||t.startsWith('efist')){earthProjMesh(o,t,left);if(t==='flak')o.fileModel.scale.setScalar(1.9);}
   if(t==='lglance')lgLanceProj(o);
-  if(t[0]==='n'&&t[1]==='k')nkArrowMesh(o,t);   // Nature arrows (js/68-nature-kit-view)
+  if(t[0]==='n'&&t[1]==='k')nkArrowMesh(o,t);
+  if(t==='fswave')fswaveMesh(o);   // Frostforge slash wave (js/72-glide-view)   // Nature arrows (js/68-nature-kit-view)
   if(t==='pfire'||t==='pfireb'){o.fb=makeFireBall({flow:[0,0,-1]});g.add(o.fb);o.ft=makeFireTail({speed:3.6});g.add(o.ft);}
   if(t==='stun'||t==='zap')for(let i=0;i<2;i++){
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9*3),3));
@@ -1253,6 +1254,7 @@ function syncProj(v,now){
     if(o.fx){o.fx.x=x;o.fx.y=y;o.fx.h=H;o.fx.a=Math.atan2(j.vy,j.vx);}
     if(o.bt){o.bt.x=x;o.bt.y=y;o.bt.h=H;}
     if(o.swv)stormWaveTick(o,X,H+GY(x,y),Z);
+    if(o.fsw)fswaveTick(o,j);
     {const Hw=H+GY(x,y);o.g.position.set(X,Hw,Z);if(o.tr)trailPoint(o.tr,X,Hw,Z);o.g.lookAt(_t1.set(X+j.vx*S3,Hw+(j.vh||0),Z+j.vy*S3));}
     if(j.t==='web'){o.core.material.color.set('#f4f4ff');o.tail.visible=false;if(Math.random()<0.6)PARTS.push({x,y,h:H,vx:rnd(-30,30),vy:rnd(-30,30),vh:rnd(-0.5,0.5),life:0.5,max:0.5,col:'#e8e8f0',size:2.5,g:1,smoke:true});}
     const fl=1+0.15*Math.sin(now/30+j.id);
@@ -1520,6 +1522,7 @@ function drawCrosshair(){
   if(_me&&_me.ea&&_me.al)drawEarthHud(x,y,_me.ea,_me);
   if(_me&&_me.wn&&_me.al)drawWindHud(x,y,_me.wn,_me);
   if(_me&&_me.nt&&_me.nt.length>6&&_me.al)drawNatureHud(x,y,_me.nt);
+  if(_me&&_me.al&&_me.gl)drawGlHud(x,y,_me.gl);   // Fire Dash gauge (js/72-glide-view)
   if(_me&&_me.al&&_me.nk)drawNkCharge(x,y);else NKHUD.on=0;   // Nature bow CA charge brackets (js/68-nature-kit-view)
   if(_me&&_me.al&&_me.nt&&_me.nt[10])aimBrackets(_me.nt[10][0],_me.nt[10][1],_me.nt[10][2],'#6dff6a');   // Nature Vine Hook aim assist (green, like Lightning Mark)
   if(_me&&_me.wt&&_me.al)drawWaterHud(x,y,_me.wt,_me);

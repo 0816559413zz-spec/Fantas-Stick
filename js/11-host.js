@@ -314,7 +314,7 @@ function updatePlayer(p,dt,acting){
     if(p.z+1.9>ceiling){p.z=Math.max(gh,ceiling-1.9);if(p.vz>0)p.vz=0;}
     if(p.z<=gh){
       if(p.vz<-12)emit({k:'land',x:p.x,y:p.y});
-      if(p.vz<-PLAY.hardV&&!p.d2f){const k=clamp((-p.vz-PLAY.hardV)/6,0,1);p.landT=G.time+PLAY.hardT*(0.5+0.5*k);p.landK=0.75-0.3*k;}   // hard landing: slowed briefly (user 2026-12-06)
+      if(p.vz<-PLAY.hardV&&!p.d2f&&!(p.d2t&&G.time-p.d2t<(p.d2dur||0)+0.3)){const k=clamp((-p.vz-PLAY.hardV)/6,0,1);p.landT=G.time+PLAY.hardT*(0.5+0.5*k);p.landK=0.75-0.3*k;}   // hard landing: slowed briefly (user 2026-12-06)
       p.z=gh;p.vz=0;p.jumpAir=false;if(p.slam)frostSlam(p);
     }else if(free)p.airPose=p.vz<=0?2:p.jumpAir?1:0;
   };
@@ -394,6 +394,7 @@ function updatePlayer(p,dt,acting){
   if(hasPath(p,WATERP))waterTick(p,dt);
   if(hasPath(p,LIGHTP))lightTick(p,dt);
   if(hasPath(p,NATUREP)){natureShield(p);natureWallCharges(p,dt);nkTick(p,dt);}
+  glTick(p,dt);   // Fire Dash / Permafrost flight / Frost Lunge (js/09-glide)
 
   // เคลื่อนที่
   const ox0=p.x,oy0=p.y,oz0=p.z,onG0=!p.fly&&p.z<=groundH(p.x,p.y,p.z)+0.05;
