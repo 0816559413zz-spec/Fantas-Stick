@@ -338,6 +338,7 @@ const an=a+rnd(-1.05,1.05),rr=R*rnd(0.55,1.05);PARTS.push({x:px+Math.cos(an)*rr,
     case 'cblink':if(near)snd('whoosh',ev);break;
     case 'cscout':if(near)snd('portal',ev);break;
     case 'ovht':burst(x,y,'#ff9a5a',10,90,0.5,2,{h:ev.h,smoke:true});if(ev.id===NET.myId||near)snd('hiss',ev);break;   // arcade Rapid Bolt overheat (js/09-weapons)
+    case 'djump':if(ev.id===NET.myId||near){djWave(x,y,H);burst(x,y,'#e8f4ff',16,150,0.5,2,{h:H+0.1,vh:[0.1,1.4],g:0.6});burst(x,y,'#bfe6ff',6,70,0.55,2.4,{h:H+0.2,vh:[1,3],g:-0.5});snd('whoosh',{x,y,vol:0.55});}break;   // double jump wave + air burst (visual only)
     case 'jump':if(ev.id===NET.myId||near)burst(x,y,'#d8d0c0',6,70,0.3,2.2,{h:0.15,g:1,smoke:true});break;
     case 'brn':burst(x,y,'#ff8a2a',8,90,0.4,2,{h:H-0.4,vh:[0.5,2],g:-1});break;
     case 'kindle':

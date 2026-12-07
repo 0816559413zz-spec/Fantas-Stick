@@ -160,10 +160,48 @@ function dash2Roll(o,p,dt,S,on){
     if(lo<1e8)g.position.y+=(y0-lo)*w;}
   return true;
 }
+// Double jump backflip (user 2026-12-08, every class): quick gather (knees dip, arms back), arms swing up as the body leaves, one full backward turn
+//  round the waist (same turn code as the Earth backflip, js/47 eSurfFlip) with a tight tuck, opens out for the landing, knees soak the landing, slow stand-up
+//  • snapshot dj=[event id] (js/15-modes) • o.djs = flip state, checked by jumpLegPose / readyAllowed / loco so nothing fights the pose
+const DJF={gat:0.075,gatOut:0.16,s0:0.05,s1:0.5,c:0.95,land:0.34,out:0.3,kAir:30,kLand:13,sp:{v0:0.8,up:0.1,down:0.62,v1:0.5}};
+function djFlip(o,p,dt){
+  const k=p.dj?p.dj[0]:0;let S=o.djs;
+  if(k&&p.al&&k!==o.djk&&!(p.rg||p.dn||p.fl||o.rag)){o.djk=k;S=o.djs={t:0,land:-1,pv:null,kr:0,kl:0};}   // new double jump (o.djk = last handled id)
+  if(!k&&!S)o.djk=0;
+  if(!S)return false;
+  const g=o.g;
+  if(!p.al||p.dn||p.fl||p.ds||o.rag||p.lgd){g.rotation.x=0;g.rotation.order='XYZ';o.djs=null;return false;}
+  if(!S.pv){const b=[];for(const r of d2Limbs(o))b.push(r.x,r.y,r.z);b.push(o.b.rotation.x,o.b.position.y,0,0);S.pv=b;}
+  const air=(p.z||0)-groundH(p.x,p.y,p.z)>0.14,D=DJF;
+  if(S.land<0){S.t+=dt*(!air&&S.t>0.12&&S.t<D.s1?2.6:1);if(!air&&S.t>=D.s1)S.land=0;}   // touched down early: finish the turn quickly
+  else S.land+=dt;
+  if(S.land>=D.land+D.out){g.rotation.x=0;g.rotation.order='XYZ';o.djs=null;return false;}
+  o.dp=null;o.clFlip=1;o.bz=1;if(o.ring)o.ring.visible=false;
+  const t=S.t,c01=x=>Math.min(1,Math.max(0,x));
+  if(S.land>=D.land){   // standing up: ease every limb back to the normal pose
+    g.rotation.x=0;g.rotation.order='XYZ';S.kr=S.kl=0;d2Ease(o,S,dt,D.kLand);return true;}
+  if(S.land>=0){   // landing: knees soak, body tips forward, arms out for balance, hold, then up
+    g.rotation.x=0;g.rotation.order='XYZ';const f=S.land/D.land,l=f<0.22?_cs(f/0.22):1-_cs((f-0.22)/0.78);
+    o.b.position.y-=0.36*l;o.b.rotation.x+=0.34*l;o.legs[0].rotation.x=-0.6*l;o.legs[1].rotation.x=0.32*l;o.legs[0].rotation.z=-0.12*l;o.legs[1].rotation.z=0.12*l;S.kr=1.5*l;S.kl=1.15*l;
+    const R=o.armR.rotation,L=o.armL.rotation;R.x=-0.7*l;R.z=-0.3-0.55*l;L.x=-0.6*l;L.z=0.3+0.55*l;
+    d2Ease(o,S,dt,D.kLand);return true;}
+  const x=c01((t-D.s0)/(D.s1-D.s0)),turn=spinEase(x,D.sp),ang=-Math.PI*2*turn;   // negative = backward (measured with eSurfFlip)
+  const gat=t<D.gat?_cs(t/D.gat):1-_cs(c01((t-D.gat)/(D.gatOut-D.gat))),swing=_cs(c01((t-0.04)/0.13)),tw=_cs(c01((x-0.1)/0.22))*(1-_cs(c01((x-0.72)/0.26))),open=t>=D.s1?1:_cs(c01((x-0.72)/0.28));
+  g.rotation.order='YXZ';g.rotation.x=ang;const yaw=g.rotation.y,dy=D.c-D.c*Math.cos(ang),dz=-D.c*Math.sin(ang);g.position.x+=Math.sin(yaw)*dz;g.position.z+=Math.cos(yaw)*dz;g.position.y+=dy;   // turn round the waist
+  const R=o.armR.rotation,L=o.armL.rotation;
+  R.x=lerp(lerp(lerp(0.2,0.75,gat),-2.45,swing),-1.0,tw)*(1-open)-0.55*open;R.z=lerp(-0.25-0.15*gat,-0.85,open);   // back with the gather, up on take-off, hugging the shins in the tuck, out to balance
+  L.x=lerp(lerp(lerp(0.2,0.65,gat),-2.3,swing),-1.15,tw)*(1-open)-0.45*open;L.z=lerp(0.25+0.15*gat,0.85,open);
+  o.b.rotation.x=0.32*gat-0.12*swing*(1-tw)+0.4*tw+0.1*open;o.b.position.y-=0.2*gat+0.08*tw;
+  o.legs[0].rotation.x=-0.5*gat*(1-tw)-1.75*tw-0.4*open;o.legs[1].rotation.x=0.22*gat*(1-tw)-0.55*tw+0.28*open;o.legs[0].rotation.z=-0.06-0.06*tw;o.legs[1].rotation.z=0.06+0.1*tw;
+  S.kr=1.3*gat*(1-tw)+1.95*tw+0.5*open;S.kl=1.0*gat*(1-tw)+0.6*tw+0.3*open;
+  d2Ease(o,S,dt,D.kAir);
+  return true;
+}
 function dashPose(o,p,dt,now){
   o.clWrap=0;   // set again by dash2Roll while rolling
   if(ledgePose(o,p,dt,now))return;   // hanging / pulling up (js/72-loco)
   if(dash2Flip(o,p,dt))return;
+  if(djFlip(o,p,dt))return;   // double jump backflip
   if(o.tfl){o.dp=null;dpApply(o,DPOSE.tfReady,1,1,1,0);return;}   // Thunder Flash lightning copy pose (js/20)
   if(o.wkn){if(o.dp)o.dp=null;dpKnees(o,o.wkn[0],o.wkn[1]);o.wkn=null;return;}if(o.wsl){if(o.dp)o.dp=null;dpKnees(o,o.wsl.kn||0,o.wsl.kl||0);return;}   // Slipstream มีท่า 4 ทิศของตัวเอง (windLatePose)
   if(DPDBG.pose&&DPOSE[DPDBG.pose]){o.dp=null;dpApply(o,DPOSE[DPDBG.pose],1,1,1,0);return;}

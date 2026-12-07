@@ -416,4 +416,27 @@ function updateScreenFx(dt){
   SCR.chr=Math.max(0,SCR.chr-dt*3);GRADEU.uChr.value=SCR.chr;
   SCR.hurt=Math.max(0,SCR.hurt-dt*1.8);GRADEU.uHurt.value=SCR.hurt*0.55;
 }
-function updateVfxKit(dt){updateTrails(dt);updateScreenFx(dt);updateBf(dt);}
+// ---------- Double jump wave (user 2026-12-08): flat brush-stroke shockwave under the feet, visual only ----------
+// crisp leading edge + long soft trailing gradient, broken into tapered strokes, 3 layers (core dashes, main band, back ring) + faint disc glow
+const DJW=[],DJWV={life:0.62,R:3.4,c1:'#ffffff',c2:'#bfe6ff',c3:'#7fb8ff'};
+const DJW_FS=SOFT_GLSL+'uniform float uT;uniform float uSeed;uniform vec3 uC1;uniform vec3 uC2;uniform vec3 uC3;varying vec2 vP;'+
+  'float hs(float n){return fract(sin(n*127.1+uSeed)*43758.5453);}float vn(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(hs(i),hs(i+1.),f);}'+
+  'float ring(float r,float a,float rf,float seed,float kLo,float kHi,float gapLo){float wob=(vn(a*3.+seed)*.08+vn(a*9.+seed*2.)*.035-.06)*rf;float d=r-(rf+wob);float aa=fwidth(d)+1e-4;'+
+  'float lead=1.-smoothstep(-aa,aa,d);float k=mix(kLo,kHi,vn(a*4.+seed*3.));float seg=smoothstep(gapLo,gapLo+.3,vn(a*2.3+seed*5.));return lead*exp(d*k)*seg;}'+
+  'void main(){vec2 p=vP;float r=length(p),a=atan(p.y,p.x),t=uT;float e=1.-pow(1.-t,2.8);float fade=(1.-t)*(1.-t);float edge=1.-smoothstep(.72,1.,r);'+
+  'float rf=.1+.88*e;'+
+  'float mb=ring(r,a,rf,uSeed,7.,16.,.18);float core=ring(r,a,rf,uSeed+9.,38.,80.,.38);float back=ring(r,a,rf*.7,uSeed+4.,10.,26.,.3)*.55*smoothstep(.0,.25,t);'+
+  'float disc=(1.-smoothstep(0.,rf,r))*(1.-r)*.22*(1.-t);'+
+  'vec3 c=uC3*(back+disc)+uC2*mb*1.3+uC1*core*2.0;float k=min(1.,fade*1.8)*edge*softK(.2);float al=(back+disc+mb*.8+core)*k;'+
+  'gl_FragColor=vec4(c*k,al);}';
+function djWave(x,y,h){if(combatVfxReduced()&&DJW.length>=3)return;
+  const g=new THREE.PlaneGeometry(2,2);g.rotateX(-Math.PI/2);
+  const m=fxMat(new THREE.ShaderMaterial({uniforms:{uT:{value:0},uSeed:{value:Math.random()*40},uC1:{value:new THREE.Color(DJWV.c1)},uC2:{value:new THREE.Color(DJWV.c2)},uC3:{value:new THREE.Color(DJWV.c3)}},
+    vertexShader:'varying vec2 vP;varying float vVZ;void main(){vP=position.xz;vec4 mv=modelViewMatrix*vec4(position,1.0);vVZ=-mv.z;gl_Position=projectionMatrix*mv;}',
+    fragmentShader:DJW_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+  const mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;mesh.renderOrder=4;mesh.scale.setScalar(DJWV.R);mesh.position.set(tx(x),h+GY(x,y)+0.06,tz(y));mesh.rotation.y=Math.random()*6.28;
+  fxScene.add(mesh);DJW.push({m:mesh,t:0});}
+function updateDjWaves(dt){for(let i=DJW.length-1;i>=0;i--){const w=DJW[i];w.t+=dt;const u=w.t/DJWV.life;
+  if(u>=1){fxScene.remove(w.m);w.m.geometry.dispose();w.m.material.dispose();FXMATS.delete(w.m.material);DJW.splice(i,1);continue;}
+  w.m.material.uniforms.uT.value=u;w.m.scale.setScalar(DJWV.R*(1+0.1*u));}}
+function updateVfxKit(dt){updateTrails(dt);updateScreenFx(dt);updateBf(dt);updateDjWaves(dt);}
