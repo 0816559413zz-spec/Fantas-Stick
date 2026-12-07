@@ -248,7 +248,7 @@ const JUMP_LEGS={
   land: [-.43,-.28,-.12,.11,.54,.57,.15,-.07,.61,0,.20]
 };
 function jumpLegPose(o,p,dt,locked,phase,hover){
-  if(locked||p.dn||p.fl||p.st||p.gh||p.ds||p.df||p.hv||p.co||o.dp||o.wsl||o.rag){o.jumpLegs=null;return 0;}
+  if(locked||p.dn||p.fl||p.st||p.gh||p.ds||p.df||p.hv||p.co||o.dp||o.djs||o.wsl||o.rag){o.jumpLegs=null;return 0;}
   if(!phase&&!o.jumpLegs)return 0;
   const J=o.jumpLegs||(o.jumpLegs={phase:0,time:0,p:Float32Array.from(JUMP_LEGS.push),weight:0,land:0});
   if(!phase&&J.phase){
@@ -356,7 +356,7 @@ function poseSmoothEnd(o,dt){const m=o.fileModel,t=performance.now();
     add(o.b,true);add(o.armR);add(o.armL);if(o.wandG)add(o.wandG,true);m.traverse(n=>{if(n.isBone)add(n,/hips|root/i.test(n.name));});o.psm={m,l,at:t};return;}
   S.at=t;const d=Math.min(dt,.05);
   {const y=o.g.rotation.y;let dy=y-(S.yaw??y);dy=Math.atan2(Math.sin(dy),Math.cos(dy));S.yawT=y;   // facing snaps (e.g. Rock Surf turning to its travel line): ease big turns, small ones pass
-    if(S.yaw==null||o.d2s||Math.abs(dy)<.02)S.yaw=y;else{const u=clamp(Math.abs(dy)/PSM.bigY,0,1),k=lerp(PSM.ky[0],PSM.ky[1],u*u*(3-2*u));S.yaw+=dy*(1-Math.exp(-k*d));o.g.rotation.y=S.yaw;}}
+    if(S.yaw==null||o.d2s||o.djs||Math.abs(dy)<.02)S.yaw=y;else{const u=clamp(Math.abs(dy)/PSM.bigY,0,1),k=lerp(PSM.ky[0],PSM.ky[1],u*u*(3-2*u));S.yaw+=dy*(1-Math.exp(-k*d));o.g.rotation.y=S.yaw;}}
   const cast=o.cpT>0&&!o.caN;   // casting: the arms reach the aim fast (user 2026-12-07: shots left while the arm still pointed out to the side)
   for(const e of S.l){const n=e.n;e.t.copy(n.quaternion);
     const ang=e.d.angleTo(e.t),u=clamp(ang/PSM.big,0,1),k=Math.max(lerp(PSM.kq[0],PSM.kq[1],u*u*(3-2*u)),cast&&e.arm?PSM.kArm:0);
@@ -381,7 +381,7 @@ function readyHeadPose(o,weight,isMe,whip){
 
 function readyAllowed(o,p,now){
   return !(p.dk?.[3]>0||now-(o.darkShieldAt??-Infinity)<.6||p.fl||p.dn||p.st||p.gh||
-    p.rt||p.ds||p.df||p.hv||p.co||o.dp||o.wsl||o.rag||o.emo||
+    p.rt||p.ds||p.df||p.hv||p.co||o.dp||o.djs||o.wsl||o.rag||o.emo||
     p.fr&&(p.fr[3]&1)||p.wn&&p.wn[5]>=1||Math.abs(o.lgHeadYaw||0)>.005);
 }
 // ---------- Class stances (designs/class-stances.md, user 2026-11-24) ----------
@@ -981,7 +981,7 @@ function syncPlayers(P,mode,now,dt){
       setGhost(o,o.ghost);
     }
     const x=tx(p.x),z=tz(p.y);
-    o.zs=o.zs===undefined?(p.z||0)+GY(p.x,p.y):lerp(o.zs,(p.z||0)+GY(p.x,p.y)+(p.gh?0.6+Math.sin(now/500)*0.2:0),1-Math.exp(-(p.d2&&p.d2[1]===2||o.d2s&&!o.d2s.roll?60:p.ja===1?38:20)*dt));   // Dash 2 flip: follow the jump tightly (no late landing)
+    o.zs=o.zs===undefined?(p.z||0)+GY(p.x,p.y):lerp(o.zs,(p.z||0)+GY(p.x,p.y)+(p.gh?0.6+Math.sin(now/500)*0.2:0),1-Math.exp(-(p.d2&&p.d2[1]===2||o.d2s&&!o.d2s.roll||o.djs?60:p.ja===1?38:20)*dt));   // Dash 2 flip: follow the jump tightly (no late landing)
     g.position.set(x,o.zs,z);
     const isMe=p.id===NET.myId,detail=isMe||viewDetailAt(x,o.zs+1,z,6);
     {const A=broomHead(o,p,dt);g.rotation.y=Math.atan2(Math.cos(A),Math.sin(A));}   // บิน = หันตามไม้กวาด (js/69)

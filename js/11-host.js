@@ -18,6 +18,8 @@ function freshStats(){
 function newPlayer(id,name,color,lk){
   return Object.assign({id,name,color,lk,kit:'0',kitIds:[],ultId:'inferno',team:0,lteam:0,x:800,y:500,inp:emptyInput(),last:{}},freshStats());
 }
+// double jump (user 2026-12-08): once per airtime, players only; the wave is visual only (no damage)
+function djOk(p){const gh=groundH(p.x,p.y,p.z);return !p.bot&&p.alive&&!p.downed&&p.z>gh+(p.pathIdx===LIGHTP?LTV.baFloat+0.3:0.3)&&!(p.stun>0)&&!(p.root>0)&&!(p.cryo>0)&&!(p.mudT>0)&&!(p.mudD>0)&&!p.wr&&!p.dchgOn&&!(p.colos>0)&&!p.fly&&!p.ldg&&!p.esurf&&!p.eFlip&&!p.slam&&!(p.hover>0)&&!(p.rgT>0)&&!(p.jpT>0)&&!p.wfw&&!(p.dash>0)&&!p.gh&&!p.dfall&&!(p.boltDown>0)&&!(p.dark?.waltzUntil>G.time);}
 function emptyInput(){return {u:0,d:0,l:0,r:0,ax:0,ay:0,ap:0,fire:0,sh:0,jh:0,ch:0,dh:0,c:{q:0,e:0,r:0,f:0,sp:0,x:0,b:0,v:0,jp:0,g:0}};}
 // กรอบรูปโปรไฟล์ที่ส่งมา: ต้องเป็นกรอบที่มีจริง ไม่งั้นใช้กรอบเริ่มต้น
 function frameOk(f){f=String(f||'');return typeof BORDERS!=='undefined'&&BORDERS.some(q=>q.id===f)?f:'b_def';}
@@ -469,9 +471,13 @@ function updatePlayer(p,dt,acting){
   const B=PBASIC[p.pathIdx|0]||PBASIC[0];
   if(pr.v&&p.pathIdx===1&&!(p.fmCd>0)&&!(p.cryo>0)&&!(p.mirror>0)){p.fmode=p.fmode===1?0:1;p.fmCd=FROST_SWAP_T;p.fswT=FROST_SWAP_T;p.cmbT=0;p.shieldOn=false;emit({k:'efx',z:'fswap',x:p.x,y:p.y,h:p.z+1,id:p.id,m:p.fmode});}
   // กระโดด (Space) ทุกสาย
+  if(p.djU&&p.z<=groundH(p.x,p.y,p.z)+0.05)p.djU=false;   // grounded: double jump ready again
   if(pr.jp&&!(p.cryo>0)&&!(p.mudT>0)&&!(p.mudD>0)&&!p.wr&&!p.dchgOn&&p.z<=groundH(p.x,p.y,p.z)+(p.pathIdx===LIGHTP?LTV.baFloat+0.05:0.05)&&!(p.colos>0)){
     p.vz=PLAY.jump;p.jumpAir=true;p.airPose=1;
     emit({k:'efx',z:'jump',x:p.x,y:p.y,h:p.z,id:p.id});
+  }else if(pr.jp&&!p.djU&&djOk(p)){   // 2nd press in the air: weaker jump + backflip (js/72-dash-pose djFlip) + wave
+    p.djU=true;p.vz=PLAY.jump*PLAY.dj;p.jumpAir=true;p.airPose=1;p.djN=((p.djN|0)%99)+1;p.djT=G.time;
+    emit({k:'efx',z:'djump',x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,h:Math.round((p.z||0)*10)/10,id:p.id});
   }
   if(p.fswT>0)return;   // Frost mode-swap animation (user 2026-11-25): walk/jump only, no attacks/skills/dodge until it ends
   if(p.cryo>0){if(pr.q)castSlot(p,0);if(pr.e)castSlot(p,1);if(pr.r)castSlot(p,2);if(pr.f)castSlot(p,3);return;}
