@@ -248,7 +248,7 @@ const JUMP_LEGS={
   land: [-.43,-.28,-.12,.11,.54,.57,.15,-.07,.61,0,.20]
 };
 function jumpLegPose(o,p,dt,locked,phase,hover){
-  if(locked||p.dn||p.fl||p.st||p.gh||p.ds||p.df||p.hv||p.co||o.dp||o.glB||o.djs||o.wsl||o.rag){o.jumpLegs=null;return 0;}
+  if(locked||o.nkLv&&o.nkLv.w>.02||p.dn||p.fl||p.st||p.gh||p.ds||p.df||p.hv||p.co||o.dp||o.glB||o.djs||o.wsl||o.rag){o.jumpLegs=null;return 0;}
   if(!phase&&!o.jumpLegs)return 0;
   const J=o.jumpLegs||(o.jumpLegs={phase:0,time:0,p:Float32Array.from(JUMP_LEGS.push),weight:0,land:0});
   if(!phase&&J.phase){
@@ -380,7 +380,7 @@ function readyHeadPose(o,weight,isMe,whip){
 }
 
 function readyAllowed(o,p,now){
-  return !(p.dk?.[3]>0||now-(o.darkShieldAt??-Infinity)<.6||p.fl||p.dn||p.st||p.gh||
+  return !(o.nkLv&&o.nkLv.w>.02||p.dk?.[3]>0||now-(o.darkShieldAt??-Infinity)<.6||p.fl||p.dn||p.st||p.gh||
     p.rt||p.ds||p.df||p.hv||p.co||o.dp||o.glB||o.djs||o.wsl||o.rag||o.emo||
     p.fr&&(p.fr[3]&1)||p.wn&&p.wn[5]>=1||Math.abs(o.lgHeadYaw||0)>.005||o.soRn?.W>.02);
 }
@@ -972,7 +972,7 @@ function syncPlayers(P,mode,now,dt){
     o.posePath=posePath;o.poseStunned=!!p.st;
     const g=o.g;
     deathVisualSync(o,p,g.visible);
-    g.visible=p.al&&!(p.iv&&!p.ds&&!p.d2&&!o.tfl&&!(p.d2&&p.d2[1]===3)&&!(p.fr&&(p.fr[3]&2))&&Math.floor(now/80)%2===0);
+    g.visible=p.al&&!(p.iv&&!(p.nk&&p.nk[3]>0)&&!p.ds&&!p.d2&&!o.tfl&&!(p.d2&&p.d2[1]===3)&&!(p.fr&&(p.fr[3]&2))&&Math.floor(now/80)%2===0);
     if(p.nk||o.nkVeil)nkVeilView(o,p,myP);   // Nature Leafveil (js/68-nature-kit-view)
     // ผี (หาลอร์ดโวลเดอมอร์): คนเป็นมองไม่เห็นผี / ผีเห็นกันเป็นเงาจางๆ
     if(p.gh&&!meGhost){g.visible=false;const l=LGV.st.get(p.id);if(l)lgClear(l);continue;}
@@ -1113,6 +1113,7 @@ function syncPlayers(P,mode,now,dt){
     hitRecoilPose(o,dt);
     frostSwapPose(o);
     lightLeanPose(o,p,v,dt,ready);
+    if(o.nkLv||p.nk)nkRunPose(o,p,v,dt,now);   // Nature Leafveil run pose (js/68-nature-kit-view)
     if(o.rig){
       if(ready&&o.stSpine)stanceSpine(o,ready);else stanceSpineOff(o);
       lcSpineLate(o);   // loco spine counter-turn on top of the stance spine (js/72-loco)
@@ -1121,6 +1122,7 @@ function syncPlayers(P,mode,now,dt){
       if(o.glP)dpKnees(o,o.glP.kr,o.glP.kl);   // glide / lunge pose knees (js/72-glide-view)
       else if(o.ldp){}   // ledge pose set its own knees (js/72-loco)
       else if(domeKnee)dpKnees(o,0,domeKnee);
+      else if(o.nkLv&&o.nkLvKn)dpKnees(o,o.nkLvKn[0],o.nkLvKn[1]);
       else if(jumpWeight||o.caJ||ready){
         const kneeR=(o.caJ?.[0]||0)+(o.stK?o.stK[0]:.18)*ready,kneeL=(o.caJ?.[1]||0)+(o.stK?o.stK[1]:.13)*ready;
         dpKnees(o,lerp(kneeR,o.jumpLegs?.p[4]||0,jumpWeight),lerp(kneeL,o.jumpLegs?.p[5]||0,jumpWeight));
@@ -1457,7 +1459,6 @@ function drawLabels(P,E,v,me,spk){
     if(!p.al||p.id===NET.myId)continue;
     if(p.gh&&!meGh)continue;
     if(p.dk?.[0]&&me&&p.tm!==me.tm)continue;
-    if(p.nk?.[3]>0&&me&&!(teamOn(v)&&p.tm===me.tm))continue;   // Leafveil: no name/HP bar for enemies
     const s=toScreen(p.x,(p.z||0)+2.55,p.y);if(!s)continue;
     const ally=me&&((teamOn(v)&&p.tm===me.tm)||mates.includes(p.id));
     if(arcV){if(ally){cx.globalAlpha=1;const c=TEAMC[p.tm]||'#5ab4ff';cx.fillStyle='rgba(0,0,0,0.55)';cx.beginPath();cx.arc(s[0],s[1]+4,6,0,Math.PI*2);cx.fill();cx.fillStyle=c;cx.beginPath();cx.arc(s[0],s[1]+4,4.4,0,Math.PI*2);cx.fill();}continue;}   // Castle Strike (arc modes): ally = team dot only, enemy = nothing (user 2026-12-05)

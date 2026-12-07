@@ -241,6 +241,7 @@ function damage(t,amt,srcId,kind,noFlash=false,impact){
   if(G.mode==='train'&&G.tr&&G.tr.god&&G.players[t.id]===t)return;   // ห้องฝึก: อมตะ
   if(devGod(t)||darkOrbImmune(t))return;
   const src=srcId!=null?G.players[srcId]:null;
+  if(t.nkLV>0&&!t.isE&&!t.isM||src&&src.nkLV>0&&src!==t)return;   // Nature Leafveil: immune, and deals no damage
   const melee=impact?.weapon;
   const swing=melee==='frost'?src?.swN:melee==='whip'?src?.natureWhip?.start:undefined;
   const flight=kind==='proj'&&impactProjectile?.owner===srcId?impactProjectile:null;

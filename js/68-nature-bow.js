@@ -40,6 +40,7 @@ function natBowView(o,p,dt,now){
   B.g.position.set(_nbS.x+sd*H.pos[0],_nbS.y+H.pos[1],_nbS.z+H.pos[2]);B.g.rotation.set(H.rot[0],H.rot[1],H.rot[2]*sd);B.g.scale.set(H.s*(H.dx||1),H.s,H.s);
   B.t+=dt;B.mats[1].opacity=.82+.13*Math.sin(B.t*5.3);B.mats[2].opacity=.28+.08*Math.sin(B.t*3.1);B.orbN=18;B.orbSp=1;
   nkBowPose(o,p,B,dt,now);   // draw / shoot / skill forms (js/68-nature-kit-view)
+  if(o.nkLv&&o.nkLv.w>.002){const k=1-Math.min(1,o.nkLv.w*1.6);B.g.scale.multiplyScalar(k);B.g.visible=k>.03;if(o.nkv&&o.nkv.arrow)o.nkv.arrow.visible=false;}   // Leafveil: the bow is put away
   B.orbs.forEach((O,i)=>{if(i>=B.orbN){O.m.visible=false;return;}O.m.visible=true;O.t+=dt*B.orbSp;if(O.t>=O.T)nbOrbReset(O);const k=O.t/O.T,sw=Math.sin(O.ph+O.t*6)*.02;
     O.m.position.set(O.x+O.vx*O.t+sw,O.y+O.vy*O.t,O.z+Math.cos(O.ph+O.t*5)*.02);
     O.m.scale.setScalar(O.s*(1-.4*k));O.m.material.opacity=Math.sin(k*Math.PI)*(.55+.45*Math.max(0,Math.sin(O.ph*3+O.t*22)));});}
