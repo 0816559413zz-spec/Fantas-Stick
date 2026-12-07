@@ -51,8 +51,41 @@ const OWNED_K=['proj','zones','strikes','walls','chan','mins','nature','erings',
 function clearOwned(ids){const S=new Set(ids);for(const k of OWNED_K)if(Array.isArray(G[k]))G[k]=G[k].filter(o=>!S.has(o.owner));}
 function removeBots(filter){const L=bots().filter(p=>!filter||filter(p));if(!L.length)return;clearOwned(L.map(p=>p.id));for(const p of L)hostRemove(p.id);}
 // เป้า: ศัตรูที่ยังสู้ได้ในโซนเดียวกัน (คนก่อน, คนที่เสกได้ก่อนนิดหน่อย) → ไม่มีก็มอนสเตอร์ในโซน (ไม่นับหุ่นซ้อม)
+// TDM lanes (user 2026-12-07 "แยกบ้างรวมบ้าง"): phases alternate.
+//   split = each bot holds a lane (left / mid / right between the team spawns), prefers enemies in it and walks along it
+//   group = everyone fights the nearest enemy (fights merge); lanes are reshuffled at the next split
+const TDML_V={k:1.6,far:650,step:320,gap:.28,split:[20,30],group:[10,16]};
+let TDML=null;
+function tdmLanes(){
+  if(TDML&&TDML.g===G&&TDML.map===G.map)return TDML;
+  const a=teamPts(0),b=teamPts(1),c=P=>[P.reduce((s,q)=>s+q[0],0)/P.length,P.reduce((s,q)=>s+q[1],0)/P.length];
+  if(!a||!b)return TDML={g:G,map:G.map,off:1};
+  const S0=c(a),S1=c(b),D=Math.hypot(S1[0]-S0[0],S1[1]-S0[1]);
+  if(D<400)return TDML={g:G,map:G.map,off:1};
+  const ux=(S1[0]-S0[0])/D,uy=(S1[1]-S0[1])/D,mx=(S0[0]+S1[0])/2,my=(S0[1]+S1[1])/2;
+  let w=Math.min(D*TDML_V.gap,900);   // lane gap, shrunk until both side lanes stay inside the map
+  while(w>200&&[1,-1].some(s=>{const x=mx-uy*w*s,y=my+ux*w*s;return x<150||y<150||x>MW-150||y>MH-150;}))w-=50;
+  return TDML={g:G,map:G.map,mx,my,ux,uy,vx:-uy,vy:ux,D,w,split:false,t:0};
+}
+function tdmLaneTick(){
+  const L=tdmLanes();if(L.off||window.TDML_OFF)return null;
+  if(G.time>=L.t){L.split=!L.split;L.t=G.time+rnd(...(L.split?TDML_V.split:TDML_V.group));
+    if(L.split)for(const t of [0,1]){const B=bots().filter(q=>q.team===t).sort(()=>Math.random()-.5),o=Math.floor(Math.random()*3);
+      B.forEach((q,i)=>{q.ai.lane=[-1,0,1][(i+o)%3];});}}
+  return L.split?L:null;
+}
+const tdmLat=(L,x,y)=>(x-L.mx)*L.vx+(y-L.my)*L.vy,tdmAlong=(L,x,y)=>(x-L.mx)*L.ux+(y-L.my)*L.uy;
+// lane waypoint for a bot far from its target: step along its lane toward the target's depth (null = fight normally)
+function tdmLaneGoal(p,tg,L){
+  const A=p.ai;if(!L||A.lane===undefined||!tg||tg.isE||Math.hypot(tg.x-p.x,tg.y-p.y)<TDML_V.far)return null;navEnsure();
+  const ab=tdmAlong(L,p.x,p.y),na=ab+clamp(tdmAlong(L,tg.x,tg.y)-ab,-TDML_V.step,TDML_V.step);
+  for(let s=1;s>0.1;s*=.75){const lat=A.lane*L.w*s,x=L.mx+L.ux*na+L.vx*lat,y=L.my+L.uy*na+L.vy*lat;
+    if(x>60&&y>60&&x<MW-60&&y<MH-60&&navWalk(x,y))return {x,y};if(!A.lane)break;}
+  return null;
+}
 function botPickTarget(p){
   const A=p.ai,zk=A.zone;let best=null,bd=1e18;
+  const LN=G.mode==='tdm'&&A.lane!==undefined?A.ln:null;   // split phase: enemies outside my lane cost more
   if(A.side){   // บอทสังเวียน: สู้เฉพาะตอนแข่ง กับฝั่งตรงข้ามเท่านั้น (js/15-arena)
     if(!p.arSide||!G.ar||G.ar.ph!=='fight')return null;
     for(const id of G.ar[p.arSide==='A'?'B':'A']){const q=G.players[id];if(!q||!q.alive||q.downed)continue;const d=(q.x-p.x)**2+(q.y-p.y)**2;if(d<bd){bd=d;best=q;}}
@@ -60,7 +93,7 @@ function botPickTarget(p){
   }
   if(G.mode==='siege'&&G.sg)return sgBotTarget(p);   // บุกปราสาท: สนใจเฉพาะศัตรูที่เกี่ยวกับภารกิจ (js/15-siege)
   for(const q of plist()){if(q===p||!q.alive||q.downed||q.team===p.team||q.gh)continue;if(nkVeiled(q)&&(q.x-p.x)**2+(q.y-p.y)**2>90*90)continue;/* Leafveil: bots only see it up close */if(!botInZone(zk,q.x,q.y,120))continue;
-    let d=(q.x-p.x)**2+(q.y-p.y)**2;if(q.id===A.owner)d*=0.6;if(q===A.tg)d*=0.8;if(d<bd){bd=d;best=q;}}
+    let d=(q.x-p.x)**2+(q.y-p.y)**2;if(LN)d+=TDML_V.k*(tdmLat(LN,q.x,q.y)-A.lane*LN.w)**2;if(q.id===A.owner)d*=0.6;if(q===A.tg)d*=0.8;if(d<bd){bd=d;best=q;}}
   for(const o of G.nature||[])if(o.isM&&o.team!==p.team&&natureLive(o)&&G.time>=o.ready&&botInZone(zk,o.x,o.y,60)){
     const d=dist2(p,o)*1.35;if(d<bd){bd=d;best=o;}
   }
@@ -237,6 +270,7 @@ function aiBot(p,dt){
   const A=p.ai,L=BOT_LV[A.lv],inp=p.inp,t=G.time;
   if(A.still){stillBot(p,dt);return;}
   if(!p.alive||p.downed){inp.fire=0;inp.mx=inp.my=0;inp.sh=0;A.blk=null;return;}
+  A.ln=G.mode==='tdm'&&!A.side?tdmLaneTick():null;A.laneGoal=null;   // TDM lanes: split phase info (null = group phase / off)
   // คิดใหม่เป็นจังหวะ (ระดับง่าย = ช้า): เลือกเป้า + สุ่มเล็งพลาดใหม่
   A.thinkT-=dt;
   if(A.thinkT<=0){A.thinkT=L.react*rnd(0.7,1.3);A.tg=botPickTarget(p);const a=rnd(0,Math.PI*2),r=L.err*Math.sqrt(Math.random());A.errX=Math.cos(a)*r;A.errY=Math.sin(a)*r;}
@@ -248,6 +282,7 @@ function aiBot(p,dt){
     const dx=A.home.x-p.x,dy=A.home.y-p.y,d=Math.hypot(dx,dy);
     inp.mx=d>80?dx/d:0;inp.my=d>80?dy/d:0;inp.ax=p.x+Math.cos(p.ang)*300;inp.ay=p.y+Math.sin(p.ang)*300;return;
   }
+  A.laneGoal=A.ln?tdmLaneGoal(p,tg,A.ln):null;   // far from the target in a split phase: walk along my lane (botNav)
   // ใช้สมองต่อสู้เดิม (เดินรักษาระยะ / ยิง / เงื่อนไขสกิลแต่ละตัว) แต่กดสกิลได้เฉพาะตอนพ้นช่วงเว้น
   const c0=Object.assign({},inp.c);
   botBrain(p,dt,tg);

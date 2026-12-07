@@ -106,7 +106,7 @@ cube(35, 23.5, 4.5);
 
 // ---------- blue: 4.5 m platform, ramp up from the floor (south), open top (user: no parapet), small health on top ----------
 box(103, 64, 14, 12, 4.5, '#c06a2a'); deco('box', 103, 64, 14.1, 12.1, 0.1, 4.5, '#d9772e');
-floor(103, 79, 6, 18, 4.5, 0, 0, '#b78a55');                                      // ramp: 4.5 at the platform (north) → floor at z 88
+floor(103, 75, 6, 10, 4.5, 0, 0, '#b78a55');                                      // ramp: 4.5 at the platform (north) → floor at z 80 (user: shorter)
 cube(106.5, 66.5, 4.5);
 
 // ---------- centre: green circle + gold rim + big health ----------

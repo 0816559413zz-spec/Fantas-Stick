@@ -14,7 +14,7 @@
 const NAV_MAPS=new Set(['city','fcs']),NAV_EYE=2.2;   // + any siege map (MAPS[id].fcs, Map Builder)
 const NAV={c:60,nx:0,ny:0,w:null,s:null,key:'',sig:-1,t:-9,
   g:null,f:null,par:null,gen:null,cl:null,gn:0,heap:null};
-const navOn=()=>NAV_MAPS.has(MAPID)||!!(MAPS[MAPID]&&MAPS[MAPID].fcs);
+const navOn=()=>NAV_MAPS.has(MAPID)||!!(MAPS[MAPID]&&(MAPS[MAPID].fcs||MAPS[MAPID].fm));   // fm = any Map Builder file map (hall-arena bots stuck on the low wall by the spawn)
 function navSig(){
   let s=0;
   if(cityOn()){for(const d of CITYD.b)s+=d.cl*3;for(const it of CITYD.it)if(it.st===1)s++;}
@@ -143,7 +143,7 @@ function botNav(p,dt,c0,tg){
     if(hit){const B=sgNear(sgGrid('r',MAPS.city.boxes,b=>[b.x,b.y,b.x+b.w,b.y+b.d]),hit.x,hit.y,NAV.c,[])[0];
       if(B&&!B.cl&&B.m in CDMG.hp){const ex=Math.max(B.x-tg.x,0,tg.x-(B.x+B.w)),ey=Math.max(B.y-tg.y,0,tg.y-(B.y+B.d));
         if(Math.hypot(ex,ey)<240)breach={x:clamp(p.x,B.x+4,B.x+B.w-4),y:clamp(p.y,B.y+4,B.y+B.d-4)};}}}
-  const goal=A.cover||(breach?null:(!see||d>1000?tg:null));
+  const goal=A.cover||(breach?null:(p.ai&&p.ai.laneGoal)||(!see||d>1000?tg:null));   // laneGoal: TDM lane walk (js/15-bot)
   if(goal){
     A.rp-=dt;
     if(A.rp<=0||!A.path||!A.path.length||Math.hypot(goal.x-A.gx,goal.y-A.gy)>220){A.rp=rnd(0.6,1.0);A.gx=goal.x;A.gy=goal.y;A.path=navPath(p.x,p.y,goal.x,goal.y);}
