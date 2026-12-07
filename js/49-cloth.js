@@ -25,6 +25,11 @@ const CLOTH={
   SNAP:3,
   WRAP:0.6,       // roll: how far the hem is pulled in toward the hips/knees at full tuck (o.clWrap, js/72)         // ตัวกระโดดไกลกว่านี้ในเฟรมเดียว (วาร์ป/เกิดใหม่) = รีเซ็ตผ้า
 };
+// Dash 2 flip cloth (user 2026-12-07: robe looked glued during the flip). js/72 sets o.clFlip=1 each flip frame (instead of clRigid):
+//  the cloth follows only (1-inert) of the body's turn, so the hem lags the spin, flares out (centrifugal, `flare`), hangs less (`g`),
+//  lower rows pull back to shape less (`loose`); after landing it all fades back over `out` s so the hem swings on and settles.
+const CLF={inert:0.2,g:0.7,loose:0.25,flare:0.03,out:0.3};
+const _clQ=new THREE.Quaternion(),_clQd=new THREE.Quaternion(),_clQi=new THREE.Quaternion(),_clAx=new THREE.Vector3(),_clPv=new THREE.Vector3(),_clT=new THREE.Vector3();
 // Other players: low-res cloth, only while on screen + near (user 2026-11-24: far fewer faces, just enough to see it move)
 const CLOTH_LITE={ON:true,COLS:[0,4,8,12,16,20,24,28],IT:3,FAR:40,NEAR:8,FARH:1/30,NFULL:4};   // NFULL: only the nearest N others step at 60 Hz   // NEAR (m): closer = 60 Hz sim, else FARH steps (6v6 CPU 2026-11-24; body follow stays every frame)   // 7 rows x 8 cols = 84 faces/side (ours: 13x29 = 672)
 const CL_ROWS=[[0.3,1.6],[0.355,1.5],[0.4,1.3],[0.47,1.0],[0.58,0.7],[0.7,0.4],[0.8,0.1]],CL_NC=29,CL_GAP=0.95,CL_IN=0.014;
@@ -181,13 +186,14 @@ function clWorldHit(P,Q,i,W){const sx=P[i]/S3+MW/2,sy=P[i+2]/S3+MH/2,zh=P[i+1]-G
   for(const q of W.s){if(zh>=q[5])continue;const e=eSegD(x,y,{x1:q[0],y1:q[1],x2:q[2],y2:q[3]}),m=q[4]+r;if(e.d<m&&e.d>0.001){x=e.qx+(x-e.qx)/e.d*m;y=e.qy+(y-e.qy)/e.d*m;}}
   if(PNL.length){_clO.x=x;_clO.y=y;if(pnlCollide(_clO,r,Math.max(0,zh))){x=_clO.x;y=_clO.y;}}   // breakable panels / houses
   if(x!==sx||y!==sy){const ax=(x-sx)*S3,az=(y-sy)*S3;P[i]+=ax;P[i+2]+=az;Q[i]+=ax;Q[i+2]+=az;}}
-function clStep(C,h,gy,caps,bv,W){const P=C.P,Q=C.Q,T=C.T,pk=C.pk,E=C.E,N=C.N,g=CLOTH.G*h*h,D=h>CLOTH.STEP*1.5?CLOTH.DAMP*CLOTH.DAMP:CLOTH.DAMP;C.t+=h;   // 30 Hz step: damping per second kept
+function clStep(C,h,gy,caps,bv,W){const P=C.P,Q=C.Q,T=C.T,pk=C.pk,E=C.E,N=C.N,g=CLOTH.G*h*h*(C.gS??1),pS=C.pkS??1,FR=C.flr,D=h>CLOTH.STEP*1.5?CLOTH.DAMP*CLOTH.DAMP:CLOTH.DAMP;C.t+=h;   // 30 Hz step: damping per second kept
   for(let n=0;n<N;n++){const i=n*3,k=pk[n];
     if(k>=1){P[i]=Q[i]=T[i];P[i+1]=Q[i+1]=T[i+1];P[i+2]=Q[i+2]=T[i+2];continue;}
     const fl=(1-k)*CLOTH.FLUT*h*h*Math.sin(C.t*7+n*0.37);
     let vx=(P[i]-Q[i])*D,vy=(P[i+1]-Q[i+1])*D,vz=(P[i+2]-Q[i+2])*D;const bx=bv.x*h,by=bv.y*h,bz=bv.z*h,rx=vx-bx,ry=vy-by,rz=vz-bz,vm=Math.sqrt(rx*rx+ry*ry+rz*rz),mx=CLOTH.VMAX*h;if(vm>mx){const s=mx/vm;vx=bx+rx*s;vy=by+ry*s;vz=bz+rz*s;}   // จำกัดความเร็วผ้าเทียบกับตัว (วิ่ง/พุ่งเร็วแค่ไหนผ้าก็ตามทัน)
     const wk=(1-k)*h*h,ck=C.o.clKick,ax=(C.air.x+(ck?ck[0]:0))*wk,az=(C.air.z+(ck?ck[1]:0))*wk;Q[i]=P[i];Q[i+1]=P[i+1];Q[i+2]=P[i+2];P[i]+=vx+fl+CLW.x*wk+ax;P[i+1]+=vy+g;P[i+2]+=vz+fl+CLW.z*wk+az;   // CLW = ลม ณ ตัวเรา (js/50) • C.air = ลมปะทะตอนวิ่ง
-    if(k>0)for(let q=0;q<3;q++)P[i+q]+=(T[i+q]-P[i+q])*k;}
+    if(FR){const rx=P[i]-FR.x,ry=P[i+1]-FR.y,rz=P[i+2]-FR.z,d=rx*FR.ax+ry*FR.ay+rz*FR.az,s=FR.w2*h*h*(1-k);P[i]+=(rx-d*FR.ax)*s;P[i+1]+=(ry-d*FR.ay)*s;P[i+2]+=(rz-d*FR.az)*s;}   // flip: hem flares out from the spin axis
+    if(k>0){const kk=k<1?k*pS:k;for(let q=0;q<3;q++)P[i+q]+=(T[i+q]-P[i+q])*kk;}}
   const IT=C.it||CLOTH.IT;for(let it=0;it<IT;it++){
     for(let e=0;e<E.length;e+=4){const a=E[e]*3,b=E[e+1]*3,wa=pk[E[e]]>=1?0:1,wb=pk[E[e+1]]>=1?0:1;if(!(wa+wb))continue;
       const dx=P[b]-P[a],dy=P[b+1]-P[a+1],dz=P[b+2]-P[a+2],d=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-6,s=(d-E[e+2])/d*E[e+3]/(wa+wb);
@@ -240,7 +246,19 @@ function clRun(C,dt,W){const o=C.o;
   const dl=_clB.copy(_clV).sub(C.lp);C.lp.copy(_clV);
   // ผ้าจำลองในกรอบของตัวละคร: ย้ายทุกจุดตามตัวไปส่วนใหญ่ (ไม่เพิ่มความเร็ว) เหลือแค่เศษ INERT ให้ผ้ารับรู้ — จึงไม่แกว่งตามทุกก้าว/ทุกการหมุน
   const dm=dl.length(),st=Math.max(dt,1e-3),rs=Math.min(dm*CLOTH.INERT,CLOTH.RMAX*st),mv=dm>1e-6?1-rs/dm:0;
-  let dy=C.o.g.rotation.y-C.ly;C.ly=C.o.g.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const ry=dy*(1-CLOTH.INERT_R),cr=Math.cos(ry),sr=Math.sin(ry),cx=_clV.x,cz=_clV.z,tx0=dl.x*mv,ty0=dl.y*mv,tz0=dl.z*mv;
+  // flip mode (o.clFlip from js/72): w rises at once, fades over CLF.out after landing
+  const fOn=o.clFlip>0;o.clFlip=0;C.fw=fOn?1:Math.max(0,(C.fw||0)-dt/CLF.out);const fw=C.fw;
+  C.gS=1-fw*(1-CLF.g);C.pkS=1-fw*CLF.loose;C.flr=null;
+  o.g.getWorldQuaternion(_clQ);if(!C.lq)C.lq=_clQ.clone();
+  if(fOn){_clQd.copy(_clQ).multiply(_clQi.copy(C.lq).invert());if(_clQd.w<0){_clQd.x*=-1;_clQd.y*=-1;_clQd.z*=-1;_clQd.w*=-1;}
+    const ang=2*Math.acos(Math.min(1,_clQd.w));
+    if(ang>1e-4){const hb=o.fileModel&&stBone(o,'hips');if(hb)hb.getWorldPosition(_clPv);else _clPv.copy(_clV);
+      _clAx.set(_clQd.x,_clQd.y,_clQd.z).normalize();const om=ang/Math.max(dt,1e-3);
+      C.flr={x:_clPv.x,y:_clPv.y,z:_clPv.z,ax:_clAx.x,ay:_clAx.y,az:_clAx.z,w2:om*om*CLF.flare};
+      _clQi.identity().slerp(_clQd,1-CLF.inert);const P=C.P,Q=C.Q;   // carry the cloth round only part of this frame's turn
+      for(const A of [P,Q])for(let i=0;i<C.N*3;i+=3){_clT.set(A[i]-_clPv.x,A[i+1]-_clPv.y,A[i+2]-_clPv.z).applyQuaternion(_clQi);A[i]=_clPv.x+_clT.x;A[i+1]=_clPv.y+_clT.y;A[i+2]=_clPv.z+_clT.z;}}}
+  C.lq.copy(_clQ);
+  let dy=fOn?0:C.o.g.rotation.y-C.ly;C.ly=C.o.g.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const ry=dy*(1-CLOTH.INERT_R),cr=Math.cos(ry),sr=Math.sin(ry),cx=_clV.x,cz=_clV.z,tx0=dl.x*mv,ty0=dl.y*mv,tz0=dl.z*mv;
   if(mv>0||ry){const P=C.P,Q=C.Q;for(let i=0;i<C.N*3;i+=3){let x=P[i]-cx,z=P[i+2]-cz;P[i]=cx+x*cr+z*sr+tx0;P[i+1]+=ty0;P[i+2]=cz-x*sr+z*cr+tz0;x=Q[i]-cx;z=Q[i+2]-cz;Q[i]=cx+x*cr+z*sr+tx0;Q[i+1]+=ty0;Q[i+2]=cz-x*sr+z*cr+tz0;}}
   const bv=_clA.copy(dl).multiplyScalar((1-mv)/st);
   // ลมปะทะ: ความเร็วตัว (กรองนุ่ม) ดันผ้าไปข้างหลังคงที่ ไม่กระชาก

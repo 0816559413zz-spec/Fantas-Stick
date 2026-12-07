@@ -107,7 +107,7 @@ function dash2Flip(o,p,dt){
   const dx=Math.cos(S.a),dz=Math.sin(S.a);_d2K.set(dz,0,-dx);_d2Q.setFromAxisAngle(_d2K,ang);
   _d2W.copy(S.cv).applyQuaternion(g.quaternion);_d2V.copy(_d2W).applyQuaternion(_d2Q);g.quaternion.premultiply(_d2Q);   // axis = up x dir: the head rolls toward the dash
   g.position.x+=_d2W.x-_d2V.x;g.position.y+=_d2W.y-_d2V.y;g.position.z+=_d2W.z-_d2V.z;   // spin around the body centre
-  o.dp=null;o.clRigid=2;o.bz=1;
+  o.dp=null;o.clFlip=1;o.bz=1;   // cloth: flip mode (lags the spin, flares, js/49 CLF) instead of glued (clRigid)
   // take-off: arms swing up, body long; then a tight tuck (knees up, arms in, back curled); opens into the landing pose at the end
   const R=o.armR.rotation,L=o.armL.rotation;
   R.x=-2.1*jump-0.9*tw-0.7*open;R.z=-0.25*jump+0.05*tw-0.8*open;L.x=-1.9*jump-0.8*tw-0.6*open;L.z=0.25*jump-0.05*tw+0.8*open;

@@ -715,10 +715,10 @@ ESPK:1421 eSpikeGeo:1422 eSpikeMat:1425 eSpike:1426 eSpikeLineStart:1430 eSpikeL
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
 
-## js/49-cloth.js (306) — 
-CLOTH:10 CLOTH_LITE:29 CL_ROWS:30 CL_NC:30 CL_GAP:30 CL_IN:30 _clV:31 _clA:31 _clB:31 clPinK:33 clBind:35 cloakPanelGrid:37 cloakBodyIndices:51 stormCape:60 clothSetup:98 _clM:131 clTargets:132 clReset:144 clCapsuleState:148 clCapsuleUpdate:151 clCapsule:160 _clO:170 clWorld:171 clWorldHit:179 clStep:184 clWrapApply:197 clDraw:200 _clRank:223 clothTick:224 clRun:235
-§252 other players: low-res cloth on the batched body (student_all_batch)
-clLiteSetup:254 clLiteShow:281 clLiteTick:282 clLiteDraw:293 clOuterNormals:300
+## js/49-cloth.js (324) — ผ้าคลุมจริง (cloth sim) — เฉพาะตัวละครของเราเอง • ภาพบนเครื่องตัวเองล้วน ไม่แตะ sim / hit…
+CLOTH:10 CLF:31 _clQ:32 _clQd:32 _clQi:32 _clAx:32 _clPv:32 _clT:32 CLOTH_LITE:34 CL_ROWS:35 CL_NC:35 CL_GAP:35 CL_IN:35 _clV:36 _clA:36 _clB:36 clPinK:38 clBind:40 cloakPanelGrid:42 cloakBodyIndices:56 stormCape:65 clothSetup:103 _clM:136 clTargets:137 clReset:149 clCapsuleState:153 clCapsuleUpdate:156 clCapsule:165 _clO:175 clWorld:176 clWorldHit:184 clStep:189 clWrapApply:203 clDraw:206 _clRank:229 clothTick:230 clRun:241
+§270 other players: low-res cloth on the batched body (student_all_batch)
+clLiteSetup:272 clLiteShow:299 clLiteTick:300 clLiteDraw:311 clOuterNormals:318
 
 ## js/50-grass.js (443) — 
 AIR:10 AIR_MAP:17 AIR_NG:20 airGust:21 airGustOff:26 airEnv:27 airGs:28 airMark:30 airForMap:33 _airV:34 airAt:35 airGv:41 airTick:42
@@ -1123,4 +1123,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(137 files, 42986 lines)
+(137 files, 43004 lines)

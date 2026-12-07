@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-07 — Second Dash flip: the robe now swings with the spin, flares out a little and settles after you land, instead of staying stiff.
 - 2026-12-07 — Faster game pace: walking is 20% faster, jumps reach the same height but land sooner, and the Dash cooldown is 1.5 s (was 2 s).
 - 2026-12-07 — Dash has no effects any more (no sparks, fire or lightning), just the sound.
 - 2026-12-07 — Earth Mud Swamp: reaches ~20 m, slows by 25% (was 40%); enemies in the mud still can't jump but can Dash, 40% shorter. New look: a mud wave rolls out from the hands.
