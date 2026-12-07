@@ -339,6 +339,28 @@ function caElbowR(o,a){const m=o.fileModel;if(!m)return;let k=o.caER;
   k.awp.copy(W.position);k.awq.copy(W.quaternion);k.on=true;}
 let HEAD_DOWN=1;   // sign of 'head pitch down' in readyHeadPose (measured, see class stances)
 const readyHeadTurn=new THREE.Quaternion(),readyHeadParent=new THREE.Quaternion(),readyHeadEuler=new THREE.Euler();
+// ---------- Pose smoother (user 2026-12-07: every class, every move smoother, no snapping back after skills) ----------
+// After all pose code, each bone (and the body root) eases from what was shown last frame toward this frame's pose.
+// Small per-frame changes pass almost straight through (stiff), big jumps (a pose ending, a skill snapping in/out) blend over
+// ~0.1-0.2 s. Next frame poseSmoothBegin puts back the exact target each system wrote, so lerp-from-current code and
+// equality checks (ready head, elbows, arms-free) behave exactly as before. Ragdoll / no file model = off.
+const PSM={kq:[70,11],kp:[60,12],big:.55,bigP:.25,ky:[60,14],bigY:1};
+function poseSmoothBegin(o){const S=o.psm;if(!S)return;
+  if(S.yaw!=null&&o.g.rotation.y===S.yaw)o.g.rotation.y=S.yawT;   // facing: hand back last frame's target too
+  for(const e of S.l){const n=e.n;if(n.quaternion.equals(e.d))n.quaternion.copy(e.t);if(e.pos&&n.position.equals(e.dp))n.position.copy(e.tp);}}
+function poseSmoothEnd(o,dt){const m=o.fileModel,t=performance.now();
+  if(o.rag||!m||window.PSM_OFF){o.psm=null;return;}
+  let S=o.psm;
+  if(!S||S.m!==m||t-S.at>250){const l=[],add=(n,pos)=>l.push({n,pos,t:n.quaternion.clone(),d:n.quaternion.clone(),tp:pos?n.position.clone():null,dp:pos?n.position.clone():null});
+    add(o.b,true);add(o.armR);add(o.armL);if(o.wandG)add(o.wandG,true);m.traverse(n=>{if(n.isBone)add(n,/hips|root/i.test(n.name));});o.psm={m,l,at:t};return;}
+  S.at=t;const d=Math.min(dt,.05);
+  {const y=o.g.rotation.y;let dy=y-(S.yaw??y);dy=Math.atan2(Math.sin(dy),Math.cos(dy));S.yawT=y;   // facing snaps (e.g. Rock Surf turning to its travel line): ease big turns, small ones pass
+    if(S.yaw==null||o.d2s||Math.abs(dy)<.02)S.yaw=y;else{const u=clamp(Math.abs(dy)/PSM.bigY,0,1),k=lerp(PSM.ky[0],PSM.ky[1],u*u*(3-2*u));S.yaw+=dy*(1-Math.exp(-k*d));o.g.rotation.y=S.yaw;}}
+  for(const e of S.l){const n=e.n;e.t.copy(n.quaternion);
+    const ang=e.d.angleTo(e.t),u=clamp(ang/PSM.big,0,1),k=lerp(PSM.kq[0],PSM.kq[1],u*u*(3-2*u));
+    e.d.slerp(e.t,1-Math.exp(-k*d));n.quaternion.copy(e.d);
+    if(e.pos){e.tp.copy(n.position);const dist=e.dp.distanceTo(e.tp),v=clamp(dist/PSM.bigP,0,1),kp=lerp(PSM.kp[0],PSM.kp[1],v*v*(3-2*v));
+      e.dp.lerp(e.tp,1-Math.exp(-kp*d));n.position.copy(e.dp);}}}
 function readyHeadPose(o,weight,isMe,whip){
   if(!o.readyHeadRest||!weight)return;
   const head=o.lgHead??(o.lgHead=o.fileModel.getObjectByName('head'));
@@ -928,6 +950,7 @@ function syncPlayers(P,mode,now,dt){
     seen.add(p.id);
     let o=PM3.get(p.id);
     if(!o){o=makeStudent(getLook(p.id),p.id);PM3.set(p.id,o);o.bat=p.id!==NET.myId;{const L=getLook(p.id);useFileModel(o,'char_student',lookTint(L),L);}}
+    poseSmoothBegin(o);   // give every pose system back the exact pose it wrote last frame (js/35 pose smoother)
     const posePath=getKit(p.id).path,nature=posePath===NATUREP;
     // ทำก่อนทางแยกคนตาย: ช่วง ragdoll ไม่เดินนาฬิกาท่าร่าย มิฉะนั้นจะเล่นท่าเดิมต่อเมื่อเกิดใหม่
     if(!p.al||p.dn)o.readyWeight=0;
@@ -938,6 +961,7 @@ function syncPlayers(P,mode,now,dt){
     const g=o.g;
     deathVisualSync(o,p,g.visible);
     g.visible=p.al&&!(p.iv&&!p.ds&&!o.tfl&&!(p.d2&&p.d2[1]===3)&&!(p.fr&&(p.fr[3]&2))&&Math.floor(now/80)%2===0);
+    if(p.nk||o.nkVeil)nkVeilView(o,p,myP);   // Nature Leafveil (js/68-nature-kit-view)
     // ผี (หาลอร์ดโวลเดอมอร์): คนเป็นมองไม่เห็นผี / ผีเห็นกันเป็นเงาจางๆ
     if(p.gh&&!meGhost){g.visible=false;const l=LGV.st.get(p.id);if(l)lgClear(l);continue;}
     if(!!p.gh!==!!o.ghost){
@@ -1109,6 +1133,8 @@ function syncPlayers(P,mode,now,dt){
     frostSwapLate(o,dt);
     windPalmLate(o,p,dt,now);
     if(o.wandLM!==o.fileModel){o.wandL=false;o.wandLM=o.fileModel;}stanceWand(o,stanceOf(o)?.wandL);stanceWandTip(o,stanceOf(o),dt);
+    if(o.lateFxPose){o.lateFxPose();o.lateFxPose=null;}   // poses written by FX updates (e.g. Ward Drain caster) go through the smoother too
+    poseSmoothEnd(o,dt);   // no pose pops: body + every bone eases toward this frame's pose (user 2026-12-07)
     o.tip.getWorldPosition(o.tipW||(o.tipW=new THREE.Vector3()));o.tipWT=performance.now();
     frostWandLink(o,now);
     if(detail&&o.wspk)wandSparks(o,dt);
@@ -1177,6 +1203,7 @@ function makeProj(col,t,left=false){
   // ลูกไฟชาร์จ / Kindle: ลูกไฟ shader (เปลวไหลไปด้านหลัง) + กรวยหางไฟ
   if(t==='erock'||t==='eslab'||t==='ekr'||t==='esrock'||t==='flak'||t.startsWith('efist')){earthProjMesh(o,t,left);if(t==='flak')o.fileModel.scale.setScalar(1.9);}
   if(t==='lglance')lgLanceProj(o);
+  if(t[0]==='n'&&t[1]==='k')nkArrowMesh(o,t);   // Nature arrows (js/68-nature-kit-view)
   if(t==='pfire'||t==='pfireb'){o.fb=makeFireBall({flow:[0,0,-1]});g.add(o.fb);o.ft=makeFireTail({speed:3.6});g.add(o.ft);}
   if(t==='stun'||t==='zap')for(let i=0;i<2;i++){
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9*3),3));
@@ -1223,6 +1250,7 @@ function syncProj(v,now){
     else if(!fist&&vt!=='wplume'&&vt!=='wshp')LREQ.push({x:X,y:H,z:Z,col,int:vt==='fire'?2.4:1.6,dist:vt==='fire'?11:8});   // ขนนกยิงทีละหลายอัน แสงรวมกันแล้วพื้นขาว
     switch(vt){
       case 'efist':case 'efistc':case 'efistshard':o.halo.visible=false;break;
+      case 'nkarr':case 'nkcp':case 'nkca':nkArrowTick(o,j,x,y,H);break;
       case 'lglance':o.core.visible=o.inner.visible=o.tail.visible=o.halo.visible=false;o.lp=[x,y,H];
         if(Math.random()<0.8)PARTS.push({x:x+rnd(-4,4),y:y+rnd(-4,4),h:H+rnd(-0.1,0.1),vx:-j.vx*0.04+rnd(-25,25),vy:-j.vy*0.04+rnd(-25,25),vh:rnd(-0.3,0.4),life:0.28,max:0.28,col:Math.random()<0.5?'#fff6d0':'#ffc85a',size:1.3,g:0.5});break;   // Light Prism Lance (js/68-light-view lgLanceProj)
       case 'swave':case 'wshp':case 'wball':case 'wplume':case 'wblade':case 'wdrop':case 'wcage':o.core.visible=o.inner.visible=o.tail.visible=o.halo.visible=false;o.lp=[x,y,H];break;   // น้ำ: เห็นแค่ fx ไม่มีลูกแสงขาว
@@ -1410,6 +1438,7 @@ function drawLabels(P,E,v,me,spk){
     if(!p.al||p.id===NET.myId)continue;
     if(p.gh&&!meGh)continue;
     if(p.dk?.[0]&&me&&p.tm!==me.tm)continue;
+    if(p.nk?.[3]>0&&me&&!(teamOn(v)&&p.tm===me.tm))continue;   // Leafveil: no name/HP bar for enemies
     const s=toScreen(p.x,(p.z||0)+2.55,p.y);if(!s)continue;
     const ally=me&&((teamOn(v)&&p.tm===me.tm)||mates.includes(p.id));
     if(arcV){if(ally){cx.globalAlpha=1;const c=TEAMC[p.tm]||'#5ab4ff';cx.fillStyle='rgba(0,0,0,0.55)';cx.beginPath();cx.arc(s[0],s[1]+4,6,0,Math.PI*2);cx.fill();cx.fillStyle=c;cx.beginPath();cx.arc(s[0],s[1]+4,4.4,0,Math.PI*2);cx.fill();}continue;}   // Castle Strike (arc modes): ally = team dot only, enemy = nothing (user 2026-12-05)

@@ -19,18 +19,18 @@ function nbMake(){
   const hull=new THREE.Mesh(_nbGeo,nbPush(new THREE.MeshBasicMaterial({color:hdr('#35ff78',1),transparent:true,opacity:.32,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide,toneMapped:false}),.05));
   const edge=new THREE.LineSegments(_nbEdge,new THREE.LineBasicMaterial({color:hdr('#d2ffd9',1.8),toneMapped:false,transparent:true,opacity:.6}));
   body.castShadow=false;
-  const sg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(NB_NOCK[0][0],NB_NOCK[0][1],0),new THREE.Vector3(NB_NOCK[1][0],NB_NOCK[1][1],0)]);
+  const sg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(NB_NOCK[0][0],NB_NOCK[0][1],0),new THREE.Vector3(NB_NOCK[0][0],0,0),new THREE.Vector3(NB_NOCK[1][0],NB_NOCK[1][1],0)]);   // 3 points: the middle one is pulled on a draw (js/68-nature-kit-view)
   const str=new THREE.Line(sg,new THREE.LineBasicMaterial({color:hdr('#e8ffec',1.7),toneMapped:false,transparent:true,opacity:.9}));
   g.add(hull,rim,body,edge,str);
-  const orbs=[];for(let i=0;i<18;i++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:F.GLOWG,color:hdr('#a6ffbe',2.2),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));g.add(m);orbs.push({m,t:Math.random(),T:1});}
+  const orbs=[];for(let i=0;i<40;i++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:F.GLOWG,color:hdr('#a6ffbe',2.2),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));g.add(m);orbs.push({m,t:Math.random(),T:1});}
   for(const c of g.children)c.frustumCulled=false;
-  return {g,orbs,mats:[body.material,edge.material,hull.material,str.material],t:0};}
+  return {g,orbs,mats:[body.material,edge.material,hull.material,str.material],t:0,str,body,rim,hull,edge,orbN:18};}
 // one orb: pops out beside a random point of the outline, drifts up and outward with a small swirl, twinkles, fades
 function nbOrbReset(O){const P=NB_POLY,i=(Math.random()*P.length/2|0)*2;O.x=P[i]+(Math.random()-.5)*.08;O.y=P[i+1];O.z=(Math.random()-.5)*.12;
   O.vx=(P[i]>0?1:-1)*(.03+.05*Math.random());O.vy=.08+.12*Math.random();O.T=.7+.7*Math.random();O.t=0;O.s=.07+.06*Math.random();O.ph=Math.random()*9;}
 function natBowView(o,p,dt,now){
   const on=!!(p&&p.al&&!p.dn&&o.g.visible&&o.tip&&getKit(p.id).path===NATUREP);
-  if(!on){if(o.nb){o.nb.g.visible=false;if(o.nb.hide)for(const h of o.nb.hide)h.visible=true;o.nb.hide=null;}return;}
+  if(!on){if(o.nkv&&o.nkv.arrow)o.nkv.arrow.visible=false;if(o.nb){o.nb.g.visible=false;if(o.nb.hide)for(const h of o.nb.hide)h.visible=true;o.nb.hide=null;}return;}
   if(!o.nb){o.nb=nbMake();for(const O of o.nb.orbs){nbOrbReset(O);O.t=Math.random()*O.T;}}
   const B=o.nb,arm=o.tip.parent;if(B.g.parent!==o.g)o.g.add(B.g);
   // idle: upright in the wand hand, pushed out past the robe, face turned to the camera behind (a real bow plane is edge-on from there)
@@ -38,9 +38,10 @@ function natBowView(o,p,dt,now){
   arm.updateWorldMatrix(true,false);_nbS.set(0,-.62,0);arm.localToWorld(_nbS);o.g.worldToLocal(_nbS);
   const sd=Math.sign(_nbS.x)||1,H=NB_HOLD;B.g.visible=true;
   B.g.position.set(_nbS.x+sd*H.pos[0],_nbS.y+H.pos[1],_nbS.z+H.pos[2]);B.g.rotation.set(H.rot[0],H.rot[1],H.rot[2]*sd);B.g.scale.set(H.s*(H.dx||1),H.s,H.s);
-  B.t+=dt;B.mats[1].opacity=.82+.13*Math.sin(B.t*5.3);B.mats[2].opacity=.28+.08*Math.sin(B.t*3.1);
-  for(const O of B.orbs){O.t+=dt;if(O.t>=O.T)nbOrbReset(O);const k=O.t/O.T,sw=Math.sin(O.ph+O.t*6)*.02;
+  B.t+=dt;B.mats[1].opacity=.82+.13*Math.sin(B.t*5.3);B.mats[2].opacity=.28+.08*Math.sin(B.t*3.1);B.orbN=18;B.orbSp=1;
+  nkBowPose(o,p,B,dt,now);   // draw / shoot / skill forms (js/68-nature-kit-view)
+  B.orbs.forEach((O,i)=>{if(i>=B.orbN){O.m.visible=false;return;}O.m.visible=true;O.t+=dt*B.orbSp;if(O.t>=O.T)nbOrbReset(O);const k=O.t/O.T,sw=Math.sin(O.ph+O.t*6)*.02;
     O.m.position.set(O.x+O.vx*O.t+sw,O.y+O.vy*O.t,O.z+Math.cos(O.ph+O.t*5)*.02);
-    O.m.scale.setScalar(O.s*(1-.4*k));O.m.material.opacity=Math.sin(k*Math.PI)*(.55+.45*Math.max(0,Math.sin(O.ph*3+O.t*22)));}}
+    O.m.scale.setScalar(O.s*(1-.4*k));O.m.material.opacity=Math.sin(k*Math.PI)*(.55+.45*Math.max(0,Math.sin(O.ph*3+O.t*22)));});}
 const _nbS=new THREE.Vector3();
 if(window.WD)WD.NB_HOLD=NB_HOLD;   // tools: tune the carry from headless shots

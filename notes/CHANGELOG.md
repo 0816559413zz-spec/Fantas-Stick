@@ -1,5 +1,12 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-07 — Smoother movement for every element: arms, legs and body now flow into and out of every attack and skill instead of snapping back, and sudden turns ease round. (Branch smooth-movement, not live yet.)
+- 2026-12-07 Nature: when shooting the caster points straight at the target, turns side-on and keeps looking at the target; shots snap forward and settle.
+- 2026-12-07 Nature: shooting pose back to the earlier version; no more thorn wrap on the left arm.
+- 2026-12-07 Nature: lively shooting pose on the old Nature stance — guard arm across the chest, the other arm pulls in on the draw and whips out to point on release; skill casts snap and settle.
+- 2026-12-07 Nature: the floating bow kicks back on each shot and moves on skill casts; a charged shot wraps the arrow in swirling wind and twinkles when full.
+- 2026-12-07 Nature: the bow floats by itself and moves (draws its own string, kicks and tilts on each shot, spins on a full charge); Timber Lance tree grows from its roots above you, flies faster and lands with a much bigger blast; marks explode harder.
+- 2026-12-07 Nature: whole new bow kit — fast arrows, hold right-click to draw a strong piercing shot, 3-stack mark that bursts and roots, Verdant Draw, Thornrush, Leafveil, Timber Lance (thrown tree) and Rootwall (test branch, waiting for review).
 - 2026-12-07 Nature: new big green neon bow (from the user's design) with small green orbs sparkling round it.
 - 2026-12-07 Radiance: Sun Siphon replaces Sanctum Crystal (absorb orb, thrown up, shard rain = absorbed damage). No more healing on Radiance.
 - 2026-12-06 Radiance: Prism Lance blast is a full ball when it hits in the air (no open-bottom cut).

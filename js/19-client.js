@@ -193,6 +193,7 @@ function weaponImpactAge(record,age,contact,previous,resistance,hold){
 function wandPos(ev){if(ev.tipd)return [ev.x,ev.y];const a=ev.a||0;return [ev.x+Math.cos(a)*24-Math.sin(a)*6,ev.y+Math.sin(a)*24+Math.cos(a)*6];}
 
 function impactFX(x,y,t,onTarget,H){
+  if(t&&t[0]==='n'&&t[1]==='k'){nkImpact(x,y,t,onTarget,H);return;}   // Nature arrows (js/68-nature-kit-view)
   const col=PCOL[t]||'#ffffff';
   if(t==='swave'){
     burst(x,y,'#15d5ff',onTarget?10:6,105,0.32,1.9,{h:H,vh:[-0.65,0.55],g:4});

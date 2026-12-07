@@ -344,6 +344,7 @@ function playerDown(t,srcId){
 function killProj(pr){if(pr.type==='wshp'&&!pr.dead){pr.dead=true;if(pr.life>0)windWallBlast(pr);return;}if(pr.type==='wblade'&&!pr.dead){pr.dead=true;windFeatherBoom(pr);return;}if(pr.type==='wball'&&!pr.dead){pr.dead=true;windOrbBoom(pr);return;}if(pr.type==='wplume'&&!pr.dead){pr.dead=true;windPlumeBoom(pr);return;}
   if(pr.dead)return;
   pr.dead=true;
+  if(pr.sp==='nkarrow'&&!pr.nkHit&&pr.life>0)emit({k:'efx',z:'nkland',x:Math.round(pr.x),y:Math.round(pr.y),h:Math.round(pr.h*10)/10,vx:Math.round(pr.vx),vy:Math.round(pr.vy),vh:Math.round(pr.vh*10)/10,f:pr.nkF?2:0});   // arrow sticks in the floor/wall (js/68-nature-kit-view)
   if(pr.type==='nature_pea'){naturePeaSplash(pr);return;}
   if(pr.type==='cgren'){cardGrenadeBoom(pr);return;}   // Arcane Grenade (js/09-cards)
   if(pr.type==='lglance'){lightLanceBoom(pr);return;}   // Light Prism Lance bursts on walls / ground / end of range too
@@ -390,7 +391,7 @@ function hitProjectileTarget(pr,t){
   }
 }
 function updateProjectiles(dt){
-  const ps=plist();lightSipList(ps);
+  const ps=plist();lightSipList(ps);nkTreesTick(dt);
   for(const pr of G.proj){   // กระสุนเร็ว/พุ่งลงชัน ก้าวทีละไม่เกิน ~1.2 ม.แนวตั้ง และไม่เกิน (รัศมี+16) px แนวนอน กันทะลุตัวเป้า (เฟรมช้าด้วย)
     const ns=pr.dead?0:clamp(Math.max(Math.ceil(Math.abs(pr.vh||0)*dt/1.2),Math.ceil(Math.hypot(pr.vx,pr.vy)*dt/(pr.r+16))),1,8);
     for(let si=0;si<ns&&!pr.dead;si++)projStep(pr,dt/ns,ps);

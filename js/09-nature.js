@@ -156,7 +156,7 @@ function natureAimTick(p,inp,dt,canAct){const A=p.natAim;
   if(!inp.fire&&A.hold>0){const quick=A.hold<=.16;A.hold=0;if(quick||A.k!=='wall'){natureAimDone(p,A);p.natAim=null;}}
   return true;
 }
-function natureWallBuild(p,q,a){const wall=addWall({...q,a,wood:true,owner:p.id,team:p.team,r:NAT.wallHalf,hgt:NAT.wallHeight,hp:175,maxHp:175,t:14,born:G.time,burn:Array.from({length:3},()=>({end:0,layers:0,total:0}))});natureEmit('wall_grow',wall,{a:wall.a});}
+function natureWallBuild(p,q,a){const wall=addWall({...q,a,wood:true,owner:p.id,team:p.team,r:NAT.wallHalf,hgt:NAT.wallHeight,hp:175,maxHp:175,t:8,born:G.time,burn:Array.from({length:3},()=>({end:0,layers:0,total:0}))});natureEmit('wall_grow',wall,{a:wall.a});}
 function natureCastWall(p){
   if(!p.bot)return natureAimStart(p,'wall');
   const q=naturePlace(p,natureAimPoint(p,260),false);
@@ -164,7 +164,7 @@ function natureCastWall(p){
   natureWallBuild(p,q,p.ang);natureWallUse(p);emit({k:'sk',id:p.id,s:'thornburst'});return false;   // ใช้ชาร์จเอง (ไม่ให้ระบบกลางตั้งคูลดาวน์ทับ)
 }
 // กำแพงไม้ 2 ชาร์จ (ผู้ใช้ 2026-11-10): ชาร์จคืนทีละอันตามคูลดาวน์สกิล • ชาร์จหมด = ไพ่ติดคูลดาวน์ที่เหลือของอันถัดไป
-const NAT_WALLS=2;
+const NAT_WALLS=1;   // Rootwall (user 2026-12-07): 1 charge
 function natureWallUse(p){if(p.nwc===undefined){p.nwc=NAT_WALLS;p.nwr=0;}p.nwc=Math.max(0,p.nwc-1);natureWallCharges(p,0);}
 function natureWallCharges(p,dt){
   if(p.nwc===undefined){p.nwc=NAT_WALLS;p.nwr=0;}

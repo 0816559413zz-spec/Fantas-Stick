@@ -59,7 +59,7 @@ function botPickTarget(p){
     return best;
   }
   if(G.mode==='siege'&&G.sg)return sgBotTarget(p);   // บุกปราสาท: สนใจเฉพาะศัตรูที่เกี่ยวกับภารกิจ (js/15-siege)
-  for(const q of plist()){if(q===p||!q.alive||q.downed||q.team===p.team||q.gh)continue;if(!botInZone(zk,q.x,q.y,120))continue;
+  for(const q of plist()){if(q===p||!q.alive||q.downed||q.team===p.team||q.gh)continue;if(nkVeiled(q)&&(q.x-p.x)**2+(q.y-p.y)**2>90*90)continue;/* Leafveil: bots only see it up close */if(!botInZone(zk,q.x,q.y,120))continue;
     let d=(q.x-p.x)**2+(q.y-p.y)**2;if(q.id===A.owner)d*=0.6;if(q===A.tg)d*=0.8;if(d<bd){bd=d;best=q;}}
   for(const o of G.nature||[])if(o.isM&&o.team!==p.team&&natureLive(o)&&G.time>=o.ready&&botInZone(zk,o.x,o.y,60)){
     const d=dist2(p,o)*1.35;if(d<bd){bd=d;best=o;}
