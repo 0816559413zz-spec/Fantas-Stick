@@ -677,7 +677,7 @@ WB:298 wbInit:299 wbBegin:309 wbEnd:310 fxWarpMake:311 fxWarpTick:324
 §332 ไฟ 3 มิติจากการจำลอง (ชั้น vol) — ไฟล์รูปแบบเดียวกับที่เพื่อน bake จา…
 FXVOL:335 fxVolLoad:336 fxVolTex:340 fxVolSet:343 fxVolReady:344 fxVolMake:345 fxVolTick:348 fxPreAssets:353 fxAssetsWait:355
 
-## js/47-earth-view.js (1449) — 
+## js/47-earth-view.js (1450) — 
 ECOL:9 EGUARD_BIG:14 EGUARD:14 EV:15 eW:16 EARTH_FIST_SCALE:17 eYaw:18
 §19 ลายผิว (วาดเองบน canvas: หิน/ทราย + รอยร้าว + ขอบบล็อกแบบ Roblox)
 ETEX:20 eTex:21 eFadeTex:35 eMat:37 eTMat:38 rockGeo:39 ROCKU:45 rockMesh:46 coneMesh:48 _eChunkM:50 eChunks:51
@@ -708,9 +708,9 @@ earthMudZone:1224 earthMudSink:1231
 §1232 HUD ใต้เป้าเล็ง
 ESM:1234 eSmooth:1235 ESF:1238 eShieldFx:1239 eChips:1244 eShieldSegs:1247 eShieldNum:1261 eShieldArc:1265 drawEarthHud:1278
 §1299 TDM rework (user 2026-12-04): Mud Cone + Rock Surf visuals
-ESURF_MUDB:1304 _eMudCG:1308 _eMudCM:1308 eMudCrest:1309 earthMudCone:1317 _sm:1359 eSurfFlip:1360 eSurfLand:1371 ESURFV:1380 eSurfRockGeo:1382 eSurfBoard:1392 eSurfView:1394
-§1417 Stone Mark v2 VFX (user 2026-12-07): spike line along the ground + bi…
-ESPK:1421 eSpikeGeo:1422 eSpikeMat:1425 eSpike:1426 eSpikeLineStart:1430 eSpikeLineEnd:1431 eSpikeBig:1432 _eWarmed:1439 eSpikeLines:1440
+ESURF_MUDB:1304 _eMudCG:1308 _eMudCM:1308 eMudCrest:1309 earthMudCone:1317 _sm:1359 eSurfFlip:1360 eSurfLand:1372 ESURFV:1381 eSurfRockGeo:1383 eSurfBoard:1393 eSurfView:1395
+§1418 Stone Mark v2 VFX (user 2026-12-07): spike line along the ground + bi…
+ESPK:1422 eSpikeGeo:1423 eSpikeMat:1426 eSpike:1427 eSpikeLineStart:1431 eSpikeLineEnd:1432 eSpikeBig:1433 _eWarmed:1440 eSpikeLines:1441
 
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
@@ -1123,4 +1123,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(137 files, 43004 lines)
+(137 files, 43005 lines)
