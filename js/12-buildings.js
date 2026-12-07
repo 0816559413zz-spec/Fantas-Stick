@@ -349,6 +349,7 @@ function killProj(pr){if(pr.type==='wshp'&&!pr.dead){pr.dead=true;if(pr.life>0)w
   if(pr.type==='cgren'){cardGrenadeBoom(pr);return;}   // Arcane Grenade (js/09-cards)
   if(pr.type==='lglance'){lightLanceBoom(pr);return;}   // Light Prism Lance bursts on walls / ground / end of range too
   if(pr.type==='efist'||pr.type==='efistc'){earthFistBreak(pr);return;}
+  if(pr.sp==='erspike'){rspBoom(pr);return;}   // Rock Spikes (js/09-earth2)
   if(pr.sp==='erockb'){earthRockSplash(pr);return;}   // Earth rock (BA / Stone Barrage) bursts on the ground too
   if(pr.type==='fire')explode(pr);
   else if(pr.type==='iceboulder')frostBoom(pr);

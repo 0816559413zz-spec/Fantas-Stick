@@ -1218,6 +1218,7 @@ function makeProj(col,t,left=false){
   if(t==='erock'||t==='eslab'||t==='ekr'||t==='esrock'||t==='flak'||t.startsWith('efist')){earthProjMesh(o,t,left);if(t==='flak')o.fileModel.scale.setScalar(1.9);}
   if(t==='lglance')lgLanceProj(o);
   if(t[0]==='n'&&t[1]==='k')nkArrowMesh(o,t);
+  if(t==='erspike')rspProjMesh(o);   // Rock Spikes (js/47-earth2-view)
   if(t==='fswave')fswaveMesh(o);   // Frostforge slash wave (js/72-glide-view)   // Nature arrows (js/68-nature-kit-view)
   if(t==='pfire'||t==='pfireb'){o.fb=makeFireBall({flow:[0,0,-1]});g.add(o.fb);o.ft=makeFireTail({speed:3.6});g.add(o.ft);}
   if(t==='stun'||t==='zap')for(let i=0;i<2;i++){
@@ -1244,7 +1245,7 @@ function syncProj(v,now){
       if(PJFX[j.t])o.fx=fxPlay(PJFX[j.t][0],{x:j.x,y:j.y,h:j.h!==undefined?j.h:1.35,a:Math.atan2(j.vy,j.vx)});
       {const bp=pjPal(j.t);if(BF.on&&(bp==='fire'||bp==='ice')&&j.t!=='icicle'&&j.t!=='iceboulder')o.bt=fxPlay('env/bf_'+bp+'_trail',{x:j.x,y:j.y,h:j.h!==undefined?j.h:1.35,s:(j.t==='iceboulder'||j.t==='pfireb')?1.8:1});}   // สนามรบ: หางควัน/ไอเย็น (js/44 BF)
       if(j.t==='wcage')o.tr=trailNew({col:'#dff6ff',col2:'#2a8ad8',w:0.3,life:0.4,k:1.4});   // ลูกขังน้ำ: หางน้ำตามหลัง (ผู้ใช้ 2026-11-15)
-      else if(j.t==='erock')o.tr=trailNew({col:'#ffe6b0',col2:'#8a6440',w:.22,life:.26,k:1.25});   // Earth rock: clear dusty-gold tail (user 2026-12-07)
+      else if(j.t==='erock'||j.t==='erspike')o.tr=trailNew({col:'#ffe6b0',col2:'#8a6440',w:.22,life:.26,k:1.25});   // Earth rock: clear dusty-gold tail (user 2026-12-07)
       else if(fist)o.tr=trailNew({col:'#bb9569',col2:'#76573b',w:j.t==='efistc'?.13:.065,life:.11,k:.65});
       else if(!o.fx&&j.t!=='swave'&&j.t!=='iceboulder'&&j.t!=='icicle'){const P=palOf(pjPal(j.t),col),big=j.t==='iceboulder'||j.t==='pfireb';o.tr=trailNew({col:P.hi,col2:P.deep,w:big?0.32:vt==='fire'?0.2:0.11,life:big?0.28:0.17,k:1.7});}}   // หางแสงทุกกระสุน (สีตามธาตุ)
     if(o.col!==col){o.halo.material=glowMat(col,0.9);o.inner.material.color.copy(hdr(col,2.2));o.tail.material.color.copy(hdr(col,1.6));o.col=col;}

@@ -63,6 +63,8 @@ function botWant(p,id,tg,d){
     // ---- ดิน: ผลักศัตรูชนของแข็ง • โคลน → กำแพงหนีบ ----
     case 'stonebreaker':return d<650&&(botWallBehind(p,tg,260)||d<360);
     case 'mudswamp':return d<280;
+    case 'rockspikes':return d>120&&d<900&&!p.rsp;
+    case 'rockride':return d>550&&!p.gl;
     case 'rocksurf':return d>80&&d<300;
     case 'tectoniccrush':return d>110&&d<330&&(tg.mudT>0||stuck||Math.random()<0.3);
     case 'dustburst':return d<480;

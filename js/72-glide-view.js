@@ -12,9 +12,10 @@ function fswaveMesh(o){const w=new THREE.Group(),b=makeWaveBlade();b.children[0]
 function fswaveTick(o,j){if(!o.fsw)return;o.fsw.rotation.z=j.sd===0?0:Math.PI/2*(j.sd||1);}   // flat crescent for the side sweeps, upright for the chop
 // per player, after dashPose (js/35)
 function glideView(o,p,dt,now){
-  const G2=p.gl&&p.gl[0]>0?p.gl:null,F=p.flg||null;
+  earth2View(o,p,dt,now);   // Rock Ride pose + Rock Spikes (js/47-earth2-view)
+  const G2=p.gl&&p.gl[0]>0&&p.gl[0]<3?p.gl:null,F=p.flg||null;
   o.glK=(o.glK||0)+((G2?1:0)-(o.glK||0))*Math.min(1,dt*(G2?12:9));
-  o.glB=o.glK>0.05||!!F||o.flgT>0;   // blocks ready stance + jump legs (js/35)
+  o.glB=o.glK>0.05||!!F||o.flgT>0||!!o.rrB;   // blocks ready stance + jump legs (js/35)
   if(o.glK>0.01)glPose(o,p,G2,o.glK,dt,now);
   if(G2||o.glTr)glTrail(o,!!G2,G2?G2[0]===1:o.glFire,dt);
   if(F||o.flgT>0)flgPose(o,p,F,dt,now);else o.flgPh=0;}
@@ -65,7 +66,7 @@ function flgWeapon(o,p,P){const F=p.flg;if(!F&&!(o.flgT>0))return null;
   const u=clamp(1-o.flgT/(FLUNGE.v.endT+0.12),0,1),e=1-Math.pow(1-Math.min(1,u/0.6),3);
   fwSweep(P,lerp(-2.5,1.5,e),1.25,0);P.rate=34;P.strike=u<0.65;return 1;}
 // Fire Dash gauge: thin arc right of the crosshair (only while not full)
-function drawGlHud(x,y,A){if(!A||A[0]===2)return;const k=clamp((A[2]||0)/10/FDASH.v.g,0,1),on=A[0]===1;
+function drawGlHud(x,y,A){if(A&&(A[0]===3||A[0]===-1))return drawRrHud(x,y,A);if(!A||A[0]===2)return;const k=clamp((A[2]||0)/10/FDASH.v.g,0,1),on=A[0]===1;
   cx.save();cx.globalAlpha=on?1:0.75;hudArc(x,y,k,k<FDASH.v.min/FDASH.v.g?'#ff5a4a':on?'#ffb347':'#ffd8a0');cx.restore();}
 // events (js/25 efxFX)
 const GL_EV=new Set(['glon','gloff','flgwind','flggo','flghit','flgend']);

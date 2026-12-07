@@ -28,6 +28,7 @@ function glEnd(p,why){const S=p.gl;if(!S)return;p.gl=null;p.dash=0;p.dashSp=0;p.
   emit({k:'efx',z:'gloff',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n:S.k,id:p.id});}
 // every tick, before the move (js/11 hostStep)
 function glTick(p,dt){
+  earth2Tick(p,dt);if(p.gl&&p.gl.k===3){rrTick(p,dt);return;}   // Earth: Rock Ride / Rock Spikes (js/09-earth2)
   if(p.fdG!==undefined&&!(p.gl&&p.gl.k===1)&&G.time-(p.fdLast||0)>FDASH.v.delay)p.fdG=Math.min(FDASH.v.g,p.fdG+FDASH.v.regen*dt);
   if(p.flg)flgTick(p,dt);
   const S=p.gl;if(!S)return;
@@ -58,7 +59,7 @@ function flgHit(p,R){const F=p.flg,V=FLUNGE.v;
     F.hit.add(t);aoeHit(p,t,V.dmg);emit({k:'efx',z:'flghit',x:Math.round(t.x),y:Math.round(t.y),h:cH(t),id:p.id});}
   damageEnv(p.x,p.y,R,V.dmg*0.5,p.id,'ice',p.z);}
 function flgEnd(p){if(!p.flg)return;p.flg=null;p.d2h=0;if(!p.gl){p.dash=0;p.dashSp=0;}}
-function glSnap(p){if(p.gl)return [p.gl.k,Math.round(Math.asin(clamp(p.gl.dz,-1,1))*100),Math.round((p.fdG??0)*10)];
+function glSnap(p){if(p.rrG!==undefined){const r=rrSnap(p);if(r)return r;}if(p.gl)return [p.gl.k,Math.round(Math.asin(clamp(p.gl.dz,-1,1))*100),Math.round((p.fdG??0)*10)];
   if(p.fdG!==undefined&&p.fdG<FDASH.v.g-0.01)return [0,0,Math.round(p.fdG*10)];return undefined;}
 function flgSnap(p){const F=p.flg;return F?[F.ph,Math.round(F.a*100)]:undefined;}
 function glReset(p){p.gl=null;p.flg=null;p.fdG=undefined;p.fdLast=0;}
