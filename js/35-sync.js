@@ -124,7 +124,7 @@ Object.assign(CANIM,{
   so_shield:{d:.9,st:0,nc:1,tm:[.1,.32],k:[[.14,-1.5,1.1,.15,.12,-1.5,-1.1,0,-.1,'o'],[.3,-1.55,1.15,.16,.14,-1.55,-1.15,0,-.12,'s'],[.4,-1.2,-1.35,0,-.1,-1.2,1.35,0,.02,'i'],[.48,-1.05,-1.5,0,-.13,-1.05,1.5,0,.03,'o'],[.58,-1.12,-1.4,0,-.11,-1.12,1.4,0,.02,'s'],[.78,-1.1,-1.38,0,-.1,-1.1,1.38,0,.02,'s'],[1,-.5,-.4,0,0,-.5,.4,0,0,'s']],
     j:[[.14,.5,.5,1.5,-.4,-.4,.12,-.12],[.3,.55,.55,1.55,-.45,-.45,.12,-.12],[.44,.15,.15,.3,0,0,.36,-.36],[.78,.15,.15,.35,0,0,.3,-.3],[1,.14,.14,.5,0,0,.1,-.1]]},   // shield: arms cross in guard, trembling → fling open wide (shield shows at u .4), hold
   so_aimon:{d:.45,st:0,nc:1,k:[[.3,-1.5,-.1,-.3,.05,-1.4,.2,0,-.05,'o'],[1,-1.45,-.1,-.3,.05,-1.35,.2,0,-.04,'s']]}});
-Object.assign(SKANIM,{so_ba_throw:'so_ba_throw',so_ba_line:'so_ba_line',orbshot:'so_shot',orbshot_2:'so_pull',overload:'so_ov',stormaura:'so_aura',lshield:'so_shield',aimmode:'so_aimon'});
+Object.assign(SKANIM,{so_ba_throw:'so_ba_throw',so_ba_line:'so_ba_line',orbshot:'so_shot',orbshot_2:'so_pull',overload:'so_ov',lshield:'so_shield',aimmode:'so_aimon'});
 SKANIM.railgun_release='railrelease';SKANIM.terraauger_release='ground';
 SKFEET.rendfar=[-0.75,0.5,0.1,-0.08];   /* ขาหน้าก้าวออกไปด้านหน้า ขาหลังยันหลัง ให้ท่าก้มดูมีน้ำหนักตามฟิสิกส์ (ผู้ใช้ 2026-11-16) */SKANIM.dragonfall_land='dragonland';SKFEET.dragonland=[-0.8,0.3,0.12,-0.1];SKFEET.wingflick=[-0.45,0.3,0.12,-0.12];
 function skAnim(ev){const o=PM3.get(ev.id);let n=SKANIM[ev.s];if(ev.s==='glacierrend'){const v=VIEW.cur&&VIEW.cur.P.find(q=>q.id===ev.id);if(v&&v.fr&&v.fr[0]!==0)n='rendfar';}{const v=STORM_ANIM_V||STORM_ANIM_PICK[ev.s],sv=v&&'st_'+ev.s+'_'+v;if(sv&&CANIM[sv]&&ev.s!=='triplestrike')n=sv;}if(!o||!n)return;o.caN=n;o.caT=0;o.cpT=0;}
@@ -382,7 +382,7 @@ function readyHeadPose(o,weight,isMe,whip){
 function readyAllowed(o,p,now){
   return !(p.dk?.[3]>0||now-(o.darkShieldAt??-Infinity)<.6||p.fl||p.dn||p.st||p.gh||
     p.rt||p.ds||p.df||p.hv||p.co||o.dp||o.glB||o.djs||o.wsl||o.rag||o.emo||
-    p.fr&&(p.fr[3]&1)||p.wn&&p.wn[5]>=1||Math.abs(o.lgHeadYaw||0)>.005);
+    p.fr&&(p.fr[3]&1)||p.wn&&p.wn[5]>=1||Math.abs(o.lgHeadYaw||0)>.005||o.soRn?.W>.02);
 }
 // ---------- Class stances (designs/class-stances.md, user 2026-11-24) ----------
 // Each class may own an idle/run stance on top of the shared ready base. Two styles per class while the user picks
@@ -1092,7 +1092,7 @@ function syncPlayers(P,mode,now,dt){
     // Light settles into its resting hover above the floor. That height is not a fall.
     const hover=posePath===LIGHTP?LTV.baFloat:0;
     const airPhase=hover&&p.ja===2&&p.z<=groundH(p.x,p.y,p.z)+hover+.06?0:p.ja||0;
-    const authoredElbows=o.faW>0.002||o.sbArmIn>.02||o.eFistBend!=null||!!(o.natFaR||o.natFaL||o.natWrist);
+    const authoredElbows=o.soRn?.W>.02||o.faW>0.002||o.sbArmIn>.02||o.eFistBend!=null||!!(o.natFaR||o.natFaL||o.natWrist);
     const sharedCast=o.castPoseWeight!=null&&o.armR.quaternion.equals(castBaseR)&&o.armL.quaternion.equals(castBaseL);
     // Blend through ready while a shared cast winds up or settles; airborne balance stays layered over it.
     const armsFree=!casting&&o.armR.quaternion.equals(readyBaseR)&&o.armL.quaternion.equals(readyBaseL);

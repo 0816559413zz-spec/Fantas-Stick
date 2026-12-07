@@ -130,9 +130,9 @@ function soOverloadBoom(p,x,y,h,tp){const V=OVLD.v,gh=groundH(x,y,h);
   soBurst(p,x,y,gh,V.r,V.dmg,t=>addStun(t,V.stag));
   emit({k:'efx',z:'sovboom',x:SO_R(x),y:SO_R(y),h:SO_R1(gh),oh:SO_R1(h),r:V.r,tp:tp?1:0,id:p.id});}
 // 3. Aura: 6 s, r 280, pulse every 1 s 5 dmg (no slow) • outside = around you AND around the orb
-const SAURA=defSpell(2,{id:'stormaura',v:{time:5,r:150,dmg:10,tick:1},vn:{time:'นาน (วิ)',r:'รัศมี',dmg:'ดาเมจต่อครั้ง',tick:'ทุก (วิ)'},role:'damage',n:'Storm Aura',ic:'🌀',cd:14,
-  d:'ออร่าสายฟ้า 5 วิ รัศมี 150 ช็อตทุก 1 วิ 10 ดาเมจ (ไม่ slow) • ออร์บอยู่กับตัว: รอบตัวเรา • ออร์บอยู่ข้างนอก: รอบตัวเราและรอบออร์บ',fx:'สายฟ้าวิ่งตามพื้น มีวงบอกระยะ',
-  cast(p,S){p.soAura={t:S.v.time,tk:.25,orb:soOut(p)?1:0};emit({k:'efx',z:'soaura',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),r:S.v.r,T:S.v.time,o:p.soAura.orb,id:p.id});}});
+const SAURA=defSpell(2,{id:'stormaura',v:{time:5,r:150,dmg:10,tick:1,run:1.8},vn:{time:'นาน (วิ)',r:'รัศมี',dmg:'ดาเมจต่อครั้ง',tick:'ทุก (วิ)',run:'ความเร็วเดิน (เท่า)'},role:'damage',n:'Storm Aura',ic:'🌀',cd:14,
+  d:'ออร่าสายฟ้า 5 วิ รัศมี 150 ช็อตทุก 1 วิ 10 ดาเมจ (ไม่ slow) • ระหว่างใช้วิ่งท่านินจา (วิ่งเร็วขึ้น 80%) แต่ตีธรรมดาและใช้สกิลอื่นไม่ได้ (Dash ใช้ได้) • ออร์บอยู่กับตัว: รอบตัวเรา • ออร์บอยู่ข้างนอก: รอบตัวเราและรอบออร์บ',fx:'สายฟ้าวิ่งตามพื้น มีวงบอกระยะ',
+  cast(p,S){p.soThW=null;p.soLnW=null;p.soAim=null;p.soAura={t:S.v.time,tk:.25,orb:soOut(p)?1:0};emit({k:'efx',z:'soaura',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),r:S.v.r,T:S.v.time,o:p.soAura.orb,id:p.id});}});
 function soAuraTick(p,dt){const A=p.soAura,V=SAURA.v;A.t-=dt;A.tk-=dt;if(A.orb&&!soOut(p))A.orb=0;
   if(A.tk<=0&&A.t>0){A.tk=V.tick;const hitN=new Set(),pulse=(x,y,h)=>{for(const t of foesIn(p.team,x,y,V.r,h+3.5,h-3)){if(hitN.has(t)||(!t.isE&&t.inv>0))continue;hitN.add(t);aoeHit(p,t,V.dmg);}};
     pulse(p.x,p.y,p.z||0);const so=p.so;if(A.orb&&so)pulse(so.x,so.y,groundH(so.x,so.y,so.h));
