@@ -8,8 +8,8 @@
 //   • Light: the 2nd dash is a blink instead (js/09-light lightBlink).
 //  Snapshot `d2` = [dash angle, 1 first dash | 2 air flip | 3 ground roll, flip/roll time] (js/72: lean pose / jump flip). Body keeps facing the aim.
 // =====================================================================
-const DASH2={on:true,t1:0.18,d1:100,t2:0.34,d2:80,grav:1.6,ease:0.85,tg:0.34,spg:560,groundRoll:false,hop:PLAY.jump*1.27,chain:0.9,cd:2,airMax:2,push:260,inv:0.2,bumpR:12,
-  flipD:110,flipEase:0.5,roll:true,rollT:0.66,rollH:1.0,redir:true,redirAt:0.5,redirMin:0.5};
+const DASH2={on:true,t1:0.18,d1:150,t2:0.34,d2:105,grav:1.6,ease:0.85,tg:0.34,spg:560,groundRoll:false,hop:PLAY.jump*1.27,chain:0.9,cd:2,airMax:2,push:260,inv:0.2,bumpR:12,
+  flipD:140,flipEase:0.5,roll:true,rollT:0.66,rollH:1.0,redir:true,redirAt:0.5,redirMin:0.5};
 // smooth-movement round (user 2026-12-06): Dash 1 on the ground or low in the air (feet < rollH m above the floor) = low tight roll (`rollT`, same distance d1),
 //  higher = the old straight dash • Dash 2 flip = the approved 2026-12-05 flip (user 2026-12-06: the longer one read worse) • once past `redirAt` of the flip, a new move direction
 //  (more than acos(redirMin) away) turns the rest of the flip toward it, once.
@@ -55,7 +55,9 @@ function dash2Reset(p){dash2End(p);p.d2f=p.d2g=p.d2r=p.d2n=p.d2rd=p.d2fe=p.d2air
 //  rollT phases (view js/72-dash-pose D2R): dip 0..0.2 • roll 0.2..0.88 • crouch ..1 • the stand-up after it is view-only (you can walk out of it)
 function rollProf(u){const sm=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
   return u<0.2?0.3*sm(u/0.2):u<0.35?0.3+0.7*sm((u-0.2)/0.15):u<0.72?1:u<0.92?1-0.9*sm((u-0.72)/0.2):0.1*(1-sm((u-0.92)/0.08));}
-const ROLL_MEAN=(()=>{let a=0;for(let i=0;i<200;i++)a+=rollProf((i+0.5)/200);return a/200;})();
+// ROLL_F = speed floor (user 2026-12-07: the dip to ~0 at the roll start/end read as a stutter) • d1/d2/flipD scaled with the faster walk
+const ROLL_F=0.6,rollSp=u=>ROLL_F+(1-ROLL_F)*rollProf(u);
+const ROLL_MEAN=(()=>{let a=0;for(let i=0;i<200;i++)a+=rollSp((i+0.5)/200);return a/200;})();
 function dash2Sp(p,ds){if(!(p.d2on&&p.d2T>0))return ds;if(p.mudD>0)ds*=MUDS.v.dash;   // in Mud Swamp: dash goes 40% less far
-  const u=Math.min(1,1-Math.max(0,p.dash)/p.d2T);return p.d2r?ds*rollProf(u):ds*(1-(p.d2fe?DASH2.flipEase:DASH2.ease)*u);}   // dash: fast start, eases out • roll: rollProf
+  const u=Math.min(1,1-Math.max(0,p.dash)/p.d2T);return p.d2r?ds*rollSp(u):ds*(1-(p.d2fe?DASH2.flipEase:DASH2.ease)*u);}   // dash: fast start, eases out • roll: rollProf
 function dash2Snap(p){const a=Math.round(p.d2a*100)/100;if(p.d2f&&G.time-p.d2t<2)return p.d2rd?[a,p.d2g?3:2,Math.round(p.d2dur*100)/100,p.d2k|0,Math.round(p.d2a2*100)/100,Math.round(p.d2rt*100)/100]:[a,p.d2g?3:2,Math.round(p.d2dur*100)/100,p.d2k|0];if(p.d2on&&p.dash>0)return [a,1,0,p.d2k|0];}   // [angle, 1 dash | 2 flip | 3 roll, air/roll time, event id, redirect angle, redirect time]

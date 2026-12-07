@@ -21,10 +21,12 @@ function efxState(ev){
 function efxFX(ev){
   if(ev.z?.startsWith('nature_')&&natureEvent(ev))return;
   if(ev.z&&ev.z[0]==='e'&&earthEfx(ev))return;
+  if(ev.z&&ev.z[0]==='r'&&(ev.z[1]==='r'||ev.z[1]==='s')&&earth2Efx(ev))return;   // Rock Ride / Rock Spikes (js/47-earth2-view)
   if(ev.z&&ev.z[0]==='w'&&ev.z[1]==='n'&&windEfx(ev))return;
   if(ev.z&&ev.z[0]==='w'&&ev.z[1]==='t'&&waterEfx(ev))return;
   if(ev.z?.startsWith('dark')&&darknessEfx(ev))return;
   if(ev.z&&ev.z[0]==='s'&&ev.z[1]==='o'&&stormOrbEfx(ev))return;
+  if(ev.z&&(ev.z[0]==='g'&&ev.z[1]==='l'||ev.z[0]==='f'&&ev.z[1]==='l'&&ev.z[2]==='g')&&glEfx(ev))return;   // Fire Dash / Permafrost / Frost Lunge (js/72-glide-view)
   if(ev.z&&ev.z[0]==='n'&&ev.z[1]==='k'&&nkEfx(ev))return;   // Nature bow kit (js/68-nature-kit-view.js)   // Storm orb kit (js/68-storm-orb-view.js); old sorbXX events fall through
   if(ev.z&&ev.z[0]==='l'&&ev.z[1]==='g'&&lightEfx(ev))return;   // สายแสง (js/68-light-view.js)   // สายน้ำ (js/68-water-view.js)   // สายลม (js/68-wind-view.js)   // สายดิน (js/47-earth-view.js)
   const x=ev.x,y=ev.y,H=ev.h!==undefined?ev.h:1,me=myPos(),near=!me||Math.hypot(x-me.x,y-me.y)<1000;
@@ -337,6 +339,7 @@ const an=a+rnd(-1.05,1.05),rr=R*rnd(0.55,1.05);PARTS.push({x:px+Math.cos(an)*rr,
     case 'cblink':if(near)snd('whoosh',ev);break;
     case 'cscout':if(near)snd('portal',ev);break;
     case 'ovht':burst(x,y,'#ff9a5a',10,90,0.5,2,{h:ev.h,smoke:true});if(ev.id===NET.myId||near)snd('hiss',ev);break;   // arcade Rapid Bolt overheat (js/09-weapons)
+    case 'djump':if(ev.id===NET.myId||near){djWave(x,y,H);burst(x,y,'#e8f4ff',16,150,0.5,2,{h:H+0.1,vh:[0.1,1.4],g:0.6});burst(x,y,'#bfe6ff',6,70,0.55,2.4,{h:H+0.2,vh:[1,3],g:-0.5});snd('whoosh',{x,y,vol:0.55});}break;   // double jump wave + air burst (visual only)
     case 'jump':if(ev.id===NET.myId||near)burst(x,y,'#d8d0c0',6,70,0.3,2.2,{h:0.15,g:1,smoke:true});break;
     case 'brn':burst(x,y,'#ff8a2a',8,90,0.4,2,{h:H-0.4,vh:[0.5,2],g:-1});break;
     case 'kindle':

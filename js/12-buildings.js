@@ -241,6 +241,7 @@ function damage(t,amt,srcId,kind,noFlash=false,impact){
   if(G.mode==='train'&&G.tr&&G.tr.god&&G.players[t.id]===t)return;   // ห้องฝึก: อมตะ
   if(devGod(t)||darkOrbImmune(t))return;
   const src=srcId!=null?G.players[srcId]:null;
+  if(t.nkLV>0&&!t.isE&&!t.isM||src&&src.nkLV>0&&src!==t)return;   // Nature Leafveil: immune, and deals no damage
   const melee=impact?.weapon;
   const swing=melee==='frost'?src?.swN:melee==='whip'?src?.natureWhip?.start:undefined;
   const flight=kind==='proj'&&impactProjectile?.owner===srcId?impactProjectile:null;
@@ -349,6 +350,7 @@ function killProj(pr){if(pr.type==='wshp'&&!pr.dead){pr.dead=true;if(pr.life>0)w
   if(pr.type==='cgren'){cardGrenadeBoom(pr);return;}   // Arcane Grenade (js/09-cards)
   if(pr.type==='lglance'){lightLanceBoom(pr);return;}   // Light Prism Lance bursts on walls / ground / end of range too
   if(pr.type==='efist'||pr.type==='efistc'){earthFistBreak(pr);return;}
+  if(pr.sp==='erspike'){rspBoom(pr);return;}   // Rock Spikes (js/09-earth2)
   if(pr.sp==='erockb'){earthRockSplash(pr);return;}   // Earth rock (BA / Stone Barrage) bursts on the ground too
   if(pr.type==='fire')explode(pr);
   else if(pr.type==='iceboulder')frostBoom(pr);

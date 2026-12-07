@@ -142,7 +142,7 @@ function stormOrbView(o,p,dt,now){SO_NOW=now;
   if(V.trail.visible){const n=H.length,P=[];for(let i=0;i<16;i++)P.push(H[Math.min(n-1,Math.floor(i/15*(n-1)))]);
     V.trail.set(P,u=>.12*Math.pow(u,1.3),(u,c)=>c.copy(SO_C.deep).lerp(SO_C.cyan,u).multiplyScalar(1.5*u));}
   soAuraView(o,S,dt,now);soShieldView(o,p,S,dt,now);
-  soPose(o,p,S,dt,now);
+  soPose(o,p,S,dt,now);soRunPose(o,p,S,dt,now);
 }
 // procedural poses (after castPose / lateSkillPose so they win): teleport prep + arrival, aim stance + laser recoil
 function soPose(o,p,S,dt,now){const V=o.soV,t=now/1000;
@@ -173,6 +173,56 @@ function soPose(o,p,S,dt,now){const V=o.soV,t=now/1000;
   o.armL.rotation.x=lerp(o.armL.rotation.x,.35+.15*rk,w);o.armL.rotation.z=lerp(o.armL.rotation.z,.45,w);
   if((o.vsp||0)<.6){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,-.34,w*.8);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,.3,w*.8);o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,.16,w*.8);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,-.14,w*.8);}
   o.caJ=[.3*w,.2*w,.25*w];}
+// Storm Aura "Naruto run" (user 2026-12-08): crouch + arms whip back, then far-forward lean, straight arms trailing back, fast long strides, brake on the end
+const SO_RUN={lean:.95,spine:.7,wrap:.4,arm:1.0,armZ:.22,leg:1.0,hz:3.3,head:.62,t1:.16,t2:.36,t3:.62,out:.5};
+const _soRq=new THREE.Quaternion(),_soRx=new THREE.Vector3(1,0,0),_soRv=new THREE.Vector3(),_soRb=new THREE.Vector3();
+function soRunPose(o,p,S,dt,now){
+  const on=!!S&&p.al&&!p.dn&&S[6]>0;let R=o.soRn;
+  if(!R){if(!on)return;R=o.soRn={t:0,off:0,W:0,ph:0,mv:0,pp:new THREE.Vector3(),has:0,sp:0};}
+  if(on){R.t+=dt;R.off=0;}else R.off+=dt;
+  if(!on&&R.off>SO_RUN.out){o.soRn=null;return;}
+  const C=SO_RUN,t=R.t,off=R.off,e=soEase,eo=soEO;
+  const wOut=on?1:1-e(off/C.out),Win=e(t/.07),W=Win*wOut;R.W=W;
+  // anticipation: sit back and low, arms swing forward (coil) -> whip back with overshoot -> settle into the run
+  let lean,arm,y,amp;
+  if(t<C.t1){const k=e(t/C.t1);lean=-.2*k;arm=-.75*k;y=-.2*k;amp=0;}
+  else if(t<C.t2){const k=eo((t-C.t1)/(C.t2-C.t1));lean=lerp(-.2,C.lean*1.18,k);arm=lerp(-.75,C.arm*1.55,k);y=lerp(-.2,-.1,k);amp=e((t-C.t1)/(C.t2-C.t1)*.8);}
+  else{const k=e((t-C.t2)/(C.t3-C.t2));lean=lerp(C.lean*1.18,C.lean,k);arm=lerp(C.arm*1.55,C.arm,k);y=lerp(-.1,-.08,k);amp=lerp(.8,1,k);}
+  if(!on){const b=Math.sin(Math.PI*clamp(off/(C.out*.7),0,1));lean=lean*wOut-.28*b;arm=arm*wOut-.55*b;y=y*wOut-.08*b;amp*=wOut;}   // brake: rock back, arms swing forward, settle
+  // moving factor + stride phase (speed from the drawn position)
+  const gp=o.g.position;if(R.has){const d=Math.hypot(gp.x-R.pp.x,gp.z-R.pp.z)/Math.max(dt,1e-3);R.sp+=(d-R.sp)*Math.min(1,dt*10);}R.pp.copy(gp);R.has=1;
+  const mv=clamp((R.sp-.8)/3,0,1);R.mv+=(mv-R.mv)*Math.min(1,dt*12);const m=R.mv;
+  R.ph+=dt*Math.PI*2*C.hz*(.55+.45*m)*(m>.05?1:0);
+  const s=Math.sin(R.ph),c=Math.cos(R.ph);
+  const A=C.leg*amp,thR=lerp(.32,A*s,m),thL=lerp(-.28,-A*s,m);
+  const kR=lerp(.5,.3+1.0*Math.max(0,-c),m)*Math.min(1,.4+amp),kL=lerp(.45,.3+1.0*Math.max(0,c),m)*Math.min(1,.4+amp);
+  const bob=(-.045*Math.cos(2*R.ph))*m*amp,fl=.045*s*m;
+  const Rr=o.armR.rotation,Ll=o.armL.rotation,lg=o.legs;
+  o.b.rotation.x=lerp(o.b.rotation.x,lean*(1-C.spine)+.04*Math.sin(R.ph*2)*m,W);
+  o.b.rotation.y+=.1*s*m*W;o.b.rotation.z=lerp(o.b.rotation.z,.05*s*m,W);o.bz=1;
+  o.b.position.y+=(y+bob)*W;
+  Rr.x=lerp(Rr.x,arm,W);Ll.x=lerp(Ll.x,arm,W);
+  Rr.z=lerp(Rr.z,-C.armZ-fl*.5,W);Ll.z=lerp(Ll.z,C.armZ-fl*.5,W);
+  lg[0].rotation.x=lerp(lg[0].rotation.x,thR,W);lg[1].rotation.x=lerp(lg[1].rotation.x,thL,W);
+  lg[0].rotation.z=lerp(lg[0].rotation.z,-.06,W);lg[1].rotation.z=lerp(lg[1].rotation.z,.06,W);
+  o.caJ=[kR*W,kL*W,0];o.caN=null;
+  // late (after dashPose / rigSync): bend the waist (spine + chest) so the hips and robe stay natural, head up; hem pulled in a bit
+  {const pf=o.lateFxPose,cw=C.wrap*W,sp=lean*C.spine*W,hp=-C.head*Math.max(0,lean/C.lean)*W;
+    let B=o.soB;if(!B||B.m!==o.fileModel){B=o.soB={m:o.fileModel,l:o.fileModel?['spine','chest','head'].map(n=>{const b=o.fileModel.getObjectByName(n);return b?{b,rest:b.quaternion.clone()}:null;}):[]};}
+    o.lateFxPose=()=>{if(pf)pf();o.clWrap=Math.max(o.clWrap||0,cw);
+      B.l.forEach((k,i)=>{if(!k)return;const a=i===2?hp:sp*(i?.5:.5);k.b.quaternion.copy(k.rest).multiply(_soRq.setFromAxisAngle(_soRx,a));});};}
+  // crackling sparks + thin bolts trailing from hands and feet
+  if(W>.5&&m>.3&&o.fileModel&&o.g.visible!==false){
+    const dx=gp.x-(R.lx??gp.x),dz=gp.z-(R.lz??gp.z);R.lx=gp.x;R.lz=gp.z;const dl=Math.hypot(dx,dz);
+    if(dl>.002){_soRv.set(-dx/dl,0,-dz/dl);   // trail = opposite to the travel
+      R.bt=(R.bt||0)-dt;
+      for(const nm of ['hand_R','hand_L','foot_R','foot_L']){const B=o.soRb&&o.soRb.m===o.fileModel?o.soRb.b:(o.soRb={m:o.fileModel,b:{}}).b;
+        const bn=B[nm]||(B[nm]=o.fileModel.getObjectByName(nm));if(!bn)continue;bn.getWorldPosition(_soRb);
+        const hand=nm[0]==='h',q=simOf(_soRb);
+        if(Math.random()<(hand?.55:.35)*Math.min(1,dt*60)){burst(q.x,q.y,Math.random()<.5?'#bff6ff':'#2be6ff',1,hand?26:20,.28,hand?2.4:2,{h:_soRb.y,vh:[-.3,.9],g:0,a:Math.atan2(_soRv.z,_soRv.x),spread:.9});}
+        if(hand&&R.bt<=0){const a=_soRb.clone(),b=_soRb.clone().addScaledVector(_soRv,rnd(.7,1.15));b.y+=rnd(-.12,.12);soBoltP(soJag(a,b,6,.14),.07,.035,.04);}}
+      if(R.bt<=0)R.bt=.045;}}
+}
 let SO_AIMBY=.5,SO_AIMRZ=-.35;   // body turn (right shoulder forward) + right arm in toward the centre line
 // aim camera (js/31 cameraFrame): eased in/out zoom over the right shoulder, character far left, focus up at the orb
 let SO_AIMF=-9,SO_AIMU=0;const SO_AIMFR={dist:4.7,h:2.05,side:.25,k:80};
@@ -478,8 +528,8 @@ function stormOrbEfx(ev){if(!SO_EV.has(ev.z))return false;
     case 'sotp':{const A=soW(x,y,H+1),B=soW(ev.x2,ev.y2,ev.h2+1);soGlitchAt(A,1);soGlitchAt(B,1);for(let i=0;i<3;i++)soBoltP(soJag(A,B,12,.6+i*.3),.16,i?.06:.18,.3,i===0);
       const s=soSprite(1,'#7fefff',.8);s.position.copy(A).lerp(B,.5);s.scale.set(A.distanceTo(B),.5,1);scene.add(s);F.clip(.2,t=>{s.material.opacity=.8*(1-t/.2);},()=>soDrop(s));
       if(o){o.soTpP=null;o.soTpW=null;o.soTpA=SO_NOW;if(o.soV){o.soV.gl=.2;o.soV.hist.length=0;}}if(near)snd('whoosh',{x,y,vol:.6});break;}
-    case 'soaura':if(o){if(o.soAu)o.soAu.t0=SO_NOW+330;soAct(o,'aura',.9);}{const P=ev.o&&o&&o.soV?simOf(o.soV.pos):null;soParkPulse(o);
-        later(.33,()=>{if(o&&o.soAu)o.soAu.pulse=1;soAuraPulse(x,y,ev.r||280);if(P)soAuraPulse(P.x,P.y,ev.r||280);if(mine)screenKick(.2);if(near)snd('zap',{x,y,vol:.55});});}break;
+    case 'soaura':if(o){if(o.soAu)o.soAu.t0=SO_NOW+180;soAct(o,'aura',.9);}{const P=ev.o&&o&&o.soV?simOf(o.soV.pos):null;soParkPulse(o);
+        later(.2,()=>{if(o&&o.soAu)o.soAu.pulse=1;soAuraPulse(x,y,ev.r||280);if(P)soAuraPulse(P.x,P.y,ev.r||280);if(mine)screenKick(.2);if(near)snd('zap',{x,y,vol:.55});});}break;
     case 'sopulse':if(o&&o.soAu)o.soAu.pulse=1;soAuraPulse(x,y,ev.r||280);if(ev.o)soAuraPulse(ev.o[0],ev.o[1],ev.r||280);if(near)snd('zap',{x,y,vol:.3});break;
     case 'soshon':if(o){o.soShT0=SO_NOW+360;soAct(o,'shield',.55);soParkPulse(o);}
       later(.36,()=>{const P=o?o.g.position.clone():soW(x,y,H);P.y+=1.1;F.sparks(P,26,4,'#e9feff','#2bd6ff',{life:.6});soFlash(P,2.6,'#7fe8ff',.2,.9);FX.flashLight(x,y,H+1,'#3fd6ff',3,8,.3);

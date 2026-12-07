@@ -128,7 +128,7 @@ function botPlay(p,dt,tg,c0){
     if(botFireCanNova(p)){inp.c.x=(inp.c.x|0)+1;return;}
     const burn=tg.brn|0;
     if(rdy('ignitionsnap')&&botFireCanSnap(p))go('ignitionsnap');
-    else if(rdy('ringofembers')&&d<380&&d>90)go('ringofembers');                              // ขังก่อน แล้วลูกไฟชาร์จ
+    else if(rdy('firedash')&&d>650&&!p.gl)go('firedash');                              // ขังก่อน แล้วลูกไฟชาร์จ
     else if(rdy('blazeform')&&d<300&&hpR>0.5&&(burn>=1||roll(0.4)))go('blazeform');
     else if(rdy('dragonfall')&&d>260&&d<560)go('dragonfall');
     else if(rdy('kindle')&&d>200&&d<650&&!(p.kindle>0))go('kindle');
@@ -141,8 +141,8 @@ function botPlay(p,dt,tg,c0){
     if(p.fmode!==1){
       if(rdy('cryoshell')&&hpR<0.35&&d<400)go('cryoshell');           // รีเซ็ตตัวเองตอนเลือดน้อย
       else if(rdy('frostforge')&&d<330&&!(p.ffT>0))go('frostforge');
-      else if(rdy('permafrost')&&d<260)go('permafrost');
-      else if(rdy('frostaura')&&d<210)go('frostaura');
+      else if(rdy('permafrost')&&d>600)go('permafrost');
+      else if(rdy('frostlunge')&&d<300&&d>110)go('frostlunge');
       else if(rdy('glacierrend')&&d<400&&d>100)go('glacierrend');
     }
     ult(520);
@@ -185,6 +185,8 @@ function botPlay(p,dt,tg,c0){
     if(p.wr){if(p.wr.ph==='aim')pulse();return;}   // Wrath: เลือกพื้นที่แล้วคลิกให้ Stand ทุ่มเสา
     if(p.aug){const T=A.augT||2.1;inp['h'+p.aug.k]=p.aug.t<T?1:0;inp.mx=inp.my=0;return;}     // Auger: กดค้างจนครบระดับที่ตั้งใจ แล้วปล่อย
     if(p.ramp||p.ecb)return;
+    if(p.rsp&&p.rsp.ph===0&&p.rsp.t>0.7+(A.rspW||0)){const k=key('rockspikes');if(k)inp.c[k]=(inp.c[k]|0)+1;A.rspW=rnd(0,1.2);}   // throw the standing spikes
+    if(p.gl&&p.gl.k===3&&d<300){const k=key('rockride');if(k)inp.c[k]=(inp.c[k]|0)+1;}   // ride ends when close
     inp.fire=(t%0.8<0.15)?1:0;                                        // Stand ต่อยเป็นจังหวะ (ไม่กดค้างชาร์จ เดินช้า)
     // Tectonic Crush ซ้ำ: ศัตรูเข้าไปอยู่ระหว่างกำแพงสองแนว → กดอีกครั้ง = หนีบ
     if(p.tec&&p.tec.ok&&!p.crush&&stand){const T=p.tec,u=dx*Math.cos(T.a)+dy*Math.sin(T.a),v=-dx*Math.sin(T.a)+dy*Math.cos(T.a);
@@ -194,6 +196,8 @@ function botPlay(p,dt,tg,c0){
     else if(rdy('terraauger')&&d<560&&(slowed||roll(0.5))){const k=go('terraauger');A.augT=slowed?rnd(2.2,4.7):rnd(0.1,2.1);inp['h'+k]=1;}
     else if(stand&&rdy('tectoniccrush')&&d<320&&d>80)go('tectoniccrush');
     else if(rdy('mudswamp')&&d<280)go('mudswamp');
+    else if(rdy('rockspikes')&&d>120&&d<900)go('rockspikes');   // Rock Spikes: raise, then press again
+    else if(rdy('rockride')&&d>550&&!p.gl)go('rockride');
     else if(rdy('rocksurf')&&d>80&&d<300)go('rocksurf');
     else if(stand&&rdy('dustburst')&&d>180&&d<500&&(hpR<0.6||roll(0.3)))go('dustburst');
     // Dash: Stand ปกติ = Rampage พุ่งชน • Stand แตก = Rock Boost หนี

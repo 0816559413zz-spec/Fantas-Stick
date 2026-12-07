@@ -3,7 +3,7 @@
 //  Left click = arrow spam (6 dmg / 0.35 s, falls with gravity). Right click hold = draw (full 1.5 s): full shot = 30, pierces,
 //  fast + little drop, pushes 0.8 m, gives 1 Mark. 3 Marks = burst 25 + root 1 s on that target. Draw cooldown 3 s after release.
 //  Skills: Verdant Draw (next left click = full shot, 3 s) • Thornrush (6 s: fire rate/speed +50%, draw 0.75 s) •
-//  Leafveil (4 s near-invisible to enemies, walk +20%, any attack/skill breaks it, Dash does not) •
+//  Leafveil (user 2026-12-08: 4 s green low-opacity sprint, speed x1.8, immune but deals no damage, no bow/skills (Dash ok); glowing thread trail; running through a foe = +1 Mark, +1 more when it ends) •
 //  Timber Lance (tree floats above-right ~1 s while you walk, launch pose roots you, flies straight, bursts r 7 m 40 + stun 1 s) •
 //  Rootwall = the old wood wall (`thornburst`, js/09-nature) with 1 charge, 8 s.
 //  No ragdoll on anything. Snapshot `nk` (nkSnap). View js/68-nature-kit-view.js. Last spell file in FILES (saved kits keep indices).
@@ -14,7 +14,7 @@ const NK=PATHS[NATUREP].nk={hp:160,
   caT:1.5,caMin:10,caMax:30,caSp0:1300,caSp:2200,caG0:6,caG:2.2,caLife:.7,caCd:0,caWalk:1,knock:96,   // draw; knock = sim units/s (~0.8 m slide)
   mkN:3,mkT:8,mkDmg:25,mkRoot:1,                                                 // Mark
   trRate:1.5,trSp:1.5,trCaT:.75,                                                 // Thornrush
-  lvSpd:1.2,                                                                      // Leafveil walk
+  lvSpd:1.8,lvR:22,lvEnd:1,                                                       // Leafveil: speed x, pass-through reach (px beyond both radii), Marks added to each foe passed when it ends
   tlFloat:1,tlWind:.42,tlRoot:.62,tlSp:2400,tlRange:900,tlR:140,tlDmg:40,tlStun:1,tlW:26,tlUp:3.8,tlSide:80,   // Timber Lance (tree above-right: up m / side units)
   side:16,nockH:1.62};                                                            // arrow start: units right of the body, metres above the feet
 PDEF.nkarr={spd:1500,r:4,dmg:8,life:2.1,col:'#8dff9e'};PDEF.nkcp={spd:1600,r:5,dmg:20,life:.7,col:'#b6ffbf'};PDEF.nkca={spd:2200,r:6,dmg:30,life:.7,col:'#d8ffb0'};   // arrows (view js/68-nature-kit-view)
@@ -53,9 +53,9 @@ SPELLS.nkarrow={hit(pr,t){pr.nkHit=1;damage(t,pr.dmg,pr.owner,'proj');
   const a=Math.atan2(pr.vy,pr.vx),f=isBig(t)?NK.knock*.3:NK.knock;if(!t.isM&&!t.natKind){t.vx=(t.vx||0)+Math.cos(a)*f;t.vy=(t.vy||0)+Math.sin(a)*f;}
   const o=G.players[pr.owner];if(o)nkMark(o,t);}};
 // ---------- Mark: full draw / Verdant Draw only ----------
-function nkMark(p,t){if(t.dead||t.alive===false||t.natKind||t.isM)return;
+function nkMark(p,t,cap){if(t.dead||t.alive===false||t.natKind||t.isM)return;   // cap = Leafveil pass: never reach the burst (no damage in that form)
   let M=t.nkMk;if(!M||M.until<G.time||M.by!==p.id)M=t.nkMk={n:0,by:p.id,until:0};
-  M.n++;M.until=G.time+NK.mkT;
+  M.n=cap?Math.min(M.n+1,NK.mkN-1):M.n+1;M.until=G.time+NK.mkT;
   const tg={x:NK_R(t.x),y:NK_R(t.y),h:NK_R1(cH(t)),tid:t.id,te:t.isE?1:0,id:p.id};
   if(M.n<NK.mkN){emit({k:'efx',z:'nkmk',n:M.n,T:NK.mkT,...tg});return;}
   t.nkMk=null;
@@ -66,7 +66,7 @@ function nkBasic(p,inp,dt,setCd){
   if(!nkOn(p))return;
   const prevSh=p.nkShPrv;p.nkShPrv=!!inp.sh;
   if(p.nkTL)return;   // conjuring / launching the tree: hands busy
-  if((inp.fire||inp.sh&&!prevSh)&&p.nkLV>0)nkVeilBreak(p);
+  if(p.nkLV>0){p.nkCh=null;return;}   // Leafveil: no shooting
   // draw (right click hold)
   if(p.nkCh){
     if(inp.sh&&p.stun<=0){p.nkCh.t+=dt/(nkTR(p)?NK.trCaT:NK.caT);return;}
@@ -85,11 +85,11 @@ function nkTick(p,dt){
   if(p.nkCaCd>0)p.nkCaCd-=dt;
   if(p.nkVD>0){p.nkVD-=dt;if(p.nkVD<=0){p.nkVD=0;emit({k:'efx',z:'nkvdx',x:NK_R(p.x),y:NK_R(p.y),h:NK_R1(p.z||0),id:p.id});}}
   if(p.nkTR>0){p.nkTR-=dt;if(p.nkTR<=0){p.nkTR=0;emit({k:'efx',z:'nktrx',x:NK_R(p.x),y:NK_R(p.y),h:NK_R1(p.z||0),id:p.id});}}
-  if(p.nkLV>0){p.nkLV-=dt;if(p.nkLV<=0)nkVeilBreak(p,1);}
+  if(p.nkLV>0){p.nkLV-=dt;p.inv=Math.max(p.inv||0,.1);nkLvPass(p);if(p.nkLV<=0)nkVeilBreak(p,1);}   // immune (inv) while sprinting
   if(p.nkTL)nkTLTick(p,dt);
   if(p.stun>0||p.frz>0){if(p.nkCh)p.nkCh=null;}
 }
-function nkReset(p){p.nkCh=null;p.nkVD=0;p.nkTR=0;p.nkLV=0;p.nkTL=null;p.nkCaCd=0;}
+function nkReset(p){p.nkCh=null;p.nkVD=0;p.nkTR=0;p.nkLV=0;p.nkLVhit=null;p.nkTL=null;p.nkCaCd=0;}
 function nkMove(t){return (t.nkCh?NK.caWalk:1)*(t.nkLV>0?NK.lvSpd:1)*(t.nkTL&&t.nkTL.ph===2?0:1);}   // called from moveMul (js/03)
 // ---------- skills ----------
 // 1. Verdant Draw: next left click = full draw shot (3 s window, lost if not used)
@@ -100,12 +100,20 @@ const NK_VD=defSpell(NATUREP,{id:'verdantdraw',v:{time:3},vn:{time:'เวลา
 const NK_TRS=defSpell(NATUREP,{id:'thornrush',v:{time:6},vn:{time:'นาน (วิ)'},role:'damage',n:'Thornrush',ic:'🌿',cd:15,
   d:'6 วิ: ยิงปกติถี่ขึ้น 50% ลูกเร็วขึ้น 50% • ง้างเต็มใน 0.75 วิ',fx:'ธนูใหญ่ขึ้น งอกหนาม/ใบ สีเขียวอมทอง ไฟลุก',
   cast(p,S){if(p.nkTL)return false;nkVeilBreak(p);p.nkTR=S.v.time;emit({k:'efx',z:'nktr',x:NK_R(p.x),y:NK_R(p.y),h:NK_R1(p.z||0),T:S.v.time,id:p.id});}});
-// 3. Leafveil: 4 s near-invisible to enemies, walk +20%; attacks/skills break it, Dash does not
+// 3. Leafveil (user 2026-12-08): 4 s green sprint x1.8, damage immune but deals none, no bow/skills (Dash ok). Running through a foe = +1 Mark (the CA Mark, nkMark); when it ends every foe passed gets +1 more
 const NK_LVS=defSpell(NATUREP,{id:'leafveil',v:{time:4},vn:{time:'นาน (วิ)'},role:'support',n:'Leafveil',ic:'🍃',cd:12,
-  d:'พรางตัวด้วยใบไม้ 4 วิ ศัตรูเห็นจางเกือบมองไม่เห็น (ไม่มีชื่อ/หลอดเลือด) เดินเร็วขึ้น 20% • ยิงหรือใช้สกิล = หลุดพราง • Dash ไม่หลุด',fx:'ใบไม้ปลิวห่อตัวแล้วจางหาย',
-  cast(p,S){if(p.nkTL)return false;p.nkCh=null;p.nkLV=S.v.time;emit({k:'efx',z:'nklv',x:NK_R(p.x),y:NK_R(p.y),h:NK_R1(p.z||0),T:S.v.time,id:p.id});}});
-function nkVeilBreak(p,timeout){if(!(p.nkLV>0))return;p.nkLV=0;emit({k:'efx',z:'nklvx',x:NK_R(p.x),y:NK_R(p.y),h:NK_R1(p.z||0),o:timeout?1:0,id:p.id});}
-function nkVeiled(t){return t&&t.nkLV>0;}
+  d:'แปลงร่างเป็นสายลมใบไม้ 4 วิ: วิ่งเร็วขึ้น 80% ตัวเป็นสีเขียวโปร่ง มีเส้นแสงเขียวลากตามทางที่วิ่ง • อมตะ ไม่โดนดาเมจ แต่ทำดาเมจไม่ได้ ยิงธนู/ใช้สกิลไม่ได้ (Dash ได้) • วิ่งทะลุศัตรู = ติดมาร์ค 1 ชั้น (มาร์คเดียวกับธนูง้างเต็ม) และตอนสกิลจบศัตรูที่วิ่งผ่านติดเพิ่มอีก 1 ชั้น',fx:'ตัวเขียวโปร่ง เส้นแสงเขียวเรืองตามทาง ใบไม้ปลิว',
+  cast(p,S){if(p.nkTL)return false;p.nkCh=null;p.nkVD=0;p.nkLV=S.v.time;p.nkLVhit=new Set();emit({k:'efx',z:'nklv',x:NK_R(p.x),y:NK_R(p.y),h:NK_R1(p.z||0),T:S.v.time,id:p.id});}});
+function nkVeilBreak(p,timeout){if(!(p.nkLV>0)&&!(timeout&&p.nkLVhit))return;p.nkLV=0;const L=p.nkLVhit;p.nkLVhit=null;
+  if(L&&p.alive&&!p.downed)for(const t of L)for(let i=0;i<NK.lvEnd;i++)nkMark(p,t);   // end: +Marks on every foe passed (may burst: no longer in the no-damage form)
+  emit({k:'efx',z:'nklvx',x:NK_R(p.x),y:NK_R(p.y),h:NK_R1(p.z||0),o:timeout?1:0,id:p.id});}
+// running through a foe (overlap in the ground plane, similar height) = +1 Mark once per cast
+function nkLvPass(p){const S=p.nkLVhit;if(!S)return;
+  for(const t of foesOf(p.team)){if(S.has(t)||t.isM||t.natKind||t.dead||t.alive===false||t.downed||t.gh)continue;
+    if(Math.abs((t.isE?(t.h||0):(t.z||0))-(p.z||0))>3)continue;
+    if(Math.hypot(t.x-p.x,t.y-p.y)>PR+(t.r||PR)+NK.lvR)continue;
+    S.add(t);nkMark(p,t,1);emit({k:'efx',z:'nklvp',x:NK_R(t.x),y:NK_R(t.y),h:NK_R1(cH(t)),id:p.id});}}
+function nkVeiled(t){return false;}   // enemies see the Leafveil form now (bots too)
 // 4. Timber Lance: tree conjured above-right (walk allowed) → launch pose (rooted) → flies straight → bursts r 7 m: 40 + stun 1 s
 const NK_TLS=defSpell(NATUREP,{id:'timberlance',v:{dmg:40,r:140,stun:1},vn:{dmg:'ดาเมจ',r:'รัศมีระเบิด',stun:'สตัน (วิ)'},role:'damage',n:'Timber Lance',ic:'🌳',cd:15,
   d:'เสกต้นไม้ลอยเหนือตัวทางขวา ~1 วิ (เดินได้) แล้วพุ่งตรงไปทางที่เล็ง ชนคน/พื้น/กำแพง = ระเบิดวง 7 ม. 40 ดาเมจ + สตัน 1 วิ (ไม่ปลิว) • ตอนท่าปล่อยเดินไม่ได้',fx:'ต้นไม้มีราก มีใบ พุ่งเอารากนำ',

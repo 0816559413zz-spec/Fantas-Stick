@@ -124,7 +124,7 @@ Object.assign(CANIM,{
   so_shield:{d:.9,st:0,nc:1,tm:[.1,.32],k:[[.14,-1.5,1.1,.15,.12,-1.5,-1.1,0,-.1,'o'],[.3,-1.55,1.15,.16,.14,-1.55,-1.15,0,-.12,'s'],[.4,-1.2,-1.35,0,-.1,-1.2,1.35,0,.02,'i'],[.48,-1.05,-1.5,0,-.13,-1.05,1.5,0,.03,'o'],[.58,-1.12,-1.4,0,-.11,-1.12,1.4,0,.02,'s'],[.78,-1.1,-1.38,0,-.1,-1.1,1.38,0,.02,'s'],[1,-.5,-.4,0,0,-.5,.4,0,0,'s']],
     j:[[.14,.5,.5,1.5,-.4,-.4,.12,-.12],[.3,.55,.55,1.55,-.45,-.45,.12,-.12],[.44,.15,.15,.3,0,0,.36,-.36],[.78,.15,.15,.35,0,0,.3,-.3],[1,.14,.14,.5,0,0,.1,-.1]]},   // shield: arms cross in guard, trembling → fling open wide (shield shows at u .4), hold
   so_aimon:{d:.45,st:0,nc:1,k:[[.3,-1.5,-.1,-.3,.05,-1.4,.2,0,-.05,'o'],[1,-1.45,-.1,-.3,.05,-1.35,.2,0,-.04,'s']]}});
-Object.assign(SKANIM,{so_ba_throw:'so_ba_throw',so_ba_line:'so_ba_line',orbshot:'so_shot',orbshot_2:'so_pull',overload:'so_ov',stormaura:'so_aura',lshield:'so_shield',aimmode:'so_aimon'});
+Object.assign(SKANIM,{so_ba_throw:'so_ba_throw',so_ba_line:'so_ba_line',orbshot:'so_shot',orbshot_2:'so_pull',overload:'so_ov',lshield:'so_shield',aimmode:'so_aimon'});
 SKANIM.railgun_release='railrelease';SKANIM.terraauger_release='ground';
 SKFEET.rendfar=[-0.75,0.5,0.1,-0.08];   /* ขาหน้าก้าวออกไปด้านหน้า ขาหลังยันหลัง ให้ท่าก้มดูมีน้ำหนักตามฟิสิกส์ (ผู้ใช้ 2026-11-16) */SKANIM.dragonfall_land='dragonland';SKFEET.dragonland=[-0.8,0.3,0.12,-0.1];SKFEET.wingflick=[-0.45,0.3,0.12,-0.12];
 function skAnim(ev){const o=PM3.get(ev.id);let n=SKANIM[ev.s];if(ev.s==='glacierrend'){const v=VIEW.cur&&VIEW.cur.P.find(q=>q.id===ev.id);if(v&&v.fr&&v.fr[0]!==0)n='rendfar';}{const v=STORM_ANIM_V||STORM_ANIM_PICK[ev.s],sv=v&&'st_'+ev.s+'_'+v;if(sv&&CANIM[sv]&&ev.s!=='triplestrike')n=sv;}if(!o||!n)return;o.caN=n;o.caT=0;o.cpT=0;}
@@ -248,7 +248,7 @@ const JUMP_LEGS={
   land: [-.43,-.28,-.12,.11,.54,.57,.15,-.07,.61,0,.20]
 };
 function jumpLegPose(o,p,dt,locked,phase,hover){
-  if(locked||p.dn||p.fl||p.st||p.gh||p.ds||p.df||p.hv||p.co||o.dp||o.wsl||o.rag){o.jumpLegs=null;return 0;}
+  if(locked||o.nkLv&&o.nkLv.w>.02||p.dn||p.fl||p.st||p.gh||p.ds||p.df||p.hv||p.co||o.dp||o.glB||o.djs||o.wsl||o.rag){o.jumpLegs=null;return 0;}
   if(!phase&&!o.jumpLegs)return 0;
   const J=o.jumpLegs||(o.jumpLegs={phase:0,time:0,p:Float32Array.from(JUMP_LEGS.push),weight:0,land:0});
   if(!phase&&J.phase){
@@ -356,7 +356,7 @@ function poseSmoothEnd(o,dt){const m=o.fileModel,t=performance.now();
     add(o.b,true);add(o.armR);add(o.armL);if(o.wandG)add(o.wandG,true);m.traverse(n=>{if(n.isBone)add(n,/hips|root/i.test(n.name));});o.psm={m,l,at:t};return;}
   S.at=t;const d=Math.min(dt,.05);
   {const y=o.g.rotation.y;let dy=y-(S.yaw??y);dy=Math.atan2(Math.sin(dy),Math.cos(dy));S.yawT=y;   // facing snaps (e.g. Rock Surf turning to its travel line): ease big turns, small ones pass
-    if(S.yaw==null||o.d2s||Math.abs(dy)<.02)S.yaw=y;else{const u=clamp(Math.abs(dy)/PSM.bigY,0,1),k=lerp(PSM.ky[0],PSM.ky[1],u*u*(3-2*u));S.yaw+=dy*(1-Math.exp(-k*d));o.g.rotation.y=S.yaw;}}
+    if(S.yaw==null||o.d2s||o.djs||Math.abs(dy)<.02)S.yaw=y;else{const u=clamp(Math.abs(dy)/PSM.bigY,0,1),k=lerp(PSM.ky[0],PSM.ky[1],u*u*(3-2*u));S.yaw+=dy*(1-Math.exp(-k*d));o.g.rotation.y=S.yaw;}}
   const cast=o.cpT>0&&!o.caN;   // casting: the arms reach the aim fast (user 2026-12-07: shots left while the arm still pointed out to the side)
   for(const e of S.l){const n=e.n;e.t.copy(n.quaternion);
     const ang=e.d.angleTo(e.t),u=clamp(ang/PSM.big,0,1),k=Math.max(lerp(PSM.kq[0],PSM.kq[1],u*u*(3-2*u)),cast&&e.arm?PSM.kArm:0);
@@ -380,9 +380,9 @@ function readyHeadPose(o,weight,isMe,whip){
 }
 
 function readyAllowed(o,p,now){
-  return !(p.dk?.[3]>0||now-(o.darkShieldAt??-Infinity)<.6||p.fl||p.dn||p.st||p.gh||
-    p.rt||p.ds||p.df||p.hv||p.co||o.dp||o.wsl||o.rag||o.emo||
-    p.fr&&(p.fr[3]&1)||p.wn&&p.wn[5]>=1||Math.abs(o.lgHeadYaw||0)>.005);
+  return !(o.nkLv&&o.nkLv.w>.02||p.dk?.[3]>0||now-(o.darkShieldAt??-Infinity)<.6||p.fl||p.dn||p.st||p.gh||
+    p.rt||p.ds||p.df||p.hv||p.co||o.dp||o.glB||o.djs||o.wsl||o.rag||o.emo||
+    p.fr&&(p.fr[3]&1)||p.wn&&p.wn[5]>=1||Math.abs(o.lgHeadYaw||0)>.005||o.soRn?.W>.02);
 }
 // ---------- Class stances (designs/class-stances.md, user 2026-11-24) ----------
 // Each class may own an idle/run stance on top of the shared ready base. Two styles per class while the user picks
@@ -972,7 +972,7 @@ function syncPlayers(P,mode,now,dt){
     o.posePath=posePath;o.poseStunned=!!p.st;
     const g=o.g;
     deathVisualSync(o,p,g.visible);
-    g.visible=p.al&&!(CAMSELF.hide&&p.id===NET.myId)&&!(p.iv&&!p.ds&&!p.d2&&!o.tfl&&!(p.d2&&p.d2[1]===3)&&!(p.fr&&(p.fr[3]&2))&&Math.floor(now/80)%2===0);
+    g.visible=p.al&&!(CAMSELF.hide&&p.id===NET.myId)&&!(p.iv&&!(p.nk&&p.nk[3]>0)&&!p.ds&&!p.d2&&!o.tfl&&!(p.d2&&p.d2[1]===3)&&!(p.fr&&(p.fr[3]&2))&&Math.floor(now/80)%2===0);
     if(p.nk||o.nkVeil)nkVeilView(o,p,myP);   // Nature Leafveil (js/68-nature-kit-view)
     // ผี (หาลอร์ดโวลเดอมอร์): คนเป็นมองไม่เห็นผี / ผีเห็นกันเป็นเงาจางๆ
     if(p.gh&&!meGhost){g.visible=false;const l=LGV.st.get(p.id);if(l)lgClear(l);continue;}
@@ -981,7 +981,7 @@ function syncPlayers(P,mode,now,dt){
       setGhost(o,o.ghost);
     }
     const x=tx(p.x),z=tz(p.y);
-    o.zs=o.zs===undefined?(p.z||0)+GY(p.x,p.y):lerp(o.zs,(p.z||0)+GY(p.x,p.y)+(p.gh?0.6+Math.sin(now/500)*0.2:0),1-Math.exp(-(p.d2&&p.d2[1]===2||o.d2s&&!o.d2s.roll?60:p.ja===1?38:20)*dt));   // Dash 2 flip: follow the jump tightly (no late landing)
+    o.zs=o.zs===undefined?(p.z||0)+GY(p.x,p.y):lerp(o.zs,(p.z||0)+GY(p.x,p.y)+(p.gh?0.6+Math.sin(now/500)*0.2:0),1-Math.exp(-(p.d2&&p.d2[1]===2||o.d2s&&!o.d2s.roll||o.djs?60:p.ja===1?38:20)*dt));   // Dash 2 flip: follow the jump tightly (no late landing)
     g.position.set(x,o.zs,z);
     const isMe=p.id===NET.myId,detail=isMe||viewDetailAt(x,o.zs+1,z,6);
     {const A=broomHead(o,p,dt);g.rotation.y=Math.atan2(Math.cos(A),Math.sin(A));}   // บิน = หันตามไม้กวาด (js/69)
@@ -1001,7 +1001,7 @@ function syncPlayers(P,mode,now,dt){
     o.b.position.set(0,0,0);o.b.rotation.set(0,0,0);   // one-frame pose offsets must not build up (body drifted back / stayed tilted)
     if(o.darkGear?.visible||nature||o.natureWhipView?.vine.visible)o.armR.rotation.y=0;   // BA wand twist is applied fresh each frame
     const hoverPose=(posePath===LIGHTP||!!p.lt?.[0]&&!!p.lt[4])&&!p.fl&&!p.dn;   // Light always floats: no walk cycle on the legs (user 2026-11-25)
-    if(o.anim)animTick(o,{rev:!!(o.lc&&o.lc.back),down:!!p.dn,fly:!!p.fl,sp:hoverPose||p.wn&&p.wn[5]>=1||(p.fr&&p.fr[3]&1)||(p.ea&&p.ea[4])||(p.z||0)>groundH(p.x,p.y,p.z)+0.35?0:v.sp,castT:o.castT,hitT:o.hitT},dt,isMe?1:!detail&&!o.castT&&!o.hitT&&!p.ds?3:animLod(g));
+    if(o.anim)animTick(o,{rev:!!(o.lc&&o.lc.back),down:!!p.dn,fly:!!p.fl,sp:hoverPose||p.wn&&p.wn[5]>=1||(p.fr&&p.fr[3]&1)||(p.ea&&p.ea[4])||p.gl&&p.gl[0]>0||p.flg||(p.z||0)>groundH(p.x,p.y,p.z)+0.35?0:v.sp,castT:o.castT,hitT:o.hitT},dt,isMe?1:!detail&&!o.castT&&!o.hitT&&!p.ds?3:animLod(g));
     if(!o.fileModel)updateCloth(o.cloak,v.lvx,v.lvz,v.sp*(p.fl?1.4:1),now,dt);   // มีโมเดลไฟล์ = ผ้าคลุมโค้ดซ่อนอยู่ (ผ้าจริงคือ js/49)
     o.bsp=v.sp;broomView(o,p,dt,now);cardViewWard(p,o,now);o.cocoon.visible=!!p.rt;   // ไม้กวาด: เอียงเลี้ยว + อนิเมชันเรียก/เก็บ (js/69)
     if(p.rt)o.cocoon.rotation.y=now/400;
@@ -1020,7 +1020,7 @@ function syncPlayers(P,mode,now,dt){
       o.broom.rotation.x=-0.1+Math.sin(now/300)*0.04;o.broom.rotation.z=clamp(-v.lvx*0.02,-0.4,0.4);
       if(detail&&Math.random()<0.8){const ha=o.fhS!==undefined?o.fhS:p.a,bx=p.x-Math.cos(ha)*30,by=p.y-Math.sin(ha)*30;PARTS.push({x:bx+rnd(-4,4),y:by+rnd(-4,4),h:(p.z||0)+0.8+rnd(-0.1,0.1),vx:rnd(-20,20),vy:rnd(-20,20),vh:rnd(-0.3,0.3),life:0.6,max:0.6,col:Math.random()<0.5?'#ffe9a8':'#ffffff',size:1.6,g:0.5});}
     }else{
-      const wfly=hoverPose||p.wn&&p.wn[5]>=1||!!(p.ea&&p.ea[4])||(p.z||0)>groundH(p.x,p.y,p.z)+0.35;if(!wfly)o.walk+=dt*Math.min(v.sp,10)*(nature?.64:.68);   // บิน Featherwing: ไม่ก้าวขา ไม่มีเสียงเท้า
+      const wfly=hoverPose||p.wn&&p.wn[5]>=1||!!(p.ea&&p.ea[4])||!!(p.gl&&p.gl[0]>0)||!!p.flg||(p.z||0)>groundH(p.x,p.y,p.z)+0.35;if(!wfly)o.walk+=dt*Math.min(v.sp,10)*(nature?.64:.68);   // บิน Featherwing: ไม่ก้าวขา ไม่มีเสียงเท้า
       const sw=wfly?0:Math.sin(o.walk)*Math.min(1,v.sp/5);
       if(p.dn){o.b.rotation.x=-1.4;o.b.position.y=0.4;}
       else{o.b.rotation.x=p.ds?0.4:wfly?0:Math.min(0.12,v.sp*0.01);o.b.position.y=wfly?0:Math.abs(Math.cos(o.walk))*0.05*Math.min(1,v.sp/5);}
@@ -1066,7 +1066,7 @@ function syncPlayers(P,mode,now,dt){
     windFX(o,p,pz,now,dt);waterFX(o,p,pz,now,dt);lightFX(o,p,pz,now,dt,v);
     if(o.caN){lateSkillPose(o,p,dt,now);castBaseR.copy(o.armR.quaternion);castBaseL.copy(o.armL.quaternion);}
     if(o.novaT>0||o.nvFx||o.nvFx2)pyroNovaCharge(o,dt,now);if(o.mlcT>0||o.mlcX)frostMlCast(o,p,dt,now);
-    waterCharacterPose(o,p,dt,now);windCharacterPose(o,p,dt,now,v);windLatePose(o,p,dt);stormBowView(o,p,dt,now);natBowView(o,p,dt,now);stormStaffView(o,p,dt,now);stormOrbView(o,p,dt,now);dashPose(o,p,dt,now);   // ท่าพุ่ง (js/72) ทับท่าอื่นตอนพุ่ง
+    waterCharacterPose(o,p,dt,now);windCharacterPose(o,p,dt,now,v);windLatePose(o,p,dt);stormBowView(o,p,dt,now);natBowView(o,p,dt,now);stormStaffView(o,p,dt,now);stormOrbView(o,p,dt,now);dashPose(o,p,dt,now);glideView(o,p,dt,now);   // ท่าพุ่ง (js/72) ทับท่าอื่นตอนพุ่ง
     natHookPose(o);natEmpPose(o);
     if(o.wandL&&(casting||o.fPose||o.castPoseWeight!=null)){const sc=o.castPoseWeight!=null&&o.armR.quaternion.equals(castBaseR)&&o.armL.quaternion.equals(castBaseL);
       poseMirror(o);if(sc){castBaseR.copy(o.armR.quaternion);castBaseL.copy(o.armL.quaternion);}}   // Nature Dash / thorn line poses must run before rigSync or the rigged arm never sees them
@@ -1092,7 +1092,7 @@ function syncPlayers(P,mode,now,dt){
     // Light settles into its resting hover above the floor. That height is not a fall.
     const hover=posePath===LIGHTP?LTV.baFloat:0;
     const airPhase=hover&&p.ja===2&&p.z<=groundH(p.x,p.y,p.z)+hover+.06?0:p.ja||0;
-    const authoredElbows=o.faW>0.002||o.sbArmIn>.02||o.eFistBend!=null||!!(o.natFaR||o.natFaL||o.natWrist);
+    const authoredElbows=o.soRn?.W>.02||o.faW>0.002||o.sbArmIn>.02||o.eFistBend!=null||!!(o.natFaR||o.natFaL||o.natWrist);
     const sharedCast=o.castPoseWeight!=null&&o.armR.quaternion.equals(castBaseR)&&o.armL.quaternion.equals(castBaseL);
     // Blend through ready while a shared cast winds up or settles; airborne balance stays layered over it.
     const armsFree=!casting&&o.armR.quaternion.equals(readyBaseR)&&o.armL.quaternion.equals(readyBaseL);
@@ -1113,19 +1113,23 @@ function syncPlayers(P,mode,now,dt){
     hitRecoilPose(o,dt);
     frostSwapPose(o);
     lightLeanPose(o,p,v,dt,ready);
+    if(o.nkLv||p.nk)nkRunPose(o,p,v,dt,now);   // Nature Leafveil run pose (js/68-nature-kit-view)
     if(o.rig){
       if(ready&&o.stSpine)stanceSpine(o,ready);else stanceSpineOff(o);
       lcSpineLate(o);   // loco spine counter-turn on top of the stance spine (js/72-loco)
       armYawAim(o,o.armR,p.a||0,o.castPoseWeight>0.01&&!o.caN?o.castPoseWeight*CAIM.w:0);   // shot pose: casting arm swings onto the aim line, after every class pose (user 2026-12-07: some poses still pointed out to the side)
       rigSync(o,dt,false,Math.max(jumpWeight,ready,o.lkW||0),Math.max(jumpArmWeight,ready,o.ldp?1:0));windForearm(o);stormBowForearm(o);earthFistForearm(o);natForearmR(o);
-      if(o.ldp){}   // ledge pose set its own knees (js/72-loco)
+      if(o.glP)dpKnees(o,o.glP.kr,o.glP.kl);   // glide / lunge pose knees (js/72-glide-view)
+      else if(o.ldp){}   // ledge pose set its own knees (js/72-loco)
       else if(domeKnee)dpKnees(o,0,domeKnee);
+      else if(o.nkLv&&o.nkLvKn)dpKnees(o,o.nkLvKn[0],o.nkLvKn[1]);
       else if(jumpWeight||o.caJ||ready){
         const kneeR=(o.caJ?.[0]||0)+(o.stK?o.stK[0]:.18)*ready,kneeL=(o.caJ?.[1]||0)+(o.stK?o.stK[1]:.13)*ready;
         dpKnees(o,lerp(kneeR,o.jumpLegs?.p[4]||0,jumpWeight),lerp(kneeL,o.jumpLegs?.p[5]||0,jumpWeight));
       }
       if(o.kdP&&o.kdP.k>.01)dpKnees(o,o.kdP.kr*o.kdP.k,o.kdP.kl*o.kdP.k);   // Kindle hover (js/33)
       if(o.kdP&&o.kdP.k>.01){caElbowL(o,o.kdP.el*o.kdP.k);caElbowR(o,o.kdP.er*o.kdP.k);kindleAimLate(o);}
+      else if(o.glP){caElbowL(o,o.glP.el);caElbowR(o,o.glP.er);}   // glide / lunge elbows (js/72-glide-view)
       else if(o.ldp){caElbowL(o,o.ldp.el||0);caElbowR(o,o.ldp.el||0);}   // ledge: straight arms on the hang, bent on the pull (js/72-loco)
       else if(!authoredElbows){
         const walkBend=1-0.6*(!p.fl&&!p.dn&&!o.caN&&v.sp>.6?Math.min(1,v.sp/5):0);
@@ -1217,7 +1221,9 @@ function makeProj(col,t,left=false){
   // ลูกไฟชาร์จ / Kindle: ลูกไฟ shader (เปลวไหลไปด้านหลัง) + กรวยหางไฟ
   if(t==='erock'||t==='eslab'||t==='ekr'||t==='esrock'||t==='flak'||t.startsWith('efist')){earthProjMesh(o,t,left);if(t==='flak')o.fileModel.scale.setScalar(1.9);}
   if(t==='lglance')lgLanceProj(o);
-  if(t[0]==='n'&&t[1]==='k')nkArrowMesh(o,t);   // Nature arrows (js/68-nature-kit-view)
+  if(t[0]==='n'&&t[1]==='k')nkArrowMesh(o,t);
+  if(t==='erspike')rspProjMesh(o);   // Rock Spikes (js/47-earth2-view)
+  if(t==='fswave')fswaveMesh(o);   // Frostforge slash wave (js/72-glide-view)   // Nature arrows (js/68-nature-kit-view)
   if(t==='pfire'||t==='pfireb'){o.fb=makeFireBall({flow:[0,0,-1]});g.add(o.fb);o.ft=makeFireTail({speed:3.6});g.add(o.ft);}
   if(t==='stun'||t==='zap')for(let i=0;i<2;i++){
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9*3),3));
@@ -1243,7 +1249,8 @@ function syncProj(v,now){
       if(PJFX[j.t])o.fx=fxPlay(PJFX[j.t][0],{x:j.x,y:j.y,h:j.h!==undefined?j.h:1.35,a:Math.atan2(j.vy,j.vx)});
       {const bp=pjPal(j.t);if(BF.on&&(bp==='fire'||bp==='ice')&&j.t!=='icicle'&&j.t!=='iceboulder')o.bt=fxPlay('env/bf_'+bp+'_trail',{x:j.x,y:j.y,h:j.h!==undefined?j.h:1.35,s:(j.t==='iceboulder'||j.t==='pfireb')?1.8:1});}   // สนามรบ: หางควัน/ไอเย็น (js/44 BF)
       if(j.t==='wcage')o.tr=trailNew({col:'#dff6ff',col2:'#2a8ad8',w:0.3,life:0.4,k:1.4});   // ลูกขังน้ำ: หางน้ำตามหลัง (ผู้ใช้ 2026-11-15)
-      else if(j.t==='erock')o.tr=trailNew({col:'#ffe6b0',col2:'#8a6440',w:.22,life:.26,k:1.25});   // Earth rock: clear dusty-gold tail (user 2026-12-07)
+      else if(j.t==='erspike')o.tr=trailNew({col:'#ffe6b0',col2:'#8a6440',w:.22,life:.26,k:1.25});   // Rock Spikes (js/09-earth2)
+      else if(j.t==='erock'){o.tr=trailNew({col:'#fff2c8',col2:'#c98a44',w:j.br?.62:.5,life:j.br?.52:.42,k:2.1});o.tr2=trailNew({col:'#d9c3a0',col2:'#6b4f32',w:j.br?1.05:.85,life:j.br?.7:.55,k:.85});}   // Earth rock: clear dusty-gold tail (user 2026-12-07)
       else if(fist)o.tr=trailNew({col:'#bb9569',col2:'#76573b',w:j.t==='efistc'?.13:.065,life:.11,k:.65});
       else if(!o.fx&&j.t!=='swave'&&j.t!=='iceboulder'&&j.t!=='icicle'){const P=palOf(pjPal(j.t),col),big=j.t==='iceboulder'||j.t==='pfireb';o.tr=trailNew({col:P.hi,col2:P.deep,w:big?0.32:vt==='fire'?0.2:0.11,life:big?0.28:0.17,k:1.7});}}   // หางแสงทุกกระสุน (สีตามธาตุ)
     if(o.col!==col){o.halo.material=glowMat(col,0.9);o.inner.material.color.copy(hdr(col,2.2));o.tail.material.color.copy(hdr(col,1.6));o.col=col;}
@@ -1253,7 +1260,8 @@ function syncProj(v,now){
     if(o.fx){o.fx.x=x;o.fx.y=y;o.fx.h=H;o.fx.a=Math.atan2(j.vy,j.vx);}
     if(o.bt){o.bt.x=x;o.bt.y=y;o.bt.h=H;}
     if(o.swv)stormWaveTick(o,X,H+GY(x,y),Z);
-    {const Hw=H+GY(x,y);o.g.position.set(X,Hw,Z);if(o.tr)trailPoint(o.tr,X,Hw,Z);o.g.lookAt(_t1.set(X+j.vx*S3,Hw+(j.vh||0),Z+j.vy*S3));}
+    if(o.fsw)fswaveTick(o,j);
+    {const Hw=H+GY(x,y);o.g.position.set(X,Hw,Z);if(o.tr)trailPoint(o.tr,X,Hw,Z);if(o.tr2)trailPoint(o.tr2,X,Hw,Z);o.g.lookAt(_t1.set(X+j.vx*S3,Hw+(j.vh||0),Z+j.vy*S3));}
     if(j.t==='web'){o.core.material.color.set('#f4f4ff');o.tail.visible=false;if(Math.random()<0.6)PARTS.push({x,y,h:H,vx:rnd(-30,30),vy:rnd(-30,30),vh:rnd(-0.5,0.5),life:0.5,max:0.5,col:'#e8e8f0',size:2.5,g:1,smoke:true});}
     const fl=1+0.15*Math.sin(now/30+j.id);
     o.core.scale.setScalar(r*0.6);o.inner.scale.setScalar(r*1.3*fl);
@@ -1265,6 +1273,7 @@ function syncProj(v,now){
     else if(!fist&&vt!=='wplume'&&vt!=='wshp')LREQ.push({x:X,y:H,z:Z,col,int:vt==='fire'?2.4:1.6,dist:vt==='fire'?11:8});   // ขนนกยิงทีละหลายอัน แสงรวมกันแล้วพื้นขาว
     switch(vt){
       case 'efist':case 'efistc':case 'efistshard':o.halo.visible=false;break;
+      case 'erock':earthRockFly(o,j,x,y,H);break;   // js/47-earth-view.js
       case 'nkarr':case 'nkcp':case 'nkca':nkArrowTick(o,j,x,y,H);break;
       case 'lglance':o.core.visible=o.inner.visible=o.tail.visible=o.halo.visible=false;o.lp=[x,y,H];
         if(Math.random()<0.8)PARTS.push({x:x+rnd(-4,4),y:y+rnd(-4,4),h:H+rnd(-0.1,0.1),vx:-j.vx*0.04+rnd(-25,25),vy:-j.vy*0.04+rnd(-25,25),vh:rnd(-0.3,0.4),life:0.28,max:0.28,col:Math.random()<0.5?'#fff6d0':'#ffc85a',size:1.3,g:0.5});break;   // Light Prism Lance (js/68-light-view lgLanceProj)
@@ -1325,7 +1334,7 @@ function syncProj(v,now){
       for(let i=0;i<n;i++){const an=rnd(0,6.283),v=rnd(.4,1)*sp;PARTS.push({x,y,h:H,vx:Math.cos(an)*v,vy:Math.sin(an)*v,vh:rnd(1.5,big?7:4.5),life:rnd(.35,.6),max:.6,col:i%3?'#8a6a48':'#c9a46a',size:rnd(big?3:2,big?5:3.4),g:12,drag:1,sh:4,rot:rnd(0,6.283),vr:rnd(-9,9)});}
       smoke(x,y,Math.max(0.2,H-0.4),big?10:5,'#b49a74',big?1.1:.8,big?9:6,big?120:70);FX.flashSprite(x,y,H,'#ffe6b0',.18,big?2.4:1.4,.08,1.4);
       if(big){ring(x,y,'#d9b46a',140,.35,Math.max(0.1,H-1));const me=myPos();if(me&&Math.hypot(x-me.x,y-me.y)<600)shake(4);}}
-    if(o.tr)trailStop(o.tr);
+    if(o.tr)trailStop(o.tr);if(o.tr2)trailStop(o.tr2);
     if(o.bt)fxStop(o.bt);
     if(o.fx&&o.pt==='wshp'){fxKill(o.fx);o.fx=null;}   // โล่ลมที่ปาไป: ชั้นโมเดลยาว 3 วิ ถ้าแค่ stop จะค้างกลางอากาศ (บั๊กผู้ใช้ 2026-11-15)
     if(o.fx){fxStop(o.fx);const hf=PJFX[o.pt]&&PJFX[o.pt][1];if(hf&&o.lp)fxPlay(hf,{x:o.lp[0],y:o.lp[1],h:o.lp[2],a:o.fx.a,s:o.pt==='spark'?(o.lp[2]<0.8?0.5:0.8):1});}   // ประกายไฟชนพื้น: กระเซ็นเล็กลง (ผู้ใช้ 2026-11-11)
@@ -1453,7 +1462,6 @@ function drawLabels(P,E,v,me,spk){
     if(!p.al||p.id===NET.myId)continue;
     if(p.gh&&!meGh)continue;
     if(p.dk?.[0]&&me&&p.tm!==me.tm)continue;
-    if(p.nk?.[3]>0&&me&&!(teamOn(v)&&p.tm===me.tm))continue;   // Leafveil: no name/HP bar for enemies
     const s=toScreen(p.x,(p.z||0)+2.55,p.y);if(!s)continue;
     const ally=me&&((teamOn(v)&&p.tm===me.tm)||mates.includes(p.id));
     if(arcV){if(ally){cx.globalAlpha=1;const c=TEAMC[p.tm]||'#5ab4ff';cx.fillStyle='rgba(0,0,0,0.55)';cx.beginPath();cx.arc(s[0],s[1]+4,6,0,Math.PI*2);cx.fill();cx.fillStyle=c;cx.beginPath();cx.arc(s[0],s[1]+4,4.4,0,Math.PI*2);cx.fill();}continue;}   // Castle Strike (arc modes): ally = team dot only, enemy = nothing (user 2026-12-05)
@@ -1520,6 +1528,7 @@ function drawCrosshair(){
   if(_me&&_me.ea&&_me.al)drawEarthHud(x,y,_me.ea,_me);
   if(_me&&_me.wn&&_me.al)drawWindHud(x,y,_me.wn,_me);
   if(_me&&_me.nt&&_me.nt.length>6&&_me.al)drawNatureHud(x,y,_me.nt);
+  if(_me&&_me.al&&_me.gl)drawGlHud(x,y,_me.gl);   // Fire Dash gauge (js/72-glide-view)
   if(_me&&_me.al&&_me.nk)drawNkCharge(x,y);else NKHUD.on=0;   // Nature bow CA charge brackets (js/68-nature-kit-view)
   if(_me&&_me.al&&_me.nt&&_me.nt[10])aimBrackets(_me.nt[10][0],_me.nt[10][1],_me.nt[10][2],'#6dff6a');   // Nature Vine Hook aim assist (green, like Lightning Mark)
   if(_me&&_me.wt&&_me.al)drawWaterHud(x,y,_me.wt,_me);
