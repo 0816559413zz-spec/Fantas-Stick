@@ -523,21 +523,23 @@ iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
 makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 fwSwing:142 FWL_N:154 fwLink:155 fwMat:158 SLIDE_POSE:161 _slQ:163 frostSlideHead:164 _slAx:170 frostWandLink:171 frostFX:179
 
-## js/35-sync.js (1495) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
+## js/35-sync.js (1520) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
 CPOSE_T:7 _ce:7 _cs:7 _cb:7 _caJ:9 _caJ0:9 CTWIST:12 counterArm:13 FARM:17 freeArmSpring:18 freeElbow:21 AMP_B:22 AMP_S:22 CP_BEND:23 CPOSE:25 _cpT:34 _cpR:34 CP_STEP:35 CPCOL:36 castStyle:37 castStart:38
 §39 ท่าร่ายสกิล / อัลติ / โล่ (ผู้ใช้ 2026-10-22: "เกือบทุกสกิลควรมีการเห…
 CANIM:44 SKFEET:100 SKANIM:102 skAnim:129
 §130 Storm skill animations, 3 to pick per skill (user 2026-11-25): bigger…
-STORM_ANIM_V:148 STORM_ANIM_PICK:179 _caT:180 _caR:180 skillPose:181 _g2:224 wandTwoHand:225 characterPoseMix:232 characterStance:233 JUMP_LEGS:240 jumpLegPose:249 jumpCloakTurn:285 jumpCloakEuler:285 jumpCloakPose:286 readyBaseR:305 readyBaseL:305 castBaseR:306 castBaseL:306 jumpElbowPivot:307 clearJumpArms:308 jumpArmPose:314 _caEQ:323 _caEX:323 caElbowL:324 _caRQ:329 caElbowR:330 HEAD_DOWN:340 readyHeadTurn:341 readyHeadParent:341 readyHeadEuler:341 readyHeadPose:342 readyAllowed:358
-§363 Class stances (designs/class-stances.md, user 2026-11-24)
-STANCE_STYLE:370 STANCES:371 STANCE_PICK:400 stanceOf:401 _stQ:402 _stX:402 _stZ:402 stanceSpine:404 stanceSpineOff:408 STANCE_WAND:410 stanceWand:411 _swA:423 _swB:423 _swD:423 _swQ:423 _swQ2:423 _swP:423 _swE:426 _swH:426 stanceWandTip:427 _stV:443 _stV2:443 _stV3:443
-§444 Class look (always-on small VFX that tell the class, STANCES[..].fx)
-stBone:446 stLoc:447 stArmPt:448 ST_TEX:451 stTex:452 ST_MAT:460 stMat:461 stMatNew:465 stRibbon:479 stRibbonSet:481 FIRE_TONGUES:482 ST_ARC:485 _stArG:488 stArcBatch:490 stArcWrite:511 stArcFinish:521
-§529 Storm gold hands (user 2026-11-25)
-ST_GOLD:531 _stGT:532 stGoldMat:536 _sgGA:538 _sgGB:538 _sgGC:538 _sgY:538 stTube:539 stormGold:540 _stArA:566 _stArB:566 _stArC:566 _stArD:566 _stArE:566 ST_GEO:567 FCOAT:572 fireCoatMat:573 fireCoatMesh:592 _fcA:597 _fcB:597 _fcD:597 _fcN:597 _fcM:597 _fcUp:597 fireCoatBend:598 stBuild:607 _stF:645 _stH:645 stCyc:646 stanceFX:647 classStance:775 natureReadyEuler:797 natureReadyArm:797 readyStance:798 jumpShoulders:841 CBLOCK:857 CBLOCK_PATH:858 blockPose:859 poseMirror:867 castPose:872 lateSkillPose:878 castPose0:879 clearCharacterCast:910 hitRecoilPose:915 syncPlayers:924 syncEnemies:1126 projGeo:1166 tailGeo:1167 _t1:1168 makeProj:1169 _a:1192 _b:1192 PJFX:1194 syncProj:1195 _awT:1300 animateWorld:1301
-§1342 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
-_v:1343 toScreen:1344 BURNC:1352 burnNum:1353 NAMETAG:1367 nameTag:1368 _hsO:1374 _hsQ:1374 _hsLo:1374 _hsHi:1374 hudSight:1375 SIGHT:1389 sightA:1390 drawLabels:1394 TEXTAG:1432 textTag:1433 drawTexts:1437 HITM:1449 DIRI:1449 drawXh:1451 drawCrosshair:1461
+STORM_ANIM_V:148 STORM_ANIM_PICK:179 _caT:180 _caR:180 skillPose:181 _g2:224 wandTwoHand:225 characterPoseMix:232 characterStance:233 JUMP_LEGS:240 jumpLegPose:249 jumpCloakTurn:285 jumpCloakEuler:285 jumpCloakPose:286 readyBaseR:305 readyBaseL:305 castBaseR:306 castBaseL:306 jumpElbowPivot:307 clearJumpArms:308 jumpArmPose:314 _caEQ:323 _caEX:323 caElbowL:324 _caRQ:329 caElbowR:330 HEAD_DOWN:340 readyHeadTurn:341 readyHeadParent:341 readyHeadEuler:341
+§342 Pose smoother (user 2026-12-07: every class, every move smoother, no …
+PSM:347 poseSmoothBegin:348 poseSmoothEnd:351 readyHeadPose:364 readyAllowed:380
+§385 Class stances (designs/class-stances.md, user 2026-11-24)
+STANCE_STYLE:392 STANCES:393 STANCE_PICK:422 stanceOf:423 _stQ:424 _stX:424 _stZ:424 stanceSpine:426 stanceSpineOff:430 STANCE_WAND:432 stanceWand:433 _swA:445 _swB:445 _swD:445 _swQ:445 _swQ2:445 _swP:445 _swE:448 _swH:448 stanceWandTip:449 _stV:465 _stV2:465 _stV3:465
+§466 Class look (always-on small VFX that tell the class, STANCES[..].fx)
+stBone:468 stLoc:469 stArmPt:470 ST_TEX:473 stTex:474 ST_MAT:482 stMat:483 stMatNew:487 stRibbon:501 stRibbonSet:503 FIRE_TONGUES:504 ST_ARC:507 _stArG:510 stArcBatch:512 stArcWrite:533 stArcFinish:543
+§551 Storm gold hands (user 2026-11-25)
+ST_GOLD:553 _stGT:554 stGoldMat:558 _sgGA:560 _sgGB:560 _sgGC:560 _sgY:560 stTube:561 stormGold:562 _stArA:588 _stArB:588 _stArC:588 _stArD:588 _stArE:588 ST_GEO:589 FCOAT:594 fireCoatMat:595 fireCoatMesh:614 _fcA:619 _fcB:619 _fcD:619 _fcN:619 _fcM:619 _fcUp:619 fireCoatBend:620 stBuild:629 _stF:667 _stH:667 stCyc:668 stanceFX:669 classStance:797 natureReadyEuler:819 natureReadyArm:819 readyStance:820 jumpShoulders:863 CBLOCK:879 CBLOCK_PATH:880 blockPose:881 poseMirror:889 castPose:894 lateSkillPose:900 castPose0:901 clearCharacterCast:932 hitRecoilPose:937 syncPlayers:946 syncEnemies:1151 projGeo:1191 tailGeo:1192 _t1:1193 makeProj:1194 _a:1217 _b:1217 PJFX:1219 syncProj:1220 _awT:1325 animateWorld:1326
+§1367 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
+_v:1368 toScreen:1369 BURNC:1377 burnNum:1378 NAMETAG:1392 nameTag:1393 _hsO:1399 _hsQ:1399 _hsLo:1399 _hsHi:1399 hudSight:1400 SIGHT:1414 sightA:1415 drawLabels:1419 TEXTAG:1457 textTag:1458 drawTexts:1462 HITM:1474 DIRI:1474 drawXh:1476 drawCrosshair:1486
 
 ## js/36-modes-view.js (171) — 
 ROLE:4 KC:4 roleShowT:4 onPriv:5 MO:10 BREATHS:11 clearModeObjs:12 ITEMC:21 healTex:22 makeItem:23 syncModeObjs:39
@@ -1122,4 +1124,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(137 files, 42777 lines)
+(137 files, 42802 lines)

@@ -138,10 +138,11 @@ function stWardDrainEffect(root,zone,{liveCaster,radius=ST_WARD_DRAIN_RADIUS,dur
     const gather=stDarkEase(.035,.32,time);
     const release=stDarkEase(-.08,.025,beamAge)*(1-stDarkEase(.12,.39,beamAge));
     if(!live||poolAge<.25){
-      stDarkPose(caster,{back:.16*gather-.30*release,roll:-.12*gather,drop:.11*gather,arms:.16*gather,step:.25*release});
-      caster.armR.rotation.set(-1.54*gather+.38*release,0,-.62*gather+.50*release);
-      caster.armL.rotation.set(-.31*gather,0,.46*gather);
-      if(caster.rig)rigSync(caster,0);
+      const pose=()=>{stDarkPose(caster,{back:.16*gather-.30*release,roll:-.12*gather,drop:.11*gather,arms:.16*gather,step:.25*release});
+        caster.armR.rotation.set(-1.54*gather+.38*release,0,-.62*gather+.50*release);
+        caster.armL.rotation.set(-.31*gather,0,.46*gather);
+        if(caster.rig)rigSync(caster,0);};
+      if(live)caster.lateFxPose=pose;else pose();   // in game: applied inside the pose pass next frame so the pose smoother (js/35 PSM) eases it
     }
     wrist.set(0,-.72,.07);
     caster.armR.localToWorld(wrist);
