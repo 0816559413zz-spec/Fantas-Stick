@@ -557,6 +557,14 @@ function eFistCrumble(x,y,h,yaw,pitch,left){
     }
   }});
 }
+// Earth rock in flight (BA / right click / Barrage): fat gold-white tail (trail strips in js/35-sync) + dust stream, glints and pebbles shed behind, rock tumbles
+function earthRockFly(o,j,x,y,H){const sp=Math.hypot(j.vx,j.vy)||1,br=j.br,nx=-j.vx/sp,ny=-j.vy/sp;
+  if(o.fileModel){o.fileModel.rotation.x+=0.35;o.fileModel.rotation.z+=0.21;}
+  o.halo.scale.setScalar(PDEF.erock.r*S3*(br?9:7.5));
+  for(let i=0;i<(br?3:2);i++){const t=i/(br?3:2),px=x+nx*sp*0.012*(i+Math.random()),py=y+ny*sp*0.012*(i+Math.random());
+    PARTS.push({x:px,y:py,h:H-0.05+rnd(-0.12,0.12),vx:nx*60+rnd(-35,35),vy:ny*60+rnd(-35,35),vh:rnd(-0.2,0.8),life:rnd(0.35,0.6),max:0.6,col:i?ECOL.dust:'#d9c3a0',size:rnd(2.6,4.2)*(br?1.25:1),g:-0.2,drag:2.6,smoke:true,grow:1.4});}
+  PARTS.push({x,y,h:H,vx:nx*40,vy:ny*40,vh:0,life:0.12,max:0.12,col:'#fff0c8',size:br?3:2.2,g:0});
+  if(Math.random()<(br?0.7:0.5))PARTS.push({x:x+nx*sp*0.01,y:y+ny*sp*0.01,h:H+rnd(-0.1,0.1),vx:nx*90+rnd(-70,70),vy:ny*90+rnd(-70,70),vh:rnd(0,2.2),life:rnd(0.3,0.5),max:0.5,col:'#7a6446',size:rnd(0.9,1.5),g:9,drag:1,sh:3,rot:rnd(0,6.28),vr:rnd(-9,9)});}
 function earthProjMesh(o,t,left=false){let m;
   if(t==='eslab'){m=makeSlab(true);}
   else if(t==='ekr'){m=eIsleMesh(7,1);m.scale.setScalar(1);}   // kick rock (user 2026-11-24): small smooth isle-shaped rock, no points
@@ -783,8 +791,19 @@ CANIM.islecast={d:0.9,st:0,tr:[0.12,0.2],tm:[0.2,0.5],k:[[0.11,-0.5,-0.3,0.5,0.0
   j:[[0.11,0.5,0.4,1.0,-0.35,0.18,0.14,-0.14],[0.17,0.75,0.6,0.5,-0.55,0.1,0.22,-0.22],[0.5,0.85,0.7,0.55,-0.6,0.08,0.22,-0.22],[0.6,0.2,0.15,0.4,-0.25,0.15,0.14,-0.14],[1,0.12,0.1,0.45,-0.2,0.12,0.12,-0.12]]};
 SKANIM.terraisle='islecast';
 // Earth BA throw (user 2026-11-24): quick wand flick toward the aim — tiny wind-up, accelerating snap, short follow-through
-CANIM.erockthrow={d:0.42,st:0,tr:[0.25,0.6],k:[[0.16,-2.5,-0.3,0.45,-0.06,-1.25,0.3,0.05,-0.03,'s'],[0.3,-1.5,-0.05,-0.35,0.2,-0.45,0.55,-0.06,-0.08,'i'],[0.55,-0.95,0.1,-0.45,0.15,-0.35,0.5,-0.05,-0.06,'o'],[1,-0.55,-0.35,0.05,0.02,-0.45,0.35,0,-0.02,'s']]};   // v2 (user 2026-12-07): overhand throw — rock pulled into the raised hand (0.12 s), whip + body twist on the release, follow-through, settle
+CANIM.erockthrow={d:0.42,st:0,tr:[0.25,0.6],k:[[0.16,-2.5,-0.3,0.45,-0.06,-1.25,0.3,0.05,-0.03,'s'],[0.3,-1.5,-0.05,-0.35,0.2,-0.45,0.55,-0.06,-0.08,'i'],[0.55,-0.95,0.1,-0.45,0.15,-0.35,0.5,-0.05,-0.06,'o'],[1,-0.55,-0.35,0.05,0.02,-0.45,0.35,0,-0.02,'s']],
+  j:[[0.16,0.45,0.4,0.9,-0.15,0.1,0.2,-0.2],[0.3,0.35,0.5,0.6,0.2,-0.5,0.22,-0.22],[0.55,0.3,0.45,0.5,0.2,-0.4,0.2,-0.2],[1,0.15,0.12,0.5,-0.05,0.05,0.12,-0.12]]};   // v2 (user 2026-12-07): overhand throw — rock pulled into the raised hand (0.12 s), whip + body twist on the release, follow-through, settle
 SKANIM.erockthrow='erockthrow';
+// Earth right click (user 2026-12-08): 3 rocks ONE BY ONE, alternating overhand throws (right, left, right) matching host EROCK.fan (lead 0.2 s, gap 0.17 s).
+// Each throw = cock the arm overhead with the shoulders turned away + knees bent → whip across (twist flips to the other side, 'o' overshoot, front foot steps) → next throw cocks while this one releases.
+// The twist swings side to side through all throws; after the last one: follow-through overshoot, then settle. [R.x,R.z,twist,lean,L.x,L.z,tilt,dip] + legs [kneeR,kneeL,elbowL,thighR,thighL,spR,spL]
+(function(){const F=EROCK.fan,cR=[-2.5,-0.3,0.45,-0.06,-0.45,0.55,0.05,-0.03],rR=[-1.0,-0.1,-0.35,0.12,-0.45,0.55,-0.06,-0.08],cL=[-0.45,-0.35,-0.45,-0.06,-2.5,0.3,-0.05,-0.03],rL=[-0.45,-0.35,0.35,0.12,-1.0,0.1,0.06,-0.08],
+    jcR=[0.45,0.4,0.9,-0.15,0.1,0.2,-0.2],jrR=[0.35,0.5,0.6,0.2,-0.5,0.22,-0.22],jcL=[0.4,0.45,0.5,-0.1,0.15,0.2,-0.2],jrL=[0.5,0.35,0.4,-0.5,0.2,0.22,-0.22],jRest=[0.15,0.12,0.5,-0.05,0.05,0.12,-0.12];
+  for(let n=1;n<=F.n;n++){const T=i=>F.lead+i*F.gap,d=T(n-1)+0.5,k=[],j=[],add=(t,P,J,e)=>{k.push([t/d,...P,e]);j.push([t/d,...J]);};
+    for(let i=0;i<n;i++){const L=i%2;add(i?T(i-1)+0.075:0.1,L?cL:cR,L?jcL:jcR,'s');add(T(i),L?rL:rR,L?jrL:jrR,'o');}
+    const L=(n-1)%2,ft=L?[-0.45,-0.35,0.5,0.18,-0.75,0.0,0.08,-0.11]:[-0.75,0.0,-0.5,0.18,-0.45,0.55,-0.08,-0.11];
+    add(T(n-1)+0.12,ft,L?jrL:jrR,'o');add(d,[-0.55,-0.35,0.05,0.02,-0.45,0.35,0,-0.02],jRest,'s');
+    CANIM['erfan'+n]={d,st:0,tr:[0.1/d,(T(n-1)+0.1)/d],k,j};SKANIM['erfan'+n]='erfan'+n;}})();
 // Earth right click (user 2026-12-02): the free (left) hand pushes forward — 3 different pushes, used in turn. Each: cock the
 // arm back with the elbow bent and the left shoulder turned away → accelerating push, arm straightens, left shoulder leads →
 // short hold → settle. Legs: staggered stance, left foot lunges forward on the push (user: not both knees dipping
@@ -820,7 +839,17 @@ function eReloadFx(o,p,dt){const R=EV.rl.get(p.id);if(!R)return;R.t+=dt;const t=
     R.fist.scale.setScalar(0.75*s);R.fist.rotation.set(u*3,u*2,0);R.fist.material.opacity=Math.min(1,s*1.5);
     if(u>0.4&&!R.crum){R.crum=1;eChunks(H.x,H.y,H.h,4,90,3,0.08);}}}
 // Stone Barrage cast: v1 (2026-11-24) two-hand thrust + tremble → v2 (2026-12-07) alternating punches, one rock per fist
-CANIM.stonebarrage={d:0.95,st:0,tr:null,k:[[0.1,-0.9,-0.35,0.3,0,-0.9,0.45,0,-0.08,'s'],[0.16,-1.65,-0.05,-0.3,0.16,-0.8,0.45,-0.04,-0.1,'i'],[0.25,-0.85,-0.3,0.3,0.14,-1.65,0.08,0.04,-0.1,'i'],[0.34,-1.65,-0.05,-0.3,0.16,-0.8,0.45,-0.04,-0.1,'i'],[0.43,-0.85,-0.3,0.3,0.14,-1.65,0.08,0.04,-0.1,'i'],[0.52,-1.65,-0.05,-0.25,0.16,-0.8,0.45,-0.04,-0.1,'i'],[0.75,-1.2,-0.15,-0.1,0.08,-1.0,0.35,0,-0.05,'o'],[1,-0.55,-0.35,0,0.02,-0.45,0.35,0,0,'s']]};   // v2 (user 2026-12-07): rapid punches right/left in turn, body rocks with each, rocks fly from the ring into each fist
+// v3 (user 2026-12-08, much stronger): deep crouch + both fists drawn back (0.14 s, the host fires the first rock then) → flurry of alternating punches
+// every 0.06 s (one rock per punch, body braced wide, shoulders rock side to side, lean into it) → both fists slam forward with overshoot on the last rock → recoil, settle
+(function(){const gap=BARRAGE.v.gap,t0=0.14,N=9,d=1.15,k=[],j=[],add=(t,P,J,e)=>{k.push([t/d,...P,e]);j.push([t/d,...J]);};
+  add(0.1,[0.4,-0.25,0,-0.2,0.4,0.25,0,-0.16],[0.8,0.8,0.5,0.1,0.15,0.3,-0.3],'s');   // crouch, fists back, lean back
+  for(let q=0;q<N;q++){const L=q%2,t=t0+q*gap;   // q even = right fist, odd = left (host: B.left%2 alternate)
+    add(t,L?[-0.35,-0.3,0.22,0.2,-1.65,0.05,0.04,-0.12]:[-1.65,-0.05,-0.22,0.2,-0.35,0.5,-0.04,-0.12],L?[0.55,0.6,0.5,-0.4,-0.1,0.28,-0.28]:[0.6,0.55,0.5,-0.1,-0.4,0.28,-0.28],'i');}
+  const tl=t0+(N-1)*gap;
+  add(tl+0.07,[-1.9,-0.1,0,0.32,-1.9,0.15,0,-0.2],[0.6,0.6,0.4,-0.35,-0.35,0.3,-0.3],'o');   // both fists slam forward, body overshoots
+  add(tl+0.2,[-1.4,-0.15,0.05,0.24,-1.3,0.2,0,-0.15],[0.5,0.5,0.45,-0.3,-0.3,0.26,-0.26],'s');
+  add(d,[-0.55,-0.35,0,0.02,-0.45,0.35,0,0],[0.15,0.12,0.5,-0.05,0.05,0.12,-0.12],'s');
+  CANIM.stonebarrage={d,st:0,tr:null,nc:1,k,j};})();
 SKANIM.stonebarrage='stonebarrage';
 // Shift kick (user 2026-11-24): tuck in the air, body tilts back, right leg kicks the rock out, flies back still tilted,
 // straightens to almost upright as it lands. [u,kR,kL,elbowL,thighR,thighL,spR,spL] joint keys drive the legs.
@@ -1137,12 +1166,23 @@ function earthEfx(ev){
     case 'elaunch':{dfCracks(x,y,0.06,50,'#a98a62',1);eChunks(x,y,0.2,12,220,10,0.24);burst(x,y,ECOL.dust,20,240,0.5,3.2,{h:0.2,vh:[3,9],g:7});ring(x,y,'#e3c690',50,0.3,0.15);
       {const g=rockMesh(0.9,2.2,0.9,0.12,3,eTMat('cliff','#c9b394'));g.position.copy(eW(x,y,-2.2));scene.add(g);eAnim({g,life:0.9,fn(a){const t=a.t;const u=Math.min(1,t/0.18);g.position.y=GY(x,y)+(t<0.18?-2.2+2.6*u*u:t<0.5?0.4:0.4-2.8*((t-0.5)/0.4));}});}
       if(near)snd('boom',{x,y,vol:0.5});shake(0.3);return true;}
-    case 'erockthrow':{eRockToHand(ev,ev.lh?'hand_L':'hand_R',1,ev.b?0.06:EROCK.pull);if(near)snd('whoosh',{x,y,vol:0.35});return true;}   // b = barrage (fast, no pull delay)
-    case 'erockfan':{eRockToHand(ev,'hand_L',ev.c||3,EROCK.pull);if(near)snd('whoosh',{x,y,vol:0.45});const c=Math.cos(ev.a||0),sn=Math.sin(ev.a||0);burst(x-c*8,y-sn*8,ECOL.dust,6,110,0.35,2.4,{h:H+1.5,vh:[-0.5,1],g:1});
-      FX.flashSprite(x+c*22,y+sn*22,H+1.35,'#ffe6b0',0.12,0.9,0.1,1.4);if(mine)shake(0.08);return true;}
+    case 'erockthrow':{eRockToHand(ev,ev.lh?'hand_L':'hand_R',1,ev.b?0.06:ev.d||EROCK.pull);if(near)snd('whoosh',{x,y,vol:ev.b?0.5:0.35});
+      if(ev.b){const a=ev.a||0,c=Math.cos(a),sn=Math.sin(a),sd=ev.lh?-9:9,mx=x+c*24-sn*sd,my=y+sn*24+c*sd;   // barrage: muzzle flash + dust jet at the fist
+        FX.flashSprite(mx,my,H+1.45,'#ffe6b0',0.22,0.9,0.06,1.4);FX.flashSprite(mx,my,H+1.45,'#ffa040',0.28,1.4,0.1,1.2);
+        burst(mx,my,ECOL.dust,4,150,0.35,2.2,{h:H+1.4,a,spread:0.7,vh:[-0.5,1],g:1});burst(mx,my,ECOL.glow,2,190,0.16,1.3,{h:H+1.45,a,spread:0.4,vh:[-0.3,0.5],g:0});if(mine)shake(0.1);}
+      return true;}   // b = barrage (fast, no pull delay)
+    case 'erockfan':{if(near)snd('whoosh',{x,y,vol:0.4});const c=Math.cos(ev.a||0),sn=Math.sin(ev.a||0);burst(x-c*8,y-sn*8,ECOL.dust,5,110,0.35,2.4,{h:H+0.2,vh:[0,1.5],g:2});return true;}   // right click start: little dust at the feet, the rocks follow one by one (erockthrow)
     case 'erreload':{EV.rl.set(ev.id,{t:0});ring(x,y,'#e3c690',60,0.45,Math.max(0.1,H));dfCracks(x,y,0.06,40,'#a98a62',0.5);if(near)snd('buff',{x,y,vol:0.4});return true;}
-    case 'erockbar':{if(near)snd('buff',{x,y,vol:0.4});burst(x,y,ECOL.dust,8,120,0.4,2.2,{h:1.4,vh:[0,2],g:2});return true;}
-    case 'erockboom':{burst(x,y,ECOL.dust,10,170,0.4,2.6,{h:Math.max(0.2,H),vh:[1,3],g:6});eChunks(x,y,Math.max(0.2,H),5,170,6,0.16);ring(x,y,'#e3c690',34,0.25,Math.max(0.15,H));if(H<0.6)dfCracks(x,y,0.06,26,'#a98a62',0.6);if(near)snd('boom',{x,y,vol:0.35});return true;}
+    case 'erockbar':{if(near){snd('boom',{x,y,vol:0.55});snd('buff',{x,y,vol:0.4});}   // Stone Barrage cast: stomp — ring, cracks, dust + chunks at the feet
+      later(0.1,()=>{ring(x,y,'#a8844c',52,0.4,Math.max(0.12,H+0.1));dfCracks(x,y,0.06,62,'#80643a',1.0);
+        burst(x,y,ECOL.dust,16,240,0.5,3,{h:Math.max(0.2,H+0.1),vh:[1,4.5],g:6});eChunks(x,y,Math.max(0.2,H+0.1),7,230,7,0.2);if(mine)shake(0.5);});return true;}
+    case 'erockboom':{const hh=Math.max(0.2,H),B=ev.b;
+      if(B){   // Stone Barrage hit: much bigger — small flash, shock rings, dust, chunks, cracks, small shake (kept soft: 9 of these overlap)
+        FX.flashSprite(x,y,hh+0.2,'#ffc870',0.2,1.5,0.1,1.2);
+        burst(x,y,ECOL.dust,14,280,0.55,3.4,{h:hh,vh:[1.5,5],g:6});burst(x,y,ECOL.glow,5,300,0.2,1.5,{h:hh,vh:[0,3],g:3,c2:'#ff8a3a'});eChunks(x,y,hh,9,300,7,0.24);
+        if(Math.random()<0.4)ring(x,y,'#a8844c',46,0.3,hh);if(H<0.8&&Math.random()<0.4)dfCracks(x,y,0.06,52,'#80643a',1.2);
+        const D=me?Math.hypot(x-me.x,y-me.y):1e9;shake(D<260?0.28:D<600?0.14:0);if(near)snd('boom',{x,y,vol:0.6});return true;}
+      burst(x,y,ECOL.dust,12,190,0.45,2.8,{h:hh,vh:[1,3.5],g:6});burst(x,y,ECOL.glow,3,200,0.16,1.3,{h:hh,vh:[0,2],g:3});eChunks(x,y,hh,6,190,6,0.17);ring(x,y,'#e3c690',38,0.25,hh);if(H<0.6)dfCracks(x,y,0.06,30,'#a98a62',0.7);if(near)snd('boom',{x,y,vol:0.4});return true;}
     case 'eislecall':EV.icall.push({t:0,x,y,a:ev.a,id:ev.id});if(near)snd('buff',{x,y,vol:0.5});return true;   // Terra Isle: Stand punch
     case 'eisleup':{shake(0.4);if(near)snd('boom',ev);burst(x,y,ECOL.dust,24,260,0.5,3.4,{h:0.3,vh:[2,7],g:7});eChunks(x,y,0.3,10,240,9,0.24);for(let i=0;i<5;i++)smoke(x+rnd(-60,60),y+rnd(-60,60),0.3,2,ECOL.dust,0.7,8,50);return true;}
     case 'erampcall':EV.rcall.push({t:0,x,y,a:ev.a,seed:ev.n,id:ev.id,holo:eRampHolo(ev.n),up:false});if(near)snd('buff',{x,y,vol:0.5});return true;   // Rampart: Stand rises and starts heaving the ground

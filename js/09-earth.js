@@ -15,7 +15,7 @@ PATHS[EARTH].vn={sh:'โล่ Stand • HP',shDelay:'โล่ • เริ่
   cbHold:'หมัดชาร์จ • กดค้างกี่วิเริ่มชาร์จ',cbCharge:'หมัดชาร์จ • ชาร์จ (วิ)',cbDmg:'หมัดชาร์จ • ดาเมจตรง',cbR:'เศษหมัดชาร์จ • ระยะ',cbShardDmg:'เศษหมัดชาร์จ • ดาเมจต่อเป้า',cbStun:'หมัดชาร์จ • สตัน (วิ)',cbCd:'หมัดชาร์จ • คูลดาวน์ (วิ)',cbSlow:'หมัดชาร์จ • ความเร็วเดินตอนชาร์จ (เท่า)',
   rampT:'Rampage • วิ่งนาน (วิ)',rampSp:'Rampage • ความเร็ว',rampDmg:'Rampage • ชนดาเมจ',rampStun:'Rampage • ชนสตัน (วิ)',rampKnock:'Rampage • ชนกระเด็น',rampCd:'Rampage • คูลดาวน์ (วิ)',slamR:'Rampage จบ • รัศมีทุบ',slamDmg:'Rampage จบ • ดาเมจ',slamStun:'Rampage จบ • สตัน (วิ)',
   boostDist:'Rock Boost • ระยะ',boostR:'Rock Boost • รัศมีผลัก',boostKnock:'Rock Boost • แรงผลัก',boostCd:'Rock Boost • คูลดาวน์ (วิ)',env:'ทุกสกิล • ตัวคูณพังบ้าน/ของ'};
-Object.assign(PDEF,{esrock:{spd:1100,r:30,dmg:30,life:0.6,col:'#c9a36a'},erock:{spd:2600,r:9,dmg:15,life:0.3,col:'#c9a36a'},ekr:{spd:1800,r:20,dmg:20,life:0.3,col:'#c9a36a'},eslab:{spd:1800,r:24,dmg:25,life:0.39,col:'#d8b47a'}});
+Object.assign(PDEF,{esrock:{spd:1100,r:30,dmg:30,life:0.6,col:'#c9a36a'},erock:{spd:3640,r:9,dmg:15,life:0.16,col:'#c9a36a'},ekr:{spd:1800,r:20,dmg:20,life:0.3,col:'#c9a36a'},eslab:{spd:1800,r:24,dmg:25,life:0.39,col:'#d8b47a'}});
 Object.assign(PDEF,{
   efist:{spd:1150,r:13,col:'#b69160'},
   efistc:{spd:1380,r:27,col:'#d2a970'},
@@ -88,45 +88,54 @@ function earthSpd(p){return p.aug?AUGER.v.slow:p.ecb?ERV.cbSlow:p.wr?(p.wr.ph===
 function earthShHit(p,amt){p.ehp=(p.ehp===undefined?ERV.sh:p.ehp)-amt;p.shBlk=(p.shBlk|0)+1;if(p.ehp<=0)earthBreak(p);else p.shieldE=p.ehp/ERV.sh*100;}
 function earthBreak(p){p.ehp=0;p.stdB=ERV.standOff;p.shieldOn=false;p.shieldE=0;p.crush=null;if(p.ecb){p.ecb=null;emit({k:'efx',z:'ecboff',x:p.x,y:p.y,h:p.z,id:p.id});}if(p.tec)p.tec.ok=false;if(p.ramp)earthRampEnd(p,true);
   emit({k:'efx',z:'estdbreak',x:p.x,y:p.y,h:p.z+1.3,id:p.id});}
-function earthReset(p){p.esl=null;p.esm=null;p.erRl=0;p.erk=EROCK.max;p.erBar=null;p.ehp=ERV.sh;p.stdB=0;p.eShT=0;p.epn=null;p.esb=null;p.aug=null;p.ramp=null;p.crush=null;p.ecb=null;p.ecbCd=0;p.eHold=0;p.mudT=0;p.eRamp=null;p.esurf=null;p.eFlip=0;p.eLand=0;if(p.wr)earthWrathEnd(p);}
+function earthReset(p){p.esl=null;p.esm=null;p.erRl=0;p.erk=EROCK.max;p.erBar=null;p.erSeq=null;p.erRlAt=0;p.ehp=ERV.sh;p.stdB=0;p.eShT=0;p.epn=null;p.esb=null;p.aug=null;p.ramp=null;p.crush=null;p.ecb=null;p.ecbCd=0;p.eHold=0;p.mudT=0;p.eRamp=null;p.esurf=null;p.eFlip=0;p.eLand=0;if(p.wr)earthWrathEnd(p);}
 
 // ---------- ท่าพื้นฐาน (คลิกซ้าย) ----------
 // BA (user 2026-11-24): no Stand. A ring of rocks floats behind the back; each shot throws one (splash), the ring refills
 // one rock at a time. Hold = keep throwing every `rate` s while rocks last. No charged attack any more.
 // user 2026-12-02: 9 rocks • not shooting = +1 rock every `regen` s • ring empty = reload (open-hand pull-up) refills all in `reload` s,
-// can walk/Dash/cast meanwhile but not throw • right click = fan of 3 rocks (inaccurate) from the ring, 15 each, no ragdoll
-const EROCK={max:9,rate:0.5,regen:0.5,reload:1.5,splash:34,dmg:15,pull:0.12,fan:{n:3,cd:0.75,spread:0.018,jit:0,side:5}};   // pull: rock flies from the ring into the hand first, then leaves the hand (user 2026-12-07: rocks out of the back read confusing) • fan = tight straight volley (user: right click much more accurate)
+// can walk/Dash/cast meanwhile but not throw • right click = 3 rocks thrown ONE BY ONE (alternate hands, small random spread), 15 each, cd 1.125 s (user 2026-12-08) • rock speed 3640 / life 0.16 s = range ~580 px (was 2600 / 0.3 s = 780)
+const EROCK={max:9,rate:0.5,regen:0.5,reload:1.5,splash:34,dmg:15,pull:0.12,fan:{n:3,cd:1.125,gap:0.17,lead:0.2,spread:0.045,vjit:1.0,side:18}};   // pull: rock flies from the ring into the hand first, then leaves the hand (user 2026-12-07: rocks out of the back read confusing) • fan = tight straight volley (user: right click much more accurate)
 function earthRockTick(p,dt){if(p.erk===undefined)p.erk=EROCK.max;
+  if(p.erRlAt){if(G.time<p.erRlAt)return;p.erRlAt=0;p.erRl=EROCK.reload;emit({k:'efx',z:'erreload',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});emit({k:'sk',id:p.id,s:'erreload'});}   // reload starts after the last throw animation
   if(p.erRl>0){p.erRl-=dt;p.erk=p.erRl<=0?EROCK.max:EROCK.max*(1-p.erRl/EROCK.reload);if(p.erRl<=0){p.erRl=0;p.erRlEnd=G.time+0.3;}return;}   // reload fills the ring gradually • then 0.3 s for the fist-to-chest pull
   if(p.erk>=EROCK.max||p.erBar)return;const fast=p.erkFast>G.time;
   if(fast||G.time-(p.erkShot??-9)>=EROCK.regen)p.erk=Math.min(EROCK.max,p.erk+dt/(fast?BARRAGE.v.refill/EROCK.max:EROCK.regen));}
-function earthRockUsed(p){p.erkShot=G.time;if(p.erk<1){p.erk=0;p.erRl=EROCK.reload;emit({k:'efx',z:'erreload',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});emit({k:'sk',id:p.id,s:'erreload'});}}
-// right click: the free hand pushes forward (3 poses in turn) and up to 3 rocks fly out of the ring behind the back in a loose fan
-function earthRockFan(p,setCd){const F=EROCK.fan,n=Math.min(F.n,Math.floor(p.erk)),a=p.ang,c=Math.cos(a),s=Math.sin(a),pose=p.erPush=((p.erPush|0)+1)%3;
-  p.erk-=n;p.erRc=G.time+F.cd;setCd('basic',EROCK.rate);p.erPend={t:G.time+EROCK.pull,n,fan:1};
-  emit({k:'efx',z:'erockfan',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(a*100)/100,n:pose,c:n,id:p.id});emit({k:'sk',id:p.id,s:'erpush'+pose});
-  earthRockUsed(p);}
-// pending throw (after the ring → hand pull): BA = 1 rock from the right hand • fan = n rocks side by side from the free (left) hand, straight at the crosshair
+function earthRockUsed(p,delay){p.erkShot=G.time;if(p.erk<1){p.erk=0;p.erRlAt=G.time+(delay||0);}}   // delay = let the throw animation finish before the reload pose
+// aim a rock from its spawn point at the crosshair point (+ jitter angle / vertical)
+function earthRockAim(p,pr,jit,vj){const I=p.inp,SP=Math.hypot(pr.vx,pr.vy);let A=Math.atan2(pr.vy,pr.vx);
+  if(I&&typeof I.ah==='number'&&!p.bot){A=Math.atan2(I.ay-pr.y,I.ax-pr.x);const dd=Math.max(60,Math.hypot(I.ax-pr.x,I.ay-pr.y)),m=Math.max(30,SP/5);pr.vh=clamp((I.ah-pr.h)/(dd/SP),-m,m);}
+  A+=jit||0;pr.vx=Math.cos(A)*SP;pr.vy=Math.sin(A)*SP;pr.vh+=vj||0;}
+// right click: 3 rocks leave the ring one after another (alternating hands, whole-body throw each), small random spread
+function earthRockFan(p,setCd){const F=EROCK.fan,n=Math.min(F.n,Math.floor(p.erk)),a=p.ang;
+  p.erSeq={n,s:0,pu:0,re:0,h:0};p.erRc=G.time+F.cd;setCd('basic',F.lead+(n-1)*F.gap+0.2);
+  emit({k:'efx',z:'erockfan',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(a*100)/100,c:n,id:p.id});emit({k:'sk',id:p.id,s:'erfan'+n});}
+function earthRockSeq(p,dt){const Q=p.erSeq;if(!Q)return;if(!p.alive||p.downed){p.erSeq=null;return;}
+  const F=EROCK.fan;Q.s+=dt;
+  while(Q.pu<Q.n&&Q.s>=F.lead+Q.pu*F.gap-F.pull){const lh=Q.pu%2;Q.pu++;p.erk=Math.max(0,p.erk-1);p.erkShot=G.time;
+    emit({k:'efx',z:'erockthrow',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n:Math.floor(p.erk),lh,d:F.pull,id:p.id});}
+  while(Q.re<Q.n&&Q.s>=F.lead+Q.re*F.gap){const lh=Q.re%2,rx=-Math.sin(p.ang),ry=Math.cos(p.ang);Q.re++;
+    const pr=shoot(p,'erock',{sp:'erockb',hand:1,quiet:1});
+    if(pr){if(lh){pr.x-=rx*F.side;pr.y-=ry*F.side;}earthRockAim(p,pr,(Math.random()*2-1)*F.spread,(Math.random()*2-1)*F.vjit);}}
+  if(Q.re>=Q.n){p.erSeq=null;earthRockUsed(p,0.55);}}
+// pending throw (after the ring → hand pull): BA = 1 rock from the right hand
 function earthRockRelease(p){const P=p.erPend;if(!P||G.time<P.t)return;p.erPend=null;if(!p.alive||p.downed)return;
-  const F=EROCK.fan,a=p.ang,rx=-Math.sin(a),ry=Math.cos(a);
-  for(let i=0;i<P.n;i++){const side=P.n===1?0:i/(P.n-1)*2-1,pr=shoot(p,'erock',{sp:'erockb',hand:1,quiet:P.fan||i?1:0});if(!pr)continue;
-    if(P.fan){const off=side*F.spread+(Math.random()-0.5)*2*F.jit,cc=Math.cos(off),sn=Math.sin(off),vx=pr.vx;pr.vx=vx*cc-pr.vy*sn;pr.vy=vx*sn+pr.vy*cc;
-      pr.x+=rx*(-18+side*F.side);pr.y+=ry*(-18+side*F.side);}}}   // left hand = 18 px left of the right-hand spawn
+  for(let i=0;i<P.n;i++)shoot(p,'erock',{sp:'erockb',hand:1,quiet:i?1:0});}
 function earthRockSplash(pr){if(pr.splashed)return;pr.splashed=1;const o=G.players[pr.owner];if(!o)return;
   for(const t of foesIn(o.team,pr.x,pr.y,EROCK.splash,pr.h+3,pr.h-3)){const z=t.isE?(t.h||0):(t.z||0);if(Math.abs(z+1-pr.h)<2.6&&aoeHit(o,t,EROCK.dmg))earthStoneHit(t);}
   damageEnv(pr.x,pr.y,EROCK.splash,6*ERV.env,pr.owner,'rock',Math.max(0.3,pr.h));
-  emit({k:'efx',z:'erockboom',x:Math.round(pr.x),y:Math.round(pr.y),h:Math.round(pr.h*10)/10});}
+  emit({k:'efx',z:'erockboom',x:Math.round(pr.x),y:Math.round(pr.y),h:Math.round(pr.h*10)/10,b:pr.bar?1:0,a:Math.round(Math.atan2(pr.vy,pr.vx)*100)/100});}
 SPELLS.erockb={hit(pr){earthRockSplash(pr);}};
 function earthBasic(p,inp,dt,setCd){
-  const prev=p.eFirePrv;p.eFirePrv=inp.fire;earthRockTick(p,dt);earthBarrageTick(p,dt);earthRockRelease(p);if(p.esurf||p.erBar||p.esm||p.esmPost>G.time)return;
+  const prev=p.eFirePrv;p.eFirePrv=inp.fire;earthRockTick(p,dt);earthBarrageTick(p,dt);earthRockRelease(p);earthRockSeq(p,dt);if(p.esurf||p.erBar||p.esm||p.esmPost>G.time)return;
   if(p.rmpAim){p.eRcLock=1;return;}if(p.rmpNoFire){if(inp.fire)return;p.rmpNoFire=0;}   // Rampart placing click must not punch
   if(p.eRcLock&&!inp.sh)p.eRcLock=0;   // right click that cancelled Rampart must be released first
   if(p.aug||p.ramp||p.ecb)return;
   if(p.wr){if(p.wr.ph==='aim'&&p.wr.t>=WRATH_READY_T&&inp.fire&&!prev)earthPillarThrow(p);return;}
-  if(p.erRl>0||p.erRlEnd>G.time)return;   // reloading (and the fist pull right after): no throwing
+  if(p.erRl>0||p.erRlEnd>G.time||p.erRlAt||p.erSeq)return;   // reloading (and the fist pull right after): no throwing
   if(inp.sh&&!p.eRcLock&&p.cd.basic<=0&&!(p.erRc>G.time)&&p.erk>=1){earthRockFan(p,setCd);return;}
   if(inp.fire&&p.cd.basic<=0&&p.erk>=1){p.erk-=1;const slot=Math.floor(p.erk);p.erPend={t:G.time+EROCK.pull,n:1};setCd('basic',EROCK.rate);
-    emit({k:'efx',z:'erockthrow',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n:slot,id:p.id});emit({k:'sk',id:p.id,s:'erockthrow'});earthRockUsed(p);}
+    emit({k:'efx',z:'erockthrow',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n:slot,id:p.id});emit({k:'sk',id:p.id,s:'erockthrow'});earthRockUsed(p,0.45);}
   return;
   // (old Stand punch / charged slam below kept dormant)
   // มี Stand: แตะ (ปล่อยก่อน 0.25 วิ) = หมัด Stand • ค้าง 0.25 วิ = เริ่มชาร์จทุบ (ถ้าคูลดาวน์ 6 วิ ยังไม่ครบ ปล่อยแลวเป็นหมัดปกติ)
@@ -256,18 +265,19 @@ function earthInCone(t,x,y,a,len,ang){const dx=t.x-x,dy=t.y-y,c=Math.cos(a),s=Ma
 // กำแพงหินคู่ขนานหน้าตัวเรา (ยาว 300 ห่างกัน 240 HP 200) • กดซ้ำก่อนคูลดาวน์ครบ = Crush (ง้าง 0.5 วิ) • ไม่กดทัน = กำแพงอยู่ต่อเป็นที่กำบังจนพัง/ร่ายคู่ใหม่
 // Tectonic Crush replaced by Stone Barrage (user 2026-11-24) — same SPELL_LIST slot; TECT stub keeps old crush code parsing
 const TECT={v:{len:300,gap:240,hp:200,crush2:80,crush1:40,push:1.0,slide:0.06,knock1:900,envUp:20,envCrush:40}};
-// ---------- สกิล 3: Stone Barrage — ปาหินทั้งวงหลังตัวออกไปรัว ๆ (ไม่ตรงเป้า 100% ส่ายนิด ๆ) แล้ววงเติมเต็มเร็วในไม่กี่วิ
-const BARRAGE=defSpell(EARTH,{id:'stonebarrage',v:{gap:0.045,spread:0.09,wob:1.6,refill:1.0},
+// ---------- สกิล 3: Stone Barrage — ปาหินทั้งวงหลังตัวออกไปรัว ๆ รวมเข้าจุดเล็ง (กระจายนิดเดียว) แล้ววงเติมเต็มเร็วในไม่กี่วิ
+// user 2026-12-08: much more accurate (spread 0.09 → 0.03, sway 1.6 → 0.5, rocks aimed from each hand at the crosshair point), rocks faster/shorter like BA, launch + impact far stronger (view: erockbar / erockthrow b / erockboom b)
+const BARRAGE=defSpell(EARTH,{id:'stonebarrage',v:{gap:0.06,spread:0.03,wob:0.5,refill:1.0},
   vn:{gap:'ห่างระหว่างก้อน (วิ)',spread:'กระจาย (เรเดียน)',wob:'ส่ายกลางอากาศ',refill:'เติมเต็มวงใน (วิ)'},
-  role:'finisher',n:'Stone Barrage',ic:'🪨',cd:9,d:'ปาหินทั้งวงหลังตัวออกไปรัว ๆ ตามจุดเล็ง (ส่ายนิด ๆ ไม่ตรงเป้าทุกก้อน) ก้อนละ 15 ระเบิดกระจาย • แล้ววงหินเติมเต็มใน ~1 วิ',
-  cast(p,S){if(p.aug||p.ramp||p.ecb||p.wr||p.erBar||p.esurf)return false;earthRockTick(p,0);p.erRl=0;const n=Math.max(1,Math.floor(p.erk||0));p.erBar={left:n,t:0};
-    emit({k:'efx',z:'erockbar',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n,id:p.id});}});
+  role:'finisher',n:'Stone Barrage',ic:'🪨',cd:9,d:'ปาหินทั้งวงหลังตัว (สูงสุด 9 ก้อน) ออกไปรัว ๆ ก้อนละ 0.06 วิ พุ่งรวมเข้าจุดเล็งแม่นขึ้น (กระจายแค่ ±1.7°) ก้อนละ 15 ระเบิดกระจายแรง ฝุ่น/เศษหิน/รอยร้าวที่พื้น ระยะ ~580 หน่วย (เร็ว 3640) • แล้ววงหินเติมเต็มใน ~1 วิ',
+  cast(p,S){if(p.aug||p.ramp||p.ecb||p.wr||p.erBar||p.esurf)return false;p.erSeq=null;p.erRlAt=0;earthRockTick(p,0);p.erRl=0;const n=Math.max(1,Math.floor(p.erk||0));p.erBar={left:n,t:0.14};   // t = short wind-up before the first rock
+    emit({k:'efx',z:'erockbar',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n,a:Math.round(p.ang*100)/100,id:p.id});}});
 function earthBarrageTick(p,dt){const B=p.erBar;if(!B)return;B.t-=dt;
-  if(B.left>0&&B.t<=0){B.t=BARRAGE.v.gap;B.left--;p.erk=Math.max(0,(p.erk||0)-1);const V=BARRAGE.v,off=(Math.random()-0.5)*2*V.spread;
-    const pr=shoot(p,'erock',{sp:'erockb',hand:1,quiet:1}),lh=B.left%2;   // alternate hands (CANIM.stonebarrage punches right/left in turn)
-    if(pr){const c=Math.cos(off),n=Math.sin(off),vx=pr.vx;pr.vx=vx*c-pr.vy*n;pr.vy=vx*n+pr.vy*c;pr.wob=V.wob*(0.6+0.8*Math.random());pr.wf=9+Math.random()*6;pr.wp=Math.random()*6.28;pr.vh+=(Math.random()-0.5)*3;
-      if(lh){const rx=-Math.sin(p.ang),ry=Math.cos(p.ang);pr.x-=rx*18;pr.y-=ry*18;}}
-    emit({k:'efx',z:'erockthrow',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n:Math.floor(p.erk),b:1,lh,id:p.id});}
+  if(B.left>0&&B.t<=0){B.t=BARRAGE.v.gap;B.left--;p.erk=Math.max(0,(p.erk||0)-1);const V=BARRAGE.v;
+    const pr=shoot(p,'erock',{sp:'erockb',hand:1,quiet:1,bar:1}),lh=B.left%2;   // alternate hands (CANIM.stonebarrage punches right/left in turn)
+    if(pr){if(lh){const rx=-Math.sin(p.ang),ry=Math.cos(p.ang);pr.x-=rx*18;pr.y-=ry*18;}
+      earthRockAim(p,pr,(Math.random()*2-1)*V.spread,(Math.random()-0.5)*1.0);pr.wob=V.wob*(0.6+0.8*Math.random());pr.wf=9+Math.random()*6;pr.wp=Math.random()*6.28;}
+    emit({k:'efx',z:'erockthrow',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n:Math.floor(p.erk),b:1,lh,a:Math.round(p.ang*100)/100,id:p.id});}
   if(B.left<=0){p.erBar=null;p.erkFast=G.time+BARRAGE.v.refill;}}
 function earthCrush(p){const T=p.tec;p.crush=null;if(!T)return;
   const W=T.ids.map(id=>(G.eso||[]).find(q=>q.id===id&&!q.dead)).filter(Boolean);if(!W.length){emit({k:'efx',z:'ecrushno',x:p.x,y:p.y,h:p.z+2,id:p.id});return;}
@@ -499,7 +509,7 @@ function earthSnapW(){return {ES:(G.eso||[]).map(w=>[w.id,{tec:0,pil:1,mound:2,d
   ED:(G.edust||[]).map(d=>[d.id,Math.round(d.x),Math.round(d.y),d.r,Math.round(d.t*10)/10,d.team,d.boom?1:0,d.boom?d.ids:0])};}
 
 // ท่าพื้นฐาน + โล่ + Dash ของสาย (PBASIC ต้องอยู่ช่องที่ 6 = ลำดับใน PATHS)
-PBASIC.push({id:'b_earth',type:'erock',n:'วงหินปา',d:'วงหิน 9 ก้อนลอยหลังตัว • คลิกซ้าย/ค้าง = ปาหินทีละก้อนทุก 0.5 วิ ระเบิดกระจาย 15 ดาเมจ (รัศมี ~1.7 ม.) • คลิกขวา = มือผลักไปหน้า หินจากวง 3 ก้อนพุ่งกระจาย (ไม่แม่น) ก้อนละ 15 • ไม่ยิง = หินเติมก้อนละ 0.5 วิ • หินหมด = กางมือดึงหินขึ้นมาใหม่เต็มวงใน 1.5 วิ (เดิน/Dash/ใช้สกิลได้ แต่ปาหินไม่ได้)',
+PBASIC.push({id:'b_earth',type:'erock',n:'วงหินปา',d:'วงหิน 9 ก้อนลอยหลังตัว • คลิกซ้าย/ค้าง = ปาหินทีละก้อนทุก 0.5 วิ ระเบิดกระจาย 15 ดาเมจ (รัศมี ~1.7 ม.) หินพุ่งเร็ว 3640 หางหินชัด ระยะ ~580 (เดิม 2600 / 780) • คลิกขวา = ปาหิน 3 ก้อน "ทีละก้อน" สลับมือขวา-ซ้าย ห่างก้อนละ 0.17 วิ กระจายนิด ๆ (ไม่แม่น 100%) ก้อนละ 15 คูลดาวน์ 1.125 วิ (เดิม 0.75) • ไม่ยิง = หินเติมก้อนละ 0.5 วิ • หินหมด = กางมือดึงหินขึ้นมาใหม่เต็มวงใน 1.5 วิ (เดิน/Dash/ใช้สกิลได้ แต่ปาหินไม่ได้)',
   shd:'ไม่มีโล่',
   dsd:'Shift บนพื้น (กดค้าง) = เสาหินดันตัวพุ่งขึ้นสูง ศัตรูรอบตัวกระเด็น คูลดาวน์ 8 วิ • Shift กลางอากาศ = เตะหินไปข้างหน้า 20 ดาเมจ ตัวเราถอยหลัง คูลดาวน์ 5 วิ',
   hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');},tick:earthBasic,dash:earthDash});

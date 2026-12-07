@@ -94,38 +94,38 @@ DARKP:2 DARK_V:6 DARK_BA:7 DARK_LONG_DASH:8 DARK_CHASE_FLOW:9 DARK_MAW:10 DARK_V
 ## js/09-dash2.js (59) — 
 DASH2:11 dash2:16 dash2End:51 rollProf:54 ROLL_MEAN:56 dash2Sp:57 dash2Snap:59
 
-## js/09-earth.js (506) — 
+## js/09-earth.js (516) — 
 EARTH:9 ERV:12
 §24 ตัวช่วย
 eOn:25 eStand:26 eNoStand:27 eSegD:29 eAdd:30 eCollide:32 eProjHit:53 eKill:56
 §58 ทุกเฟรมของผู้เล่นสายดิน (เรียกจาก updatePlayer หลังส่วนโล่)
 earthTick:59 earthSpd:86 earthShHit:88 earthBreak:89 earthReset:91
 §93 ท่าพื้นฐาน (คลิกซ้าย)
-EROCK:98 earthRockTick:99 earthRockUsed:103 earthRockFan:105 earthRockRelease:110 earthRockSplash:115 earthBasic:120 earthFistStart:136 earthCBStart:137 earthFistAim:138 earthFistFire:139 earthFistBreak:146
-§158 Dash: Stand Rampage / Rock Boost Escape
-EKICK:159 earthDash:161 earthRampEnd:196
-§201 สกิล 1: Stonebreaker
-earthStoneAim:202 STONEB:212
-§213 สกิล 1: Stone Mark — ชาร์จไม้สั้น ๆ แล้วยิงเส้นสเปลหัก ๆ ถึงทันที (ไม…
-SMARK:218 earthMarkFire:224 earthSpikeLineTick:228 earthStoneHit:237 earthStoneSnap:242
-§244 สกิล 2: Mud Swamp
-MUDS:246 earthInCone:252
-§255 สกิล 3: Tectonic Crush
-TECT:258
-§259 สกิล 3: Stone Barrage — ปาหินทั้งวงหลังตัวออกไปรัว ๆ (ไม่ตรงเป้า 100%…
-BARRAGE:260 earthBarrageTick:265 earthCrush:272
-§283 สกิล 4: Dust Burst
-DUSTB:285 ISLE:288
-§297 สกิล 4: Rock Surf (TDM rework, user 2026-12-04) — replaces Terra Isle…
-ESURF:300 earthSurfDir:309 earthSurfTick:313 earthSurfThrow:331 earthFlipTick:337 earthSurfEnd:340 earthIsleTick:344
-§354 สกิล 5: Terra Auger
-AUGER:357
-§358 สกิล 5: Rampart (ผู้ใช้ 2026-11-23 v2) — เลือกจุด (โฮโลแกรม) แล้วคลิก…
-RAMPART:360 earthRampAimUpd:365 earthRampAimTick:367 earthRampPlace:373 eAugAim:385 earthAugFire:386 earthMound:397
-§400 อัลติ: Wrath — ชาร์จบนพื้น หินดันผู้เล่นขึ้นฟ้า Stand ปาเสาลงจุดเล็ง
-WRATH_READY_T:401 WRATH_THROW_SWING_T:402 WRATH_DRAW_T:403 WRATH_HEAD:404 WRATH:405 earthWrathAim:411 earthWrathFlightAngles:412 earthPillarThrow:418 earthPillarImpact:424 earthWrathTick:432 earthWrathEnd:456 E_WRS:460 earthSpikeTick:461
-§467 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
-updateEarth:468 earthSnapP:482 earthSnapW:498
+EROCK:98 earthRockTick:99 earthRockUsed:104 earthRockAim:106 earthRockFan:110 earthRockSeq:113 earthRockRelease:122 earthRockSplash:124 earthBasic:129 earthFistStart:145 earthCBStart:146 earthFistAim:147 earthFistFire:148 earthFistBreak:155
+§167 Dash: Stand Rampage / Rock Boost Escape
+EKICK:168 earthDash:170 earthRampEnd:205
+§210 สกิล 1: Stonebreaker
+earthStoneAim:211 STONEB:221
+§222 สกิล 1: Stone Mark — ชาร์จไม้สั้น ๆ แล้วยิงเส้นสเปลหัก ๆ ถึงทันที (ไม…
+SMARK:227 earthMarkFire:233 earthSpikeLineTick:237 earthStoneHit:246 earthStoneSnap:251
+§253 สกิล 2: Mud Swamp
+MUDS:255 earthInCone:261
+§264 สกิล 3: Tectonic Crush
+TECT:267
+§268 สกิล 3: Stone Barrage — ปาหินทั้งวงหลังตัวออกไปรัว ๆ รวมเข้าจุดเล็ง (…
+BARRAGE:270 earthBarrageTick:275 earthCrush:282
+§293 สกิล 4: Dust Burst
+DUSTB:295 ISLE:298
+§307 สกิล 4: Rock Surf (TDM rework, user 2026-12-04) — replaces Terra Isle…
+ESURF:310 earthSurfDir:319 earthSurfTick:323 earthSurfThrow:341 earthFlipTick:347 earthSurfEnd:350 earthIsleTick:354
+§364 สกิล 5: Terra Auger
+AUGER:367
+§368 สกิล 5: Rampart (ผู้ใช้ 2026-11-23 v2) — เลือกจุด (โฮโลแกรม) แล้วคลิก…
+RAMPART:370 earthRampAimUpd:375 earthRampAimTick:377 earthRampPlace:383 eAugAim:395 earthAugFire:396 earthMound:407
+§410 อัลติ: Wrath — ชาร์จบนพื้น หินดันผู้เล่นขึ้นฟ้า Stand ปาเสาลงจุดเล็ง
+WRATH_READY_T:411 WRATH_THROW_SWING_T:412 WRATH_DRAW_T:413 WRATH_HEAD:414 WRATH:415 earthWrathAim:421 earthWrathFlightAngles:422 earthPillarThrow:428 earthPillarImpact:434 earthWrathTick:442 earthWrathEnd:466 E_WRS:470 earthSpikeTick:471
+§477 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
+updateEarth:478 earthSnapP:492 earthSnapW:508
 
 ## js/09-ledge.js (75) — 
 LEDGE:9 ledgeFind:11 ledgeTry:25 ledgePlace:37 ledgeLet:38 ledgeTick:40 _ldgE:73 _ldgS:74 ledgeSnap:75
@@ -679,7 +679,7 @@ WB:298 wbInit:299 wbBegin:309 wbEnd:310 fxWarpMake:311 fxWarpTick:324
 §332 ไฟ 3 มิติจากการจำลอง (ชั้น vol) — ไฟล์รูปแบบเดียวกับที่เพื่อน bake จา…
 FXVOL:335 fxVolLoad:336 fxVolTex:340 fxVolSet:343 fxVolReady:344 fxVolMake:345 fxVolTick:348 fxPreAssets:353 fxAssetsWait:355
 
-## js/47-earth-view.js (1450) — 
+## js/47-earth-view.js (1490) — 
 ECOL:9 EGUARD_BIG:14 EGUARD:14 EV:15 eW:16 EARTH_FIST_SCALE:17 eYaw:18
 §19 ลายผิว (วาดเองบน canvas: หิน/ทราย + รอยร้าว + ขอบบล็อกแบบ Roblox)
 ETEX:20 eTex:21 eFadeTex:35 eMat:37 eTMat:38 rockGeo:39 ROCKU:45 rockMesh:46 coneMesh:48 _eChunkM:50 eChunks:51
@@ -696,23 +696,23 @@ eSteelEnv:464 eHeatTex:469 EDR:474 eDrillGeo:475 makeDrill:481 drillHeat:488
 §490 เสายักษ์ (ref: designs/earth_ref/pillar_ref.png): เสาเหลี่ยมยาว ปลายห…
 ePillarVeins:491 makePillar:509
 §515 กระสุนหิน
-earthFistMat:517 makeEarthFist:521 eFistCrumble:537 earthProjMesh:560 SLAB:572 makeSlab:573 eSlabGeo:578 eSlabMats:589 slabCracks:656
-§659 สิ่งก่อสร้าง + ฝุ่น (เรียกจาก render loop)
-earthClear:660 eMergePartial:668 eMergeKids:673 eMakeSO:681
-§700 Rampart wall (user 2026-11-23 v2): fused rounded boulders, uneven top…
-ERAMP:701 eRng:702 _eBlkCol:706 eBlock:707 eRampGeo:724 eRampMats:741 eRampMesh:752 eRampHolo:756 eRampPlace:757 eRampTick:759
-§777 Terra Isle (user 2026-11-24, ref: floating island chunk): earthy top …
-_erv:807 _erv2:807 eReloadFx:808 ESTN:839 eCoatMat:840 eCoatMake:851 earthStoneVis:858 eStoneUpd:859 eStoneCrust:875 ERING:883 _erk:884 _erk2:884 eRockToHand:886 ERIN:893 eRingSlot:894 earthRockRing:895 EISLE:930 eIsleGeo:931 eIsleTint:951 eIsleMesh:953 eIsleTick:957 syncEarth:965 earthFog:1020 eMudScreen:1023 _eOlMat:1030 eOutlines:1032 _eCamT:1037 eAnim:1038 eDebris:1039 eWave:1041 eAirWave:1043 esbImpact:1046
-§1053 event "efx" ของสายดิน (เรียกจากต้น efxFX) — คืน true = จัดการแล้ว
-earthEfx:1054 eWindOut:1211 eAirCone:1217 eDrillFly:1219
-§1223 บึงโคลน (Mud Swamp + บึงจากเสาอัลติ): คลื่นกระเพื่อมจากกลางไปขอบ แล้ว…
-earthMudZone:1224 earthMudSink:1231
-§1232 HUD ใต้เป้าเล็ง
-ESM:1234 eSmooth:1235 ESF:1238 eShieldFx:1239 eChips:1244 eShieldSegs:1247 eShieldNum:1261 eShieldArc:1265 drawEarthHud:1278
-§1299 TDM rework (user 2026-12-04): Mud Cone + Rock Surf visuals
-ESURF_MUDB:1304 _eMudCG:1308 _eMudCM:1308 eMudCrest:1309 earthMudCone:1317 _sm:1359 eSurfFlip:1360 eSurfLand:1372 ESURFV:1381 eSurfRockGeo:1383 eSurfBoard:1393 eSurfView:1395
-§1418 Stone Mark v2 VFX (user 2026-12-07): spike line along the ground + bi…
-ESPK:1422 eSpikeGeo:1423 eSpikeMat:1426 eSpike:1427 eSpikeLineStart:1431 eSpikeLineEnd:1432 eSpikeBig:1433 _eWarmed:1440 eSpikeLines:1441
+earthFistMat:517 makeEarthFist:521 eFistCrumble:537 earthRockFly:561 earthProjMesh:568 SLAB:580 makeSlab:581 eSlabGeo:586 eSlabMats:597 slabCracks:664
+§667 สิ่งก่อสร้าง + ฝุ่น (เรียกจาก render loop)
+earthClear:668 eMergePartial:676 eMergeKids:681 eMakeSO:689
+§708 Rampart wall (user 2026-11-23 v2): fused rounded boulders, uneven top…
+ERAMP:709 eRng:710 _eBlkCol:714 eBlock:715 eRampGeo:732 eRampMats:749 eRampMesh:760 eRampHolo:764 eRampPlace:765 eRampTick:767
+§785 Terra Isle (user 2026-11-24, ref: floating island chunk): earthy top …
+_erv:826 _erv2:826 eReloadFx:827 ESTN:868 eCoatMat:869 eCoatMake:880 earthStoneVis:887 eStoneUpd:888 eStoneCrust:904 ERING:912 _erk:913 _erk2:913 eRockToHand:915 ERIN:922 eRingSlot:923 earthRockRing:924 EISLE:959 eIsleGeo:960 eIsleTint:980 eIsleMesh:982 eIsleTick:986 syncEarth:994 earthFog:1049 eMudScreen:1052 _eOlMat:1059 eOutlines:1061 _eCamT:1066 eAnim:1067 eDebris:1068 eWave:1070 eAirWave:1072 esbImpact:1075
+§1082 event "efx" ของสายดิน (เรียกจากต้น efxFX) — คืน true = จัดการแล้ว
+earthEfx:1083 eWindOut:1251 eAirCone:1257 eDrillFly:1259
+§1263 บึงโคลน (Mud Swamp + บึงจากเสาอัลติ): คลื่นกระเพื่อมจากกลางไปขอบ แล้ว…
+earthMudZone:1264 earthMudSink:1271
+§1272 HUD ใต้เป้าเล็ง
+ESM:1274 eSmooth:1275 ESF:1278 eShieldFx:1279 eChips:1284 eShieldSegs:1287 eShieldNum:1301 eShieldArc:1305 drawEarthHud:1318
+§1339 TDM rework (user 2026-12-04): Mud Cone + Rock Surf visuals
+ESURF_MUDB:1344 _eMudCG:1348 _eMudCM:1348 eMudCrest:1349 earthMudCone:1357 _sm:1399 eSurfFlip:1400 eSurfLand:1412 ESURFV:1421 eSurfRockGeo:1423 eSurfBoard:1433 eSurfView:1435
+§1458 Stone Mark v2 VFX (user 2026-12-07): spike line along the ground + bi…
+ESPK:1462 eSpikeGeo:1463 eSpikeMat:1466 eSpike:1467 eSpikeLineStart:1471 eSpikeLineEnd:1472 eSpikeBig:1473 _eWarmed:1480 eSpikeLines:1481
 
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
