@@ -51,7 +51,7 @@ function nkDispose(o){if(!o)return;if(o.parent)o.parent.remove(o);o.traverse(q=>
 function nkPlayerObj(id){return PM3.get(id);}
 // ---------- per-frame global tick (from js/20 next to stormOrbGlobalTick) ----------
 function nkGlobalTick(dt){NKV.t+=dt;
-  if(NKV.pre&&!NKV.warm&&fxMeshGeo(NK_TREE_MODEL)){NKV.warm=1;try{const T=nkTreeMake();T.g.position.set(0,-50,0);scene.add(T.g);gl.compile(T.g,cam,scene);nkTreeDispose(T);}catch(e){}}   // compile the tree shaders before the first cast (else it pops in late)
+  if(NKV.pre&&!NKV.warm&&fxMeshGeo(NK_TREE_MODEL)){NKV.warm=1;const prev=gl.getRenderTarget();try{const T=nkTreeMake();T.g.position.set(0,-50,0);scene.add(T.g);gl.setRenderTarget(composer.renderTarget1);gl.compile(T.g,cam,scene);nkTreeDispose(T);}catch(e){}finally{gl.setRenderTarget(prev);}}   // compile the tree shaders before the first cast; into the composer target like js/51 SHR (screen target = sRGB key -> recompiled on the first cast, ~0.5 s freeze)
   nkLeafTick(dt);nkFxTick(dt);nkMarksTick(dt);nkTreesView(dt);}
 // =====================================================================
 //  Bow pose + forms (called from natBowView every frame)
@@ -373,10 +373,20 @@ function nkVeilFx(ev,on){const o=PM3.get(ev.id),P=o?o.g.position.clone():nkW(ev.
 //  Timber Lance: tree model + float + flight + burst
 // =====================================================================
 let _nkTreeMat=null;
+// world-space plane cut in the shader (discard), same result as three's clippingPlanes: renderer.compile() ignores clipping state, so the
+//  clipped tree / leaf programs could not be warmed by the shader-ready gate (js/51) and linked at the first draw = 0.5–0.7 s freeze on
+//  the first Timber Lance of a match (bench 2026-12-08). Same trick as the ragdoll slice (js/48 deathClipMat). The uniform is set from
+//  the tree's plane in onBeforeRender (nkCutSet).
+function nkPlaneCut(m){const U={value:new THREE.Vector4(0,-1,0,1e6)},ob=m.onBeforeCompile,ck=m.customProgramCacheKey;
+  m.onBeforeCompile=function(sh,r){if(ob)ob.call(this,sh,r);sh.uniforms.uNkCut=U;
+    sh.vertexShader='varying vec3 vNkW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n#ifdef USE_INSTANCING\nvNkW=(modelMatrix*instanceMatrix*vec4(transformed,1.0)).xyz;\n#else\nvNkW=(modelMatrix*vec4(transformed,1.0)).xyz;\n#endif');
+    sh.fragmentShader='varying vec3 vNkW;uniform vec4 uNkCut;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','if(dot(vNkW,uNkCut.xyz)+uNkCut.w<0.0)discard;\n#include <clipping_planes_fragment>');};
+  m.customProgramCacheKey=function(){return (ck?ck.call(this):'')+'|nkcut';};m.userData.nkCut=U;return m;}
+const nkCutSet=(m,pl)=>{const U=m.userData.nkCut;if(U)U.value.set(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant);};
 function nkTreeMat(){if(_nkTreeMat)return _nkTreeMat;const geo=fxMeshGeo(NK_TREE_MODEL);if(!geo)return null;
   const m=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.8,metalness:0,flatShading:false});
   if(geo.getAttribute('color'))m.vertexColors=true;if(geo.getAttribute('aEmit'))fxModelEmission(m);if(typeof stNatureTreeWaist==='function')try{stNatureTreeWaist(m);}catch(e){}
-  m.clippingPlanes=[new THREE.Plane(new THREE.Vector3(0,-1,0),1e6)];gl.localClippingEnabled=true;   // per tree plane copied in onBeforeRender (grow-from-scratch reveal)
+  nkPlaneCut(m);   // per tree plane copied in onBeforeRender (grow-from-scratch reveal)
   m.userData.keep=true;_nkTreeMat=m;return m;}
 // leaves round the crown (positions from the model's own top vertices), roots hanging under the trunk
 // model roots sprawl flat to r 9.5 (spiky star when the tree lies sideways) -> pull them in to a short natural flare that droops down
@@ -389,19 +399,19 @@ function nkTreeGeo(){if(_nkTreeGeo)return _nkTreeGeo;const g0=fxMeshGeo(NK_TREE_
 function nkTreeMake(){const g=new THREE.Group(),inner=new THREE.Group(),piv=new THREE.Group();g.add(piv);piv.add(inner);piv.position.y=-NK_TREE_H*.45;inner.scale.setScalar(NK_TREE_S);   // g origin = tree middle
   const geo=nkTreeGeo(),mat=nkTreeMat();
   const plane=new THREE.Plane(new THREE.Vector3(0,-1,0),1e6);
-  if(geo&&mat){const m=new THREE.Mesh(geo,mat);m.castShadow=false;m.frustumCulled=false;m.onBeforeRender=()=>{mat.clippingPlanes[0].copy(plane);};inner.add(m);}
+  if(geo&&mat){const m=new THREE.Mesh(geo,mat);m.castShadow=false;m.frustumCulled=false;m.onBeforeRender=()=>{nkCutSet(mat,plane);};inner.add(m);}
   else{const m=new THREE.Mesh(new THREE.CylinderGeometry(.6,1.3,20,8),new THREE.MeshStandardMaterial({color:'#2b3d22',emissive:'#0f6a24',emissiveIntensity:.6}));m.position.y=10;inner.add(m);
     const c=new THREE.Mesh(new THREE.IcosahedronGeometry(9,1),new THREE.MeshStandardMaterial({color:'#2f6e25',flatShading:true}));c.position.y=21;c.scale.y=.6;inner.add(c);}
   // leaves: instanced quads at crown vertices
   const T=nkTex(),pos=geo?geo.getAttribute('position'):null,pts=[];
   if(pos){for(let i=0;i<pos.count;i+=53){const y=pos.getY(i);if(y>13.5&&Math.hypot(pos.getX(i),pos.getZ(i))>3)pts.push([pos.getX(i),y,pos.getZ(i)]);}}
   else for(let i=0;i<160;i++){const a=Math.random()*6.283,r=3+Math.random()*9;pts.push([Math.cos(a)*r,16+Math.random()*9,Math.sin(a)*r]);}
-  const N=Math.min(420,pts.length),lm=new THREE.MeshStandardMaterial({map:T.leaf,color:'#58c23c',alphaTest:.4,side:THREE.DoubleSide,roughness:.6,emissive:'#1b6a14',emissiveIntensity:.55});lm.userData.keep=false;lm.clippingPlanes=[plane];
+  const N=Math.min(420,pts.length),lm=new THREE.MeshStandardMaterial({map:T.leaf,color:'#58c23c',alphaTest:.4,side:THREE.DoubleSide,roughness:.6,emissive:'#1b6a14',emissiveIntensity:.55});lm.userData.keep=false;nkPlaneCut(lm);
   const L=new THREE.InstancedMesh(T.geo,lm,N*2),M4=new THREE.Matrix4(),q=new THREE.Quaternion(),sv=new THREE.Vector3(),pv=new THREE.Vector3();
   for(let i=0;i<N*2;i++){const P=pts[(i*7919)%pts.length];pv.set(P[0]+(Math.random()-.5)*3,P[1]+(Math.random()-.5)*2.4,P[2]+(Math.random()-.5)*3);
     q.setFromEuler(_nkE.set(Math.random()*6,Math.random()*6,Math.random()*6));sv.setScalar(5+Math.random()*3.5);M4.compose(pv,q,sv);L.setMatrixAt(i,M4);
     L.setColorAt(i,new THREE.Color().setHSL(.28+Math.random()*.08,.6,.32+Math.random()*.22));}
-  L.frustumCulled=false;inner.add(L);
+  L.frustumCulled=false;L.onBeforeRender=()=>{nkCutSet(lm,plane);};inner.add(L);
   // glowing neon leaf sparkles (additive) over the crown
   const glows=[];for(let i=0;i<14;i++){const s=nkGlow('#9dff8a',.5,.7),P=pts[(i*331)%Math.max(1,pts.length)]||[0,20,0];s.position.set(P[0]*NK_TREE_S,P[1]*NK_TREE_S,P[2]*NK_TREE_S);piv.add(s);glows.push({s,ph:Math.random()*6});}
   const roots=[],mR=new THREE.MeshBasicMaterial(),mV=new THREE.MeshBasicMaterial();
@@ -428,7 +438,7 @@ function nkTreeStart(ev){const old=NKV.trees.get(ev.id);if(old&&old.st<2){nkTree
   const T=nkTreeMake(),S={T,st:0,t:0,id:ev.id,wind:0,P:new THREE.Vector3(),dir:new THREE.Vector3(0,0,1),vel:null};scene.add(T.g);T.g.scale.setScalar(.001);
   NKV.trees.set(ev.id,S);const o=PM3.get(ev.id);if(o){nkTreeAnchor(o,S.P);T.g.position.copy(S.P);}
   // seed spiral from the hand up to the spot
-  if(o){const P0=o.g.position.clone().add(_nkV1.set(0,1.4,0));for(let i=0;i<26;i++)nkLeaf({p:P0,v:_nkV2.set((Math.random()-.5)*2,3+Math.random()*2,(Math.random()-.5)*2),life:.7,s:.55,c:i%3?'neon':'green',g:-2,dr:2,swirl:{c:S.P,w:9,pull:-.4}});o.nkTLc=performance.now()/1000;}
+  if(o){const P0=o.g.position.clone().add(_nkV1.set(0,1.4,0));for(let i=0;i<26;i++)nkLeaf({p:P0,v:_nkV2.set((Math.random()-.5)*2,3+Math.random()*2,(Math.random()-.5)*2),life:.7,s:.55,c:i%3?'neon':'green',g:-2,dr:2,swirl:{c:S.P,w:9,pull:-.4}});o.nkTLc=performance.now()/1000;o.nkTLw=o.nkTLr=0;}   // new cast: drop the last cast's wind/release stamps (else the old release returned early = no arm raise)
   if(nkNear(ev))snd('buff',ev);}
 function nkTreeWind(ev){const S=NKV.trees.get(ev.id);if(S){S.wind=1;S.windT=0;}const o=PM3.get(ev.id);if(o)o.nkTLw=performance.now()/1000;}
 function nkTreeGo(ev){let S=NKV.trees.get(ev.id);if(!S||S.st>=2){fxMeshLoad(NK_TREE_MODEL);const T=nkTreeMake();scene.add(T.g);S={T,st:0,t:0,id:ev.id,P:new THREE.Vector3(),dir:new THREE.Vector3()};}

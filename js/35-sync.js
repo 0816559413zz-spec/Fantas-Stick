@@ -972,7 +972,7 @@ function syncPlayers(P,mode,now,dt){
     o.posePath=posePath;o.poseStunned=!!p.st;
     const g=o.g;
     deathVisualSync(o,p,g.visible);
-    g.visible=p.al&&!(p.iv&&!p.ds&&!p.d2&&!o.tfl&&!(p.d2&&p.d2[1]===3)&&!(p.fr&&(p.fr[3]&2))&&Math.floor(now/80)%2===0);
+    g.visible=p.al&&!(CAMSELF.hide&&p.id===NET.myId)&&!(p.iv&&!p.ds&&!p.d2&&!o.tfl&&!(p.d2&&p.d2[1]===3)&&!(p.fr&&(p.fr[3]&2))&&Math.floor(now/80)%2===0);
     if(p.nk||o.nkVeil)nkVeilView(o,p,myP);   // Nature Leafveil (js/68-nature-kit-view)
     // ผี (หาลอร์ดโวลเดอมอร์): คนเป็นมองไม่เห็นผี / ผีเห็นกันเป็นเงาจางๆ
     if(p.gh&&!meGhost){g.visible=false;const l=LGV.st.get(p.id);if(l)lgClear(l);continue;}

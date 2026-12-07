@@ -321,7 +321,7 @@ ${rib?`<path d="M-2 100L102 100L94 113L102 126L-2 126L6 113Z" fill="#eadcae" str
 function houseColor(lk){return HOUSES[parseLook(lk).h].c;}
 const TEAMC=['#4da3ff','#ff5a5a'], TEAMN=['ทีมฟ้า','ทีมแดง'];
 // โหมดที่ไม่มีไม้กวาด (กด B ไม่ได้ + ไม่มีไอคอน B บน HUD)
-const NOBROOM=new Set(['imp','ffa','siege']);   // บุกปราสาท: เอนไปทางไม่มีไม้กวาด (designs/castle-gameplay-concept.md)
+const NOBROOM=new Set(['imp','ffa','siege','tdm','duel','br']);   // บุกปราสาท: เอนไปทางไม่มีไม้กวาด (designs/castle-gameplay-concept.md) • every PvP mode: no broom (user 2026-12-08: not used)
 // ห้องรับคนได้สูงสุด 12 (FFA 12 / ทีม 6v6) — โหมดอื่นยังเช็ค max ของโหมดตอนกดเริ่ม (ผู้ใช้ 2026-11-05)
 const ROOM_MAX=24;   // room hard cap (Castle Strike test 12v12, user 2026-12-04); each mode caps itself with MODES[m].max
 const MODES={

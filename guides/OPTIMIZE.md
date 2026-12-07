@@ -6,6 +6,11 @@ Scope of this track: logic, performance, algorithms, loading. Not balance/gamepl
 
 Priority: **P1** = real bug or big win, **P2** = clear win, **P3** = nice to have / needs more measuring.
 
+## 2026-12-08 clipping planes cannot be pre-warmed
+
+- Hall Arena TDM profile (10 players): ~12.8 ms GPU submit, players 5.1, effects 1.5, host tick 1.4, 2D HUD 1.1, cloth 0.7 per frame; the felt lag was mid-fight shader-compile hitches, worst Nature Timber Lance (0.5–0.7 s per cast).
+- three r160 `renderer.compile()` ignores `material.clippingPlanes`, so warm-up and the SHR gate compile a different program than the draw. Timber Lance now uses a world-space shader discard (`nkPlaneCut`, js/68) and its warm compiles into `composer.renderTarget1` (screen target = sRGB key). First cast 493 → 22–28 ms. **Rule: no `clippingPlanes` on effects; use a shader discard (`nkPlaneCut`, js/48 `deathClipMat`). Any manual `gl.compile` warm must target `composer.renderTarget1`.**
+
 ## 2026-11-23 Preload standard
 
 Shader compiles (not downloads) cause the fight/match-start freezes. Rules for every system and the graphics/perf plan (registry, entry loader, mid-match compile detector, fixed light rig, painterly in assets): `guides/PRELOAD-STANDARD.md`. Gate: `node tools/shader-gate.js` (mid-match shaders must be 0; baseline 45–76 per run).

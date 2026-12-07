@@ -7,7 +7,7 @@
 // =====================================================================
 const SORB_ON=true;
 const SOV=PATHS[2].sov={
-  throwWind:.14,lineWind:.1,shotWind:.35,tpWind:.5,tpRise:2.4,throwHold:.22,throwR:400,throwSp:900,throwW:70,throwDmg:15,throwSlow:1,throwSlowT:0,throwCd:.17,   // BA with the orb (slow = speed factor: .8 = 20% slower)
+  throwWind:.14,lineWind:.1,shotWind:.35,tpWind:.25,tpRise:2.4,throwHold:.22,throwR:400,throwSp:900,throwW:70,throwDmg:15,throwSlow:1,throwSlowT:0,throwCd:.17,   // BA with the orb (slow = speed factor: .8 = 20% slower)
   lineCd:.7,lineR:600,lineDmg:6,lineSlow:1,lineSlowT:0,lineW:28,                   // BA with the orb outside (hitscan lightning line)
   park:8,homeSp:2200,shotSp:1500,                                                      // parked time, fly-home speed, Orb Shot fly speed
   h0:1.55                                                                               // orb height above the feet (shoulder)
@@ -118,7 +118,7 @@ const OVLD=defSpell(2,{id:'overload',v:{windup:.35,r:200,dmg:40,stag:.6,up:2.6,f
     if(so.m===3){p.soTp={t:SOV.tpWind,gh:groundH(so.x,so.y,so.h)};emit({k:'efx',z:'sotpw',x:SO_R(so.x),y:SO_R(so.y),h:SO_R1(so.h),h2:SO_R1(p.soTp.gh+SOV.tpRise),T:SOV.tpWind,id:p.id});return;}   // TP: prep pose + orb rises, then soTpTick teleports
     const a=p.ang,f=S.v.fwd;p.soOv={t:S.v.windup,x:p.x+Math.cos(a)*f,y:p.y+Math.sin(a)*f,h:(p.z||0)+S.v.up};
     emit({k:'efx',z:'sovwind',x:SO_R(p.soOv.x),y:SO_R(p.soOv.y),h:SO_R1(p.soOv.h),T:S.v.windup,id:p.id});}});
-function soTpTick(p,dt,busy){const T=p.soTp,so=soState(p);if(busy||so.m!==3){p.soTp=null;return;}T.t-=dt;so.h+=(T.gh+SOV.tpRise-so.h)*Math.min(1,dt*9);
+function soTpTick(p,dt,busy){const T=p.soTp,so=soState(p);if(busy||so.m!==3){p.soTp=null;return;}T.t-=dt;so.h+=(T.gh+SOV.tpRise-so.h)*Math.min(1,dt*14);   // rate 9→14 with the shorter charge (user 2026-12-08) so the orb still reaches the top
   if(T.t>0)return;p.soTp=null;const fx=p.x,fy=p.y,fh=p.z||0;
   p.x=clamp(so.x,30,MW-30);p.y=clamp(so.y,30,MH-30);p.z=Math.max(so.h+.15,groundH(p.x,p.y,so.h));p.vx=p.vy=0;p.vz=1.5;p.inv=Math.max(p.inv||0,.2);   // appear on top of the orb, middle
   emit({k:'efx',z:'sotp',x:SO_R(fx),y:SO_R(fy),h:SO_R1(fh),x2:SO_R(p.x),y2:SO_R(p.y),h2:SO_R1(p.z),id:p.id});

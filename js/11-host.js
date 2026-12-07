@@ -141,18 +141,23 @@ function hostStart(){
   Object.assign(G,{ph:'count',cdT:3,time:0,proj:[],en:[],feed:[],pid:0,eid:0,wave:0,round:1,rw:{},teamScore:[0,0],
     timer:(G.mode==='ffa'||G.mode==='tdm')?480:G.mode==='quid'?360:0,result:null,banner:null,queue:[],slines:[],sorbs:[],fpaths:[],tcells:[],sballs:[],sdomes:[],waveMarks:new Map(),impWin:null,snitchBy:null,raceEnd:undefined});
   plist().forEach((p,i)=>{
-    Object.assign(p,freshStats());
+    matchReset(p);Object.assign(p,freshStats());
     p.team=(G.mode==='coop'||G.mode==='train')?0:MD.team?p.lteam:10+i;
   });
   placeAll();lobbyBotsStart();
   modeInit();if(G.mode==='ffa')ffaInit();else if(G.mode==='tdm')potInit();
   if(G.mode==='coop'){G.wave=1;setupWave();}else if(G.mode!=='imp')banner(MD.name,3);
   hostLast=performance.now();
-  VIEW.prev=VIEW.cur=null;hbReset();
+  VIEW.prev=VIEW.cur=null;hbReset();matchViewReset();
   sendAll({t:'start'});
   broadcastLobby();
   setScreen('game');
 }
+// Per-player timers are absolute G.time stamps and G.time restarts at 0 every match (above): stamps from the last match leaked into the new one
+//  (user 2026-12-08: Dash cooldown ~400 s after an 8-min match, stuck Dash flip / skill poses after a restart). Clear them + every class state at match start.
+const PSTAMP=['ldg','ldgCd','landT','landK','padCd','jpT','safe','aimAt','bArcT','baHaste','cbT','chargeAt','darkDrain','darkReveal','eFlip','eKickCd','eLand','eLaunchCd','efsN','erRc','erRlEnd','erkFast','erkShot','esm','esmPost','erPend',
+  'fheatT','firedAt','focusUntil','healAt','lgEmp','lgGd','lgLance','modeAt','natureCoilEnd','natureSlamAt','natureWhip','natureWrap','pullAt','recoverUntil','rootAt','rootSelf','spT','spTm','stoneT','switchAt','turnAt','wfBankEnd','wfOrbUntil','mudD','mudT','boost','ultSlash'];
+function matchReset(p){if(p.pathIdx!==undefined){try{pathReset(p);}catch(e){console.error('matchReset',e);}}dash2Reset(p);for(const k of PSTAMP)delete p[k];}
 function hostToLobby(){G.ph='lobby';G.proj=[];G.en=[];devSpecRestore();   // Dev spectator: host rejoins (js/77)
   removeBots(q=>!q.ai.lb);   // บอทห้องฝึกไม่ตามไปล็อบบี้ (บอทห้องรออยู่ต่อ)
   for(const p of plist())if(p.awayT>0)hostRemove(p.id);   // หลุดแล้วไม่กลับ = ลบตอนกลับล็อบบี้
@@ -193,7 +198,7 @@ function resetBody(p,x,y){
   Object.assign(p,{x,y,z:0,vz:0,jumpAir:false,airPose:0,fly:false,flyCd:0,root:0,vx:0,vy:0,hp:p.maxHp,alive:true,downed:false,revive:0,stun:0,rgT:0,burn:0,dash:0,inv:0,
     shieldOn:false,shieldE:100,shieldBroken:0,stPulse:0,stAllyMark:null,stMarkAim:null,respawn:0,slam:false,slam3:null,dashSp:0,flyOn:false});   // slam: ตายกลางท่ากระโดดฟาด (น้ำแข็ง) แล้วค้าง = ฟันไม่ได้หลังเกิดใหม่
   {const m=arsMap();if(m&&m.vd)p.z=groundH(x,y,m.vd+40);p.jpT=0;p.safe=null;}   // island maps: spawn on top of the island (js/09-arena-sys)
-  for(const k of CDK)p.cd[k]=0;clearStatus(p);p.trail=null;natureReset(p);earthReset(p);windReset(p);waterReset(p);lightReset(p);darkReset(p);
+  for(const k of CDK)p.cd[k]=0;clearStatus(p);p.trail=null;dash2Reset(p);p.ldg=null;natureReset(p);earthReset(p);windReset(p);waterReset(p);lightReset(p);darkReset(p);
   p.ang=Math.atan2(MH/2-y,MW/2-x);
 }
 function fmap(){const M=MAPS[MAPID];if(M&&M.fm&&M.fmFor&&G&&G.mode==='siege')return Object.assign({},M.fm,M.fmFor(G.mode));return M&&(M.fm||(M.fmFor&&G?M.fmFor(G.mode):null));}   // file map + siege: per-phase spawns over the file data   // fmFor = แผนที่จากโค้ดที่มีจุดเกิด/ห่วง/ภารกิจต่อโหมด (city)
@@ -413,7 +418,7 @@ function updatePlayer(p,dt,acting){
   if(p.natureHook&&natureHookMove(p,dt)){p.wSpd=0;p.vx=p.vy=0;}
   else if(mawBrace){p.mvx=p.mvy=0;}
   else if(p.dash>0){
-    const dashDt=p.pathIdx===DARKP||p.wfw?.takeoff?Math.min(dt,p.dash):dt;
+    const dashDt=Math.min(dt,p.dash);   // never move past the dash's own remaining time (was only Darkness / Featherwing)
     p.dash-=dt;const ds=dash2Sp(p,p.dashSp||900);
     // ก้าวย่อย ≤8 หน่วย + ชนโลกทุกก้าว: กันพุ่งทะลุผนังบ้านบาง (ก้าวเดียวอาจยาว 30+ หน่วย)
     const ns=Math.max(1,Math.ceil(ds*dashDt/8)),sk=ds*dashDt/ns;

@@ -49,6 +49,8 @@ function dash2(p,inp,pr,dt,mx,my){
   return true;
 }
 function dash2End(p){p.d2on=0;p.d2h=0;p.d2T=0;}
+// full reset (match start / respawn): the d2* stamps are absolute G.time and G.time restarts at 0 each match → old ones meant a ~400 s Dash cooldown and a stuck flip pose
+function dash2Reset(p){dash2End(p);p.d2f=p.d2g=p.d2r=p.d2n=p.d2rd=p.d2fe=p.d2air=p.d2buf=p.d2cd=p.d2w=p.d2t=0;p.d2hit=null;}
 // roll speed over the roll (user 2026-12-06, like action-game dodge rolls): crouch first (slow), most of the distance while rolling, almost still in the crouch at the end
 //  rollT phases (view js/72-dash-pose D2R): dip 0..0.2 • roll 0.2..0.88 • crouch ..1 • the stand-up after it is view-only (you can walk out of it)
 function rollProf(u){const sm=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};

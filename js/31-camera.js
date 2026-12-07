@@ -178,16 +178,20 @@ function camRoomK(me,F,x,y,z){
     fit(fx,cx,-hw+m,hw-m);fit(fy,cy,-hd+m,hd-m);fit(F.y,y,0.3,GY(h.x,h.y)+PN_HOUSE.wh+PN_HOUSE.rh*0.45);return Math.max(0.12,k);}
   return camObsK(me,F,x,y,z);
 }
-// FCS (thick castle walls / room pieces): march anchor -> camera, pull in before the first wall / pillar / ceiling it would enter
-// (user 2026-11-20: back to a wall = camera went inside the wall). Thin things (fences, trees, rails, low cover) are ignored.
+// Every map (was FCS only; user 2026-12-08: back to a Hall Arena wall = flat blue screen): march anchor -> camera, pull in before the first
+//  wall / pillar / ceiling / floor slab it would enter (user 2026-11-20: back to a wall = camera went inside the wall).
+//  Ignored: thin posts / trees (circles under 0.7 m), thin or low pieces (rails, low cover), FCS fences.
 const _camOB=[];
+const CAMSELF={hide:false,near:1.05,show:1.3};   // camera closer than `near` m to our chest = own body hidden until it is back past `show`
 function camObsK(me,F,x,y,z){
-  if(MAPID!=='fcs'&&!(MAPS[MAPID]&&MAPS[MAPID].fcs))return 1;const N=14,M=7;let k=1;const grid=sgObs(),mz=me.z||0;   // + Map Builder siege maps
+  const N=14,M=7;let k=1;const grid=OBS&&OBS.length?sgObs():null,mz=me.z||0,fl=TERR&&TERR.fl.length,ceil=MAPID==='fcs'||MAPS[MAPID]&&MAPS[MAPID].ceil;
   for(let i=1;i<=N;i++){const f=i/N,X=F.x+(x-F.x)*f,Y=F.y+(y-F.y)*f,Z=F.z+(z-F.z)*f,px=X/S3+MW/2,py=Z/S3+MH/2;let hit=false;
-    const c=fcsCeilAt(px,py,mz);if(c<Infinity&&Y>GY(px,py)+c-0.3&&F.y<GY(px,py)+c)hit=true;
-    if(!hit)for(const q of sgNear(grid,px,py,M,_camOB)){if(obsRR(q)<14||q.k==='tfence'||q.k==='fcf'||q.k==='fct'||q.k==='fce')continue;
-      const g0=GY(q.x,q.y),y0=obsLo(q,g0),y1=q.top!==undefined?q.top:g0+(q.hgt||0);if(Y<y0||Y>y1+0.3)continue;
+    if(ceil){const c=fcsCeilAt(px,py,mz);if(c<Infinity&&Y>GY(px,py)+c-0.3&&F.y<GY(px,py)+c)hit=true;}
+    if(!hit&&grid)for(const q of sgNear(grid,px,py,M,_camOB)){if(q.k==='tfence'||q.k==='fcf'||q.k==='fct'||q.k==='fce')continue;
+      if(q.hx===undefined?q.r<14:obsRR(q)<6)continue;
+      const g0=GY(q.x,q.y),y0=obsLo(q,g0),y1=q.top!==undefined?q.top:g0+(q.hgt||0);if(y1-Math.max(y0,g0)<1.2||Y<y0||Y>y1+0.3)continue;
       if(obsD2(q,px,py)<(q.r+M)*(q.r+M)){hit=true;break;}}
+    if(!hit&&fl){const h=Y-GY(px,py);if(terrSolid(px,py,h+0.2)||terrSolid(px,py,h-0.2))hit=true;}   // platforms / towers / bridges (Map Builder floor slabs)
     if(!hit&&PNL.length&&pnlSolidAt(px,py,Y-GY(px,py)))hit=true;   // thick breakable panels (camera went inside = the wall vanished)
     if(hit){k=Math.max(0.12,(i-1)/N-0.02);break;}}
   return k;
@@ -288,6 +292,7 @@ function updateCamera(me,dt){
   {const roomK=camRoomK(me,anchor,camPos.x,camPos.y,camPos.z);if(roomK<1)camPos.lerpVectors(anchor,camPos,roomK);}
   camPos.x=clamp(camPos.x,-bx,bx);camPos.z=clamp(camPos.z,-bz,bz);
   camPos.y=Math.max(TERR?TW(camPos.x,camPos.z)+0.5:0.5,camPos.y);
+  {const d=camPos.distanceTo(anchor);CAMSELF.hide=me.id===NET.myId&&me.al&&(CAMSELF.hide?d<CAMSELF.show:d<CAMSELF.near);}   // wall pulled the camera onto our back: hide our own body (js/35) instead of a screen full of robe
   if(CAMFX.on){   // soft lag while walking (not dashing: big jumps), landing dip, ledge pull drop
     if(!CAMFX.lag||_cfx.lx===null||me.ds||Math.hypot(px-_cfx.lx,pz-_cfx.lz)>CAMFX.lagMax*3){_cfx.lx=px;_cfx.lz=pz;}
     else{const k=1-Math.exp(-dt/CAMFX.lag);_cfx.lx+=(px-_cfx.lx)*k;_cfx.lz+=(pz-_cfx.lz)*k;}

@@ -19,7 +19,7 @@ Status: **built 2026-12-05 on branch `storm-orb`** (js/09-storm-orb.js host, js/
    - Orb outside: **pull the orb back** to you (flies back fast).
 2. **Overload** — cd 12 s *(default)*. The only stagger.
    - With orb: orb rises above the head, a bit in front and high (wind-up 0.35 s *(default)*), explodes as a dome r 220: lightning shocks inside, 25 dmg, **stagger 0.6 s** *(default)*, then gone (no lingering dome).
-   - Orb outside: you **teleport to the orb**, same explosion there, auto-collect the orb, orb-throw cooldown resets instantly.
+   - Orb outside: you **teleport to the orb** (charge 0.25 s, user 2026-12-08: was 0.5), same explosion there, auto-collect the orb, orb-throw cooldown resets instantly.
 3. **Aura** — cd 14 s *(default)*, lasts **6 s**, radius **280** (user 260–300), pulse every 1 s: 5 dmg + slow 25% 0.8 s *(default)*. No stagger.
    - With orb: one aura around you.
    - Orb outside: aura around you **and** around the orb.

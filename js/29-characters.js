@@ -438,4 +438,7 @@ function disposeTree(root){
 }
 function disposeObj(o){if(o.natSleeves)natSleeveRestore(o);scene.remove(o);if(o.userData&&o.userData.extra)for(const e of o.userData.extra){(e.parent||scene).remove(e);disposeTree(e);}disposeTree(o);}
 const PM3=new Map(),EM3=new Map(),JM3=new Map();
+// new match (host hostStart / client 'start'): drop every 3D character + effect and the camera follow state, so nothing from the last match
+//  (half-played skill poses, dash flips, orb views, pose smoother targets) carries over when a restart skips the lobby frames (user 2026-12-08)
+function matchViewReset(){try{if(PM3.size||EM3.size||JM3.size||WM3.size||MM3.size)clearDyn();CAM_TRACK.has=false;CAM_TRACK.r=0;CAMSELF.hide=false;combatCam.key='';PRED.dx=null;PRED.h.length=0;}catch(e){console.error('matchViewReset',e);}}
 function clearDyn(){clearDeathFades();if(PM3.size||EM3.size)darknessClear();for(const o of JM3.values()){if(o.fx)fxStop(o.fx);if(o.bt)fxStop(o.bt);}for(const id of PM3.keys())lightDropView(id);for(const M of [PM3,EM3,JM3,WM3,MM3]){for(const o of M.values())disposeObj(o.g);M.clear();}ZV.length=0;clearVfx();earthClear();window.WD?.natureClear?.();if(typeof MO!=='undefined')clearModeObjs();}

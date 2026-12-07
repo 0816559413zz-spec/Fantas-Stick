@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-08 — Play-test fixes: Dash works right after a new match (no more ~400 s cooldown or stuck flip); skills no longer play broken poses after a restart (and Timber Lance raises the arm on every cast, not only the first); the camera stops in front of walls on every map (your character hides if the camera is pushed right onto your back); Storm Overload warps to the orb twice as fast (0.25 s charge); no broom in Team PvP / duel / battle royale; every skill now has an icon (Storm, Nature, Earth, Light); casting Timber Lance (Nature ultimate) no longer freezes the game for half a second (first cast 0.5 s → under 30 ms).
 - 2026-12-07 — Hall Arena: you can no longer get out over the outer wall. Walking is 15% faster; Dash cooldown is 2 s. Nature bow: basic arrows fly faster and much farther (~70 m), the charged shot now has a range limit (~60–76 m).
 - 2026-12-07 — Nature: you walk at full speed while charging the bow.
 - 2026-12-07 — Maps: only Hall Arena is playable now (pick or random). Nature bow: no more waves or flash over the crosshair at full charge; two small brackets beside the crosshair fill up while you charge and turn gold when full; the bow pulls back while charging and pushes forward when you fire.

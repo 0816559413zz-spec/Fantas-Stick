@@ -187,7 +187,7 @@ function clientOnData(d){
     case 'chat':onChat(d);break;
     case 'reject':alert(d.r);location.reload();break;
     case 'lobby':onLobby(d);break;
-    case 'start':VIEW.prev=VIEW.cur=null;sbufReset();setScreen('game');break;
+    case 'start':VIEW.prev=VIEW.cur=null;sbufReset();matchViewReset();setScreen('game');break;
     case 'po':{const r=performance.now()-d.c;NET.rtt=NET.rtt?NET.rtt*0.8+r*0.2:r;break;}   // ปิงไป-กลับ (เฉลี่ยนุ่ม ๆ)
     case 's':frzRecv();if(SET.stats)perfNetReceive();if(screen!=='game')setScreen('game');unpackP(d.s);netUndelta(d.s);onSnap(d.s);break;
     case 'priv':onPriv(d.m);break;
