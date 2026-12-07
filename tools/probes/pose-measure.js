@@ -5,7 +5,7 @@ await HL.solo({kit:K,mode:'train'});for(let k=0;k<5&&WD.screen!=='game';k++){WD.
 for(let i=0;i<40&&!HL.o().fileModel;i++){HL.step(2);await HL.sleep(1000);}
 document.getElementById('intro')?.classList.add('gone');
 const me=HL.me(),slot0=0,slot=id=>me.kitIds.indexOf(id),T=WD.THREE,images={},res={};
-let bones={},o=HL.o();for(let i=0;i<120;i++){o=HL.o();bones={};o.g.traverse(n=>{if(n.isBone)bones[n.name]=n;});if(bones.hips&&bones.hand_R)break;HL.step(2);await HL.sleep(150);}
+let bones={},o=HL.o();for(let i=0;i<120;i++){o=HL.o();bones={};o.g.traverse(n=>{if(n.isBone)bones[n.name]=n;});if(bones.hips&&bones.hand_R&&bones.head)break;HL.step(2);await HL.sleep(1000);}
 const W=n=>{const v=new T.Vector3();n.getWorldPosition(v);return v;},r=x=>Math.round(x*100)/100;
 const meas=(name,cam)=>{HL.cam(cam,{dist:3.4,h:1.0});const c=HL.snap(480);images['pm_'+name]=c.toDataURL('image/jpeg',0.85);
   const hip=W(bones.hips),a=o.g.rotation.y,f=new T.Vector3(Math.sin(a),0,Math.cos(a)),side=new T.Vector3().crossVectors(f,new T.Vector3(0,1,0)),out={};
