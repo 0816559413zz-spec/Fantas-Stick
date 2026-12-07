@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-07 — Nature: charged shot has no cooldown; basic arrows hit harder (8) and feel punchier; the bow stays in shooting position, sways and trails you as you move; the string glows and thickens as you draw and turns gold at full, with a bright ring at the arrow tip; Timber Lance tree appears up on your right, the camera no longer pulls back, and the tree flies faster.
 - 2026-12-07 — Ledge hang: the robe hangs and swings against the wall instead of staying stiff or sticking out sideways.
 - 2026-12-07 — Earth Rock Surf: no longer breaks right away when cast just after a Dash, and steers straight where the camera looks.
 - 2026-12-07 — Earth backflip (kicking the rock away in Rock Surf): the robe swings and flares the same way as the second Dash flip.

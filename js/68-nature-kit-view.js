@@ -57,7 +57,7 @@ function nkGlobalTick(dt){NKV.t+=dt;
 //  Bow pose + forms (called from natBowView every frame)
 // =====================================================================
 const _nkPq=new THREE.Quaternion(),_nkPq2=new THREE.Quaternion(),_nkPe=new THREE.Euler(),_nkPy=new THREE.Vector3(0,1,0);
-const NKP={face:.5,cp:{r:[-1.15,-1.0],l0:[-.3,.15],l1:[-.75,1.2],fl:[.25,1.5],tw:.22},pull:.62,cant:-.5,hold:[-.52,1.42,.78],yaw:-.85,roll:-.45,armR:[-1.25,.38],armL0:[-1.42,-.32],armL1:[-1.2,-.92],twist:-.42,lean:.06};
+const NKP={face:.5,cp:{r:[-1.15,-1.0],l0:[-.3,.15],l1:[-.75,1.2],fl:[.25,1.5],tw:.22},pull:.62,cant:-.95,hold:[-.52,1.42,.78],yaw:-.85,roll:-.45,armR:[-1.25,.38],armL0:[-1.42,-.32],armL1:[-1.2,-.92],twist:-.42,lean:.06};
 let NK_TUNE=null;
 const _nkV7=new THREE.Vector3(),_nkQ5=new THREE.Quaternion(),_nkV4=new THREE.Vector3(),_nkV5=new THREE.Vector3(),_nkV6=new THREE.Vector3(),_nkQ2=new THREE.Quaternion(),_nkQ3=new THREE.Quaternion(),_nkQ4=new THREE.Quaternion();
 // glowing bead vines: left hand -> string nock (the caster draws the floating bow with magic)
@@ -117,13 +117,13 @@ function nkBowPose(o,p,B,dt,now){
   const w=nkSm(V.w),H=NKP,k=V.k,cak=(draw>0||vd)?1:0;V.cak=(V.cak||0)+(cak-(V.cak||0))*Math.min(1,dt*6);
   const s0=B.g.scale.y*(1+.18*V.trK);
   // hover life (always): bob + drift + small wobble
-  const bob=_nkV4.set(.05*Math.sin(ts*1.1),.06*Math.sin(ts*1.8),.03*Math.sin(ts*1.5+1));
+  const bob=_nkV4.set(.09*Math.sin(ts*1.1),.11*Math.sin(ts*1.8),.06*Math.sin(ts*1.5+1));
   // spot (o.g space, -x = character's right)
   const spot=_nkV5.set(lerp(-1.55,lerp(-1.25,-1.05,V.cak),w),lerp(1.55,lerp(1.6,1.9,V.cak),w),lerp(.25,lerp(1.35,1.7,V.cak),w)).add(bob);   // farther from the caster (user 2026-12-07)
-  // orientation: idle (plane faces the camera, slight lean) -> aim (yaw 90°, cant on the aim axis, aim pitch)
+  // orientation: always the aim orientation (yaw 90°, cant on the aim axis, aim pitch) + small wobble; never turns its face to the camera (user 2026-12-07)
   _nkE.set(.05*Math.sin(ts*1.9),0,.14+.05*Math.sin(ts*1.4),'YXZ');const qI=_nkQ2.setFromEuler(_nkE);
   _nkE.set(H.cant,-Math.PI/2,0,'YXZ');const qA=_nkQ3.setFromEuler(_nkE);_nkQ.setFromAxisAngle(_nkV3.set(1,0,0),-pt);qA.premultiply(_nkQ);
-  const qT=_nkQ4.copy(qI).slerp(qA,w);
+  const qT=_nkQ4.copy(qA).premultiply(_nkQ2.setFromEuler(_nkE.set(.04*Math.sin(ts*1.9),.05*Math.sin(ts*1.3),.05*Math.sin(ts*1.4),'YXZ')));
   const ad=_nkV6.set(0,Math.sin(pt),Math.cos(pt));
   // skill casts: the bow moves (Thornrush rises + spins once, Verdant surges forward, Leafveil sinks + half roll, Timber Lance floats higher)
   if(o.nkCast){const C=o.nkCast,t=ts-C.t0,D=NK_CP[C.k],T=D?D.T:.6,u=clamp(t/T,0,1),hb=Math.sin(u*Math.PI);
@@ -133,18 +133,26 @@ function nkBowPose(o,p,B,dt,now){
   if(tl)spot.y+=.5;
   // near-full CA: tremble
   if(V.cak>.5&&k>.85){spot.x+=(Math.random()-.5)*.015;spot.y+=(Math.random()-.5)*.015;}
+  // the bow trails the body: lags behind walking and turning, bounces with the steps (user 2026-12-07: bow looked stuck)
+  {const gp=o.g.position,id=1/Math.max(dt,1e-3);if(!V.gp){V.gp=gp.clone();V.ry=o.g.rotation.y;V.lv=[0,0];V.yr=0;}
+    const vx=(gp.x-V.gp.x)*id,vz=(gp.z-V.gp.z)*id;V.gp.copy(gp);const ry=o.g.rotation.y,c=Math.cos(ry),s=Math.sin(ry),kv=1-Math.exp(-dt*6);
+    V.lv[0]+=(clamp(vx*c-vz*s,-12,12)-V.lv[0])*kv;V.lv[1]+=(clamp(vx*s+vz*c,-12,12)-V.lv[1])*kv;
+    V.yr+=(clamp(angDiff(ry,V.ry)*id,-8,8)-V.yr)*kv;V.ry=ry;
+    spot.x-=clamp(V.lv[0]*.06,-.45,.45);spot.z-=clamp(V.lv[1]*.06,-.45,.45);spot.y+=clamp(Math.abs(V.lv[1])*.012,0,.12);
+    const ox=spot.x,oz=spot.z,yl=clamp(V.yr*.07,-.35,.35);spot.x-=yl*oz;spot.z+=yl*ox;
+    const spd=Math.hypot(V.lv[0],V.lv[1]);spot.y+=.06*Math.sin(ts*10)*Math.min(1,spd/6);}
   // follow smoothly (grip point = spot)
   if(!V.bp){V.bp=spot.clone();V.bq=qT.clone();}
   const fk=1-Math.exp(-dt*(w>.5?16:7));V.bp.lerp(spot,fk);V.bq.slerp(qT,1-Math.exp(-dt*(w>.5?14:6)));
   // recoil on the bow itself, on top of the smoothed pose (crisp): snap back in 35 ms along the aim + muzzle kicks up, firm return
   const RC=_nkV7.set(0,0,0),rq=_nkQ5.identity();
   if(sinceShot<.7){const f=V.shotF||0,r=sinceShot<.035?sinceShot/.035:Math.exp(-(sinceShot-.035)*(f===2?6:f===1?9:13));
-    const amp=f===2?.6:f===1?.34:.2,kick=f===2?.3:f===1?.17:.1;RC.copy(ad).multiplyScalar(-amp*r);RC.y+=amp*.18*r;
+    const amp=f===2?.6:f===1?.34:.32,kick=f===2?.3:f===1?.17:.17;RC.copy(ad).multiplyScalar(-amp*r);RC.y+=amp*.18*r;
     if(f===2&&sinceShot<.25){RC.x+=(Math.random()-.5)*.05*(1-sinceShot/.25);RC.y+=(Math.random()-.5)*.05*(1-sinceShot/.25);}
     rq.setFromAxisAngle(_nkV3.set(1,0,0),-kick*r);}
   V.pulse=Math.exp(-Math.max(0,sinceShot)*12);
   // limb flex: string pulled = limbs bend; release = damped spring
-  const spring=sinceShot<.5?Math.exp(-sinceShot*9)*Math.cos(sinceShot*42)*(V.shotK||0):0,flex=clamp(k*w,0,1)-spring,fy=1-.08*flex,fx=1+.28*flex;
+  const spring=sinceShot<.5?Math.exp(-sinceShot*9)*Math.cos(sinceShot*42)*(V.shotK||0):0,flex=clamp(k*w,0,1)-spring,fy=1-.2*flex,fx=1+.28*flex;   // limbs bend in toward each other on the draw: the part of the pull you can see from behind (user 2026-12-07)
   B.g.quaternion.copy(V.bq).premultiply(rq);B.g.scale.set(s0*fy*(NB_HOLD.dx||1)*fx,s0*fy,s0*fy);
   B.g.updateMatrix();_nkV2.set(.09,0,0).applyMatrix4(B.g.matrix).sub(B.g.position);B.g.position.copy(V.bp).add(RC).sub(_nkV2);
   // caster pose v1 + facing (user 2026-12-07): right arm POINTS straight at the target, body turns side-on (right shoulder
@@ -169,7 +177,9 @@ function nkBowPose(o,p,B,dt,now){
   // --- string: nock sits on the bow's own aim line (local y 0), pulled straight back; tiny quick shiver on release only ---
   const S=B.str.geometry.attributes.position,mx=NB_NOCK[0][0]-NKP.pull*V.k*w;
   const wob=sinceShot<.12?Math.sin(sinceShot*120)*.025*(1-sinceShot/.12):0;
-  S.setXYZ(1,mx+wob,0,0);S.needsUpdate=true;
+  const hum=V.k>.85&&w>.5?(Math.random()-.5)*.016*(V.k-.85)/.15:0;   // string hums near full draw
+  S.setXYZ(1,mx+wob,hum,0);S.needsUpdate=true;
+  nkStringLook(B,V,mx+wob,hum,w,full,ts);
   // --- arrow on the string: nock -> grip = the aim line ---
   const showArrow=w>.3&&V.k>.18;
   if(!V.arrow){V.arrow=nkArrowModel(1.0,'#9dffb0',true);o.g.add(V.arrow);}
@@ -177,13 +187,17 @@ function nkBowPose(o,p,B,dt,now){
   if(showArrow){const AS=1.4+1.2*V.k*(draw>0||vd?1:.3);B.g.updateMatrixWorld(true);_nkV1.set(mx,0,0);B.g.localToWorld(_nkV1);o.g.worldToLocal(_nkV1);
     _nkV2.set(.09,0,0);B.g.localToWorld(_nkV2);o.g.worldToLocal(_nkV2);_nkV2.sub(_nkV1);const L=Math.max(.6,_nkV2.length()+.35+.25*full);_nkV2.normalize();
     V.arrow.position.copy(_nkV1);V.arrow.quaternion.setFromUnitVectors(_nkV3.set(0,0,1),_nkV2);nkArrowFit(V.arrow,L,AS);
-    const hm=V.arrow.userData.head;hm.material.color.copy(hdr(full>.5?'#fff6c0':'#bfffc8',1.6+2*full));V.arrow.userData.glow.material.opacity=.4+.6*full;V.arrow.userData.glow.scale.setScalar(.2+.35*V.k+.5*full+.06*Math.sin(ts*30));}
+    const hm=V.arrow.userData.head;hm.material.color.copy(hdr(full>.5?'#fff6c0':'#bfffc8',1.6+2*full));V.arrow.userData.glow.material.opacity=.45+.55*full;V.arrow.userData.glow.scale.setScalar(.25+.5*V.k+1.2*full+(.08+.25*full)*Math.sin(ts*30));}
+  // full draw = a bright pulsing ring + light at the arrow tip, facing the camera (user 2026-12-07: full charge was hard to see from behind)
+  {const on=showArrow&&full>.5;if(on&&!V.fr){V.fr=new THREE.Mesh(new THREE.RingGeometry(.78,1,48),nkAddMat('#d8ffb0',2.2,.9));V.fr.frustumCulled=false;scene.add(V.fr);V.frT=ts;}
+    if(V.fr){V.fr.visible=on;if(on){const P=nkArrowTip(B,V),u=ts-V.frT;V.fr.position.copy(P);V.fr.lookAt(cam.position);V.fr.scale.setScalar((u<.15?.3+1.3*nkOut(u/.15)*(1+(1-u/.15)*.3):1.0+.15*Math.sin(ts*18))*(1+.1*V.trK));
+      V.fr.material.opacity=u<.15?1:.7+.25*Math.sin(ts*18);LREQ.push({abs:1,x:P.x,y:P.y,z:P.z,col:'#b6ff8a',int:2.2,dist:6});}}}
   nkArrowWind(V,showArrow&&(draw>0||vd),full,ts,dt);   // charge: wind waves wrap the arrow, full: star wink at the tip
   // --- aura (draw charge / Verdant / Thornrush) ---
   const aura=Math.max(V.k*w,V.vdK);
   B.hull.scale.setScalar(1+.05*aura+.04*V.trK);B.mats[2].opacity=.28+.45*aura+.2*V.trK+.06*Math.sin(ts*14)*aura;
   B.body.material.color.copy(hdr(V.trK>.5?'#5fd01c':'#18a848',1.1+.7*aura));
-  B.rim.material.color.copy(V.trK>.5?hdr('#fff07a',2.8+1.5*aura+2.5*(V.pulse||0)):hdr('#9dffb6',2.8+2.2*aura+2.5*(V.pulse||0)));   // flare on each shot
+  B.rim.material.color.copy(V.trK>.5?hdr('#fff07a',2.8+1.5*aura+2.5*(V.pulse||0)+2*full):hdr('#9dffb6',2.8+2.2*aura+2.5*(V.pulse||0)+2.5*full));   // flare on each shot
   B.mats[3].color.copy(hdr(full>.5?'#fff2c0':'#e8ffec',1.7+1.5*aura));
   B.orbN=Math.round(18+12*aura+16*V.trK);B.orbSp=1+1.4*aura+.6*V.trK;
   nkThornForm(B,V.trK,dt,ts);
@@ -195,6 +209,17 @@ function nkBowPose(o,p,B,dt,now){
   nkCastPose(o);
   // pose while conjuring / launching the tree
   if(tl)nkTreePose(o,p,dt);}
+// string look (user 2026-12-07: string should feel better when charging): two glowing strands tip -> nock instead of a 1 px line,
+//  thicker and brighter as the draw builds, green -> gold at full, glowing nock bead; thin line hidden
+const _nkSY=new THREE.Vector3(0,1,0),_nkSA=new THREE.Vector3(),_nkSB=new THREE.Vector3(),_nkSC=new THREE.Color(),_nkSG=new THREE.Color('#b6ffc8'),_nkSO=new THREE.Color('#ffe9a0');
+function nkStringLook(B,V,mx,tr,w,full,ts){
+  if(!B.sx){const geo=new THREE.CylinderGeometry(1,1,1,6,1,true),mat=new THREE.MeshBasicMaterial({color:hdr('#d8ffe0',1.8),toneMapped:false,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
+    const a=new THREE.Mesh(geo,mat),b=new THREE.Mesh(geo,mat),bead=nkGlow('#d8ffb0',.1,0);[a,b,bead].forEach(m=>{m.frustumCulled=false;B.g.add(m);});B.sx={a,b,bead,mat};B.str.visible=false;}
+  const X=B.sx,k=clamp(V.k*w,0,1),r=.006+.012*k+.008*full;
+  for(const [m,tip] of [[X.a,NB_NOCK[0]],[X.b,NB_NOCK[1]]]){_nkSA.set(tip[0],tip[1],0);_nkSB.set(mx,tr,0);const L=_nkSA.distanceTo(_nkSB);
+    m.position.copy(_nkSA).add(_nkSB).multiplyScalar(.5);m.quaternion.setFromUnitVectors(_nkSY,_nkSB.sub(_nkSA).normalize());m.scale.set(r,L,r);}
+  _nkSC.copy(_nkSG).lerp(_nkSO,full);X.mat.color.copy(_nkSC).multiplyScalar(1.5+2.2*k+1.5*full+.4*k*Math.sin(ts*26));X.mat.opacity=.75+.25*k;
+  X.bead.position.set(mx,tr,0);X.bead.scale.setScalar(.06+.22*k+.18*full+.03*Math.sin(ts*20));X.bead.material.opacity=Math.min(1,k*1.4);X.bead.material.color.copy(_nkSC).multiplyScalar(1.6+k);}
 // short full-body cast poses: keys [t, armR x, armR z, armL x, armL z, twist, lean, crouch, legs]
 const NK_CP={
   tr:{T:.62,k:[[0,0,0,0,0,0,0,0,0],[.14,-.5,.15,-.35,.25,.25,-.12,-.14,.5],[.3,-2.95,-.15,-2.5,.3,-.1,-.14,.06,0],[.4,-3.15,-.2,-2.7,.35,-.14,-.18,.09,0],[.5,-2.9,-.15,-2.4,.3,-.1,-.12,.04,0],[.62,0,0,0,0,0,0,0,0]]},
@@ -239,22 +264,22 @@ function nkArrowModel(len,col,onBow){const g=new THREE.Group();
   g.userData={head,glow,shaft,fins,len};g.traverse(q=>q.frustumCulled=false);return g;}
 // makeProj hook (js/35): arrow types
 function nkArrowMesh(o,t){const big=t==='nkca',mid=t==='nkcp',L=big?1.5:mid?1.2:.95;
-  const a=nkArrowModel(L,big?'#d8ffb0':'#8dff9e');a.position.z=-L*.5;a.scale.setScalar(big?2.3:mid?1.6:1.15);o.g.add(a);o.nkA=a;o.fileModel=a;
+  const a=nkArrowModel(L,big?'#d8ffb0':'#8dff9e');a.position.z=-L*.5;a.scale.setScalar(big?2.3:mid?1.6:1.45);o.g.add(a);o.nkA=a;o.fileModel=a;
   if(big){o.nkSp=[];for(let i=0;i<3;i++){const l=new THREE.Mesh(nkTex().geo,nkTex().M.gold);l.frustumCulled=false;o.g.add(l);o.nkSp.push(l);}
     const g=nkGlow('#fff2b0',1.4,.85);g.position.z=L*.5;o.g.add(g);o.nkG=g;}}
 // syncProj hook: per-frame look of arrows
-function nkArrowTick(o,j,x,y,H){o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.visible=j.t!=='nkarr';o.halo.scale.setScalar(j.t==='nkca'?1.6:.7);o.lp=[x,y,H];
+function nkArrowTick(o,j,x,y,H){o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.visible=true;o.halo.scale.setScalar(j.t==='nkca'?1.6:j.t==='nkcp'?.7:.45);o.lp=[x,y,H];
   if(o.nkSp){const t=performance.now()/1000;o.nkSp.forEach((l,i)=>{const a=t*24+i*2.09;l.position.set(Math.cos(a)*.32,Math.sin(a)*.32,-.6+((t*3+i*.33)%1)*-1.2);l.rotation.set(a,a*.5,0);});
     if(Math.random()<.6)PARTS.push({x:x+rnd(-4,4),y:y+rnd(-4,4),h:H+rnd(-.12,.12),vx:-j.vx*.03+rnd(-20,20),vy:-j.vy*.03+rnd(-20,20),vh:rnd(-.3,.5),life:.35,max:.35,col:Math.random()<.5?'#fff2b0':'#9dff8a',size:1.6,g:.4});}}
 function nkImpact(x,y,t,onTarget,H){const big=t==='nkca',mid=t==='nkcp',P=nkW(x,y,H),near=nkNear({x,y});
-  burst(x,y,big?'#d8ffb0':'#8dff9e',big?40:mid?18:10,big?520:mid?320:220,.32,big?2.8:1.8,{h:H,g:5});
+  burst(x,y,big?'#d8ffb0':'#8dff9e',big?40:mid?18:14,big?520:mid?320:220,.32,big?2.8:1.8,{h:H,g:5});
   burst(x,y,'#fff2b0',big?14:4,big?380:200,.2,1.4,{h:H,g:2});
-  FX.flashSprite(x,y,H,big?'#5dff7a':'#9dffb0',big?.45:.3,big?3.6:mid?1.8:1.1,big?.2:.1,1.2);
+  FX.flashSprite(x,y,H,big?'#5dff7a':'#9dffb0',big?.45:.3,big?3.6:mid?1.8:1.5,big?.2:.1,1.2);
   if(big){FX.flashSprite(x,y,H,'#fff2b0',.12,1.4,.08,1.6);nkRingWave(_nkV1.copy(P).add(_nkV2.set(0,-.08,0)),2.6,.3,'#7dff8a',.85);setTimeout(()=>nkRingWave(P.clone(),3.6,.4,'#3dff6a',.5),50);}
   else nkRingWave(_nkV1.copy(P).add(_nkV2.set(0,-.08,0)),mid?1.5:.8,.2,'#9dff8a',.7);
   for(let i=0;i<(big?26:mid?10:5);i++){const a=Math.random()*6.283,sp=big?3+Math.random()*5:1.5+Math.random()*2.5;nkLeaf({p:P,v:_nkV1.set(Math.cos(a)*sp,1+Math.random()*(big?5:2.5),Math.sin(a)*sp),life:.6+Math.random()*.5,s:big?.8:.5,c:i%5===0?'gold':Math.random()<.5?'neon':'green',g:-4,dr:2,spin:12});}
   if(big)SHAPES_Q.push({k:'ringv',x,y,h:H,col:'#5dff7a',s1:1.8,life:.3});
-  if(onTarget){snd('hit',{x,y,vol:big?1:.45});if(big)snd('impact',{x,y,vol:.6});}
+  if(onTarget){snd('hit',{x,y,vol:big?1:.7});if(big)snd('impact',{x,y,vol:.6});}
   if(near&&onTarget){if(big){shake(.22);hitStop(.06);}else if(mid)shake(.08);}}
 // arrow sticking in the floor / a wall for a moment
 function nkLand(ev){const big=ev.f===2,P=nkW(ev.x,ev.y,ev.h),a=nkArrowModel(big?1.4:.9,'#8dff9e');a.position.copy(P);
@@ -485,8 +510,8 @@ function nkTreesView(dt){const now=performance.now()/1000;
 // caster pose while conjuring (arm raised to the tree, can walk) / wind-up (twist back) / launch (thrust forward, overshoot, settle)
 function nkTreePose(o,p,dt){const now=performance.now()/1000,ph=p.nk[4];
   const c=o.nkTLc||now,wd=o.nkTLw,rl=o.nkTLr;let aR=[-2.55,-.45],aL=[-.35,.18],tw=0,lean=0,crouch=0,legs=0,w=1;
-  if(ph===1){const k=nkOut((now-c)/.35);aR=[lerp(-.4,-2.55,k)+.05*Math.sin(now*7),-.45*k];aL=[-.35,.18];tw=-.12*k;}
-  if(ph>=2&&wd&&(!rl||rl<wd)){const k=(now-wd)/NK.tlWind,e=nkSm(k);aR=[lerp(-2.55,-3.05,e),lerp(-.45,-.05,e)];aL=[lerp(-.35,-1.35,e),lerp(.18,.55,e)];tw=lerp(-.12,.62,e);lean=lerp(0,-.16,e);crouch=-.1*e;legs=e;}
+  if(ph===1){const k=nkOut((now-c)/.35);aR=[lerp(-.4,-2.4,k)+.05*Math.sin(now*7),-.85*k];aL=[-.35,.18];tw=-.12*k;}
+  if(ph>=2&&wd&&(!rl||rl<wd)){const k=(now-wd)/NK.tlWind,e=nkSm(k);aR=[lerp(-2.4,-2.9,e),lerp(-.85,-.45,e)];aL=[lerp(-.35,-1.35,e),lerp(.18,.55,e)];tw=lerp(-.12,.62,e);lean=lerp(0,-.16,e);crouch=-.1*e;legs=e;}
   if(rl&&rl>=(wd||0)){const t=now-rl;   // release: accelerating thrust, overshoot, hold, settle
     if(t<.09){const e=(t/.09)**2;aR=[lerp(-3.05,-1.25,e),lerp(-.05,.18,e)];aL=[lerp(-1.35,.5,e),lerp(.55,.4,e)];tw=lerp(.62,-.55,e);lean=lerp(-.16,.32,e);crouch=-.1-.06*e;legs=1;}
     else if(t<.2){const e=nkSm((t-.09)/.11);aR=[lerp(-1.25,-1.4,e),.18];aL=[.5,.4];tw=lerp(-.55,-.4,e);lean=lerp(.32,.24,e);crouch=-.16;legs=1;}
@@ -513,16 +538,16 @@ function nkShotFx(ev){const o=PM3.get(ev.id),f=ev.f||0,near=nkNear(ev);
   const P=nkW(ev.x,ev.y,ev.h),ry=o?o.g.rotation.y:0,pt=o&&o.nkv?o.nkv.pt:0,D=new THREE.Vector3(Math.sin(ry)*Math.cos(pt),Math.sin(pt),Math.cos(ry)*Math.cos(pt));
   const big=f===2,mid=f===1,cs=big?1:mid?.6:.32;
   // muzzle: green flash + ring(s) facing the shot + spark cone
-  FX.flashSprite(ev.x,ev.y,ev.h,big?'#8dff6a':'#9dffb0',big?.45:.3,big?2.2:mid?1.4:.8,big?.14:.08,1.3);
+  FX.flashSprite(ev.x,ev.y,ev.h,big?'#8dff6a':'#9dffb0',big?.45:.3,big?2.2:mid?1.4:1.2,big?.14:.08,1.3);
   const rings=big?3:mid?2:1;
   for(let j=0;j<rings;j++){const m=new THREE.Mesh(new THREE.RingGeometry(.8,1,40),nkAddMat(j===1?'#c8ff6a':'#5dff7a',1.3,big?.55:.45));m.position.copy(P).addScaledVector(D,.7+j*1.1*cs);m.lookAt(_nkV1.copy(m.position).add(D));m.frustumCulled=false;scene.add(m);
-    const R0=(big?1.3:mid?.85:.45)*(1-j*.2),T=(big?.3:.18)+j*.05;nkFx(T,k=>{m.scale.setScalar(.1+R0*nkOut(k));m.material.opacity=(big?.55:.45)*(1-k)*(1-k);},()=>nkDispose(m));}
-  const n=big?30:mid?14:6;
+    const R0=(big?1.3:mid?.85:.6)*(1-j*.2),T=(big?.3:.18)+j*.05;nkFx(T,k=>{m.scale.setScalar(.1+R0*nkOut(k));m.material.opacity=(big?.55:.45)*(1-k)*(1-k);},()=>nkDispose(m));}
+  const n=big?30:mid?14:10;
   for(let i=0;i<n;i++){const v=_nkV1.copy(D).multiplyScalar(4+Math.random()*(big?14:7)).add(_nkV2.set((Math.random()-.5)*4,(Math.random()-.5)*4,(Math.random()-.5)*4).multiplyScalar(cs));
     nkLeaf({p:P,v,life:.3+Math.random()*.3,s:big?.6:.4,c:i%4===0?'gold':'neon',g:0,dr:4,spin:16});}
   if(big){burst(ev.x,ev.y,'#d8ffb0',24,420,.35,2.4,{h:ev.h,g:1});
     if(o){const F=o.g.position;smoke(simOf(F).x,simOf(F).y,simOf(F).h+.1,6,'#8a9a70',.8,5,140);}}
-  if(near){snd('whoosh',{...ev,vol:big?1:mid?.6:.25});if(big){snd('impact',{...ev,vol:.5});shake(.2);if(o&&o.isMe)hitStop(.05);}else if(mid)shake(.07);else if(o&&o.isMe)shake(.025);}}
+  if(near){snd('whoosh',{...ev,vol:big?1:mid?.6:.5});if(big){snd('impact',{...ev,vol:.5});shake(.2);if(o&&o.isMe)hitStop(.05);}else if(mid)shake(.07);else if(o&&o.isMe)shake(.04);}}
 // event router (efxFX js/25)
 const NK_EV=new Set(['nkshot','nkdraw','nkvd','nkvdx','nktr','nktrx','nklv','nklvx','nktl','nktlw','nktlgo','nktlx','nktlc','nkmk','nkmkx','nkland']);
 function nkEfx(ev){if(!NK_EV.has(ev.z))return false;

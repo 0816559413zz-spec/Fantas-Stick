@@ -945,12 +945,26 @@ _natFx:3 natFxClear:4 natFxMake:5 T:6 S:6 O:6 seed:7 ease:8 outQ:8 inQ:8 phase:8
 §91 อนุภาค
 Pool:92 leafGeo:100 LEAF:101 SPK:102 DIRT:103 PUFF:104 CHIP:105 POOLS:106 leafCols:107 leaves:108 sparks:109 dirt:110 puff:111 chips:112 TrailRibbon:114 WHIP_N:125 WHIP_L:125 WHIP_LAG:125 Whip:126 CLIPS:189 tick:190 clip:191 drop:192 natFx:195
 
-## js/68-nature-kit-view.js (547) — 
+## js/68-nature-kit-view.js (572) — Nature bow kit — view (host js/09-nature-kit.js). Snapshot p.nk = [draw 0..100, Verdant s…
 NKV:13 NK_TREE_MODEL:14 NK_TREE_H:14 NK_TREE_S:14 _nkV1:15 _nkV2:15 _nkV3:15 _nkQ:15 _nkE:15 nkW:16 nkSm:17 nkOut:17 nkBack:17
 §19 textures + leaf pool
 nkTex:20 nkLeaf:32 nkLeafTick:37 nkFx:45 nkFxTick:46 nkAddMat:48 nkGlow:49 nkDispose:50 nkPlayerObj:51
 §52 per-frame global tick (from js/20 next to stormOrbGlobalTick)
-nkGlobalTick:53 _nkPq:59 _nkPq2:59 _nkPe:59 _nkPy:59 NKP:60 NK_TUNE:61 _nkV7:62 _nkQ5:62 _nkV4:62 _nkV5:62 _nkV6:62 _nkQ2:62 _nkQ3:62 _nkQ4:62 nkVines:64 _nkWT:74 _nkST:74 nkWindTex:75 nkStarTex:80 nkArrowWind:84 nkBowPose:97 NK_CP:199 nkCastPose:203 nkCastStart:208 nkArrowTip:209 nkArrowFit:211 nkFullFlash:212 nkThornForm:218 nkArrowModel:234 nkArrowMesh:241 nkArrowTick:246 nkImpact:249 nkLand:260 NK_MARK_W:267 NK_MARK_H:267 nkMarkPaths:268 nkMarkTex:278 nkMarkSprites:282 nkTargetPos:288 nkMarkSet:289 nkMarksTick:296 nkMarkBurst:305 nkNear:330 nkVeilView:334 nkVeilFx:340 _nkTreeMat:350 nkTreeMat:351 _nkTreeGeo:358 nkTreeGeo:359 nkTreeMake:364 NK_TREE_R:389 nkTreeReveal:390 nkTreeDispose:396 nkTreeAnchor:399 nkTreeStart:401 nkTreeWind:408 nkTreeGo:409 nkTreeBoomView:416 _nkCrack:448 nkCrackTex:449 nkRingWave:456 nkTreeCancel:458 nkTreesView:461 nkTreePose:486 nkVDFx:502 nkTRFx:505 nkShotFx:511 NK_EV:527 nkEfx:528
+nkGlobalTick:53
+§57 Bow pose + forms (called from natBowView every frame)
+_nkPq:59 _nkPq2:59 _nkPe:59 _nkPy:59 NKP:60 NK_TUNE:61 _nkV7:62 _nkQ5:62 _nkV4:62 _nkV5:62 _nkV6:62 _nkQ2:62 _nkQ3:62 _nkQ4:62 nkVines:64 _nkWT:74 _nkST:74 nkWindTex:75 nkStarTex:80 nkArrowWind:84 nkBowPose:97 _nkSY:214 _nkSA:214 _nkSB:214 _nkSC:214 _nkSG:214 _nkSO:214 nkStringLook:215 NK_CP:224 nkCastPose:228 nkCastStart:233 nkArrowTip:234 nkArrowFit:236 nkFullFlash:237 nkThornForm:243
+§257 Arrows
+nkArrowModel:259 nkArrowMesh:266 nkArrowTick:271 nkImpact:274 nkLand:285
+§290 Marks — the user's emblem (2026-12-07): left 3 pieces = stack 1, midd…
+NK_MARK_W:292 NK_MARK_H:292 nkMarkPaths:293 nkMarkTex:303 nkMarkSprites:307
+§311 Marks
+nkTargetPos:313 nkMarkSet:314 nkMarksTick:321 nkMarkBurst:330 nkNear:355
+§357 Leafveil
+nkVeilView:359 nkVeilFx:365
+§373 Timber Lance: tree model + float + flight + burst
+_nkTreeMat:375 nkTreeMat:376 _nkTreeGeo:383 nkTreeGeo:384 nkTreeMake:389 NK_TREE_R:414 nkTreeReveal:415 nkTreeDispose:421 nkTreeAnchor:424 nkTreeStart:426 nkTreeWind:433 nkTreeGo:434 nkTreeBoomView:441 _nkCrack:473 nkCrackTex:474 nkRingWave:481 nkTreeCancel:483 nkTreesView:486 nkTreePose:511
+§525 Skill cast looks
+nkVDFx:527 nkTRFx:530 nkShotFx:536 NK_EV:552 nkEfx:553
 
 ## js/68-nature-view.js (1104) — 
 NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 natEase:7 natOut:8 natStd:9 natAdd:10 natMesh:11 natRing:12 natLeaf:16 natPlantM:19 natGlow:26 natArt:29 natureProjectileModel:31 natSet:37 natAnimate:38 natTube:39 natTrail:50 natSeed:68 natLotus:77 natBall:93 natPlantView:103 natStartStudy:113 natWearWall:131 natTreeGlow:154 natModelTick:174 natMarker:257 natMarks:268 natThorn:288 NAT_SHIELD_K:293 natShieldMake:294 natHandLight:367 natBarkWrap:369 natWrapProfile:371 natWrapShapes:372 NAT_WRAP:374 natSleeveRestore:387 natSleeveFit:393 natBarkStrips:425 natHandGearMake:490 natPlantHand:525 natHandGearTick:529 natureCharacter:555 natOutlineMat:585 natOutline:589 natLinks:601 syncNature:616 natureClear:635 natDome:644 natMuzzle:666 natSlam:676 natHook:693 natCoil:750 _nfQ:771 _nfT:771 _nfX:771 natWandTip:773 HOOK_HIT:776 natPullQ:776 natPullE:776 _nwQ:777 natForearmR:779 natEmpPose:783 natBigSlam:791 natRootWarn:798 natRootUp:802 natThornLine:823 natRest:839 natHookFoePose:844 natHookPose:860 natHookArm:876 natShock:878 natSprout:879 natHealRims:880 natWhipHit:882 natBallRange:883 natSummon:885 NAT_TREE_GREEN:893 NAT_TREE_RED:893 _natGlowRed:894 natFoe:895 natTreeTint:896 natTreeAura:897 natAuraDrop:907 NAT_HOLO:909 natHoloMake:910 natHolo:921 natHoloClear:924 natDirOf:925 natMoment:926 natureEvent:955 NTHUD:1023 drawNatureHud:1024 NPH:1043 NPH_IC:1044 natPortraitObj:1050 natPortrait:1051 natPlantHud:1063
@@ -1123,4 +1137,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(137 files, 43012 lines)
+(137 files, 43037 lines)

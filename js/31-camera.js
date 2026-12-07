@@ -137,7 +137,7 @@ function cameraFrame(me){
     if(me.co>0)return CAM_FRAMES.colossus;
     if(STORM_BOMB_CAM>performance.now())return CAM_FRAMES.stormBomb;
     {const f=stormAimFrame();if(f)return f;}
-    if(me.nk&&me.nk[4])return CAM_FRAMES.natureTree;   // Timber Lance: pull back + up to see the tree over the caster   // Storm Aim Mode: eased zoom (js/68-storm-orb-view)
+    // Timber Lance: camera stays as it is (user 2026-12-07; was CAM_FRAMES.natureTree pull-back)   // Timber Lance: pull back + up to see the tree over the caster   // Storm Aim Mode: eased zoom (js/68-storm-orb-view)
     if(me.lt?.[14]?.[0]>=3)return CAM_FRAMES.radianceStrike;
     if(me.lt?.[14]?.[0]===2)return CAM_FRAMES.radiance;
     if(getKit(me.id).path===DARKP){

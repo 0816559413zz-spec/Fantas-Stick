@@ -10,14 +10,14 @@
 // =====================================================================
 const NK_ON=true;
 const NK=PATHS[NATUREP].nk={hp:160,
-  baCd:.35,baDmg:6,baSp:1100,baG:9,baLife:1.4,                                  // arrow: 55 m/s, gravity m/s²
-  caT:1.5,caMin:10,caMax:30,caSp0:1300,caSp:2200,caG0:6,caG:2.2,caLife:1.2,caCd:3,caWalk:.5,knock:96,   // draw; knock = sim units/s (~0.8 m slide)
+  baCd:.35,baDmg:8,baSp:1100,baG:9,baLife:1.4,                                  // arrow: 55 m/s, gravity m/s²
+  caT:1.5,caMin:10,caMax:30,caSp0:1300,caSp:2200,caG0:6,caG:2.2,caLife:1.2,caCd:0,caWalk:.5,knock:96,   // draw; knock = sim units/s (~0.8 m slide)
   mkN:3,mkT:8,mkDmg:25,mkRoot:1,                                                 // Mark
   trRate:1.5,trSp:1.5,trCaT:.75,                                                 // Thornrush
   lvSpd:1.2,                                                                      // Leafveil walk
-  tlFloat:1,tlWind:.42,tlRoot:.62,tlSp:1600,tlRange:900,tlR:140,tlDmg:40,tlStun:1,tlW:26,tlUp:6.6,tlSide:8,   // Timber Lance (tree above-right: up m / side units)
+  tlFloat:1,tlWind:.42,tlRoot:.62,tlSp:2400,tlRange:900,tlR:140,tlDmg:40,tlStun:1,tlW:26,tlUp:3.8,tlSide:80,   // Timber Lance (tree above-right: up m / side units)
   side:16,nockH:1.62};                                                            // arrow start: units right of the body, metres above the feet
-PDEF.nkarr={spd:1100,r:4,dmg:6,life:1.4,col:'#8dff9e'};PDEF.nkcp={spd:1600,r:5,dmg:20,life:1.2,col:'#b6ffbf'};PDEF.nkca={spd:2200,r:6,dmg:30,life:1.2,col:'#d8ffb0'};   // arrows (view js/68-nature-kit-view)
+PDEF.nkarr={spd:1100,r:4,dmg:8,life:1.4,col:'#8dff9e'};PDEF.nkcp={spd:1600,r:5,dmg:20,life:1.2,col:'#b6ffbf'};PDEF.nkca={spd:2200,r:6,dmg:30,life:1.2,col:'#d8ffb0'};   // arrows (view js/68-nature-kit-view)
 PATHS[NATUREP].n='สายธรรมชาติ';
 PATHS[NATUREP].d='นักธนูยิงรัว ตัวบาง (160 HP) — ดาเมจระยะกลาง–ไกล ต้องเล็งดักทางและเลือกตำแหน่ง ลูกธนูตกตามแรงโน้มถ่วง';
 PATHS[NATUREP].combo='คลิกซ้ายยิงรัว • คลิกขวาค้างง้าง เต็ม = ทะลุ + มาร์ค • Verdant Draw = ลูกง้างเต็มทันที • มาร์คครบ 3 = ระเบิด 25 + ตรึง 1 วิ • Thornrush เร่งยิง • Timber Lance ปิดจบเป็นวง';
@@ -98,7 +98,7 @@ const NK_VD=defSpell(NATUREP,{id:'verdantdraw',v:{time:3},vn:{time:'เวลา
   cast(p,S){if(p.nkTL)return false;nkVeilBreak(p);p.nkCh=null;p.nkVD=S.v.time;emit({k:'efx',z:'nkvd',x:NK_R(p.x),y:NK_R(p.y),h:NK_R1(p.z||0),T:S.v.time,id:p.id});}});
 // 2. Thornrush: 6 s, fire rate + arrow speed +50%, draw full in 0.75 s
 const NK_TRS=defSpell(NATUREP,{id:'thornrush',v:{time:6},vn:{time:'นาน (วิ)'},role:'damage',n:'Thornrush',ic:'🌿',cd:15,
-  d:'6 วิ: ยิงปกติถี่ขึ้น 50% ลูกเร็วขึ้น 50% • ง้างเต็มใน 0.75 วิ (คูลง้าง 3 วิเท่าเดิม)',fx:'ธนูใหญ่ขึ้น งอกหนาม/ใบ สีเขียวอมทอง ไฟลุก',
+  d:'6 วิ: ยิงปกติถี่ขึ้น 50% ลูกเร็วขึ้น 50% • ง้างเต็มใน 0.75 วิ',fx:'ธนูใหญ่ขึ้น งอกหนาม/ใบ สีเขียวอมทอง ไฟลุก',
   cast(p,S){if(p.nkTL)return false;nkVeilBreak(p);p.nkTR=S.v.time;emit({k:'efx',z:'nktr',x:NK_R(p.x),y:NK_R(p.y),h:NK_R1(p.z||0),T:S.v.time,id:p.id});}});
 // 3. Leafveil: 4 s near-invisible to enemies, walk +20%; attacks/skills break it, Dash does not
 const NK_LVS=defSpell(NATUREP,{id:'leafveil',v:{time:4},vn:{time:'นาน (วิ)'},role:'support',n:'Leafveil',ic:'🍃',cd:12,
@@ -145,7 +145,7 @@ function nkTreeBoom(tr){const p=G.players[tr.id],gh=groundH(tr.x,tr.y,tr.h+.5),V
 if(SPELLS.thornburst)Object.assign(SPELLS.thornburst,{n:'Rootwall',d:'กำแพงไม้ (1 ชาร์จ) เลือกจุดวาง กดซ้ายค้างหมุน คลิกยืนยัน 175 HP อยู่ 8 วิ กว้าง ~10 ม. สูง 3.6 ม. บังทางเดินทั้งสองทีมและกระสุนศัตรู ไฟติดได้ 3 โซน'});
 // ---------- basic attack hookup ----------
 if(PBASIC[NATUREP]){Object.assign(PBASIC[NATUREP],{tick:nkBasic,dash:null,noShield:()=>true,n:'ธนู: ยิงรัว / ง้าง',
-  d:'คลิกซ้าย = ยิงธนูรัว 6 ดาเมจ ทุก 0.35 วิ ลูกตกตามแรงโน้มถ่วง • คลิกขวาค้าง = ง้าง เต็มใน 1.5 วิ: 30 ดาเมจ ทะลุตัว เร็ว ตกน้อย ผลัก 0.8 ม. + มาร์ค (ปล่อยก่อน = 10–30) เดินช้า 50% ระหว่างง้าง คูลง้าง 3 วิ • มาร์คครบ 3 = ระเบิด 25 + ตรึง 1 วิ',
+  d:'คลิกซ้าย = ยิงธนูรัว 8 ดาเมจ ทุก 0.35 วิ ลูกตกตามแรงโน้มถ่วง • คลิกขวาค้าง = ง้าง เต็มใน 1.5 วิ: 30 ดาเมจ ทะลุตัว เร็ว ตกน้อย ผลัก 0.8 ม. + มาร์ค (ปล่อยก่อน = 10–30) เดินช้า 50% ระหว่างง้าง ไม่มีคูลดาวน์ • มาร์คครบ 3 = ระเบิด 25 + ตรึง 1 วิ',
   shd:'คลิกขวาค้าง = ง้างธนู (ไม่มีโล่)'});}
 // ---------- snapshot p.nk = [draw 0..100 (+1000 = Thornrush draw), Verdant s×10, Thornrush s×10, Leafveil s×10, tree phase (1 conjure, 2 wind-up, 3 release), phase s×100, draw cd s×10]
 function nkSnap(p){if(!nkOn(p))return undefined;
