@@ -482,6 +482,7 @@ function updatePlayer(p,dt,acting){
     emit({k:'dash',x:p.x,y:p.y});
   }
   if(p.pathIdx===DARKP&&p.dark?.shieldStart!=null)return;
+  if(p.soAura)return;   // Storm Aura run: no basic attacks, skills or ult (Dash stays)
   if(p.shieldOn&&!B.shieldSwing)return;
   if(!natureWhip){
     if(p.wt&&weaponTick(p,inp,dt,setCd)){}   // arcade weapon type (js/09-weapons)
