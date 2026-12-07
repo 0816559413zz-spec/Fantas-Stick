@@ -357,7 +357,7 @@ function nkNear(ev){const me=myPos();return !me||Math.hypot(ev.x-me.x,ev.y-me.y)
 //  Leafveil (user 2026-12-08): green low-opacity sprint, Naruto-style run (one arm stretched back, the other guards at the chin, torso low),
 //  glowing green thread along the path (Yelan-E style). Host js/09-nature-kit.js (immune, no damage, Marks on pass + on end).
 // =====================================================================
-const NKLV={life:1.1,N:120,col:[['#e8ffe0',2.6,.05,1],['#7dff9a',1.5,.15,1],['#2dff6a',1,.5,0]]};   // trail layers: colour, glow, half-width m, sharp texture
+const NKLV={life:1.1,N:120,col:[['#c8ffd0',1.5,.035,1],['#3dff7a',.8,.1,1],['#12c84a',.4,.3,0]]};   // trail layers: colour, glow, half-width m, sharp texture
 const NKTM=new WeakMap(),_nkTc=new THREE.Color();
 function nkTintOf(mat){let g=NKTM.get(mat);if(g)return g;
   g=mat.clone();g.transparent=true;g.opacity=.45*(mat.transparent?mat.opacity:1);g.onBeforeCompile=mat.onBeforeCompile;g.customProgramCacheKey=mat.customProgramCacheKey;
@@ -365,9 +365,10 @@ function nkTintOf(mat){let g=NKTM.get(mat);if(g)return g;
   if(g.emissive){g.emissive.set('#1fd05a');g.emissiveIntensity=.7;}
   g.userData.keep=true;NKTM.set(mat,g);return g;}
 function nkTint(o,on){endFlash(o);   // swap to the cached green clone (restored through the shared SOLIDM of setGhost)
-  o.g.traverse(m=>{if(!m.isMesh||!m.material||Array.isArray(m.material)||m.material.isShaderMaterial)return;
+  const one=m=>{if(!m||!m.isMesh||!m.material||Array.isArray(m.material)||m.material.isShaderMaterial)return;
     if(on){if(!SOLIDM.has(m)){SOLIDM.set(m,m.material);m.material=nkTintOf(m.material);}}
-    else if(SOLIDM.has(m)){m.material=SOLIDM.get(m);SOLIDM.delete(m);}});}
+    else if(SOLIDM.has(m)){m.material=SOLIDM.get(m);SOLIDM.delete(m);}};
+  o.g.traverse(one);if(o.cloth){one(o.cloth.mo);one(o.cloth.mi);}}   // the robe cloth meshes live in the scene (js/49)
 function nkLvTex(sharp){const K=sharp?'lts':'ltg';if(NKV[K])return NKV[K];
   const c=document.createElement('canvas');c.width=64;c.height=4;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,64,0);
   const S=sharp?[[0,0],[.3,.5],[.5,1],[.7,.5],[1,0]]:[[0,0],[.2,.1],[.4,.45],[.5,.65],[.6,.45],[.8,.1],[1,0]];
@@ -405,9 +406,10 @@ function nkVeilView(o,p,viewer){const on=!!(p.nk&&p.nk[3]>0&&p.al&&!p.dn);
   o.nkLvOn=on;
   if(on&&!NKV.trails.has(p.id))nkTrailFor(p.id);
   if(on!==!!o.nkVeil){o.nkVeil=on;if(!o.ghost)nkTint(o,on);}
+  else if(on&&o.cloth&&!SOLIDM.has(o.cloth.mo))nkTint(o,true);   // cloth is built after the first frame
   // soft green glow round the body + a small green light
-  const gl=o.nkLvG||(o.nkLvG=(()=>{const s=nkGlow('#4dff80',3.2,0);s.position.y=1;o.g.add(s);return s;})());
-  gl.material.opacity+=((on?.5+.12*Math.sin(NKV.t*9):0)-gl.material.opacity)*Math.min(1,(NKV.dtv||.016)*10);gl.visible=gl.material.opacity>.01;
+  const gl=o.nkLvG||(o.nkLvG=(()=>{const s=nkGlow('#2fd060',2,0);s.position.y=1;o.g.add(s);return s;})());
+  gl.material.opacity+=((on?.22+.06*Math.sin(NKV.t*9):0)-gl.material.opacity)*Math.min(1,(NKV.dtv||.016)*10);gl.visible=gl.material.opacity>.01;
   if(on){const P=o.g.position;LREQ.push({abs:1,x:P.x,y:P.y+1,z:P.z,col:'#58ff8a',int:1.3,dist:5});}}
 function nkVeilFx(ev,on){const o=PM3.get(ev.id),P=o?o.g.position.clone():nkW(ev.x,ev.y,ev.h);
   for(let i=0;i<(on?46:34);i++){const a=Math.random()*6.283,r=on?1.6:.5;
@@ -420,7 +422,7 @@ function nkVeilPass(ev){const P=nkW(ev.x,ev.y,ev.h+.4);   // ran through a foe: 
   FX.flashSprite(ev.x,ev.y,ev.h+.4,'#9dffb0',.35,2.2,.16,1.4);if(nkNear(ev))snd('whoosh',{...ev,vol:.35});}
 // ---- run pose: springs give anticipation (crouch, arm cocked forward), whip + overshoot, then a brake rock-back at the end ----
 function nkSpring(S,k,target,w,z,dt){const a=w*w*(target-S[k])-2*z*w*S[k+'v'];S[k+'v']+=a*dt;S[k]+=S[k+'v']*dt;}
-const NKRUN={lean:.95,armB:2.35,armBz:-.32,guardX:-.85,guardZ:.55,guardEl:1,stride:1.0,legLean:.45,twist:.16};
+const NKRUN={lean:.55,hipH:.8,armB:1.3,armBz:-.6,guardX:-1.2,guardZ:-.3,guardEl:1,stride:1.0,legLean:.62,twist:.16};   // arm angle is body-space: lean + armB ~ 110 deg from hanging = back, a little up
 const _nkRq=new THREE.Quaternion(),_nkRe=new THREE.Euler();
 function nkRunPose(o,p,v,dt,now){
   const on=!!(p.nk&&p.nk[3]>0&&p.al&&!p.dn&&!p.fl&&!p.st&&!p.ds&&!p.d2);let S=o.nkLv;
@@ -428,7 +430,7 @@ function nkRunPose(o,p,v,dt,now){
   const d=Math.min(dt,.05);
   if(on){if(S.off>0){S.t=0;S.off=0;}S.t+=d;}else{S.off+=d;}
   const sp=v.sp,amp=clamp(sp/4.5,.15,1),ant=on&&S.t<.15;
-  nkSpring(S,'f',on?(ant?-.12:1):(S.off<.14?-.28:0),on?17:15,on?.55:.5,d);   // lean: back a touch, forward + overshoot, brake rock-back
+  nkSpring(S,'f',on?(ant?-.12:1):(S.off<.14?-.12:0),on?17:15,on?.55:.5,d);   // lean: back a touch, forward + overshoot, brake rock-back
   nkSpring(S,'a',on?(ant?-.3:1):(S.off<.16?-.35:0),on?24:16,on?.42:.5,d);    // arm back: cocked forward, whips back past the mark
   nkSpring(S,'c',on&&ant?1:0,20,.6,d);                                        // crouch
   S.w=on?Math.min(1,S.w+d*9):(S.off<.12?S.w:Math.max(0,S.w-d*3.4));
@@ -437,7 +439,8 @@ function nkRunPose(o,p,v,dt,now){
   const w=S.w,f=S.f,a=S.a,c=S.c,ph=S.ph,R=NKRUN,sn=Math.sin(ph),cs=Math.cos(ph);
   const lean=R.lean*f+.2*c,bx=lerp(o.b.rotation.x,lean+.04*Math.abs(cs)*amp*f,w);
   o.b.rotation.set(bx,lerp(o.b.rotation.y,R.twist*sn*amp*f,w),lerp(o.b.rotation.z,.05*sn*amp*f,w));
-  o.b.position.y=lerp(o.b.position.y,-.13*f-.2*c+.05*Math.cos(ph*2)*amp*f,w);
+  o.b.position.y=lerp(o.b.position.y,-.1*f-.2*c+.05*Math.cos(ph*2)*amp*f,w)+R.hipH*(1-Math.cos(bx))*w;   // pivot the lean round the hips (b origin is at the feet)
+  o.b.position.z=-R.hipH*Math.sin(bx)*w;
   // legs: long stride, thighs counter the lean so the feet stay under the hips; back knee kicks up on the recovery
   const lg=o.legs,lc=R.legLean*f;
   lg[0].rotation.x=lerp(lg[0].rotation.x,R.stride*amp*sn*f-lc-.55*c,w);lg[1].rotation.x=lerp(lg[1].rotation.x,-R.stride*amp*sn*f-lc-.55*c,w);

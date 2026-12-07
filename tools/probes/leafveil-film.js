@@ -3,6 +3,7 @@
 //   then: ffmpeg -framerate 15 -i shots/lv_game_%03d.jpg -pix_fmt yuv420p shots/lv_game.mp4
 const P=WD.PATHS.findIndex(x=>x.id==='nature');await HL.solo({kit:String(P),mode:'train'});HL.step(30);
 for(let i=0;i<40&&!HL.o().fileModel;i++){HL.step(2);await HL.sleep(150);}
+for(let i=0;i<60&&!(HL.o().fileModel&&HL.o().fileModel.getObjectByName('hips'));i++){HL.step(2);await HL.sleep(1000);}
 document.getElementById('intro')?.classList.add('gone');
 const me=HL.me(),I=WD.INPUT,images={},sheets={},W=+(new URLSearchParams(location.search).get('w')||520);
 for(const e of WD.G.en||[]){e.x=-9999;e.y=-9999;}
@@ -12,7 +13,7 @@ const pick=[.05,.2,.4,.8,1.4,2.2,3.2,4.0,4.2,4.5];
 for(const view of ['game','side']){
   me.x=300;me.y=500;me.ang=0;me.cd.q=me.cd.e=me.cd.r=me.cd.f=0;me.nkLV=0;for(const f of foes){f.nkMk=null;f.x=f.fx;f.y=f.fy;}
   HL.aim(0,view==='game'?-.12:0);HL.step(30);
-  if(view==='side')HL.cam('side',{dist:8.5,h:1.2,look:[0,1.0,2.2]});else HL.cam(null);
+  if(view==='side')HL.cam('side',{dist:6.5,h:1.1,look:[0,.9,0]});else HL.cam(null);
   const cells=[];let n=0,t=-.5;const total=6.1;
   HL.step(10);
   const cast=.0;let cur=0,casted=0;
