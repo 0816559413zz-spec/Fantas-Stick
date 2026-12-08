@@ -4680,7 +4680,7 @@
   },
   {
    "id": 227,
-   "title": "แก้รอบ 2026-12-08 (7): Fire เส้นที่มือ + ทางไฟที่เท้า / Permafrost เอียงตามทางแบบเซิร์ฟ / Lunge ฟันตามดาบ / คลื่นดาบมุมข้าง",
+   "title": "รอบ 2026-12-08 (8): Permafrost เท้าติดทางน้ำแข็งตอนขึ้นลง / คลื่นดาบเล็กลงเรียวขึ้น",
    "text": "Fire Dash เร็ว 2.25 เท่า • Permafrost ท่าไถลโน้มตัว • Frost Lunge เส้นแสงตามดาบ + ฟันตอนจบ • คลื่นดาบ Frostforge = คลื่น Glacier Rend (เรียว บาง มีหาง) • กระโดดครั้งที่ 2 สูงขึ้น + เปลี่ยนทิศได้และพุ่งเร่งไปทางนั้น • Storm Aura วิ่งท่าเดียวกับ Leafveil • Rock Ride ไม่มีเกจ ขี่ 3 วิ คูลดาวน์ 8 วิ ท่าไถลแบบ Frost + โน้มตัว วิธีดู: review-vids/2026-12-08-fix/ หรือโหมดซ้อม",
    "kind": "Camera",
    "who": "Pyro / Frost / Storm / Earth / ทุกคลาส",
@@ -4692,7 +4692,7 @@
     "/shots/motion_kindcam.gif"
    ],
    "feedback": "",
-   "reply": "รอบ 7: fire_side/fire_game, perma_up/perma_side, lunge_slash/lunge_game/lunge_end, forge_wside (คลื่นมุมข้าง) ใน review-vids/2026-12-08-fix/ • ดาบบัฟ Frostforge ผู้ใช้โอเคแล้ว"
+   "reply": "แก้แล้ว: ทางน้ำแข็งวางใต้เท้าพอดีตลอด (ขึ้นลงตามตัว) • คลื่นดาบเล็กลง เรียวขึ้น หางสั้นลง • คลิป review-vids/2026-12-08-fix/perma_up, perma_side, perma_top, forge_wside, forge_game"
   },
   {
    "id": 228,

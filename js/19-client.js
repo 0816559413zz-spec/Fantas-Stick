@@ -268,9 +268,12 @@ function pfPathAdd(own,x,y,h,t,r){if(window.WD)WD.PF_PATHS=PF_PATHS;let S=PF_CUR
   if(!S||!L||L.age>PFSL.newT||Math.hypot(x-L.x,y-L.y)>PFSL.newD){S={pts:[],m:null,w:r*S3*PFSL.wK,own};PF_PATHS.push(S);PF_CUR.set(own,S);}
   S.pts.push({x,y,h,t,age:0});}
 // the strip runs PFSL.lead px (~half a step) ahead of its flying owner, so it is laid in front of the feet
-function pfLead(S,P){if(PF_CUR.get(S.own)!==S||!S.pts.length||S.pts[S.pts.length-1].age>PFSL.newT)return;const o=PM3.get(S.own);if(!o||!o.g)return;
-  const q=simOf(o.g.position),L=S.pts[S.pts.length-1],dx=q.x-L.x,dy=q.y-L.y,l=Math.hypot(dx,dy);if(l<1)return;
-  const x=q.x+dx/l*PFSL.lead,y=q.y+dy/l*PFSL.lead;P.push({X:tx(x),Y:0.03+Math.max(GY(x,y),L.h),Z:tz(y),k:1});}
+//  user 2026-12-08: the feet must always stand on it -> drops the sim already laid ahead of the (interpolated) model, then one point right under
+//  the model at its height and the lead point along its current slope (was the last drop's height: under the feet on climbs)
+function pfLead(S,P){if(PF_CUR.get(S.own)!==S||!S.pts.length||S.pts[S.pts.length-1].age>PFSL.newT)return;const o=PM3.get(S.own);if(!o||!o.g||!o.pfDir)return;
+  const g=o.g.position,dx=o.pfDir[0],dz=o.pfDir[1],ld=PFSL.lead/20,y=g.y+0.03;
+  while(P.length>1){const q=P[P.length-1];if((q.X-g.x)*dx+(q.Z-g.z)*dz>-0.1)P.pop();else break;}
+  const s=simOf({x:g.x+dx*ld,y:0,z:g.z+dz*ld});P.push({X:g.x,Y:y,Z:g.z,k:1},{X:g.x+dx*ld,Y:Math.max(0.03+GY(s.x,s.y),y+Math.tan(o.pfSlope||0)*ld),Z:g.z+dz*ld,k:1});}
 function pfChaikin(P){if(P.length<3)return P;const O=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],f=(u,v,k)=>u+(v-u)*k;
     for(const k of [0.25,0.75])O.push({X:f(a.X,b.X,k),Y:f(a.Y,b.Y,k),Z:f(a.Z,b.Z,k),k:f(a.k,b.k,k)});}O.push(P[P.length-1]);return O;}
 function pfPathBuild(S){let P=S.pts.map(q=>({X:tx(q.x),Y:0.03+Math.max(GY(q.x,q.y),q.h),Z:tz(q.y),k:Math.min(1,Math.max(0,(q.t-q.age)/0.6))}));   // full width at once: square front end (user 2026-12-08)

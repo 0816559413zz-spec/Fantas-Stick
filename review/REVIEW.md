@@ -115,7 +115,7 @@ branch smooth-movement (ยังไม่ขึ้นเว็บ) • แม�
 - ลิงก์/ไฟล์: `/shots/bond-badge.png`
 - ลิงก์/ไฟล์: `/shots/bond-badge-zoom.png`
 
-## #227 แก้รอบ 2026-12-08 (7): Fire เส้นที่มือ + ทางไฟที่เท้า / Permafrost เอียงตามทางแบบเซิร์ฟ / Lunge ฟันตามดาบ / คลื่นดาบมุมข้าง
+## #227 รอบ 2026-12-08 (8): Permafrost เท้าติดทางน้ำแข็งตอนขึ้นลง / คลื่นดาบเล็กลงเรียวขึ้น
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Camera • สาย/ส่วน: Pyro / Frost / Storm / Earth / ทุกคลาส
 
 **วิธีดู / อะไรรอรีวิว:**
@@ -123,7 +123,7 @@ Fire Dash เร็ว 2.25 เท่า • Permafrost ท่าไถลโน
 
 - ลิงก์/ไฟล์: `/shots/motion_kindcam.gif`
 
-> **Claude ตอบ:** รอบ 7: fire_side/fire_game, perma_up/perma_side, lunge_slash/lunge_game/lunge_end, forge_wside (คลื่นมุมข้าง) ใน review-vids/2026-12-08-fix/ • ดาบบัฟ Frostforge ผู้ใช้โอเคแล้ว
+> **Claude ตอบ:** แก้แล้ว: ทางน้ำแข็งวางใต้เท้าพอดีตลอด (ขึ้นลงตามตัว) • คลื่นดาบเล็กลง เรียวขึ้น หางสั้นลง • คลิป review-vids/2026-12-08-fix/perma_up, perma_side, perma_top, forge_wside, forge_game
 
 ## #227 แก้รอบ 2026-12-08: Fire Dash / Permafrost / Frost Lunge / คลื่นดาบ Frostforge
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Skill • สาย/ส่วน: Pyro / Frost
