@@ -5049,6 +5049,20 @@
    "links": [],
    "feedback": "",
    "reply": "คลิป review-vids/2026-12-08-fix/perma_turn, lunge_game, lunge_side, forge_game"
+  },
+  {
+   "id": 241,
+   "title": "Storm Aim Mode: คลิกซ้ายยิงเลเซอร์",
+   "text": "ระหว่าง Aim Mode คลิกซ้าย = เลเซอร์ (เดิมคลิกขวา) ยิงปกติไม่ได้จนกว่าจะยิงเลเซอร์",
+   "kind": "Skill",
+   "who": "Storm",
+   "status": "wait",
+   "created": "2026-12-08T13:30:00",
+   "updated": "2026-12-08T13:30:00",
+   "imgs": [],
+   "links": [],
+   "feedback": "",
+   "reply": "คลิป review-vids/2026-12-08-fix/storm_aim"
   }
  ]
 }

@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-08 (test branch) — Storm Aim Mode: left click now fires the laser (was right click).
 - 2026-12-08 (test branch) — Frost Lunge is shorter (~16 m). Permafrost is faster, stops when you press it again, pulls the camera back, and its ice path blocks enemy shots from below. Frostforge waves fly where you aim, also up and down.
 - 2026-12-08 — Double jump flips the way you move: standing still = corkscrew (back flip with a twist), back = back flip, forward = front flip, left/right = tucked side flip; steady turn that slows into the landing, legs open. The burst shows only when you press jump; nothing while you are in the air.
 - 2026-12-08 — Pyro rework for team fights: tap = fire shot, hold left = fire breath from the mouth, hold right = meteor thrown straight at the crosshair (warning ring on the ground). Dragonfall and the Fire Dash trail add more Burning; Ignition Snap is back (12 per stack, heals 4 per stack). Heat removed. Waiting for review.
