@@ -18,7 +18,25 @@ function pyroBall(p){shoot(p,'pfire',{sp:'pyroball',dmg:PYV.ballDmg,hand:1});}  
 // left = spark (hold = auto fire; flame breath removed 2026-12-08) • hold right = meteor: forms over the head while charging, then flies fast
 // straight along the crosshair (3D), explodes on the first enemy it touches or where it lands (ground ring shows that spot)
 const PMET_H=3.0;   // meteor height over the feet while it floats over the head
-const PMET={charge:1,sp:950,range:560,r:80,hit:30,dmg:30,burn:2,cd:0,env:40};   // meteor: forms over the head, ~0.55 s flight, no cooldown (user 2026-12-08)
+const PMET={charge:1,sp:1400,range:560,r:80,hit:30,dmg:30,burn:1,cd:0,env:40};   // meteor: forms over the head, fast straight flight (~0.25 s for 16 m, no homing), no cooldown (user 2026-12-08)
+// Spark aim help (user 2026-12-08: easier but not a cheat): at the shot, pick the foe closest to the crosshair line, only if it is within
+//  SPKA.cone of it (plus its body width), in range and in sight; the spark then bends slowly toward WHERE THE FOE STOOD at the shot
+//  (not where it goes: walking away = it misses, standing still = it hits; user 2026-12-08). Aim away = no help; no U-turns
+const SPKA={cone:0.14,vcone:0.2,turn:2.2,vturn:9,lose:0.9};
+function sparkPick(p,pr){const i=p.inp;if(!pr||!i||p.bot||typeof i.ah!=='number')return null;
+  const sp=Math.hypot(pr.vx,pr.vy)||1,A=Math.atan2(pr.vy,pr.vx),pit=Math.atan2(pr.vh||0,sp/20),R=sp*pr.life;let best=null,bs=1e9;
+  for(const t of foesOf(p.team)){if(t.dead||t.alive===false||t.downed||t.gh||(!t.isE&&t.inv>0))continue;
+    const dx=t.x-pr.x,dy=t.y-pr.y,d=Math.hypot(dx,dy),r=t.r||PR;if(d<1||d>R+r)continue;
+    const da=Math.abs(angDiff(Math.atan2(dy,dx),A));if(da>SPKA.cone+Math.atan(r/d))continue;
+    const dv=Math.abs(Math.atan2(cH(t)-0.3-pr.h,d/20)-pit);if(dv>SPKA.vcone+Math.atan(1/(d/20)))continue;
+    if(aimClip(pr.x,pr.y,pr.h,{x:t.x,y:t.y},0).hit)continue;   // not in sight
+    const sc=da+dv*0.7;if(sc<bs){bs=sc;best=t;}}
+  if(best){pr.shm=1;pr.shx=best.x;pr.shy=best.y;pr.shh=cH(best)-0.3;}return best;}
+function sparkHome(pr,dt){const tx=pr.shx,ty=pr.shy;if(Math.hypot(tx-pr.x,ty-pr.y)<20){pr.shm=0;return;}   // reached the spot: fly straight on
+  const sp=Math.hypot(pr.vx,pr.vy),a=Math.atan2(pr.vy,pr.vx),df=angDiff(Math.atan2(ty-pr.y,tx-pr.x),a);if(Math.abs(df)>SPKA.lose){pr.shm=0;return;}
+  const na=a+clamp(df,-SPKA.turn*dt,SPKA.turn*dt);pr.vx=Math.cos(na)*sp;pr.vy=Math.sin(na)*sp;
+  const dist=Math.max(30,Math.hypot(tx-pr.x,ty-pr.y)),want=clamp((pr.shh-pr.h)/(dist/sp),-sp/5,sp/5);pr.vh+=clamp(want-pr.vh,-SPKA.vturn*dt*sp/20,SPKA.vturn*dt*sp/20);}
+function pyroSpark(p){const pr=shoot(p,'spark',{sp:'b_pyro',dmg:PYV.sparkDmg,hand:1});sparkPick(p,pr);return pr;}
 function pyroTdmReset(p){p.pmc=0;p.pmCd=0;p.chg=0;}   // respawn / match start: no charge or meteor cooldown carried over
 function pyroMeteor(p){
   const sx=p.x+Math.cos(p.ang)*6,sy=p.y+Math.sin(p.ang)*6,sh=(p.z||0)+PMET_H;let q=aimRay3(p,sh,PMET.range);   // starts where it floated over the head
@@ -53,10 +71,10 @@ function pyroBasic(p,inp,dt,setCd){
     // Kindle: คลิก = ลูกไฟชาร์จเต็มทันที
     if(p.kindle>0&&p.cd.basic<=0){p.kindle--;if(!p.kindle){p.kindleT=0;p.hover=0;}pyroKindleVolley(p);setCd('basic',PYV.ballCd);p.chg=-1;return;}
     p.chg=0;
-  }else if(inp.fire){if(p.chg>=0){p.chg+=dt;if(p.chg>=PYV.sparkCd&&p.cd.basic<=0){shoot(p,'spark',{sp:'b_pyro',dmg:PYV.sparkDmg,hand:1});setCd('basic',PYV.sparkCd);}}}   // held = auto fire
+  }else if(inp.fire){if(p.chg>=0){p.chg+=dt;if(p.chg>=PYV.sparkCd&&p.cd.basic<=0){pyroSpark(p);setCd('basic',PYV.sparkCd);}}}   // held = auto fire
   else if(prev){
     // released: short tap = spark • after a breath = short pause
-    if(p.chg>=0&&p.chg<PYV.sparkCd&&p.cd.basic<=0){shoot(p,'spark',{sp:'b_pyro',dmg:PYV.sparkDmg,hand:1});setCd('basic',PYV.sparkCd);}
+    if(p.chg>=0&&p.chg<PYV.sparkCd&&p.cd.basic<=0){pyroSpark(p);setCd('basic',PYV.sparkCd);}
     p.chg=0;
   }
 }

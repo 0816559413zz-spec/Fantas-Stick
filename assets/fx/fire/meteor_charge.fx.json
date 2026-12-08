@@ -1,0 +1,342 @@
+{
+ "v": 1,
+ "desc": "อุกกาบาต Pyro ชาร์จ (ผู้ใช้ 2026-12-08 ภาพอ้างอิงไฟอนิเมะ): ลูกไฟการ์ตูนสีแบนเหนือหัว 3 ม. (att feet + pos y 3 = PMET_H • js/33 เล่นแบบ follow ผู้เล่น) + แถบเปลวไฟพันรอบ • ชาร์จ = เส้นไฟ + เศษไฟ + แถบเปลวเกลียว ถูกดูดเข้าหาลูกไฟ (แบบชาร์จไฟฟ้า แต่เป็นไฟ) + วงหดเข้า • c = แรงชาร์จ 0..1 (เกมส่งมาทุกเฟรม)",
+ "tags": [
+  "fire",
+  "pyro",
+  "charge",
+  "toon"
+ ],
+ "pal": "fire",
+ "dur": 1.2,
+ "seed": 7,
+ "params": {
+  "c": {
+   "def": 1,
+   "desc": "charge 0..1"
+  }
+ },
+ "layers": [
+  {
+   "id": "suck0",
+   "t": "mesh",
+   "at": 0,
+   "life": 0.5,
+   "loop": true,
+   "shape": "model",
+   "model": "wind_pieces2",
+   "mat": "tex",
+   "tex": "tex/fire_toon_band",
+   "col": "#ffffff",
+   "col2": "#000000",
+   "rim": 0,
+   "rot": [
+    20,
+    0,
+    -15
+   ],
+   "spin": -520,
+   "scale": {
+    "0": [
+     1.8,
+     0.6,
+     1.8
+    ],
+    "1": [
+     0.4,
+     0.14,
+     0.4
+    ],
+    "ease": "in"
+   },
+   "op": {
+    "0": 0,
+    "0.25": 0.8,
+    "0.8": 0.8,
+    "1": 0
+   },
+   "fade": 0,
+   "pos": [
+    0,
+    3.0,
+    0
+   ],
+   "att": "feet"
+  },
+  {
+   "id": "suck1",
+   "t": "mesh",
+   "at": 0.25,
+   "life": 0.5,
+   "loop": true,
+   "shape": "model",
+   "model": "wind_pieces1",
+   "mat": "tex",
+   "tex": "tex/fire_toon_band",
+   "col": "#ffffff",
+   "col2": "#000000",
+   "rim": 0,
+   "rot": [
+    -25,
+    90,
+    20
+   ],
+   "spin": -480,
+   "scale": {
+    "0": [
+     1.7,
+     0.55,
+     1.7
+    ],
+    "1": [
+     0.38,
+     0.13,
+     0.38
+    ],
+    "ease": "in"
+   },
+   "op": {
+    "0": 0,
+    "0.25": 0.75,
+    "0.8": 0.75,
+    "1": 0
+   },
+   "fade": 0,
+   "pos": [
+    0,
+    3.0,
+    0
+   ],
+   "att": "feet"
+  },
+  {
+   "id": "pull",
+   "t": "emit",
+   "at": 0,
+   "life": 1,
+   "loop": true,
+   "rate": "24+56*c",
+   "from": "sphere",
+   "fr": 0.15,
+   "dir": "in",
+   "speed": [
+    8,
+    12
+   ],
+   "plife": [
+    0.18,
+    0.26
+   ],
+   "look": "streak",
+   "size": [
+    2.2,
+    3.4
+   ],
+   "col": "#ffe68a",
+   "c2": "#ff5a14",
+   "gravity": 0,
+   "drag": 0,
+   "curl": false,
+   "pos": [
+    0,
+    3.0,
+    0
+   ],
+   "att": "feet"
+  },
+  {
+   "id": "flecks",
+   "t": "emit",
+   "at": 0,
+   "life": 1,
+   "loop": true,
+   "rate": "8+18*c",
+   "from": "sphere",
+   "fr": 0.2,
+   "dir": "in",
+   "speed": [
+    3.5,
+    5.5
+   ],
+   "plife": [
+    0.34,
+    0.46
+   ],
+   "look": "glow",
+   "fb": "tex/fire_toon_fleck",
+   "size": [
+    1.6,
+    2.6
+   ],
+   "col": "#ffffff",
+   "c2": "#ffffff",
+   "gravity": 0,
+   "drag": 0,
+   "curl": false,
+   "pos": [
+    0,
+    3.0,
+    0
+   ],
+   "att": "feet"
+  },
+  {
+   "id": "hoop",
+   "t": "mesh",
+   "at": 0,
+   "life": 0.42,
+   "loop": true,
+   "shape": "ring",
+   "inner": 0.88,
+   "mat": "glow",
+   "col": "#ff9a2a",
+   "bill": true,
+   "scale": {
+    "0": 2.4,
+    "1": 0.55,
+    "ease": "in"
+   },
+   "op": {
+    "0": 0,
+    "0.35": 0.5,
+    "1": 0
+   },
+   "fade": 0,
+   "pos": [
+    0,
+    3.0,
+    0
+   ],
+   "att": "feet"
+  },
+  {
+   "id": "wrap0",
+   "t": "mesh",
+   "at": 0,
+   "life": 1,
+   "loop": true,
+   "shape": "model",
+   "model": "wind_pieces0",
+   "mat": "tex",
+   "tex": "tex/fire_toon_band",
+   "col": "#ffffff",
+   "col2": "#000000",
+   "rim": 0,
+   "rot": [
+    -18,
+    0,
+    24
+   ],
+   "spin": 560,
+   "scale": [
+    "0.3+0.66*c",
+    "0.1+0.18*c",
+    "0.3+0.66*c"
+   ],
+   "op": 0.95,
+   "fade": 0,
+   "pos": [
+    0,
+    3.0,
+    0
+   ],
+   "att": "feet"
+  },
+  {
+   "id": "wrap1",
+   "t": "mesh",
+   "at": 0,
+   "life": 1,
+   "loop": true,
+   "shape": "model",
+   "model": "wind_pieces1",
+   "mat": "tex",
+   "tex": "tex/fire_toon_band",
+   "col": "#ffffff",
+   "col2": "#000000",
+   "rim": 0,
+   "rot": [
+    30,
+    120,
+    -12
+   ],
+   "spin": -470,
+   "scale": [
+    "0.32+0.7*c",
+    "0.1+0.19*c",
+    "0.32+0.7*c"
+   ],
+   "op": 0.95,
+   "fade": 0,
+   "pos": [
+    0,
+    3.0,
+    0
+   ],
+   "att": "feet"
+  },
+  {
+   "id": "ball",
+   "t": "mesh",
+   "at": 0,
+   "life": 1,
+   "loop": true,
+   "shape": "plane",
+   "bill": true,
+   "mat": "tex",
+   "tex": "tex/fire_toon_ball",
+   "col": "#ffffff",
+   "col2": "#000000",
+   "rim": 0,
+   "scale": "0.5+1.25*c",
+   "op": 1,
+   "fade": 0,
+   "pos": [
+    0,
+    3.0,
+    0
+   ],
+   "att": "feet"
+  },
+  {
+   "id": "spit",
+   "t": "emit",
+   "at": 0,
+   "life": 1,
+   "loop": true,
+   "rate": "4+10*c",
+   "from": "sphere",
+   "fr": "0.25+0.5*c",
+   "dir": "out",
+   "speed": [
+    1.5,
+    3
+   ],
+   "up": [
+    0.5,
+    1.5
+   ],
+   "plife": [
+    0.3,
+    0.45
+   ],
+   "look": "glow",
+   "fb": "tex/fire_toon_fleck",
+   "size": [
+    1.2,
+    2.0
+   ],
+   "col": "#ffffff",
+   "c2": "#ffffff",
+   "gravity": -1,
+   "drag": 2,
+   "curl": false,
+   "pos": [
+    0,
+    3.0,
+    0
+   ],
+   "att": "feet"
+  }
+ ]
+}

@@ -44,8 +44,10 @@ SGPH:197 SGTR:197 SGLT:197 SG_SPR:198 sgFD:200 _sgAreaC:201 sgArea:202 _sgAreaT:
 ## js/02-room-greathall.js (105) — 
 
 
-## js/03-spells-core.js (284) — 
-SHIELD_OFF:2 REGEN:4 FROST_GUARD:7 FROST_SWAP_T:8 shieldAllowed:9 ICONS:17 ICOALIAS:18 hasIco:19 ICOBASE:21 icoURL:22 ICO:23 icoTint:24 icoHTML:33 PATHS:34 SPELL_LIST:43 SPELLS:43 defSpell:44 SLOTK:45 BRMAP:45 KITP:46 parseKit:47 cardOk:70 cardFor:71 hasPath:73 cardList:74 arcKit:76 cleanKit:77 setKit:78 pathReset:82
+## js/03-spells-core.js (284) — ระบบคาถาใหม่: สาย (path) × คาถา (spell) + สถานะ (status effects)
+SHIELD_OFF:2 REGEN:4 FROST_GUARD:7 FROST_SWAP_T:8 shieldAllowed:9
+§15 ไอคอนคาถา: จาก game-icons.net (CC BY 3.0, เครดิตใน "คู่มือ" และ icons…
+ICONS:17 ICOALIAS:18 hasIco:19 ICOBASE:21 icoURL:22 ICO:23 icoTint:24 icoHTML:33 PATHS:34 SPELL_LIST:43 SPELLS:43 defSpell:44 SLOTK:45 BRMAP:45 KITP:46 parseKit:47 cardOk:70 cardFor:71 hasPath:73 cardList:74 arcKit:76 cleanKit:77 setKit:78 pathReset:82
 §84 สถานะ (ใช้ได้ทั้งผู้เล่นและศัตรู)
 isBig:85 ccScale:87 ccTouch:88 addStun:89 addRoot:90 addFreeze:91 addSlow:96 addChill:97 ignite:102 FX_SHOCK_CYAN:110 FX_ONFIRE:110 shock:111 knock:116 addWard:117 addFrostSlow:119 frostSlow:120 moveMul:127 BRN_MAX:129 addBurn:130 addOnFire:132 addXBurn:133 addPoison:134 addSil:135 addFear:136 addBlind:137 addMark:138 healT:140 tickStatus:145 clearStatus:168 fxMask:169
 §171 วัตถุในสนามที่คาถาสร้าง: โซน / ฟ้าผ่าหน่วงเวลา / กำแพง / ช่องร่ายต่อเ…
@@ -61,10 +63,13 @@ FROSTV:3 FROST_SWING3_HIT:9 frostContactTime:10 frostShieldPitch:11 frostBoom:16
 ## js/05-terrain.js (45) — พื้นสูงต่ำ (แผนที่จากไฟล์ Blender — กติกาฝั่งคนปั้นใน guides/MAP-DESI…
 TERR:5 TSTEP:6 TSLOPE:6 terrT:7 floorAt:12 terrSolid:14 terrMove:21 updateGlaciers:30
 
-## js/06-pyro.js (236) — สายไฟ: ยิงปกติ 2 โหมด / พุ่งชาร์จ (ไม่มีโล่)
+## js/06-pyro.js (254) — สายไฟ — ความร้อน: สะสมด้วยลูกไฟ/กำแพง/พุ่งเพลิง แล้วจุดระเบิดด้วยระเบิดความร้อน/อุกกาบาต
+§1 สายไฟ: ยิงปกติ 2 โหมด / พุ่งชาร์จ (ไม่มีโล่)
 PYV:3 pyroBigBoom:10 pyroBall:16
 §17 Pyro TDM (user 2026-12-08, notes/pyro-tdm.md)
-PMET_H:20 PMET:21 pyroTdmReset:22 pyroMeteor:23 pyroMetBoom:33 pyroMetTick:37 pyroBasic:44 PHEAT:66 PHEAT_ON:67 pyroHeatLv:68 pyroHeatGain:69 pyroHeatTick:70 pyroHeatDmg:71 pyroHeatSpd:72 pyroDash:75 pyroPathEnd:95 updateFirePaths:100 pyroKindleVolley:124 pyroKindleCurve:127 KINDLE:129 DRAGONF:131 dragonfallDiveT:140 dragonfallDive:141 dragonfallTick:142 dragonfallBoom:158 RINGE:163 BLAZEF:170 SNAP:172 COLOS:179 pyroNova:182 pyroSnap:187 colossusTick:200 updateERings:219
+PMET_H:20 PMET:21 SPKA:25 sparkPick:26 sparkHome:35 pyroSpark:39 pyroTdmReset:40 pyroMeteor:41 pyroMetBoom:51 pyroMetTick:55 pyroBasic:62 PHEAT:84 PHEAT_ON:85 pyroHeatLv:86 pyroHeatGain:87 pyroHeatTick:88 pyroHeatDmg:89 pyroHeatSpd:90 pyroDash:93 pyroPathEnd:113 updateFirePaths:118
+§139 Kindle volley (user 2026-11-14): one click = 3 fireballs. The big mid…
+pyroKindleVolley:142 pyroKindleCurve:145 KINDLE:147 DRAGONF:149 dragonfallDiveT:158 dragonfallDive:159 dragonfallTick:160 dragonfallBoom:176 RINGE:181 BLAZEF:188 SNAP:190 COLOS:197 pyroNova:200 pyroSnap:205 colossusTick:218 updateERings:237
 
 ## js/07-frost-spells.js (34) — 
 FROSTF:4 GREND:6 frostGlacier:11 PERMA:16 CRYO:18 FAURA:25 MIRROR:27 mirrorStart:30
@@ -518,11 +523,11 @@ stageMenuFx:135 _sv:146
 §147 ฉากประจำบ้าน (โผล่ตอนเลือกบ้านในหน้าสร้างตัวละคร)
 CRESTTEX:148 crestTex:149 crestBanner:157 buildHouseEnvs:165 TONE0:213 _tc:214 stageTone:215 stageScreen:228 renderStage:229 drawStageLabels:290
 
-## js/33-pyro-view.js (406) — ภาพของสายไฟ (pyroFX: ชาร์จ/พุ่ง/ดีดนิ้ว/กลายร่าง/Dragonfall/Colossus)…
+## js/33-pyro-view.js (411) — ภาพของสายไฟ (pyroFX: ชาร์จ/พุ่ง/ดีดนิ้ว/กลายร่าง/Dragonfall/Colossus)…
 §2 sync ตัวละคร/ศัตรู/ลูกเวท กับ snapshot
 localVel:3
 §11 ภาพของสายไฟ: ชาร์จลูกไฟ / ย่อตัวชาร์จพุ่ง / วงเวทพ่นไฟ / ดีดนิ้ว / กล…
-_pw:12 pyChargePos:14 simOf:15 makeColossus:16 makeMagicCircle:69 _fsGeo:79 fireShieldFX:81 KINDLE_AIM:106 pyroFX:107 NOVAD:323 _novaGeo:323 novaDome:324 updateNovaDomes:329 frostMlCast:333 pyroNovaCharge:353 pyFire:369 pyTip:370 BLZV:373 blzOutlineMat:374 blzOutline:376 blazeLinks:381 blazeVignette:390 _kdS:397 _kdH:397 _kdD:397 _kdQ:397 _kdP:397 _kdW:397 kindleAimLate:398
+_pw:12 pyChargePos:14 simOf:15 makeColossus:16 makeMagicCircle:69 _fsGeo:79 fireShieldFX:81 KINDLE_AIM:106 pyroFX:107 NOVAD:328 _novaGeo:328 novaDome:329 updateNovaDomes:334 frostMlCast:338 pyroNovaCharge:358 pyFire:374 pyTip:375 BLZV:378 blzOutlineMat:379 blzOutline:381 blazeLinks:386 blazeVignette:395 _kdS:402 _kdH:402 _kdD:402 _kdQ:402 _kdP:402 _kdW:402 kindleAimLate:403
 
 ## js/34-frost-view.js (404) — 
 frGuardMat:2
@@ -591,20 +596,20 @@ SWK:176 swSetup:177
 §196 เช็คการ์ดจอตอนเปิดเกม
 GPUC:199 gpuCheck:200
 
-## js/42-fire-vfx.js (377) — ไฟแบบใหม่ (2026-10-19): shader ไฟเคลื่อนไหวจริง (noise ไหล) ใช้กับลูก…
+## js/42-fire-vfx.js (374) — ไฟแบบใหม่ (2026-10-19): shader ไฟเคลื่อนไหวจริง (noise ไหล) ใช้กับลูก…
 FIRE_U:4 FIRE_GLSL:5 fireMat:27
 §62 ชิ้นงานสำเร็จรูป
 _fbGeo:63 _fbGeo2:63 makeFireBall:65 _ftGeo:73 makeFireTail:74 makeFireWall:77 FIREV:85 fireBlast:86 fireTemp:91 updateFireV:92
 §97 ปีกไฟ (Dragonfall) จากไฟล์ Blender mesh_fire_wing (assets/src/fx_mesh…
 makeFireWings:100 poseFireWings:107
 §108 ชิ้นงานพื้น/กระแทก (รอบ Pyro 2026-10-19): พื้นแตกเป็นใย (ดำ + ไฟลุกตา…
-_crackPaths:111 _crackGeo:120 _decM:124 _crackRibbon:126 fireCrackWeb:134 _charTex:156 charTex:157 _discGeo:160 scorch:161 _fruneTex:165 fruneTex:166 fireRune:174 _rockGeo:180 _rockM:181 _rockRestProx:182 rockChunks:183 fireGeyser:192 _mv1:200 _mv2:200 fireMeteor:201 PMETV:215 _pmRingGeo:215 pyroMeteorFX:216 pyroMeteorHit:231
-§234 อากาศร้อนบิดเบี้ยว (heat haze) — Blazeform "ออร่าความร้อน" (ผู้เล่น 2…
-HZM:237 hazeMat:238 _hzPlane:248 _hzRing:249 hazeOf:251 fireBurn:256
-§265 ไฟ 3 มิติจริง (volumetric) — ผู้เล่น 2026-10-19: "ไฟดูเป็นภาพ 2D เกิน…
-NOISE3D:270 FIRE3D:279 _fvIdx:284 fireVol:285 fireVolTemp:330
-§331 ไฟ 3 มิติที่ bake จาก Blender ทั้งก้อน (วิธี 1 — ผู้เล่นเลือก 2026-10…
-FSEQ:335 fireSeqLoad:336 fireSeqReady:340 fireSeqVol:341 fireSeqAt:363 _sqA:370 _sqB:370 _sqX:370 _sqY:370 _sqZ:370 _sqM:370 fireSeqLine:371
+_crackPaths:111 _crackGeo:120 _decM:124 _crackRibbon:126 fireCrackWeb:134 _charTex:156 charTex:157 _discGeo:160 scorch:161 _fruneTex:165 fruneTex:166 fireRune:174 _rockGeo:180 _rockM:181 _rockRestProx:182 rockChunks:183 fireGeyser:192 _mv1:200 _mv2:200 fireMeteor:201 PMETV:215 _pmRingGeo:215 pyroMeteorFX:216 pyroMeteorHit:228
+§231 อากาศร้อนบิดเบี้ยว (heat haze) — Blazeform "ออร่าความร้อน" (ผู้เล่น 2…
+HZM:234 hazeMat:235 _hzPlane:245 _hzRing:246 hazeOf:248 fireBurn:253
+§262 ไฟ 3 มิติจริง (volumetric) — ผู้เล่น 2026-10-19: "ไฟดูเป็นภาพ 2D เกิน…
+NOISE3D:267 FIRE3D:276 _fvIdx:281 fireVol:282 fireVolTemp:327
+§328 ไฟ 3 มิติที่ bake จาก Blender ทั้งก้อน (วิธี 1 — ผู้เล่นเลือก 2026-10…
+FSEQ:332 fireSeqLoad:333 fireSeqReady:337 fireSeqVol:338 fireSeqAt:360 _sqA:367 _sqB:367 _sqX:367 _sqY:367 _sqZ:367 _sqM:367 fireSeqLine:368
 
 ## js/43-frost-vfx.js (145) — 
 FROST_U:6
@@ -1153,4 +1158,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44023 lines)
+(141 files, 44043 lines)

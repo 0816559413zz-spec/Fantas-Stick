@@ -21,7 +21,8 @@ const burns=()=>foes.map(f=>f.brn|0).join('/');
 const res={},PART=new URLSearchParams(location.search).get('part')||'123456',on=n=>PART.includes(String(n));
 // 1) tap spark x4
 if(on(1)){
-aimAt(f0.x,f0.y,(f0.z||0)+1.2);reset();HL.step(5);
+aimAt(f0.x+(-s)*28,f0.y+c*28,(f0.z||0)+1.2);   // aim ~1.4 m beside the foe: the spark bends in (aim help)
+reset();HL.step(5);
 for(let k=0;k<4;k++){I.fire=1;HL.step(2);shot();I.fire=0;for(let i=0;i<5;i++){HL.step(2);shot();}}
 for(let i=0;i<8;i++){HL.step(2);shot();}
 res.spark={burn:burns(),hp:Math.round(f0.hp)};
