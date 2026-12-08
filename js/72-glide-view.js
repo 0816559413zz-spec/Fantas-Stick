@@ -60,7 +60,7 @@ function glideView(o,p,dt,now){
   else if(o.glOut>0){o.glOut+=dt;if(o.glOut>GLP.out)o.glOut=0;}
   o.glP=null;
   if((G2||o.glOut>0)&&o.glFire)glPose(o,p,G2,dt,now);else if(o.glOut>0)o.glOut=0;   // Permafrost: old Frost slide stance (js/34 frostFX), user 2026-12-08
-  fdLimbFx(o,p,!!G2&&o.glFire);
+  fdLimbFx(o,p,!!G2&&o.glFire,dt);
   if(G2||o.glTr)glTrail(o,!!G2,G2?G2[0]===1:o.glFire,dt);
   if(F||o.flgT>0)flgPose(o,p,F,dt,now);else o.flgPh=0;
   o.glB=!!o.glP||!!o.rrB||!!(G2&&!o.glFire);
@@ -69,7 +69,8 @@ function glideView(o,p,dt,now){
     o.glBank=lerp(o.glBank||0,clamp(-dy/Math.max(dt,1e-3)*0.09,-0.38,0.38),Math.min(1,dt*8));
     o.pfPitch=lerp(o.pfPitch||0,-(G2[1]/100)*PF_PITCH,Math.min(1,dt*10));o.glTilt=[o.pfPitch,o.glBank];}
   else o.pfPitch=0;
-  if(o.glTilt){o.g.rotation.x=o.glTilt[0];o.g.rotation.z=o.glTilt[1];o.glTilt=null;o.glTiltOn=1;if(o.ring)o.ring.visible=false;}else if(o.glTiltOn){o.g.rotation.x=0;o.g.rotation.z=0;o.clWrap=0;o.glTiltOn=0;}}   // whole body + robe tilt into the flight   // blocks ready stance + jump legs (js/35)
+  if(o.glTilt){o.g.rotation.order='YXZ';o.g.rotation.x=o.glTilt[0];   // YXZ: pitch/bank about the body's own axes (XYZ tilted it sideways when facing along world x, user 2026-12-08)
+    o.g.rotation.z=o.glTilt[1];o.glTilt=null;o.glTiltOn=1;if(o.ring)o.ring.visible=false;}else if(o.glTiltOn){o.g.rotation.x=0;o.g.rotation.z=0;o.clWrap=0;o.glTiltOn=0;}}   // whole body + robe tilt into the flight   // blocks ready stance + jump legs (js/35)
 // target pose for one moment: anticipation crouch -> launch whip (overshoot) -> hold flight -> brake on exit -> settle
 function glPose(o,p,A,dt,now){const t=now/1000,fire=o.glFire,pt=A?A[1]/100:0,P=GLP;
   // bank into turns
@@ -93,8 +94,7 @@ function glPose(o,p,A,dt,now){const t=now/1000,fire=o.glFire,pt=A?A[1]/100:0,P=G
   // trail from the feet
   o.g.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1),a=p.a||0,fx=Math.cos(a),fy=Math.sin(a),bx=q.x-fx*14,by=q.y-fy*14;
   const back=Math.atan2(-fy,-fx),gh=q.h-GY(q.x,q.y);
-  if(fire){for(let i=0;i<3;i++)burst(bx+rnd(-5,5),by+rnd(-5,5),GLVW.fire[(Math.random()*4)|0],1,720,0.2,rnd(2.4,3.6),{h:gh+rnd(0.15,1.1),a:back,spread:0.35,vh:[1.2,5.4],g:-4.5,drag:2});
-    burst(bx,by,'#fff0c0',1,480,0.12,3.2,{h:gh+0.5,a:back,spread:0.2,vh:[0,1.5],g:0,drag:2});
+  if(fire){if(Math.random()<0.5)burst(bx+rnd(-5,5),by+rnd(-5,5),GLVW.fire[(Math.random()*4)|0],1,260,0.18,rnd(2,3),{h:gh+rnd(0.15,1.1),a:back,spread:0.6,vh:[-0.4,0.8],g:0,drag:2});   // fewer, no slanted streaks (user 2026-12-08)
     if(Math.random()<0.3)burst(bx,by,'#3a2a22',1,40,0.8,3,{h:gh+0.3,vh:[0.3,1],g:-0.3,smoke:true,grow:1.5});
     LREQ.push({x:GLVW.v1.x,y:GLVW.v1.y+0.6,z:GLVW.v1.z,col:'#ff9a3a',int:2.4,dist:7});}
   else{for(let i=0;i<2;i++)burst(bx+rnd(-6,6),by+rnd(-6,6),Math.random()<0.5?'#ffffff':'#bfeaff',1,160,0.45,rnd(1.8,2.8),{h:gh+rnd(0,1.2),a:back,spread:0.4,vh:[-0.4,0.4],g:0,drag:2});
@@ -166,8 +166,9 @@ function flgRibbonTick(o,dt){const R=o.flgRb;if(!R)return;R.pts.forEach(q=>q.t+=
 // Fire Dash: fire tail lines from both hands and both feet = VFX file fire/firedash_limbs (user 2026-12-08: made as a file, not code) •
 //  this only hands the posed bone positions to the fx runtime (att handR/handL/footR/footL, js/45 fxAnchor) and starts/stops the loop
 const FDLF={n:{handR:'hand_R',handL:'hand_L',footR:'foot_R',footL:'foot_L'},fx:'fire/firedash_limbs'};
-function fdLimbFx(o,p,on){
-  if(on&&o.fileModel){if(o.fdBm!==o.fileModel){o.fdBm=o.fileModel;o.fdB={};for(const k in FDLF.n)o.fdB[k]=o.fileModel.getObjectByName(FDLF.n[k]);}
+function fdLimbFx(o,p,on,dt){
+  if(on&&o.fileModel){if(!(dt>0))return;   // a dt=0 redraw (screenshots) has the un-posed bones: keep the last positions, no spikes in the trails
+    if(o.fdBm!==o.fileModel){o.fdBm=o.fileModel;o.fdB={};for(const k in FDLF.n)o.fdB[k]=o.fileModel.getObjectByName(FDLF.n[k]);}
     const L=o.limbW||(o.limbW={});o.g.updateMatrixWorld(true);for(const k in o.fdB){const b=o.fdB[k];if(!b)continue;b.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1);L[k]=[q.x,q.y,Math.max(0,q.h-GY(q.x,q.y))];}
     o.limbWT=performance.now();if(!o.fdFx)o.fdFx=fxPlay(FDLF.fx,{x:p.x,y:p.y,h:p.z||0,follow:p.id});}
   else if(o.fdFx){fxStop(o.fdFx);o.fdFx=null;}}

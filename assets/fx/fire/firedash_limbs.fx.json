@@ -16,23 +16,11 @@
    "loop": true,
    "life": 1,
    "att": "handR",
-   "col": "#ff9a20",
-   "col2": "#c81400",
-   "w": 0.13,
-   "tlife": 0.3,
-   "k": 1.3
-  },
-  {
-   "id": "core_handR",
-   "t": "trail",
-   "loop": true,
-   "life": 1,
-   "att": "handR",
-   "col": "#ffe27a",
-   "col2": "#ff7a10",
-   "w": 0.09,
-   "tlife": 0.14,
-   "k": 1.1
+   "col": "#ffa030",
+   "col2": "#e02800",
+   "w": 0.1,
+   "tlife": 0.35,
+   "k": 1.8
   },
   {
    "id": "fire_handR",
@@ -43,7 +31,7 @@
    "rate": 130,
    "from": "sphere",
    "fr": 0.06,
-   "dir": "up",
+   "dir": "out",
    "spread": 0.6,
    "speed": [
     0.2,
@@ -60,7 +48,7 @@
    ],
    "col": "#ffb030",
    "c2": "#d02000",
-   "gravity": -2,
+   "gravity": 0,
    "drag": 3
   },
   {
@@ -69,23 +57,11 @@
    "loop": true,
    "life": 1,
    "att": "handL",
-   "col": "#ff9a20",
-   "col2": "#c81400",
-   "w": 0.13,
-   "tlife": 0.3,
-   "k": 1.3
-  },
-  {
-   "id": "core_handL",
-   "t": "trail",
-   "loop": true,
-   "life": 1,
-   "att": "handL",
-   "col": "#ffe27a",
-   "col2": "#ff7a10",
-   "w": 0.09,
-   "tlife": 0.14,
-   "k": 1.1
+   "col": "#ffa030",
+   "col2": "#e02800",
+   "w": 0.1,
+   "tlife": 0.35,
+   "k": 1.8
   },
   {
    "id": "fire_handL",
@@ -96,7 +72,7 @@
    "rate": 130,
    "from": "sphere",
    "fr": 0.06,
-   "dir": "up",
+   "dir": "out",
    "spread": 0.6,
    "speed": [
     0.2,
@@ -113,7 +89,7 @@
    ],
    "col": "#ffb030",
    "c2": "#d02000",
-   "gravity": -2,
+   "gravity": 0,
    "drag": 3
   },
   {
@@ -124,21 +100,9 @@
    "att": "footR",
    "col": "#ffa020",
    "col2": "#d01800",
-   "w": 0.3,
-   "tlife": 0.32,
-   "k": 1.25
-  },
-  {
-   "id": "core_footR",
-   "t": "trail",
-   "loop": true,
-   "life": 1,
-   "att": "footR",
-   "col": "#ffe27a",
-   "col2": "#ff7a10",
-   "w": 0.09,
-   "tlife": 0.14,
-   "k": 1.1
+   "w": 0.08,
+   "tlife": 0.2,
+   "k": 1.4
   },
   {
    "id": "fire_footR",
@@ -146,10 +110,10 @@
    "loop": true,
    "life": 1,
    "att": "footR",
-   "rate": 45,
+   "rate": 25,
    "from": "sphere",
    "fr": 0.08,
-   "dir": "up",
+   "dir": "out",
    "spread": 0.6,
    "speed": [
     0.3,
@@ -166,7 +130,7 @@
    ],
    "col": "$hi",
    "c2": "$deep",
-   "gravity": -2,
+   "gravity": 0,
    "drag": 3
   },
   {
@@ -177,21 +141,9 @@
    "att": "footL",
    "col": "#ffa020",
    "col2": "#d01800",
-   "w": 0.3,
-   "tlife": 0.32,
-   "k": 1.25
-  },
-  {
-   "id": "core_footL",
-   "t": "trail",
-   "loop": true,
-   "life": 1,
-   "att": "footL",
-   "col": "#ffe27a",
-   "col2": "#ff7a10",
-   "w": 0.09,
-   "tlife": 0.14,
-   "k": 1.1
+   "w": 0.08,
+   "tlife": 0.2,
+   "k": 1.4
   },
   {
    "id": "fire_footL",
@@ -199,10 +151,10 @@
    "loop": true,
    "life": 1,
    "att": "footL",
-   "rate": 45,
+   "rate": 25,
    "from": "sphere",
    "fr": 0.08,
-   "dir": "up",
+   "dir": "out",
    "spread": 0.6,
    "speed": [
     0.3,
@@ -219,7 +171,7 @@
    ],
    "col": "$hi",
    "c2": "$deep",
-   "gravity": -2,
+   "gravity": 0,
    "drag": 3
   },
   {
@@ -228,11 +180,11 @@
    "loop": true,
    "life": 1,
    "att": "handR",
-   "col": "#ffe08a",
-   "col2": "#ff5a10",
-   "w": 0.07,
-   "tlife": 0.45,
-   "k": 1.6
+   "col": "#fff0a0",
+   "col2": "#ff7a18",
+   "w": 0.1,
+   "tlife": 0.5,
+   "k": 2.6
   },
   {
    "id": "glow_handL",
@@ -240,11 +192,11 @@
    "loop": true,
    "life": 1,
    "att": "handL",
-   "col": "#ffe08a",
-   "col2": "#ff5a10",
-   "w": 0.07,
-   "tlife": 0.45,
-   "k": 1.6
+   "col": "#fff0a0",
+   "col2": "#ff7a18",
+   "w": 0.1,
+   "tlife": 0.5,
+   "k": 2.6
   },
   {
    "id": "ball_handR",

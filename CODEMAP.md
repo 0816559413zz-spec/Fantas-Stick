@@ -355,7 +355,7 @@ MY:219 myDB:220 mySave:221 myLoad:224 myDecodeReady:230 myPlay:231 myNext:243 my
 §265 เพลงประกอบ (สร้างสดตามแผนที่)
 MUSIC:266 THEMES:267 padNote:272 musicTick:279 toggleMusic:308
 
-## js/19-client.js (375) — 
+## js/19-client.js (376) — 
 cv:4 cx:4 DPR:5 SW:5 SH:5 resize:6 VIEW:12 screen:13 lastBuffKey:13 overShown:13 lastCount:13 PARTS:14 TEXTS:14
 §15 งบเอฟเฟกต์ (VFX budget)
 VFXB:20 combatFxParams:21 FULL_COMBAT_VFX:22 combatVfxReduced:23 _apush:24 vfxQual:33 vfxBegin:35 vfxEnd:39 vfxOnce:41 vfxExtra:43 FXERR:45 PCOL:46 setScreen:48 onLobby:61
@@ -368,7 +368,7 @@ PRED:126 predictMe:127 myPos:149
 §151 เอฟเฟกต์
 SMOKE_K:154 burst:155 smoke:168 ring:169 floatText:170 shake:171 weaponContactAge:172 weaponImpactAge:188 wandPos:193 impactFX:195 explosionFX:218
 §230 เอฟเฟกต์คาถาใหม่
-ZV:231 COLB:231 WVV:231 GLV:231 ICEV:231 SLV:231 ULTV:231 OBV:231 _iceDisc:233 _iceEdge:234 _iceSpk:235 iceFloorMat:236 _icePlane:237 _icePathMat:238 _iceWvM:238 iceWvMat:240 _iceShardGeo:253 _isM:256 _isQ:256 _isP:256 _isS:256 _isY:256 iceShardTrail:257 _iceShardMat:262 PFSL:266 PF_PATHS:266 PF_CUR:266 pfPathAdd:267 pfLead:271 pfChaikin:274 pfPathBuild:276 pfPathTick:286 makeIceFloor:289 ICE_WV:324 updateIceFloors:325 FLASHM:338 FLASHING:339 flashModel:340 endFlash:353 tickFlash:354 GHOSTM:356 SOLIDM:356 ghostOf:357 setGhost:363 hitSparks:371
+ZV:231 COLB:231 WVV:231 GLV:231 ICEV:231 SLV:231 ULTV:231 OBV:231 _iceDisc:233 _iceEdge:234 _iceSpk:235 iceFloorMat:236 _icePlane:237 _icePathMat:238 _iceWvM:238 iceWvMat:240 _iceShardGeo:253 _isM:256 _isQ:256 _isP:256 _isS:256 _isY:256 iceShardTrail:257 _iceShardMat:262 PFSL:266 PF_PATHS:266 PF_CUR:266 pfPathAdd:267 pfLead:271 pfChaikin:274 pfPathBuild:276 pfPathTick:287 makeIceFloor:290 ICE_WV:325 updateIceFloors:326 FLASHM:339 FLASHING:340 flashModel:341 endFlash:354 tickFlash:355 GHOSTM:357 SOLIDM:357 ghostOf:358 setGhost:364 hitSparks:372
 
 ## js/20-vfx-pyro-storm.js (1221) — Dragonfall (ภาพ)
 makeDfCircle:3 stormCircleCyan:21 DFV:26 dfCracks:27 updateDfCracks:37 _domeAim:38 domeChargeOrb:39 _spearUp:47 _spearDir:47 _spearA:47 _spearB:47 DOME_SPEAR_LEN:48 stormDomePath:49 stormDomeSpearFX:53 stormDomeHoverFX:84 stormDomeReadyFX:108 stormDomeGroundPoint:129 stormDomeFracture:132 stormDomeFloorPullFX:178 stormDomeFieldFX:205 SDOME_POSE:242 stormDomePose:243 dragonfallFX:307
@@ -1058,8 +1058,8 @@ ARSV:6 arsReady:7 arsBuild:8 arsView:34 arsFx:42
 ## js/72-dash-pose.js (261) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 dashPose:200 _zpP:241 zapMix:242 dpApply:251
 
-## js/72-glide-view.js (194) — Views for js/09-glide (user 2026-12-07): Fire Dash + Permafrost flight pose and trails, F…
-GLVW:12 fswaveMesh:14 fswaveTick:17 _fwV:22 fswRoll:23 FWB:30 fwBuffView:31 PF_PITCH:49 GLP:50 _eb:52 _es:52 glideView:54 glPose:74 GLTR_N:103 glTrail:104 FLP:113 flgPose:115 FLEX:138 FLGS:141 FLGS_K:141 flgEndSlash:142 flgSlashTick:144 FLGR:150 flgSwordLine:151 flgRibbon:154 flgRibbonTick:161 FDLF:168 fdLimbFx:169 flgWeapon:175 drawGlHud:180 GL_EV:183 glEfx:184
+## js/72-glide-view.js (195) — Views for js/09-glide (user 2026-12-07): Fire Dash + Permafrost flight pose and trails, F…
+GLVW:12 fswaveMesh:14 fswaveTick:17 _fwV:22 fswRoll:23 FWB:30 fwBuffView:31 PF_PITCH:49 GLP:50 _eb:52 _es:52 glideView:54 glPose:75 GLTR_N:103 glTrail:104 FLP:113 flgPose:115 FLEX:138 FLGS:141 FLGS_K:141 flgEndSlash:142 flgSlashTick:144 FLGR:150 flgSwordLine:151 flgRibbon:154 flgRibbonTick:161 FDLF:168 fdLimbFx:169 flgWeapon:176 drawGlHud:181 GL_EV:184 glEfx:185
 
 ## js/72-loco.js (155) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
@@ -1150,4 +1150,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 43867 lines)
+(141 files, 43869 lines)

@@ -115,7 +115,7 @@ branch smooth-movement (ยังไม่ขึ้นเว็บ) • แม�
 - ลิงก์/ไฟล์: `/shots/bond-badge.png`
 - ลิงก์/ไฟล์: `/shots/bond-badge-zoom.png`
 
-## #227 แก้รอบ 2026-12-08 (5): Fire มือ / Permafrost ฟ้าอ่อนเหลี่ยม+ตัวเอียงตามกล้อง / Frostforge เบาลง คลื่นเล็กเรียว / Lunge ช้าลง ฟันเส้นเดียว
+## #227 แก้รอบ 2026-12-08 (6): Fire เส้นมือ ไม่มีริ้วเฉียง / Permafrost ตัวไม่บิดข้าง + ปลายพื้นเหลี่ยม
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Camera • สาย/ส่วน: Pyro / Frost / Storm / Earth / ทุกคลาส
 
 **วิธีดู / อะไรรอรีวิว:**
@@ -123,7 +123,7 @@ Fire Dash เร็ว 2.25 เท่า • Permafrost ท่าไถลโน
 
 - ลิงก์/ไฟล์: `/shots/motion_kindcam.gif`
 
-> **Claude ตอบ:** รอบ 5 (branch ทดสอบ): fire_side/fire_game, perma_side/perma_up (ขึ้นลง)/perma_turn/perma_top, forge_buff/forge_game/forge_far, lunge_game/lunge_end ใน review-vids/2026-12-08-fix/
+> **Claude ตอบ:** รอบ 6 (branch ทดสอบ, Fire + Permafrost): fire_side/fire_game, perma_side/perma_up/perma_turn/perma_top ใน review-vids/2026-12-08-fix/ • Frostforge/Lunge ยังเป็นรอบ 5
 
 ## #227 แก้รอบ 2026-12-08: Fire Dash / Permafrost / Frost Lunge / คลื่นดาบ Frostforge
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Skill • สาย/ส่วน: Pyro / Frost
