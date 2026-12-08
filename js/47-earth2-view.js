@@ -58,10 +58,9 @@ function rrPose(o,p,A,dt,now){let S=o.rrS;if(!S)S=o.rrS={on:0,age:0,out:9,px:p.x
   // stance targets: A anticipation • R ride • D dismount
   const sw=Math.sin(t*2.4),sw2=Math.sin(t*2.4+0.9),bob=Math.sin(t*9)*0.02;
   const pr=(a,b,c)=>on?lerp(a,b,rW):lerp(b,c,dis);
-  // ride stance = Frost slide stance (js/34 SLIDE_POSE: body side-on, feet spread along the ride) + forward lean SLIDE_LEAN (user 2026-12-08)
-  const SP=SLIDE_POSE,lean=pr(0.2,SLIDE_LEAN+S.tv*0.02,0.12-0.1*dOv),crouch=pr(0.3,0.18+bob,0.04-0.06*dOv),yaw=0,twist=pr(0.3,SP[0],0.05),tilt=pr(0,clamp(-S.tv*0.07,-0.3,0.3)+0.04*sw,0);
-  const Rx=pr(0.55,-0.2+0.12*sw2,-0.3+0.2*dOv),Rz=pr(-0.4,-1.0-0.15*sw,-0.3),Lx=pr(0.55,-0.2+0.12*sw,-0.3+0.2*dOv),Lz=pr(0.4,1.15+0.18*sw2,0.3);
-  const lR=pr(0.15,SP[1],0),lL=pr(-0.1,SP[3],0),zR=pr(-0.12,SP[2],-0.1),zL=pr(0.12,SP[4],0.1),kR=pr(1.0,0.35,0.15),kL=pr(0.8,0.35,0.1);
+  const lean=pr(0.2,0.46+S.tv*0.02,0.12-0.1*dOv),crouch=pr(0.3,0.34+bob,0.04-0.06*dOv),yaw=pr(0.12,RRV.yaw,0.1),twist=pr(0.3,-0.22,0.05),tilt=pr(0,clamp(-S.tv*0.07,-0.3,0.3)+0.05*sw,0);
+  const Rx=pr(0.55,-0.5+0.1*sw2,-0.3+0.2*dOv),Rz=pr(-0.4,-0.95+0.18*sw+bob*4,-0.3),Lx=pr(0.55,-0.15-0.1*sw,-0.3+0.2*dOv),Lz=pr(0.4,0.95-0.18*sw2-bob*4,0.3);
+  const lR=pr(0.15,-0.2,0),lL=pr(-0.1,0.25,0),zR=pr(-0.12,-0.42,-0.1),zL=pr(0.12,0.3,0.1),kR=pr(1.0,1.25,0.15),kL=pr(0.8,0.8,0.1);
   const k=kIn;
   o.g.position.y+=0.04*k*(on?1:1-dis);o.g.rotation.y+=yaw*k;
   const R=o.armR.rotation,L=o.armL.rotation;
@@ -69,7 +68,7 @@ function rrPose(o,p,A,dt,now){let S=o.rrS;if(!S)S=o.rrS={on:0,age:0,out:9,px:p.x
   o.b.rotation.x=lerp(o.b.rotation.x,lean,k);o.b.rotation.y=lerp(o.b.rotation.y,twist,k);o.b.rotation.z=lerp(o.b.rotation.z,tilt,k);o.b.position.y-=crouch*k;
   if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,lR,k);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,lL,k);o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,zR,k);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,zL,k);}
   if(typeof dpKnees==='function')dpKnees(o,kR*k,kL*k);
-  o.slHead=-twist*0.85*k;frostSlideHead(o);
+  o.slHead=-yaw*0.85*k;frostSlideHead(o);
   // rock hump under the feet: pops out of the floor, rolls with the turn, sinks away after the dismount
   if(show){const B=rrBoard(S),a=p.a,rise=on?_sm(S.age/0.2):1-_sm(S.out/0.4);B.visible=true;
     B.position.copy(eW(p.x,p.y,z0+0.02-0.7*(1-rise)));B.rotation.y=Math.atan2(Math.cos(a),Math.sin(a));B.rotation.z=clamp(-S.tv*0.05,-0.2,0.2)+Math.sin(t*9)*0.015;B.rotation.x=0;}
@@ -86,8 +85,7 @@ function rrPose(o,p,A,dt,now){let S=o.rrS;if(!S)S=o.rrS={on:0,age:0,out:9,px:p.x
   if(Math.random()<0.5)PARTS.push({x:p.x-c*26+rnd(-8,8),y:p.y-s*26+rnd(-8,8),h:z0+rnd(0,0.2),vx:-c*rnd(80,200)+rnd(-50,50),vy:-s*rnd(80,200)+rnd(-50,50),vh:rnd(0.8,2.6),life:0.4,max:0.4,col:Math.random()<0.5?'#c9a878':'#8f7a5c',size:rnd(1.2,2.2),g:7});
   if(Math.random()<0.25)SHAPES_Q.push({k:'decal',x:p.x,y:p.y,col:'#000000',s1:0.7,life:1.2,op:0.35});}
 // gauge arc at the crosshair (same look as Fire Dash, earth colours)
-function drawRrHud(x,y,A){return;   // no gauge any more (Rock Ride = 3 s + cooldown, user 2026-12-08)
-const k=clamp((A[2]||0)/10/RIDE.v.g,0,1),on=A[0]===3;
+function drawRrHud(x,y,A){const k=clamp((A[2]||0)/10/RIDE.v.g,0,1),on=A[0]===3;
   cx.save();cx.globalAlpha=on?1:0.75;hudArc(x,y,k,k<RIDE.v.min/RIDE.v.g?'#ff5a4a':on?'#e0b070':'#e8d4b0');cx.restore();}
 // ----- Rock Spikes (standing spikes before the launch) -----
 function rspMesh(i){const g=new THREE.Group(),m=new THREE.Mesh(eSpikeGeo(i),eSpikeMat());m.castShadow=true;g.add(m);scene.add(g);return {g,m,sh:[],i};}

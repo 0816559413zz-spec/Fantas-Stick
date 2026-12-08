@@ -1,5 +1,5 @@
 {
- "next": 228,
+ "next": 227,
  "items": [
   {
    "id": 223,
@@ -4680,19 +4680,19 @@
   },
   {
    "id": 227,
-   "title": "แก้รอบ 2026-12-08 (2): Fire Dash / Permafrost / Frost Lunge / คลื่นดาบ / กระโดด 2 ครั้ง / Storm วิ่ง / Rock Ride",
-   "text": "Fire Dash เร็ว 2.25 เท่า • Permafrost ท่าไถลโน้มตัว • Frost Lunge เส้นแสงตามดาบ + ฟันตอนจบ • คลื่นดาบ Frostforge = คลื่น Glacier Rend (เรียว บาง มีหาง) • กระโดดครั้งที่ 2 สูงขึ้น + เปลี่ยนทิศได้และพุ่งเร่งไปทางนั้น • Storm Aura วิ่งท่าเดียวกับ Leafveil • Rock Ride ไม่มีเกจ ขี่ 3 วิ คูลดาวน์ 8 วิ ท่าไถลแบบ Frost + โน้มตัว วิธีดู: review-vids/2026-12-08-fix/ หรือโหมดซ้อม",
+   "title": "Pyro Kindle: กล้องซูมเข้า ตัวเราซ้ายจอ",
+   "text": "ตอนลอย Kindle กล้องเข้าใกล้ (ระยะ 4.2 เดิม 6.4) และดันตัวเราไปซ้ายมากขึ้น (0.6 เดิม 0.31) ให้กลางจอโล่งเล็งง่าย • ดูได้: โหมดฝึก Pyro ใช้ Kindle",
    "kind": "Camera",
-   "who": "Pyro / Frost / Storm / Earth / ทุกคลาส",
+   "who": "Pyro",
    "status": "wait",
    "created": "2026-12-02T17:30:00",
-   "updated": "2026-12-08T10:00:00",
+   "updated": "2026-12-02T17:30:00",
    "imgs": [],
    "links": [
     "/shots/motion_kindcam.gif"
    ],
    "feedback": "",
-   "reply": "คลิป 12 อัน: fire / perma / lunge / forge / dj / srun / ride"
+   "reply": "ทำแล้ว รอดู"
   },
   {
    "id": 228,
@@ -5003,20 +5003,6 @@
    "links": [],
    "feedback": "",
    "reply": "GIF ทุกสกิล: ง้าง / Verdant / Thornrush / Leafveil / ต้นไม้ / ระเบิด / มาร์ค"
-  },
-  {
-   "id": 227,
-   "title": "แก้รอบ 2026-12-08: Fire Dash / Permafrost / Frost Lunge / คลื่นดาบ Frostforge",
-   "text": "Fire Dash: แขนชี้ไปข้างหลังสูงขึ้น ไฟที่มือ 2 ข้าง + เท้า 2 ข้าง เปลวไวขึ้น ~3 เท่า ไม่มีวงที่เท้า • Permafrost: ใช้ท่าไถลน้ำแข็ง (Shift เก่า) • Frost Lunge: ไกล ~28 ม. ทั้งท่า 0.25 วิ มีเส้นฟันตามทาง + รอยฟันใหญ่ตอนถึง • คลื่นดาบ Frostforge: คลื่นแบนพุ่งออกแบบ Storm สีน้ำแข็ง ไกล ~17 ม. วิธีดู: คลิปใน review-vids/2026-12-08-fix/ หรือเข้าเกม โหมดซ้อม Pyro / Frost",
-   "kind": "Skill",
-   "who": "Pyro / Frost",
-   "status": "wait",
-   "created": "2026-12-08T08:00:00",
-   "updated": "2026-12-08T08:00:00",
-   "imgs": [],
-   "links": [],
-   "feedback": "",
-   "reply": "คลิป: fire_side / fire_game / perma_side / lunge_side / lunge_game / forge_game"
   }
  ]
 }

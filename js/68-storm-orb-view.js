@@ -174,7 +174,7 @@ function soPose(o,p,S,dt,now){const V=o.soV,t=now/1000;
   if((o.vsp||0)<.6){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,-.34,w*.8);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,.3,w*.8);o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,.16,w*.8);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,-.14,w*.8);}
   o.caJ=[.3*w,.2*w,.25*w];}
 // Storm Aura "Naruto run" (user 2026-12-08): crouch + arms whip back, then far-forward lean, straight arms trailing back, fast long strides, brake on the end
-const SO_RUN={pose:false,lean:.95,spine:.7,wrap:.4,arm:1.0,armZ:.22,leg:1.0,hz:3.3,head:.62,t1:.16,t2:.36,t3:.62,out:.5};
+const SO_RUN={lean:.95,spine:.7,wrap:.4,arm:1.0,armZ:.22,leg:1.0,hz:3.3,head:.62,t1:.16,t2:.36,t3:.62,out:.5};
 const _soRq=new THREE.Quaternion(),_soRx=new THREE.Vector3(1,0,0),_soRv=new THREE.Vector3(),_soRb=new THREE.Vector3();
 function soRunPose(o,p,S,dt,now){
   const on=!!S&&p.al&&!p.dn&&S[6]>0;let R=o.soRn;
@@ -197,7 +197,6 @@ function soRunPose(o,p,S,dt,now){
   const A=C.leg*amp,thR=lerp(.32,A*s,m),thL=lerp(-.28,-A*s,m);
   const kR=lerp(.5,.3+1.0*Math.max(0,-c),m)*Math.min(1,.4+amp),kL=lerp(.45,.3+1.0*Math.max(0,c),m)*Math.min(1,.4+amp);
   const bob=(-.045*Math.cos(2*R.ph))*m*amp,fl=.045*s*m;
-  if(SO_RUN.pose){   // own Naruto-run body pose (off: user 2026-12-08 wants the Leafveil run pose, js/68-nature-kit-view nkRunPose)
   const Rr=o.armR.rotation,Ll=o.armL.rotation,lg=o.legs;
   o.b.rotation.x=lerp(o.b.rotation.x,lean*(1-C.spine)+.04*Math.sin(R.ph*2)*m,W);
   o.b.rotation.y+=.1*s*m*W;o.b.rotation.z=lerp(o.b.rotation.z,.05*s*m,W);o.bz=1;
@@ -212,7 +211,6 @@ function soRunPose(o,p,S,dt,now){
     let B=o.soB;if(!B||B.m!==o.fileModel){B=o.soB={m:o.fileModel,l:o.fileModel?['spine','chest','head'].map(n=>{const b=o.fileModel.getObjectByName(n);return b?{b,rest:b.quaternion.clone()}:null;}):[]};}
     o.lateFxPose=()=>{if(pf)pf();o.clWrap=Math.max(o.clWrap||0,cw);
       B.l.forEach((k,i)=>{if(!k)return;const a=i===2?hp:sp*(i?.5:.5);k.b.quaternion.copy(k.rest).multiply(_soRq.setFromAxisAngle(_soRx,a));});};}
-  }
   // crackling sparks + thin bolts trailing from hands and feet
   if(W>.5&&m>.3&&o.fileModel&&o.g.visible!==false){
     const dx=gp.x-(R.lx??gp.x),dz=gp.z-(R.lz??gp.z);R.lx=gp.x;R.lz=gp.z;const dl=Math.hypot(dx,dz);

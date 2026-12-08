@@ -9,26 +9,26 @@
 //     Snapshot rk = [ph, t*100, aimX, aimY, aimH*10]. Hooks: glTick/glSnap (js/09-glide), snapshot (js/15-modes), killProj (js/12).
 //  Appended after the other 09-* files so SPELL_LIST indexes of saved kits stay valid.
 // =====================================================================
-const RIDE=defSpell(EARTH,{id:'rockride',v:{t:3,spd:1.6,turn:10,start:0.1,ramp:0.3},
-  vn:{t:'ขี่นาน (วิ)',spd:'ความเร็ว (เท่าของเดิน)',turn:'เลี้ยวไว',start:'ท่าเตรียมก่อนออกตัว (วิ)',ramp:'เร่งจนสุดความเร็ว (วิ)'},
-  role:'mobility',n:'Rock Ride',ic:'🏄',cd:8,
-  d:'กดขี่คลื่นหินไปบนพื้น 3 วิ (กดอีกทีลงก่อนได้) เร็ว 1.6 เท่า หนามหินโผล่ใต้เท้าและข้างหลังตลอดทาง เลี้ยวตามกล้องได้ • คูลดาวน์ 8 วิ (นับจากตอนกด)',fx:'ระหว่างขี่ตีธรรมดาไม่ได้ • ไม่มีดาเมจ',
+const RIDE=defSpell(EARTH,{id:'rockride',v:{g:4,regen:0.3,delay:3,spd:1.6,turn:10,min:0.3,start:0.1,ramp:0.3},
+  vn:{g:'เกจรวม (วิ)',regen:'เกจคืน /วิ',delay:'เริ่มคืนหลังไม่ใช้ (วิ)',spd:'ความเร็ว (เท่าของเดิน)',turn:'เลี้ยวไว',min:'เกจขั้นต่ำที่เปิดได้ (วิ)',start:'ท่าเตรียมก่อนออกตัว (วิ)',ramp:'เร่งจนสุดความเร็ว (วิ)'},
+  role:'mobility',n:'Rock Ride',ic:'🏄',cd:0.4,
+  d:'กดเปิด/กดอีกทีปิด: ขี่คลื่นหินไปบนพื้นเร็ว 1.6 เท่า หนามหินโผล่ใต้เท้าและข้างหลังตลอดทาง เลี้ยวตามกล้องได้ • เกจรวม 4 วิ คืน 0.3/วิ หลังไม่ได้ใช้ 3 วิ',fx:'ระหว่างขี่ตีธรรมดาไม่ได้ • ไม่มีดาเมจ',
   toggle(p){if(p.gl&&p.gl.k===3){rrEnd(p,1);return true;}return false;},
-  cast(p,S){if(p.gl||p.flg||p.esurf||p.dfall||p.rgT>0)return false;
-    const d=glDir(p,0);p.d2on=0;p.d2f=0;p.gl={k:3,dx:d.x,dy:d.y,dz:0,t:S.v.t,it:0,age:0};p.shieldOn=false;p.slideT=0;p.d2h=0;
+  cast(p,S){if(p.gl||p.flg||p.esurf||p.dfall||p.rgT>0)return false;if(p.rrG===undefined)p.rrG=S.v.g;if(p.rrG<S.v.min)return false;
+    const d=glDir(p,0);p.d2on=0;p.d2f=0;p.gl={k:3,dx:d.x,dy:d.y,dz:0,t:0,it:0,age:0};p.shieldOn=false;p.slideT=0;p.d2h=0;
     emit({k:'efx',z:'rron',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(p.ang*100)/100,id:p.id});}});
 function rrEnd(p,why){const S=p.gl;if(!S||S.k!==3)return;p.gl=null;p.dash=0;p.dashSp=0;p.d2h=0;p.rrLast=G.time;
   emit({k:'efx',z:'rroff',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(p.ang*100)/100,n:why|0,id:p.id});}
 function rrTick(p,dt){const S=p.gl,V=RIDE.v;
   if(!p.alive||p.downed||p.stun>0||p.rgT>0||p.frz>0||p.root>0||p.cryo>0||p.esurf){rrEnd(p,0);return;}
-  S.t-=dt;if(S.t<=0){rrEnd(p,0);return;}   // 3 s ride (user 2026-12-08: no gauge)
+  p.rrG-=dt;if(p.rrG<=0){p.rrG=0;rrEnd(p,0);return;}
   S.age+=dt;const d=glDir(p,0),k=1-Math.exp(-V.turn*dt);
   let nx=S.dx+(d.x-S.dx)*k,ny=S.dy+(d.y-S.dy)*k;const L=Math.hypot(nx,ny)||1;S.dx=nx/L;S.dy=ny/L;
   const r=clamp((S.age-V.start)/V.ramp,0,1),spd=PLAY.walk*V.spd*r*r*(3-2*r);   // brief crouch first, then eased acceleration
   p.ang=Math.atan2(S.dy,S.dx);p.dash=0.05;p.dashSp=Math.max(1e-6,spd);p.dashX=S.dx;p.dashY=S.dy;p.d2on=0;p.shieldOn=false;p.d2h=0;
   p.cd.basic=Math.max(p.cd.basic||0,0.1);}   // no basic attacks while riding
-function rrRegen(p,dt){}   // (gauge removed 2026-12-08)
-function rrSnap(p){if(p.gl&&p.gl.k===3)return [3,0,Math.round(p.gl.t*10)];return undefined;}
+function rrRegen(p,dt){if(p.rrG!==undefined&&!(p.gl&&p.gl.k===3)&&G.time-(p.rrLast||0)>RIDE.v.delay)p.rrG=Math.min(RIDE.v.g,p.rrG+RIDE.v.regen*dt);}
+function rrSnap(p){if(p.gl&&p.gl.k===3)return [3,0,Math.round(p.rrG*10)];if(p.rrG!==undefined&&p.rrG<RIDE.v.g-0.01)return [-1,0,Math.round(p.rrG*10)];return undefined;}
 
 // ---------- Rock Spikes ----------
 const RSP=defSpell(EARTH,{id:'rockspikes',v:{n:3,gap:1.2,fwd:5,len:1.5,lift:0.9,turn:0.32,auto:4,spd:2200,r:12,dmg:30,life:0.55},
