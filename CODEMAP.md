@@ -527,7 +527,7 @@ frGuardMat:2
 §9 ภาพของสายน้ำแข็ง: ดาบ/ขวานน้ำแข็งที่ปลายไม้ ท่าฟัน โล่อัศวิน ไถล แช่แ…
 iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
-makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 fwSwing:142 FWL_N:154 fwLink:155 fwMat:158 SLIDE_POSE:161 _slQ:163 frostSlideHead:164 _slAx:170 frostWandLink:171 frostFX:179
+makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 fwSwing:142 FWL_N:154 fwLink:155 fwMat:158 SLIDE_POSE:161 SLIDE_LEAN:161 _slQ:163 frostSlideHead:164 _slAx:170 frostWandLink:171 frostFX:179
 
 ## js/35-sync.js (1545) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
@@ -723,7 +723,7 @@ ESURF_MUDB:1344 _eMudCG:1348 _eMudCM:1348 eMudCrest:1349 earthMudCone:1357 _sm:1
 §1458 Stone Mark v2 VFX (user 2026-12-07): spike line along the ground + bi…
 ESPK:1462 eSpikeGeo:1463 eSpikeMat:1466 eSpike:1467 eSpikeLineStart:1471 eSpikeLineEnd:1472 eSpikeBig:1473 _eWarmed:1480 eSpikeLines:1481
 
-## js/47-earth2-view.js (121) — 
+## js/47-earth2-view.js (123) — 
 _ob:9 E2:10 E2S:11
 §12 animations
 §22 events
@@ -731,9 +731,9 @@ earth2Efx:23
 §39 per-player view
 earth2View:40
 §41 Rock Ride
-RRV:42 rrBoard:43 rrPose:45 drawRrHud:88
-§90 Rock Spikes (standing spikes before the launch)
-rspMesh:91 rspShard:92 rspClear:93 rspView:94 rspProjMesh:120
+RRV:42 rrBoard:43 rrPose:45 drawRrHud:89 k:90 on:90
+§92 Rock Spikes (standing spikes before the launch)
+rspMesh:93 rspShard:94 rspClear:95 rspView:96 rspProjMesh:122
 
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
@@ -982,28 +982,28 @@ NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 nat
 ## js/68-storm-bow.js (282) — 
 SB_FULL:2 _sbShard:3 sbShard:4 sbMat:5 sbJag:6 SB_TIP:8 _sbBlade:9 sbBlade:10 sbMake:11 SB_START:33 SB_ANCHOR:33 SB_POLE:33 stormBowView:34 _ikS:90 _ikE:90 _ikH:90 _ikT:90 _ikP:90 _ikD:90 _ikA:90 _ikQ:90 _ikQ2:90 sbAim:91 stormBowForearm:94 stormBowFx:106 sbStaffAxis:122 sbStaffMake:123 stormStaffView:140 stormStaffCast:152 stormStaffSwing:155 _sbWaveG:157 sbWaveGeo:158 SB_WAVE_F:159 stormWaveMake:169 stormWaveTick:173 SMK:181 SWAVE_BURSTS:182 WAVE_BURST_CYAN:183 stormWaveBurst:184 stormWaveBurstTick:209 _smkEye:239 _smkRot:239 SMK_ATLAS:244 smkCell:245 SMK_S:249 SMK_SLOT:249 smkSprite:250 stormMarkSet:251 stormMarkClear:260 stormMarkTick:264
 
-## js/68-storm-orb-view.js (546) — 
+## js/68-storm-orb-view.js (548) — 
 SO_C:10 SO_ALL:11 _soTex:12 _soShardG:12 _soRockG:12 _soRockM:12 _soDomeG:12 _soBeamG:12 _soOrbG:12 soEase:13 soEO:13 soEO3:13 soW:14 soGlowTex:15 soSprite:17 soAdd:18 soDrop:19 soFlash:20 soLight:21 soBoltP:23 soJag:25 soBranch:27 soGroundPath:31 soGroundBranches:33 _soQ:35 soNear:36 soBig:37
 §39 the orb (ref 1: deep blue ball, bright angular lightning on and out o…
-SO_ORB_FS:40 SO_ORB_VS:54 soOrbMake:55 soOrbShock:67 soOrbBurstFx:76 SO_HELD:78 SO_AIMP:78 soLocal:79 soActLocal:81 stormOrbView:92 soPose:148 SO_RUN:177 _soRq:178 _soRx:178 _soRv:178 _soRb:178 soRunPose:179 SO_AIMBY:226 SO_AIMRZ:226 SO_AIMF:228 SO_AIMU:228 stormAimFrame:229 stormOrbGlobalTick:232
-§237 terrain-hugging disc (aura / shield rings / strike cracks)
-SO_DISC_VS:238 soDiscMesh:239 soDiscSet:244 soShape:251 soStrokeS:253 soStroke:259 soArcNew:263 soArcDraw:270 soArcs:281
-§285 aura (ref 1: soft light-blue disc, bright rim, lightning inside + alo…
-SO_AURA_FS:286 soAuraOne:294 soAuraView:299 soAuraPulse:305
-§307 Overload dome (crisp: few distinct jagged lines, brighter than the do…
-SO_DOME_FS:308 soDomeGeo:325 soShardGeo:326 soRocks:329 soDebris:330 soShards:334 soShardsTick:339 soDome:340
-§360 Orb Shot impact (ref 2): sky strike + crown + dark petals + side claw…
-SO_CRACK_FS:361 soStrike:373
-§393 Relay Shot (no dome): very bright branches shocking out all round the…
-soRelayFx:394
-§403 Lightning Shield: 2 spinning deep-blue panels with crisp lightning + …
-SO_SH_FS:404 soShMat:424 SO_SHARC:426 SO_SHP:426 soShR:427 soShieldMake:428 soShPt:431 soShieldView:432 soShieldHit:456
-§458 Aim laser (soft-edged, mostly blue)
-SO_BEAM_FS:459 soBeamGeo:463 soLaserFx:467 soMuzzleFx:474
-§483 Lightning Line (BA, orb outside): forked line, muzzle flash at the ha…
-soLineFx:484
-§492 events
-SO_EV:493 soGlitchAt:494 soParkPulse:497 soAct:498 stormOrbEfx:499
+SO_ORB_FS:40 SO_ORB_VS:54 soOrbMake:55 soOrbShock:67 soOrbBurstFx:76 SO_HELD:78 SO_AIMP:78 soLocal:79 soActLocal:81 stormOrbView:92 soPose:148 SO_RUN:177 _soRq:178 _soRx:178 _soRv:178 _soRb:178 soRunPose:179 SO_AIMBY:228 SO_AIMRZ:228 SO_AIMF:230 SO_AIMU:230 stormAimFrame:231 stormOrbGlobalTick:234
+§239 terrain-hugging disc (aura / shield rings / strike cracks)
+SO_DISC_VS:240 soDiscMesh:241 soDiscSet:246 soShape:253 soStrokeS:255 soStroke:261 soArcNew:265 soArcDraw:272 soArcs:283
+§287 aura (ref 1: soft light-blue disc, bright rim, lightning inside + alo…
+SO_AURA_FS:288 soAuraOne:296 soAuraView:301 soAuraPulse:307
+§309 Overload dome (crisp: few distinct jagged lines, brighter than the do…
+SO_DOME_FS:310 soDomeGeo:327 soShardGeo:328 soRocks:331 soDebris:332 soShards:336 soShardsTick:341 soDome:342
+§362 Orb Shot impact (ref 2): sky strike + crown + dark petals + side claw…
+SO_CRACK_FS:363 soStrike:375
+§395 Relay Shot (no dome): very bright branches shocking out all round the…
+soRelayFx:396
+§405 Lightning Shield: 2 spinning deep-blue panels with crisp lightning + …
+SO_SH_FS:406 soShMat:426 SO_SHARC:428 SO_SHP:428 soShR:429 soShieldMake:430 soShPt:433 soShieldView:434 soShieldHit:458
+§460 Aim laser (soft-edged, mostly blue)
+SO_BEAM_FS:461 soBeamGeo:465 soLaserFx:469 soMuzzleFx:476
+§485 Lightning Line (BA, orb outside): forked line, muzzle flash at the ha…
+soLineFx:486
+§494 events
+SO_EV:495 soGlitchAt:496 soParkPulse:499 soAct:500 stormOrbEfx:501
 
 ## js/68-water-view.js (321) — 
 WTV:5 WTC:6 WT_BODY:8 WMB_POSE:14 waterMoonPose:15 waterCharacterPose:19 wtState:49 wtStop:50 wtMesh:51 _wtV:53 _wtP:53 wtBakeClone:54 wtLineMat:65 _wtOlMat:72 wtOutline:74 WT_SINKD:80 wtSinkOffset:81 wtAlive:88 wtLoop:90 WT_FR:93 WT_COIL:95 wtFrCoil:96 _wtFc:97 wtFrPathB:98 wtFrPath:99 _wtFa:101 _wtFb:101 _wtFs:101 _wtFn:101 wtFamRiseMesh:102 WT_POOL:107 wtFamRise:108 wtFamRiseOff:116 _wtTube:118 WT_BEAM_V:119 WT_BEAM_F:122 WT_BEAM_O:126 wtBeamMesh:129 wtBeamSync:133 wtBeamOff:143
@@ -1150,4 +1150,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 43750 lines)
+(141 files, 43754 lines)

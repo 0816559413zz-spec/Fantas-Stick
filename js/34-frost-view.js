@@ -158,7 +158,7 @@ function fwLink(){const geo=new THREE.BufferGeometry();geo.setAttribute('positio
 function fwMat(o,W,P,off){fwAim(P.bx,P.by,P.bz,P.nx,P.ny,P.nz);_fwP.set(P.x+(off?off[0]:0),P.y+(off?off[1]:0),P.z+(off?off[2]:0));_fwM2.compose(_fwP,_fwQ,_fwS);_fwM.multiplyMatrices(o.g.matrixWorld,_fwM2);return _fwM.multiply(W.matrix);}
 // Frost slide leg pose [R pitch, R spread, L pitch, L spread] (window.__SLV overrides for tests)
 // Frost slide pose [body yaw, R pitch, R spread, L pitch, L spread] (window.__SLV overrides for tests)
-const SLIDE_POSE=[1.2,0.05,-0.5,0.05,0.5];
+const SLIDE_POSE=[1.2,0.05,-0.5,0.05,0.5],SLIDE_LEAN=0.42;   // SLIDE_LEAN = forward lean (Earth Rock Ride)
 // Head/neck turn back toward the cursor while the body is side-on (restores the clip pose first, no build-up)
 const _slQ=new THREE.Quaternion();
 function frostSlideHead(o){

@@ -425,7 +425,7 @@ function nkSpring(S,k,target,w,z,dt){const a=w*w*(target-S[k])-2*z*w*S[k+'v'];S[
 const NKRUN={lean:.55,hipH:.8,armB:1.3,armBz:-.6,guardX:-1.2,guardZ:-.3,guardEl:1,stride:1.0,legLean:.62,twist:.16};   // arm angle is body-space: lean + armB ~ 110 deg from hanging = back, a little up
 const _nkRq=new THREE.Quaternion(),_nkRe=new THREE.Euler();
 function nkRunPose(o,p,v,dt,now){
-  const on=!!(p.nk&&p.nk[3]>0&&p.al&&!p.dn&&!p.fl&&!p.st&&!p.ds&&!p.d2);let S=o.nkLv;
+  const on=!!((p.nk&&p.nk[3]>0||p.so&&p.so[6]>0)&&p.al&&!p.dn&&!p.fl&&!p.st&&!p.ds&&!p.d2);let S=o.nkLv;
   if(!S){if(!on)return;S=o.nkLv={w:0,t:0,off:9,ph:0,f:0,fv:0,a:0,av:0,c:0,cv:0};}
   const d=Math.min(dt,.05);
   if(on){if(S.off>0){S.t=0;S.off=0;}S.t+=d;}else{S.off+=d;}
