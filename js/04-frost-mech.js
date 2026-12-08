@@ -162,6 +162,6 @@ PDEF.fswave={spd:1150,r:18,dmg:12,life:0.17,col:'#9fe0ff'};
 SPELLS.fswave={hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');if(pr.big)addSlow(t,1-FROSTF.v.w3Slow/100,FROSTF.v.w3SlowT);}};   // big wave (3rd hit / enhanced): slow
 // ci = combo hit 0/1/2: waves 15/15/30 (user 2026-12-08); hit 3 (or an enhanced swing) = big wave: wider, slows, own look (view j.bg)
 function frostSlashWave(p,sd,ci){const V=FROSTF.v,big=ci===2,dm=big?V.w3:V.wDmg,sp=big?V.wSpd:V.wSpd*V.wSpdN;Object.assign(PDEF.fswave,{spd:sp,life:V.wRange/sp,dmg:dm});   // normal waves slower (user 2026-12-08), big wave full speed
-  const pr=shoot(p,'fswave',{sp:'fswave',dmg:dm,quiet:1,noImpact:1});if(!pr)return;pr.pierce=1;pr.hs=new Set();pr.h=p.z+1.0;pr.vh=0;pr.sd=sd;if(big){pr.big=1;pr.r=V.w3R;}
+  const pr=shoot(p,'fswave',{sp:'fswave',dmg:dm,quiet:1,noImpact:1});if(!pr)return;pr.pierce=1;pr.hs=new Set();pr.h=p.z+(big?1.35:1.0);pr.vh=0;pr.sd=sd;if(big){pr.big=1;pr.r=V.w3R;}
   const i=p.inp;if(!p.bot&&i&&Number.isFinite(i.ax)&&Number.isFinite(i.ah)){const dx=i.ax-pr.x,dy=i.ay-pr.y,dd=Math.hypot(dx,dy);   // fly to the crosshair point, pitch too (user 2026-12-08: was along the body facing, always flat)
     if(dd>20){pr.vx=dx/dd*sp;pr.vy=dy/dd*sp;pr.vh=clamp((i.ah-pr.h)/(dd/sp),-sp/30,sp/30);}}}
