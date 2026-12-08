@@ -1,8 +1,8 @@
 // ---------- สายไฟ: ยิงปกติ 2 โหมด / พุ่งชาร์จ (ไม่มีโล่) ----------
 // ตัวเลขทั้งหมดของสายไฟอยู่ใน PYV (ยิงปกติ/พุ่ง) และ v:{...} ของแต่ละสกิล — ปรับได้ในเครื่องมือ tune.html / F8 (js/73-tune.js)
-const PYV=PATHS[0].v={sparkDmg:8,sparkCd:0.3,sparkN:2,chargeT:1.6,ballDmg:20,ballCd:0.5,
+const PYV=PATHS[0].v={sparkDmg:4,sparkCd:0.45,sparkN:3,fanA:0.1,waveR:120,waveA:0.62,waveDmg:10,waveCd:5,ampT:3,ampX:2,chargeT:1.6,ballDmg:20,ballCd:0.5,
   dashT:4,dashD0:150,dashD1:950,dashSp:2000,dashCd:3,pathT:3,pathW:15,pathDps:8};
-PATHS[0].vn={sparkDmg:'ประกายไฟ (แตะ) • ดาเมจ',sparkN:'ประกายไฟ • โดนกี่นัดได้ Burning',sparkCd:'ประกายไฟ • เว้นยิง (วิ)',chargeT:'ลูกไฟชาร์จ • เวลาชาร์จ (วิ)',ballDmg:'ลูกไฟชาร์จ • ดาเมจ',ballCd:'ลูกไฟชาร์จ • เว้นยิง (วิ)',
+PATHS[0].vn={sparkDmg:'ยิงพัด • ดาเมจต่อลูก (ยิงทีละ 3 ลูก)',sparkN:'ยิงพัด • โดนกี่ลูกได้ Burning',sparkCd:'ยิงพัด • เว้นยิง (วิ)',fanA:'ยิงพัด • ลูกข้างกางออก (เรเดียน)',waveR:'คลื่นไฟ • ระยะ',waveA:'คลื่นไฟ • ครึ่งมุมกว้าง (เรเดียน)',waveDmg:'คลื่นไฟ • ดาเมจ',waveCd:'คลื่นไฟ • คูลดาวน์ (วิ)',ampT:'คลื่นไฟ • ไฟลุกแรงนาน (วิ)',ampX:'คลื่นไฟ • ไฟลุกแรง (เท่า)',chargeT:'ลูกไฟชาร์จ • เวลาชาร์จ (วิ)',ballDmg:'ลูกไฟชาร์จ • ดาเมจ',ballCd:'ลูกไฟชาร์จ • เว้นยิง (วิ)',
   dashT:'พุ่ง • ชาร์จนานสุด (วิ)',dashD0:'พุ่ง • ระยะต่ำสุด',dashD1:'พุ่ง • ระยะเพิ่มเมื่อชาร์จเต็ม',dashSp:'พุ่ง • ความเร็ว',dashCd:'พุ่ง • คูลดาวน์ (วิ)',pathT:'ทางไฟ • อยู่นาน (วิ)',pathW:'ทางไฟ • ความกว้าง',pathDps:'ทางไฟ • ดาเมจ/วิ'};
 SPELLS.pyroball={id:'pyroball',hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');addBurn(t,1,pr.owner);}};
 // ลูกไฟใหญ่ (Kindle): ระเบิดวง ~90 ตอนโดนตัวหรือพื้น — ทุกคนในวงโดน 20 +1 Burning
@@ -15,58 +15,54 @@ function pyroBigBoom(pr){
 }
 function pyroBall(p){shoot(p,'pfire',{sp:'pyroball',dmg:PYV.ballDmg,hand:1});}   // 2026-11-14: 12→20, charge 1.9→1.6 s
 // ---------- Pyro TDM (user 2026-12-08, notes/pyro-tdm.md) ----------
-// left = spark (hold = auto fire; flame breath removed 2026-12-08) • hold right = meteor: forms over the head while charging, then flies fast
-// straight along the crosshair (3D), explodes on the first enemy it touches or where it lands (ground ring shows that spot)
-const PMET_H=3.0;   // meteor height over the feet while it floats over the head
-const PMET={charge:1,sp:1400,range:560,r:80,hit:30,dmg:30,burn:1,cd:0,env:40};   // meteor: forms over the head, fast straight flight (~0.25 s for 16 m, no homing), no cooldown (user 2026-12-08)
-// Spark aim help (user 2026-12-08: easier but not a cheat): at the shot, pick the foe closest to the crosshair line, only if it is within
-//  SPKA.cone of it (plus its body width), in range and in sight; the spark then bends slowly toward WHERE THE FOE STOOD at the shot
-//  (not where it goes: walking away = it misses, standing still = it hits; user 2026-12-08). Aim away = no help; no U-turns
-const SPKA={cone:0.14,vcone:0.2,turn:2.2,vturn:9,lose:0.9};
+// Anran-style rework (user 2026-12-08, meteor removed): left = fan shot, 3 fire bolts in a narrow fan (4 dmg each, 3 hits = +1 Burning,
+//  ~15 m) • right = fire wave: short fan-shaped sweep in front (~6 m, 10 dmg, +1 Burning, foes hit burn x2 for 3 s), cooldown 5 s. No ragdoll.
+// Spark aim help (user 2026-12-08: easier but not a cheat; round 2 same day: "less aiming, not hard, not easy"): at the shot, take the
+//  foe nearest the crosshair line, only if the line passes within SPKA.cone (capped at SPKA.off units) + its body of it, in range and in
+//  sight. The spark then bends toward a spot on the segment [where the foe stands now -> where it will be when the spark arrives]
+//  closest to the crosshair: aim at the foe = the spot it stood (walking away still dodges, standing still is hit); aim a bit ahead of a
+//  walking foe = the spot it walks into (a rough lead is enough). It never leads for you. Aim away = no help; no U-turns.
+const SPKA={cone:0.24,off:50,vcone:0.3,turn:4.5,vturn:12,lose:0.9,vmax:400};
 function sparkPick(p,pr){const i=p.inp;if(!pr||!i||p.bot||typeof i.ah!=='number')return null;
-  const sp=Math.hypot(pr.vx,pr.vy)||1,A=Math.atan2(pr.vy,pr.vx),pit=Math.atan2(pr.vh||0,sp/20),R=sp*pr.life;let best=null,bs=1e9;
+  const sp=Math.hypot(pr.vx,pr.vy)||1,A=Math.atan2(pr.vy,pr.vx),ca=Math.cos(A),sa=Math.sin(A),pit=Math.atan2(pr.vh||0,sp/20),R=sp*pr.life;let best=null,bs=1e9,bx=0,by=0;
   for(const t of foesOf(p.team)){if(t.dead||t.alive===false||t.downed||t.gh||(!t.isE&&t.inv>0))continue;
-    const dx=t.x-pr.x,dy=t.y-pr.y,d=Math.hypot(dx,dy),r=t.r||PR;if(d<1||d>R+r)continue;
-    const da=Math.abs(angDiff(Math.atan2(dy,dx),A));if(da>SPKA.cone+Math.atan(r/d))continue;
+    const d=Math.hypot(t.x-pr.x,t.y-pr.y),r=t.r||PR;if(d<1||d>R+r)continue;
+    let vx=t.evx||0,vy=t.evy||0;const vl=Math.hypot(vx,vy);if(vl>SPKA.vmax){vx*=SPKA.vmax/vl;vy*=SPKA.vmax/vl;}
+    const T=d/sp,ex=t.x+vx*T,ey=t.y+vy*T;   // segment: stands now -> will be on arrival
+    const l0=-(t.x-pr.x)*sa+(t.y-pr.y)*ca,l1=-(ex-pr.x)*sa+(ey-pr.y)*ca;   // signed side distance of both ends from the crosshair line
+    const u=l0===l1?0:clamp(l0/(l0-l1),0,1),lat=Math.abs(l0+(l1-l0)*u),hx=t.x+(ex-t.x)*u,hy=t.y+(ey-t.y)*u;
+    const al=(hx-pr.x)*ca+(hy-pr.y)*sa;if(al<1)continue;   // behind
+    if(lat>Math.min(al*Math.tan(SPKA.cone),SPKA.off)+r)continue;
     const dv=Math.abs(Math.atan2(cH(t)-0.3-pr.h,d/20)-pit);if(dv>SPKA.vcone+Math.atan(1/(d/20)))continue;
     if(aimClip(pr.x,pr.y,pr.h,{x:t.x,y:t.y},0).hit)continue;   // not in sight
-    const sc=da+dv*0.7;if(sc<bs){bs=sc;best=t;}}
-  if(best){pr.shm=1;pr.shx=best.x;pr.shy=best.y;pr.shh=cH(best)-0.3;}return best;}
+    const sc=lat/al+dv*0.7;if(sc<bs){bs=sc;best=t;bx=hx;by=hy;}}
+  if(best){pr.shm=1;pr.shx=bx;pr.shy=by;pr.shh=cH(best)-0.3;}return best;}
 function sparkHome(pr,dt){const tx=pr.shx,ty=pr.shy;if(Math.hypot(tx-pr.x,ty-pr.y)<20){pr.shm=0;return;}   // reached the spot: fly straight on
   const sp=Math.hypot(pr.vx,pr.vy),a=Math.atan2(pr.vy,pr.vx),df=angDiff(Math.atan2(ty-pr.y,tx-pr.x),a);if(Math.abs(df)>SPKA.lose){pr.shm=0;return;}
   const na=a+clamp(df,-SPKA.turn*dt,SPKA.turn*dt);pr.vx=Math.cos(na)*sp;pr.vy=Math.sin(na)*sp;
   const dist=Math.max(30,Math.hypot(tx-pr.x,ty-pr.y)),want=clamp((pr.shh-pr.h)/(dist/sp),-sp/5,sp/5);pr.vh+=clamp(want-pr.vh,-SPKA.vturn*dt*sp/20,SPKA.vturn*dt*sp/20);}
-function pyroSpark(p){const pr=shoot(p,'spark',{sp:'b_pyro',dmg:PYV.sparkDmg,hand:1});sparkPick(p,pr);return pr;}
-function pyroTdmReset(p){p.pmc=0;p.pmCd=0;p.chg=0;}   // respawn / match start: no charge or meteor cooldown carried over
-function pyroMeteor(p){
-  const sx=p.x+Math.cos(p.ang)*6,sy=p.y+Math.sin(p.ang)*6,sh=(p.z||0)+PMET_H;let q=aimRay3(p,sh,PMET.range);   // starts where it floated over the head
-  if(!q){let best=null,bs=1e9;for(const t of foesOf(p.team)){if(t.dead||t.alive===false)continue;const dx=t.x-p.x,dy=t.y-p.y,dd=Math.hypot(dx,dy);if(dd>PMET.range||dd<1)continue;const da=Math.abs(angDiff(Math.atan2(dy,dx),p.ang));if(da<0.35&&da+dd/4000<bs){bs=da+dd/4000;best=t;}}
-    q=best?{x:best.x,y:best.y,h:cH(best)}:{x:p.x+Math.cos(p.ang)*PMET.range,y:p.y+Math.sin(p.ang)*PMET.range,h:sh-1};}   // bots: nearest enemy in front
-  const c=aimClip(sx,sy,sh,{x:q.x,y:q.y},0);if(c.hit){q.x=c.x;q.y=c.y;}
-  const L=Math.hypot(q.x-sx,q.y-sy,(q.h-sh)*20)||1,T=L/PMET.sp,gx=q.x,gy=q.y,gh=groundH(gx,gy,Math.max(0,q.h));
-  const m={id:(G.pmetN=(G.pmetN|0)+1),owner:p.id,team:p.team,x0:sx,y0:sy,h0:sh,x1:q.x,y1:q.y,h1:q.h,T,t:0};(G.pmets||(G.pmets=[])).push(m);
-  emit({k:'efx',z:'pmet',n:m.id,x:Math.round(sx),y:Math.round(sy),h:Math.round(sh*10)/10,x2:Math.round(q.x),y2:Math.round(q.y),h2:Math.round(q.h*10)/10,g:Math.round(gh*10)/10,t:Math.round(T*100)/100,r:PMET.r,id:p.id});
-  p.pmCd=PMET.cd;
-}
-function pyroMetBoom(m,x,y,h){m.done=1;const p=G.players[m.owner];
-  emit({k:'efx',z:'pmetx',n:m.id,x:Math.round(x),y:Math.round(y),h:Math.round(h*10)/10,r:PMET.r,id:m.owner});
-  if(p)for(const t of foesIn(m.team,x,y,PMET.r,h+3.5,h-3)){if(!t.isE&&t.inv>0)continue;aoeHit(p,t,PMET.dmg,t=>addBurn(t,PMET.burn,m.owner));}
-  damageEnv(x,y,PMET.r,PMET.env,m.owner,'fireblast',h);}
-function pyroMetTick(dt){if(!G.pmets||!G.pmets.length)return;
-  for(const m of G.pmets){m.t+=dt;const k=Math.min(1,m.t/m.T),x=lerp(m.x0,m.x1,k),y=lerp(m.y0,m.y1,k),h=lerp(m.h0,m.h1,k);
-    let hit=null;for(const t of foesOf(m.team)){if(t.dead||t.alive===false||t.downed)continue;const th=(t.isE?(t.h||0):(t.z||0));
-      if(Math.hypot(t.x-x,t.y-y)<(t.r||PR)+PMET.hit&&h>th-0.4&&h<th+2.4){hit=t;break;}}
-    if(hit){pyroMetBoom(m,x,y,Math.max(h-0.8,(hit.isE?(hit.h||0):(hit.z||0))));continue;}
-    if(k>=1)pyroMetBoom(m,m.x1,m.y1,m.h1);}
-  G.pmets=G.pmets.filter(m=>!m.done);}
+// fan shot: middle bolt + 2 side bolts turned out by PYV.fanA (close = all 3 hit, far = side bolts pass by); each bolt picks its own aim help
+function pyroSpark(p){const m=shoot(p,'spark',{sp:'b_pyro',dmg:PYV.sparkDmg,hand:1}),out=[m];
+  for(const sd of [-1,1]){const q=shoot(p,'spark',{sp:'b_pyro',dmg:PYV.sparkDmg,quiet:1}),A=Math.atan2(m.vy,m.vx)+sd*PYV.fanA,SP=Math.hypot(m.vx,m.vy);
+    Object.assign(q,{x:m.x,y:m.y,h:m.h,vh:m.vh,vx:Math.cos(A)*SP,vy:Math.sin(A)*SP,fan:sd});out.push(q);}
+  for(const q of out)sparkPick(p,q);return m;}
+// fire wave: everyone in the cone (in sight) takes 10 + 1 Burning and burns x2 (PYV.ampX) for 3 s (t.brnX = until)
+function pyroWave(p){const V=PYV,a=p.ang,z=p.z||0;
+  emit({k:'efx',z:'pfan',x:Math.round(p.x),y:Math.round(p.y),h:Math.round(z*10)/10,a:Math.round(a*1000)/1000,id:p.id});
+  for(const t of foesIn(p.team,p.x,p.y,V.waveR,z+3,z-2)){const d=Math.hypot(t.x-p.x,t.y-p.y),r=t.r||PR;
+    if(d>4&&Math.abs(angDiff(Math.atan2(t.y-p.y,t.x-p.x),a))>V.waveA+Math.atan2(r,d))continue;
+    if(aimClip(p.x,p.y,z+1.2,{x:t.x,y:t.y},0).hit)continue;   // behind a wall
+    aoeHit(p,t,V.waveDmg,t=>{addBurn(t,1,p.id);t.brnX=G.time+V.ampT;emit({k:'efx',z:'pfamp',x:Math.round(t.x),y:Math.round(t.y),h:Math.round(cH(t)*10)/10,id:t.isE?undefined:t.id,t:V.ampT});});}
+  damageEnv(p.x+Math.cos(a)*V.waveR*0.5,p.y+Math.sin(a)*V.waveR*0.5,V.waveR*0.5,15,p.id,'fireblast',z);
+  p.pfCd=V.waveCd;}
+function pyroTdmReset(p){p.pfCd=0;p.chg=0;}   // respawn / match start: no wave cooldown carried over
 function pyroBasic(p,inp,dt,setCd){
-  const prev=p.bfPrev;p.bfPrev=inp.fire;const prevSh=p.pmShPrv;p.pmShPrv=!!inp.sh;
-  if(p.pmCd>0)p.pmCd-=dt;
-  if(p.dfall){if(p.dfall.ph===2&&inp.fire&&!prev)dragonfallDive(p);p.chg=0;p.pmc=0;return;}
-  if(p.snapT>0||p.stun>0||p.frz>0){p.chg=0;p.pmc=0;return;}
-  // meteor: hold right click (released before full = nothing)
-  if(p.pmc>0){if(inp.sh){p.pmc=Math.min(PMET.charge,p.pmc+dt);return;}const full=p.pmc>=PMET.charge;p.pmc=0;if(full){pyroMeteor(p);setCd('basic',0.3);}return;}
-  if(inp.sh&&!(p.pmCd>0)&&!(p.kindle>0)&&p.cd.basic<=0){p.chg=0;p.pmc=0.001;return;}   // held = keeps charging the next one (no cooldown)
+  const prev=p.bfPrev;p.bfPrev=inp.fire;
+  if(p.pfCd>0)p.pfCd-=dt;
+  if(p.dfall){if(p.dfall.ph===2&&inp.fire&&!prev)dragonfallDive(p);p.chg=0;return;}
+  if(p.snapT>0||p.stun>0||p.frz>0){p.chg=0;return;}
+  // right click = fire wave (held = goes off again as soon as it is ready)
+  if(inp.sh&&!(p.pfCd>0)){pyroWave(p);setCd('basic',Math.max(p.cd.basic,0.2));return;}
   if(inp.fire&&!prev){
     // Kindle: คลิก = ลูกไฟชาร์จเต็มทันที
     if(p.kindle>0&&p.cd.basic<=0){p.kindle--;if(!p.kindle){p.kindleT=0;p.hover=0;}pyroKindleVolley(p);setCd('basic',PYV.ballCd);p.chg=-1;return;}
@@ -116,7 +112,6 @@ function pyroPathEnd(p){
   emit({k:'efx',z:'pfpath',x:Math.round(f.x),y:Math.round(f.y),h:ph,a:Math.round(Math.atan2(p.y-f.y,p.x-f.x)*1000)/1000,len:Math.round(len),id:p.id});
 }
 function updateFirePaths(dt){
-  pyroMetTick(dt);
   if(!G.fpaths||!G.fpaths.length)return;
   for(const f of G.fpaths){
     f.t-=dt;f.tt-=dt;const tick=f.tt<=0;if(tick)f.tt=0.5;

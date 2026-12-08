@@ -1291,9 +1291,9 @@ function syncProj(v,now){
         // ไม่มีควัน/หมอกตามหลัง (ผู้ใช้ 2026-11-16)
         break;
       case 'spark':
-        if(o.fx){o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.scale.setScalar(r*1.3*fl);o.lp=[x,y,H];break;}   // แบบ C: ก้อนถ่านไฟจากไฟล์ fx
+        if(o.fx){o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.scale.setScalar(r*0.8*fl);o.lp=[x,y,H];break;}   // 1.05 = old look at r 13 (hitbox now 16)   // แบบ C: ก้อนถ่านไฟจากไฟล์ fx
         // ประกายไฟพุ่งเร็ว: แกนเหลืองสว่าง + หางส้มแดง + ถ่านไฟเล็ก ๆ
-        o.core.visible=false;o.inner.visible=false;o.halo.scale.setScalar(r*2*fl);o.tail.visible=false;
+        o.core.visible=false;o.inner.visible=false;o.halo.scale.setScalar(r*1.62*fl);o.tail.visible=false;
         PARTS.push({x,y,h:H,vx:0,vy:0,vh:0,life:0.05,max:0.05,col:'#fff6c0',size:3.4,g:0});
         for(let k=1;k<7;k++)PARTS.push({x:x-j.vx*0.005*k,y:y-j.vy*0.005*k,h:H+rnd(-0.03,0.03),vx:rnd(-15,15),vy:rnd(-15,15),vh:rnd(-0.1,0.3),life:0.1,max:0.1,col:k<3?'#ffc04a':k<5?'#ff6a1a':'#d83a10',size:2.6-k*0.25,g:0});
         for(let i=0;i<3;i++)PARTS.push({x:x+rnd(-4,4),y:y+rnd(-4,4),h:H+rnd(-0.1,0.1),vx:-j.vx*0.1+rnd(-60,60),vy:-j.vy*0.1+rnd(-60,60),vh:rnd(-0.3,1.5),life:rnd(0.18,0.35),max:0.35,col:['#fff2b0','#ffb347','#ff6a1a'][i],size:rnd(0.9,1.4),g:5,drag:2});
@@ -1339,7 +1339,7 @@ function syncProj(v,now){
     if(o.fx&&o.pt==='wshp'){fxKill(o.fx);o.fx=null;}   // โล่ลมที่ปาไป: ชั้นโมเดลยาว 3 วิ ถ้าแค่ stop จะค้างกลางอากาศ (บั๊กผู้ใช้ 2026-11-15)
     if(o.fx){fxStop(o.fx);const hf=PJFX[o.pt]&&PJFX[o.pt][1];if(hf&&o.lp)fxPlay(hf,{x:o.lp[0],y:o.lp[1],h:o.lp[2],a:o.fx.a,s:o.pt==='spark'?(o.lp[2]<0.8?0.5:0.8):1});}   // ประกายไฟชนพื้น: กระเซ็นเล็กลง (ผู้ใช้ 2026-11-11)
     if(o.lp&&o.pt==='icicle'&&!o.fx){const [x,y,H]=o.lp;playFx('ice_hit',x,y,H,{s:0.8});for(let i=0;i<8;i++){const an=rnd(0,6.283),sp=rnd(100,220);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-1,2.5),life:rnd(0.15,0.3),max:0.3,col:i%2?'#ffffff':'#bfeaff',size:1.4,g:6,drag:4});}FX.flashSprite(x,y,H,'#dff6ff',0.25,1.3,0.25,1.6);}
-    if(o.lp&&o.pt==='spark'){const [x,y,H]=o.lp;for(let i=0;i<9;i++){const an=rnd(0,6.283),sp=rnd(120,260);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-1,3),life:rnd(0.12,0.22),max:0.22,col:i%3?'#ffc04a':'#fff6c0',size:1.3,g:6,drag:5});}}
+    if(o.lp&&o.pt==='spark'){const [x,y,H]=o.lp;for(let i=0;i<5;i++){const an=rnd(0,6.283),sp=rnd(120,260);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-1,3),life:rnd(0.12,0.22),max:0.22,col:i%3?'#ff5a2a':'#ffe0a0',size:1.2,g:6,drag:5});}}   // red fan shot (3 bolts: fewer bits each)
     if(o.lp&&o.pt==='pfire'){const [x,y,H]=o.lp;ring(x,y,'#ff9a3a',70,0.28,Math.max(0.15,H-1));for(let i=0;i<14;i++){const an=i/14*6.283;flame(x+Math.cos(an)*10,y+Math.sin(an)*10,Math.max(0.1,H-0.5),{vx:Math.cos(an)*260,vy:Math.sin(an)*260,vh:rnd(1,3),life:0.3,size:rnd(6,9),drag:5});}
       for(let i=0;i<14;i++){const an=rnd(0,6.283),sp=rnd(150,340);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0,5),life:rnd(0.2,0.4),max:0.4,col:i%2?'#ffb347':'#fff0b0',size:1.6,g:7,drag:3});}}
     if(o.lp&&o.pt==='pfireb'){const [x,y,H]=o.lp;fireBlast(x,y,Math.max(0.3,H),2.4,0.55);}

@@ -1,5 +1,7 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-08 — Pyro plays differently: left click fires 3 fire bolts in a narrow fan (hitting with 3 bolts sets the enemy on fire), right click sweeps a short wave of fire in front that makes burning enemies burn twice as hard for 3 s (5 s cooldown). The meteor is gone.
+- 2026-12-08 — Pyro fire shots need less aiming: aiming within about 2.5 m of a standing enemy is enough, and a rough lead ahead of a walking enemy now hits (aiming right at a walking enemy still lets them dodge).
 - 2026-12-08 — Pyro meteor looks like anime fire: a flat-colour fireball with flame bands swirling round it over your head; while charging, fire lines, small flames and flame bands get pulled into it and it grows.
 - 2026-12-08 — Pyro: basic fire shots bend a little toward where an enemy you aim close to was standing (in range and in sight only): standing still gets hit, walking away dodges it. Meteor flies faster in a straight line (no homing) and adds 1 Burning instead of 2.
 - 2026-12-08 — Pyro: fire breath removed (hold left = auto fire). Meteor floats over your head while charging, flies much faster and has no cooldown. Dragonfall dive time depends on distance: near = quick (0.25 s), far = up to 0.65 s.
