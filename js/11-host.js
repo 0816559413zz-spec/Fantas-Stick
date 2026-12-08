@@ -141,7 +141,7 @@ function hostStart(){
   SGPH=1;SGTR=0;SGLT=0;setMapVars(G.map);AREA=mapArea(G.map,G.mode);   // SGPH = เฟสบุกปราสาท (js/02-fcs) — เริ่มเฟส 1 ก่อนวางจุดเกิด
   PROPON=!PROP_OFF_MODES.includes(G.mode);BLDON=PROPON;
   Object.assign(G,{ph:'count',cdT:3,time:0,proj:[],en:[],feed:[],pid:0,eid:0,wave:0,round:1,rw:{},teamScore:[0,0],
-    timer:(G.mode==='ffa'||G.mode==='tdm')?480:G.mode==='quid'?360:0,result:null,banner:null,queue:[],slines:[],sorbs:[],fpaths:[],tcells:[],sballs:[],sdomes:[],pmets:[],waveMarks:new Map(),impWin:null,snitchBy:null,raceEnd:undefined});
+    timer:(G.mode==='ffa'||G.mode==='tdm')?480:G.mode==='quid'?360:0,result:null,banner:null,queue:[],slines:[],sorbs:[],fpaths:[],tcells:[],sballs:[],sdomes:[],waveMarks:new Map(),impWin:null,snitchBy:null,raceEnd:undefined});
   plist().forEach((p,i)=>{
     matchReset(p);Object.assign(p,freshStats());
     p.team=(G.mode==='coop'||G.mode==='train')?0:MD.team?p.lteam:10+i;
@@ -158,7 +158,7 @@ function hostStart(){
 // Per-player timers are absolute G.time stamps and G.time restarts at 0 every match (above): stamps from the last match leaked into the new one
 //  (user 2026-12-08: Dash cooldown ~400 s after an 8-min match, stuck Dash flip / skill poses after a restart). Clear them + every class state at match start.
 const PSTAMP=['ldg','ldgCd','landT','landK','padCd','jpT','safe','aimAt','bArcT','baHaste','cbT','chargeAt','darkDrain','darkReveal','eFlip','eKickCd','eLand','eLaunchCd','efsN','erRc','erRlEnd','erkFast','erkShot','esm','esmPost','erPend',
-  'fheatT','firedAt','focusUntil','healAt','lgEmp','lgGd','lgLance','modeAt','natureCoilEnd','natureSlamAt','natureWhip','natureWrap','pullAt','recoverUntil','rootAt','rootSelf','spT','spTm','stoneT','switchAt','turnAt','wfBankEnd','wfOrbUntil','mudD','mudT','boost','ultSlash'];
+  'fheatT','firedAt','focusUntil','healAt','lgEmp','lgGd','lgLance','modeAt','natureCoilEnd','natureSlamAt','natureWhip','natureWrap','pullAt','recoverUntil','rootAt','rootSelf','spT','spTm','stoneT','switchAt','turnAt','wfBankEnd','wfOrbUntil','mudD','mudT','boost','ultSlash','brnX'];
 function matchReset(p){if(p.pathIdx!==undefined){try{pathReset(p);}catch(e){console.error('matchReset',e);}}dash2Reset(p);for(const k of PSTAMP)delete p[k];}
 function hostToLobby(){G.ph='lobby';G.proj=[];G.en=[];devSpecRestore();   // Dev spectator: host rejoins (js/77)
   removeBots(q=>!q.ai.lb);   // บอทห้องฝึกไม่ตามไปล็อบบี้ (บอทห้องรออยู่ต่อ)

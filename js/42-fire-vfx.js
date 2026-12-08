@@ -210,24 +210,14 @@ function fireMeteor(x,y,T,fromX,fromY){const gy=GY(x,y),E=new THREE.Vector3(tx(x
     if(Math.random()<0.6)PARTS.push({x:q.x,y:q.y,h:q.h+0.3,vx:rnd(-20,20),vy:rnd(-20,20),vh:rnd(0.5,1.5),life:0.8,max:0.8,col:'#2e2420',size:8,g:-0.3,smoke:true,grow:1.2,drag:2});
     LREQ.push({abs:1,x:g.position.x,y:g.position.y,z:g.position.z,col:'#ff8a3a',int:4,dist:14});});
   later(T+0.1,()=>scene.remove(sh));}
-// Pyro meteor (right click, user 2026-12-08): fireball flies straight from the hand to the aim point over t s; the landing spot shows a
-// warning on the ground (red disc + ring, inner ring closes in as it arrives). pmetx (hit) ends it early. PMETV: id -> FIREV entry
-const PMETV=new Map(),_pmRingGeo=new THREE.RingGeometry(0.92,1,56).rotateX(-Math.PI/2);_pmRingGeo.userData.keep=true;
-function pyroMeteorFX(ev){   // flight look = VFX Studio file fire/meteor_fly (cel fireball + flame bands + tail, user 2026-12-08); here: move it + ground warning
-  const S=new THREE.Vector3(tx(ev.x),GY(ev.x,ev.y)+ev.h,tz(ev.y)),E=new THREE.Vector3(tx(ev.x2),GY(ev.x2,ev.y2)+ev.h2,tz(ev.y2)),T=Math.max(0.15,ev.t||1),R=(ev.r||80)*S3;
-  const g=new THREE.Group(),P=new THREE.Vector3(),a=Math.atan2(ev.y2-ev.y,ev.x2-ev.x),play=()=>fxPlay('fire/meteor_fly',{x:ev.x,y:ev.y,h:ev.h,a,aim:false});let I=play();
-  const gy=GY(ev.x2,ev.y2)+(ev.g!=null?ev.g:0)+0.05,dm=_decM({color:'#ff3a10',opacity:0}),rm=_decM({color:hdr('#ff6a20',1.6),opacity:0}),im=_decM({color:hdr('#ffb040',1.4),opacity:0});
-  const disc=new THREE.Mesh(_discGeo,dm),rg=new THREE.Mesh(_pmRingGeo,rm),ir=new THREE.Mesh(_pmRingGeo,im);
-  for(const m of [disc,rg,ir]){m.position.set(E.x,gy,E.z);m.renderOrder=2;g.add(m);}disc.scale.setScalar(R);rg.scale.setScalar(R);
-  fireTemp(g,[dm,rm,im],T+0.05,(v,k,dt)=>{const e=Math.min(1,v.age/T);P.lerpVectors(S,E,e);const q=simOf(P);
-    if(!I&&e<1)I=v.fxI=play();   // file still loading on the very first throw
-    if(I){I.x=q.x;I.y=q.y;I.h=q.h-GY(q.x,q.y);if(e>=1)fxStop(I);}
-    const pul=0.5+0.5*Math.sin(v.age*18);dm.opacity=0.16+0.12*e+0.06*pul;rm.opacity=0.55+0.35*pul;im.opacity=0.8;ir.scale.setScalar(Math.max(0.05,R*(1-e)));
-    LREQ.push({abs:1,x:P.x,y:P.y,z:P.z,col:'#ff8a3a',int:2.5,dist:12});});
-  const V=FIREV[FIREV.length-1];V.fxI=I;later(T+0.6,()=>{if(V.fxI)fxStop(V.fxI);});if(ev.n!=null){PMETV.set(ev.n,V);later(T+0.5,()=>{if(PMETV.get(ev.n)===V)PMETV.delete(ev.n);});}}
-function pyroMeteorHit(ev){const V=PMETV.get(ev.n);if(V){V.age=V.life;if(V.fxI)fxStop(V.fxI);PMETV.delete(ev.n);}
-  const x=ev.x,y=ev.y,H=ev.h||0;explosionFX(x,y,Math.max(0.3,H),0.85);fireBlast(x,y,H+0.4,2.6,0.45);ring(x,y,'#ffb347',ev.r*0.9,0.4,H+0.15);scorch(x,y,H+0.02,ev.r*S3*0.9,2.5);
-  for(let i=0;i<22;i++){const an=i/22*6.283;flame(x+Math.cos(an)*12,y+Math.sin(an)*12,H+0.15,{vx:Math.cos(an)*ev.r*3,vy:Math.sin(an)*ev.r*3,vh:rnd(1.5,4),life:0.4,size:rnd(9,13),drag:5});}}
+// Pyro fire wave (right click, user 2026-12-08): VFX Studio file fire/fan_wave at the caster's feet, facing a (red spiral flame ribbons over the fan)
+function pyroWaveFX(ev){fxPlay('fire/fan_wave',{x:ev.x,y:ev.y,h:ev.h||0,a:ev.a||0,aim:false});
+  const a=ev.a||0,r=(ev.r||120)*0.55;FX.flashLight(ev.x+Math.cos(a)*r,ev.y+Math.sin(a)*r,(ev.h||0)+1,'#ff3a1a',3,12,0.25);}
+// amplified burning (fire wave hit): fire/fan_amp follows the player (training dummies: stays at the hit spot), stopped after ev.t s; a new hit restarts it
+const PAMPV=new Map();
+function pyroAmpFX(ev){const old=PAMPV.get(ev.id);if(old)fxStop(old);const pl=!ev.e&&PM3.has(ev.id);
+  const I=fxPlay('fire/fan_amp',{x:ev.x,y:ev.y,h:ev.h||0,follow:pl?ev.id:undefined,aim:false});if(!I){PAMPV.delete(ev.id);return;}PAMPV.set(ev.id,I);
+  later(ev.t||3,()=>{if(PAMPV.get(ev.id)===I){fxStop(I);PAMPV.delete(ev.id);}});}
 // ---------- อากาศร้อนบิดเบี้ยว (heat haze) — Blazeform "ออร่าความร้อน" (ผู้เล่น 2026-10-19 รอบ 2) ----------
 // วาดในชั้นเอฟเฟกต์ (fxScene): อ่านภาพฉาก (HAZE_U.uScene ตั้งใน FXPass) แล้วเลื่อนพิกเซลตาม noise ที่ไหลขึ้น → อากาศสั่นไหวเหมือนเหนือเปลวไฟ + อมส้มจาง ๆ
 // ring=0 แผ่นหันหากล้อง (uv กลางแผ่น = ตัว) • ring=1 ผนังทรงกระบอก (uv.y 0 ฐาน → 1 ยอด) • ใช้ได้เฉพาะตอนเปิด soft (กราฟิกกลาง/สูง) — ปิดอยู่ = ซ่อน

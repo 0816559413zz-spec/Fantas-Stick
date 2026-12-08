@@ -1,5 +1,7 @@
 # Pyro TDM rework — design (user 2026-12-08, built 2026-12-08, waiting for review)
 
+> **Current basic attack = the fan kit (2026-12-08, section "Fan kit" at the bottom).** The breath and meteor parts below are history.
+
 Goal: Pyro for 5v5 TDM, less aiming, the loop is "light enemies (Burning stacks) → Ignition Snap".
 Status: answers below are the user's; lines marked *(proposal)* are Claude's suggestions not yet confirmed.
 
@@ -43,3 +45,13 @@ Status: answers below are the user's; lines marked *(proposal)* are Claude's sug
 - The *(proposal)* numbers above (normal shot, breath, Dragonfall +2, Fire Dash trail, Snap numbers).
 - Ragdoll for breath / normal shot / Snap: assumed none (same as now) — confirm.
 - After building: GIFs from the game for every changed piece + a `wait` entry in review/reviews.json.
+
+## Fan kit (user 2026-12-08, replaces spark + meteor)
+User: "make Pyro play like Anran, normal shot + secondary shot" — our own names and look, no copied character.
+- **Left click = fan shot**: 3 fire sparks in a small fan (centre + 2 turned out ±0.1 rad), 4 dmg each (12 if all hit), every 0.45 s (hold = auto fire), range ~15 m (spark life 0.3 s), 3 spark hits on one target = +1 Burning. Aim help kept (each spark picks its own target, so the side sparks bend in too).
+- **Right click = fire wave**: close fan in front, radius ~6 m (120 u), half-angle 0.62 rad, 10 dmg +1 Burning to every foe inside and in sight (not through walls); hit foes get **amplified burning** for 3 s (Burning ticks ×2); cooldown 5 s (held = goes again when ready). Backhand sweep pose.
+- **Meteor removed** entirely. **No ragdoll / knockback** (user).
+- Look (user): "beautiful effects" + reference = a spinning fire tornado (brush-stroke flame ribbons twisting in a spiral, bright core, spark lines, swirl on the ground), **but red**.
+- Numbers in `PYV` (tune / F8): `sparkDmg 4, sparkCd 0.45, sparkN 3, fanA 0.1, waveR 120, waveA 0.62, waveDmg 10, waveCd 5, ampT 3, ampX 2`.
+- Code: `js/06-pyro.js` (`pyroSpark`, `pyroWave`, `pyroBasic`), `js/03-spells-core.js` (burn ×`ampX` while `t.brnX > G.time`), snapshot `pf` = wave cooldown (js/15-modes), HUD right-click slot "คลื่นไฟ" (js/38-hud), bot uses the wave at ~5 m (js/15-bot), efx `pfan` / `pfamp` (js/25-efx → js/42-fire-vfx `pyroWaveFX` / `pyroAmpFX`), pose `o.pfSw` (js/33-pyro-view). VFX files `fire/fan_wave`, `fire/fan_amp`, `fire/fan_fly`, `fire/fan_hit`, textures from `tools/fire-red-tex.py`. Protocol v163.
+- Measured (headless `tools/probes/pyro-fan.js`): wave hits 3 dummies 4 m ahead for ~10 + 1 Burning + 3 s amp each, nothing behind, 3 waves in 11 s of holding; fan shot 4 taps = ~48 dmg + 4 Burning at 5 / 10 / 15 m, 0 at 20 m; hold 2 s at 8 m = 48 dmg.

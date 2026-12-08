@@ -315,6 +315,7 @@ function aiBot(p,dt){
   // Block: ยกโล่ค้างไว้ หันหน้าหากระสุน (ระดับยาก = ยกตอนใกล้โดน → Perfect Parry)
   const canSh=shieldAllowed(p)&&p.pathIdx!==2&&!p.aug&&!p.wwAim&&p.shieldBroken<=0;
   if(p.pathIdx!==2&&!classPlan)inp.sh=0;
+  if(p.pathIdx===0&&!(p.pfCd>0)&&!tg.dead&&Math.hypot(tg.x-p.x,tg.y-p.y)<100&&Math.abs(angDiff(Math.atan2(tg.y-p.y,tg.x-p.x),p.ang))<0.5)inp.sh=1;   // Pyro: fire wave when a foe is ~5 m in front
   if(!SHIELD_OFF&&p.pathIdx===WATERP&&!used&&!waterCageBusy(p)&&!p.wab&&p.hp<p.maxHp*.7&&dist2(p,tg)>260*260&&p.whg>0&&p.shieldE>20&&p.shieldBroken<=0)inp.sh=1;
   if(A.blk){const B=A.blk;B.t-=dt;
     if(B.t<=0||!canSh)A.blk=null;
