@@ -52,7 +52,8 @@ function frostBasic(p,inp,dt,setCd){
   if(p.z>4){p.slam=true;p.vz=5;p.vx+=Math.cos(p.ang)*420;p.vy+=Math.sin(p.ang)*420;setCd('basic',FROSTV.slamCd);emit({k:'efx',z:'slamgo',x:p.x,y:p.y,h:p.z+1,id:p.id});return;}
   let ci=p.cmbT>0?(p.cmbN|0):0;if(p.ripT>0){ci=2;p.ripT=0;}
   const FV=FROSTF.v,D=[FROSTV.c1,FROSTV.c2,FROSTV.c3],R=FROSTV.meleeR;   // Frostforge (user 2026-12-07): own sword, faster swings + slash wave (no axe)
-  const enh=!!p.frEnh;if(enh)p.frEnh=0;   // enhanced next attack (Sword Guard charge / Frost Lunge spin, user 2026-12-08) = big wave on this swing
+  const enh=!!p.frEnh;if(enh){p.frEnh=0;ci=2;}   // enhanced = jump straight to beat 3 (user 2026-12-08)
+    // enhanced next attack (Sword Guard charge / Frost Lunge spin, user 2026-12-08) = big wave on this swing
   if(ci===2){p.slam3={t:FROST_SWING3_HIT,R,dm:D[2],ff,enh};}
   else p.frostCut={t:frostContactTime(ci,ff),range:R,dmg:D[ci],side:ci===1?-1:1,ci,enh};
   p.cmbN=(ci+1)%3;p.cmbT=1;p.swN=((p.swN|0)+1)%250;p.swC=ci;

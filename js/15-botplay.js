@@ -52,7 +52,7 @@ function botWant(p,id,tg,d){
     case 'glacierrend':return p.fmode===1?d<650:d>180&&d<560;
     case 'glacierwall':return d>120&&d<260;
     case 'permafrost':return d>600;
-    case 'frostlunge':return d<300&&d>110;
+    case 'frostlunge':return d<380&&d>110;
     case 'cryoshell':return hp<0.3&&d<450;
     // ---- สายฟ้า: Dash ทะลุเก็บ stack แล้วจ่าย stack ----
     case 'thunderline':return d<TLINE.v.len;

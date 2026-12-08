@@ -142,7 +142,7 @@ function botPlay(p,dt,tg,c0){
       if(rdy('cryoshell')&&hpR<0.35&&d<400)go('cryoshell');           // รีเซ็ตตัวเองตอนเลือดน้อย
       else if(rdy('frostforge')&&d<330&&!(p.ffT>0))go('frostforge');
       else if(rdy('permafrost')&&d>600)go('permafrost');
-      else if(rdy('frostlunge')&&d<300&&d>110)go('frostlunge');
+      else if(rdy('frostlunge')&&d<380&&d>110)go('frostlunge');   // throw sticks in the first enemy up to 400
       else if(rdy('glacierrend')&&d<400&&d>100)go('glacierrend');
       else if(rdy('glacierwall')&&d<260&&d>120)go('glacierwall');
     }

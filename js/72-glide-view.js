@@ -51,14 +51,23 @@ function fswRoll(j){if(!j)return null;const X=tx(j.x),Z=tz(j.y);let best=null,bd
 // sword tip motion per frame (fswRoll) + Frostforge buffed-sword look (user 2026-12-08): ice crystals grow hilt -> tip on activation,
 //  glowing core along the blade, frost sparkles, pulsing tip glow • flags bit 8 of p.fr = buff on
 const FWB={n:7,grow:0.4};
-// Enhanced next swing (flags 64: Sword Guard charge / Lunge spin, user 2026-12-08): deep-blue glow along the blade + pulsing tip
+// Enhanced next swing (flags 64: Sword Guard charge / Lunge spin, user 2026-12-08): blue-white glow along the blade,
+//  a white glint runs hilt -> tip every FWE.gap s and winks at the tip, flash when it first charges
+const FWE={gap:0.8,run:0.22,y0:-0.15,y1:-2.05};
 function fwEnhView(o,p,dt,now){const W=o.sword;if(!W)return;const on=!!(p.fr&&(p.fr[3]&64));let E=o.fwEnh;
-  if(!E){if(!on)return;const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:hdr('#4fb4ff',2.2),transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false});
-    const core=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.03,2.0,8),mat);core.position.y=-1.05;g.add(core);
-    const tip=new THREE.Sprite(glowMat('#7fd0ff',1));tip.position.y=-2.05;g.add(tip);W.add(g);E=o.fwEnh={g,core,tip,k:0};}
-  E.k=clamp(E.k+(on?dt*6:-dt*5),0,1);E.g.visible=E.k>0.01;if(!E.g.visible)return;const pl=0.7+0.3*Math.sin(now/90);
-  E.core.material.opacity=0.55*E.k*pl;E.core.scale.set(1+0.25*pl,1,1+0.25*pl);E.tip.scale.setScalar((0.9+0.4*pl)*E.k);
-  if(on&&Math.random()<dt*14){E.tip.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1);burst(q.x,q.y,'#9fdcff',1,30,0.4,1.6,{h:q.h-GY(q.x,q.y),vh:[0,0.6],g:0});}}
+  if(!E){if(!on)return;const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:hdr('#a8e4ff',2.0),transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false});
+    const core=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.025,2.0,8),mat);core.position.y=-1.05;g.add(core);
+    const tip=new THREE.Sprite(glowMat('#cdf2ff',1));tip.position.y=FWE.y1;g.add(tip);
+    const gl=new THREE.Sprite(glowMat('#ffffff',1));g.add(gl);W.add(g);E=o.fwEnh={g,core,tip,gl,k:0,t:0,on:false};}
+  if(on&&!E.on){W.updateWorldMatrix(true,false);_fwV.set(0,FWE.y1,0).applyMatrix4(W.matrixWorld);const q=simOf(_fwV);   // just charged: flash on the blade
+    FX.flashSprite(q.x,q.y,q.h-GY(q.x,q.y),'#e6f8ff',0.35,2.0,0.1,1.4);burst(q.x,q.y,'#bfeaff',10,120,0.4,1.8,{h:q.h-GY(q.x,q.y),vh:[0,1.2],g:0});E.t=FWE.gap-0.15;}
+  E.on=on;E.t=on?E.t+dt:0;
+  E.k=clamp(E.k+(on?dt*6:-dt*5),0,1);E.g.visible=E.k>0.01;if(!E.g.visible)return;const pl=0.75+0.25*Math.sin(now/110);
+  E.core.material.opacity=0.5*E.k*pl;E.core.scale.set(1+0.2*pl,1,1+0.2*pl);
+  const c=E.t%FWE.gap,u=c/FWE.run,w=c>=FWE.run&&c<FWE.run+0.16?Math.sin(Math.PI*(c-FWE.run)/0.16):0;   // glint run, then wink at the tip
+  E.gl.visible=on&&u<1;if(E.gl.visible){E.gl.position.y=lerp(FWE.y0,FWE.y1,_eo(u));E.gl.scale.setScalar(0.35+0.25*Math.sin(Math.PI*u));}
+  E.tip.scale.setScalar((0.7+0.2*pl+1.1*w)*E.k);
+  if(on&&Math.random()<dt*8){E.tip.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1);burst(q.x,q.y,'#d8f4ff',1,30,0.4,1.4,{h:q.h-GY(q.x,q.y),vh:[0,0.6],g:0});}}
 function fwBuffView(o,p,dt,now){const W=o.sword;if(!W)return;
   if(W.parent&&W.parent.visible!==false){W.updateWorldMatrix(true,false);_fwV.set(0,-2.0,0).applyMatrix4(W.matrixWorld);
     if(o.swTipL){const d=_fwV.clone().sub(o.swTipL);if(d.lengthSq()>4e-4){o.swTipD=d;o.swTipT=performance.now();}}(o.swTipL||(o.swTipL=new THREE.Vector3())).copy(_fwV);}

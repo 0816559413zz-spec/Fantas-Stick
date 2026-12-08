@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-09 (test branch) — Frost round 9: Frost Lunge's thrown sword hits the first enemy for 20 and sticks there, then you spin twice for 15 + 15; after it (or after blocking a third of your guard) the sword glows and your next swing is the big 3rd hit right away. The 3rd hit's downward slash is smooth now, reaches almost to the ground and has its sound back.
 - 2026-12-09 (test branch) — Frost round 8: Frost has 4 skills (Cryo Shell removed). The 3rd sword hit and the big Frostforge wave heal you 20 for each enemy they hit. The 3rd hit no longer smashes the floor, it is only a downward slash.
 - 2026-12-09 (test branch) — Frost round 7: Glacier Wall is 12 m tall, farther from you, rises faster with a quicker impact. Frostforge's 3rd hit has a new chop (wind-up, hard chop, short freeze, bounce) and its wave leaves the sword mid-swing: a tall dark-teal upright blade (1.65x your height) with a soft aura, snowflakes left along the way, and it sinks into the floor leaving a mark if it hits the ground. The 1st and 2nd waves now fly at sword height and are a bit thicker.
 - 2026-12-08 (test branch, work in progress) — Big Frostforge wave: now an upright crescent facing you, with sparks that stay along its path and fade. Still being tuned.

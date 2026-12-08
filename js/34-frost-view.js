@@ -139,15 +139,18 @@ const FF_RISE=0.75;   // Frostforge เปิด: เวลาที่ขวา
 function fwIdle(P,now,ff,seed){const bob=Math.sin(now/430+seed)*0.09,sw=Math.sin(now/700+seed)*0.12;
   P.x=ff?-1.15:-1.0;P.y=1.5+bob;P.z=0.75;P.bx=-0.2+sw;P.by=0.92;P.bz=0.35;P.nx=1;P.ny=0;P.nz=0.2;P.rate=9;P.strike=false;P.ax=-0.95;P.az=-0.3;P.ty=-0.1;P.tx=0;}
 // ท่าฟันคอมโบที่เวลา k (0..1) ของจังหวะ c: 0 = ขวา→ซ้าย (ลงเฉียง) • 1 = ซ้าย→ขวา (ขึ้นเฉียง) • 2 = ยกสูงแล้วสับลงพื้นหน้า (ตรงกับระเบิด slam3) • ขวานง้างนานกว่า หนักกว่า
-function fwSwing(P,c,ff,k){P.strike=false;P.dy=0;P.st=0;   // beat 3: host hit / big wave at k .38 (.19 s of .5) = blade 60 deg down from overhead; blade on the floor at k .48
-  if(c===2){
-    // user 2026-12-09: anticipation dip -> big raise (lean back, stretch) -> very fast chop (lean in, front step) -> overshoot + hit-stop hold -> rebound settle. P.dy = body drop, P.st = front step
+// beat-3 chop (user 2026-12-09 'not smooth'): same timing as before (raise .08-.28, chop .28-.48, hold, settle) but one smooth curve (was a speed break at 60 deg + a mid-air hit-stop) and no floor clipping.
+//  fwChopF: from rest, peak speed near the 60 deg point (k .38 = host hit .19 s = wave leaves), still moving when it meets the floor (f'(1)=.5)
+const fwChopF=u=>u*u*(5.692-7.884*u+3.192*u*u),FW3={r:0.28,c:0.48,h:0.6,th0:-0.62,th1:1.8,dy:0.9};   // dy = sword drops this low at the end (user 2026-12-09: 'down more, almost to the ground')
+function fwSwing(P,c,ff,k){P.strike=false;P.dy=0;P.st=0;
+  if(c===2){const Z=FW3;
+    // anticipation dip -> big raise (lean back, stretch) -> fast chop (lean in, front step) -> hit-stop hold -> rebound settle. P.dy = body drop, P.st = front step
     if(k<0.08){const e=_ss(k/0.08);fwChop(P,lerp(-0.1,0.2,e),ff);P.rate=16;P.ax=lerp(-1.2,-0.95,e);P.tx=lerp(0,0.1,e);P.az=-0.15;P.ty=-0.05;P.dy=-0.09*e;P.st=0;}
-    else if(k<0.28){const e=_eo((k-0.08)/0.2);fwChop(P,lerp(0.2,-0.62,e),ff);P.y+=0.6*e;P.rate=16;P.ax=lerp(-0.95,-3.05,e);P.tx=lerp(0.1,-0.32,e);P.az=-0.15;P.ty=lerp(-0.05,-0.18,e);P.dy=lerp(-0.09,0.05,e);P.st=0;}
-    else if(k<0.48){const a=k<0.38?Math.pow((k-0.28)/0.1,1.6):1,b=k<0.38?0:(k-0.38)/0.1,th=k<0.38?lerp(-0.62,1.05,a):lerp(1.05,2.28,b),e=(k-0.28)/0.2;   // 60 deg from overhead at k .38 = host hit (.19 s): the wave leaves the blade mid-swing (user 2026-12-09); blade on the floor at k .48
-      fwChop(P,th,ff);P.y+=0.6*(1-e);P.strike=true;P.ax=lerp(-3.05,-0.35,e);P.tx=lerp(-0.32,0.55,e);P.az=-0.1;P.ty=lerp(-0.18,0.08,e);P.dy=lerp(0.05,-0.17,e);P.st=e;}
-    else if(k<0.6){const j=Math.sin(k*900)*0.012;fwChop(P,2.28+j,ff);P.rate=60;P.ax=-0.35;P.tx=0.55;P.az=-0.1;P.ty=0.08;P.dy=-0.17;P.st=1;}   // hit-stop hold (tiny shiver)
-    else{const e=_eo((k-0.6)/0.4),b=Math.sin(Math.min(1,(k-0.6)/0.18)*Math.PI)*0.12;fwChop(P,lerp(2.28,1.82,e)-b,ff);P.rate=lerp(30,8,e);P.ax=lerp(-0.35,-0.95,e);P.tx=lerp(0.55,0,e);P.az=-0.2;P.ty=lerp(0.08,-0.05,e);P.dy=lerp(-0.17,0,e);P.st=1-e;}
+    else if(k<Z.r){const e=_eo((k-0.08)/(Z.r-0.08));fwChop(P,lerp(0.2,Z.th0,e),ff);P.y+=0.6*e;P.rate=16;P.ax=lerp(-0.95,-3.05,e);P.tx=lerp(0.1,-0.32,e);P.az=-0.15;P.ty=lerp(-0.05,-0.18,e);P.dy=lerp(-0.09,0.05,e);P.st=0;}
+    else if(k<Z.c){const e=(k-Z.r)/(Z.c-Z.r),f=fwChopF(e);   // blade on the floor at k Z.c
+      fwChop(P,lerp(Z.th0,Z.th1,f),ff);P.y+=0.6*(1-f)-Z.dy*f;P.strike=true;P.ax=lerp(-3.05,-0.35,f);P.tx=lerp(-0.32,0.55,f);P.az=-0.1;P.ty=lerp(-0.18,0.08,f);P.dy=lerp(0.05,-0.17,f);P.st=f;}
+    else if(k<Z.h){const j=Math.sin(k*900)*0.012;fwChop(P,Z.th1+j,ff);P.y-=Z.dy;P.rate=60;P.ax=-0.35;P.tx=0.55;P.az=-0.1;P.ty=0.08;P.dy=-0.17;P.st=1;}   // hit-stop hold (tiny shiver)
+    else{const e=_eo((k-Z.h)/(1-Z.h)),b=Math.sin(Math.min(1,(k-Z.h)/0.18)*Math.PI)*0.12;fwChop(P,lerp(Z.th1,1.62,e)-b,ff);P.y-=Z.dy*(1-e);P.rate=lerp(30,8,e);P.ax=lerp(-0.35,-0.95,e);P.tx=lerp(0.55,0,e);P.az=-0.2;P.ty=lerp(0.08,-0.05,e);P.dy=lerp(-0.17,0,e);P.st=1-e;}
     return P;}
   const sd=c===1?-1:1,W=ff?0.32:0.24,S=ff?0.62:0.56,P0=-1.95*sd,P1=1.8*sd,h0=sd>0?2.15:0.85,h1=sd>0?0.95:2.0;
   if(k<W){const e=_eo(k/W);fwSweep(P,P0-0.3*sd*e,lerp(1.6,h0+0.25,e),ff);P.rate=ff?16:22;P.az=lerp(-0.3,-1.15*sd,e);P.ax=lerp(-0.95,-1.4,e);P.ty=lerp(-0.1,-0.45*sd,e);P.tx=0;}
@@ -218,9 +221,9 @@ function frostFX(o,p,pz,now,dt){
   const SWT=o.swLen||0.40;
   if(o.swT>0){
     const hit=o.weaponContact;
-    const contact=hit?.kind==='frost'&&hit.swing===o.swN?hit:null;
+    const contact=hit?.kind==='frost'&&hit.swing===o.swN&&o.swC!==2?hit:null;   // beat 3: no contact hit-stop (froze the blade mid-air at 60 deg, then lurched — user 2026-12-09 'not smooth')
     const age=o.fwRawAge+dt;
-    o.swT=Math.max(0,SWT-weaponImpactAge(contact,age,frostContactTime(o.swC,ff),o.fwRawAge));
+    o.swT=Math.max(0,SWT-weaponImpactAge(contact,age,frostContactTime(o.swC,ff),o.fwRawAge,.075,.03));   // shorter hit-stop: the .14 s default lurched hard to catch up (user wants smooth)
     o.fwRawAge=age;
   }
   // (เดิม: อัลติเพิ่งเปิด = กวาดฟันรัว 0.4 วิ ตอนพุ่ง — เอาออก 2026-11-14 ไม่มีพุ่งแล้ว)
@@ -229,7 +232,7 @@ function frostFX(o,p,pz,now,dt){
   if(false){}   // (เดิม: กวาดฟันตอนพุ่งอัลติ — เอาออกแล้ว)
   else if(fwOn&&o.swT>0){const k=clamp(1-o.swT/SWT,0,1);
     fwSwing(P,o.swC,ff,k);if(P.strike){o.fwSub=1;o.fwKs=[o.fwK0||0,k];}o.fwK0=k;
-    if(o.swC===2&&k>=0.48&&o.b3Imp!==o.swN){o.b3Imp=o.swN;frostChopImpact(o,p,ff);}}
+    if(o.swC===2&&k>=FW3.c&&o.b3Imp!==o.swN){o.b3Imp=o.swN;frostChopImpact(o,p,ff);}}
   // Glacier Rend โหมดประชิด (ผู้ใช้ 2026-11-06): ไม่ชาร์จ • เอาอาวุธลงล่าง ค้างนิดเดียว (nearWind) แล้วฟันงัดขึ้น คลื่นพุ่งตอนงัด
   if(fwOn&&(flags&32)){fwChop(P,2.35,ff);P.rate=26;P.strike=false;o.fwSub=0;P.ax=-0.3;P.az=-0.1;P.tx=0.3;P.ty=0.25;}
   let ax=P.ax,az=P.az,by=P.ty,bx=P.tx;
@@ -413,6 +416,7 @@ function frostFX(o,p,pz,now,dt){
 // beat-3 chop lands (user 2026-12-09): floor cracks + ice chips + snow at the blade tip, flash, shake / hit-stop for the caster
 function frostChopImpact(o,p,ff){const W=ff?o.axe:o.sword;if(!W)return;W.updateWorldMatrix(true,false);_tv2.set(0,-2.05,0).applyMatrix4(W.matrixWorld);const q=simOf(_tv2),x=q.x,y=q.y;
   // no floor stomp (cracks/chips/burst/shake) — slash only (user 2026-12-08)
+  snd('whoosh',{x,y,vol:0.6});   // the old floor-slam efx carried beat 3's only sound
   for(let i=0;i<8;i++)PARTS.push({x:x+rnd(-20,20),y:y+rnd(-20,20),h:rnd(0.2,1.2),vx:rnd(-40,40),vy:rnd(-40,40),vh:rnd(0.5,1.6),life:rnd(0.8,1.3),max:1.3,col:'#9fe0ff',size:rnd(3,4.5),g:0.6,drag:2,sh:5,rot:rnd(0,6.283),vr:rnd(-2,2)});
   FX.flashSprite(x,y,0.5,'#cff6ff',0.3,2.2,0.1,1.8);
 }
