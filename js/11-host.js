@@ -141,7 +141,7 @@ function hostStart(){
   SGPH=1;SGTR=0;SGLT=0;setMapVars(G.map);AREA=mapArea(G.map,G.mode);   // SGPH = เฟสบุกปราสาท (js/02-fcs) — เริ่มเฟส 1 ก่อนวางจุดเกิด
   PROPON=!PROP_OFF_MODES.includes(G.mode);BLDON=PROPON;
   Object.assign(G,{ph:'count',cdT:3,time:0,proj:[],en:[],feed:[],pid:0,eid:0,wave:0,round:1,rw:{},teamScore:[0,0],
-    timer:(G.mode==='ffa'||G.mode==='tdm')?480:G.mode==='quid'?360:0,result:null,banner:null,queue:[],slines:[],sorbs:[],fpaths:[],tcells:[],sballs:[],sdomes:[],waveMarks:new Map(),impWin:null,snitchBy:null,raceEnd:undefined});
+    timer:(G.mode==='ffa'||G.mode==='tdm')?480:G.mode==='quid'?360:0,result:null,banner:null,queue:[],slines:[],sorbs:[],fpaths:[],tcells:[],sballs:[],sdomes:[],pmets:[],waveMarks:new Map(),impWin:null,snitchBy:null,raceEnd:undefined});
   plist().forEach((p,i)=>{
     matchReset(p);Object.assign(p,freshStats());
     p.team=(G.mode==='coop'||G.mode==='train')?0:MD.team?p.lteam:10+i;
@@ -200,7 +200,7 @@ function resetBody(p,x,y){
   Object.assign(p,{x,y,z:0,vz:0,jumpAir:false,airPose:0,fly:false,flyCd:0,root:0,vx:0,vy:0,hp:p.maxHp,alive:true,downed:false,revive:0,stun:0,rgT:0,burn:0,dash:0,inv:0,
     shieldOn:false,shieldE:100,shieldBroken:0,stPulse:0,stAllyMark:null,stMarkAim:null,respawn:0,slam:false,slam3:null,dashSp:0,flyOn:false});   // slam: ตายกลางท่ากระโดดฟาด (น้ำแข็ง) แล้วค้าง = ฟันไม่ได้หลังเกิดใหม่
   {const m=arsMap();if(m&&m.vd)p.z=groundH(x,y,m.vd+40);p.jpT=0;p.safe=null;}   // island maps: spawn on top of the island (js/09-arena-sys)
-  for(const k of CDK)p.cd[k]=0;clearStatus(p);p.trail=null;dash2Reset(p);glReset(p);p.ldg=null;natureReset(p);earthReset(p);windReset(p);waterReset(p);lightReset(p);darkReset(p);
+  for(const k of CDK)p.cd[k]=0;clearStatus(p);p.trail=null;dash2Reset(p);glReset(p);pyroTdmReset(p);p.ldg=null;natureReset(p);earthReset(p);windReset(p);waterReset(p);lightReset(p);darkReset(p);
   p.ang=Math.atan2(MH/2-y,MW/2-x);
 }
 function fmap(){const M=MAPS[MAPID];if(M&&M.fm&&M.fmFor&&G&&G.mode==='siege')return Object.assign({},M.fm,M.fmFor(G.mode));return M&&(M.fm||(M.fmFor&&G?M.fmFor(G.mode):null));}   // file map + siege: per-phase spawns over the file data   // fmFor = แผนที่จากโค้ดที่มีจุดเกิด/ห่วง/ภารกิจต่อโหมด (city)
@@ -484,6 +484,7 @@ function updatePlayer(p,dt,acting){
     emit({k:'efx',z:'jump',x:p.x,y:p.y,h:p.z,id:p.id});
   }else if(pr.jp&&!p.djU&&djOk(p)){   // 2nd press in the air: weaker jump + backflip (js/72-dash-pose djFlip) + wave
     p.djU=true;p.vz=PLAY.jump*PLAY.dj;p.jumpAir=true;p.airPose=1;p.djN=((p.djN|0)%99)+1;p.djT=G.time;
+    {const ca=Math.cos(p.ang),sa=Math.sin(p.ang),f=mx*ca+my*sa,sd=-mx*sa+my*ca;p.djD=Math.hypot(mx,my)<0.3?0:Math.abs(f)>=Math.abs(sd)*0.9?(f>0?1:2):(sd>0?4:3);}   // flip follows WASD (user 2026-12-08): 0 still=back, 1 fwd, 2 back, 3 left, 4 right
     emit({k:'efx',z:'djump',x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,h:Math.round((p.z||0)*10)/10,id:p.id});
   }
   if(p.fswT>0)return;   // Frost mode-swap animation (user 2026-11-25): walk/jump only, no attacks/skills/dodge until it ends

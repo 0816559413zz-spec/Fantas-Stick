@@ -8,7 +8,7 @@ function onPriv(m){
   else if(m.t==='kc')KC=m.v;
 }
 const MO={ball:null,rings:[],ringKey:'',zone:null,items:new Map(),bodies:new Map(),tasks:[],taskKey:''};
-const BREATHS=[];
+const BREATHS=[],PFTR=[];
 function clearModeObjs(){
   if(MO.ball){scene.remove(MO.ball);MO.ball=null;}
   MO.rings.forEach(r=>scene.remove(r.g));MO.rings=[];MO.ringKey='';
@@ -16,7 +16,7 @@ function clearModeObjs(){
   for(const o of MO.items.values())scene.remove(o);MO.items.clear();
   for(const o of MO.bodies.values())disposeObj(o.g);MO.bodies.clear();
   MO.tasks.forEach(o=>scene.remove(o));MO.tasks=[];MO.taskKey='';
-  BREATHS.length=0;sgClearView();
+  BREATHS.length=0;PFTR.length=0;sgClearView();
 }
 const ITEMC={fire:'#ff6a2a',stun:'#5ad1ff',push:'#cfe8ff',pull:'#c77dff',hp:'#6fffd0',sh:'#7ff0ff',ult:'#ffd86b'};
 let healTex=null;
@@ -127,6 +127,9 @@ function syncModeObjs(v,P,me,now,dt){
     }
     MO.tasks.forEach(g=>{g.children[1].rotation.y=now/800;});
   }else if(MO.tasks.length){MO.tasks.forEach(o=>scene.remove(o));MO.tasks=[];MO.taskKey='';}
+  // Fire Dash fire trail (efx fdtr, js/09-glide): small flames along each floor segment while it lasts
+  for(let i=PFTR.length-1;i>=0;i--){const f=PFTR[i];f.t-=dt;if(f.t<=0){PFTR.splice(i,1);continue;}const k=Math.min(1,f.t/0.6);
+    if(Math.random()<0.8){const u=Math.random(),x=f.x+(f.x2-f.x)*u+rnd(-10,10),y=f.y+(f.y2-f.y)*u+rnd(-10,10);flame(x,y,f.h+0.05,{vh:rnd(1.5,3),life:rnd(0.25,0.4),size:rnd(5,8)*(0.5+0.5*k),g:-1.5});}}
   // ลมหายใจไฟมังกร
   for(let i=BREATHS.length-1;i>=0;i--){
     const b=BREATHS[i];b.t-=dt;if(b.t<=0){BREATHS.splice(i,1);continue;}

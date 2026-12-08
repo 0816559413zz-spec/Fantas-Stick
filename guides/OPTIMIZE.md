@@ -475,6 +475,23 @@ Measured, not changed (changes how the HUD looks: user's choice):
   (OffscreenCanvas moved 2.9 ms out of hud2d, frame time unchanged). Bench (bench-tdm siege fcs-file 12 players, 1891×942, busy PC):
   median 36.4 → 18.2 ms, fps 21.8 → 51.4.
 
+## Z. Whole-game GPU pass (2026-12-04, user: "ออฟตี้ไมทั้งเกมนี้ให้หน่อย")
+
+Setup: headless Chrome (NVIDIA), 1920×1080, High, `fcs-file`, GPU timer queries. Single runs of `tools/elf-gate-gpu.js` swing ±3 ms
+between runs (clock/heat), so A/B is done with the new `tools/fx-ab.js`: shader / toggle variants interleaved in ONE run (4 rounds × 30 frames,
+median), with a repeated `base2` at the end to show order bias (none: base 9.29 / base2 9.30).
+
+- **FXPass 9.3 → 3.6 ms.** Ablation showed removing ANY one effect (AO, rim, haze, rays) saved ~4 ms, i.e. a register-pressure cliff in the
+  copy shader, not one expensive effect. The culprit was the rain code (`WET_MAIN`: 36-step SSR march + bisection), compiled in on every map:
+  noWet 3.85 ms vs base 9.16 ms. Fix (js/27): `AO_COPY_DRY` = copy shader without `WET_MAIN`; FXPass picks `cpWet` (built lazily by
+  `wetCp()`) only while `WETU.uWet > 0`. `fxWetWarm()` links it in the map warm-up (js/51) when the map rolls rain → no compile hitch.
+- AO blur in the copy: 16 taps → 4 bilinear taps over the same 4×4 half-res texels (~0.3 ms). AO sample count 12 → 8 / 6 saved < 0.2 ms: kept 12.
+- Grass (js/50): blades behind the camera (beyond 4 m) and 50 % of blades past 20–45 % of the grass range collapse in the vertex shader
+  (`uGrFw` = camera forward on xz, cache key `grass7`) → ~2 ms less RenderPass on fcs-file.
+- After the fix (base 3.56 ms): noAO 3.05, noRay 2.99, noTAA 2.96, noRim 3.40, noHaze 3.53, noFxScene 3.44 → nothing big left in FXPass.
+- Checked: dry + rain snapshots on fcs-file (High) look the same as before, wet shader switches on when it rains, no page errors.
+- Not done yet: shadows (~5 ms at High on fcs-file) are the next biggest engine-wide cost.
+
 ## Benchmarks
 - 2026-11-22, combat readability A/B in Team PvP at 1000×560. All 11 classes cast the same 31 skills in an 80-frame test. The default combat presentation reduced median active particles from 2,650 to 1,220 and peak particles from 3,740 to 1,776. Median frame draw calls were 472 versus 461. Shard Storm's landing warning and active edge and Night Waltz's boundary rendered in both runs. `?fullvfx` keeps the original effects for comparison. This fixture measures effect load, not live match FPS.
 

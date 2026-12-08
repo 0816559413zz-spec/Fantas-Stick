@@ -165,7 +165,7 @@ const AO_COPY=AO_HEAD+WET_GLSL+'uniform sampler2D t;uniform sampler2D tAO;unifor
   'void main(){vec4 c=texture2D(t,vUv);'+
   'if(texture2D(tD,vUv).x<0.99999){float z=lz(vUv);'+   // ท้องฟ้าไม่ต้องทำ
   'if(uAO>0.001){float s=0.0,w=0.0;vec2 px=1.0/uAORes;'+
-    'for(int x=0;x<4;x++)for(int y=0;y<4;y++){vec2 uv=vUv+(vec2(float(x),float(y))-1.5)*px;'+
+    'for(int i=0;i<4;i++){vec2 uv=vUv+vec2(i==0||i==2?-1.0:1.0,i<2?-1.0:1.0)*px;'+   // 4 bilinear taps = same 4x4 AO texels as a 16-tap loop
       'float k=1.0/(1.0+abs(lz(uv)-z)*8.0/z);s+=texture2D(tAO,uv).r*k;w+=k;}'+
     'c.rgb*=s/max(w,1e-4);}'+
   WET_MAIN+
@@ -229,12 +229,17 @@ function taaResolve(r,read){
   U.tCur.value=read.texture;U.tD.value=read.depthTexture;U.tHist.value=TAA.rt[1-TAA.i].texture;U.uPx.value.set(1/w,1/h);U.uAlpha.value=TAA.alpha;U.uSharp.value=TAA.sharp;U.uValid.value=TAA.valid;U.uNear.value=cam.near;U.uFar.value=cam.far;
   r.setRenderTarget(TAA.rt[TAA.i]);TAA.quad.render(r);
   TAA.prev.copy(TAA.cur);TAA.valid=1;TAA.applied=true;const out=TAA.rt[TAA.i].texture;TAA.i=1-TAA.i;return out;}
+// dry variant without the rain/reflection code: compiled-in but unused it still cost ~5 ms at 1080p (register pressure) • wet variant only while it rains
+const AO_COPY_DRY=AO_COPY.replace(WET_MAIN,'');
 const AO_RT=new THREE.WebGLRenderTarget(1,1,{depthBuffer:false});
 class FXPass extends Pass{
   constructor(){super();this.needsSwap=true;
     const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}';
     this.ao=new FullScreenQuad(new THREE.ShaderMaterial({uniforms:Object.assign({tD:{value:null}},SOFTU,AOU),vertexShader:vs,fragmentShader:AO_CALC,depthTest:false,depthWrite:false}));
-    this.cp=new FullScreenQuad(new THREE.ShaderMaterial({uniforms:Object.assign({t:{value:null},tD:{value:null}},SOFTU,AOU,WETU),vertexShader:vs,fragmentShader:AO_COPY,depthTest:false,depthWrite:false}));}
+    this.mkCp=fs=>new FullScreenQuad(new THREE.ShaderMaterial({uniforms:Object.assign({t:{value:null},tD:{value:null}},SOFTU,AOU,WETU),vertexShader:vs,fragmentShader:fs,depthTest:false,depthWrite:false}));
+    this.cpDry=this.cp=this.mkCp(AO_COPY_DRY);this.cpWet=null;}
+  // wet copy (rain maps): built on first use; call early (lobby) to avoid a compile hitch when rain starts
+  wetCp(){return this.cpWet||(this.cpWet=this.mkCp(AO_COPY));}
   setSize(w,h){AO_RT.setSize(Math.max(1,w>>1),Math.max(1,h>>1));AOU.uAORes.value.set(AO_RT.width,AO_RT.height);}
   render(r,write,read){const ac=r.autoClear;r.autoClear=false;
     if(typeof ffMistFrame==='function')ffMistFrame();   // หมอกป่า fcs (js/28): โชว์เฉพาะตอนอยู่แมพนั้น
@@ -243,6 +248,7 @@ class FXPass extends Pass{
     // นุ่ม: ก๊อปภาพฉากไปอีกแผ่น แล้ววาดเอฟเฟกต์ทับโดยอ่านความลึกจากแผ่นเดิม (อ่าน+เขียนแผ่นเดียวกันไม่ได้)
     this.needsSwap=true;SOFTU.uDepth.value=read.depthTexture;SOFTU.uRes.value.set(read.width,read.height);SOFTU.uNear.value=cam.near;SOFTU.uFar.value=cam.far;
     const th=Math.tan(cam.fov*Math.PI/360);AOU.uTan.value.set(th*cam.aspect,th);
+    this.cp=WETU.uWet.value>0.001?this.wetCp():this.cpDry;
     this.ao.material.uniforms.tD.value=this.cp.material.uniforms.tD.value=read.depthTexture;
     if(AOU.uAO.value>0.001){r.setRenderTarget(AO_RT);this.ao.render(r);AOU.tAO.value=AO_RT.texture;}
     const F=rpass.scene.fog,e=cam.matrixWorld.elements;AOU.uCamY.value.set(e[1],e[5],e[9],e[13]);WETU.uCamX.value.set(e[0],e[4],e[8],e[12]);WETU.uCamZ.value.set(e[2],e[6],e[10],e[14]);WETU.uProj.value.copy(cam.projectionMatrix);
@@ -255,6 +261,8 @@ class FXPass extends Pass{
     r.setRenderTarget(write);taaEnd();if(typeof blobPre==='function')blobPre();r.render(fxScene,cam);if(typeof blobFire==='function')blobFire(r,write);r.autoClear=ac;}   // blob = ไฟก้อนหลอมรวม (js/77)
 }
 const fxPass=new FXPass();composer.addPass(fxPass);
+// rain maps: link the wet copy shader before the match (else a compile hitch on the first rain frame) • js/51 map warm-up
+function fxWetWarm(){if(fxPass.cpWet)return;const rt=new THREE.WebGLRenderTarget(4,4,{depthBuffer:false}),prev=gl.getRenderTarget();try{gl.setRenderTarget(rt);fxPass.wetCp().render(gl);}catch(e){console.warn('wet warm',e);}finally{gl.setRenderTarget(prev);rt.dispose();}}
 const bloom=new UnrealBloomPass(new THREE.Vector2(512,512),0.72,0.5,0.86);
 // เรนเดอร์แสงฟุ้งที่ครึ่งความละเอียด (ดูแทบไม่ต่าง แต่เร็วขึ้นมาก)
 {const bs=bloom.setSize.bind(bloom);bloom.setSize=(w,h)=>bs(Math.max(1,Math.round(w/2)),Math.max(1,Math.round(h/2)));}

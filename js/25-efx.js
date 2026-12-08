@@ -284,7 +284,7 @@ const an=a+rnd(-1.05,1.05),rr=R*rnd(0.55,1.05);PARTS.push({x:px+Math.cos(an)*rr,
       if(ev.id===NET.myId)hitStop(big?0.06:0.035);
       break;}
     case 'dfdive':// ดาวหางไฟพุ่งเฉียงลงจุดกระแทก (bake จาก Blender: assets/src/dragonfall_dive_build.py — ตามภาพที่ผู้เล่นวาด 2026-10-20)
-      if(!ev.g&&ev.x2!==undefined&&getKit(ev.id).path===0)fireSeqLine('df_dive',x,y,H+1,ev.x2,ev.y2,groundH(ev.x2,ev.y2,H)+0.6,{life:0.75,w:2.6,int:1.3,den:1.2});
+      if(!ev.g&&ev.x2!==undefined&&getKit(ev.id).path===0)fireSeqLine('df_dive',x,y,H+1,ev.x2,ev.y2,groundH(ev.x2,ev.y2,H)+0.6,{life:DRAGONF.v.dive+0.3,w:2.6,int:1.3,den:1.2});
       burst(x,y,(ev.g?'#4adaff':'#ffb347'),24,160,0.3,2.6,{h:H+1,vh:[-2,2],g:0});FX.flashSprite(x,y,H+1,(ev.g?'#64e7ff':'#ffd27a'),0.25,3,0.12,2);if(near)snd('whoosh',ev);break;
     case 'dfcancel':smoke(x,y,H,10,'#3a2a24',0.8,6,80);break;
     case 'dfboom':{
@@ -323,6 +323,9 @@ const an=a+rnd(-1.05,1.05),rr=R*rnd(0.55,1.05);PARTS.push({x:px+Math.cos(an)*rr,
       if(ev.id===NET.myId)snd('buff');break;}
     case 'orbshot':{const n=ev.n||1;for(let i=0;i<n;i++){const sp=new THREE.Sprite(glowMat('#ffb347',3.2));sp.scale.setScalar(1.3);const cr=new THREE.Sprite(glowMat('#fff2c0',3.5));cr.scale.setScalar(0.55);sp.visible=cr.visible=false;scene.add(sp,cr);OBV.push({x,y,h:H,x2:ev.x2,y2:ev.y2,h2:ev.h2,t:-i*0.07,max:ev.t,s:rnd(-1,1),sp,cr});}if(near)snd('cast_fire',ev);break;}
     case 'orbhit':burst(x,y,'#ffb347',10+ev.n*4,180,0.4,2.4,{h:H,vh:[0,3],g:1});FX.flashLight(x,y,H,'#ff8a3a',3+ev.n*0.5,10,0.2);if(near)snd('boom',{x,y,vol:0.35});break;
+    case 'fdtr':PFTR.push({x,y,x2:ev.x2,y2:ev.y2,h:H,t:ev.t||2});scorch((x+ev.x2)/2,(y+ev.y2)/2,H+0.02,Math.max(0.6,Math.hypot(ev.x2-x,ev.y2-y)*S3*0.6),(ev.t||2)+0.6);break;
+    case 'pmet':pyroMeteorFX(ev);if(near)snd('whoosh',ev);break;
+    case 'pmetx':pyroMeteorHit(ev);if(near){snd('boom',ev);shake(4);}break;
     case 'bigboom':explosionFX(x,y,Math.max(0.3,H),0.6);ring(x,y,'#ffb347',ev.r*0.7,0.35,0.15);   // Kindle ระเบิดเล็กลง (ผู้ใช้ 2026-11-11)
       for(let i=0;i<24;i++){const an=i/24*6.283;flame(x+Math.cos(an)*12,y+Math.sin(an)*12,0.15,{vx:Math.cos(an)*ev.r*3,vy:Math.sin(an)*ev.r*3,vh:rnd(1.5,4),life:0.38,size:rnd(9,13),drag:5});}
       for(let i=0;i<10;i++)flame(x+rnd(-15,15),y+rnd(-15,15),0.2,{vh:rnd(6,10),life:0.45,size:rnd(10,14),g:-1});if(near){snd('boom',ev);shake(4);}break;

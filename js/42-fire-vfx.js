@@ -36,7 +36,7 @@ function fireMat(o){o=o||{};const sheet=o.mode==='sheet';
   vec4 mv=modelViewMatrix*vec4(p,1.0);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`;
   const fs=`uniform sampler2D uNz;uniform float time,uOp,uInt,uSpeed,uHeat,uSeed,uSide,uDis,uRim,uInv;uniform vec3 uScale,uFlow,uTint;varying vec3 vP;varying vec3 vN;varying vec3 vV;varying vec2 vUv;${FIRE_GLSL}
   void main(){float h;
-  ${sheet?`vec2 uv=vUv;float t=time*uSpeed;
+  ${sheet?`vec2 uv=vUv;${o.flip?'uv.y=1.0-uv.y;':''}float t=time*uSpeed;
     // noise จากภาพ (ต่อกันรอบวงพอดี: จำนวนรอบแนวนอนเป็นจำนวนเต็ม) • w = บิดเปลวให้พลิ้ว
     float fx=max(1.0,floor(uScale.x*0.25+0.5)),fy=uScale.y*0.25;
     float w=texture2D(uNz,vec2(uv.x*fx*0.5+uSeed,uv.y*fy*0.5-t*0.15)).r;
@@ -71,7 +71,7 @@ function makeFireBall(o){o=o||{};const g=new THREE.Group(),flow=o.flow||[0,0,-1]
 // กรวยหางไฟ (ฐานอยู่ที่ z=0 ปลายแหลมไปทาง -z ยาว 1) — ใช้กับลูกไฟ / หางพุ่ง
 // uv.y ของ CylinderGeometry: 0 = ฐาน (ติดลูกไฟ) → 1 = ปลายแหลม (ตรงกับที่ shader sheet ต้องการอยู่แล้ว)
 const _ftGeo=(()=>{const g=new THREE.CylinderGeometry(0,1,1,20,8,true);g.rotateX(-Math.PI/2);g.translate(0,0,-0.5);return g;})();
-function makeFireTail(o){o=o||{};const m=fireMat({mode:'sheet',scale:[5,2.4,1],speed:o.speed||3.2,int:o.int||1.15,heat:o.heat===undefined?0.0:o.heat,op:o.op,keep:o.keep});
+function makeFireTail(o){o=o||{};const m=fireMat({mode:'sheet',scale:[5,2.4,1],speed:o.speed||3.2,int:o.int||1.15,heat:o.heat===undefined?0.0:o.heat,op:o.op,keep:o.keep,flip:o.flip});   // flip: hottest at the narrow end (flame breath)
   const t=new THREE.Mesh(_ftGeo,m);t.userData.mat=m;return t;}
 // กำแพงไฟวงกลม (Ring of Embers): แถบทรงกระบอกเปิดซ้อนกัน เปลวเลียขึ้นด้านบน — r,h หน่วยโลก • o.thick = 4 ชั้น (หนา แน่น — รอบ Pyro 2026-10-19) • m.userData.h0 = ค่าความร้อนตั้งต้น
 function makeFireWall(r,h,o){o=o||{};const g=new THREE.Group(),mats=[];
@@ -210,6 +210,27 @@ function fireMeteor(x,y,T,fromX,fromY){const gy=GY(x,y),E=new THREE.Vector3(tx(x
     if(Math.random()<0.6)PARTS.push({x:q.x,y:q.y,h:q.h+0.3,vx:rnd(-20,20),vy:rnd(-20,20),vh:rnd(0.5,1.5),life:0.8,max:0.8,col:'#2e2420',size:8,g:-0.3,smoke:true,grow:1.2,drag:2});
     LREQ.push({abs:1,x:g.position.x,y:g.position.y,z:g.position.z,col:'#ff8a3a',int:4,dist:14});});
   later(T+0.1,()=>scene.remove(sh));}
+// Pyro meteor (right click, user 2026-12-08): fireball flies straight from the hand to the aim point over t s; the landing spot shows a
+// warning on the ground (red disc + ring, inner ring closes in as it arrives). pmetx (hit) ends it early. PMETV: id -> FIREV entry
+const PMETV=new Map(),_pmRingGeo=new THREE.RingGeometry(0.92,1,56).rotateX(-Math.PI/2);_pmRingGeo.userData.keep=true;
+function pyroMeteorFX(ev){
+  const S=new THREE.Vector3(tx(ev.x),GY(ev.x,ev.y)+ev.h,tz(ev.y)),E=new THREE.Vector3(tx(ev.x2),GY(ev.x2,ev.y2)+ev.h2,tz(ev.y2)),T=Math.max(0.15,ev.t||1),R=(ev.r||80)*S3;
+  const g=new THREE.Group(),mg=new THREE.Group(),ball=makeFireBall({flow:[0,1,0]}),tail=makeFireTail({speed:5,heat:0.05,int:1.1});
+  ball.userData.core.geometry.userData.keep=true;ball.scale.setScalar(0.62);tail.scale.set(0.5,0.5,2.6);mg.add(ball,tail);mg.position.copy(S);g.add(mg);
+  const gy=GY(ev.x2,ev.y2)+(ev.g!=null?ev.g:0)+0.05,dm=_decM({color:'#ff3a10',opacity:0}),rm=_decM({color:hdr('#ff6a20',1.6),opacity:0}),im=_decM({color:hdr('#ffb040',1.4),opacity:0});
+  const disc=new THREE.Mesh(_discGeo,dm),rg=new THREE.Mesh(_pmRingGeo,rm),ir=new THREE.Mesh(_pmRingGeo,im);
+  for(const m of [disc,rg,ir]){m.position.set(E.x,gy,E.z);m.renderOrder=2;g.add(m);}disc.scale.setScalar(R);rg.scale.setScalar(R);
+  const dir=new THREE.Vector3().subVectors(E,S).normalize();
+  fireTemp(g,[...ball.userData.mats,tail.userData.mat,dm,rm,im],T+0.05,(v,k,dt)=>{const e=Math.min(1,v.age/T);
+    mg.position.lerpVectors(S,E,e);tail.lookAt(mg.position.x-dir.x,mg.position.y-dir.y,mg.position.z-dir.z);ball.userData.shell.rotation.y+=dt*6;
+    const pul=0.5+0.5*Math.sin(v.age*18);dm.opacity=0.16+0.12*e+0.06*pul;rm.opacity=0.55+0.35*pul;im.opacity=0.8;ir.scale.setScalar(Math.max(0.05,R*(1-e)));
+    const q=simOf(mg.position);for(let i=0;i<3;i++)flame(q.x+rnd(-5,5),q.y+rnd(-5,5),q.h+rnd(-0.25,0.25),{vh:rnd(0.5,2),life:rnd(0.2,0.32),size:rnd(7,10),g:0,drag:3});
+    if(Math.random()<0.5)PARTS.push({x:q.x,y:q.y,h:q.h+0.2,vx:rnd(-20,20),vy:rnd(-20,20),vh:rnd(0.5,1.5),life:0.7,max:0.7,col:'#2e2420',size:7,g:-0.3,smoke:true,grow:1.2,drag:2});
+    LREQ.push({abs:1,x:mg.position.x,y:mg.position.y,z:mg.position.z,col:'#ff8a3a',int:4,dist:14});});
+  const V=FIREV[FIREV.length-1];if(ev.n!=null){PMETV.set(ev.n,V);later(T+0.5,()=>{if(PMETV.get(ev.n)===V)PMETV.delete(ev.n);});}}
+function pyroMeteorHit(ev){const V=PMETV.get(ev.n);if(V){V.age=V.life;PMETV.delete(ev.n);}
+  const x=ev.x,y=ev.y,H=ev.h||0;explosionFX(x,y,Math.max(0.3,H),0.85);fireBlast(x,y,H+0.4,2.6,0.45);ring(x,y,'#ffb347',ev.r*0.9,0.4,H+0.15);scorch(x,y,H+0.02,ev.r*S3*0.9,2.5);
+  for(let i=0;i<22;i++){const an=i/22*6.283;flame(x+Math.cos(an)*12,y+Math.sin(an)*12,H+0.15,{vx:Math.cos(an)*ev.r*3,vy:Math.sin(an)*ev.r*3,vh:rnd(1.5,4),life:0.4,size:rnd(9,13),drag:5});}}
 // ---------- อากาศร้อนบิดเบี้ยว (heat haze) — Blazeform "ออร่าความร้อน" (ผู้เล่น 2026-10-19 รอบ 2) ----------
 // วาดในชั้นเอฟเฟกต์ (fxScene): อ่านภาพฉาก (HAZE_U.uScene ตั้งใน FXPass) แล้วเลื่อนพิกเซลตาม noise ที่ไหลขึ้น → อากาศสั่นไหวเหมือนเหนือเปลวไฟ + อมส้มจาง ๆ
 // ring=0 แผ่นหันหากล้อง (uv กลางแผ่น = ตัว) • ring=1 ผนังทรงกระบอก (uv.y 0 ฐาน → 1 ยอด) • ใช้ได้เฉพาะตอนเปิด soft (กราฟิกกลาง/สูง) — ปิดอยู่ = ซ่อน

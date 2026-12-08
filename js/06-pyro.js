@@ -1,6 +1,6 @@
 // ---------- สายไฟ: ยิงปกติ 2 โหมด / พุ่งชาร์จ (ไม่มีโล่) ----------
 // ตัวเลขทั้งหมดของสายไฟอยู่ใน PYV (ยิงปกติ/พุ่ง) และ v:{...} ของแต่ละสกิล — ปรับได้ในเครื่องมือ tune.html / F8 (js/73-tune.js)
-const PYV=PATHS[0].v={sparkDmg:5,sparkCd:0.3,sparkN:3,chargeT:1.6,ballDmg:20,ballCd:0.5,
+const PYV=PATHS[0].v={sparkDmg:8,sparkCd:0.3,sparkN:2,chargeT:1.6,ballDmg:20,ballCd:0.5,
   dashT:4,dashD0:150,dashD1:950,dashSp:2000,dashCd:3,pathT:3,pathW:15,pathDps:8};
 PATHS[0].vn={sparkDmg:'ประกายไฟ (แตะ) • ดาเมจ',sparkN:'ประกายไฟ • โดนกี่นัดได้ Burning',sparkCd:'ประกายไฟ • เว้นยิง (วิ)',chargeT:'ลูกไฟชาร์จ • เวลาชาร์จ (วิ)',ballDmg:'ลูกไฟชาร์จ • ดาเมจ',ballCd:'ลูกไฟชาร์จ • เว้นยิง (วิ)',
   dashT:'พุ่ง • ชาร์จนานสุด (วิ)',dashD0:'พุ่ง • ระยะต่ำสุด',dashD1:'พุ่ง • ระยะเพิ่มเมื่อชาร์จเต็ม',dashSp:'พุ่ง • ความเร็ว',dashCd:'พุ่ง • คูลดาวน์ (วิ)',pathT:'ทางไฟ • อยู่นาน (วิ)',pathW:'ทางไฟ • ความกว้าง',pathDps:'ทางไฟ • ดาเมจ/วิ'};
@@ -14,21 +14,62 @@ function pyroBigBoom(pr){
   for(const t of foesIn(pr.team,pr.x,pr.y,V.r,pr.h+3.5,pr.h-3.5)){aoeHit(o,t,V.dmg,t=>addBurn(t,1,pr.owner));}
 }
 function pyroBall(p){shoot(p,'pfire',{sp:'pyroball',dmg:PYV.ballDmg,hand:1});}   // 2026-11-14: 12→20, charge 1.9→1.6 s
+// ---------- Pyro TDM (user 2026-12-08, notes/pyro-tdm.md) ----------
+// tap left = spark • hold left = flame breath (short cone from the mouth) • hold right = meteor: charge, then a slow fireball flies
+// straight along the crosshair (3D), explodes on the first enemy it touches or where it lands (ground ring shows that spot)
+const PBR={hold:0.22,len:140,ang:0.42,tick:0.25,dmg:3,burnT:1,walk:0.7,after:0.25,hUp:2.6,hDn:1.6};   // breath: cone 7 m, ±24°
+const PMET={charge:1,sp:420,range:520,r:80,hit:30,dmg:30,burn:2,cd:6,env:40};                          // meteor: ~1 s for 20 m, r 4 m
+function pyroBreathTick(p,dt){
+  p.pbr=(p.pbr||0)+dt;p.pbrT=(p.pbrT||0)-dt;if(p.pbrT>0)return;p.pbrT=PBR.tick;
+  const M=p.pbrM||(p.pbrM=new Map()),ca=Math.cos(p.ang),sa=Math.sin(p.ang),z0=p.z||0;
+  for(const t of foesOf(p.team)){if(t.dead||t.alive===false||t.downed||(!t.isE&&t.inv>0))continue;
+    const dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy),r=t.r||PR;if(d>PBR.len+r)continue;
+    const fw=dx*ca+dy*sa;if(fw<-r)continue;if(Math.abs(-dx*sa+dy*ca)>Math.max(r,Math.tan(PBR.ang)*Math.max(0,fw)+r))continue;
+    const dz=(t.isE?(t.h||0):(t.z||0))-z0;if(dz>PBR.hUp||dz<-PBR.hDn)continue;
+    if(aimClip(p.x,p.y,z0+1.4,{x:t.x,y:t.y},0).hit)continue;   // no breath through walls
+    aoeHit(p,t,PBR.dmg);const n=(M.get(t)||0)+PBR.tick;if(n>=PBR.burnT-1e-6){M.set(t,n-PBR.burnT);addBurn(t,1,p.id);}else M.set(t,n);}
+  damagePropsIn&&damagePropsIn(p.x+ca*PBR.len*0.6,p.y+sa*PBR.len*0.6,PBR.len*0.45,PBR.dmg,p.id);
+}
+function pyroTdmReset(p){p.pbr=0;p.pbrT=0;p.pbrM=null;p.pmc=0;p.pmCd=0;p.chg=0;}   // respawn / match start: no breath, charge or meteor cooldown carried over
+function pyroBreathEnd(p,setCd){if(!(p.pbr>0))return;p.pbr=0;p.pbrT=0;p.pbrM=null;setCd&&setCd('basic',PBR.after);}
+function pyroMeteor(p){
+  const sx=p.x+Math.cos(p.ang)*18,sy=p.y+Math.sin(p.ang)*18,sh=(p.z||0)+1.9;let q=aimRay3(p,sh,PMET.range);
+  if(!q){let best=null,bs=1e9;for(const t of foesOf(p.team)){if(t.dead||t.alive===false)continue;const dx=t.x-p.x,dy=t.y-p.y,dd=Math.hypot(dx,dy);if(dd>PMET.range||dd<1)continue;const da=Math.abs(angDiff(Math.atan2(dy,dx),p.ang));if(da<0.35&&da+dd/4000<bs){bs=da+dd/4000;best=t;}}
+    q=best?{x:best.x,y:best.y,h:cH(best)}:{x:p.x+Math.cos(p.ang)*PMET.range,y:p.y+Math.sin(p.ang)*PMET.range,h:sh-1};}   // bots: nearest enemy in front
+  const c=aimClip(sx,sy,sh,{x:q.x,y:q.y},0);if(c.hit){q.x=c.x;q.y=c.y;}
+  const L=Math.hypot(q.x-sx,q.y-sy,(q.h-sh)*20)||1,T=L/PMET.sp,gx=q.x,gy=q.y,gh=groundH(gx,gy,Math.max(0,q.h));
+  const m={id:(G.pmetN=(G.pmetN|0)+1),owner:p.id,team:p.team,x0:sx,y0:sy,h0:sh,x1:q.x,y1:q.y,h1:q.h,T,t:0};(G.pmets||(G.pmets=[])).push(m);
+  emit({k:'efx',z:'pmet',n:m.id,x:Math.round(sx),y:Math.round(sy),h:Math.round(sh*10)/10,x2:Math.round(q.x),y2:Math.round(q.y),h2:Math.round(q.h*10)/10,g:Math.round(gh*10)/10,t:Math.round(T*100)/100,r:PMET.r,id:p.id});
+  p.pmCd=PMET.cd;
+}
+function pyroMetBoom(m,x,y,h){m.done=1;const p=G.players[m.owner];
+  emit({k:'efx',z:'pmetx',n:m.id,x:Math.round(x),y:Math.round(y),h:Math.round(h*10)/10,r:PMET.r,id:m.owner});
+  if(p)for(const t of foesIn(m.team,x,y,PMET.r,h+3.5,h-3)){if(!t.isE&&t.inv>0)continue;aoeHit(p,t,PMET.dmg,t=>addBurn(t,PMET.burn,m.owner));}
+  damageEnv(x,y,PMET.r,PMET.env,m.owner,'fireblast',h);}
+function pyroMetTick(dt){if(!G.pmets||!G.pmets.length)return;
+  for(const m of G.pmets){m.t+=dt;const k=Math.min(1,m.t/m.T),x=lerp(m.x0,m.x1,k),y=lerp(m.y0,m.y1,k),h=lerp(m.h0,m.h1,k);
+    let hit=null;for(const t of foesOf(m.team)){if(t.dead||t.alive===false||t.downed)continue;const th=(t.isE?(t.h||0):(t.z||0));
+      if(Math.hypot(t.x-x,t.y-y)<(t.r||PR)+PMET.hit&&h>th-0.4&&h<th+2.4){hit=t;break;}}
+    if(hit){pyroMetBoom(m,x,y,Math.max(h-0.8,(hit.isE?(hit.h||0):(hit.z||0))));continue;}
+    if(k>=1)pyroMetBoom(m,m.x1,m.y1,m.h1);}
+  G.pmets=G.pmets.filter(m=>!m.done);}
 function pyroBasic(p,inp,dt,setCd){
-  const prev=p.bfPrev;p.bfPrev=inp.fire;
-  pyroHeatTick(p,dt);
-  if(p.shieldOn){p.chg=0;return;}   // โล่ไฟ: รับดาเมจเป็น Heat (ไม่มีสะบัดวงไฟแล้ว)
-  if(p.dfall){if(p.dfall.ph===2&&inp.fire&&!prev)dragonfallDive(p);p.chg=0;return;}
-  if(p.breath>0||p.snapT>0){p.chg=0;return;}
+  const prev=p.bfPrev;p.bfPrev=inp.fire;const prevSh=p.pmShPrv;p.pmShPrv=!!inp.sh;
+  if(p.pmCd>0)p.pmCd-=dt;
+  if(p.dfall){if(p.dfall.ph===2&&inp.fire&&!prev)dragonfallDive(p);p.chg=0;p.pmc=0;pyroBreathEnd(p);return;}
+  if(p.snapT>0||p.stun>0||p.frz>0){p.chg=0;p.pmc=0;pyroBreathEnd(p);return;}
+  // meteor: hold right click (released before full = nothing)
+  if(p.pmc>0){if(inp.sh){p.pmc=Math.min(PMET.charge,p.pmc+dt);return;}const full=p.pmc>=PMET.charge;p.pmc=0;if(full){pyroMeteor(p);setCd('basic',0.3);}return;}
+  if(inp.sh&&!prevSh&&!(p.pmCd>0)&&!(p.kindle>0)){pyroBreathEnd(p);p.chg=0;p.pmc=0.001;return;}
   if(inp.fire&&!prev){
     // Kindle: คลิก = ลูกไฟชาร์จเต็มทันที
     if(p.kindle>0&&p.cd.basic<=0){p.kindle--;if(!p.kindle){p.kindleT=0;p.hover=0;}pyroKindleVolley(p);setCd('basic',PYV.ballCd);p.chg=-1;return;}
     p.chg=0;
-  }else if(inp.fire){if(p.chg>=0)p.chg=Math.min(PYV.chargeT,p.chg+dt);}
+  }else if(inp.fire){if(p.chg>=0){p.chg+=dt;if(p.chg>=PBR.hold)pyroBreathTick(p,dt);}}   // held = flame breath
   else if(prev){
-    // ปล่อยคลิก: แตะสั้น = ประกายไฟ / ชาร์จครบ 3 วิ = ลูกไฟ / ระหว่างนั้น = ไม่ยิง
-    if(p.chg>=PYV.chargeT){pyroBall(p);setCd('basic',PYV.ballCd);}
-    else if(p.chg>=0&&p.chg<0.25&&p.cd.basic<=0){shoot(p,'spark',{sp:'b_pyro',dmg:PYV.sparkDmg,hand:1});setCd('basic',PYV.sparkCd);}
+    // released: short tap = spark • after a breath = short pause
+    if(p.pbr>0)pyroBreathEnd(p,setCd);
+    else if(p.chg>=0&&p.chg<PBR.hold&&p.cd.basic<=0){shoot(p,'spark',{sp:'b_pyro',dmg:PYV.sparkDmg,hand:1});setCd('basic',PYV.sparkCd);}
     p.chg=0;
   }
 }
@@ -36,8 +77,9 @@ function pyroBasic(p,inp,dt,setCd){
 // Stack 2: +10% damage, +10% walk speed • 3: +15% / +20% • 4 (full): +20% / +30%, and the next Ignition Snap does 30 damage + heals 20 per Burning stack.
 // No heat gained for 4 s = lose 1 stack every 1.5 s. Any Snap empties the bar.
 const PHEAT={per:40,max:4,hold:8,decay:3,dmg:[1,1,1.1,1.15,1.2],spd:[1,1,1.1,1.2,1.3],snapDmg:30,snapHeal:20};
-function pyroHeatLv(p){return p.pathIdx===0?Math.min(PHEAT.max,Math.floor((p.fheat||0)/PHEAT.per)):0;}
-function pyroHeatGain(p,amt){if(p.pathIdx!==0||!(amt>0))return;if(p.blaze>0)amt*=BLAZEF.v.heatMul;p.fheat=Math.min(PHEAT.per*PHEAT.max,(p.fheat||0)+amt);p.fheatT=G.time;}   // Blazeform: attacks give more Heat
+const PHEAT_ON=false;   // Heat removed (user 2026-12-08, notes/pyro-tdm.md)
+function pyroHeatLv(p){return PHEAT_ON&&p.pathIdx===0?Math.min(PHEAT.max,Math.floor((p.fheat||0)/PHEAT.per)):0;}
+function pyroHeatGain(p,amt){if(!PHEAT_ON||p.pathIdx!==0||!(amt>0))return;if(p.blaze>0)amt*=BLAZEF.v.heatMul;p.fheat=Math.min(PHEAT.per*PHEAT.max,(p.fheat||0)+amt);p.fheatT=G.time;}   // Blazeform: attacks give more Heat
 function pyroHeatTick(p,dt){if(p.fheat>0&&G.time-(p.fheatT||0)>PHEAT.hold)p.fheat=Math.max(0,p.fheat-PHEAT.per/PHEAT.decay*dt);}
 function pyroHeatDmg(p){return PHEAT.dmg[pyroHeatLv(p)];}
 function pyroHeatSpd(p){return PHEAT.spd[pyroHeatLv(p)];}
@@ -69,15 +111,16 @@ function pyroPathEnd(p){
   emit({k:'efx',z:'pfpath',x:Math.round(f.x),y:Math.round(f.y),h:ph,a:Math.round(Math.atan2(p.y-f.y,p.x-f.x)*1000)/1000,len:Math.round(len),id:p.id});
 }
 function updateFirePaths(dt){
+  pyroMetTick(dt);
   if(!G.fpaths||!G.fpaths.length)return;
   for(const f of G.fpaths){
     f.t-=dt;f.tt-=dt;const tick=f.tt<=0;if(tick)f.tt=0.5;
     const dx=f.x1-f.x0,dy=f.y1-f.y0,L2=dx*dx+dy*dy||1;
     for(const t of foesOf(f.team)){
       const u=clamp(((t.x-f.x0)*dx+(t.y-f.y0)*dy)/L2,0,1),d=Math.hypot(t.x-(f.x0+dx*u),t.y-(f.y0+dy*u));
-      const inside=d<PYV.pathW+(t.r||PR)*0.6&&(t.isE?(t.h||0):(t.z||0))-(f.h||0)<1.2&&(t.isE?(t.h||0):(t.z||0))-(f.h||0)>-1.5&&!(t.inv>0);
+      const inside=d<(f.w||PYV.pathW)+(t.r||PR)*0.6&&(t.isE?(t.h||0):(t.z||0))-(f.h||0)<1.2&&(t.isE?(t.h||0):(t.z||0))-(f.h||0)>-1.5&&!(t.inv>0);
       const last=f.on.get(t);
-      if(inside){if(last===undefined||(last<0&&G.time+last>=1))addBurn(t,1,f.owner);f.on.set(t,1);if(tick)damage(t,PYV.pathDps*0.5,f.owner,'zone');}
+      if(inside){if((last===undefined||(last<0&&G.time+last>=1))&&!(f.nd&&G.time-(t.fdtrT||-9)<FDTR.cd)){addBurn(t,1,f.owner);if(f.nd)t.fdtrT=G.time;}f.on.set(t,1);if(tick&&!f.nd)damage(t,PYV.pathDps*0.5,f.owner,'zone');}
       else if(last>0)f.on.set(t,-(G.time+0.001));
     }
   }
@@ -98,7 +141,7 @@ function pyroKindleCurve(pr,dt){const K=pr.kc;K.s+=K.SP*dt;const lat=K.s<K.L?K.s
   x=K.x0+K.ca*K.s-K.sa*lat,y=K.y0+K.sa*K.s+K.ca*lat;pr.vx=(x-pr.x)/dt;pr.vy=(y-pr.y)/dt;if(K.s>=K.L){pr.vx=K.ca*K.SP;pr.vy=K.sa*K.SP;pr.x=x-pr.vx*dt;pr.y=y-pr.vy*dt;pr.kc=null;}}
 const KINDLE=defSpell(0,{id:'kindle',v:{shots:1,sideDmg:10,sideSpd:0.82,bow:70,meet:520,time:3,jump:15,push:1000,dmg:20,r:90,env:40},vn:{shots:'ยิงได้กี่ครั้ง',sideDmg:'ลูกไฟข้าง • ดาเมจ',sideSpd:'ลูกไฟข้าง • ความเร็ว (เท่าของลูกกลาง)',bow:'ลูกไฟข้าง • โค้งออกกว้าง',meet:'ลูกไฟข้าง • ระยะที่โค้งเข้ากลาง',time:'ลอยนาน (วิ)',jump:'แรงกระโดด',push:'แรงพุ่งไปข้าง',dmg:'ลูกไฟใหญ่ • ดาเมจ',r:'ลูกไฟใหญ่ • รัศมีระเบิด',env:'ลูกไฟใหญ่ • ดาเมจใส่บ้าน/ของ'},role:'builder',n:'Kindle',ic:'🔥',cd:9,d:'กระโดดสูงไปทางที่กด WASD (ไม่กด = ถอยหลัง) ขึ้นกลางอากาศ แล้วลอยตกช้าๆ 3 วิ (แบบฟาราห์/เฟรย่า) • คลิก 1 ครั้ง = ลูกไฟ 3 ลูก: ลูกใหญ่ตรงกลาง 20 ดาเมจ ระเบิดวง ~90 • ลูกข้างซ้ายขวา ลูกละ 10 โค้งออกแล้วเข้ากลางแล้วพุ่งต่อ • โดนลูกละ +1 Burning (รวม 40 ดาเมจ 3 Burning)',fx:'ยิงครบ 2 ลูกหรือครบ 3 วิ = ตกลงพื้นตามปกติ • ไฟพุ่งจากใต้เท้าตอนลอย',
   cast(p,S){const V=S.v;p.kindle=V.shots;p.kindleT=V.time;p.hover=V.time;p.vz=V.jump;{const i=p.inp||{};let dx=i.mx||0,dy=i.my||0;const l=Math.hypot(dx,dy);if(l>0.1){dx/=l;dy/=l;}else{dx=-Math.cos(p.ang);dy=-Math.sin(p.ang);}p.vx+=dx*V.push;p.vy+=dy*V.push;}p.shieldOn=false;emit({k:'efx',z:'kindle',x:p.x,y:p.y,h:p.z,id:p.id});}});
-const DRAGONF=defSpell(0,{id:'dragonfall',v:{range:600,rise:6,fly:3,r:120,dmg:20,slow:0.7,slowT:1.2,burn:1,env:60},vn:{range:'ระยะเล็งจุดลง',rise:'บินสูง',fly:'บินนาน (วิ)',r:'รัศมีกระแทก',dmg:'ดาเมจกระแทก',slow:'ความเร็วคนโดน (เท่า)',slowT:'ช้านาน (วิ)',burn:'Burning ที่ใส่',env:'ดาเมจใส่บ้าน/ของ'},role:'builder',n:'Dragonfall',ic:'🐉',cd:13,d:'ทะยานขึ้นฟ้าด้วยเปลวไฟ แล้วบินควบคุมได้ 3 วิ (WASD เคลื่อนช้าๆ • Space ขึ้น / C ลง เล็กน้อย) — จุดที่เล็งคือจุดลง มีวงเตือนบนพื้นตามเป้าเล็งให้ทุกคนเห็น • คลิกยิง = ดิ่งกระแทกทันที • ครบ 3 วิ = ดิ่งลงจุดเล็งล่าสุดอัตโนมัติ • กระแทก 20 ดาเมจ วง ~120 +1 Burning ช้าลง 30% 1.2 วิ',fx:'กระแทกวงรัศมี 120: 20 ดาเมจ +1 Burning + ช้าลง 30% 1.2 วิ (โดนครั้งเดียวต่อคน) • ไม่อมตะระหว่างบิน • โดนสตัน/แช่แข็งระหว่างบิน = ร่วงลงเฉยๆ ไม่กระแทก • ระหว่างบิน: ยิงปกติได้ แต่ใช้โล่/พุ่ง/คาถาอื่นไม่ได้',
+const DRAGONF=defSpell(0,{id:'dragonfall',v:{range:600,rise:6,fly:3,dive:1,r:120,dmg:20,slow:0.7,slowT:1.2,burn:2,env:60},vn:{range:'ระยะเล็งจุดลง',dive:'ดิ่งลงนาน (วิ)',rise:'บินสูง',fly:'บินนาน (วิ)',r:'รัศมีกระแทก',dmg:'ดาเมจกระแทก',slow:'ความเร็วคนโดน (เท่า)',slowT:'ช้านาน (วิ)',burn:'Burning ที่ใส่',env:'ดาเมจใส่บ้าน/ของ'},role:'builder',n:'Dragonfall',ic:'🐉',cd:13,d:'ทะยานขึ้นฟ้าด้วยเปลวไฟ แล้วบินควบคุมได้ 3 วิ (WASD เคลื่อนช้าๆ • Space ขึ้น / C ลง เล็กน้อย) — จุดที่เล็งคือจุดลง มีวงเตือนบนพื้นตามเป้าเล็งให้ทุกคนเห็น • คลิกยิง = ดิ่งกระแทกทันที • ครบ 3 วิ = ดิ่งลงจุดเล็งล่าสุดอัตโนมัติ • กระแทก 20 ดาเมจ วง ~120 +2 Burning ช้าลง 30% 1.2 วิ',fx:'กระแทกวงรัศมี 120: 20 ดาเมจ +2 Burning + ช้าลง 30% 1.2 วิ (โดนครั้งเดียวต่อคน) • ไม่อมตะระหว่างบิน • โดนสตัน/แช่แข็งระหว่างบิน = ร่วงลงเฉยๆ ไม่กระแทก • ระหว่างบิน: ยิงปกติได้ แต่ใช้โล่/พุ่ง/คาถาอื่นไม่ได้',
   cast(p,S){
     if(p.dfall||p.colos>0)return false;
     const g0=groundH(p.x,p.y,p.z),q=aimPoint(p,S.v.range);
@@ -106,8 +149,8 @@ const DRAGONF=defSpell(0,{id:'dragonfall',v:{range:600,rise:6,fly:3,r:120,dmg:20
     p.shieldOn=false;p.dchgOn=false;p.hover=0;p.vz=0;
     emit({k:'efx',z:'dfrise',x:p.x,y:p.y,h:p.z,id:p.id});
   }});
-// Dragonfall: 1 ย่อตัว+ทะยาน (0.35 วิ) → 2 บินควบคุมได้ 3 วิ (วงเตือนตามเป้าเล็ง • คลิกยิง = ดิ่งทันที) → 3 ดิ่งลงจุดเล็งล่าสุด (0.45 วิ) → กระแทก
-function dragonfallDive(p){const D=p.dfall;D.ph=3;D.t=0.45;D.sx=p.x;D.sy=p.y;D.sz=p.z;emit({k:'efx',z:'dfdive',x:p.x,y:p.y,h:p.z,x2:Math.round(D.tx),y2:Math.round(D.ty),id:p.id});}
+// Dragonfall: 1 ย่อตัว+ทะยาน (0.35 วิ) → 2 บินควบคุมได้ 3 วิ (วงเตือนตามเป้าเล็ง • คลิกยิง = ดิ่งทันที) → 3 ดิ่งลงจุดเล็งล่าสุด (v.dive = 1 วิ: user 2026-12-08 ให้อีกฝั่งมีเวลาหลบ) → กระแทก
+function dragonfallDive(p){const D=p.dfall;D.ph=3;D.t=DRAGONF.v.dive;D.sx=p.x;D.sy=p.y;D.sz=p.z;emit({k:'efx',z:'dfdive',x:p.x,y:p.y,h:p.z,x2:Math.round(D.tx),y2:Math.round(D.ty),id:p.id});}
 function dragonfallTick(p,inp,dt){
   const D=p.dfall;D.t-=dt;
   if(!p.alive||p.downed){p.dfall=null;return;}
@@ -119,7 +162,7 @@ function dragonfallTick(p,inp,dt){
     D.lh=D.th!=null?D.th:groundH(q.x,q.y,p.z);   // fix (user 2026-11-27): land on high ground under the flight height, not the floor below it
     if(D.t<=0)dragonfallDive(p);
   }else{
-    const k=1-Math.max(0,D.t)/0.45,gh=D.th!=null?D.th:D.lh!=null?D.lh:groundH(D.tx,D.ty,D.sz);
+    const k=1-Math.max(0,D.t)/DRAGONF.v.dive,gh=D.th!=null?D.th:D.lh!=null?D.lh:groundH(D.tx,D.ty,D.sz);
     p.x=lerp(D.sx,D.tx,k);p.y=lerp(D.sy,D.ty,k);p.z=lerp(D.sz,gh,k*k);p.vz=0;
     if(D.t<=0){p.x=D.tx;p.y=D.ty;p.z=gh;p.dfall=null;dragonfallBoom(p,D.tx,D.ty,gh);}
   }
@@ -138,7 +181,7 @@ const RINGE=defSpell(0,{id:'ringofembers',retired:1,v:{range:400,r:170,time:4,de
   }});
 const BLAZEF=defSpell(0,{id:'blazeform',v:{time:8,heatCast:1.5,heatFill:1.5,heatMul:1.5,dmgUp:1.15,spdUp:1.25,taken:1.25,r:200,aura:1.05,burn:1},vn:{time:'อยู่นาน (วิ)',heatCast:'ร่ายแล้วได้ Heat (ขั้น)',heatFill:'Heat ที่ได้ค่อย ๆ ขึ้นใน (วิ)',heatMul:'ระหว่างร่าง ตีโดนได้ Heat (เท่า)',dmgUp:'ดาเมจเรา (เท่า)',spdUp:'เดินเร็ว (เท่า)',taken:'รับดาเมจ (เท่า)',r:'รัศมีออร่า',aura:'ออร่า • ดาเมจทุก 0.5 วิ',burn:'ออร่า • Burning ครั้งแรก'},role:'utility',n:'Blazeform',ic:'🔥',cd:20,d:'กลายร่างเปลวไฟ 8 วิ: ดาเมจทุกสกิล (รวมเผา Burning) +15% • เดินเร็ว +25% • ออร่าไฟรอบตัว (รัศมี ~200) เผา ~2/วิ • ศัตรูที่โดนออร่าครั้งแรก +1 Burning (คนละ 1 ชั้นต่อการใช้ 1 ครั้ง) • ร่ายแล้ว Heat ค่อย ๆ ขึ้น 1.5 ขั้นใน 1.5 วิ • ระหว่างร่าง ตีโดนศัตรูได้ Heat x1.5 (บัฟซ้อนกับ Heat) • แลกกับ: โดนดาเมจเพิ่ม 25% ระหว่างร่าง',fx:'ผลเสีย: เรารับดาเมจ +25% ระหว่างนั้น',
   cast(p,S){p.blaze=S.v.time;p.blzFill=S.v.heatFill;p.blzTk=0;p.blzN=0;p.blzHit=new Set();emit({k:'efx',z:'blaze',x:p.x,y:p.y,h:p.z+1,id:p.id});}});
-const SNAP=defSpell(0,{id:'ignitionsnap',v:{range:500,windup:0.6,dmg:15,heal:8},vn:{range:'ระยะ',windup:'ท่าเตรียม (วิ)',dmg:'ดาเมจต่อชั้น Burning',heal:'ฮีลต่อชั้น Burning'},role:'finisher',n:'Ignition Snap',ic:'🫰',cd:15,d:'ท่าเตรียม 0.6 วิ แล้วดีดนิ้ว: ศัตรูทุกคนที่มี Burning ในระยะ 500 ระเบิดพร้อมกัน ชั้นละ 15 ดาเมจ ฮีลเรา 8 (Heat เต็ม: 30 / 20) แล้ว Heat หมด (ไม่ต้องเล็ง)',fx:'15 ดาเมจต่อ 1 ชั้น Burning (5 ชั้น = 75) และฮีลเรา 8 ต่อชั้น แล้วใช้ Burning หมด • ไม่มีใครติดไฟในระยะ = ไม่เสียคูลดาวน์',
+const SNAP=defSpell(0,{id:'ignitionsnap',v:{range:500,windup:0.6,dmg:12,heal:4},vn:{range:'ระยะ',windup:'ท่าเตรียม (วิ)',dmg:'ดาเมจต่อชั้น Burning',heal:'ฮีลต่อชั้น Burning'},role:'finisher',n:'Ignition Snap',ic:'🫰',cd:15,d:'ท่าเตรียม 0.6 วิ แล้วดีดนิ้ว: ศัตรูทุกคนที่มี Burning ในระยะ 500 ระเบิดพร้อมกัน ชั้นละ 12 ดาเมจ ฮีลเราชั้นละ 4 แล้ว Burning หมด (ไม่ต้องเล็ง)',fx:'15 ดาเมจต่อ 1 ชั้น Burning (5 ชั้น = 75) และฮีลเรา 8 ต่อชั้น แล้วใช้ Burning หมด • ไม่มีใครติดไฟในระยะ = ไม่เสียคูลดาวน์',
   cast(p,S){
     if(!foesOf(p.team).some(t=>t.brn>0&&Math.hypot(t.x-p.x,t.y-p.y)<S.v.range))return false;
     p.snapT=S.v.windup;emit({k:'efx',z:'snapwind',x:p.x,y:p.y,h:p.z+1.4,id:p.id});
