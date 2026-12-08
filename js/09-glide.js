@@ -13,8 +13,8 @@ const FDASH=defSpell(0,{id:'firedash',v:{g:4,regen:0.3,delay:3,spd:2.25,lift:0.3
   d:'กดเปิด/กดอีกทีปิด: ลอยจากพื้นเล็กน้อยแล้วพุ่งไปข้างหน้าเร็ว 2.25 เท่า เลี้ยวตามกล้องได้ตลอด • เกจรวม 4 วิ คืน 0.3/วิ หลังไม่ได้ใช้ 3 วิ',fx:'ระหว่างพุ่งตีธรรมดาไม่ได้',
   toggle(p){if(p.gl&&p.gl.k===1){glEnd(p,0);return true;}return false;},
   cast(p,S){if(p.gl||p.esurf||p.dfall)return false;if(p.fdG===undefined)p.fdG=S.v.g;if(p.fdG<S.v.min)return false;glStart(p,1);}});
-const FLUNGE=defSpell(1,{id:'frostlunge',v:{dist:320,throwSp:2600,reach:0.1,t:0.2,dmg:20,endR:150,endT:0.3},vn:{dist:'ขว้างดาบ • ระยะ',throwSp:'ขว้างดาบ • ความเร็ว',reach:'ยื่นมือก่อนพุ่ง (วิ)',t:'พุ่งตามดาบ (วิ)',dmg:'หมุนฟัน • ดาเมจ',endR:'หมุนฟัน • รัศมี',endT:'ท่าหมุนฟัน (วิ)'},role:'engage',n:'Frost Lunge',ic:'🗡️',cd:8,
-  d:'ขว้างดาบไปตามจุดเล็ง (ไกลสุด ~16 ม. ขึ้นลงได้ ชนกำแพงก็ปักตรงนั้น) ดาบปักค้างกลางอากาศ แล้วยื่นมือพุ่งตัวตามไปหาดาบ ถึงแล้วหมุนฟันรอบตัว r150 20 ดาเมจ • ตีครั้งถัดไปเป็นคลื่นดาบใหญ่',fx:'ไม่ทำให้ตัวปลิว • ระหว่างพุ่งไม่ตก',
+const FLUNGE=defSpell(1,{id:'frostlunge',v:{dist:400,throwSp:1600,reach:0.15,t:0.32,dmg:20,endR:150,endT:0.75},vn:{dist:'ขว้างดาบ • ระยะ',throwSp:'ขว้างดาบ • ความเร็ว',reach:'ยื่นมือก่อนพุ่ง (วิ)',t:'พุ่งตามดาบ (วิ)',dmg:'หมุนฟัน • ดาเมจ',endR:'หมุนฟัน • รัศมี',endT:'ท่าหมุนฟัน (วิ)'},role:'engage',n:'Frost Lunge',ic:'🗡️',cd:8,
+  d:'ขว้างดาบไปตามจุดเล็ง (ไกลสุด ~16 ม. ขึ้นลงได้ ชนกำแพงก็ปักตรงนั้น) ดาบปักค้างกลางอากาศ แล้วยื่นมือพุ่งตัวตามไปหาดาบ ถึงแล้วหมุนฟันรอบตัว 2 รอบ r150 20 ดาเมจ • ตีครั้งถัดไปเป็นคลื่นดาบใหญ่',fx:'ไม่ทำให้ตัวปลิว • ระหว่างพุ่งไม่ตก',
   cast(p,S){if(p.gl||p.flg||p.esurf)return false;const V=S.v,i=p.inp||{},h0=(p.z||0)+1.3;   // user 2026-12-08: sword throw + pull (like a dash-to-sword), was a straight lunge
     let dx=Math.cos(p.ang),dy=Math.sin(p.ang),dz=0;
     if(!p.bot&&Number.isFinite(i.ax)&&Math.hypot(i.ax-p.x,i.ay-p.y)>1){dx=i.ax-p.x;dy=i.ay-p.y;dz=Number.isFinite(i.ah)?(i.ah-h0)*20:0;}

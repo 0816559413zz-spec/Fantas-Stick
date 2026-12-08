@@ -156,26 +156,45 @@ function drawPropHint(me){
   cx.fillStyle='rgba(10,14,30,0.72)';cx.fillRect(x-w/2,y-16,w,30);cx.strokeStyle='rgba(217,180,90,0.7)';cx.lineWidth=1;cx.strokeRect(x-w/2,y-16,w,30);
   cx.fillStyle='#f3dc94';cx.fillText(t,x,y+5);
 }
-// Glacier Wall post (js/07 FWALL): a cluster of huge ice spikes (sketch 2026-12-08). Height from the server (ramps up from the start to a peak a bit
-//  right of the middle). Spikes lean away from the caster and a little along the line toward the end. Rise in order from start to end, sink + shatter at the end.
+// Glacier Wall post (js/07 FWALL, sketch 2026-12-08): a fan of blade-like ice shards drawn like the pen sketch: teal lit faces, deep-blue
+//  shadow faces, dark-blue edge lines, streaks along the length, paler base. Height from the server (ramps up to the peak a bit right of the
+//  middle). Shards lean away from the caster and a bit along the line toward the end; a few chunky blocks at the base. Rise in order start ->
+//  end (FWALL.v.rise), sink + shatter at the end.
 //  w = [id,x,y,r,hp,t,outward angle*100,place along the line 0..100,height m*10,toward-the-end angle*100]
-const FWV={mats:null,geo:null,riseT:0.22,delay:0.45,sink:0.35,out:0.3,along:0.22};
-function fwallPostView(w){if(!FWV.mats){FWV.mats=[['#5cc2ec','#1a5fa8',0.5],['#7fe3dc','#13807a',0.4],['#bdeeff','#3a86c0',0.35]].map(([c,e,k])=>{const m=new THREE.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:k,roughness:0.2,metalness:0.05,flatShading:true,transparent:true,opacity:0.93});m.userData.keep=true;return m;});}   // shared: kept by disposeTree
-  if(!FWV.geo){FWV.geo=new THREE.ConeGeometry(1,1,5,1).translate(0,0.5,0);FWV.geo.userData.keep=true;}
+const FWV={mat:null,geos:null,box:null,riseT:0.12,sink:0.35,out:[0.25,0.7],along:[0.12,0.32]};
+function fwIceMat(){if(FWV.mat)return FWV.mat;
+  const m=new THREE.ShaderMaterial({uniforms:{},transparent:true,depthWrite:true,side:THREE.DoubleSide,
+    vertexShader:'attribute float seed;varying vec2 vU;varying vec3 vN;varying float vS;void main(){vU=uv;vS=seed;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader:'varying vec2 vU;varying vec3 vN;varying float vS;void main(){float u=vU.x,v=vU.y;vec3 n=normalize(vN);float d=dot(n,normalize(vec3(-0.45,0.75,0.5)));'+
+      'vec3 deep=vec3(0.08,0.2,0.7),teal=vec3(0.0,0.82,0.62),pale=vec3(0.75,1.0,0.9);'+   /* greener than the sketch: the scene grade pulls toward blue */
+      'vec3 c=d<0.2?mix(deep,teal,0.15):d<0.6?teal:mix(teal,pale,0.6);'+   /* toon: shadow side deep blue, lit side teal, top light pale */
+      'c=mix(c,pale,(1.0-smoothstep(0.0,0.3,v))*0.45);c=mix(c,deep,smoothstep(0.5,1.0,v)*0.55);'+   /* pale base, deeper toward the tip */
+      'float h=pow(abs(sin(u*13.0+vS*9.0+v*2.5)),10.0)*smoothstep(0.08,0.4,v);c=mix(c,deep,h*0.75);'+   /* pen streaks along the length */
+      'float e=1.0-smoothstep(0.03,0.13,min(u,1.0-u));c=mix(c,vec3(0.03,0.07,0.4),e*0.9);'+   /* dark edge line */
+      'gl_FragColor=vec4(c,0.97);}'});
+  m.userData.keep=true;return FWV.mat=m;}
+// shard = flattened pyramid (blade-like), base 0..tip 1 along y • flat faces, u across each face (edges at 0/1), v up
+function fwShardGeo(seed){const k=4+(seed%2),rz=0.45+0.25*((seed*7)%3)/2,P=[],U=[],S=[],tx_=(seed%3-1)*0.12,tz_=((seed>>1)%3-1)*0.08,b=[];
+  for(let i=0;i<k;i++){const t=i/k*Math.PI*2+seed;b.push([Math.cos(t)*(0.8+0.3*Math.sin(seed*3+i)),Math.sin(t)*rz]);}
+  for(let i=0;i<k;i++){const A=b[i],B=b[(i+1)%k];P.push(A[0],0,A[1],B[0],0,B[1],tx_,1,tz_);U.push(0,0,1,0,0.5,1);S.push(seed,seed,seed);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('seed',new THREE.Float32BufferAttribute(S,1));g.computeVertexNormals();g.userData.keep=true;return g;}
+function fwBoxGeo(){if(FWV.box)return FWV.box;const g=new THREE.BoxGeometry(1,1,1).translate(0,0.5,0);g.setAttribute('seed',new THREE.Float32BufferAttribute(new Array(g.attributes.position.count).fill(3),1));g.userData.keep=true;return FWV.box=g;}
+function fwallPostView(w){const mat=fwIceMat();FWV.geos||=Array.from({length:8},(_,i)=>fwShardGeo(i+1));
   const g=new THREE.Group(),a=w[6]/100,r=w[3]*S3,H=(w[8]||36)/10,ta=w[9]!==undefined?w[9]/100:a+Math.PI/2,sp=[];
   const ox=Math.cos(a),oz=Math.sin(a),tx_=Math.cos(ta),tz_=Math.sin(ta),up=new THREE.Vector3(0,1,0),q=new THREE.Quaternion(),qy=new THREE.Quaternion();   // world x/z (tz grows with y)
-  const n=H>6?8:H>3?6:5;
-  for(let i=0;i<n;i++){const main=i===0,h=main?H:H*rnd(0.35,0.8),wd=(main?0.55:rnd(0.25,0.45))*(r+H*0.12);
-    const m=new THREE.Mesh(FWV.geo,FWV.mats[main?0:i%3]);m.userData={h,wd};
-    const al=rnd(-1,1)*r*1.1,of=main?0:rnd(-0.6,0.8)*r;m.position.set(tx_*al+ox*of,0,tz_*al+oz*of);
-    const lo=FWV.out*rnd(0.8,1.3),la=FWV.along*rnd(0.6,1.4),d=new THREE.Vector3(ox*lo+tx_*la,1,oz*lo+tz_*la).normalize();
-    q.setFromUnitVectors(up,d);qy.setFromAxisAngle(up,rnd(0,6.28));m.quaternion.copy(q).multiply(qy);m.castShadow=main;m.scale.set(0.001,0.001,0.001);g.add(m);sp.push(m);}
-  scene.add(g);return {g,mat:{dispose(){}},fw:1,sp,H,born:performance.now(),dl:w[7]/100*FWV.delay,end:0};}
-function fwallPostTick(o,w){const age=(performance.now()-o.born)/1000-o.dl,u=clamp(age/FWV.riseT,0,1),e=u<1?1-Math.pow(1-u,3)*(1-0.25*Math.sin(u*Math.PI)):1;
+  const n=H>4?7:H>2?5:4;
+  for(let i=0;i<n;i++){const main=i===0,h=main?H:H*rnd(0.3,0.85),wd=(main?0.55:rnd(0.26,0.42))*(r+H*0.12);
+    const m=new THREE.Mesh(FWV.geos[(Math.random()*8)|0],mat);m.userData={h,wd,th:wd*rnd(0.8,1.1)};
+    const al=rnd(-1,1)*r*1.0,of=main?rnd(-0.2,0.2)*r:rnd(-0.7,0.9)*r;m.position.set(tx_*al+ox*of,0,tz_*al+oz*of);
+    const lo=rnd(FWV.out[0],FWV.out[1])*(main?0.7:1),la=rnd(FWV.along[0],FWV.along[1]),d=new THREE.Vector3(ox*Math.sin(lo)+tx_*Math.sin(la),1,oz*Math.sin(lo)+tz_*Math.sin(la)).normalize();
+    q.setFromUnitVectors(up,d);qy.setFromAxisAngle(up,Math.atan2(tx_,tz_)+rnd(-0.4,0.4));m.quaternion.copy(q).multiply(qy);m.castShadow=main;m.scale.set(0.001,0.001,0.001);g.add(m);sp.push(m);}   // blade faces along the line
+  if(false){const m=new THREE.Mesh(fwBoxGeo(),mat),bs=rnd(0.45,0.8);m.userData={h:bs,wd:bs,th:bs};m.position.set(-ox*r*0.5+tx_*rnd(-r,r)*0.5,-0.1,-oz*r*0.5+tz_*rnd(-r,r)*0.5);m.rotation.set(rnd(-0.3,0.3),rnd(0,6),rnd(-0.3,0.3));m.scale.set(0.001,0.001,0.001);g.add(m);sp.push(m);}   // chunky block at the base (sketch)
+  scene.add(g);return {g,mat:{dispose(){}},fw:1,sp,H,born:performance.now(),dl:w[7]/100*FWALL.v.rise,end:0};}
+function fwallPostTick(o,w){const age=(performance.now()-o.born)/1000-o.dl,u=clamp(age/FWV.riseT,0,1),e=u<1?1-Math.pow(1-u,3)*(1-0.3*Math.sin(u*Math.PI)):1;
   const left=w[5],s=left<FWV.sink?clamp(left/FWV.sink,0,1):1;
-  if(age>0&&!o.up){o.up=1;burst(w[1],w[2],'#dff4ff',6,200,0.5,2.4,{h:0.3,vh:[2,4+o.H],g:9});}
-  for(const m of o.sp){const k=Math.max(0.001,e*s);m.scale.set(m.userData.wd*Math.max(0.3,k),m.userData.h*k,m.userData.wd*Math.max(0.3,k));}
-  if(s<1&&!o.br){o.br=1;burst(w[1],w[2],'#cfeaff',10,220,0.6,2.4,{h:o.H*0.5,vh:[0,4],g:8});}}
+  if(age>0&&!o.up){o.up=1;burst(w[1],w[2],'#dff4ff',5,200,0.45,2.4,{h:0.3,vh:[2,3+o.H],g:9});burst(w[1],w[2],'#2fb8c8',3,160,0.5,2.6,{h:0.5,vh:[1,4],g:8,sh:4,vr:6,c2:'#1a3fa8'});}
+  for(const m of o.sp){const k=Math.max(0.001,e*s),U=m.userData;m.scale.set(U.wd*Math.max(0.3,k),U.h*k,U.th*Math.max(0.3,k));}
+  if(s<1&&!o.br){o.br=1;burst(w[1],w[2],'#cfeaff',10,220,0.6,2.4,{h:o.H*0.5,vh:[0,4],g:8,sh:4,vr:6,c2:'#2f7fd0'});}}
 function syncWalls(v){
   const seen=new Set();
   for(const w of (v.WL||[])){
