@@ -279,7 +279,7 @@ function damage(t,amt,srcId,kind,noFlash=false,impact){
   if(G.ball&&G.ball.holder===t.id&&kind!=='burn'&&kind!=='zone')quidDrop(t);
   if(t.stS&&kind!=='burn'){t.stS.abs+=amt;emit({k:'efx',z:'sthit',x:Math.round(t.x),y:Math.round(t.y),h:t.z+1.2,sx:src?Math.round(src.x):undefined,sy:src?Math.round(src.y):undefined,n:Math.round(amt),id:t.id});if(t.stS.abs>90)stormShieldBlast(t,true);return;}
   if(t.shieldOn&&kind!=='burn'&&frostGuardFaces(t,src?src.x:null,src?src.y:null,src&&src.z!=null?src.z+1.2:null)){   // Frost Sword Guard: soak part of the hit
-    const ab=Math.min(t.shieldE*FROST_GUARD.hp/100,amt*FROST_GUARD.block);t.shieldE-=ab*100/FROST_GUARD.hp;amt-=ab;t.shBlk=(t.shBlk|0)+1;
+    const ab=Math.min(t.shieldE*FROST_GUARD.hp/100,amt*FROST_GUARD.block);t.shieldE-=ab*100/FROST_GUARD.hp;amt-=ab;t.shBlk=(t.shBlk|0)+1;frostGuardGain(t,ab);
     emit({k:'block',x:t.x,y:t.y,h:t.z+1.2,id:t.id,n:Math.round(ab)});if(t.shieldE<=0.01){t.shieldE=0;breakShield(t);}if(amt<=0.01)return;}
   if(t.pathIdx!==DARKP&&t.shieldOn&&(kind==='melee'||kind==='aoe')&&shieldFaces(t,src?src.x:null,src?src.y:null,src&&src.z!=null?src.z+1.2:null)){
     pyroHeatGain(t,amt);if(t.pathIdx===EARTH)earthShHit(t,amt);else{t.shieldE-=amt*(lgOn(t)?lightShieldGauge(t):PBASIC[t.pathIdx|0]?.shMul||1.5);t.shBlk=(t.shBlk|0)+1;}emit({k:'block',x:t.x,y:t.y,h:t.z+1.2,id:t.id});
@@ -319,7 +319,7 @@ function damage(t,amt,srcId,kind,noFlash=false,impact){
 function playerDown(t,srcId){
   lightReleaseAlly(t);
   t.shieldOn=false;t.burn=0;t.fly=false;
-  t.frostCut=null;
+  t.frostCut=null;t.fwl=null;t.frEnh=0;t.fgAbs=0;
   t.stS=null;t.sdome=null;t.sdW=0;t.stMarkAim=null;t.stPulse=0;t.stAllyMark=null;t.stStaff=0;t.slnT=0;t.beam=0;t.sdHit=null;earthReset(t);windReset(t);waterReset(t);natureReset(t);lightReset(t,true);darkReset(t);if(t.god>0){t.god=0;t.xhp=0;}
   // ท่าที่ง้าง/ค้างอยู่ตอนล้ม: ไม่งั้นคนล้ม (co-op) ยังปล่อยท่าได้ หรือท่าค้างไว้แล้วออกเองทันทีที่ถูกชุบ
   t.dfall=null;t.snapT=0;t.grT=0;t.slam=false;t.slam3=null;t.dchgOn=false;t.dchg=0;t.chg=0;t.dash=0;t.dashSp=0;t.trail=null;
@@ -445,7 +445,7 @@ function projStep(pr,dt,ps){
           emit({k:'parry',x:p.x,y:p.y,h:p.z+1.3,id:p.id});
           {const B=PBASIC[p.pathIdx|0];if(B&&B.onParry&&!p.shPar){p.shPar=1;B.onParry(p);}}
         }else{
-          pyroHeatGain(p,pr.dmg);if(p.pathIdx===EARTH)earthShHit(p,pr.dmg);else{p.shieldE-=pr.dmg*(lgOn(p)?lightShieldGauge(p):PBASIC[p.pathIdx|0]?.shMul||1.6);p.shBlk=(p.shBlk|0)+1;}pr.dead=true;emit({k:'block',x:pr.x,y:pr.y,h:pr.h,id:p.id});
+          pyroHeatGain(p,pr.dmg);frostGuardGain(p,pr.dmg);if(p.pathIdx===EARTH)earthShHit(p,pr.dmg);else{p.shieldE-=pr.dmg*(lgOn(p)?lightShieldGauge(p):PBASIC[p.pathIdx|0]?.shMul||1.6);p.shBlk=(p.shBlk|0)+1;}pr.dead=true;emit({k:'block',x:pr.x,y:pr.y,h:pr.h,id:p.id});
           {const B=PBASIC[p.pathIdx|0];if(B&&B.onBlock)B.onBlock(p);}
           if(p.shieldE<=0)breakShield(p);
         }

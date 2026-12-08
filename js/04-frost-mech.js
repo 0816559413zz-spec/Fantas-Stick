@@ -1,6 +1,6 @@
 // ---------- สายน้ำแข็ง: ประชิด/ไกล (V) • ฟันดาบ/ขวาน • ไถลน้ำแข็ง • พื้นน้ำแข็ง/ภูเขาน้ำแข็ง ----------
 // ตัวเลขพื้นฐานของสายน้ำแข็งอยู่ใน FROSTV + v:{...} ของแต่ละสกิล (js/07) — ปรับได้ใน tune.html / F8
-const FROSTV=PATHS[1].v={icicleDmg:7,icicleCd:0.4,icicleSlow:10,c1:10,c2:10,c3:15,meleeR:120,swingCd:0.46,swing3Cd:0.93,swingShCd:0.66,heal3:10,slamDmg:30,slamR:150,slamCd:0.6,
+const FROSTV=PATHS[1].v={icicleDmg:7,icicleCd:0.4,icicleSlow:10,c1:15,c2:15,c3:20,meleeR:120,swingCd:0.46,swing3Cd:0.93,swingShCd:0.66,heal3:10,slamDmg:30,slamR:150,slamCd:0.6,
   slideT:5,slideCd:11,slowMax:30,slowT:3,slowPath:10,ripT:1.5};
 PATHS[1].vn={icicleDmg:'แท่งน้ำแข็ง (ไกล) • ดาเมจ',icicleCd:'แท่งน้ำแข็ง • เว้นยิง (วิ)',icicleSlow:'แท่งน้ำแข็ง • สลอว์ต่อนัด (%)',c1:'ดาบ • ดาเมจจังหวะ 1',c2:'ดาบ • ดาเมจจังหวะ 2',c3:'ดาบ • ดาเมจจังหวะ 3',meleeR:'ดาบ • ระยะฟัน',
   swingCd:'ดาบ • เว้นฟัน (วิ)',swing3Cd:'ดาบ • เว้นหลังจังหวะ 3 (วิ)',swingShCd:'ดาบ • เว้นฟันตอนยกโล่ (วิ)',heal3:'ดาบ • ฮีลจังหวะ 3',slamDmg:'กระโดดฟาดจากที่สูง • ดาเมจ',slamR:'กระโดดฟาด • รัศมี',slamCd:'กระโดดฟาด • เว้น (วิ)',
@@ -32,7 +32,11 @@ function meleeHit(p,ox,oy,range,dmg,arc,fn,impact){
   return n;
 }
 function mirrorPos(p,s){const c=Math.cos(p.ang),sn=Math.sin(p.ang);return {x:p.x+c*30-sn*55*s,y:p.y+sn*30+c*55*s};}
+// Sword Guard charge (user 2026-12-08): blocking FROST_GUARD.enh damage in one guard = next swing is a big wave (p.frEnh, snapshot)
+function frostGuardGain(p,n){if(p.pathIdx!==1||p.frEnh||!(n>0))return;p.fgAbs=(p.fgAbs||0)+n;
+  if(p.fgAbs>=FROST_GUARD.enh){p.fgAbs=0;p.frEnh=1;emit({k:'efx',z:'fgenh',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});}}
 function frostBasic(p,inp,dt,setCd){
+  if(!p.shieldOn)p.fgAbs=0;
   if(p.cryo>0||p.grT>0||p.slam)return;
   const ff=p.ffT>0;
   if(p.fmode===1){
@@ -48,8 +52,9 @@ function frostBasic(p,inp,dt,setCd){
   if(p.z>4){p.slam=true;p.vz=5;p.vx+=Math.cos(p.ang)*420;p.vy+=Math.sin(p.ang)*420;setCd('basic',FROSTV.slamCd);emit({k:'efx',z:'slamgo',x:p.x,y:p.y,h:p.z+1,id:p.id});return;}
   let ci=p.cmbT>0?(p.cmbN|0):0;if(p.ripT>0){ci=2;p.ripT=0;}
   const FV=FROSTF.v,D=[FROSTV.c1,FROSTV.c2,FROSTV.c3],R=FROSTV.meleeR;   // Frostforge (user 2026-12-07): own sword, faster swings + slash wave (no axe)
-  if(ci===2){p.slam3={t:FROST_SWING3_HIT,R,dm:D[2],ff};}
-  else p.frostCut={t:frostContactTime(ci,ff),range:R,dmg:D[ci],side:ci===1?-1:1};
+  const enh=!!p.frEnh;if(enh)p.frEnh=0;   // enhanced next attack (Sword Guard charge / Frost Lunge spin, user 2026-12-08) = big wave on this swing
+  if(ci===2){p.slam3={t:FROST_SWING3_HIT,R,dm:D[2],ff,enh};}
+  else p.frostCut={t:frostContactTime(ci,ff),range:R,dmg:D[ci],side:ci===1?-1:1,ci,enh};
   p.cmbN=(ci+1)%3;p.cmbT=1;p.swN=((p.swN|0)+1)%250;p.swC=ci;
   emit({k:'efx',z:'swing',x:p.x,y:p.y,h:p.z+1.1,a:Math.round(p.ang*100)/100,c:ci,ax:0,r:R,id:p.id,m:p.mirror>0?1:0});
   setCd('basic',(ci===2?FROSTV.swing3Cd:p.shieldOn?FROSTV.swingShCd:FROSTV.swingCd)*(ff?FV.spdK:1));
@@ -60,14 +65,14 @@ function frostCutTick(p,dt){
   if((q.t-=dt)>0)return;
   p.frostCut=null;
   meleeHit(p,p.x,p.y,q.range,q.dmg,1.0,null,{weapon:'frost',angle:p.ang+q.side*.72});
-  if(p.ffT>0)frostSlashWave(p,q.side);
+  if(p.ffT>0||q.enh)frostSlashWave(p,q.side,q.enh?2:q.ci);
   if(p.mirror>0)for(const s of [-1,1]){const m=mirrorPos(p,s);meleeHit(p,m.x,m.y,q.range,q.dmg*MIRROR.v.clone,1.0);}
 }
 // จังหวะ 3: ง้างแล้วฟาดลงพื้นตรงหน้า (ดาเมจออกหลังง้าง 0.32 วิ) + ระเบิดน้ำแข็ง
 function frostSlam3(p){
   const q=p.slam3;p.slam3=null;if(!q||!p.alive||p.downed)return;
   const n=meleeHit(p,p.x,p.y,q.R,q.dm,1.0,null,{weapon:'frost',angle:p.ang});
-  if(q.ff)frostSlashWave(p,0);
+  if(q.ff||q.enh)frostSlashWave(p,0,2);
   if(n>0)healT(p,p.mirror>0?(q.ff?MIRROR.v.healAxe:MIRROR.v.heal):(q.ff?FROSTF.v.heal3:FROSTV.heal3));
   if(p.mirror>0)for(const s of [-1,1]){const m=mirrorPos(p,s);meleeHit(p,m.x,m.y,q.R,q.dm*MIRROR.v.clone,1.0);}
   const fx=p.x+Math.cos(p.ang)*q.R*0.6,fy=p.y+Math.sin(p.ang)*q.R*0.6;
@@ -154,8 +159,9 @@ function groundH(x,y,z){
 // Frostforge slash wave (user 2026-12-07): every sword swing while the buff is on sends a flat ice crescent forward, through enemies
 // sd = swing side (1 / -1 sweeps, 0 = beat 3 chop, sent upright)
 PDEF.fswave={spd:1150,r:18,dmg:12,life:0.17,col:'#9fe0ff'};
-SPELLS.fswave={hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');}};
-function frostSlashWave(p,sd){const V=FROSTF.v;Object.assign(PDEF.fswave,{spd:V.wSpd,life:V.wRange/V.wSpd,dmg:V.wDmg});
-  const pr=shoot(p,'fswave',{sp:'fswave',dmg:V.wDmg,quiet:1,noImpact:1});if(!pr)return;pr.pierce=1;pr.hs=new Set();pr.h=p.z+1.0;pr.vh=0;pr.sd=sd;
+SPELLS.fswave={hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');if(pr.big)addSlow(t,1-FROSTF.v.w3Slow/100,FROSTF.v.w3SlowT);}};   // big wave (3rd hit / enhanced): slow
+// ci = combo hit 0/1/2: waves 15/15/30 (user 2026-12-08); hit 3 (or an enhanced swing) = big wave: wider, slows, own look (view j.bg)
+function frostSlashWave(p,sd,ci){const V=FROSTF.v,big=ci===2,dm=big?V.w3:V.wDmg;Object.assign(PDEF.fswave,{spd:V.wSpd,life:V.wRange/V.wSpd,dmg:dm});
+  const pr=shoot(p,'fswave',{sp:'fswave',dmg:dm,quiet:1,noImpact:1});if(!pr)return;pr.pierce=1;pr.hs=new Set();pr.h=p.z+1.0;pr.vh=0;pr.sd=sd;if(big){pr.big=1;pr.r=V.w3R;}
   const i=p.inp;if(!p.bot&&i&&Number.isFinite(i.ax)&&Number.isFinite(i.ah)){const dx=i.ax-pr.x,dy=i.ay-pr.y,dd=Math.hypot(dx,dy);   // fly to the crosshair point, pitch too (user 2026-12-08: was along the body facing, always flat)
     if(dd>20){pr.vx=dx/dd*V.wSpd;pr.vy=dy/dd*V.wSpd;pr.vh=clamp((i.ah-pr.h)/(dd/V.wSpd),-V.wSpd/30,V.wSpd/30);}}}

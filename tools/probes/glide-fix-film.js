@@ -30,15 +30,15 @@ else if(seg==='frost'){home();HL.aim(A0,-0.3);HL.step(20);cdz();
   HL.step(200);home();HL.aim(A0,-0.1);HL.step(10);cdz();
   {const c=Math.cos(A0),s=Math.sin(A0);film('perma_top',45,null,i=>{if(i===0)WD.camHook=cam=>{const fx=WD.tx(X0+c*250),fz=WD.tz(Y0+s*250);cam.position.set(fx-s*0.1,22,fz+0.1);cam.lookAt(fx,0,fz);};if(i===2)WD.castSlot(me,slot('permafrost'));if(i>10&&i<40)HL.aim(A0+(i-10)*0.06,0);});}}
   if(part!=='perma'){HL.step(300);home();HL.step(10);cdz();
-  const foe=WD.spawnBot(0,0,me.x+Math.cos(A0)*740,me.y+Math.sin(A0)*740);if(foe.ai)foe.ai.still=1;foe.inv=0;HL.step(10);foe.hp=foe.maxHp=1000;
+  const foe=WD.spawnBot(0,0,me.x+Math.cos(A0)*340,me.y+Math.sin(A0)*340);if(foe.ai)foe.ai.still=1;foe.inv=0;HL.step(10);foe.hp=foe.maxHp=1000;
   HL.aim(A0,0.05);HL.step(10);
   film('lunge_side',26,'side',i=>{if(i===2)WD.castSlot(me,slot('frostlunge'));});
   cdz();home();HL.aim(A0,0.05);HL.step(10);
   film('lunge_game',26,'game',i=>{if(i===2)WD.castSlot(me,slot('frostlunge'));});
   cdz();home();HL.aim(A0,0.05);HL.step(10);
-  {const c=Math.cos(A0),s=Math.sin(A0);film('lunge_end',30,null,i=>{if(i===0)WD.camHook=cam=>{const fx=WD.tx(X0+c*560),fz=WD.tz(Y0+s*560);cam.position.set(fx-s*16,6,fz+c*16);cam.lookAt(fx,1,fz);};if(i===2)WD.castSlot(me,slot('frostlunge'));});}
+  {const c=Math.cos(A0),s=Math.sin(A0);film('lunge_end',30,null,i=>{if(i===0)WD.camHook=cam=>{const fx=WD.tx(X0+c*200),fz=WD.tz(Y0+s*200);cam.position.set(fx-s*16,6,fz+c*16);cam.lookAt(fx,1,fz);};if(i===2)WD.castSlot(me,slot('frostlunge'));});}
   cdz();home();HL.aim(A0,0.05);HL.step(10);
-  {const c=Math.cos(A0),s=Math.sin(A0);film('lunge_slash',30,null,i=>{if(i===0)WD.camHook=cam=>{const fx=WD.tx(X0+c*760),fz=WD.tz(Y0+s*760);cam.position.set(fx-s*6+c*1.5,1.8,fz+c*6+s*1.5);cam.lookAt(fx,1.1,fz);};if(i===2)WD.castSlot(me,slot('frostlunge'));});}
+  {const c=Math.cos(A0),s=Math.sin(A0);film('lunge_slash',30,null,i=>{if(i===0)WD.camHook=cam=>{const fx=WD.tx(X0+c*320),fz=WD.tz(Y0+s*320);cam.position.set(fx-s*6+c*1.5,1.8,fz+c*6+s*1.5);cam.lookAt(fx,1.1,fz);};if(i===2)WD.castSlot(me,slot('frostlunge'));});}
   }}
 if(seg==='dj'){home();HL.aim(A0,0.05);HL.step(20);
   const jp=()=>{I.c.jp=(I.c.jp|0)+1;};

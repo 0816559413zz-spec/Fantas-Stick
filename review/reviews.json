@@ -5063,6 +5063,20 @@
    "links": [],
    "feedback": "",
    "reply": "คลิป review-vids/2026-12-08-fix/storm_aim"
+  },
+  {
+   "id": 242,
+   "title": "Frost ใหม่: ฟัน 15/15/20 คลื่นใหญ่ / กันแล้วชาร์จ / Lunge ขว้างดาบ / Glacier Wall",
+   "text": "ดาบ 15/15/20 • Frostforge คลื่น 15/15/30 จังหวะ 3 = คลื่นใหญ่ ช้า 30% 2 วิ • ยกดาบกัน 70% กันได้ 33 = ตีถัดไปคลื่นใหญ่ (ดาบเรือง) • Frost Lunge: ขว้างดาบตรงไปตามเล็ง 16 ม. ปัก แล้วพุ่งตาม หมุนฟัน r150 20 + ตีถัดไปคลื่นใหญ่ • Glacier Wall (แทน Glacier Rend): หนามน้ำแข็งโค้งห่าง 10 ม. ยาว 16 ม. 30 ดาเมจ ด้านในดันเข้า ด้านนอกดันออก อยู่ 4 วิ กันเดิน+กระสุน",
+   "kind": "Skill",
+   "who": "Frost",
+   "status": "wait",
+   "created": "2026-12-08T15:00:00",
+   "updated": "2026-12-08T15:00:00",
+   "imgs": [],
+   "links": [],
+   "feedback": "",
+   "reply": "คลิป review-vids/2026-12-08-fix/wall, lunge_side, lunge_game, lunge_end, forge_side"
   }
  ]
 }

@@ -144,6 +144,7 @@ function botPlay(p,dt,tg,c0){
       else if(rdy('permafrost')&&d>600)go('permafrost');
       else if(rdy('frostlunge')&&d<300&&d>110)go('frostlunge');
       else if(rdy('glacierrend')&&d<400&&d>100)go('glacierrend');
+      else if(rdy('glacierwall')&&d<260&&d>120)go('glacierwall');
     }
     ult(520);
     return;

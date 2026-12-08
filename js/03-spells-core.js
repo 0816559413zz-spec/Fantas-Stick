@@ -4,7 +4,7 @@ const SHIELD_OFF=true;
 const REGEN={wait:5,rate:15};
 // Frost right-click Sword Guard (user 2026-11-23): only class with a guard. Front half-circle, blocks `block` of each hit
 // into a guard worth `hp` damage (shieldE 0..100 = guard HP %), slow walk, can still attack. No time drain.
-const FROST_GUARD={block:0.6,hp:100};
+const FROST_GUARD={block:0.7,hp:100,enh:33};   // block 70% from the front (user 2026-12-08, was 60%) • blocking `enh` damage in one guard = next swing is a big wave (js/04 p.frEnh)
 const FROST_SWAP_T=1.3;   // Frost sword<->wand swap animation length (user 2026-11-25): host locks attacks/skills/dodge this long, js/34 plays the 3 beats
 const shieldAllowed=p=>!SHIELD_OFF||p.pathIdx===1;   // shields are off except Frost Sword Guard (user 2026-12-03: Light shield removed too)
 // =====================================================================
@@ -266,7 +266,7 @@ const PBASIC=[
     dsd:'พุ่ง (Shift): กดค้างชาร์จ (สูงสุด 4 วิ ห้ามขยับ ยิ่งชาร์จยิ่งย่อตัวต่ำ) ปล่อย = ระเบิดดันตัวพุ่ง 150-1100 อมตะระหว่างพุ่ง คูลดาวน์ 3 วิ',
     hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');if((t.spkN=(t.spkN|0)+1)>=PYV.sparkN){t.spkN=0;addBurn(t,1,pr.owner);}},
     tick:pyroBasic,dash:pyroDash,noShield:()=>true},   // no shield (user 2026-11-30)
-  {id:'b_frost',type:'icicle',n:'ดาบน้ำแข็ง / แท่งน้ำแข็ง',d:'กด V สลับโหมด • ประชิด: ดาบน้ำแข็งคอมโบ 10/10/15 ระยะ ~120 จังหวะ 3 ฮีล 10 เดินได้ระหว่างฟัน • ไกล: แท่งน้ำแข็ง 7 ดาเมจ ทุก 0.3 วิ ระยะ ~700 ช้าลง +10% (สูงสุด 30%) • อยู่สูงกว่า ~4 เมตร + ฟัน = กระโดดฟาดลงพื้น 30',
+  {id:'b_frost',type:'icicle',n:'ดาบน้ำแข็ง / แท่งน้ำแข็ง',d:'กด V สลับโหมด • ประชิด: ดาบน้ำแข็งคอมโบ 15/15/20 ระยะ ~120 จังหวะ 3 ฮีล 10 • คลิกขวาค้าง = ยกดาบกัน 70% ด้านหน้า กันได้ 33 ดาเมจ = ตีครั้งถัดไปเป็นคลื่นดาบใหญ่ เดินได้ระหว่างฟัน • ไกล: แท่งน้ำแข็ง 7 ดาเมจ ทุก 0.3 วิ ระยะ ~700 ช้าลง +10% (สูงสุด 30%) • อยู่สูงกว่า ~4 เมตร + ฟัน = กระโดดฟาดลงพื้น 30',
     shd:'การ์ดดาบ (คลิกขวาค้าง): ยกดาบขวางหน้า กันครึ่งวงหน้า ลดดาเมจ 60% เข้าการ์ด (รับได้ 100) เดินช้า ฟันได้ • เดิม: โล่อัศวินน้ำแข็ง: กันเฉพาะด้านหน้า 120° ยกได้นานกว่าปกติ 2 เท่า ฟันดาบระหว่างยกโล่ได้ (ช้าลง) • Parry = ฟันครั้งต่อไปใน 1.5 วิ เป็นจังหวะ 3 ทันที',dsd:'ไถลน้ำแข็ง (Shift) 5 วิ เร็ว +80% (ลื่น หยุดทันทีไม่ได้) ทิ้งทางน้ำแข็ง 4 วิ: ศัตรูเดินทับช้า +10% และลื่น เราเดินทับเร็ว +20% • คูลดาวน์ 6 วิหลังไถลจบ',
     front:true,frontA:Math.PI/2,aim3d:()=>true,shDrain:0,shieldSwing:true,
     hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');addFrostSlow(t,FROSTV.icicleSlow);},

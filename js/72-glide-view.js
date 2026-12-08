@@ -20,11 +20,14 @@ function fswGeo(){if(FSW_GEO)return FSW_GEO;const N=44,M=8,R=2.6,TL=0.45,P=[],U=
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.userData.keep=true;return FSW_GEO=g;}
 function fswaveMesh(o,j){const m=frostSlashGet();scene.remove(m);m.geometry=fswGeo();m.material.uniforms.uSeed.value=Math.random()*20;m.material.uniforms.uW.value=2.1;m.material.uniforms.uFade.value=0;
   const m2=frostSlashGet();scene.remove(m2);m2.geometry=fswGeo();m2.material.uniforms.uSeed.value=Math.random()*20;m2.material.uniforms.uW.value=1.2;m2.material.uniforms.uFade.value=0;m2.position.z=-0.12;m2.rotation.z=0.1;   // 2nd thin crescent, slightly rolled = a bit of depth (user 2026-12-08: thin, tapered, not flat 2D)
-  const sd=j?j.sd:1,P=new THREE.Group();P.add(m,m2);P.rotation.z=fswRoll(j)??(sd===0?0:sd*1.15);o.g.add(P);o.fileModel=P;o.halo.visible=false;o.fsw={m,m2,P,age:0,last:FIRE_U.time.value*1000};}
+  const sd=j?j.sd:1,P=new THREE.Group(),big=!!(j&&j.bg);P.add(m,m2);let m3=null;
+  if(big){m.material.uniforms.uW.value=3.0;m2.material.uniforms.uW.value=1.8;   // big wave (3rd hit / enhanced, user 2026-12-08): thicker + a wide soft aura crescent behind
+    m3=frostSlashGet();scene.remove(m3);m3.geometry=fswGeo();m3.material.uniforms.uSeed.value=Math.random()*20;m3.material.uniforms.uW.value=4.2;m3.material.uniforms.uFade.value=0;m3.position.z=-0.25;P.add(m3);}
+  P.rotation.z=fswRoll(j)??(sd===0?0:sd*1.15);o.g.add(P);o.fileModel=P;o.halo.visible=false;o.fsw={m,m2,m3,P,big,age:0,last:FIRE_U.time.value*1000};}
 function fswaveTick(o){const S=o.fsw;if(!S||!S.m)return;const now=FIRE_U.time.value*1000,dt=Math.min(.05,(now-S.last)/1000)||.016,V=FROSTF.v;S.last=now;S.age+=dt;
-  const L=V.wRange/V.wSpd,k=S.age/L;S.m.material.uniforms.uFade.value=Math.min(1,S.age/.03)*(k>0.75?Math.max(0,(1-k)/0.25):1);const sc=(0.45+0.55*Math.min(1,S.age/.06))*(1.55+0.25*Math.min(1,k));S.m.scale.set(sc,sc,sc);S.m2.scale.set(sc*0.9,sc*0.9,sc*0.85);   /* user 2026-12-08: shorter, more curved, a bit bigger (short tail is in fswGeo) */
+  const L=V.wRange/V.wSpd,k=S.age/L;S.m.material.uniforms.uFade.value=Math.min(1,S.age/.03)*(k>0.75?Math.max(0,(1-k)/0.25):1);const sc=(0.45+0.55*Math.min(1,S.age/.06))*(1.55+0.25*Math.min(1,k));const bk=S.big?1.45:1;S.m.scale.set(sc*bk,sc*bk,sc*bk);S.m2.scale.set(sc*0.9*bk,sc*0.9*bk,sc*0.85*bk);if(S.m3){S.m3.scale.set(sc*bk*1.12,sc*bk*1.12,sc*bk*1.3);S.m3.material.uniforms.uFade.value=S.m.material.uniforms.uFade.value*(0.45+0.15*Math.sin(now/45));}   /* user 2026-12-08: shorter, more curved, a bit bigger (short tail is in fswGeo) */
   S.m2.material.uniforms.uFade.value=S.m.material.uniforms.uFade.value*0.9;
-  if(Math.random()<0.9){S.m.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1);for(let i=0;i<2;i++)burst(q.x+rnd(-14,14),q.y+rnd(-14,14),i?'#9fdcff':'#ffffff',1,40,0.45,rnd(1.6,2.6),{h:q.h-GY(q.x,q.y)+rnd(-1,1),vh:[-0.3,0.4],g:0.4,drag:2});}}   // frost sparkles left along the way   // projectile group is scaled ~0.42 -> ~1.3 world (Glacier Rend: 1.75)
+  if(Math.random()<0.9){S.m.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1);for(let i=0;i<(S.big?5:2);i++)burst(q.x+rnd(-14,14),q.y+rnd(-14,14),i?'#9fdcff':'#ffffff',1,40,0.45,rnd(1.6,2.6),{h:q.h-GY(q.x,q.y)+rnd(-1,1),vh:[-0.3,0.4],g:0.4,drag:2});}}   // frost sparkles left along the way   // projectile group is scaled ~0.42 -> ~1.3 world (Glacier Rend: 1.75)
 // Wave roll = the owner's sword-tip motion at the strike (so the crescent lies on the swing line, user 2026-12-08). Projectile group: +z = travel
 //  (lookAt), x = up x z, y = z x x. Crescent chord (js/21 frostSlashGeo, tilt TL .45) is rotated onto the tip motion. null = no owner data.
 const _fwV=new THREE.Vector3();
@@ -36,6 +39,14 @@ function fswRoll(j){if(!j)return null;const X=tx(j.x),Z=tz(j.y);let best=null,bd
 // sword tip motion per frame (fswRoll) + Frostforge buffed-sword look (user 2026-12-08): ice crystals grow hilt -> tip on activation,
 //  glowing core along the blade, frost sparkles, pulsing tip glow • flags bit 8 of p.fr = buff on
 const FWB={n:7,grow:0.4};
+// Enhanced next swing (flags 64: Sword Guard charge / Lunge spin, user 2026-12-08): deep-blue glow along the blade + pulsing tip
+function fwEnhView(o,p,dt,now){const W=o.sword;if(!W)return;const on=!!(p.fr&&(p.fr[3]&64));let E=o.fwEnh;
+  if(!E){if(!on)return;const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:hdr('#4fb4ff',2.2),transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false});
+    const core=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.03,2.0,8),mat);core.position.y=-1.05;g.add(core);
+    const tip=new THREE.Sprite(glowMat('#7fd0ff',1));tip.position.y=-2.05;g.add(tip);W.add(g);E=o.fwEnh={g,core,tip,k:0};}
+  E.k=clamp(E.k+(on?dt*6:-dt*5),0,1);E.g.visible=E.k>0.01;if(!E.g.visible)return;const pl=0.7+0.3*Math.sin(now/90);
+  E.core.material.opacity=0.55*E.k*pl;E.core.scale.set(1+0.25*pl,1,1+0.25*pl);E.tip.scale.setScalar((0.9+0.4*pl)*E.k);
+  if(on&&Math.random()<dt*14){E.tip.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1);burst(q.x,q.y,'#9fdcff',1,30,0.4,1.6,{h:q.h-GY(q.x,q.y),vh:[0,0.6],g:0});}}
 function fwBuffView(o,p,dt,now){const W=o.sword;if(!W)return;
   if(W.parent&&W.parent.visible!==false){W.updateWorldMatrix(true,false);_fwV.set(0,-2.0,0).applyMatrix4(W.matrixWorld);
     if(o.swTipL){const d=_fwV.clone().sub(o.swTipL);if(d.lengthSq()>4e-4){o.swTipD=d;o.swTipT=performance.now();}}(o.swTipL||(o.swTipL=new THREE.Vector3())).copy(_fwV);}
@@ -60,7 +71,7 @@ globalThis.GLP=GLP;
 const _eb=u=>{const c=1.9;u=clamp(u,0,1);return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2);},_es=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};   // ease-out-back (overshoot), smoothstep
 // per player, after dashPose (js/35)
 function glideView(o,p,dt,now){
-  flgRibbonTick(o,dt);fwBuffView(o,p,dt,now);   // Lunge sword ribbon • Frostforge buffed sword + sword-tip motion (js/72)
+  flgRibbonTick(o,dt);fwBuffView(o,p,dt,now);fwEnhView(o,p,dt,now);   // Lunge sword ribbon • Frostforge buffed sword + sword-tip motion (js/72)
   earth2View(o,p,dt,now);   // Rock Ride pose + Rock Spikes (js/47-earth2-view)
   const G2=p.gl&&p.gl[0]>0&&p.gl[0]<3?p.gl:null,F=p.flg||null;
   if(G2){if(!o.glOn){o.glOn=1;o.glT=0;o.glFire=G2[0]===1;}o.glT+=dt;o.glOut=0;}
@@ -130,13 +141,13 @@ function flgPose(o,p,F,dt,now){const P=FLP,t=now/1000;
   if(ph===3){o.flgT=Math.max(0,P.endT-o.flgPT);if(!F&&o.flgPT>=P.endT){o.flgT=0;return;}}else o.flgT=P.endT;
   const T=o.flgPT,tr=Math.sin(t*41)*0.025;
   let lx,cy,tw,ax,az,lx2,lz,thL,knL,thR,knR,el,w=1;
-  if(ph===1){const e=_es(T/FLEX.wind);w=Math.min(1,T/0.04);   // gather: sink, twist the sword side back, guard up
-    lx=0.35*e;cy=P.crouch*e;tw=P.tw*e;ax=1.15*e;az=0.3;lx2=-1.4*e;lz=-0.35*e;thL=-0.75*e;knL=1.15*e;thR=0.45*e;knR=0.4*e;el=1.8*e;}
-  else if(ph===2){const e=_eb(T/0.04);   // lunge: drop further forward, back leg straight, hold with tremble
-    lx=lerp(0.35,P.lean,e)+tr;cy=P.crouch+0.04;tw=P.tw;ax=1.2+tr;az=0.3;lx2=-1.4;lz=-0.35;thL=-1.0;knL=1.05;thR=0.85;knR=0.08;el=1.8;}
+  if(ph===1){const e=_eb(T/0.06),r=_es((T-0.08)/0.1);w=Math.min(1,T/0.03);   // throw (user 2026-12-08): arm snaps forward, then both hands reach for the sword, body leans down
+    lx=0.25*e+0.3*r;cy=0.12*e+0.14*r;tw=-0.25*e;ax=-1.55*e;az=0.1;lx2=-1.3*r;lz=-0.1;thL=-0.4*e-0.35*r;knL=0.6*e+0.45*r;thR=0.3*e+0.3*r;knR=0.25;el=0.15;}
+  else if(ph===2){const e=_eb(T/0.04);   // pull: flat dive toward the sword, both arms reaching forward, legs trailing
+    lx=lerp(0.55,P.lean+0.35,e)+tr;cy=0.22;tw=0;ax=-1.6+tr;az=0.12;lx2=-1.5;lz=-0.12;thL=-0.2;knL=0.5;thR=0.95;knR=0.15;el=0.15;}
   else{const u1=clamp(T/P.whip,0,1),e=_eb(u1),hold=T<P.whip+P.stop,s=_es((T-P.whip-P.stop)/(P.endT-P.whip-P.stop));   // whip round, hit-stop, settle
     w=1-_es((T-P.whip-P.stop)/(P.endT-P.whip-P.stop)*1.1-0.1);
-    tw=lerp(P.tw,-0.6,e);ax=lerp(1.2,-1.45,e);az=lerp(0.3,-0.15,e);lx=lerp(P.lean,0.3,e);cy=lerp(P.crouch,0.2,e);lx2=lerp(-1.4,0.75,e);lz=lerp(-0.35,0.55,e);
+    tw=lerp(0,-Math.PI*2,e);ax=lerp(-1.6,-0.2,e);az=lerp(0.1,1.35,e);lx=lerp(P.lean,0.25,e);cy=lerp(0.22,0.25,e);lx2=lerp(-1.5,0.4,e);lz=lerp(-0.12,0.9,e);   // spin slash: one full turn, sword arm out to the side
     thL=-0.65;knL=0.95;thR=0.5;knR=0.25;el=lerp(1.8,0.3,e);
     if(!hold){tw=lerp(tw,0,s);ax=lerp(ax,0,s);lx=lerp(lx,0,s);cy=lerp(cy,0,s);lx2=lerp(lx2,0,s);thL=lerp(thL,0,s);knL=lerp(knL,0.2,s);thR=lerp(thR,0,s);}}
   const R=o.armR.rotation,L=o.armL.rotation;
@@ -144,18 +155,29 @@ function flgPose(o,p,F,dt,now){const P=FLP,t=now/1000;
   o.b.rotation.x=lerp(o.b.rotation.x,lx,w);o.b.rotation.y=lerp(o.b.rotation.y,tw,w);o.b.position.y-=cy*w;
   if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,thR,w);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,thL,w);o.legs[0].rotation.z*=1-w;o.legs[1].rotation.z*=1-w;}
   o.glP={kr:knR*w,kl:knL*w,el:el*w,er:0.2*w};
-  flgSwordLine(o,!!F&&(F[0]===2||F[0]===3));   // the end slash = the blade's own sweep (exactly where the sword swings, user 2026-12-08)
+  flgThrownSword(o,p,F);flgSwordLine(o,!!F&&F[0]===3);   // the end slash = the blade's own sweep (exactly where the sword swings, user 2026-12-08)
   if(F&&F[0]===2){o.g.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1),a=F[1]/100,gh=q.h-GY(q.x,q.y);
     for(let i=0;i<3;i++)burst(q.x-Math.cos(a)*10+rnd(-8,8),q.y-Math.sin(a)*10+rnd(-8,8),i?'#bfeaff':'#ffffff',1,180,0.35,rnd(1.6,2.6),{h:gh+rnd(0.2,1.6),a:a+Math.PI,spread:0.3,vh:[-0.3,0.3],g:0,drag:2});}}
 const FLEX={wind:0.06};
+// Thrown sword (user 2026-12-08): a copy of the sword flies point first in a straight line (no spin) to the snapshot target, sticks there;
+//  the hand sword is hidden until the spin slash (ph 3)
+const _flQ=new THREE.Quaternion(),_flY=new THREE.Vector3(0,-1,0),_flD=new THREE.Vector3(),_flA=new THREE.Vector3(),_flS=new THREE.Vector3();
+function flgThrownSword(o,p,F){const W=o.sword;if(!W)return;const on=!!F&&F[0]<3&&F.length>4;let C=o.flgSw;
+  if(!on){if(C)C.visible=false;if(o.flgHid){W.visible=true;o.flgHid=0;}return;}
+  if(!C){C=o.flgSw=W.clone(true);scene.add(C);}
+  if(o.flgPh===1&&o.flgPT<0.001||!C.visible){W.updateWorldMatrix(true,false);W.getWorldPosition(_flA);W.getWorldScale(_flS);o.flgS0=_flA.clone();o.flgSc=_flS.x;o.flgT0=performance.now();}
+  C.visible=true;W.visible=false;o.flgHid=1;C.scale.setScalar(o.flgSc||1);
+  const T=new THREE.Vector3(tx(F[2]),GY(F[2],F[3])+F[4]/10,tz(F[3]));_flD.copy(T).sub(o.flgS0);const L=_flD.length()||1;_flD.divideScalar(L);
+  const tt=L*20/FLUNGE.v.throwSp,u=clamp((performance.now()-o.flgT0)/1000/Math.max(0.01,tt),0,1),blade=2.0*(o.flgSc||1);
+  C.quaternion.copy(_flQ.setFromUnitVectors(_flY,_flD));C.position.copy(o.flgS0).lerp(T,u).addScaledVector(_flD,-blade*0.85);}
 // Lunge end slash (user 2026-12-08: the end slash was not visible): the same crescent as the Glacier Rend / Frostforge wave (normal-blend
 //  blue + white edge, reads on the white floor), lying flat around the arrival point, sweeping and fading in ~0.45 s • tick: js/21 updateZV
 const FLGS=[],FLGS_K={life:0.42,R:3.2,draw:0.11};
-function flgEndSlash(x,y,H,a,tilt){const m=frostSlashGet();const u=m.material.uniforms;u.uSeed.value=Math.random()*20;u.uW.value=1.9;u.uFade.value=1;u.uRev.value=0;
-  m.position.set(tx(x),GY(x,y)+(H||0)+1.0,tz(y));m.rotation.order='YXZ';m.rotation.set(tilt||0,Math.atan2(Math.cos(a),Math.sin(a)),0.45-Math.PI/2);FLGS.push({m,age:0,y0:m.rotation.y});}
+function flgEndSlash(x,y,H,a,tilt,sp){const m=frostSlashGet();const u=m.material.uniforms;u.uSeed.value=Math.random()*20;u.uW.value=1.9;u.uFade.value=1;u.uRev.value=0;
+  m.position.set(tx(x),GY(x,y)+(H||0)+1.0,tz(y));m.rotation.order='YXZ';m.rotation.set(tilt||0,Math.atan2(Math.cos(a),Math.sin(a)),0.45-Math.PI/2);FLGS.push({m,age:0,y0:m.rotation.y,sp:sp||0});}
 function flgSlashTick(dt){for(let i=FLGS.length-1;i>=0;i--){const S=FLGS[i];S.age+=dt;const k=S.age/FLGS_K.life;
   if(k>=1){S.m.rotation.set(0,0,0);S.m.scale.setScalar(1);frostSlashPut(S.m);FLGS.splice(i,1);continue;}
-  const e=1-Math.pow(1-Math.min(1,S.age/FLGS_K.draw),3);S.m.scale.set(FLGS_K.R,FLGS_K.R,FLGS_K.R*0.6);S.m.rotation.y=S.y0+0.35*(e-0.5);
+  const e=1-Math.pow(1-Math.min(1,S.age/FLGS_K.draw),3);S.m.scale.set(FLGS_K.R,FLGS_K.R,FLGS_K.R*0.6);S.m.rotation.y=S.sp?S.y0+S.sp*S.age:S.y0+0.35*(e-0.5);
   const U=S.m.material.uniforms;U.uRev.value=e;U.uFade.value=k>0.55?(1-k)/0.45:1;}}   // the arc is drawn from one end like a sword swing, then fades
 // Lunge: glowing lines left by the sword tip + mid-blade while lunging (user 2026-12-08: glow line following the sword along the way)
 //  2026-12-08 round 3: the additive trails vanished on the white floor -> own ribbon (normal blending, deep blue edge + white core) swept by the blade
@@ -192,7 +214,7 @@ function flgWeapon(o,p,P){const F=p.flg;if(!F&&!(o.flgT>0))return null;
 function drawGlHud(x,y,A){if(A&&(A[0]===3||A[0]===-1))return drawRrHud(x,y,A);if(!A||A[0]===2)return;const k=clamp((A[2]||0)/10/FDASH.v.g,0,1),on=A[0]===1;
   cx.save();cx.globalAlpha=on?1:0.75;hudArc(x,y,k,k<FDASH.v.min/FDASH.v.g?'#ff5a4a':on?'#ffb347':'#ffd8a0');cx.restore();}
 // events (js/25 efxFX)
-const GL_EV=new Set(['glon','gloff','flgwind','flggo','flghit','flgend']);
+const GL_EV=new Set(['glon','gloff','flgwind','flggo','flghit','flgend','fgenh']);
 function glEfx(ev){if(!GL_EV.has(ev.z))return false;const x=ev.x,y=ev.y,H=ev.h||0,me=myPos(),near=!me||Math.hypot(x-me.x,y-me.y)<1000,mine=ev.id===NET.myId;
   switch(ev.z){
     case 'glon':if(ev.n===1){burst(x,y,'#ff8a2a',14,220,0.4,2.6,{h:H+0.3,vh:[1,4],g:3});if(near)snd('whoosh',{x,y,vol:0.7});}
@@ -201,6 +223,7 @@ function glEfx(ev){if(!GL_EV.has(ev.z))return false;const x=ev.x,y=ev.y,H=ev.h||
     case 'flgwind':burst(x,y,'#bfeaff',6,60,0.3,1.6,{h:H+1,vh:[0,1],g:0});if(near)snd('parry',{x,y,vol:0.35});break;
     case 'flggo':burst(x,y,'#ffffff',10,180,0.3,2,{h:H+0.6,vh:[0.5,2],g:2});ring(x,y,'#9fe0ff',30,0.25,H+0.1);if(near)snd('whoosh',{x,y,vol:0.8});if(mine)shake(0.25);break;
     case 'flghit':burst(x,y,'#dff4ff',12,220,0.35,2.4,{h:H,vh:[-1,3],g:4,hit:1});FX.flashSprite(x,y,H,'#cfefff',.16,1.6,.07,1.4);if(near)snd('impact',{x,y,vol:0.55});if(mine)shake(0.35);break;
-    case 'flgend':burst(x,y,'#bfeaff',10,200,0.35,2.2,{h:H+0.8,vh:[0.5,3],g:4});if(near)snd('swing',{x,y,vol:0.7});
+    case 'fgenh':burst(x,y,'#7fd0ff',16,180,0.45,2.4,{h:H+1.2,vh:[0.5,2.5],g:1});FX.flashSprite(x,y,H+1.2,'#9fdcff',.2,1.8,.08,1.2);if(near)snd('parry',{x,y,vol:0.6});break;   // Sword Guard charged: next swing = big wave
+    case 'flgend':burst(x,y,'#bfeaff',16,260,0.35,2.2,{h:H+1,vh:[0,2],g:2});for(let i=0;i<3;i++)flgEndSlash(x,y,H,(ev.a||0)+i*2.094,0,-14);if(near)snd('swing',{x,y,vol:0.8});if(mine)shake(0.3);   // spin slash: 3 crescents sweeping one turn round us
       break;}
   return true;}
