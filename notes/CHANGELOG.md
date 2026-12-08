@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-08 (test branch, work in progress) — Big Frostforge wave: now an upright crescent facing you, with sparks that stay along its path and fade. Still being tuned.
 - 2026-12-08 (test branch) — Frost round 5: the big Frostforge wave is upright again but shorter, so you see the whole wave above the floor, with a stronger aura and sparks along its edge and tail. Glacier Wall is taller (up to 8 m) and its impact frame is quicker.
 - 2026-12-08 (test branch) — Frost round 4: the big Frostforge wave lies almost flat so you see the whole curve, also when you aim up. Glacier Wall is farther from you (side 140, front 200) and thick with no gaps.
 - 2026-12-08 (test branch) — Frost round 3: Glacier Wall is smaller (up to 6 m) and curves round you from your right side, with a big slash, an impact frame and a flash racing to the far end; new hand-drawn-style ice. Frost Lunge throws farther (~20 m), moves slower and spins twice with a longer glowing blade. Normal Frostforge waves are slower; the big wave is curvier, shorter and teal with an aura. The Sword Guard charge effect now shows.

@@ -1060,8 +1060,8 @@ ARSV:6 arsReady:7 arsBuild:8 arsView:34 arsFx:42
 ## js/72-dash-pose.js (314) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 DJS:207 _djQ:210 _djQ2:210 _djV:210 _djAx:210 djTurn:211 djOrient:212 djUnspin:215 djStyle:216 dashPose:253 _zpP:294 zapMix:295 dpApply:304
 
-## js/72-glide-view.js (300) — Views for js/09-glide (user 2026-12-07): Fire Dash + Permafrost flight pose and trails, F…
-GLVW:12 FSWB:15 _fwsV:16 FSW_GEO:17 FSW_GEOB:18 fswGeo:19 fswaveMesh:24 fswaveTick:32 _fwV:40 fswRoll:41 FWB:48 fwEnhView:50 fwBuffView:57 PF_PITCH:75 GLP:76 _eb:78 _es:78 glideView:80 glPose:105 GLTR_N:133 glTrail:134 FLP:143 flgPose:145 FLEX:168 FLSR:171 flgSpinMesh:172 flgSpinRing:180 flgSwordAura:192 _flQ:200 _flY:200 _flD:200 _flA:200 _flS:200 flgThrownSword:201 FLGS:211 FLGS_K:211 flgEndSlash:212 flgSlashTick:214 FLGR:220 flgSwordLine:221 flgRibbon:224 flgRibbonTick:231 FDLF:238 fdLimbFx:239 flgWeapon:245 FWSL:252 fwsPose:253 FWRUN:262 FWSA:262 FWSA_K:262 fwallFx:263 fwSlashArcTick:269 fwRunTick:276 drawGlHud:283 GL_EV:286 glEfx:287
+## js/72-glide-view.js (302) — Views for js/09-glide (user 2026-12-07): Fire Dash + Permafrost flight pose and trails, F…
+GLVW:12 FSWB:15 _fwsV:16 FSW_GEO:17 FSW_GEOB:18 fswGeo:19 fswaveMesh:24 fswaveTick:33 _fwV:42 fswRoll:43 FWB:50 fwEnhView:52 fwBuffView:59 PF_PITCH:77 GLP:78 _eb:80 _es:80 glideView:82 glPose:107 GLTR_N:135 glTrail:136 FLP:145 flgPose:147 FLEX:170 FLSR:173 flgSpinMesh:174 flgSpinRing:182 flgSwordAura:194 _flQ:202 _flY:202 _flD:202 _flA:202 _flS:202 flgThrownSword:203 FLGS:213 FLGS_K:213 flgEndSlash:214 flgSlashTick:216 FLGR:222 flgSwordLine:223 flgRibbon:226 flgRibbonTick:233 FDLF:240 fdLimbFx:241 flgWeapon:247 FWSL:254 fwsPose:255 FWRUN:264 FWSA:264 FWSA_K:264 fwallFx:265 fwSlashArcTick:271 fwRunTick:278 drawGlHud:285 GL_EV:288 glEfx:289
 
 ## js/72-loco.js (155) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
@@ -1152,4 +1152,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44231 lines)
+(141 files, 44233 lines)

@@ -12,13 +12,13 @@ Object.assign(PCOL,{fswave:'#9fe0ff'});
 const GLVW={v1:new THREE.Vector3(),fire:['#ffd27a','#ff8a2a','#ff5a1a','#ffb347']};
 // Frostforge slash wave (user 2026-12-08): the Glacier Rend wave (js/21 frostSlashGet: thin crescent edge + streaky tail), smaller • sd 0 = chop (upright), +-1 = side sweeps (laid flat-ish)
 // Frostforge wave crescent (user 2026-12-08): own shape = deeper bow, short tail, so it reads curved (the shared slash squashed in z looked straight)
-const FSWB={ys:0.42,spark:5};   // big wave (user 2026-12-08): upright chop squashed to `ys` height so the whole curve shows above the floor at normal aim • spark = tail sparks per frame
+const FSWB={ys:0.42,spark:9,trail:2};   // big wave (user 2026-12-08): upright chop squashed to `ys` height so the whole curve shows above the floor at normal aim • spark = tail sparks per frame
 const _fwsV=new THREE.Vector3();
 let FSW_GEO=null;
 let FSW_GEOB=null;
-function fswGeo(big){if(big?FSW_GEOB:FSW_GEO)return big?FSW_GEOB:FSW_GEO;const N=44,M=8,R=big?2.0:2.6,TL=0.45,P=[],U=[],I=[],TH=big?1.62:1.35,FZ=big?1.4:1.05,TLL=big?0.75:1.2;   // big: deeper bow + shorter (user 2026-12-08)
+function fswGeo(big){if(big?FSW_GEOB:FSW_GEO)return big?FSW_GEOB:FSW_GEO;const N=44,M=8,R=big?2.0:2.6,TL=0.45,P=[],U=[],I=[],TH=big?1.5:1.35,FZ=big?0.6:1.05,TLL=big?0.6:1.2;   // big: deeper bow + shorter (user 2026-12-08)
   for(let a=0;a<=N;a++){const u=a/N*2-1,th=u*TH,r=R*Math.sin(th),fz=R*(Math.cos(th)-1)*FZ,tl=TLL*(0.25+0.75*(1-u*u));
-    for(let b=0;b<=M;b++){const v=b/M;P.push(Math.sin(TL)*r,Math.cos(TL)*r,fz-tl*v);U.push(u,v);}}
+    for(let b=0;b<=M;b++){const v=b/M;if(big)P.push(fz,r,-tl*v);else P.push(Math.sin(TL)*r,Math.cos(TL)*r,fz-tl*v);U.push(u,v);}}   /* big: chord straight up, curve bows sideways (faces the shooter), tail straight back */
   for(let a=0;a<N;a++)for(let b=0;b<M;b++){const q=a*(M+1)+b,r=q+M+1;I.push(q,r,q+1,r,r+1,q+1);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.userData.keep=true;return big?FSW_GEOB=g:FSW_GEO=g;}
 function fswaveMesh(o,j){const m=frostSlashGet();scene.remove(m);m.geometry=fswGeo();m.material.uniforms.uSeed.value=Math.random()*20;m.material.uniforms.uW.value=2.1;m.material.uniforms.uFade.value=0;
@@ -26,14 +26,16 @@ function fswaveMesh(o,j){const m=frostSlashGet();scene.remove(m);m.geometry=fswG
   const sd=j?j.sd:1,P=new THREE.Group(),big=!!(j&&j.bg);P.add(m,m2);let m3=null;
   if(big){m.geometry=m2.geometry=fswGeo(1);for(const q of [m,m2]){q.material.uniforms.uC1.value.set(0.0,0.42,0.55);q.material.uniforms.uC2.value.set(0.15,0.9,0.85);}m.material.uniforms.uW.value=3.0;m2.material.uniforms.uW.value=1.8;   // teal = different from the normal blue waves (user 2026-12-08)
       // big wave (3rd hit / enhanced, user 2026-12-08): thicker + a wide soft aura crescent behind
-    m3=frostSlashGet();scene.remove(m3);m3.geometry=fswGeo(1);m3.material.uniforms.uC1.value.set(0.1,0.75,0.8);m3.material.uniforms.uC2.value.set(0.5,1.0,0.95);m3.material.uniforms.uSeed.value=Math.random()*20;m3.material.uniforms.uW.value=4.2;m3.material.uniforms.uFade.value=0;m3.position.z=-0.25;P.add(m3);
-    const gl=new THREE.Sprite(glowMat('#3fe6d0',1.6));gl.scale.set(3.2,7,1);gl.position.z=-0.4;P.add(gl);o.fswGl=gl;}   // + soft blue glow behind it (user 2026-12-08: the big wave did not read)
-  P.rotation.z=big?0:fswRoll(j)??(sd===0?0:sd*1.15);if(big)P.scale.y=FSWB.ys;o.g.add(P);   /* big wave: upright, short (user 2026-12-08) */o.fileModel=P;o.halo.visible=false;o.fsw={m,m2,m3,P,big,age:0,last:FIRE_U.time.value*1000};}
+    m3=frostSlashGet();scene.remove(m3);m3.geometry=fswGeo(1);m3.material.uniforms.uC1.value.set(0.1,0.75,0.8);m3.material.uniforms.uC2.value.set(0.5,1.0,0.95);m3.material.uniforms.uSeed.value=Math.random()*20;m3.material.uniforms.uW.value=5.5;m3.material.uniforms.uFade.value=0;m3.position.z=-0.25;P.add(m3);
+    const gl=new THREE.Sprite(glowMat('#3fe6d0',2.0));gl.scale.set(4.2,9,1);gl.position.z=-0.4;P.add(gl);o.fswGl=gl;}   // + soft blue glow behind it (user 2026-12-08: the big wave did not read)
+  if(big)P.scale.y=FSWB.ys;   /* big wave: vertical crescent facing the shooter (fswGeo(1)), squashed short so it stays above the floor (user 2026-12-08) */
+  P.rotation.z=big?0:fswRoll(j)??(sd===0?0:sd*1.15);o.g.add(P);o.fileModel=P;o.halo.visible=false;o.fsw={m,m2,m3,P,big,age:0,last:FIRE_U.time.value*1000};}
 function fswaveTick(o){const S=o.fsw;if(!S||!S.m)return;const now=FIRE_U.time.value*1000,dt=Math.min(.05,(now-S.last)/1000)||.016,V=FROSTF.v;S.last=now;S.age+=dt;
-  const L=V.wRange/(S.big?V.wSpd:V.wSpd*V.wSpdN),k=S.age/L;S.m.material.uniforms.uFade.value=Math.min(1,S.age/.03)*(k>0.75?Math.max(0,(1-k)/0.25):1);const sc=(0.45+0.55*Math.min(1,S.age/.06))*(1.55+0.25*Math.min(1,k));const bk=S.big?1.85:1;S.m.scale.set(sc*bk,sc*bk,sc*bk);S.m2.scale.set(sc*0.9*bk,sc*0.9*bk,sc*0.85*bk);if(S.m3){S.m3.scale.set(sc*bk*1.12,sc*bk*1.12,sc*bk*1.3);S.m3.material.uniforms.uFade.value=S.m.material.uniforms.uFade.value*(0.6+0.25*Math.sin(now/40));}   /* user 2026-12-08: shorter, more curved, a bit bigger (short tail is in fswGeo) */
+  const L=V.wRange/(S.big?V.wSpd:V.wSpd*V.wSpdN),k=S.age/L;S.m.material.uniforms.uFade.value=Math.min(1,S.age/.03)*(k>0.75?Math.max(0,(1-k)/0.25):1);const sc=(0.45+0.55*Math.min(1,S.age/.06))*(1.55+0.25*Math.min(1,k));const bk=S.big?1.05:1;S.m.scale.set(sc*bk,sc*bk,sc*bk);S.m2.scale.set(sc*0.9*bk,sc*0.9*bk,sc*0.85*bk);if(S.m3){S.m3.scale.set(sc*bk*1.12,sc*bk*1.12,sc*bk*1.3);S.m3.material.uniforms.uFade.value=S.m.material.uniforms.uFade.value*(0.75+0.25*Math.sin(now/40));}   /* user 2026-12-08: shorter, more curved, a bit bigger (short tail is in fswGeo) */
   S.m2.material.uniforms.uFade.value=S.m.material.uniforms.uFade.value*0.9;
   if(S.big&&S.m.material.uniforms.uFade.value>0.1){const pa=S.m.geometry.attributes.position;for(let i=0;i<FSWB.spark;i++){const ia=((Math.random()*45)|0)*9+((Math.random()*5)|0);_fwsV.fromBufferAttribute(pa,ia);S.m.localToWorld(_fwsV);const q=simOf(_fwsV);   /* sparks off the edge + tail, left behind */
-    PARTS.push({x:q.x,y:q.y,h:q.h,vx:rnd(-30,30),vy:rnd(-30,30),vh:rnd(-0.2,0.6),life:rnd(0.35,0.7),max:0.7,col:i%3?'#8ff6e6':'#ffffff',size:rnd(1.6,2.8),g:-0.3,drag:2});}}
+    PARTS.push({x:q.x,y:q.y,h:q.h,vx:rnd(-12,12),vy:rnd(-12,12),vh:rnd(-0.1,0.3),life:rnd(0.6,1.1),max:1.1,col:i%3?'#8ff6e6':'#ffffff',size:rnd(1.6,3),g:-0.1,drag:4});}   /* stay behind along the path and fade */
+    for(let i=0;i<FSWB.trail;i++){S.m.getWorldPosition(_fwsV);const q=simOf(_fwsV);PARTS.push({x:q.x+rnd(-10,10),y:q.y+rnd(-10,10),h:q.h+rnd(-1.2,1.2)*FSWB.ys*2,vx:0,vy:0,vh:0,life:rnd(0.7,1.2),max:1.2,col:'#bffaf0',size:rnd(2,3.4),g:0,drag:4});}}
   if(Math.random()<0.9){S.m.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1);for(let i=0;i<(S.big?8:2);i++)burst(q.x+rnd(-14,14),q.y+rnd(-14,14),i?(S.big?'#7ff0e0':'#9fdcff'):'#ffffff',1,40,0.45,rnd(1.6,2.6),{h:q.h-GY(q.x,q.y)+rnd(-1,1),vh:[-0.3,0.4],g:0.4,drag:2});}}   // frost sparkles left along the way   // projectile group is scaled ~0.42 -> ~1.3 world (Glacier Rend: 1.75)
 // Wave roll = the owner's sword-tip motion at the strike (so the crescent lies on the swing line, user 2026-12-08). Projectile group: +z = travel
 //  (lookAt), x = up x z, y = z x x. Crescent chord (js/21 frostSlashGeo, tilt TL .45) is rotated onto the tip motion. null = no owner data.
