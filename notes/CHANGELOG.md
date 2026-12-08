@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-08 (test branch) — Frost round 2: the big Frostforge wave is much bigger and glows; Frost Lunge spins once with a slash trail at the sword tip; Glacier Wall is now a huge curved wall of ice spikes that starts beside you on the right, wraps round the front and gets taller toward the middle (up to ~10 m).
 - 2026-12-08 (test branch) — Frost rework: stronger sword combo; Frostforge's 3rd wave is a big slowing wave; blocking with the sword charges a big wave; Frost Lunge throws the sword and pulls you to it with a spin slash; new Glacier Wall (curved ice-spike wall that pushes enemies) replaces Glacier Rend.
 - 2026-12-08 (test branch) — Storm Aim Mode: left click now fires the laser (was right click).
 - 2026-12-08 (test branch) — Frost Lunge is shorter (~16 m). Permafrost is faster, stops when you press it again, pulls the camera back, and its ice path blocks enemy shots from below. Frostforge waves fly where you aim, also up and down.

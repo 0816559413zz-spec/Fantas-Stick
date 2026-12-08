@@ -66,8 +66,8 @@ PYV:3 pyroBigBoom:10 pyroBall:16
 §17 Pyro TDM (user 2026-12-08, notes/pyro-tdm.md)
 PBR:20 PMET:21 pyroBreathTick:22 pyroTdmReset:33 pyroBreathEnd:34 pyroMeteor:35 pyroMetBoom:45 pyroMetTick:49 pyroBasic:56 PHEAT:79 PHEAT_ON:80 pyroHeatLv:81 pyroHeatGain:82 pyroHeatTick:83 pyroHeatDmg:84 pyroHeatSpd:85 pyroDash:88 pyroPathEnd:108 updateFirePaths:113 pyroKindleVolley:137 pyroKindleCurve:140 KINDLE:142 DRAGONF:144 dragonfallDive:153 dragonfallTick:154 dragonfallBoom:170 RINGE:175 BLAZEF:182 SNAP:184 COLOS:191 pyroNova:194 pyroSnap:199 colossusTick:212 updateERings:231
 
-## js/07-frost-spells.js (54) — สายน้ำแข็ง — ความเย็น: สะสม 3 ชั้น = แข็ง • ปิดจบด้วยหอกน้ำแข็ง (ยิ่งเย็นยิ่งแรง ถ้าแข็ง …
-FROSTF:4 GREND:6 frostGlacier:11 FWALL:19 fwallTick:25 fwallBuild:27 PERMA:35 CRYO:38 FAURA:45 MIRROR:47 mirrorStart:50
+## js/07-frost-spells.js (59) — สายน้ำแข็ง — ความเย็น: สะสม 3 ชั้น = แข็ง • ปิดจบด้วยหอกน้ำแข็ง (ยิ่งเย็นยิ่งแรง ถ้าแข็ง …
+FROSTF:4 GREND:6 frostGlacier:11 FWALL:20 fwallTick:26 fwallH:29 fwallBuild:30 PERMA:40 CRYO:43 FAURA:50 MIRROR:52 mirrorStart:55
 
 ## js/08-storm.js (346) — 
 STORMV:6 stGain:10 stSpend:11 stormCone:13 stormLineFoes:18 stormBasic:22 stormTri:56 stormClawStrike:64 stormDash:69 stormDashTick:82 stormShieldBlast:99 stormTick:108 TLINE:127 stormLine:129
@@ -397,12 +397,12 @@ ANIM_ALT:49 makeAnimator:50 animResolve:55 animPlay:56 _animN:66 animLod:67 anim
 §262 VFX จากไฟล์ (รายละเอียดฝั่งคนทำอยู่ใน guides/ASSETS.md)
 VFXL:268 FLIPL:268 FLIPS:268 prefetchFx:269 playVfx:270 vfxSeq:316 flipTex:321 playFlip:329 fileFx:344 zoneFx:351 clearVfx:352 updateVfx:353
 
-## js/23-props-bld-view.js (293) — prop ฝั่งแสดงผล
+## js/23-props-bld-view.js (298) — prop ฝั่งแสดงผล
 PROP_BATCH_TYPES:2 PROPV:3 propFallback:5 farCull:34 PROP_BATCH_SRC:35 _propMatrix:35 propBatchSource:36 propBatchMesh:51 propBatchWrite:58 propBatchAdd:62 propBatchRemove:74 syncProps:79
 §122 flying debris (city towers / props): chunks fall, bounce, then rest a…
-CHARM:124 DEBRIS:124 _bldIce:125 charMat:126 bldIceMat:130 updateDebris:132 debrisDrop:147 debrisCap:149 clearDebris:150 drawPropHint:151 FWV:161 fwallPostView:162 fwallPostTick:169 syncWalls:174
-§194 ของบังในแผนที่ไฟล์ที่พังได้ ฝั่งแสดงผล (สถานะจาก BRK[].st — host js/1…
-BRKV:197 BRK_COL:197 brkSetup:198 BRK_CM:217 brkCrackMat:218 brkClip:234 brkYc:249 brkStump:251 brkSync:261 BRK_ZERO:282 brkFall:284
+CHARM:124 DEBRIS:124 _bldIce:125 charMat:126 bldIceMat:130 updateDebris:132 debrisDrop:147 debrisCap:149 clearDebris:150 drawPropHint:151 FWV:162 fwallPostView:163 fwallPostTick:174 syncWalls:179
+§199 ของบังในแผนที่ไฟล์ที่พังได้ ฝั่งแสดงผล (สถานะจาก BRK[].st — host js/1…
+BRKV:202 BRK_COL:202 brkSetup:203 BRK_CM:222 brkCrackMat:223 brkClip:239 brkYc:254 brkStump:256 brkSync:266 BRK_ZERO:287 brkFall:289
 
 ## js/24-minions-view.js (68) — สัตว์เวท: โมเดลโปร่งแสง + ซิงก์จาก snapshot (MN)
 MM3:2 makeMinion:3 syncMins:36 drawMinBars:58
@@ -1060,8 +1060,8 @@ ARSV:6 arsReady:7 arsBuild:8 arsView:34 arsFx:42
 ## js/72-dash-pose.js (314) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 DJS:207 _djQ:210 _djQ2:210 _djV:210 _djAx:210 djTurn:211 djOrient:212 djUnspin:215 djStyle:216 dashPose:253 _zpP:294 zapMix:295 dpApply:304
 
-## js/72-glide-view.js (229) — 
-GLVW:12 FSW_GEO:15 fswGeo:16 fswaveMesh:21 fswaveTick:27 _fwV:33 fswRoll:34 FWB:41 fwEnhView:43 fwBuffView:50 PF_PITCH:68 GLP:69 _eb:71 _es:71 glideView:73 glPose:98 GLTR_N:126 glTrail:127 FLP:136 flgPose:138 FLEX:161 _flQ:164 _flY:164 _flD:164 _flA:164 _flS:164 flgThrownSword:165 FLGS:175 FLGS_K:175 flgEndSlash:176 flgSlashTick:178 FLGR:184 flgSwordLine:185 flgRibbon:188 flgRibbonTick:195 FDLF:202 fdLimbFx:203 flgWeapon:209 drawGlHud:214 GL_EV:217 glEfx:218
+## js/72-glide-view.js (252) — 
+GLVW:12 FSW_GEO:15 fswGeo:16 fswaveMesh:21 fswaveTick:28 _fwV:34 fswRoll:35 FWB:42 fwEnhView:44 fwBuffView:51 PF_PITCH:69 GLP:70 _eb:72 _es:72 glideView:74 glPose:99 GLTR_N:127 glTrail:128 FLP:137 flgPose:139 FLEX:162 FLSR:165 flgSpinMesh:166 flgSpinRing:174 _flQ:187 _flY:187 _flD:187 _flA:187 _flS:187 flgThrownSword:188 FLGS:198 FLGS_K:198 flgEndSlash:199 flgSlashTick:201 FLGR:207 flgSwordLine:208 flgRibbon:211 flgRibbonTick:218 FDLF:225 fdLimbFx:226 flgWeapon:232 drawGlHud:237 GL_EV:240 glEfx:241
 
 ## js/72-loco.js (155) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
@@ -1152,4 +1152,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44126 lines)
+(141 files, 44159 lines)

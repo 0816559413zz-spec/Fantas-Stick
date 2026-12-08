@@ -404,7 +404,7 @@ function makeSnap(){
     M:modeSnap(),
     E:G.en.map(e=>({id:e.id,t:e.type,x:r1(e.x),y:r1(e.y),h:r1(e.h||0),hp:Math.ceil(e.hp),mh:Math.ceil(e.maxHp),sl:e.slam>0,st:e.stun>0,bn:e.burn>0,br:e.brn|0,fm:fxMask(e),lg:e.lunge>0,dk:darkMarked(e),stn:earthStoneSnap(e)||undefined})),
     MN:(G.mins||[]).map(m=>[m.id,m.type,Math.round(m.x),Math.round(m.y),r1(m.h||0),Math.max(1,Math.round(m.hp/m.maxHp*100)),m.owner,m.team,fxMask(m)]),
-    WL:(G.walls||[]).filter(w=>!w.wood).map(w=>w.fw?[w.id,Math.round(w.x),Math.round(w.y),w.r,100,Math.round(w.t*10)/10,Math.round(w.fa*100),Math.round(w.fd*100)]:[w.id,Math.round(w.x),Math.round(w.y),w.r,Math.round(w.hp),Math.round(w.t*10)/10]),   // Glacier Wall posts: + outward angle, rise delay (js/07)
+    WL:(G.walls||[]).filter(w=>!w.wood).map(w=>w.fw?[w.id,Math.round(w.x),Math.round(w.y),w.r,100,Math.round(w.t*10)/10,Math.round(w.fa*100),Math.round(w.fd*100),Math.round(w.fh*10),Math.round(w.ft*100)]:[w.id,Math.round(w.x),Math.round(w.y),w.r,Math.round(w.hp),Math.round(w.t*10)/10]),   // Glacier Wall posts: + outward angle, rise delay (js/07)
     ...cardSnapW(),...earthSnapW(),...windSnapW(),...waterSnapW(),...natureSnapW(),
     J:G.proj.map(p=>({id:p.id,t:p.type,x:r1(p.x),y:r1(p.y),h:r1(p.h),vx:Math.round(p.vx),vy:Math.round(p.vy),vh:r1(p.vh),g:p.stGod||undefined,sd:p.type==='swave'||p.type==='fswave'?p.sd:undefined,bg:p.big?1:undefined,rf:p.dmg>(PDEF[p.type].dmg*1.2)?1:0,lf:p.fistLeft?1:undefined,br:p.bar?1:undefined,c:p.pc}))
   };

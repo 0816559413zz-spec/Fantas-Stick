@@ -13,25 +13,30 @@ function frostGlacier(p){
   for(let d=70;d<=70+L;d+=45){const x=p.x+c*d,y=p.y+s*d;if(x<30||x>MW-30||y<30||y>MH-30)break;(G.glac||(G.glac=[])).push({x,y,r:52,a,b:groundH(x,y,ref),H:1+(V.height-1)*(d-70)/L,h:0,age:0,delay:(d-70)/(L*2),t:V.time,team:p.team,owner:p.id,grp});}
   emit({k:'efx',z:'glacier',x:p.x+c*70,y:p.y+s*70,h:groundH(p.x+c*70,p.y+s*70,ref),a:Math.round(a*1000)/1000,len:L,t:V.time,id:p.id});
 }
-// Glacier Wall (user 2026-12-08, replaces Glacier Rend in the Frost kit; sketch: a curved row of ice spikes in front): slash ahead -> an arc of ice
-//  spikes `dist` from us, `len` long, rising from the middle out. Foes on the line take `dmg` and are pushed (inside the arc = toward us,
-//  outside = away). The spikes are G.walls posts (block walking for everyone + enemy shots, js/12) for `t` s. No ragdoll.
-const FWALL=defSpell(1,{id:'glacierwall',v:{wind:0.2,dist:200,len:320,dmg:30,push:350,t:4,hgt:3.5,band:46,post:24,postR:22},
-  vn:{wind:'ฟันก่อนกำแพงขึ้น (วิ)',dist:'ห่างจากตัว',len:'ความยาวกำแพง',dmg:'ดาเมจ',push:'แรงผลัก',t:'กำแพงอยู่นาน (วิ)',hgt:'ความสูง (ม.)',band:'ระยะโดนจากแนวกำแพง',post:'ระยะห่างแท่ง',postR:'รัศมีแท่ง'},
+// Glacier Wall (user 2026-12-08, replaces Glacier Rend in the Frost kit; sketch = a huge curved row of ice spikes): slash ahead -> a hook of ice spikes
+//  that starts right beside us on the right, sweeps out in front and round to the left. Height ramps up from the start to a peak a bit right of
+//  the middle, then lowers toward the end. Spikes lean away from us and a little along the line. Foes on the line take `dmg` and are pushed
+//  (inside the hook = in, outside = out). The spikes are G.walls posts (block walking for everyone + enemy shots, js/12) for `t` s. No ragdoll.
+const FWALL=defSpell(1,{id:'glacierwall',v:{wind:0.2,fwd:230,side:60,sweep:3.9,hMin:1.6,hMax:10,hEnd:3.5,peak:0.42,rise:0.45,dmg:30,push:350,t:4,band:50,post:26,postR:30},
+  vn:{wind:'ฟันก่อนกำแพงขึ้น (วิ)',fwd:'จุดกลางโค้ง ห่างไปข้างหน้า',side:'จุดเริ่ม ห่างไปทางขวา',sweep:'ความโค้ง (rad)',hMin:'ความสูงตอนเริ่ม (ม.)',hMax:'ความสูงสุด (ม.)',hEnd:'ความสูงปลาย (ม.)',peak:'จุดสูงสุด (0-1 ตามแนว)',rise:'ไล่ขึ้นจากต้นถึงปลาย (วิ)',dmg:'ดาเมจ',push:'แรงผลัก',t:'กำแพงอยู่นาน (วิ)',band:'ระยะโดนจากแนวกำแพง',post:'ระยะห่างแท่ง',postR:'รัศมีแท่ง'},
   role:'control',n:'Glacier Wall',ic:'🧊',cd:12,
-  d:'ฟันไปข้างหน้า หนามน้ำแข็งขึ้นเป็นแนวโค้ง ห่างตัว ~10 ม. ยาว ~16 ม. คนที่โดนแนวกำแพง 30 ดาเมจ + ถูกผลัก (อยู่ด้านในโค้ง = ดันเข้าหาเรา, ด้านนอก = ดันออก) • กำแพงอยู่ 4 วิ เดินผ่านไม่ได้ กันกระสุนศัตรู',fx:'ไม่ทำให้ตัวปลิว',
+  d:'ฟันไปข้างหน้า หนามน้ำแข็งยักษ์ขึ้นเป็นแนวโค้งตั้งแต่ข้างตัวทางขวา อ้อมไปข้างหน้าจนถึงซ้าย สูงขึ้นเรื่อยๆ สูงสุด ~10 ม. แถวกลางค่อนขวา • คนที่โดนแนวกำแพง 30 ดาเมจ + ถูกผลัก (ด้านในโค้ง = ดันเข้า, ด้านนอก = ดันออก) • อยู่ 4 วิ เดินผ่านไม่ได้ กันกระสุนศัตรู',fx:'ไม่ทำให้ตัวปลิว',
   cast(p,S){if(p.fwl||p.gl||p.flg||p.esurf)return false;p.fwl={t:S.v.wind,a:p.ang};p.shieldOn=false;
     emit({k:'efx',z:'swing',x:p.x,y:p.y,h:p.z+1.1,a:Math.round(p.ang*100)/100,c:0,ax:0,r:FROSTV.meleeR,id:p.id,m:0});}});
 function fwallTick(p,dt){const W=p.fwl;if(!W)return;if(!p.alive||p.downed||p.stun>0||p.frz>0){p.fwl=null;return;}
   W.t-=dt;if(W.t>0)return;p.fwl=null;fwallBuild(p,W.a);}
-function fwallBuild(p,a){const V=FWALL.v,cx=p.x,cy=p.y,R=V.dist,half=V.len/R/2,n=Math.ceil(V.len/V.post),gz=p.z||0;
-  for(let i=0;i<=n;i++){const b=a-half+2*half*i/n,x=cx+Math.cos(b)*R,y=cy+Math.sin(b)*R;if(x<20||y<20||x>MW-20||y>MH-20)continue;
-    addWall({x,y,r:V.postR,hgt:groundH(x,y,gz+1)+V.hgt,hp:1e6,maxHp:1e6,t:V.t,team:p.team,owner:p.id,fw:1,fa:b,fd:Math.abs(b-a)/half});}
-  emit({k:'efx',z:'fwall',x:Math.round(cx),y:Math.round(cy),a:Math.round(a*100)/100,R,hf:Math.round(half*100)/100,h:Math.round(gz*10)/10,id:p.id});
-  for(const t of foesOf(p.team)){const dx=t.x-cx,dy=t.y-cy,d=Math.hypot(dx,dy);if(Math.abs(d-R)>V.band+(t.r||PR))continue;
-    const b=Math.atan2(dy,dx);if(Math.abs(angDiff(b,a))>half+0.1||Math.abs((t.z||t.h||0)-gz)>3)continue;
-    aoeHit(p,t,V.dmg);if(d<R)knock(t,cx+Math.cos(b)*(R+300),cy+Math.sin(b)*(R+300),V.push);else knock(t,cx,cy,V.push);}   // inside the arc: pushed in toward us • outside: pushed out
-  damageEnv(cx+Math.cos(a)*R,cy+Math.sin(a)*R,V.len/2,V.dmg,p.id,'ice',gz);}
+// height along the line (s 0 start .. 1 end), metres
+function fwallH(s){const V=FWALL.v;return s<V.peak?lerp(V.hMin,V.hMax,Math.sin(s/V.peak*Math.PI/2)):lerp(V.hMax,V.hEnd,(s-V.peak)/(1-V.peak));}
+function fwallBuild(p,a){const V=FWALL.v,fx=Math.cos(a),fy=Math.sin(a),rx=-fy,ry=fx,gz=p.z||0;   // right = (-sin, cos) (js/12 shoot hand)
+  const cx=p.x+fx*V.fwd,cy=p.y+fy*V.fwd,sx=p.x+rx*V.side+fx*10,sy=p.y+ry*V.side+fy*10,R=Math.hypot(sx-cx,sy-cy),p0=Math.atan2(sy-cy,sx-cx);
+  const n=Math.ceil(R*V.sweep/V.post),pts=[];
+  for(let i=0;i<=n;i++){const s=i/n,b=p0-V.sweep*s,x=cx+Math.cos(b)*R,y=cy+Math.sin(b)*R;pts.push({x,y,s,b});if(x<20||y<20||x>MW-20||y>MH-20)continue;
+    const hh=fwallH(s);addWall({x,y,r:V.postR,hgt:groundH(x,y,gz+1)+hh,hp:1e6,maxHp:1e6,t:V.t,team:p.team,owner:p.id,fw:1,fa:Math.atan2(y-p.y,x-p.x),fd:s,fh:hh,ft:b-Math.PI/2});}
+  emit({k:'efx',z:'fwall',x:Math.round(cx),y:Math.round(cy),a:Math.round(a*100)/100,R:Math.round(R),h:Math.round(gz*10)/10,id:p.id});
+  for(const t of foesOf(p.team)){if(Math.abs((t.z||t.h||0)-gz)>3)continue;let best=1e9;for(const q of pts)best=Math.min(best,Math.hypot(t.x-q.x,t.y-q.y));
+    if(best>V.band+(t.r||PR))continue;const d=Math.hypot(t.x-cx,t.y-cy),b=Math.atan2(t.y-cy,t.x-cx);
+    aoeHit(p,t,V.dmg);if(d<R)knock(t,cx+Math.cos(b)*(R+300),cy+Math.sin(b)*(R+300),V.push);else knock(t,cx,cy,V.push);}   // inside the hook: pushed in • outside: pushed out
+  damageEnv(cx,cy,R,V.dmg,p.id,'ice',gz);}
 const PERMA=defSpell(1,{id:'permafrost',v:{time:3,spd:2.25,turn:9,pitch:1.15,ice:5,iceR:50,iceGap:0.07,slow:20,selfSpd:0.3},vn:{time:'บินนาน (วิ)',spd:'ความเร็ว (เท่าของเดิน)',turn:'เลี้ยวไว',pitch:'เงย/ก้มได้สุด (rad)',ice:'พื้นน้ำแข็งอยู่นาน (วิ)',iceR:'พื้นน้ำแข็ง • รัศมี',iceGap:'วางพื้นทุก (วิ)',slow:'ศัตรูบนพื้น • สลอว์ (%)',selfSpd:'เราบนพื้น • เดินเร็วขึ้น (เท่า)'},role:'mobility',n:'Permafrost',ic:'❄️',cd:10,d:'บินพุ่งตามกล้อง 3 วิ เร็ว 2.25 เท่า กดอีกทีหยุด (เงยขึ้น/ก้มลงได้ไว) ทิ้งพื้นน้ำแข็งไว้ตลอดทาง ยืนบนพื้นได้ 5 วิ • อยู่บนพื้นก้มลงไม่ได้ (ขึ้นได้อย่างเดียว) ลงได้ตอนอยู่กลางอากาศ',fx:'ศัตรูบนพื้นน้ำแข็งช้าลง 20% • เราบนพื้นเดินเร็วขึ้น 30%',
   toggle(p){if(p.gl&&p.gl.k===2){glEnd(p,0);return true;}return false;},   // press again = stop (cooldown already running from the cast, user 2026-12-08)
   cast(p,S){if(p.gl||p.esurf)return false;glStart(p,2);}});   // flight (user 2026-12-07, was a big ice circle) — js/09-glide

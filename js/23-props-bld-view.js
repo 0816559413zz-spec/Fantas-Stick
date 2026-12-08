@@ -156,21 +156,26 @@ function drawPropHint(me){
   cx.fillStyle='rgba(10,14,30,0.72)';cx.fillRect(x-w/2,y-16,w,30);cx.strokeStyle='rgba(217,180,90,0.7)';cx.lineWidth=1;cx.strokeRect(x-w/2,y-16,w,30);
   cx.fillStyle='#f3dc94';cx.fillText(t,x,y+5);
 }
-// Glacier Wall post (js/07 FWALL): a cluster of tall ice spikes leaning outward (sketch 2026-12-08), rising from the middle of the arc out,
-//  sinking + shattering at the end • w = [id,x,y,r,hp,t,outward angle*100,rise delay 0..100]
-const FWV={mat:null,geo:null,riseT:0.16,delay:0.22,sink:0.35};
-function fwallPostView(w){FWV.mat||=new THREE.MeshStandardMaterial({color:'#62bde9',emissive:'#1a5fa8',emissiveIntensity:0.45,roughness:0.25,metalness:0.05,flatShading:true,transparent:true,opacity:0.92});FWV.mat.userData.keep=true;   // shared: kept by disposeTree
-  if(!FWV.geo){FWV.geo=new THREE.ConeGeometry(1,1,5,1).translate(0,0.5,0);FWV.geo.userData.keep=true;}const g=new THREE.Group(),a=w[6]/100,r=w[3]*S3,sp=[];
-  const ox=Math.cos(a),oz=Math.sin(a);   // outward in world x/z (tz grows with y)
-  for(let i=0;i<5;i++){const m=new THREE.Mesh(FWV.geo,FWV.mat),h=i===0?3.6:rnd(1.4,3.0),wd=i===0?r*0.75:r*rnd(0.35,0.6);
-    m.userData={h,wd};m.position.set(rnd(-r,r)*0.9+ox*rnd(-0.2,0.5),0,rnd(-r,r)*0.9+oz*rnd(-0.2,0.5));
-    const lean=i===0?0.35:rnd(0.25,0.7);m.rotation.set(oz*lean,rnd(0,6),-ox*lean);m.castShadow=true;m.scale.set(0.001,0.001,0.001);g.add(m);sp.push(m);}
-  scene.add(g);return {g,mat:{dispose(){}},fw:1,sp,born:performance.now(),dl:w[7]/100*FWV.delay,end:0};}
+// Glacier Wall post (js/07 FWALL): a cluster of huge ice spikes (sketch 2026-12-08). Height from the server (ramps up from the start to a peak a bit
+//  right of the middle). Spikes lean away from the caster and a little along the line toward the end. Rise in order from start to end, sink + shatter at the end.
+//  w = [id,x,y,r,hp,t,outward angle*100,place along the line 0..100,height m*10,toward-the-end angle*100]
+const FWV={mats:null,geo:null,riseT:0.22,delay:0.45,sink:0.35,out:0.3,along:0.22};
+function fwallPostView(w){if(!FWV.mats){FWV.mats=[['#5cc2ec','#1a5fa8',0.5],['#7fe3dc','#13807a',0.4],['#bdeeff','#3a86c0',0.35]].map(([c,e,k])=>{const m=new THREE.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:k,roughness:0.2,metalness:0.05,flatShading:true,transparent:true,opacity:0.93});m.userData.keep=true;return m;});}   // shared: kept by disposeTree
+  if(!FWV.geo){FWV.geo=new THREE.ConeGeometry(1,1,5,1).translate(0,0.5,0);FWV.geo.userData.keep=true;}
+  const g=new THREE.Group(),a=w[6]/100,r=w[3]*S3,H=(w[8]||36)/10,ta=w[9]!==undefined?w[9]/100:a+Math.PI/2,sp=[];
+  const ox=Math.cos(a),oz=Math.sin(a),tx_=Math.cos(ta),tz_=Math.sin(ta),up=new THREE.Vector3(0,1,0),q=new THREE.Quaternion(),qy=new THREE.Quaternion();   // world x/z (tz grows with y)
+  const n=H>6?8:H>3?6:5;
+  for(let i=0;i<n;i++){const main=i===0,h=main?H:H*rnd(0.35,0.8),wd=(main?0.55:rnd(0.25,0.45))*(r+H*0.12);
+    const m=new THREE.Mesh(FWV.geo,FWV.mats[main?0:i%3]);m.userData={h,wd};
+    const al=rnd(-1,1)*r*1.1,of=main?0:rnd(-0.6,0.8)*r;m.position.set(tx_*al+ox*of,0,tz_*al+oz*of);
+    const lo=FWV.out*rnd(0.8,1.3),la=FWV.along*rnd(0.6,1.4),d=new THREE.Vector3(ox*lo+tx_*la,1,oz*lo+tz_*la).normalize();
+    q.setFromUnitVectors(up,d);qy.setFromAxisAngle(up,rnd(0,6.28));m.quaternion.copy(q).multiply(qy);m.castShadow=main;m.scale.set(0.001,0.001,0.001);g.add(m);sp.push(m);}
+  scene.add(g);return {g,mat:{dispose(){}},fw:1,sp,H,born:performance.now(),dl:w[7]/100*FWV.delay,end:0};}
 function fwallPostTick(o,w){const age=(performance.now()-o.born)/1000-o.dl,u=clamp(age/FWV.riseT,0,1),e=u<1?1-Math.pow(1-u,3)*(1-0.25*Math.sin(u*Math.PI)):1;
   const left=w[5],s=left<FWV.sink?clamp(left/FWV.sink,0,1):1;
-  if(age>0&&!o.up){o.up=1;burst(w[1],w[2],'#dff4ff',5,160,0.45,2.2,{h:0.3,vh:[2,6],g:9});}
+  if(age>0&&!o.up){o.up=1;burst(w[1],w[2],'#dff4ff',6,200,0.5,2.4,{h:0.3,vh:[2,4+o.H],g:9});}
   for(const m of o.sp){const k=Math.max(0.001,e*s);m.scale.set(m.userData.wd*Math.max(0.3,k),m.userData.h*k,m.userData.wd*Math.max(0.3,k));}
-  if(s<1&&!o.br){o.br=1;burst(w[1],w[2],'#cfeaff',8,200,0.6,2.2,{h:1.2,vh:[0,4],g:8});}}
+  if(s<1&&!o.br){o.br=1;burst(w[1],w[2],'#cfeaff',10,220,0.6,2.4,{h:o.H*0.5,vh:[0,4],g:8});}}
 function syncWalls(v){
   const seen=new Set();
   for(const w of (v.WL||[])){
