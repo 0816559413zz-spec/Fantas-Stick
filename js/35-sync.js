@@ -101,7 +101,7 @@ CANIM.dragonland={d:0.7,st:0,k:[[0.12,-0.8,-0.1,0.12,0.34,-0.55,0.65,0.06,-0.28,
 const SKFEET={sweep:[0.25,-0.5,0.1,-0.12],powerup:[-0.25,-0.15,0.16,-0.16],ultraise:[0.25,-0.4,0.13,-0.12],rend:[-0.45,0.25,0.1,-0.06],slam:[-0.65,-0.35,0.18,-0.18],wrap:[-0.4,-0.25,0.08,-0.08],forge:[0.3,-0.4,0.1,-0.1],line:[-0.5,0.3,0.1,-0.08],siphon:[0.35,-0.3,0.15,-0.15],orbs:[0.25,-0.25,0.1,-0.1],upflick:[-0.45,0.3,0.1,-0.08],snap:[0.3,-0.4,0.12,-0.08],pullback:[0.35,-0.45,0.12,-0.12],summon3:[-0.2,-0.2,0.18,-0.18],punchcmd:[-0.5,0.35,0.1,-0.1],ground:[-0.6,0.25,0.15,-0.1],clap:[-0.25,-0.25,0.2,-0.2],burst:[-0.45,-0.25,0.2,-0.2],skycall:[0.3,-0.45,0.1,-0.1],wallpush:[-0.55,0.3,0.15,-0.12],vxpull:[0.5,-0.4,0.14,-0.14],dome:[-0.35,-0.25,0.2,-0.2],tidecall:[0.3,-0.25,0.1,-0.12],wavecast:[0.3,-0.6,0.14,-0.12],cagecast:[-0.5,0.3,0.1,-0.1],moonarts:[0.2,-0.3,0.12,-0.12],dragoncall:[0.25,-0.5,0.13,-0.13],dragoncommand:[-0.5,0.35,0.12,-0.1],fireflare:[-0.35,-0.2,0.2,-0.2],frostbreath:[-0.25,-0.25,0.14,-0.14],godcall:[0.25,-0.4,0.15,-0.15],windlaunch:[-0.6,0.35,0.12,-0.12],wingrise:[-0.3,-0.2,0.18,-0.18],windvoid:[-0.45,0.3,0.12,-0.12],heavenslam:[-0.6,-0.25,0.18,-0.18]};
 // รอบ 2: ใส่ให้สกิลที่เดิมมีแต่ท่าค้าง (ไม่เหวี่ยง) ด้วย — ท่านี้เล่นหลังไฟล์สาย (lateSkillPose) จึงทับท่าค้างช่วงสั้น ๆ แล้วกลับท่าเดิม
 const SKANIM={ringofembers:'sweep',blazeform:'fireflare',colossus:'novaup',kindle:'upflick',ignitionsnap:'snap',
-  frostforge:'forge',glacierrend:'rend',permafrost:'slam',cryoshell:'wrap',frostaura:'frostbreath',mirrorlegion:'mlraise',
+  frostforge:'forge',glacierrend:'rend',/* permafrost: no cast pose, straight into the slide (user 2026-12-08) */cryoshell:'wrap',frostaura:'frostbreath',mirrorlegion:'mlraise',
   thunderline:'line',stormorbs:'orbs',stormdome:'dome',triplestrike:'storm_study_pulse',godlightning:'godcall',
   stonebreaker:'punchcmd',mudswamp:'ground',tectoniccrush:'dome',tectoniccrush_2:'clap',dustburst:'burst',terraauger:'pullback',rampart:'rampcast',wrath:'ultraise',
   riptide:'wavecast',tidecaller:'tidecall',aquacage:'cagecast',abyssalbeam:'pullback',moonwater:'moonarts',dragondeep:'dragoncall',dragondeep_dive:'dragoncommand',voidspheres:'windvoid',aegisgale_push:'wallpush',aegisgale_place:'ground',featherwing_2:'wingflick',eyeofheaven:'heavenslam'};
@@ -1223,7 +1223,7 @@ function makeProj(col,t,left=false){
   if(t==='lglance')lgLanceProj(o);
   if(t[0]==='n'&&t[1]==='k')nkArrowMesh(o,t);
   if(t==='erspike')rspProjMesh(o);   // Rock Spikes (js/47-earth2-view)
-  if(t==='fswave')fswaveMesh(o);   // Frostforge slash wave (js/72-glide-view)   // Nature arrows (js/68-nature-kit-view)
+   // Nature arrows (js/68-nature-kit-view) • Frostforge slash wave: fswaveMesh in syncProj (needs the swing side)
   if(t==='pfire'||t==='pfireb'){o.fb=makeFireBall({flow:[0,0,-1]});g.add(o.fb);o.ft=makeFireTail({speed:3.6});g.add(o.ft);}
   if(t==='stun'||t==='zap')for(let i=0;i<2;i++){
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9*3),3));
@@ -1243,7 +1243,7 @@ function syncProj(v,now){
     seen.add(j.id);
     const vt=(j.t==='pfire'||j.t==='pfireb')?'fire':j.t,col=j.c!==undefined?(PATHS[j.c]||PATHS[0]).col:j.rf?'#7ff6ff':PCOL[j.t],r=PDEF[j.t].r*S3*(vt==='fire'?1.4:1),fist=j.t.startsWith('efist');
     let o=JM3.get(j.id);
-    if(!o){o=makeProj(col,j.t,!!j.lf);o.pt=j.t;JM3.set(j.id,o);if(j.t==='swave')stormWaveMake(o,j);
+    if(!o){o=makeProj(col,j.t,!!j.lf);o.pt=j.t;JM3.set(j.id,o);if(j.t==='swave')stormWaveMake(o,j);else if(j.t==='fswave')fswaveMesh(o,j);
       if(j.t==='pfire'||j.t==='pfireb'||j.t==='spark'){let bo=null,bd=60;for(const q of (v.P||[])){const d=Math.hypot(q.x-j.x,q.y-j.y);if(d<bd){bd=d;bo=q;}}const so=bo&&PM3.get(bo.id);   // ลูกไฟ/Kindle เริ่มที่ปลายไม้จริง (ผู้ใช้ 2026-11-14) แล้วค่อยเข้ารางจริง
         if(so&&so.tipW&&performance.now()-(so.tipWT||0)<200){const q=simOf(so.tipW),h0=j.h!==undefined?j.h:1.35;o.wOff=[q.x-j.x,q.y-j.y,(q.h-GY(q.x,q.y))-h0];o.wT0=now;}}
       if(PJFX[j.t])o.fx=fxPlay(PJFX[j.t][0],{x:j.x,y:j.y,h:j.h!==undefined?j.h:1.35,a:Math.atan2(j.vy,j.vx)});
@@ -1252,7 +1252,7 @@ function syncProj(v,now){
       else if(j.t==='erspike')o.tr=trailNew({col:'#ffe6b0',col2:'#8a6440',w:.22,life:.26,k:1.25});   // Rock Spikes (js/09-earth2)
       else if(j.t==='erock'){o.tr=trailNew({col:'#fff2c8',col2:'#c98a44',w:j.br?.62:.5,life:j.br?.52:.42,k:2.1});o.tr2=trailNew({col:'#d9c3a0',col2:'#6b4f32',w:j.br?1.05:.85,life:j.br?.7:.55,k:.85});}   // Earth rock: clear dusty-gold tail (user 2026-12-07)
       else if(fist)o.tr=trailNew({col:'#bb9569',col2:'#76573b',w:j.t==='efistc'?.13:.065,life:.11,k:.65});
-      else if(!o.fx&&j.t!=='swave'&&j.t!=='iceboulder'&&j.t!=='icicle'){const P=palOf(pjPal(j.t),col),big=j.t==='iceboulder'||j.t==='pfireb';o.tr=trailNew({col:P.hi,col2:P.deep,w:big?0.32:vt==='fire'?0.2:0.11,life:big?0.28:0.17,k:1.7});}}   // หางแสงทุกกระสุน (สีตามธาตุ)
+      else if(!o.fx&&j.t!=='swave'&&j.t!=='fswave'&&j.t!=='iceboulder'&&j.t!=='icicle'){const P=palOf(pjPal(j.t),col),big=j.t==='iceboulder'||j.t==='pfireb';o.tr=trailNew({col:P.hi,col2:P.deep,w:big?0.32:vt==='fire'?0.2:0.11,life:big?0.28:0.17,k:1.7});}}   // หางแสงทุกกระสุน (สีตามธาตุ)
     if(o.col!==col){o.halo.material=glowMat(col,0.9);o.inner.material.color.copy(hdr(col,2.2));o.tail.material.color.copy(hdr(col,1.6));o.col=col;}
     let x=j.x+j.vx*ex,y=j.y+j.vy*ex,H=(j.h!==undefined?j.h:1.35)+(j.vh||0)*ex;
     if(o.wOff){const k=Math.min(1,(now-o.wT0)/160),w=(1-k)*(1-k);x+=o.wOff[0]*w;y+=o.wOff[1]*w;H+=o.wOff[2]*w;if(k>=1)o.wOff=null;}
@@ -1277,7 +1277,7 @@ function syncProj(v,now){
       case 'nkarr':case 'nkcp':case 'nkca':nkArrowTick(o,j,x,y,H);break;
       case 'lglance':o.core.visible=o.inner.visible=o.tail.visible=o.halo.visible=false;o.lp=[x,y,H];
         if(Math.random()<0.8)PARTS.push({x:x+rnd(-4,4),y:y+rnd(-4,4),h:H+rnd(-0.1,0.1),vx:-j.vx*0.04+rnd(-25,25),vy:-j.vy*0.04+rnd(-25,25),vh:rnd(-0.3,0.4),life:0.28,max:0.28,col:Math.random()<0.5?'#fff6d0':'#ffc85a',size:1.3,g:0.5});break;   // Light Prism Lance (js/68-light-view lgLanceProj)
-      case 'swave':case 'wshp':case 'wball':case 'wplume':case 'wblade':case 'wdrop':case 'wcage':o.core.visible=o.inner.visible=o.tail.visible=o.halo.visible=false;o.lp=[x,y,H];break;   // น้ำ: เห็นแค่ fx ไม่มีลูกแสงขาว
+      case 'swave':case 'fswave':case 'wshp':case 'wball':case 'wplume':case 'wblade':case 'wdrop':case 'wcage':o.core.visible=o.inner.visible=o.tail.visible=o.halo.visible=false;o.lp=[x,y,H];break;   // น้ำ: เห็นแค่ fx ไม่มีลูกแสงขาว
       case 'icicle':
         if(o.fx){o.core.visible=o.inner.visible=o.tail.visible=o.halo.visible=false;o.lp=[x,y,H];break;}   // ไม่มีแสงฟุ้ง/หาง (ผู้ใช้ 2026-11-16) • แบบ B: เข็มพลังงานจากไฟล์ fx
         // แท่งน้ำแข็งแหลม: ยาวตามทิศที่พุ่ง
@@ -1344,6 +1344,7 @@ function syncProj(v,now){
       for(let i=0;i<14;i++){const an=rnd(0,6.283),sp=rnd(150,340);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0,5),life:rnd(0.2,0.4),max:0.4,col:i%2?'#ffb347':'#fff0b0',size:1.6,g:7,drag:3});}}
     if(o.lp&&o.pt==='pfireb'){const [x,y,H]=o.lp;fireBlast(x,y,Math.max(0.3,H),2.4,0.55);}
     if(o.lp&&o.pt==='pfire'){const [x,y,H]=o.lp;fireBlast(x,y,Math.max(0.3,H),1.3,0.4);}
+    if(o.fsw){for(const m of [o.fsw.m,o.fsw.m2])if(m){m.removeFromParent();m.position.set(0,0,0);m.scale.setScalar(1);FSL.pool.push(m);}o.fsw=null;}   // Frostforge wave crescents back to the pool
     scene.remove(o.g);o.g.traverse(m=>{if(m.material&&m.material!==o.halo.material&&!m.material.userData.keep)m.material.dispose();if(m.isLine)m.geometry.dispose();});JM3.delete(id);}
 }
 let _awT=0;

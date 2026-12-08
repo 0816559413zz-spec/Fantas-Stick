@@ -1,0 +1,158 @@
+{
+ "v": 1,
+ "desc": "Fire Dash (glide): small fire path along the feet, copied from the old Pyro Dash path fire/dash_path (user 2026-12-08: smaller, fades fast) • len = segment length (m)",
+ "tags": [
+  "fire",
+  "dash",
+  "pyro",
+  "zone"
+ ],
+ "pal": "fire",
+ "dur": 1.5,
+ "params": {
+  "len": {
+   "def": 10,
+   "desc": "ความยาวทาง (ม.)"
+  }
+ },
+ "layers": [
+  {
+   "id": "wall",
+   "t": "firevol",
+   "at": 0,
+   "life": 1.1,
+   "att": "ground",
+   "pos": [
+    0,
+    0,
+    "len/2"
+   ],
+   "kind": "wall",
+   "hx": 0.28,
+   "hz": "len/2",
+   "h": 0.55,
+   "hgt": {
+    "0": 0.05,
+    "1": 0.15,
+    "0.06": 1,
+    "0.8": 0.8
+   },
+   "dis": {
+    "0": 0,
+    "1": 1,
+    "0.75": 0
+   },
+   "int": 1.15,
+   "den": 1.1
+  },
+  {
+   "id": "flames",
+   "t": "emit",
+   "at": 0,
+   "life": 0.9,
+   "rate": "min(160,len*7)",
+   "att": "ground",
+   "from": "line",
+   "fh": "len",
+   "dir": "up",
+   "spread": 0.6,
+   "speed": [
+    0.5,
+    1.6
+   ],
+   "plife": [
+    0.2,
+    0.4
+   ],
+   "look": "fire",
+   "size": [
+    3,
+    5
+   ],
+   "col": "$hi",
+   "c2": "$deep",
+   "gravity": -2,
+   "drag": 3,
+   "pos": [
+    0,
+    0.15,
+    0
+   ]
+  },
+  {
+   "id": "embers",
+   "t": "emit",
+   "at": 0,
+   "life": 0.9,
+   "rate": "min(60,len*3)",
+   "att": "ground",
+   "from": "line",
+   "fh": "len",
+   "dir": "up",
+   "spread": 1,
+   "speed": [
+    0.5,
+    2
+   ],
+   "plife": [
+    0.3,
+    0.6
+   ],
+   "look": "ember",
+   "size": [
+    0.9,
+    1.5
+   ],
+   "col": "#fff1c0",
+   "c2": "#ff5a1a",
+   "gravity": -1,
+   "pos": [
+    0,
+    0.3,
+    0
+   ]
+  },
+  {
+   "id": "sc1",
+   "t": "decal",
+   "at": 0,
+   "life": 1.4,
+   "att": "ground",
+   "kind": "scorch",
+   "r": 0.55,
+   "pos": [
+    0,
+    0,
+    "len*0.1"
+   ]
+  },
+  {
+   "id": "sc3",
+   "t": "decal",
+   "at": 0,
+   "life": 1.4,
+   "att": "ground",
+   "kind": "scorch",
+   "r": 0.55,
+   "pos": [
+    0,
+    0,
+    "len*0.5"
+   ]
+  },
+  {
+   "id": "sc5",
+   "t": "decal",
+   "at": 0,
+   "life": 1.4,
+   "att": "ground",
+   "kind": "scorch",
+   "r": 0.55,
+   "pos": [
+    0,
+    0,
+    "len*0.9"
+   ]
+  }
+ ]
+}

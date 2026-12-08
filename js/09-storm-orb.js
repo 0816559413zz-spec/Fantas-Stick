@@ -113,7 +113,7 @@ function soShotFire(p){const so=soState(p),S=OSHOT;if(so.m!==0)return;const s=so
     emit({k:'efx',z:'soshot',x:SO_R(s.x),y:SO_R(s.y),h:SO_R1(s.h),x2:SO_R(so.x+so.vx*so.d/SOV.shotSp),y2:SO_R(so.y+so.vy*so.d/SOV.shotSp),h2:SO_R1(so.h+so.vh*so.d/SOV.shotSp),id:p.id});}
 // 2. Overload (the only stagger): with orb = orb rises above-front (wind-up) and explodes as a dome • outside = teleport to the orb, same burst there, orb collected, BA ready
 const OVLD=defSpell(2,{id:'overload',v:{windup:.35,r:200,dmg:40,stag:.6,up:2.6,fwd:36},vn:{windup:'ท่าเตรียม (วิ)',r:'รัศมีโดม',dmg:'ดาเมจ',stag:'ชะงัก (วิ)',up:'ออร์บลอยสูง (ม.)',fwd:'ออร์บไปข้างหน้า'},role:'control',n:'Overload',ic:'💥',cd:12,
-  d:'ออร์บอยู่กับตัว: ออร์บลอยขึ้นเหนือหัวด้านหน้า แล้วระเบิดเป็นโดมสายฟ้า r200 40 ดาเมจ + ชะงัก 0.6 วิ • ออร์บอยู่ข้างนอก: วาร์ปไปหาออร์บ ระเบิดตรงนั้น เก็บออร์บ ขว้างได้ทันที',fx:'สกิลเดียวที่ทำให้ชะงัก',
+  d:'ออร์บอยู่กับตัว: ออร์บลอยขึ้นเหนือหัวด้านหน้า แล้วระเบิดเป็นโดมสายฟ้า r200 40 ดาเมจ + ชะงัก 0.6 วิ • ออร์บอยู่ข้างนอก: วาร์ปไปหาออร์บ ระเบิดตรงนั้น เก็บออร์บ ขว้างได้ทันที + Orb Shot คูลดาวน์รีเซ็ต',fx:'สกิลเดียวที่ทำให้ชะงัก',
   cast(p,S){const so=soState(p);if(p.soOv||p.soTp||p.soShW||so.m===1||so.m===2||so.m===4)return false;p.soThW=null;
     if(so.m===3){p.soTp={t:SOV.tpWind,gh:groundH(so.x,so.y,so.h)};emit({k:'efx',z:'sotpw',x:SO_R(so.x),y:SO_R(so.y),h:SO_R1(so.h),h2:SO_R1(p.soTp.gh+SOV.tpRise),T:SOV.tpWind,id:p.id});return;}   // TP: prep pose + orb rises, then soTpTick teleports
     const a=p.ang,f=S.v.fwd;p.soOv={t:S.v.windup,x:p.x+Math.cos(a)*f,y:p.y+Math.sin(a)*f,h:(p.z||0)+S.v.up};
@@ -122,7 +122,8 @@ function soTpTick(p,dt,busy){const T=p.soTp,so=soState(p);if(busy||so.m!==3){p.s
   if(T.t>0)return;p.soTp=null;const fx=p.x,fy=p.y,fh=p.z||0;
   p.x=clamp(so.x,30,MW-30);p.y=clamp(so.y,30,MH-30);p.z=Math.max(so.h+.15,groundH(p.x,p.y,so.h));p.vx=p.vy=0;p.vz=1.5;p.inv=Math.max(p.inv||0,.2);   // appear on top of the orb, middle
   emit({k:'efx',z:'sotp',x:SO_R(fx),y:SO_R(fy),h:SO_R1(fh),x2:SO_R(p.x),y2:SO_R(p.y),h2:SO_R1(p.z),id:p.id});
-  soOverloadBoom(p,so.x,so.y,so.h,1);so.m=0;so.hit=null;p.cd.basic=0;}
+  soOverloadBoom(p,so.x,so.y,so.h,1);so.m=0;so.hit=null;p.cd.basic=0;
+  {const i=p.kitIds.indexOf('orbshot');if(i>=0)p.cd[SLOTK[i]]=0;}}   // TP also resets Orb Shot's cooldown (user 2026-12-08)
 function soOverloadTick(p,dt){const O=p.soOv,so=soState(p);O.t-=dt;so.x+=(O.x-so.x)*Math.min(1,dt*12);so.y+=(O.y-so.y)*Math.min(1,dt*12);so.h+=(O.h-so.h)*Math.min(1,dt*12);
   if(p.stun>0||p.frz>0){p.soOv=null;return;}
   if(O.t<=0){p.soOv=null;soOverloadBoom(p,O.x,O.y,O.h,0);}}

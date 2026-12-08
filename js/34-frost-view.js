@@ -158,7 +158,7 @@ function fwLink(){const geo=new THREE.BufferGeometry();geo.setAttribute('positio
 function fwMat(o,W,P,off){fwAim(P.bx,P.by,P.bz,P.nx,P.ny,P.nz);_fwP.set(P.x+(off?off[0]:0),P.y+(off?off[1]:0),P.z+(off?off[2]:0));_fwM2.compose(_fwP,_fwQ,_fwS);_fwM.multiplyMatrices(o.g.matrixWorld,_fwM2);return _fwM.multiply(W.matrix);}
 // Frost slide leg pose [R pitch, R spread, L pitch, L spread] (window.__SLV overrides for tests)
 // Frost slide pose [body yaw, R pitch, R spread, L pitch, L spread] (window.__SLV overrides for tests)
-const SLIDE_POSE=[1.2,0.05,-0.5,0.05,0.5],SLIDE_LEAN=0.42;   // SLIDE_LEAN = forward lean (Earth Rock Ride)
+const SLIDE_POSE=[1.2,0.05,-0.5,0.05,0.5],SLIDE_LEAN=0.42;   // SLIDE_LEAN = forward lean (Permafrost, Earth Rock Ride)
 // Head/neck turn back toward the cursor while the body is side-on (restores the clip pose first, no build-up)
 const _slQ=new THREE.Quaternion();
 function frostSlideHead(o){
@@ -179,7 +179,7 @@ function frostWandLink(o,now){
 function frostFX(o,p,pz,now,dt){
   const F=p.fr;
   if(!F){if(o.fw)o.fw.g.visible=false;if(o.fwLk)o.fwLk.visible=false;if(o.ishield)o.ishield.visible=false;if(o.cryoM)o.cryoM.visible=false;if(o.cryoFx){fxKill(o.cryoFx);o.cryoFx=null;}if(o.fwx)o.fwx.forEach(c=>{c.g.visible=false;c.on=0;});return;}
-  const melee=F[0]===0,flags=F[3]|0,ff=flags&8,fwOn=melee&&!p.fl;
+  const melee=F[0]===0,flags=(F[3]|0)|(p.gl&&p.gl[0]===2?1:0),ff=flags&8,fwOn=melee&&!p.fl;
   if(!o.fw){o.fw=fwWeapons();o.g.add(o.fw.g);o.sword=o.fw.sword;o.axe=o.fw.axe;o.fwLk=fwLink();scene.add(o.fwLk);(o.g.userData.extra||(o.g.userData.extra=[])).push(o.fwLk);}
   else if(!o.sword.userData.file&&MODELS.ready.get('mesh_ice_sword')&&MODELS.ready.get('mesh_ice_axe')){   // โมเดลไฟล์โหลดเสร็จทีหลัง → สลับเป็นแบบไฟล์
     for(const k of ['sword','axe']){const old=o[k],nw=k==='sword'?makeIceSword():makeIceAxe();nw.position.set(0,0,0);nw.scale.copy(old.scale);old.parent.add(nw);old.parent.remove(old);disposeTree(old);o[k]=o.fw[k]=nw;}}
@@ -289,7 +289,7 @@ function frostFX(o,p,pz,now,dt){
       else{PARTS.push({x:q.x,y:q.y,h:q.h,vx:rnd(-40,40),vy:rnd(-40,40),vh:rnd(-0.5,1),life:0.25,max:0.25,col:Math.random()<0.5?'#ffffff':'#bfeaff',size:rnd(1.4,2.2),g:1});
         /* ไม่มีหมอกตาม BA (ผู้ใช้ 2026-11-16) */}}
     else if(o.wtr){trailStop(o.wtr);trailStop(o.wtr2);o.wtr=o.wtr2=null;
-      if(o.wAx&&o.wTip){// ขวานจบท่า: พื้นตรงปลายทางร้าวเป็นน้ำแข็ง + เศษผลึกกระเด็น + ฝุ่นหิมะ
+      if(o.wAx&&o.wTip&&!(p.fr&&p.fr[3]&8)){// no floor smash while Frostforge is on (3rd swing = slash down + wave, user 2026-12-08) • ขวานจบท่า: พื้นตรงปลายทางร้าวเป็นน้ำแข็ง + เศษผลึกกระเด็น + ฝุ่นหิมะ
         const [x,y]=o.wTip;dfCracks(x,y,0.06,70,'#bfeaff',1);iceChips(x,y,0.2,8,200,4);burst(x,y,'#eaf8ff',14,160,0.5,2.4,{h:0.3,vh:[1,4],g:6,c2:'#5ab8ff'});
         SHAPES_Q.push({k:'decal',x,y,col:'#e8f6ff',s1:2.4,life:2,op:0.5});if(p.id===NET.myId)shake(2.5);}
       o.wTip=null;}}
@@ -320,13 +320,15 @@ function frostFX(o,p,pz,now,dt){
     if(o.ishield)o.ishield.visible=false;
   }else{if(o.gwave)o.gwave.visible=false;o.grdIn=0;if(!p.sh)o.grdC=null;if(o.shFx){fxStop(o.shFx);o.shFx=null;}if(o.ishield)o.ishield.visible=false;}
   // ไถลน้ำแข็ง
+  // Permafrost flight uses this pose too (flags bit 1 forced while p.gl[0]===2, user 2026-12-08)
   // Slide pose (user 2026-11-23): surf stance — body turned side-on, one leg front / one leg back, feet planted,
   // head still looks forward (cursor), arms balance with a little sway. Attacks square the body back up.
   if(flags&1){o.slK=Math.min(1,(o.slK||0)+dt/0.15);const k=o.slK,busy=o.swT>0||o.grDown>0||o.grUp>0;
     o.slTw=lerp(o.slTw||0,busy?0:1,Math.min(1,dt*10));const tw=o.slTw*k,S=window.__SLV||SLIDE_POSE,sw=Math.sin(now/260),sw2=Math.sin(now/410+1);
-    o.b.rotation.x=lerp(o.b.rotation.x,0,k);o.b.position.y=-0.18*k;o.b.rotation.y=lerp(o.b.rotation.y,S[0],tw);o.b.rotation.z=0.04*sw2*tw;
+    o.b.rotation.x=lerp(o.b.rotation.x,p.gl&&p.gl[0]===2?SLIDE_LEAN:0,k);o.b.position.y=(p.gl&&p.gl[0]===2?-0.07:-0.18)*k;o.b.rotation.y=lerp(o.b.rotation.y,S[0],tw);o.b.rotation.z=0.04*sw2*tw;   // Permafrost: slide stance kept + forward lean (rotation.x above, user 2026-12-08)
     // body side-on: spread in the body frame = one foot ahead, one behind along the slide
     o.legs[0].rotation.x=S[1]*k;o.legs[0].rotation.z=S[2]*k;o.legs[1].rotation.x=S[3]*k;o.legs[1].rotation.z=S[4]*k;
+    if(p.gl&&p.gl[0]===2){const L=SLIDE_LEAN*k,Y=o.b.rotation.y;for(const g of o.legs){g.rotation.x-=L*Math.cos(Y);g.rotation.z-=L*Math.sin(Y);}}   // Permafrost: legs undo the forward lean so both feet stay on the ice (lean = upper body only, user 2026-12-08)
     if(!busy){o.armL.rotation.x=lerp(o.armL.rotation.x,-0.2+0.12*sw,k);o.armL.rotation.z=lerp(o.armL.rotation.z,1.15+0.18*sw2,k);
       o.armR.rotation.z=lerp(o.armR.rotation.z,o.armR.rotation.z-0.35-0.12*sw2,tw);}
     o.slHead=-S[0]*tw*0.85;

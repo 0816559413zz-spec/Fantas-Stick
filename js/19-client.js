@@ -260,6 +260,36 @@ function iceShardTrail(dx,dz,L,s){const a=-Math.atan2(dz,dx),n=Math.max(1,Math.r
     const g=_iceShardGeo[(Math.random()*8)|0].clone();g.applyMatrix4(_isM.compose(_isP,_isQ,_isS));geos.push(g);}
   const geo=mergeGeometries(geos,false);geos.forEach(g=>g.dispose());return geo;}
 let _iceShardMat=null;
+// Permafrost path (user 2026-12-08 round 4): one long flat rectangular ice strip that follows the flight — smooth through turns and
+//  up/down (Chaikin-smoothed drop points), PFSL.T m thick with straight sides. Each drop point fades on its own (ice time), so the strip
+//  shrinks from the tail. Top = the standable surface. A new strip starts when the owner's last drop is old or far (a new flight).
+const PFSL={T:0.5,wK:1.45,mat:null,newT:0.4,newD:200,lead:12},PF_PATHS=[],PF_CUR=new Map();
+function pfPathAdd(own,x,y,h,t,r){if(window.WD)WD.PF_PATHS=PF_PATHS;let S=PF_CUR.get(own);const L=S&&S.pts[S.pts.length-1];
+  if(!S||!L||L.age>PFSL.newT||Math.hypot(x-L.x,y-L.y)>PFSL.newD){S={pts:[],m:null,w:r*S3*PFSL.wK,own};PF_PATHS.push(S);PF_CUR.set(own,S);}
+  S.pts.push({x,y,h,t,age:0});}
+// the strip runs PFSL.lead px (~half a step) ahead of its flying owner, so it is laid in front of the feet
+//  user 2026-12-08: the feet must always stand on it -> drops the sim already laid ahead of the (interpolated) model, then one point right under
+//  the model at its height and the lead point along its current slope (was the last drop's height: under the feet on climbs)
+function pfLead(S,P){if(PF_CUR.get(S.own)!==S||!S.pts.length||S.pts[S.pts.length-1].age>PFSL.newT)return;const o=PM3.get(S.own);if(!o||!o.g||!o.pfDir)return;
+  const g=o.g.position,dx=o.pfDir[0],dz=o.pfDir[1],ld=PFSL.lead/20,y=g.y+0.03;
+  while(P.length>1){const q=P[P.length-1];if((q.X-g.x)*dx+(q.Z-g.z)*dz>-0.1)P.pop();else break;}
+  const s=simOf({x:g.x+dx*ld,y:0,z:g.z+dz*ld});P.push({X:g.x,Y:y,Z:g.z,k:1},{X:g.x+dx*ld,Y:Math.max(0.03+GY(s.x,s.y),y+Math.tan(o.pfSlope||0)*ld),Z:g.z+dz*ld,k:1});}
+function pfChaikin(P){if(P.length<3)return P;const O=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],f=(u,v,k)=>u+(v-u)*k;
+    for(const k of [0.25,0.75])O.push({X:f(a.X,b.X,k),Y:f(a.Y,b.Y,k),Z:f(a.Z,b.Z,k),k:f(a.k,b.k,k)});}O.push(P[P.length-1]);return O;}
+function pfPathBuild(S){let P=S.pts.map(q=>({X:tx(q.x),Y:0.03+Math.max(GY(q.x,q.y),q.h),Z:tz(q.y),k:Math.min(1,Math.max(0,(q.t-q.age)/0.6))}));   // full width at once: square front end (user 2026-12-08)
+  if(P.length===1){const q=P[0];P=[{...q,X:q.X-0.01},q];}pfLead(S,P);P=pfChaikin(P);   // one pass: continuous but still faceted (user 2026-12-08: angular, not molded)
+  const n=P.length,T=PFSL.T,pos=new Float32Array((n*6+8)*3),idx=[];
+  for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)];let dx=b.X-a.X,dz=b.Z-a.Z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
+    const hw=S.w*0.5*P[i].k+0.001,sx=-dz*hw,sz=dx*hw,q=P[i],o=i*18,bw=0.88;
+    pos.set([q.X+sx,q.Y,q.Z+sz, q.X-sx,q.Y,q.Z-sz,   q.X+sx,q.Y,q.Z+sz, q.X+sx*bw,q.Y-T,q.Z+sz*bw,   q.X-sx,q.Y,q.Z-sz, q.X-sx*bw,q.Y-T,q.Z-sz*bw],o);
+    if(i<n-1)for(const s of [0,2,4]){const A=i*6+s,B=A+6;idx.push(A,B,A+1,A+1,B,B+1);}}
+  for(const [e,c] of [[0,n*6],[n-1,n*6+4]]){const v=j=>pos.subarray((e*6+j)*3,(e*6+j)*3+3);pos.set(v(0),c*3);pos.set(v(1),(c+1)*3);pos.set(v(3),(c+2)*3);pos.set(v(5),(c+3)*3);idx.push(c,c+1,c+2,c+1,c+3,c+2);}   // flat end caps = square block ends
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  if(!PFSL.mat){PFSL.mat=new THREE.MeshStandardMaterial({color:'#7cc0ee',emissive:'#2468a8',emissiveIntensity:0.1,roughness:0.95,metalness:0,flatShading:true,side:THREE.DoubleSide});PFSL.mat.userData.keep=true;}
+  if(!S.m){S.m=new THREE.Mesh(g,PFSL.mat);S.m.receiveShadow=true;S.m.frustumCulled=false;scene.add(S.m);}else{S.m.geometry.dispose();S.m.geometry=g;}}
+function pfPathTick(dt){for(let i=PF_PATHS.length-1;i>=0;i--){const S=PF_PATHS[i];S.pts.forEach(q=>q.age+=dt);while(S.pts.length&&S.pts[0].age>=S.pts[0].t)S.pts.shift();
+    if(!S.pts.length){if(S.m){scene.remove(S.m);S.m.geometry.dispose();}PF_PATHS.splice(i,1);for(const [k,v] of PF_CUR)if(v===S)PF_CUR.delete(k);continue;}
+    pfPathBuild(S);}}
 function makeIceFloor(x,y,r,t,ring,lx,ly,wv){
   if(!ring&&!wv){
     if(!_icePathMat){_icePathMat=new THREE.MeshStandardMaterial({color:'#a8d4ec',emissive:'#1f5f90',emissiveIntensity:0.18,roughness:0.85,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});_icePathMat.userData.keep=true;}
@@ -297,6 +327,7 @@ function makeIceFloor(x,y,r,t,ring,lx,ly,wv){
 }
 const ICE_WV={delay:0.16,grow:0.9};   // วิ: ช้ากว่าคลื่นเท่าไร • ขยายนานเท่าไร
 function updateIceFloors(dt){
+  pfPathTick(dt);
   for(let i=ICEV.length-1;i>=0;i--){
     const v=ICEV[i];v.age+=dt;
     const k=Math.min(1,v.age/0.2)*Math.min(1,Math.max(0,(v.t-v.age)/0.6));

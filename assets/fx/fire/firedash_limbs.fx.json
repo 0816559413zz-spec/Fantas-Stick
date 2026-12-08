@@ -1,0 +1,224 @@
+{
+ "v": 1,
+ "desc": "Fire Dash (Pyro): fire tail lines from both hands and both feet while dashing (user 2026-12-08) • loop, follows the player; the game passes the posed hand/foot bones (att handR/handL/footR/footL) • hands: dense fire ball + thin lines, no wide wing-like trails (user 2026-12-08)",
+ "tags": [
+  "fire",
+  "dash",
+  "pyro",
+  "trail"
+ ],
+ "pal": "fire",
+ "dur": 1,
+ "layers": [
+  {
+   "id": "tail_handR",
+   "t": "trail",
+   "loop": true,
+   "life": 1,
+   "att": "handR",
+   "col": "#ffa030",
+   "col2": "#e02800",
+   "w": 0.1,
+   "tlife": 0.35,
+   "k": 1.8
+  },
+  {
+   "id": "fire_handR",
+   "t": "emit",
+   "loop": true,
+   "life": 1,
+   "att": "handR",
+   "rate": 130,
+   "from": "sphere",
+   "fr": 0.06,
+   "dir": "out",
+   "spread": 0.6,
+   "speed": [
+    0.2,
+    0.8
+   ],
+   "plife": [
+    0.18,
+    0.34
+   ],
+   "look": "fire",
+   "size": [
+    7,
+    11
+   ],
+   "col": "#ffb030",
+   "c2": "#d02000",
+   "gravity": 0,
+   "drag": 3
+  },
+  {
+   "id": "tail_handL",
+   "t": "trail",
+   "loop": true,
+   "life": 1,
+   "att": "handL",
+   "col": "#ffa030",
+   "col2": "#e02800",
+   "w": 0.1,
+   "tlife": 0.35,
+   "k": 1.8
+  },
+  {
+   "id": "fire_handL",
+   "t": "emit",
+   "loop": true,
+   "life": 1,
+   "att": "handL",
+   "rate": 130,
+   "from": "sphere",
+   "fr": 0.06,
+   "dir": "out",
+   "spread": 0.6,
+   "speed": [
+    0.2,
+    0.8
+   ],
+   "plife": [
+    0.18,
+    0.34
+   ],
+   "look": "fire",
+   "size": [
+    7,
+    11
+   ],
+   "col": "#ffb030",
+   "c2": "#d02000",
+   "gravity": 0,
+   "drag": 3
+  },
+  {
+   "id": "tail_footR",
+   "t": "trail",
+   "loop": true,
+   "life": 1,
+   "att": "footR",
+   "col": "#ffa020",
+   "col2": "#d01800",
+   "w": 0.08,
+   "tlife": 0.2,
+   "k": 1.4
+  },
+  {
+   "id": "fire_footR",
+   "t": "emit",
+   "loop": true,
+   "life": 1,
+   "att": "footR",
+   "rate": 25,
+   "from": "sphere",
+   "fr": 0.08,
+   "dir": "out",
+   "spread": 0.6,
+   "speed": [
+    0.3,
+    1.2
+   ],
+   "plife": [
+    0.14,
+    0.28
+   ],
+   "look": "fire",
+   "size": [
+    3,
+    5
+   ],
+   "col": "$hi",
+   "c2": "$deep",
+   "gravity": 0,
+   "drag": 3
+  },
+  {
+   "id": "tail_footL",
+   "t": "trail",
+   "loop": true,
+   "life": 1,
+   "att": "footL",
+   "col": "#ffa020",
+   "col2": "#d01800",
+   "w": 0.08,
+   "tlife": 0.2,
+   "k": 1.4
+  },
+  {
+   "id": "fire_footL",
+   "t": "emit",
+   "loop": true,
+   "life": 1,
+   "att": "footL",
+   "rate": 25,
+   "from": "sphere",
+   "fr": 0.08,
+   "dir": "out",
+   "spread": 0.6,
+   "speed": [
+    0.3,
+    1.2
+   ],
+   "plife": [
+    0.14,
+    0.28
+   ],
+   "look": "fire",
+   "size": [
+    3,
+    5
+   ],
+   "col": "$hi",
+   "c2": "$deep",
+   "gravity": 0,
+   "drag": 3
+  },
+  {
+   "id": "glow_handR",
+   "t": "trail",
+   "loop": true,
+   "life": 1,
+   "att": "handR",
+   "col": "#fff0a0",
+   "col2": "#ff7a18",
+   "w": 0.1,
+   "tlife": 0.5,
+   "k": 2.6
+  },
+  {
+   "id": "glow_handL",
+   "t": "trail",
+   "loop": true,
+   "life": 1,
+   "att": "handL",
+   "col": "#fff0a0",
+   "col2": "#ff7a18",
+   "w": 0.1,
+   "tlife": 0.5,
+   "k": 2.6
+  },
+  {
+   "id": "ball_handR",
+   "t": "halo",
+   "loop": true,
+   "life": 1,
+   "att": "handR",
+   "col": "#ff7a18",
+   "size": 0.9,
+   "size0": 0.9,
+   "k": 1.4
+  },
+  {
+   "id": "ball_handL",
+   "t": "halo",
+   "loop": true,
+   "life": 1,
+   "att": "handL",
+   "col": "#ff7a18",
+   "size": 0.9,
+   "size0": 0.9,
+   "k": 1.4
+  }
+ ]
+}
