@@ -66,7 +66,7 @@ function flgHit(p,R){const F=p.flg,V=FLUNGE.v;
     F.hit.add(t);aoeHit(p,t,V.dmg);emit({k:'efx',z:'flghit',x:Math.round(t.x),y:Math.round(t.y),h:cH(t),id:p.id});}
   damageEnv(p.x,p.y,R,V.dmg*0.5,p.id,'ice',p.z);}
 function flgEnd(p){if(!p.flg)return;p.flg=null;p.d2h=0;if(!p.gl){p.dash=0;p.dashSp=0;}}
-function glSnap(p){if(p.rrG!==undefined){const r=rrSnap(p);if(r)return r;}if(p.gl)return [p.gl.k,Math.round(Math.asin(clamp(p.gl.dz,-1,1))*100),Math.round((p.fdG??0)*10)];
+function glSnap(p){{const r=rrSnap(p);if(r)return r;}if(p.gl)return [p.gl.k,Math.round(Math.asin(clamp(p.gl.dz,-1,1))*100),Math.round((p.fdG??0)*10)];
   if(p.fdG!==undefined&&p.fdG<FDASH.v.g-0.01)return [0,0,Math.round(p.fdG*10)];return undefined;}
 function flgSnap(p){const F=p.flg;return F?[F.ph,Math.round(F.a*100)]:undefined;}
 function glReset(p){p.gl=null;p.flg=null;p.fdG=undefined;p.fdLast=0;p.rrG=undefined;p.rrLast=0;p.rsp=null;p.djN=0;p.djT=0;p.djU=false;p.d2h=0;}   // match start / respawn (js/03 pathReset, js/11 resetBody): G.time restarts each match
