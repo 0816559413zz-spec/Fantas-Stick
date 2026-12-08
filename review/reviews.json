@@ -5035,6 +5035,20 @@
     "img/r227-pfdash.gif",
     "img/r227-psnap.gif"
    ]
+  },
+  {
+   "id": 240,
+   "title": "Frost เล่นจริง: Lunge 16 ม. / Permafrost เร็ว 2.25 กดซ้ำหยุด กล้องไกล ทางกันกระสุน / คลื่นดาบตามเป้า",
+   "text": "Frost Lunge 320 • Permafrost เร็ว 2.25 เท่า, กดสกิลอีกทีหยุด (คูลดาวน์เต็ม), กล้องถอย 1.5 เท่า, ทางน้ำแข็งกันกระสุนศัตรูที่ยิงจากใต้ทาง (ยิงโดนตัวตรงๆ ยังโดน) • คลื่นดาบ Frostforge ไปตรงจุดเล็ง ขึ้นลงด้วย",
+   "kind": "Skill",
+   "who": "Frost",
+   "status": "wait",
+   "created": "2026-12-08T13:00:00",
+   "updated": "2026-12-08T13:00:00",
+   "imgs": [],
+   "links": [],
+   "feedback": "",
+   "reply": "คลิป review-vids/2026-12-08-fix/perma_turn, lunge_game, lunge_side, forge_game"
   }
  ]
 }

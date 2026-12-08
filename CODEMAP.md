@@ -55,8 +55,8 @@ ROLE_N:260 takePoison:261
 §263 ความสามารถพื้นฐาน (คลิกซ้าย) ของแต่ละสาย: สะสมสถานะตั้งต้นให้เองทุกๆ …
 PBASIC:264
 
-## js/04-frost-mech.js (153) — สายน้ำแข็ง: ประชิด/ไกล (V) • ฟันดาบ/ขวาน • ไถลน้ำแข็ง • พื้นน้ำแข็ง/ภ…
-FROSTV:3 FROST_SWING3_HIT:9 frostContactTime:10 frostShieldPitch:11 frostBoom:16 meleeHit:23 mirrorPos:34 frostBasic:35 frostCutTick:57 frostSlam3:67 frostSlam:76 frostDash:82 addIce:87 updateIces:89 frostWavePitch:106 frostWaveSolid:109 updateWaves:115 _stN:133 OBS_STEP:133 groundH:134 frostSlashWave:152
+## js/04-frost-mech.js (161) — สายน้ำแข็ง: ประชิด/ไกล (V) • ฟันดาบ/ขวาน • ไถลน้ำแข็ง • พื้นน้ำแข็ง/ภ…
+FROSTV:3 FROST_SWING3_HIT:9 frostContactTime:10 frostShieldPitch:11 frostBoom:16 meleeHit:23 mirrorPos:34 frostBasic:35 frostCutTick:57 frostSlam3:67 frostSlam:76 frostDash:82 addIce:87 pfIceProj:91 updateIces:95 frostWavePitch:112 frostWaveSolid:115 updateWaves:121 _stN:139 OBS_STEP:139 groundH:140 frostSlashWave:158
 
 ## js/05-terrain.js (45) — พื้นสูงต่ำ (แผนที่จากไฟล์ Blender — กติกาฝั่งคนปั้นใน guides/MAP-DESI…
 TERR:5 TSTEP:6 TSLOPE:6 terrT:7 floorAt:12 terrSolid:14 terrMove:21 updateGlaciers:30
@@ -66,8 +66,8 @@ PYV:3 pyroBigBoom:10 pyroBall:16
 §17 Pyro TDM (user 2026-12-08, notes/pyro-tdm.md)
 PBR:20 PMET:21 pyroBreathTick:22 pyroTdmReset:33 pyroBreathEnd:34 pyroMeteor:35 pyroMetBoom:45 pyroMetTick:49 pyroBasic:56 PHEAT:79 PHEAT_ON:80 pyroHeatLv:81 pyroHeatGain:82 pyroHeatTick:83 pyroHeatDmg:84 pyroHeatSpd:85 pyroDash:88 pyroPathEnd:108 updateFirePaths:113 pyroKindleVolley:137 pyroKindleCurve:140 KINDLE:142 DRAGONF:144 dragonfallDive:153 dragonfallTick:154 dragonfallBoom:170 RINGE:175 BLAZEF:182 SNAP:184 COLOS:191 pyroNova:194 pyroSnap:199 colossusTick:212 updateERings:231
 
-## js/07-frost-spells.js (34) — สายน้ำแข็ง — ความเย็น: สะสม 3 ชั้น = แข็ง • ปิดจบด้วยหอกน้ำแข็ง (ยิ่งเย็นยิ่งแรง ถ้าแข็ง …
-FROSTF:4 GREND:6 frostGlacier:11 PERMA:16 CRYO:18 FAURA:25 MIRROR:27 mirrorStart:30
+## js/07-frost-spells.js (35) — สายน้ำแข็ง — ความเย็น: สะสม 3 ชั้น = แข็ง • ปิดจบด้วยหอกน้ำแข็ง (ยิ่งเย็นยิ่งแรง ถ้าแข็ง …
+FROSTF:4 GREND:6 frostGlacier:11 PERMA:16 CRYO:19 FAURA:26 MIRROR:28 mirrorStart:31
 
 ## js/08-storm.js (346) — 
 STORMV:6 stGain:10 stSpend:11 stormCone:13 stormLineFoes:18 stormBasic:22 stormTri:56 stormClawStrike:64 stormDash:69 stormDashTick:82 stormShieldBlast:99 stormTick:108 TLINE:127 stormLine:129
@@ -270,7 +270,7 @@ SQ_NAMES:534 sqSize:535 sqCount:536 sqMembers:537 sqLeader:538 sqPut:539 sqFix:5
 §578 Arcade loadout (Castle Strike, notes/arcade-strike.md)
 arcMode:580 kitFor:581 kitModeFix:584
 
-## js/12-buildings.js (473) — environment damage / rays / collision shared by breakable things
+## js/12-buildings.js (474) — environment damage / rays / collision shared by breakable things
 BLDON:4 bldMoundH:5 damageEnv:7 bldRay:16 aimClip:21 aimLineH:29 aimRay3:30 projEl:57 bldPush:62 updateBldg:68
 §69 ของบังในแผนที่ไฟล์ที่พังได้ (หิน เสา รูปปั้น ต้นไม้ โคมไฟ ลัง ...) — …
 BRKDEF:73 BRK_M:73 BRK_MCOL:73 BRK:74 genBrk:75 brkApply:82 brkStage:87 hitBrk:88 damageBrkIn:96 brkSnap:102 brkParse:103
@@ -508,8 +508,8 @@ PBLOB:74 PCEL:75 FLAME_STYLE:76 PTIME:77 NOISETEX:79 FLAMETEX_V1:85 FLAMETEX_V2:
 §249 เอฟเฟกต์รูปทรง: แฟลช / วงแหวน / โดม / รอยไหม้ / สายฟ้า / แสงชั่วคราว
 SHAPES_Q:250 SHAPES:250 FLASHL:250 LINES:250 LREQ:251 ringGeo:252 ringVGeo:253 arcGeo:254 domeGeo:255 fullGeo:256 discGeo:257 decalTex:258 FX:259 jag:279 SHB:293 _sbM:293 _sbQ:293 _sbE:293 _sbS:293 _sbC:293 SHB_GEO:294 _sbDecalMat:295 shbMat:296 shbMake:307 spawnShape:319 updateShapes:329 _cp:359 updateLights:360
 
-## js/31-camera.js (327) — กล้องมุมหลังไหล่ (แบบ Hogwarts Legacy)
-yaw:2 pitch:2 lastPh:2 locked:2 CAMRS:3 SENS:4 saveSet:5 applySettings:6 camPos:15 camLook:15 overlayOpen:18 showPause:19 hidePause:20 MAPCAM:21 PLACE:23 placeKey:24 PLN:33 PLR:33 placeGeos:34 updatePlaceGhost:42 _aimD:66 rayTerr:68 CAMAIM:74 aimFromCrosshair:75 AIMZ:109 WBY:109 CAM_FRAMES:113 CAM_FRAME:133 CAM_TRACK:133 _camFocus:134 _camAnchor:134 _camWant:134 cameraFrame:135 camRoomK:171 _camOB:184 CAMSELF:185 camObsK:186 combatCam:199 combatCameraImpact:200 combatCameraCharge:204 combatCameraFrame:216 CAMFX:231 _cfx:232 camFxTick:233 updateCamera:238 _tfC:313 _tfL:313 _tfD:313 _tfQ:313 _tfM:313 _tfUp:313 TF_CAMP:314 tfCamBlend:315 menuCamera:323
+## js/31-camera.js (328) — กล้องมุมหลังไหล่ (แบบ Hogwarts Legacy)
+yaw:2 pitch:2 lastPh:2 locked:2 CAMRS:3 SENS:4 saveSet:5 applySettings:6 camPos:15 camLook:15 overlayOpen:18 showPause:19 hidePause:20 MAPCAM:21 PLACE:23 placeKey:24 PLN:33 PLR:33 placeGeos:34 updatePlaceGhost:42 _aimD:66 rayTerr:68 CAMAIM:74 aimFromCrosshair:75 AIMZ:109 WBY:109 CAM_FRAMES:113 CAM_FRAME:133 CAM_TRACK:133 _camFocus:134 _camAnchor:134 _camWant:134 cameraFrame:135 camRoomK:172 _camOB:185 CAMSELF:186 camObsK:187 combatCam:200 combatCameraImpact:201 combatCameraCharge:205 combatCameraFrame:217 CAMFX:232 _cfx:233 camFxTick:234 updateCamera:239 _tfC:314 _tfL:314 _tfD:314 _tfQ:314 _tfM:314 _tfUp:314 TF_CAMP:315 tfCamBlend:316 menuCamera:324
 
 ## js/32-stage.js (319) — เวทีเมนู/ล็อบบี้: ห้องโถงมืด แท่นวงเวททอง เทียนลอย (ฉากแยกจากแผนที่)
 stage:2 STAGE:5 STAGE_Y:6 stageSpots:58 stageChar:74 POSES:81 stageIdle:87
@@ -1152,4 +1152,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44040 lines)
+(141 files, 44051 lines)

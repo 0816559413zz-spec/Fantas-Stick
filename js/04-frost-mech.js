@@ -86,6 +86,12 @@ function frostDash(p,inp,pr,dt,setCd){
 // พื้นน้ำแข็ง (ทางไถล / ทางคลื่นดาบ / วงน้ำแข็ง)
 function addIce(o){const z=Object.assign({t:4},o);if(z.h==null){const ow=G.players[z.owner];z.h=groundH(z.x,z.y,ow?(ow.z||0)+0.5:0.5);}   // high ground: ice lies on the floor under its owner
   (G.ices||(G.ices=[])).push(z);const ev={k:'efx',z:'ice',x:z.x,y:z.y,r:z.r,t:z.t,c:z.kind==='ring'?1:0,h:Math.round(z.h*100)/100};if(o.wv)ev.w=1;if(o.lx!==undefined){ev.lx=Math.round(o.lx);ev.ly=Math.round(o.ly);}if(z.kind==='pf'){ev.pf=1;ev.o=z.owner;}emit(ev);return z;}
+// Permafrost ice strip blocks enemy shots that cross it or fly into its slab (user 2026-12-08: no shooting the slider from below;
+//  shots that reach the body above the strip still hit) • half-width 0.72 r = the drawn strip (js/19 PFSL.wK), slab 0.5 m thick
+function pfIceProj(pr,h0){if(!G.ices||!G.ices.length)return false;
+  for(const z of G.ices){if(z.kind!=='pf'||z.t<=0||z.team===pr.team)continue;const R=z.r*0.72+(pr.r||0);if((pr.x-z.x)**2+(pr.y-z.y)**2>R*R)continue;
+    const top=(z.h||0)+0.03;if(pr.h<=top&&pr.h>=top-0.5||(h0-top)*(pr.h-top)<0){emit({k:'efx',z:'wallhit',x:pr.x,y:pr.y,h:pr.h});return true;}}
+  return false;}
 function updateIces(dt){
   for(const q of plist())q.iceB=0;
   if(!G.ices||!G.ices.length)return;
@@ -150,4 +156,6 @@ function groundH(x,y,z){
 PDEF.fswave={spd:1150,r:18,dmg:12,life:0.17,col:'#9fe0ff'};
 SPELLS.fswave={hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');}};
 function frostSlashWave(p,sd){const V=FROSTF.v;Object.assign(PDEF.fswave,{spd:V.wSpd,life:V.wRange/V.wSpd,dmg:V.wDmg});
-  const pr=shoot(p,'fswave',{sp:'fswave',dmg:V.wDmg,quiet:1,noImpact:1});if(!pr)return;pr.pierce=1;pr.hs=new Set();pr.h=p.z+1.0;pr.vh=0;pr.sd=sd;}
+  const pr=shoot(p,'fswave',{sp:'fswave',dmg:V.wDmg,quiet:1,noImpact:1});if(!pr)return;pr.pierce=1;pr.hs=new Set();pr.h=p.z+1.0;pr.vh=0;pr.sd=sd;
+  const i=p.inp;if(!p.bot&&i&&Number.isFinite(i.ax)&&Number.isFinite(i.ah)){const dx=i.ax-pr.x,dy=i.ay-pr.y,dd=Math.hypot(dx,dy);   // fly to the crosshair point, pitch too (user 2026-12-08: was along the body facing, always flat)
+    if(dd>20){pr.vx=dx/dd*V.wSpd;pr.vy=dy/dd*V.wSpd;pr.vh=clamp((i.ah-pr.h)/(dd/V.wSpd),-V.wSpd/30,V.wSpd/30);}}}

@@ -427,7 +427,8 @@ function projStep(pr,dt,ps){
     if(!hp&&eProjHit(pr))hp=true;
     if(!hp&&windProjHit(pr,dt))hp=true;
     if(!hp&&pnlProj(pr,dt))hp=true;   // breakable panels (js/12-pnl)
-    if(!hp&&cityProjIn(pr,dt))hp=true;   // ตึกกลวงในเมือง: ผนังนอกทีละแผ่น / พื้นชั้นบน / ทางลาด
+    if(!hp&&cityProjIn(pr,dt))hp=true;
+    if(!hp&&pfIceProj(pr,prevH))hp=true;   // Permafrost ice strip (js/04)   // ตึกกลวงในเมือง: ผนังนอกทีละแผ่น / พื้นชั้นบน / ทางลาด
     if(hp){killProj(pr);return;}
     for(const p of ps){
       if(!p.alive||p.downed||p.id===pr.owner||p.team===pr.team||(pr.hs&&pr.hs.has(p)))continue;
