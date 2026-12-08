@@ -26,23 +26,23 @@ for(let k=0;k<4;k++){I.fire=1;HL.step(2);shot();I.fire=0;for(let i=0;i<5;i++){HL
 for(let i=0;i<8;i++){HL.step(2);shot();}
 res.spark={burn:burns(),hp:Math.round(f0.hp)};
 }
-// 2) flame breath 2 s (foe moved close)
+// 2) (flame breath removed 2026-12-08)
 if(on(2)){
 tag='pbreath';reset();for(const [i,f] of foes.entries()){f.x=me.x+c*(70+i*25)+(-s)*(i-1)*30;f.y=me.y+s*(70+i*25)+c*(i-1)*30;}HL.step(6);aimAt(f0.x,f0.y,(f0.z||0)+1.2);
 I.fire=1;for(let i=0;i<30;i++){HL.step(2);shot();}I.fire=0;for(let i=0;i<8;i++){HL.step(2);shot();}
 res.breath={burn:burns(),hp:foes.map(f=>Math.round(f.hp)).join('/')};
 }
-// 3) meteor: hold right 1 s, release at the middle foe (placed far)
+// 3) meteor x2 (no cooldown): hold right 1 s (forms over the head), release at the middle foe
 if(on(3)){
 tag='pmeteor';reset();for(const [i,f] of foes.entries()){f.x=me.x+c*(330+i*15)+(-s)*(i-1)*45;f.y=me.y+s*(330+i*15)+c*(i-1)*45;}HL.step(6);aimAt(f0.x,f0.y,(f0.z||0)+1.0);
-I.sh=1;for(let i=0;i<32;i++){HL.step(2);shot();}I.sh=0;for(let i=0;i<40;i++){HL.step(2);shot();}
+for(let r=0;r<2;r++){I.sh=1;for(let i=0;i<32;i++){HL.step(2);shot();}I.sh=0;for(let i=0;i<14;i++){HL.step(2);shot();}}for(let i=0;i<10;i++){HL.step(2);shot();}
 res.meteor={burn:burns(),hp:foes.map(f=>Math.round(f.hp)).join('/')};
 }
-// 4) Dragonfall: rise, aim at foes, click dive
+// 4) Dragonfall: near target (quick dive), then far target (slower dive)
 if(on(4)){
-tag='pdfall';reset();aimAt(f0.x,f0.y,0);I.gx=f0.x;I.gy=f0.y;const ok4=WD.castSlot(me,1);
-for(let i=0;i<30;i++){HL.step(2);shot();}I.fire=1;HL.step(2);I.fire=0;for(let i=0;i<40;i++){HL.step(2);shot();}
-res.dfall={ok:ok4,burn:burns()};
+tag='pdfall';const dv=[];for(const dist of [60,520]){reset();for(const k in me.cd)me.cd[k]=0;const tx=me.x+c*dist,ty=me.y+s*dist;for(const f of foes){f.x=tx+(f===f0?0:(f===foes[0]?-50:50))*(-s);f.y=ty+(f===f0?0:(f===foes[0]?-50:50))*c;}aimAt(tx,ty,0);WD.castSlot(me,1);
+  for(let i=0;i<22;i++){HL.step(2);shot();}I.fire=1;HL.step(1);I.fire=0;let n=1;while(me.dfall&&n<120){HL.step(1);if(n%2)shot();n++;}dv.push(+(n/60).toFixed(2));for(let i=0;i<14;i++){HL.step(2);shot();}cx=me.x;cy=me.y;}
+res.dfall={dive:dv.join('/'),burn:burns()};
 }
 // 5) Fire Dash toward/through the foes, then they cross the trail
 if(on(5)){

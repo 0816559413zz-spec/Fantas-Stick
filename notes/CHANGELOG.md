@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-08 — Pyro: fire breath removed (hold left = auto fire). Meteor floats over your head while charging, flies much faster and has no cooldown. Dragonfall dive time depends on distance: near = quick (0.25 s), far = up to 0.65 s.
 - 2026-12-08 — Double jump flips the way you move: standing still = corkscrew (back flip with a twist), back = back flip, forward = front flip, left/right = tucked side flip; steady turn that slows into the landing, legs open. The burst shows only when you press jump; nothing while you are in the air.
 - 2026-12-08 — Pyro rework for team fights: tap = fire shot, hold left = fire breath from the mouth, hold right = meteor thrown straight at the crosshair (warning ring on the ground). Dragonfall and the Fire Dash trail add more Burning; Ignition Snap is back (12 per stack, heals 4 per stack). Heat removed. Waiting for review.
 - 2026-12-08 — Pyro Dragonfall: after clicking to dive, the fall now takes 1 s (was 0.45 s) so enemies have time to dodge.

@@ -15,25 +15,13 @@ function pyroBigBoom(pr){
 }
 function pyroBall(p){shoot(p,'pfire',{sp:'pyroball',dmg:PYV.ballDmg,hand:1});}   // 2026-11-14: 12→20, charge 1.9→1.6 s
 // ---------- Pyro TDM (user 2026-12-08, notes/pyro-tdm.md) ----------
-// tap left = spark • hold left = flame breath (short cone from the mouth) • hold right = meteor: charge, then a slow fireball flies
+// left = spark (hold = auto fire; flame breath removed 2026-12-08) • hold right = meteor: forms over the head while charging, then flies fast
 // straight along the crosshair (3D), explodes on the first enemy it touches or where it lands (ground ring shows that spot)
-const PBR={hold:0.22,len:140,ang:0.42,tick:0.25,dmg:3,burnT:1,walk:0.7,after:0.25,hUp:2.6,hDn:1.6};   // breath: cone 7 m, ±24°
-const PMET={charge:1,sp:420,range:520,r:80,hit:30,dmg:30,burn:2,cd:6,env:40};                          // meteor: ~1 s for 20 m, r 4 m
-function pyroBreathTick(p,dt){
-  p.pbr=(p.pbr||0)+dt;p.pbrT=(p.pbrT||0)-dt;if(p.pbrT>0)return;p.pbrT=PBR.tick;
-  const M=p.pbrM||(p.pbrM=new Map()),ca=Math.cos(p.ang),sa=Math.sin(p.ang),z0=p.z||0;
-  for(const t of foesOf(p.team)){if(t.dead||t.alive===false||t.downed||(!t.isE&&t.inv>0))continue;
-    const dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy),r=t.r||PR;if(d>PBR.len+r)continue;
-    const fw=dx*ca+dy*sa;if(fw<-r)continue;if(Math.abs(-dx*sa+dy*ca)>Math.max(r,Math.tan(PBR.ang)*Math.max(0,fw)+r))continue;
-    const dz=(t.isE?(t.h||0):(t.z||0))-z0;if(dz>PBR.hUp||dz<-PBR.hDn)continue;
-    if(aimClip(p.x,p.y,z0+1.4,{x:t.x,y:t.y},0).hit)continue;   // no breath through walls
-    aoeHit(p,t,PBR.dmg);const n=(M.get(t)||0)+PBR.tick;if(n>=PBR.burnT-1e-6){M.set(t,n-PBR.burnT);addBurn(t,1,p.id);}else M.set(t,n);}
-  damagePropsIn&&damagePropsIn(p.x+ca*PBR.len*0.6,p.y+sa*PBR.len*0.6,PBR.len*0.45,PBR.dmg,p.id);
-}
-function pyroTdmReset(p){p.pbr=0;p.pbrT=0;p.pbrM=null;p.pmc=0;p.pmCd=0;p.chg=0;}   // respawn / match start: no breath, charge or meteor cooldown carried over
-function pyroBreathEnd(p,setCd){if(!(p.pbr>0))return;p.pbr=0;p.pbrT=0;p.pbrM=null;setCd&&setCd('basic',PBR.after);}
+const PMET_H=3.0;   // meteor height over the feet while it floats over the head
+const PMET={charge:1,sp:950,range:560,r:80,hit:30,dmg:30,burn:2,cd:0,env:40};   // meteor: forms over the head, ~0.55 s flight, no cooldown (user 2026-12-08)
+function pyroTdmReset(p){p.pmc=0;p.pmCd=0;p.chg=0;}   // respawn / match start: no charge or meteor cooldown carried over
 function pyroMeteor(p){
-  const sx=p.x+Math.cos(p.ang)*18,sy=p.y+Math.sin(p.ang)*18,sh=(p.z||0)+1.9;let q=aimRay3(p,sh,PMET.range);
+  const sx=p.x+Math.cos(p.ang)*6,sy=p.y+Math.sin(p.ang)*6,sh=(p.z||0)+PMET_H;let q=aimRay3(p,sh,PMET.range);   // starts where it floated over the head
   if(!q){let best=null,bs=1e9;for(const t of foesOf(p.team)){if(t.dead||t.alive===false)continue;const dx=t.x-p.x,dy=t.y-p.y,dd=Math.hypot(dx,dy);if(dd>PMET.range||dd<1)continue;const da=Math.abs(angDiff(Math.atan2(dy,dx),p.ang));if(da<0.35&&da+dd/4000<bs){bs=da+dd/4000;best=t;}}
     q=best?{x:best.x,y:best.y,h:cH(best)}:{x:p.x+Math.cos(p.ang)*PMET.range,y:p.y+Math.sin(p.ang)*PMET.range,h:sh-1};}   // bots: nearest enemy in front
   const c=aimClip(sx,sy,sh,{x:q.x,y:q.y},0);if(c.hit){q.x=c.x;q.y=c.y;}
@@ -56,20 +44,19 @@ function pyroMetTick(dt){if(!G.pmets||!G.pmets.length)return;
 function pyroBasic(p,inp,dt,setCd){
   const prev=p.bfPrev;p.bfPrev=inp.fire;const prevSh=p.pmShPrv;p.pmShPrv=!!inp.sh;
   if(p.pmCd>0)p.pmCd-=dt;
-  if(p.dfall){if(p.dfall.ph===2&&inp.fire&&!prev)dragonfallDive(p);p.chg=0;p.pmc=0;pyroBreathEnd(p);return;}
-  if(p.snapT>0||p.stun>0||p.frz>0){p.chg=0;p.pmc=0;pyroBreathEnd(p);return;}
+  if(p.dfall){if(p.dfall.ph===2&&inp.fire&&!prev)dragonfallDive(p);p.chg=0;p.pmc=0;return;}
+  if(p.snapT>0||p.stun>0||p.frz>0){p.chg=0;p.pmc=0;return;}
   // meteor: hold right click (released before full = nothing)
   if(p.pmc>0){if(inp.sh){p.pmc=Math.min(PMET.charge,p.pmc+dt);return;}const full=p.pmc>=PMET.charge;p.pmc=0;if(full){pyroMeteor(p);setCd('basic',0.3);}return;}
-  if(inp.sh&&!prevSh&&!(p.pmCd>0)&&!(p.kindle>0)){pyroBreathEnd(p);p.chg=0;p.pmc=0.001;return;}
+  if(inp.sh&&!(p.pmCd>0)&&!(p.kindle>0)&&p.cd.basic<=0){p.chg=0;p.pmc=0.001;return;}   // held = keeps charging the next one (no cooldown)
   if(inp.fire&&!prev){
     // Kindle: คลิก = ลูกไฟชาร์จเต็มทันที
     if(p.kindle>0&&p.cd.basic<=0){p.kindle--;if(!p.kindle){p.kindleT=0;p.hover=0;}pyroKindleVolley(p);setCd('basic',PYV.ballCd);p.chg=-1;return;}
     p.chg=0;
-  }else if(inp.fire){if(p.chg>=0){p.chg+=dt;if(p.chg>=PBR.hold)pyroBreathTick(p,dt);}}   // held = flame breath
+  }else if(inp.fire){if(p.chg>=0){p.chg+=dt;if(p.chg>=PYV.sparkCd&&p.cd.basic<=0){shoot(p,'spark',{sp:'b_pyro',dmg:PYV.sparkDmg,hand:1});setCd('basic',PYV.sparkCd);}}}   // held = auto fire
   else if(prev){
     // released: short tap = spark • after a breath = short pause
-    if(p.pbr>0)pyroBreathEnd(p,setCd);
-    else if(p.chg>=0&&p.chg<PBR.hold&&p.cd.basic<=0){shoot(p,'spark',{sp:'b_pyro',dmg:PYV.sparkDmg,hand:1});setCd('basic',PYV.sparkCd);}
+    if(p.chg>=0&&p.chg<PYV.sparkCd&&p.cd.basic<=0){shoot(p,'spark',{sp:'b_pyro',dmg:PYV.sparkDmg,hand:1});setCd('basic',PYV.sparkCd);}
     p.chg=0;
   }
 }
@@ -141,7 +128,7 @@ function pyroKindleCurve(pr,dt){const K=pr.kc;K.s+=K.SP*dt;const lat=K.s<K.L?K.s
   x=K.x0+K.ca*K.s-K.sa*lat,y=K.y0+K.sa*K.s+K.ca*lat;pr.vx=(x-pr.x)/dt;pr.vy=(y-pr.y)/dt;if(K.s>=K.L){pr.vx=K.ca*K.SP;pr.vy=K.sa*K.SP;pr.x=x-pr.vx*dt;pr.y=y-pr.vy*dt;pr.kc=null;}}
 const KINDLE=defSpell(0,{id:'kindle',v:{shots:1,sideDmg:10,sideSpd:0.82,bow:70,meet:520,time:3,jump:15,push:1000,dmg:20,r:90,env:40},vn:{shots:'ยิงได้กี่ครั้ง',sideDmg:'ลูกไฟข้าง • ดาเมจ',sideSpd:'ลูกไฟข้าง • ความเร็ว (เท่าของลูกกลาง)',bow:'ลูกไฟข้าง • โค้งออกกว้าง',meet:'ลูกไฟข้าง • ระยะที่โค้งเข้ากลาง',time:'ลอยนาน (วิ)',jump:'แรงกระโดด',push:'แรงพุ่งไปข้าง',dmg:'ลูกไฟใหญ่ • ดาเมจ',r:'ลูกไฟใหญ่ • รัศมีระเบิด',env:'ลูกไฟใหญ่ • ดาเมจใส่บ้าน/ของ'},role:'builder',n:'Kindle',ic:'🔥',cd:9,d:'กระโดดสูงไปทางที่กด WASD (ไม่กด = ถอยหลัง) ขึ้นกลางอากาศ แล้วลอยตกช้าๆ 3 วิ (แบบฟาราห์/เฟรย่า) • คลิก 1 ครั้ง = ลูกไฟ 3 ลูก: ลูกใหญ่ตรงกลาง 20 ดาเมจ ระเบิดวง ~90 • ลูกข้างซ้ายขวา ลูกละ 10 โค้งออกแล้วเข้ากลางแล้วพุ่งต่อ • โดนลูกละ +1 Burning (รวม 40 ดาเมจ 3 Burning)',fx:'ยิงครบ 2 ลูกหรือครบ 3 วิ = ตกลงพื้นตามปกติ • ไฟพุ่งจากใต้เท้าตอนลอย',
   cast(p,S){const V=S.v;p.kindle=V.shots;p.kindleT=V.time;p.hover=V.time;p.vz=V.jump;{const i=p.inp||{};let dx=i.mx||0,dy=i.my||0;const l=Math.hypot(dx,dy);if(l>0.1){dx/=l;dy/=l;}else{dx=-Math.cos(p.ang);dy=-Math.sin(p.ang);}p.vx+=dx*V.push;p.vy+=dy*V.push;}p.shieldOn=false;emit({k:'efx',z:'kindle',x:p.x,y:p.y,h:p.z,id:p.id});}});
-const DRAGONF=defSpell(0,{id:'dragonfall',v:{range:600,rise:6,fly:3,dive:1,r:120,dmg:20,slow:0.7,slowT:1.2,burn:2,env:60},vn:{range:'ระยะเล็งจุดลง',dive:'ดิ่งลงนาน (วิ)',rise:'บินสูง',fly:'บินนาน (วิ)',r:'รัศมีกระแทก',dmg:'ดาเมจกระแทก',slow:'ความเร็วคนโดน (เท่า)',slowT:'ช้านาน (วิ)',burn:'Burning ที่ใส่',env:'ดาเมจใส่บ้าน/ของ'},role:'builder',n:'Dragonfall',ic:'🐉',cd:13,d:'ทะยานขึ้นฟ้าด้วยเปลวไฟ แล้วบินควบคุมได้ 3 วิ (WASD เคลื่อนช้าๆ • Space ขึ้น / C ลง เล็กน้อย) — จุดที่เล็งคือจุดลง มีวงเตือนบนพื้นตามเป้าเล็งให้ทุกคนเห็น • คลิกยิง = ดิ่งกระแทกทันที • ครบ 3 วิ = ดิ่งลงจุดเล็งล่าสุดอัตโนมัติ • กระแทก 20 ดาเมจ วง ~120 +2 Burning ช้าลง 30% 1.2 วิ',fx:'กระแทกวงรัศมี 120: 20 ดาเมจ +2 Burning + ช้าลง 30% 1.2 วิ (โดนครั้งเดียวต่อคน) • ไม่อมตะระหว่างบิน • โดนสตัน/แช่แข็งระหว่างบิน = ร่วงลงเฉยๆ ไม่กระแทก • ระหว่างบิน: ยิงปกติได้ แต่ใช้โล่/พุ่ง/คาถาอื่นไม่ได้',
+const DRAGONF=defSpell(0,{id:'dragonfall',v:{range:600,rise:6,fly:3,dive:0.65,dive0:0.22,diveSp:32,r:120,dmg:20,slow:0.7,slowT:1.2,burn:2,env:60},vn:{range:'ระยะเล็งจุดลง',dive:'ดิ่งลงนานสุด (วิ, จุดไกล)',dive0:'ดิ่งลงเร็วสุด (วิ, จุดใกล้)',diveSp:'ความเร็วดิ่ง (ม./วิ)',rise:'บินสูง',fly:'บินนาน (วิ)',r:'รัศมีกระแทก',dmg:'ดาเมจกระแทก',slow:'ความเร็วคนโดน (เท่า)',slowT:'ช้านาน (วิ)',burn:'Burning ที่ใส่',env:'ดาเมจใส่บ้าน/ของ'},role:'builder',n:'Dragonfall',ic:'🐉',cd:13,d:'ทะยานขึ้นฟ้าด้วยเปลวไฟ แล้วบินควบคุมได้ 3 วิ (WASD เคลื่อนช้าๆ • Space ขึ้น / C ลง เล็กน้อย) — จุดที่เล็งคือจุดลง มีวงเตือนบนพื้นตามเป้าเล็งให้ทุกคนเห็น • คลิกยิง = ดิ่งกระแทกทันที • ครบ 3 วิ = ดิ่งลงจุดเล็งล่าสุดอัตโนมัติ • กระแทก 20 ดาเมจ วง ~120 +2 Burning ช้าลง 30% 1.2 วิ',fx:'กระแทกวงรัศมี 120: 20 ดาเมจ +2 Burning + ช้าลง 30% 1.2 วิ (โดนครั้งเดียวต่อคน) • ไม่อมตะระหว่างบิน • โดนสตัน/แช่แข็งระหว่างบิน = ร่วงลงเฉยๆ ไม่กระแทก • ระหว่างบิน: ยิงปกติได้ แต่ใช้โล่/พุ่ง/คาถาอื่นไม่ได้',
   cast(p,S){
     if(p.dfall||p.colos>0)return false;
     const g0=groundH(p.x,p.y,p.z),q=aimPoint(p,S.v.range);
@@ -150,7 +137,8 @@ const DRAGONF=defSpell(0,{id:'dragonfall',v:{range:600,rise:6,fly:3,dive:1,r:120
     emit({k:'efx',z:'dfrise',x:p.x,y:p.y,h:p.z,id:p.id});
   }});
 // Dragonfall: 1 ย่อตัว+ทะยาน (0.35 วิ) → 2 บินควบคุมได้ 3 วิ (วงเตือนตามเป้าเล็ง • คลิกยิง = ดิ่งทันที) → 3 ดิ่งลงจุดเล็งล่าสุด (v.dive = 1 วิ: user 2026-12-08 ให้อีกฝั่งมีเวลาหลบ) → กระแทก
-function dragonfallDive(p){const D=p.dfall;D.ph=3;D.t=DRAGONF.v.dive;D.sx=p.x;D.sy=p.y;D.sz=p.z;emit({k:'efx',z:'dfdive',x:p.x,y:p.y,h:p.z,x2:Math.round(D.tx),y2:Math.round(D.ty),id:p.id});}
+function dragonfallDiveT(p,D){const gh=D.th!=null?D.th:D.lh!=null?D.lh:groundH(D.tx,D.ty,p.z),d=Math.hypot((D.tx-p.x)/20,(D.ty-p.y)/20,p.z-gh);return clamp(d/DRAGONF.v.diveSp,DRAGONF.v.dive0,DRAGONF.v.dive);}   // near = quick, far = slower (user 2026-12-08)
+function dragonfallDive(p){const D=p.dfall;D.ph=3;D.T=D.t=dragonfallDiveT(p,D);D.sx=p.x;D.sy=p.y;D.sz=p.z;emit({k:'efx',z:'dfdive',x:p.x,y:p.y,h:p.z,x2:Math.round(D.tx),y2:Math.round(D.ty),t:Math.round(D.T*100)/100,id:p.id});}
 function dragonfallTick(p,inp,dt){
   const D=p.dfall;D.t-=dt;
   if(!p.alive||p.downed){p.dfall=null;return;}
@@ -162,7 +150,7 @@ function dragonfallTick(p,inp,dt){
     D.lh=D.th!=null?D.th:groundH(q.x,q.y,p.z);   // fix (user 2026-11-27): land on high ground under the flight height, not the floor below it
     if(D.t<=0)dragonfallDive(p);
   }else{
-    const k=1-Math.max(0,D.t)/DRAGONF.v.dive,gh=D.th!=null?D.th:D.lh!=null?D.lh:groundH(D.tx,D.ty,D.sz);
+    const k=1-Math.max(0,D.t)/(D.T||DRAGONF.v.dive),gh=D.th!=null?D.th:D.lh!=null?D.lh:groundH(D.tx,D.ty,D.sz);
     p.x=lerp(D.sx,D.tx,k);p.y=lerp(D.sy,D.ty,k);p.z=lerp(D.sz,gh,k*k);p.vz=0;
     if(D.t<=0){p.x=D.tx;p.y=D.ty;p.z=gh;p.dfall=null;dragonfallBoom(p,D.tx,D.ty,gh);}
   }

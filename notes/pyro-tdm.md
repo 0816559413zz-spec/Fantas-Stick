@@ -26,6 +26,11 @@ Status: answers below are the user's; lines marked *(proposal)* are Claude's sug
 3. **Fire Dash** — unchanged. *(proposal: leaves a fire trail ~2 s; enemies crossing it +1 Burning)*
 4. **Ignition Snap** — back in the kit. *(proposal: 12 dmg per stack (was 15) and heal 4 per stack, since stacking is easier; no Heat bonus)*
 
+## Changes after first review (2026-12-08, user)
+- Flame breath removed; hold left = auto fire sparks.
+- Meteor floats over the head while charging (cooler pose), no cooldown, flight much faster (950 u/s ≈ 47 m/s).
+- Dragonfall dive time by distance: near = quick, far = slower (0.22–0.65 s).
+
 ## Built (2026-12-08)
 - Numbers as proposed: spark 8 dmg / 2 hits = +1 Burning; breath 7 m cone, 3 dmg / 0.25 s, 1 s inside = +1 Burning, walk 70 %; meteor charge 1 s, 30 dmg + 2 Burning, r 4 m, cd 6 s; Dragonfall +2 Burning; Fire Dash trail 2 s (+1 Burning, once per s per enemy); Snap 12 / stack, heal 4 / stack. Heat off (`PHEAT_ON=false`), Blazeform retired.
 - Code: `js/06-pyro.js` (PBR, PMET, pyroBreathTick, pyroMeteor, pyroMetTick), `js/09-glide.js` (FDTR, fdTrail), view `js/33-pyro-view.js` (breath), `js/42-fire-vfx.js` (pyroMeteorFX/Hit). Capture `tools/capture-pyro-tdm.js`.

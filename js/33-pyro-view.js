@@ -9,7 +9,9 @@ function localVel(o,x,z,dt,rotY){
   return {lvx:o.svx*c-o.svz*s,lvz:o.svx*s+o.svz*c,sp:Math.hypot(o.svx,o.svz)};
 }
 // ---------- ภาพของสายไฟ: ชาร์จลูกไฟ / ย่อตัวชาร์จพุ่ง / วงเวทพ่นไฟ / ดีดนิ้ว / กลายร่าง / ร่างยักษ์ไฟ ----------
-const _pw=new THREE.Vector3(),_pbH=new THREE.Vector3();
+const _pw=new THREE.Vector3();
+// meteor charge (user 2026-12-08): the ball floats over the head (PMET_H above the feet), not in the hand
+function pyChargePos(o,p){if(p.cg>0&&!(p.kd>0)){_pw.set(o.g.position.x,o.g.position.y+PMET_H,o.g.position.z);return _pw;}return pyFire(o);}
 function simOf(v){return {x:v.x*20+MW/2,y:v.z*20+MH/2,h:v.y};}
 function makeColossus(){
   // ร่างยักษ์ไฟแบบซูซาโนโอะของซาสึเกะ: ใส่เกราะซามูไรทั้งตัว (อกเกราะ เกราะท้องเป็นชั้น กระโปรงเกราะ
@@ -111,14 +113,14 @@ function pyroFX(o,p,pz,now,dt){
   // ชาร์จลูกไฟ (กดค้าง): อนุภาคไฟถูกดูดเข้ามารวมเป็นลูกไฟที่ปลายไม้ / Kindle พร้อม: ไฟลุกที่ปลายไม้
   // ชาร์จเต็ม: แฟลชครั้งเดียว + วงไฟ บอกว่าเต็มแล้ว
   const cgFull=(p.cg||0)>=1,dcFull=(p.dc||0)>=1;
-  if(cgFull&&!o.cgFull){pyFire(o);const s=simOf(_pw);burst(s.x,s.y,'#ffd27a',26,220,0.35,2.4,{h:s.h,g:0});FX.flashLight(s.x,s.y,s.h,'#ffb347',1.6,6,0.2);if(p.id===NET.myId)snd('buff');
+  if(cgFull&&!o.cgFull){pyChargePos(o,p);const s=simOf(_pw);burst(s.x,s.y,'#ffd27a',26,220,0.35,2.4,{h:s.h,g:0});FX.flashLight(s.x,s.y,s.h,'#ffb347',1.6,6,0.2);if(p.id===NET.myId)snd('buff');
     o.cgBurst=0.25;ring(p.x,p.y,'#ff8a2a',45,0.3,pz+0.1);for(let i=0;i<12;i++){const an=i/12*6.283;flame(p.x+Math.cos(an)*14,p.y+Math.sin(an)*14,pz+0.05,{vx:Math.cos(an)*70,vy:Math.sin(an)*70,vh:rnd(5,8),life:0.32,size:rnd(7,10),g:-2,drag:3});}}
   if(dcFull&&!o.dcFull){ring(p.x,p.y,'#ffb347',70,0.4,pz+0.15);burst(p.x,p.y,'#ff7a2a',40,260,0.45,3,{h:pz+0.3,vh:[2,6],g:-1});FX.flashLight(p.x,p.y,pz+0.8,'#ff8a3a',5,12,0.3);if(p.id===NET.myId)snd('buff');}
   o.cgFull=cgFull;o.dcFull=dcFull;
   // ลูกไฟชาร์จแบบ B (ผู้ใช้เลือก 2026-10-22): เส้นแสงดูดเข้า + วงหด (ซ้อนอนุภาคเดิม) • เต็ม = แฟลช/วงช็อกขาว
   if(p.cg>0&&o.pyroOn){if(!o.cgFx)o.cgFx=fxPlay('fire/fireball_charge',{x:p.x,y:p.y,h:pz,aim:false});   // ไม่ follow: วางที่ปลายไม้เองทุกเฟรม (follow = ไปจับปลายไม้ท่ายืน → แสงที่สะโพก)if(cgFull&&!o.cgFx2)o.cgFx2=fxPlay('fire/fireball_full',{x:p.x,y:p.y,h:pz,follow:p.id})||1;
     // ลูกไฟที่ปลายไม้ (ผู้ใช้ 2026-11-11): ระหว่างชาร์จเล็กจาง • เต็ม = ใหญ่ ทึบ นีออนสว่าง
-    pyFire(o);const s=simOf(_pw),k=cgFull?'cgRd':'cgHd';if(cgFull&&o.cgHd){fxStop(o.cgHd);o.cgHd=null;}
+    pyChargePos(o,p);const s=simOf(_pw),k=cgFull?'cgRd':'cgHd';if(cgFull&&o.cgHd){fxStop(o.cgHd);o.cgHd=null;}
     if(!o[k]){o[k]=fxPlay(cgFull?'fire/fireball_ready':'fire/fireball_hold',{x:s.x,y:s.y,h:Math.max(0,s.h-GY(s.x,s.y)),aim:false,s:cgFull?0.55:0.7});if(o[k]&&o[k]!==1)o[k].k=0.7;}   // เล็ก/จางลง (ผู้ใช้ 2026-11-15: เต็มแล้วบังจอ)
     const I=o[k];if(I&&I!==1){I.x=s.x;I.y=s.y;I.h=Math.max(0,s.h-GY(s.x,s.y));}
     {const C=o.cgFx;if(C&&C!==1){const hh=Math.max(0,s.h-GY(s.x,s.y));C.x=s.x;C.y=s.y;C.h=hh;C.fz=hh;C.wand=[s.x,s.y,hh];}}}
@@ -129,19 +131,22 @@ function pyroFX(o,p,pz,now,dt){
   if((p.cg||0)>0||p.kd>0){
     // ชาร์จลูกไฟ: ง้างไม้ไว้ข้างไหล่ขวา ตัวบิดหันไหล่ขวาไปหลัง มือซ้ายยื่นไปหน้าเหมือนประคองไฟ • ยิ่งเต็มยิ่งสั่น (ปล่อย = พุ่งแทงแรง castPose ท่า 3)
     if(p.cg>0){const k=Math.min(1,p.cg),tr=(Math.sin(now/27)*0.06+Math.sin(now/61)*0.03)*k;o.b.position.y-=0.06*k;o.b.rotation.x+=Math.sin(now/340)*0.03*k;
-      if(o.pyHand){   // user 2026-11-24: charge in the burning LEFT hand, held out to the side and a little behind; body loads the twist, wand arm counters forward
+      if(!(p.kd>0)){   // meteor (user 2026-12-08): both arms up holding the meteor over the head, leaning back a little, shakes when full
+        const e=_cs(Math.min(1,k*2.2)),sh=(k>=1?Math.sin(now/38)*0.05:0);o.armL.rotation.x=lerp(-0.4,-2.75,e)+tr+sh;o.armL.rotation.z=lerp(0.3,0.42,e);o.armR.rotation.x=lerp(-0.6,-2.75,e)-tr-sh;o.armR.rotation.z=lerp(-0.1,-0.42,e);
+        o.b.rotation.x-=0.12*e;o.b.rotation.y=Math.sin(now/290)*0.04*k;o.cgPose=e;}
+      else if(o.pyHand){   // user 2026-11-24: charge in the burning LEFT hand, held out to the side and a little behind; body loads the twist, wand arm counters forward
         const e=_cs(Math.min(1,k*1.6));o.armL.rotation.x=lerp(-0.4,0.55,e)+tr;o.armL.rotation.z=lerp(0.5,1.12,e);o.armR.rotation.x=lerp(-0.6,-1.15,e)-tr*0.5;o.armR.rotation.z=lerp(-0.1,0.3,e);
         o.b.rotation.y=lerp(0,0.55,e)+Math.sin(now/290)*0.05*k;o.b.rotation.x+=0.04*e;o.cgPose=e;}
       else{o.armR.rotation.x=lerp(-1.45,-2.05,k)+tr;o.armR.rotation.z=lerp(-0.15,-0.7,k);o.armL.rotation.x=lerp(-0.6,-1.35,k)+tr;o.armL.rotation.z=lerp(0.3,-0.1,k);o.b.rotation.y=lerp(0,-0.45,k)+Math.sin(now/290)*0.06*k;o.b.rotation.x-=0.06*k;}
       o.armR.updateMatrixWorld(true);}   // ชาร์จ: ตัวบิดมากขึ้นตามแรง + โยกหายใจ
-    pyFire(o);const s=simOf(_pw),k=p.kd>0?1:p.cg,full=k>=1;
+    pyChargePos(o,p);const s=simOf(_pw),k=p.kd>0?1:p.cg,full=k>=1,met=p.cg>0&&!(p.kd>0);
     for(let i=0;i<2+Math.floor(k*2);i++){const an=rnd(0,6.283),r=rnd(25,55),hv=rnd(-0.9,0.9);
       PARTS.push({x:s.x+Math.cos(an)*r,y:s.y+Math.sin(an)*r,h:s.h+hv,vx:-Math.cos(an)*r/0.28,vy:-Math.sin(an)*r/0.28,vh:-hv/0.28,life:0.28,max:0.28,col:i%2?'#ffd27a':'#fff0b0',size:rnd(1.2,2),g:0,drag:0});}
     // เปลวส้มแดงวนรอบแกน
     for(let i=0;i<3;i++){const an=now/70+i*2.094,rr=10+8*(1-k);flame(s.x+Math.cos(an)*rr,s.y+Math.sin(an)*rr,s.h-0.15+Math.sin(an*1.7)*0.15,{vx:-Math.sin(an)*rr*8,vy:Math.cos(an)*rr*8,vh:0.6,life:0.16,size:3+k*3,g:0,col:'#ffd0b0'});}
     if(!o.fball){o.fball=new THREE.Group();const fb=makeFireBall({flow:[0,1,0]});fb.scale.setScalar(0.17);o.fball.add(fb);o.fball.userData.fb=fb;const gw=new THREE.Sprite(glowMat('#ff8a2a',0.7));gw.scale.setScalar(1.2);o.fball.add(gw);scene.add(o.fball);(o.g.userData.extra||(o.g.userData.extra=[])).push(o.fball);}
     o.fball.userData.fb.userData.mats.forEach(m=>m.uniforms.uHeat.value=-0.08+0.2*k+(full?0.08*Math.sin(now/60):0));o.fball.userData.fb.userData.shell.rotation.y+=dt*3;
-    o.fball.visible=true;o.fball.position.copy(_pw);o.fball.scale.setScalar(full?1.55*(1+0.22*Math.sin(now/70)):(0.25+k*0.9)*(1+0.1*Math.sin(now/40)));
+    o.fball.visible=true;o.fball.position.copy(_pw);o.fball.scale.setScalar(met?(full?3.6*(1+0.06*Math.sin(now/70)):(0.5+k*2.9)*(1+0.05*Math.sin(now/40))):full?1.55*(1+0.22*Math.sin(now/70)):(0.25+k*0.9)*(1+0.1*Math.sin(now/40)));
     if(full){
       // เต็มแล้ว: ไฟลุกพุ่งขึ้นจากมือ + วงไฟเต้นที่เท้า
       for(let i=0;i<2;i++)flame(s.x+rnd(-5,5),s.y+rnd(-5,5),s.h-0.1,{vh:rnd(2,3.5),life:0.3,size:rnd(4,6),g:-2});
@@ -149,18 +154,8 @@ function pyroFX(o,p,pz,now,dt){
     if(full)for(let i=0;i<3;i++){const an=now/90+i*2.094;PARTS.push({x:s.x+Math.cos(an)*14,y:s.y+Math.sin(an)*14,h:s.h+Math.sin(an*1.3)*0.5,vx:0,vy:0,vh:rnd(0.5,1.5),life:0.3,max:0.3,col:i?'#ffd27a':'#fff4c8',size:2.8,g:-1});}
     LREQ.push({abs:1,x:_pw.x,y:_pw.y,z:_pw.z,col:'#ff8a3a',int:0.8+k*2,dist:8});
   }else if(o.fball)o.fball.visible=false;
-  // flame breath (hold left, user 2026-12-08): lean in, one hand up by the mouth, thick fire cone from the mouth (7 m)
-  if(p.pb&&o.pyroOn){o.pbT=(o.pbT||0)+dt;const e=_cs(Math.min(1,o.pbT/0.15)),sh=Math.sin(now/45)*0.03;
-    o.b.rotation.x+=0.2*e;o.armL.rotation.x=lerp(o.armL.rotation.x,-1.75+sh,e);o.armL.rotation.z=lerp(o.armL.rotation.z,-0.35,e);o.armR.rotation.x=lerp(o.armR.rotation.x,0.35,e);o.armR.rotation.z=lerp(o.armR.rotation.z,-0.45,e);o.armL.updateMatrixWorld(true);
-    const hd=stLoc(o,'head',_pbH),mh=hd?hd.y:1.55,mz=hd?hd.z+0.18:0.3,L=6.4*e;
-    if(!o.pbTail){o.pbTail=makeFireTail({speed:6,heat:0.05,int:1.1,flip:1});o.g.add(o.pbTail);o.pbTail2=makeFireTail({speed:8,heat:0.3,int:1.3,flip:1});o.g.add(o.pbTail2);}
-    o.pbTail.visible=o.pbTail2.visible=true;o.pbTail.position.set(0,mh-0.05,mz+L);o.pbTail.scale.set(1.25+0.1*Math.sin(now/37),1.0,Math.max(0.05,L));
-    o.pbTail2.position.set(0,mh-0.03,mz+L*0.55);o.pbTail2.scale.set(0.5,0.42,Math.max(0.05,L*0.55));
-    const mx=p.x+ca*(mz*20),my=p.y+sa*(mz*20),mzH=pz+mh-0.05;
-    for(let i=0;i<4;i++){const an=a+rnd(-0.38,0.38),s=rnd(260,380);flame(mx,my,mzH+rnd(-0.1,0.1),{vx:Math.cos(an)*s,vy:Math.sin(an)*s,vh:rnd(-0.6,0.8),life:rnd(0.32,0.42),size:rnd(7,11),g:-0.6,drag:1.4});}
-    if(Math.random()<0.35)PARTS.push({x:mx+ca*90,y:my+sa*90,h:mzH+0.4,vx:ca*120,vy:sa*120,vh:1,life:0.9,max:0.9,col:'#2a2222',size:6,g:-0.5,smoke:true,grow:1.4,drag:1.5});
-    LREQ.push({x:tx(mx+ca*50),y:mzH+0.3,z:tz(my+sa*50),col:'#ff7a2a',int:3.5,dist:12});}
-  else{o.pbT=0;if(o.pbTail){o.pbTail.visible=o.pbTail2.visible=false;}}
+  if(o.pmThr>0&&o.pyroOn&&!(p.cg>0)){o.pmThr-=dt;const f=1-Math.max(0,o.pmThr)/0.34,a=_cs(Math.min(1,f*2.2)),b=Math.sin(Math.PI*Math.min(1,f));   // meteor throw: arms whip from overhead down to the front, body follows
+    o.armL.rotation.x=lerp(-2.75,-0.5,a);o.armR.rotation.x=lerp(-2.75,-0.6,a);o.armL.rotation.z=0.3;o.armR.rotation.z=-0.3;o.b.rotation.x+=lerp(-0.12,0.32,a)*b;o.b.position.y-=0.06*b;}
   // พุ่ง: ตัวเอนไปข้างหน้า หางไฟหนา เศษถ่าน/ประกายแตกออกสองข้าง • จบด้วยไฟปะทุเล็ก ๆ ที่จุดลง
   // หางไฟหนา (กรวย shader) ตามหลังตอนพุ่ง + ระเบิดดันข้างหลังตอนออกตัว
   const cds=p.ds&&!p.d2;   // class dash only: the shared Dash (snapshot d2) has no fire (user 2026-12-07)
