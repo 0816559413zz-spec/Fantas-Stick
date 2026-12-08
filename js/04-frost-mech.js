@@ -6,7 +6,7 @@ PATHS[1].vn={icicleDmg:'แท่งน้ำแข็ง (ไกล) • ดา
   swingCd:'ดาบ • เว้นฟัน (วิ)',swing3Cd:'ดาบ • เว้นหลังจังหวะ 3 (วิ)',swingShCd:'ดาบ • เว้นฟันตอนยกโล่ (วิ)',heal3:'ดาบ • ฮีลจังหวะ 3',slamDmg:'กระโดดฟาดจากที่สูง • ดาเมจ',slamR:'กระโดดฟาด • รัศมี',slamCd:'กระโดดฟาด • เว้น (วิ)',
   slideT:'ไถลน้ำแข็ง (พุ่ง) • นาน (วิ)',slideCd:'ไถลน้ำแข็ง • คูลดาวน์ (วิ)',slowMax:'สลอว์สะสมสูงสุด (%)',slowT:'สลอว์อยู่นาน (วิ)',slowPath:'ยืนบนทางน้ำแข็ง • สลอว์ (%)',ripT:'Parry • จังหวะ 3 พร้อมใช้ (วิ)'};
 SPELLS.iceboulder={id:'iceboulder',hit(pr,t){}};
-const FROST_SWING3_HIT=0.36;
+const FROST_SWING3_HIT=0.19;   // beat-3 hit + big wave = blade 60 deg down from overhead (was 0.36: felt delayed, user 2026-12-09)
 const frostContactTime=(combo,axe)=>combo===2?FROST_SWING3_HIT:axe?.226:.16;
 function frostShieldPitch(p){
   const i=p.inp,dist=Math.hypot(i?.ax-p.x,i?.ay-p.y);
@@ -162,6 +162,7 @@ PDEF.fswave={spd:1150,r:18,dmg:12,life:0.17,col:'#9fe0ff'};
 SPELLS.fswave={hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');if(pr.big)addSlow(t,1-FROSTF.v.w3Slow/100,FROSTF.v.w3SlowT);}};   // big wave (3rd hit / enhanced): slow
 // ci = combo hit 0/1/2: waves 15/15/30 (user 2026-12-08); hit 3 (or an enhanced swing) = big wave: wider, slows, own look (view j.bg)
 function frostSlashWave(p,sd,ci){const V=FROSTF.v,big=ci===2,dm=big?V.w3:V.wDmg,sp=big?V.wSpd:V.wSpd*V.wSpdN;Object.assign(PDEF.fswave,{spd:sp,life:V.wRange/sp,dmg:dm});   // normal waves slower (user 2026-12-08), big wave full speed
-  const pr=shoot(p,'fswave',{sp:'fswave',dmg:dm,quiet:1,noImpact:1});if(!pr)return;pr.pierce=1;pr.hs=new Set();pr.h=p.z+(big?1.35:1.0);pr.vh=0;pr.sd=sd;if(big){pr.big=1;pr.r=V.w3R;}
+  const pr=shoot(p,'fswave',{sp:'fswave',dmg:dm,quiet:1,noImpact:1});if(!pr)return;pr.pierce=1;pr.hs=new Set();pr.h=p.z+(big?2.35:1.7);pr.vh=0;pr.sd=sd;if(big){pr.big=1;pr.r=V.w3R;}
   const i=p.inp;if(!p.bot&&i&&Number.isFinite(i.ax)&&Number.isFinite(i.ah)){const dx=i.ax-pr.x,dy=i.ay-pr.y,dd=Math.hypot(dx,dy);   // fly to the crosshair point, pitch too (user 2026-12-08: was along the body facing, always flat)
-    if(dd>20){pr.vx=dx/dd*sp;pr.vy=dy/dd*sp;pr.vh=clamp((i.ah-pr.h)/(dd/sp),-sp/30,sp/30);}}}
+    const g=groundH(i.ax,i.ay,i.ah+0.5),th=big?Math.max(i.ah,g+2.35):i.ah-g<0.3?g+1.7:i.ah;   // normal waves leave at blade height (1.7 m, sword slashes chest-high; was 1.0 = near the floor, user 2026-12-09) • floor aim = that height; big wave centre never below 2.35 m so its 4.2 m blade stays above the floor (2026-12-09)
+    if(dd>20){pr.vx=dx/dd*sp;pr.vy=dy/dd*sp;pr.vh=clamp((th-pr.h)/(dd/sp),-sp/30,sp/30);}}}

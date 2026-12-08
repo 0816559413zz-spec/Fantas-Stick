@@ -161,7 +161,7 @@ function drawPropHint(me){
 //  middle). Shards lean away from the caster and a bit along the line toward the end; a few chunky blocks at the base. Rise in order start ->
 //  end (FWALL.v.rise), sink + shatter at the end.
 //  w = [id,x,y,r,hp,t,outward angle*100,place along the line 0..100,height m*10,toward-the-end angle*100]
-const FWV={mat:null,geos:null,box:null,riseT:0.12,sink:0.35,out:[0.25,0.7],along:[0.12,0.32]};
+const FWV={mat:null,geos:null,box:null,riseT:0.08,sink:0.35,out:[0.25,0.7],along:[0.12,0.32]};
 function fwIceMat(){if(FWV.mat)return FWV.mat;
   const m=new THREE.ShaderMaterial({uniforms:{},transparent:true,depthWrite:true,side:THREE.DoubleSide,
     vertexShader:'attribute float seed;varying vec2 vU;varying vec3 vN;varying float vS;void main(){vU=uv;vS=seed;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
@@ -190,10 +190,10 @@ function fwallPostView(w){const mat=fwIceMat();FWV.geos||=Array.from({length:8},
     q.setFromUnitVectors(up,d);qy.setFromAxisAngle(up,Math.atan2(tx_,tz_)+rnd(-0.4,0.4));m.quaternion.copy(q).multiply(qy);m.castShadow=main;m.scale.set(0.001,0.001,0.001);g.add(m);sp.push(m);}   // blade faces along the line
   if(false){const m=new THREE.Mesh(fwBoxGeo(),mat),bs=rnd(0.45,0.8);m.userData={h:bs,wd:bs,th:bs};m.position.set(-ox*r*0.5+tx_*rnd(-r,r)*0.5,-0.1,-oz*r*0.5+tz_*rnd(-r,r)*0.5);m.rotation.set(rnd(-0.3,0.3),rnd(0,6),rnd(-0.3,0.3));m.scale.set(0.001,0.001,0.001);g.add(m);sp.push(m);}   // chunky block at the base (sketch)
   scene.add(g);return {g,mat:{dispose(){}},fw:1,sp,H,born:performance.now(),dl:w[7]/100*FWALL.v.rise,end:0};}
-function fwallPostTick(o,w){const age=(performance.now()-o.born)/1000-o.dl,u=clamp(age/FWV.riseT,0,1),e=u<1?1-Math.pow(1-u,3)*(1-0.3*Math.sin(u*Math.PI)):1;
+function fwallPostTick(o,w){const age=(performance.now()-o.born)/1000-o.dl,u=clamp(age/FWV.riseT,0,1),e=u<1?1+2.7*(u-1)**3+1.7*(u-1)**2:1;   // ease-out-back: shoots ~10% past full height then settles (user 2026-12-09 better impact)
   const left=w[5],s=left<FWV.sink?clamp(left/FWV.sink,0,1):1;
   if(age>0&&!o.up){o.up=1;burst(w[1],w[2],'#dff4ff',5,200,0.45,2.4,{h:0.3,vh:[2,3+o.H],g:9});burst(w[1],w[2],'#2fb8c8',3,160,0.5,2.6,{h:0.5,vh:[1,4],g:8,sh:4,vr:6,c2:'#1a3fa8'});}
-  for(const m of o.sp){const k=Math.max(0.001,e*s),U=m.userData;m.scale.set(U.wd*Math.max(0.3,k),U.h*k,U.th*Math.max(0.3,k));}
+  for(const m of o.sp){const k=Math.max(0.001,e*s),U=m.userData;m.scale.set(U.wd*Math.max(0.3,Math.min(1.04,k)),U.h*k,U.th*Math.max(0.3,Math.min(1.04,k)));}
   if(s<1&&!o.br){o.br=1;burst(w[1],w[2],'#cfeaff',10,220,0.6,2.4,{h:o.H*0.5,vh:[0,4],g:8,sh:4,vr:6,c2:'#2f7fd0'});}}
 function syncWalls(v){
   const seen=new Set();

@@ -138,16 +138,16 @@ function frostSlashGeo(){if(FSL.geo)return FSL.geo;const N=44,M=8,R=2.6,TL=0.45,
     for(let b=0;b<=M;b++){const v=b/M;P.push(Math.sin(TL)*r,Math.cos(TL)*r,fz-tl*v);U.push(u,v);}}
   for(let a=0;a<N;a++)for(let b=0;b<M;b++){const q=a*(M+1)+b,r=q+M+1;I.push(q,r,q+1,r,r+1,q+1);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.userData.keep=true;return FSL.geo=g;}
-function frostSlashGet(){let m=FSL.pool.pop();if(!m){m=new THREE.Mesh(frostSlashGeo(),new THREE.ShaderMaterial({uniforms:{time:FIRE_U.time,uFade:{value:1},uSeed:{value:0},uW:{value:1},uRev:{value:1},uC1:{value:new THREE.Vector3(0.05,0.3,0.95)},uC2:{value:new THREE.Vector3(0.12,0.55,1.0)}},transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,
+function frostSlashGet(){let m=FSL.pool.pop();if(!m){m=new THREE.Mesh(frostSlashGeo(),new THREE.ShaderMaterial({uniforms:{time:FIRE_U.time,uFade:{value:1},uSeed:{value:0},uW:{value:1},uRev:{value:1},uCore:{value:1},uC1:{value:new THREE.Vector3(0.05,0.3,0.95)},uC2:{value:new THREE.Vector3(0.12,0.55,1.0)}},transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,
     vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-    fragmentShader:'uniform float time,uFade,uSeed,uW,uRev;uniform vec3 uC1,uC2;varying vec2 vUv;void main(){float u=vUv.x,v=vUv.y,au=abs(u);float tp=1.0-au*au*au;'+
+    fragmentShader:'uniform float time,uFade,uSeed,uW,uRev,uCore;uniform vec3 uC1,uC2;varying vec2 vUv;void main(){float u=vUv.x,v=vUv.y,au=abs(u);float tp=1.0-au*au*au;'+
       'float line=1.0-smoothstep(0.035*uW,0.085*uW,v);float glow=(1.0-smoothstep(0.06*uW,0.34*uW,v))*0.9;'+
       'float st=pow(abs(sin(u*31.0+uSeed+2.5*sin(u*9.0+uSeed))),14.0),st2=pow(abs(sin(u*57.0-uSeed*2.0)),22.0);'+
       'float tail=(st*0.95+st2*0.6)*pow(1.0-v,1.6)*(0.7+0.3*sin(time*34.0+u*40.0-v*18.0));float sheet=0.1*pow(1.0-v,3.0);'+
       'float a=clamp(line+glow+tail+sheet,0.0,1.0)*tp*uFade*(1.0-smoothstep(uRev*1.15-0.15,uRev*1.15,u*0.5+0.5));if(a<0.01)discard;'+
-      'vec3 c=mix(uC1,uC2,clamp(1.0-v*1.6,0.0,1.0));c=mix(c,vec3(0.6,0.9,1.0),tail*0.6);c=mix(c,vec3(1.0),line);gl_FragColor=vec4(c,a);}'}));
+      'vec3 c=mix(uC1,uC2,clamp(1.0-v*1.6,0.0,1.0));c=mix(c,vec3(0.6,0.9,1.0),tail*0.6);c=mix(c,vec3(1.0),line*uCore);gl_FragColor=vec4(c,a);}'}));
     m.material.userData.keep=true;m.frustumCulled=false;m.renderOrder=5;}
-  m.geometry=frostSlashGeo();const U=m.material.uniforms;U.uW.value=1;U.uRev.value=1;U.uC1.value.set(0.05,0.3,0.95);U.uC2.value.set(0.12,0.55,1.0);scene.add(m);return m;}   // uC1/uC2 = body colours (big Frostforge wave tints them teal)   // uRev: arc drawn from one end (1 = whole)
+  m.geometry=frostSlashGeo();const U=m.material.uniforms;U.uW.value=1;U.uRev.value=1;U.uCore.value=1;U.uC1.value.set(0.05,0.3,0.95);U.uC2.value.set(0.12,0.55,1.0);scene.add(m);return m;}   // uC1/uC2 = body colours (big Frostforge wave tints them teal)   // uRev: arc drawn from one end (1 = whole)
 function frostSlashPut(m){scene.remove(m);FSL.pool.push(m);}
 function updateZV(dt){
   {let t=performance.now();const T=k=>{pf('zv.'+k,t);t=performance.now();};   // แยกเวลาแต่ละส่วน (WD.PROF — ปิดอยู่ = ไม่คิดเวลา)

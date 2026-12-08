@@ -12,31 +12,34 @@ Object.assign(PCOL,{fswave:'#9fe0ff'});
 const GLVW={v1:new THREE.Vector3(),fire:['#ffd27a','#ff8a2a','#ff5a1a','#ffb347']};
 // Frostforge slash wave (user 2026-12-08): the Glacier Rend wave (js/21 frostSlashGet: thin crescent edge + streaky tail), smaller • sd 0 = chop (upright), +-1 = side sweeps (laid flat-ish)
 // Frostforge wave crescent (user 2026-12-08): own shape = deeper bow, short tail, so it reads curved (the shared slash squashed in z looked straight)
-const FSWB={ys:0.42,spark:9,trail:2};   // big wave (user 2026-12-08): upright chop squashed to `ys` height so the whole curve shows above the floor at normal aim • spark = tail sparks per frame
+const FSWB={yaw:0,ys:0.78,spark:18,k:1.37,fade0:0.45,near:[2.5,6]};   // big wave (user 2026-12-08): upright chop squashed to `ys` height so the whole curve shows above the floor at normal aim • spark = tail sparks per frame
 const _fwsV=new THREE.Vector3();
 let FSW_GEO=null;
 let FSW_GEOB=null;
-function fswGeo(big){if(big?FSW_GEOB:FSW_GEO)return big?FSW_GEOB:FSW_GEO;const N=44,M=8,R=big?2.0:2.6,TL=0.45,P=[],U=[],I=[],TH=big?1.5:1.35,FZ=big?0.6:1.05,TLL=big?0.6:1.2;   // big: deeper bow + shorter (user 2026-12-08)
+function fswGeo(big){if(big?FSW_GEOB:FSW_GEO)return big?FSW_GEOB:FSW_GEO;const N=44,M=8,R=big?1.43:2.6,TL=0.45,P=[],U=[],I=[],TH=big?1.0:1.35,FZ=big?0.75:1.05,TLL=big?0.6:1.2;   // big: deeper bow + shorter (user 2026-12-08)
   for(let a=0;a<=N;a++){const u=a/N*2-1,th=u*TH,r=R*Math.sin(th),fz=R*(Math.cos(th)-1)*FZ,tl=TLL*(0.25+0.75*(1-u*u));
-    for(let b=0;b<=M;b++){const v=b/M;if(big)P.push(fz,r,-tl*v);else P.push(Math.sin(TL)*r,Math.cos(TL)*r,fz-tl*v);U.push(u,v);}}   /* big: chord straight up, curve bows sideways (faces the shooter), tail straight back */
+    for(let b=0;b<=M;b++){const v=b/M;if(big)P.push(-0.15+v*0.5*(0.12+0.88*(1-u*u)),r,fz*0.9-0.35*v*(0.2+0.8*(1-u*u)));else P.push(Math.sin(TL)*r,Math.cos(TL)*r,fz-tl*v);U.push(u,v);}}   /* big (user 2026-12-09): ribbon across x (leading line v=0 kept straight, width tapers on one side) + a short tail back, chord straight up, curve bows only toward the travel = a straight upright thin blade from behind, ( from the side */
   for(let a=0;a<N;a++)for(let b=0;b<M;b++){const q=a*(M+1)+b,r=q+M+1;I.push(q,r,q+1,r,r+1,q+1);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.userData.keep=true;return big?FSW_GEOB=g:FSW_GEO=g;}
-function fswaveMesh(o,j){const m=frostSlashGet();scene.remove(m);m.geometry=fswGeo();m.material.uniforms.uSeed.value=Math.random()*20;m.material.uniforms.uW.value=2.1;m.material.uniforms.uFade.value=0;
-  const m2=frostSlashGet();scene.remove(m2);m2.geometry=fswGeo();m2.material.uniforms.uSeed.value=Math.random()*20;m2.material.uniforms.uW.value=1.2;m2.material.uniforms.uFade.value=0;m2.position.z=-0.12;m2.rotation.z=0.1;   // 2nd thin crescent, slightly rolled = a bit of depth (user 2026-12-08: thin, tapered, not flat 2D)
+function fswaveMesh(o,j){const m=frostSlashGet();scene.remove(m);m.geometry=fswGeo();m.material.uniforms.uSeed.value=Math.random()*20;m.material.uniforms.uW.value=2.6;m.material.uniforms.uFade.value=0;   // beats 1-2 a bit thicker (user 2026-12-09)
+  
+  const m2=frostSlashGet();scene.remove(m2);m2.geometry=fswGeo();m2.material.uniforms.uSeed.value=Math.random()*20;m2.material.uniforms.uW.value=1.5;m2.material.uniforms.uFade.value=0;m2.position.z=-0.12;m2.rotation.z=0.1;   // 2nd thin crescent, slightly rolled = a bit of depth (user 2026-12-08: thin, tapered, not flat 2D)
   const sd=j?j.sd:1,P=new THREE.Group(),big=!!(j&&j.bg);P.add(m,m2);let m3=null;
-  if(big){m.geometry=m2.geometry=fswGeo(1);for(const q of [m,m2]){q.material.uniforms.uC1.value.set(0.0,0.42,0.55);q.material.uniforms.uC2.value.set(0.15,0.9,0.85);}m.material.uniforms.uW.value=3.0;m2.material.uniforms.uW.value=1.8;   // teal = different from the normal blue waves (user 2026-12-08)
-      // big wave (3rd hit / enhanced, user 2026-12-08): thicker + a wide soft aura crescent behind
-    m3=frostSlashGet();scene.remove(m3);m3.geometry=fswGeo(1);m3.material.uniforms.uC1.value.set(0.1,0.75,0.8);m3.material.uniforms.uC2.value.set(0.5,1.0,0.95);m3.material.uniforms.uSeed.value=Math.random()*20;m3.material.uniforms.uW.value=5.5;m3.material.uniforms.uFade.value=0;m3.position.z=-0.25;P.add(m3);
-    const gl=new THREE.Sprite(glowMat('#3fe6d0',2.0));gl.scale.set(4.2,9,1);gl.position.z=-0.4;P.add(gl);o.fswGl=gl;}   // + soft blue glow behind it (user 2026-12-08: the big wave did not read)
+  if(big){m.geometry=m2.geometry=fswGeo(1);for(const q of [m,m2]){q.material.uniforms.uC1.value.set(0.0,0.16,0.32);q.material.uniforms.uC2.value.set(0.02,0.42,0.55);q.material.uniforms.uCore.value=0.3;}m.material.uniforms.uW.value=2.0;   // deep teal main line, thicker (user 2026-12-09)
+    {const U=m2.material.uniforms;U.uW.value=3.4;U.uCore.value=0;U.uC1.value.set(0.02,0.35,0.48);U.uC2.value.set(0.15,0.75,0.78);m2.rotation.z=0;m2.position.z=-0.3;}   // m2 = soft aura hugging the line and trailing a little behind (no white core, no roll)
+      // big wave (3rd hit / enhanced): one dark main line, no aura (user 2026-12-09)
+    
+    o.fswGl=null;}
   if(big)P.scale.y=FSWB.ys;   /* big wave: vertical crescent facing the shooter (fswGeo(1)), squashed short so it stays above the floor (user 2026-12-08) */
-  P.rotation.z=big?0:fswRoll(j)??(sd===0?0:sd*1.15);o.g.add(P);o.fileModel=P;o.halo.visible=false;o.fsw={m,m2,m3,P,big,age:0,last:FIRE_U.time.value*1000};}
-function fswaveTick(o){const S=o.fsw;if(!S||!S.m)return;const now=FIRE_U.time.value*1000,dt=Math.min(.05,(now-S.last)/1000)||.016,V=FROSTF.v;S.last=now;S.age+=dt;
-  const L=V.wRange/(S.big?V.wSpd:V.wSpd*V.wSpdN),k=S.age/L;S.m.material.uniforms.uFade.value=Math.min(1,S.age/.03)*(k>0.75?Math.max(0,(1-k)/0.25):1);const sc=(0.45+0.55*Math.min(1,S.age/.06))*(1.55+0.25*Math.min(1,k));const bk=S.big?1.05:1;S.m.scale.set(sc*bk,sc*bk,sc*bk);S.m2.scale.set(sc*0.9*bk,sc*0.9*bk,sc*0.85*bk);if(S.m3){S.m3.scale.set(sc*bk*1.12,sc*bk*1.12,sc*bk*1.3);S.m3.material.uniforms.uFade.value=S.m.material.uniforms.uFade.value*(0.75+0.25*Math.sin(now/40));}   /* user 2026-12-08: shorter, more curved, a bit bigger (short tail is in fswGeo) */
-  S.m2.material.uniforms.uFade.value=S.m.material.uniforms.uFade.value*0.9;
-  if(S.big&&S.m.material.uniforms.uFade.value>0.1){const pa=S.m.geometry.attributes.position;for(let i=0;i<FSWB.spark;i++){const ia=((Math.random()*45)|0)*9+((Math.random()*5)|0);_fwsV.fromBufferAttribute(pa,ia);S.m.localToWorld(_fwsV);const q=simOf(_fwsV);   /* sparks off the edge + tail, left behind */
-    PARTS.push({x:q.x,y:q.y,h:q.h,vx:rnd(-12,12),vy:rnd(-12,12),vh:rnd(-0.1,0.3),life:rnd(0.6,1.1),max:1.1,col:i%3?'#8ff6e6':'#ffffff',size:rnd(1.6,3),g:-0.1,drag:4});}   /* stay behind along the path and fade */
-    for(let i=0;i<FSWB.trail;i++){S.m.getWorldPosition(_fwsV);const q=simOf(_fwsV);PARTS.push({x:q.x+rnd(-10,10),y:q.y+rnd(-10,10),h:q.h+rnd(-1.2,1.2)*FSWB.ys*2,vx:0,vy:0,vh:0,life:rnd(0.7,1.2),max:1.2,col:'#bffaf0',size:rnd(2,3.4),g:0,drag:4});}}
-  if(Math.random()<0.9){S.m.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1);for(let i=0;i<(S.big?8:2);i++)burst(q.x+rnd(-14,14),q.y+rnd(-14,14),i?(S.big?'#7ff0e0':'#9fdcff'):'#ffffff',1,40,0.45,rnd(1.6,2.6),{h:q.h-GY(q.x,q.y)+rnd(-1,1),vh:[-0.3,0.4],g:0.4,drag:2});}}   // frost sparkles left along the way   // projectile group is scaled ~0.42 -> ~1.3 world (Glacier Rend: 1.75)
+  P.rotation.z=big?0:fswRoll(j)??(sd===0?0:sd*1.15);if(big)P.rotation.y=FSWB.yaw;o.g.add(P);o.fileModel=P;o.halo.visible=false;o.fsw={m,m2,m3,P,big,age:0,last:FIRE_U.time.value*1000};}
+function fswaveTick(o,j){const S=o.fsw;if(!S||!S.m)return;if(j&&(j.vx||j.vy))S.a=Math.atan2(j.vy,j.vx);const now=FIRE_U.time.value*1000,dt=Math.min(.05,(now-S.last)/1000)||.016,V=FROSTF.v;S.last=now;S.age+=dt;
+  const L=V.wRange/(S.big?V.wSpd:V.wSpd*V.wSpdN),k=S.age/L,f0=S.big?FSWB.fade0:0.75;let nf=1;if(S.big){S.m.getWorldPosition(_fwsV);const cd=_fwsV.distanceTo(cam.position);nf=clamp((cd-FSWB.near[0])/(FSWB.near[1]-FSWB.near[0]),0.15,1);}S.m.material.uniforms.uFade.value=Math.min(1,S.age/.03)*(k>f0?Math.max(0,(1-k)/(1-f0))**1.5:1)*nf;const sc=(S.big?0.8+0.2*_eo(Math.min(1,S.age/.06)):0.45+0.55*Math.min(1,S.age/.06))*(1.55+0.25*Math.min(1,k));const bk=S.big?FSWB.k:1,bz=1,fy=S.big?-1:1;S.m.scale.set(sc*bk,sc*bk*fy,sc*bk*bz);if(S.big)S.m2.scale.set(sc*bk*1.5,-sc*bk*1.02,sc*bk*bz);else S.m2.scale.set(sc*0.9*bk,sc*0.9*bk,sc*0.85*bk*bz);/* fixed shape all the way (an opening bow read as the wave turning, user 2026-12-09) */   /* user 2026-12-08: shorter, more curved, a bit bigger (short tail is in fswGeo) */
+  S.m2.material.uniforms.uFade.value=S.m.material.uniforms.uFade.value*(S.big?0.55:0.9);   // big: m2 = aura
+  if(S.big){const rv=Math.min(1,S.age/0.07);S.m.material.uniforms.uRev.value=S.m2.material.uniforms.uRev.value=rv;}   // big: unfurls top -> bottom with the blade's down-stroke (mesh y mirrored so the reveal starts at the top), user 2026-12-09
+  if(S.big&&S.m.material.uniforms.uFade.value>0.1){const pa=S.m.geometry.attributes.position;for(let i=0;i<FSWB.spark;i++){if(Math.random()>0.9)continue;const ia=((7+Math.random()*31)|0)*9+((Math.random()*9)|0);_fwsV.fromBufferAttribute(pa,ia);S.m.localToWorld(_fwsV);const q=simOf(_fwsV);if(q.h>3.5)continue;   /* snowflakes left where the blade passed (not following it), none high up */
+    PARTS.push({x:q.x,y:q.y,h:q.h,vx:rnd(-3,3),vy:rnd(-3,3),vh:rnd(-0.35,-0.1),life:rnd(1,1.6),max:1.6,col:i%3?'#7fd8ff':'#c8f0ff',size:rnd(3.5,5.5),g:0.15,drag:2,sh:5,rot:rnd(0,6.283),vr:rnd(-1.5,1.5)});}   /* drift down slowly and fade (user 2026-12-09) */
+  }
+  if(Math.random()<0.9){S.m.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1);for(let i=0;i<(S.big?0:2);i++)burst(q.x+rnd(-14,14),q.y+rnd(-14,14),i?(S.big?'#7ff0e0':'#9fdcff'):'#ffffff',1,40,0.45,S.big?rnd(1,1.6):rnd(1.6,2.6),{h:q.h-GY(q.x,q.y)+rnd(-1,1),vh:[-0.3,0.4],g:0.4,drag:2});}}   // frost sparkles left along the way   // projectile group is scaled ~0.42 -> ~1.3 world (Glacier Rend: 1.75)
 // Wave roll = the owner's sword-tip motion at the strike (so the crescent lies on the swing line, user 2026-12-08). Projectile group: +z = travel
 //  (lookAt), x = up x z, y = z x x. Crescent chord (js/21 frostSlashGeo, tilt TL .45) is rotated onto the tip motion. null = no owner data.
 const _fwV=new THREE.Vector3();
@@ -263,7 +266,7 @@ function fwsPose(o,dt){const S=FWSL,T=o.fwsT=(o.fwsT||0)+dt;if(T>S.T){o.fwsT=und
 //  far end, small shards stuck in the floor inside the curve (sketch) for the wall's life
 const FWRUN=[],FWSA=[],FWSA_K={ro:3.8,ri:1.0,draw:0.1,life:0.4,h:1.15};   // FWSA = the wide slash arc in front (right -> left), drawn with the Lunge spin-slash shader
 function fwallFx(ev,near,mine){const x=ev.x,y=ev.y,H=ev.h||0,V=FWALL.v,pk=fwallPt(x,y,ev.a,V.peak);
-  if(near||mine){impactFrame(mine?0.85:0.6,pk.x,pk.y,H+V.hMax*0.5,0.07,ev.id);if(near)snd('break',{x,y,vol:1});shake(mine?0.6:0.3);}
+  if(near||mine){impactFrame(mine?1:0.7,pk.x,pk.y,H+V.hMax*0.5,0.09,ev.id);screenRadial(pk.x,pk.y,H+V.hMax*0.4,0.6,0.22);if(near)snd('break',{x,y,vol:1});shake(mine?1.4:0.6);if(mine)hitStop(0.08);}   // user 2026-12-09: stronger impact (longer frame, radial kick, hit-stop)
   const deb=[];{const mat=fwIceMat(),up=new THREE.Vector3(0,1,0);for(let i=0;i<9;i++){const s=Math.random(),q=fwallPt(x,y,ev.a,s),k=rnd(0.35,0.85),px=x+(q.x-x)*k,py=y+(q.y-y)*k;
     const m=new THREE.Mesh(FWV.geos?FWV.geos[i%8]:fwShardGeo(i+1),mat),h=rnd(0.35,1.1),wd=rnd(0.12,0.22),ob=Math.atan2(py-y,px-x),lo=rnd(0.5,1.0);
     m.position.set(tx(px),GY(px,py)-0.05,tz(py));m.quaternion.setFromUnitVectors(up,new THREE.Vector3(Math.cos(ob)*Math.sin(lo),Math.cos(lo),Math.sin(ob)*Math.sin(lo)).normalize());m.scale.set(0.001,0.001,0.001);m.userData={h,wd,dl:s*V.rise*0.8};scene.add(m);deb.push(m);}}
@@ -278,6 +281,7 @@ function fwSlashArcTick(dt){const V=FWALL.v,K=FWSA_K;for(let i=FWSA.length-1;i>=
 function fwRunTick(dt){fwSlashArcTick(dt);const V=FWALL.v;for(let i=FWRUN.length-1;i>=0;i--){const R=FWRUN[i];R.t+=dt;const s=Math.min(1,R.t/V.rise);
   if(R.t<=V.rise+dt){const q=fwallPt(R.x,R.y,R.a,s),hh=fwallH(s);FX.flashSprite(q.x,q.y,R.H+hh*0.6,'#dff8ff',.12,1.6+hh*0.35,.05,1.2);
     burst(q.x,q.y,'#ffffff',2,160,0.3,2.2,{h:R.H+0.4,vh:[2,4+hh],g:8});burst(q.x,q.y,'#36c8d4',2,140,0.45,2.4,{h:R.H+0.6,vh:[1,3+hh],g:8,sh:4,vr:6,c2:'#1a3fa8'});}
+  if(s>=V.peak&&!R.pk){R.pk=1;const q=fwallPt(R.x,R.y,R.a,V.peak);FX.flashSprite(q.x,q.y,R.H+V.hMax*0.6,'#f0fdff',.3,6,.12,1.8);burst(q.x,q.y,'#ffffff',22,380,0.6,3,{h:R.H+V.hMax*0.5,vh:[3,9],g:9,sh:4,vr:6,c2:'#2f7fd0'});FX.flashLight(q.x,q.y,V.hMax*0.6,'#9fe8ff',6,26,0.35);ring(q.x,q.y,'#cdeeff',140,0.4,R.H+0.1);if(nearMe(q.x,q.y,900))shake(0.9);}   // tallest spikes: second, bigger hit (user 2026-12-09)
   if(s>=1&&!R.end){R.end=1;const q=fwallPt(R.x,R.y,R.a,1);FX.flashSprite(q.x,q.y,R.H+1.5,'#e8fbff',.25,4,.1,1.6);burst(q.x,q.y,'#dff8ff',18,320,0.55,2.8,{h:R.H+0.8,vh:[2,7],g:9,sh:4,vr:6,c2:'#2f7fd0'});ring(q.x,q.y,'#9fe8ff',60,0.3,R.H+0.1);FX.flashLight(q.x,q.y,1.5,'#8fe8ff',4,14,0.3);}   // far-end burst
   for(const m of R.deb){const u=clamp((R.t-m.userData.dl)/0.1,0,1),k=R.t>V.t-0.3?Math.max(0.001,(V.t-R.t)/0.3):Math.max(0.001,u);m.scale.set(m.userData.wd,m.userData.h*k,m.userData.wd);}
   if(R.t>V.t){for(const m of R.deb)scene.remove(m);FWRUN.splice(i,1);}}}
@@ -300,3 +304,13 @@ function glEfx(ev){if(!GL_EV.has(ev.z))return false;const x=ev.x,y=ev.y,H=ev.h||
     case 'flgend':burst(x,y,'#bfeaff',16,260,0.35,2.2,{h:H+1,vh:[0,2],g:2});if(near)snd('swing',{x,y,vol:0.8});if(mine)shake(0.3);   // spin slash: 3 crescents sweeping one turn round us
       break;}
   return true;}
+
+// big wave sank into the floor: ice groove along its path + cracks + a few flakes (user 2026-12-09)
+function fswaveFloorMark(x,y,a){const c=Math.cos(a),n=Math.sin(a);dfCracks(x,y,0.06,55,'#bfefff',1.4);
+  for(let i=0;i<7;i++){const d=(i-5)*16;iceBit(_plateG,x+c*d,y+n*d,0.03,0.16,0.05,0.34,{ry:-a+Math.PI/2,rx:rnd(-0.2,0.2),life:1.3,up:0.04,down:0.5});}
+  for(let i=0;i<10;i++)PARTS.push({x:x+rnd(-30,10)*c,y:y+rnd(-30,10)*n,h:rnd(0.1,0.8),vx:rnd(-6,6),vy:rnd(-6,6),vh:rnd(0.2,0.6),life:rnd(0.8,1.3),max:1.3,col:'#9fe0ff',size:rnd(3,4.5),g:0.3,drag:2,sh:5,rot:rnd(0,6.283),vr:rnd(-1.5,1.5)});}
+
+// big wave launch: flash on the caster's blade (the wave itself unfurls from the floor in fswaveTick)
+function fswaveFromBlade(o,j,v,now){let bo=null,bd=90;for(const q of (v.P||[])){const d=Math.hypot(q.x-j.x,q.y-j.y);if(d<bd){bd=d;bo=q;}}const so=bo&&PM3.get(bo.id);if(!so||!so.fw)return;
+  const W=so.axe&&so.axe.visible&&so.axe.parent?.visible?so.axe:so.sword;if(!W)return;W.updateWorldMatrix(true,false);_fwsV.set(0,-1.1,0).applyMatrix4(W.matrixWorld);const q=simOf(_fwsV);
+  FX.flashSprite(q.x,q.y,q.h-GY(q.x,q.y),'#cff6ff',0.25,2.4,0.1,1.8);}

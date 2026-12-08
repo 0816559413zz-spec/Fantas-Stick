@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-09 (test branch) — Frost round 7: Glacier Wall is 12 m tall, farther from you, rises faster with a quicker impact. Frostforge's 3rd hit has a new chop (wind-up, hard chop, short freeze, bounce) and its wave leaves the sword mid-swing: a tall dark-teal upright blade (1.65x your height) with a soft aura, snowflakes left along the way, and it sinks into the floor leaving a mark if it hits the ground. The 1st and 2nd waves now fly at sword height and are a bit thicker.
 - 2026-12-08 (test branch, work in progress) — Big Frostforge wave: now an upright crescent facing you, with sparks that stay along its path and fade. Still being tuned.
 - 2026-12-08 (test branch) — Frost round 5: the big Frostforge wave is upright again but shorter, so you see the whole wave above the floor, with a stronger aura and sparks along its edge and tail. Glacier Wall is taller (up to 8 m) and its impact frame is quicker.
 - 2026-12-08 (test branch) — Frost round 4: the big Frostforge wave lies almost flat so you see the whole curve, also when you aim up. Glacier Wall is farther from you (side 140, front 200) and thick with no gaps.
