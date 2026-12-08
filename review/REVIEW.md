@@ -115,15 +115,15 @@ branch smooth-movement (ยังไม่ขึ้นเว็บ) • แม�
 - ลิงก์/ไฟล์: `/shots/bond-badge.png`
 - ลิงก์/ไฟล์: `/shots/bond-badge-zoom.png`
 
-## #227 Pyro Kindle: กล้องซูมเข้า ตัวเราซ้ายจอ
-- สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Camera • สาย/ส่วน: Pyro
+## #227 แก้รอบ 2026-12-08 (2): Fire Dash / Permafrost / Frost Lunge / คลื่นดาบ / กระโดด 2 ครั้ง / Storm วิ่ง / Rock Ride
+- สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Camera • สาย/ส่วน: Pyro / Frost / Storm / Earth / ทุกคลาส
 
 **วิธีดู / อะไรรอรีวิว:**
-ตอนลอย Kindle กล้องเข้าใกล้ (ระยะ 4.2 เดิม 6.4) และดันตัวเราไปซ้ายมากขึ้น (0.6 เดิม 0.31) ให้กลางจอโล่งเล็งง่าย • ดูได้: โหมดฝึก Pyro ใช้ Kindle
+Fire Dash เร็ว 2.25 เท่า • Permafrost ท่าไถลโน้มตัว • Frost Lunge เส้นแสงตามดาบ + ฟันตอนจบ • คลื่นดาบ Frostforge = คลื่น Glacier Rend (เรียว บาง มีหาง) • กระโดดครั้งที่ 2 สูงขึ้น + เปลี่ยนทิศได้และพุ่งเร่งไปทางนั้น • Storm Aura วิ่งท่าเดียวกับ Leafveil • Rock Ride ไม่มีเกจ ขี่ 3 วิ คูลดาวน์ 8 วิ ท่าไถลแบบ Frost + โน้มตัว วิธีดู: review-vids/2026-12-08-fix/ หรือโหมดซ้อม
 
 - ลิงก์/ไฟล์: `/shots/motion_kindcam.gif`
 
-> **Claude ตอบ:** ทำแล้ว รอดู
+> **Claude ตอบ:** คลิป 12 อัน: fire / perma / lunge / forge / dj / srun / ride
 
 ## #227 แก้รอบ 2026-12-08: Fire Dash / Permafrost / Frost Lunge / คลื่นดาบ Frostforge
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Skill • สาย/ส่วน: Pyro / Frost

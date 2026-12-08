@@ -1,7 +1,8 @@
 // Film the 2026-12-08 fixes: Fire Dash (side + behind), Permafrost slide stance, Frost Lunge blink, Frostforge wave. ?seg=fire|frost
 //   node tools/headless.js --game --url "index.html?nosw&seg=fire" --js tools/probes/glide-fix-film.js --timeout 480 --quiet
-const seg=new URLSearchParams(location.search).get('seg')||'fire';
-await HL.solo({kit:seg==='fire'?'0':'1',mode:'train'});   // seg=forge films only the Frostforge wavesHL.step(60);
+const seg=new URLSearchParams(location.search).get('seg')||'fire';   // fire | frost | forge | dj | srun | ride
+const KIT={fire:'0',dj:'0',srun:'2',ride:String(WD.PATHS.findIndex(q=>q.id==='earth'))}[seg]||'1';
+await HL.solo({kit:KIT,mode:'train'});   // seg=forge films only the Frostforge wavesHL.step(60);
 for(let i=0;i<40&&!HL.o().fileModel;i++){HL.step(2);await HL.sleep(150);}
 document.getElementById('intro')?.classList.add('gone');
 const me=HL.me(),I=WD.INPUT,images={},slot=id=>me.kitIds.indexOf(id);
@@ -13,7 +14,7 @@ else if(seg==='fire'){home();HL.aim(A0,0.05);HL.step(20);
   film('fire_side',30,'side',i=>{if(i===2)WD.castSlot(me,slot('firedash'));if(i===29)WD.castSlot(me,slot('firedash'));});
   HL.step(30);home();HL.aim(A0+0.6,0.05);HL.step(20);cdz();
   film('fire_game',30,'game',i=>{if(i===2)WD.castSlot(me,slot('firedash'));if(i===29)WD.castSlot(me,slot('firedash'));});}
-else{home();HL.aim(A0,-0.3);HL.step(20);cdz();
+else if(seg==='frost'){home();HL.aim(A0,-0.3);HL.step(20);cdz();
   film('perma_side',36,'side',i=>{if(i===2)WD.castSlot(me,slot('permafrost'));});
   HL.step(300);home();HL.step(10);cdz();
   const foe=WD.spawnBot(0,0,me.x+Math.cos(A0)*500,me.y+Math.sin(A0)*500);if(foe.ai)foe.ai.still=1;foe.inv=0;HL.step(10);foe.hp=foe.maxHp=1000;
@@ -23,4 +24,14 @@ else{home();HL.aim(A0,-0.3);HL.step(20);cdz();
   film('lunge_game',26,'game',i=>{if(i===2)WD.castSlot(me,slot('frostlunge'));});
   cdz();home();HL.aim(A0,0.05);HL.step(10);WD.castSlot(me,slot('frostforge'));HL.step(40);
   film('forge_game',40,'game',i=>{I.fire=i%10<1?1:0;});I.fire=0;}
+if(seg==='dj'){home();HL.aim(A0,0.05);HL.step(20);
+  const jp=()=>{I.c.jp=(I.c.jp|0)+1;};
+  for(const cam of ['side','game']){home();HL.step(10);HL.input({u:true});
+    film('dj_'+cam,40,cam,i=>{if(i===2)jp();if(i===11){jp();HL.input({u:false,l:true});}});HL.input({l:false,u:false});HL.step(40);}}
+if(seg==='srun'){home();HL.aim(A0,0.02);HL.step(20);
+  for(const cam of ['side','game']){home();me.soAura=null;cdz();HL.step(20);
+    film('srun_'+cam,40,cam,i=>{if(i===2){WD.castSlot(me,slot('stormaura'));I.u=1;}});I.u=0;HL.step(80);}}
+if(seg==='ride'){home();HL.aim(A0,-0.02);HL.step(20);
+  for(const cam of ['side','game']){home();cdz();HL.step(10);
+    film('ride_'+cam,50,cam,i=>{if(i===2)WD.castSlot(me,slot('rockride'));if(i>20&&i<35)HL.aim(me.ang+0.05,-0.02);});HL.step(60);}}
 return {images};

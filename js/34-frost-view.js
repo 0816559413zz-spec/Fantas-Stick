@@ -158,7 +158,7 @@ function fwLink(){const geo=new THREE.BufferGeometry();geo.setAttribute('positio
 function fwMat(o,W,P,off){fwAim(P.bx,P.by,P.bz,P.nx,P.ny,P.nz);_fwP.set(P.x+(off?off[0]:0),P.y+(off?off[1]:0),P.z+(off?off[2]:0));_fwM2.compose(_fwP,_fwQ,_fwS);_fwM.multiplyMatrices(o.g.matrixWorld,_fwM2);return _fwM.multiply(W.matrix);}
 // Frost slide leg pose [R pitch, R spread, L pitch, L spread] (window.__SLV overrides for tests)
 // Frost slide pose [body yaw, R pitch, R spread, L pitch, L spread] (window.__SLV overrides for tests)
-const SLIDE_POSE=[1.2,0.05,-0.5,0.05,0.5];
+const SLIDE_POSE=[1.2,0.05,-0.5,0.05,0.5],SLIDE_LEAN=0.42;   // SLIDE_LEAN = forward lean (Permafrost, Earth Rock Ride)
 // Head/neck turn back toward the cursor while the body is side-on (restores the clip pose first, no build-up)
 const _slQ=new THREE.Quaternion();
 function frostSlideHead(o){
@@ -325,7 +325,7 @@ function frostFX(o,p,pz,now,dt){
   // head still looks forward (cursor), arms balance with a little sway. Attacks square the body back up.
   if(flags&1){o.slK=Math.min(1,(o.slK||0)+dt/0.15);const k=o.slK,busy=o.swT>0||o.grDown>0||o.grUp>0;
     o.slTw=lerp(o.slTw||0,busy?0:1,Math.min(1,dt*10));const tw=o.slTw*k,S=window.__SLV||SLIDE_POSE,sw=Math.sin(now/260),sw2=Math.sin(now/410+1);
-    o.b.rotation.x=lerp(o.b.rotation.x,0,k);o.b.position.y=-0.18*k;o.b.rotation.y=lerp(o.b.rotation.y,S[0],tw);o.b.rotation.z=0.04*sw2*tw;
+    o.b.rotation.x=lerp(o.b.rotation.x,p.gl&&p.gl[0]===2?SLIDE_LEAN:0,k);o.b.position.y=-0.18*k;   // Permafrost: lean into the flight (user 2026-12-08)o.b.rotation.y=lerp(o.b.rotation.y,S[0],tw);o.b.rotation.z=0.04*sw2*tw;
     // body side-on: spread in the body frame = one foot ahead, one behind along the slide
     o.legs[0].rotation.x=S[1]*k;o.legs[0].rotation.z=S[2]*k;o.legs[1].rotation.x=S[3]*k;o.legs[1].rotation.z=S[4]*k;
     if(!busy){o.armL.rotation.x=lerp(o.armL.rotation.x,-0.2+0.12*sw,k);o.armL.rotation.z=lerp(o.armL.rotation.z,1.15+0.18*sw2,k);

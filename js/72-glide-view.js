@@ -5,25 +5,16 @@
 //  Lunge pose: low lunge, left forearm guard level with the mouth, right arm stretched back, sword trailing behind pointing back;
 //  at the end the sword sweeps round to the front.
 //  User 2026-12-08: Fire Dash arms point straight back (higher), flames on both hands + feet (3x faster flicker), no foot ring while tilted •
-//  Permafrost uses the old Frost slide (surf) stance (js/34 frostFX) • Lunge = blink (0.25 s) + path streak + big end slash •
-//  Frostforge wave = flat sweeping wave like Storm's slash wave (sbWaveGeo, js/68-storm-bow) in ice colours.
+//  Permafrost uses the old Frost slide (surf) stance (js/34 frostFX) • Lunge = blink (0.25 s) + sword ribbon along the way + big end slash •
+//  Frostforge wave = Glacier Rend's wave (js/21 frostSlashGet), smaller.
 // =====================================================================
 Object.assign(PCOL,{fswave:'#9fe0ff'});
 const GLVW={v1:new THREE.Vector3(),fire:['#ffd27a','#ff8a2a','#ff5a1a','#ffb347']};
-const FSW_F=SB_WAVE_F.replace('vec3 gold=mix(vec3(1.,.56,.025),vec3(1.26,1.04,.18),wisp);','vec3 gold=mix(vec3(.22,.66,.98),vec3(.5,.9,1.05),wisp);')
-  .replace('vec3 blue=mix(vec3(.015,.52,.85),vec3(.12,.99,1.18),wisp);','vec3 blue=mix(vec3(.0,.2,.62),vec3(.08,.5,.95),wisp);')
-  .replace('mix(vec3(1.48,1.25,.36),vec3(.20,1.15,1.34),god)','vec3(.75,1.05,1.2)').replace('c*=1.85;','c*=1.25;').replace('float a=clamp((body*1.4','float a=clamp((body*2.2');   // ice blues that stay blue after the x1.85 (white on the snow floor vanished)
-function fswaveMesh(o,j){const u={t:{value:Math.random()*40},fade:{value:1},god:{value:0}},m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,uniforms:u,
-    vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:FSW_F}),w=new THREE.Mesh(sbWaveGeo(),m);w.frustumCulled=false;
-  const sd=j?j.sd:1,P=new THREE.Group();P.add(w);w.rotation.x=-.5;P.rotation.z=sd===0?Math.PI/2:sd*.24;o.g.add(P);   // flat sweep (tilted by swing side), upright for the chop
-  const mat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}),F=natFx(),lines=Array.from({length:6},()=>{const q=F.Tube(11,5,mat,w);q.castShadow=false;return q;});
-  o.fileModel=P;o.halo.visible=false;o.fsw={w,u,mat,lines,age:0,T:0,last:FIRE_U.time.value*1000};}
-// fade in/out over the wave's range, ice streaks along the edge (like stormWaveTick, no lightning)
-function fswaveTick(o){const S=o.fsw;if(!S||!S.w)return;const now=FIRE_U.time.value*1000,dt=Math.min(.05,(now-S.last)/1000)||.016,F=natFx(),{V3}=F,R=2.7,V=FROSTF.v;S.last=now;S.age+=dt;S.u.t.value+=dt;
-  const L=V.wRange/V.wSpd,f=natEase(natPhase(S.age,0,.04))*(1-natEase(natPhase(S.age,L*.7,L)));S.u.fade.value=f;S.mat.opacity=f;S.w.scale.setScalar(lerp(.9,1.5,natOut(natPhase(S.age,0,.1))));
-  S.T-=dt;if(S.T>0)return;S.T=.05;const C=new THREE.Color('#bff0ff'),Wt=new THREE.Color('#ffffff');
-  S.lines.forEach((q,n)=>{const a0=-1+Math.random()*1.6,out=n%2?.1+Math.random()*.4:-.2-Math.random()*.5,P=[];for(let i=0;i<11;i++){const t=i/10,a=a0+t*(.32+Math.random()*.08),e=Math.sin(Math.PI*t),r=R+out*e;P.push(V3(Math.sin(a)*r,(Math.random()-.5)*.04,Math.cos(a)*r-R));}
-    q.set(P,t=>.07*Math.sin(Math.PI*t)+.012,(u,c)=>c.copy(n%3?C:Wt).multiplyScalar(2));});}
+// Frostforge slash wave (user 2026-12-08): the Glacier Rend wave (js/21 frostSlashGet: thin crescent edge + streaky tail), smaller • sd 0 = chop (upright), +-1 = side sweeps (laid flat-ish)
+function fswaveMesh(o,j){const m=frostSlashGet();scene.remove(m);m.material.uniforms.uSeed.value=Math.random()*20;m.material.uniforms.uFade.value=0;
+  const sd=j?j.sd:1,P=new THREE.Group();P.add(m);P.rotation.z=sd===0?0:sd*1.15;o.g.add(P);o.fileModel=P;o.halo.visible=false;o.fsw={m,age:0,last:FIRE_U.time.value*1000};}
+function fswaveTick(o){const S=o.fsw;if(!S||!S.m)return;const now=FIRE_U.time.value*1000,dt=Math.min(.05,(now-S.last)/1000)||.016,V=FROSTF.v;S.last=now;S.age+=dt;
+  const L=V.wRange/V.wSpd,k=S.age/L;S.m.material.uniforms.uFade.value=Math.min(1,S.age/.03)*(k>0.75?Math.max(0,(1-k)/0.25):1);S.m.scale.setScalar((0.45+0.55*Math.min(1,S.age/.08))*3.1);}   // projectile group is scaled ~0.42 -> ~1.3 world (Glacier Rend: 1.75)
 // Glide pose tunables (rig signs measured 2026-12-08: arm/leg rotation.x + = back, b.rotation.x + = lean forward, R.z - / L.z + = arm out)
 const GLP={gK:0.75,gS:1,wrap:0.55,lean:0.78,armX:1.55,armZ:0.28,thR:-1.6,knR:1.75,thL:0.3,knL:0.12,ant:0.13,whip:0.2,out:0.5,crouch:0.26};
 globalThis.GLP=GLP;
@@ -104,15 +95,17 @@ function flgPose(o,p,F,dt,now){const P=FLP,t=now/1000;
   o.b.rotation.x=lerp(o.b.rotation.x,lx,w);o.b.rotation.y=lerp(o.b.rotation.y,tw,w);o.b.position.y-=cy*w;
   if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,thR,w);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,thL,w);o.legs[0].rotation.z*=1-w;o.legs[1].rotation.z*=1-w;}
   o.glP={kr:knR*w,kl:knL*w,el:el*w,er:0.2*w};
+  flgSwordLine(o,!!F&&F[0]===2);
   if(F&&F[0]===2){o.g.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1),a=F[1]/100,gh=q.h-GY(q.x,q.y);
     for(let i=0;i<3;i++)burst(q.x-Math.cos(a)*10+rnd(-8,8),q.y-Math.sin(a)*10+rnd(-8,8),i?'#bfeaff':'#ffffff',1,180,0.35,rnd(1.6,2.6),{h:gh+rnd(0.2,1.6),a:a+Math.PI,spread:0.3,vh:[-0.3,0.3],g:0,drag:2});}}
 const FLEX={wind:0.06};
-// Lunge path: thin bright slash line from start to arrival (horizontal + vertical quad so it reads from any camera) • fades with makeSlash (SLV, js/21)
-function flgStreak(sx,sy,ex,ey,H){const L=Math.hypot(ex-sx,ey-sy);if(L<20)return;const a=Math.atan2(ey-sy,ex-sx),mx=(sx+ex)/2,my=(sy+ey)/2;
-  for(const [w,vert,col,br] of [[0.16,0,'#e8fbff',2.4],[0.1,1,'#ffffff',2.6],[0.5,0,'#5fc8ff',1.1]]){const g=new THREE.PlaneGeometry(L*S3,w);if(!vert)g.rotateX(-Math.PI/2);
-    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:hdr(col,br),transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
-    m.position.set(tx(mx),H+1.1+GY(mx,my),tz(my));m.rotation.order='YXZ';m.rotation.y=-a;scene.add(m);SLV.push({m,age:0,life:0.32,r:0});}
-  for(let i=0;i<14;i++){const k=Math.random();burst(sx+(ex-sx)*k,sy+(ey-sy)*k,i%2?'#ffffff':'#bfeaff',1,60,0.4,rnd(1.4,2.2),{h:H+1.1+rnd(-0.3,0.3),vh:[-0.3,0.6],g:0});}}
+// Lunge: glowing lines left by the sword tip + mid-blade while lunging (user 2026-12-08: glow line following the sword along the way)
+function flgSwordLine(o,on){const W=o.sword;
+  if(!on||!W){if(o.flgTr){o.flgTr.forEach(trailStop);o.flgTr=null;}return;}
+  if(!o.flgTr)o.flgTr=[trailNew({col:'#ffffff',col2:'#5fd0ff',w:0.07,life:0.4,k:1.6}),trailNew({col:'#bfeaff',col2:'#1a6ad8',w:0.2,life:0.3,k:1.2})];
+  W.updateWorldMatrix(true,false);
+  GLVW.v1.set(0,-2.0,0).applyMatrix4(W.matrixWorld);trailPoint(o.flgTr[0],GLVW.v1.x,GLVW.v1.y,GLVW.v1.z);
+  GLVW.v1.set(0,-1.2,0).applyMatrix4(W.matrixWorld);trailPoint(o.flgTr[1],GLVW.v1.x,GLVW.v1.y,GLVW.v1.z);}
 // Fire Dash: flames on both hands and both feet (user 2026-12-08: more visible, ~3x faster flicker) • tail cones point away from the travel
 const FDLF={n:['hand_R','hand_L','foot_R','foot_L'],speed:9.6,len:[1.0,1.0,1.25,1.25],w:[0.17,0.17,0.21,0.21]};
 function fdLimbFire(o,on,dt,now){let S=o.fdLF;
@@ -130,7 +123,7 @@ function fdLimbFire(o,on,dt,now){let S=o.fdLF;
   if(S.k<=0&&!on)S.f.forEach(f=>f.g.visible=false);}
 // sword target while lunging (P = FWP in body space: +x left, +y up, +z front) • returns 1 or null
 function flgWeapon(o,p,P){const F=p.flg;if(!F&&!(o.flgT>0))return null;
-  if(F&&F[0]!==3){P.x=-0.7;P.y=1.25;P.z=-1.3;P.bx=-0.1;P.by=0.08;P.bz=-1;P.nx=0;P.ny=1;P.nz=0;P.rate=F[0]===1?18:30;P.strike=false;return 1;}   // trailing behind, tip pointing back
+  if(F&&F[0]!==3){P.x=-0.7;P.y=1.25;P.z=-1.3;P.bx=-0.1;P.by=0.08;P.bz=-1;P.nx=0;P.ny=1;P.nz=0;P.rate=F[0]===1?18:30;P.strike=F[0]===2;return 1;}   // trailing behind, tip pointing back • lunge: the sword ribbon (js/34 o.wtr) = glowing line following the sword (user 2026-12-08)
   const T=o.flgPT||0,e=_eb(clamp(T/FLP.whip,0,1));
   fwSweep(P,lerp(-2.6,1.5,e),1.25,0);P.rate=40;P.strike=T<FLP.whip+0.04;return 1;}
 // Fire Dash gauge: thin arc right of the crosshair (only while not full)
@@ -147,5 +140,5 @@ function glEfx(ev){if(!GL_EV.has(ev.z))return false;const x=ev.x,y=ev.y,H=ev.h||
     case 'flggo':burst(x,y,'#ffffff',10,180,0.3,2,{h:H+0.6,vh:[0.5,2],g:2});ring(x,y,'#9fe0ff',30,0.25,H+0.1);if(near)snd('whoosh',{x,y,vol:0.8});if(mine)shake(0.25);break;
     case 'flghit':burst(x,y,'#dff4ff',12,220,0.35,2.4,{h:H,vh:[-1,3],g:4,hit:1});FX.flashSprite(x,y,H,'#cfefff',.16,1.6,.07,1.4);if(near)snd('impact',{x,y,vol:0.55});if(mine)shake(0.35);break;
     case 'flgend':burst(x,y,'#bfeaff',16,240,0.4,2.4,{h:H+0.8,vh:[0.5,3],g:4});ring(x,y,'#9fe0ff',ev.r||90,0.3,H+0.12);if(near)snd('swing',{x,y,vol:0.7});
-      if(ev.sx!==undefined)flgStreak(ev.sx,ev.sy,x,y,H);makeSlash(x,y,H+1.1,(ev.a||0),(ev.r||90)*1.1,false,0.12,'#d8f4ff',2.2,0.45);makeSlash(x,y,H+1.0,(ev.a||0)+0.25,(ev.r||90)*0.85,false,-0.1,'#7fd0ff',1.6,0.3);break;}
+      makeSlash(x,y,H+1.1,(ev.a||0),(ev.r||90)*1.1,false,0.12,'#d8f4ff',2.2,0.45);makeSlash(x,y,H+1.0,(ev.a||0)+0.25,(ev.r||90)*0.85,false,-0.1,'#7fd0ff',1.6,0.3);break;}
   return true;}

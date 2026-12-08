@@ -9,8 +9,8 @@
 //  Moves through p.dash (like Rock Surf, js/09-earth) with gravity off (p.d2h). Snapshots: gl = [kind 1 fire / 2 frost / 0 gauge only,
 //  pitch*100, gauge*10] • flg = [1 wind-up / 2 lunge / 3 end slash, angle*100]
 // =====================================================================
-const FDASH=defSpell(0,{id:'firedash',v:{g:4,regen:0.3,delay:3,spd:1.6,lift:0.3,turn:10,min:0.3},vn:{g:'เกจรวม (วิ)',regen:'เกจคืน /วิ',delay:'เริ่มคืนหลังไม่ใช้ (วิ)',spd:'ความเร็ว (เท่าของเดิน)',lift:'ลอยจากพื้น (ม.)',turn:'เลี้ยวไว',min:'เกจขั้นต่ำที่เปิดได้ (วิ)'},role:'mobility',n:'Fire Dash',ic:'🔥',cd:0.4,
-  d:'กดเปิด/กดอีกทีปิด: ลอยจากพื้นเล็กน้อยแล้วพุ่งไปข้างหน้าเร็ว 1.6 เท่า เลี้ยวตามกล้องได้ตลอด • เกจรวม 4 วิ คืน 0.3/วิ หลังไม่ได้ใช้ 3 วิ',fx:'ระหว่างพุ่งตีธรรมดาไม่ได้',
+const FDASH=defSpell(0,{id:'firedash',v:{g:4,regen:0.3,delay:3,spd:2.25,lift:0.3,turn:10,min:0.3},vn:{g:'เกจรวม (วิ)',regen:'เกจคืน /วิ',delay:'เริ่มคืนหลังไม่ใช้ (วิ)',spd:'ความเร็ว (เท่าของเดิน)',lift:'ลอยจากพื้น (ม.)',turn:'เลี้ยวไว',min:'เกจขั้นต่ำที่เปิดได้ (วิ)'},role:'mobility',n:'Fire Dash',ic:'🔥',cd:0.4,
+  d:'กดเปิด/กดอีกทีปิด: ลอยจากพื้นเล็กน้อยแล้วพุ่งไปข้างหน้าเร็ว 2.25 เท่า เลี้ยวตามกล้องได้ตลอด • เกจรวม 4 วิ คืน 0.3/วิ หลังไม่ได้ใช้ 3 วิ',fx:'ระหว่างพุ่งตีธรรมดาไม่ได้',
   toggle(p){if(p.gl&&p.gl.k===1){glEnd(p,0);return true;}return false;},
   cast(p,S){if(p.gl||p.esurf||p.dfall)return false;if(p.fdG===undefined)p.fdG=S.v.g;if(p.fdG<S.v.min)return false;glStart(p,1);}});
 const FLUNGE=defSpell(1,{id:'frostlunge',v:{dist:560,t:0.19,wind:0.06,dmg:30,w:34,endR:100,endT:0.22},vn:{dist:'ระยะพุ่ง',t:'เวลาพุ่ง (วิ)',wind:'ท่าเตรียม (วิ)',dmg:'ดาเมจ (ครั้งเดียวต่อศัตรู)',w:'ความกว้างที่โดนระหว่างทาง',endR:'ฟันตอนถึง • รัศมี',endT:'ท่าฟันตอนถึง (วิ)'},role:'engage',n:'Frost Lunge',ic:'🗡️',cd:8,
@@ -60,7 +60,7 @@ function flgHit(p,R,ax,ay){const F=p.flg,V=FLUNGE.v;ax??=p.x;ay??=p.y;const ux=p
     F.hit.add(t);aoeHit(p,t,V.dmg);emit({k:'efx',z:'flghit',x:Math.round(t.x),y:Math.round(t.y),h:cH(t),id:p.id});}
   damageEnv(p.x,p.y,R,V.dmg*0.5,p.id,'ice',p.z);}
 function flgEnd(p){if(!p.flg)return;p.flg=null;p.d2h=0;if(!p.gl){p.dash=0;p.dashSp=0;}}
-function glSnap(p){if(p.rrG!==undefined){const r=rrSnap(p);if(r)return r;}if(p.gl)return [p.gl.k,Math.round(Math.asin(clamp(p.gl.dz,-1,1))*100),Math.round((p.fdG??0)*10)];
+function glSnap(p){{const r=rrSnap(p);if(r)return r;}if(p.gl)return [p.gl.k,Math.round(Math.asin(clamp(p.gl.dz,-1,1))*100),Math.round((p.fdG??0)*10)];
   if(p.fdG!==undefined&&p.fdG<FDASH.v.g-0.01)return [0,0,Math.round(p.fdG*10)];return undefined;}
 function flgSnap(p){const F=p.flg;return F?[F.ph,Math.round(F.a*100)]:undefined;}
 function glReset(p){p.gl=null;p.flg=null;p.fdG=undefined;p.fdLast=0;p.rrG=undefined;p.rrLast=0;p.rsp=null;p.djN=0;p.djT=0;p.djU=false;p.d2h=0;}   // match start / respawn (js/03 pathReset, js/11 resetBody): G.time restarts each match

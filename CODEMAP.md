@@ -13,7 +13,7 @@ CITY_MID:140 CITY_C2:140 cityModeData:141 mapArea:157 AREA:158 areaClamp:160
 ## js/02-citytest.js (28) — แมพทดสอบเมืองใหญ่ (กล่องเทา) — ใช้วัดความลื่นของเครื่องยนต์ก่อนสร้างเ…
 CITY_N:4 CITY_B:4 CITY_ROAD:4 genCityTest:5 cityTestProps:19
 
-## js/02-data.js (409) — 
+## js/02-data.js (411) — 
 W:4 H:4 PR:4 PILLARS:6 SPAWNF:7 mulberry:9 genForest:10 genPitch:27 genHogsmeade:36
 §54 แผนที่โล่ง 3 แบบ (ผู้ใช้: ป่ามืดไม่สนุก อยากได้ที่โล่งๆ)
 genMeadow:55 genLake:61 genRuins:66
@@ -24,7 +24,7 @@ FMAPS:175 b64i16:176 regFileMap:177 loadMapData:201 loadAllMapData:209 mapReady:
 §215 ของประกอบฉากที่พังได้ / ใช้ได้ (prop)
 PROPDEF:219 PROP_OFF_MODES:226 PROP_USE:228 PROPS:229 PROPON:229 genProps:230
 §250 ตัวละคร: บ้านฮอกวอตส์ + หน้าตา
-HOUSES:252 HAIRC:257 HAIRSTY:259 WOODC:262 WOODN:263 WCOREC:264 WCOREN:265 WANDSTY:266 WANDN:271 WANDNN:286 EYEC:287 SKINC:288 CLOAKC:289 TIESTY:290 GENDERN:291 LOOKK:292 LOOKN:292 lookStr:293 parseLook:294 randLook:295 LOOKS:296 LOOKP:296 KITS:296 getKit:297 getLook:298 CREST_SH:299 CREST_PAT:300 starPts:305 CREST_ANI:307 crestSVG:313 houseColor:321 TEAMC:322 TEAMN:322 NOBROOM:324 ROOM_MAX:326 MODES:327 hostModeEnabled:339 PLAY:341 PDEF:342 EDEF:373 POOLS:386 CDK:396 BUFFS:399 BRAR:408 rollRar:409
+HOUSES:252 HAIRC:257 HAIRSTY:259 WOODC:262 WOODN:263 WCOREC:264 WCOREN:265 WANDSTY:266 WANDN:271 WANDNN:286 EYEC:287 SKINC:288 CLOAKC:289 TIESTY:290 GENDERN:291 LOOKK:292 LOOKN:292 lookStr:293 parseLook:294 randLook:295 LOOKS:296 LOOKP:296 KITS:296 getKit:297 getLook:298 CREST_SH:299 CREST_PAT:300 starPts:305 CREST_ANI:307 crestSVG:313 houseColor:321 TEAMC:322 TEAMN:322 NOBROOM:324 ROOM_MAX:326 MODES:327 hostModeEnabled:339 PLAY:341 djBoostK:343 PDEF:344 EDEF:375 POOLS:388 CDK:398 BUFFS:401 BRAR:410 rollRar:411
 
 ## js/02-fcs-data.js (3) — 
 FCS_DATA:3
@@ -133,7 +133,7 @@ RIDE:12 rrEnd:20 rrTick:22 rrRegen:30 rrSnap:31
 RSP:34 rspBase:44 rspAimUpd:46 rspTick:51 rspFire:56 rspBoom:63 rspSnap:65 earth2Tick:67
 §69 kit: Stone Mark • Rock Spikes • Stone Barrage • Rock Ride • Rock Surf
 
-## js/09-glide.js (66) — 
+## js/09-glide.js (66) — Glide + lunge skills (user 2026-12-07)
 FDASH:12 FLUNGE:16 glDir:22 glStart:25 glEnd:28 glTick:31 flgTick:48 flgHit:57 flgEnd:62 glSnap:63 flgSnap:65 glReset:66
 
 ## js/09-ledge.js (75) — 
@@ -256,17 +256,17 @@ windUltCast:505 windUltTick:508 windUltSweep:533 windFloatZ:541 windShieldPitch:
 §552 สกิล (ผู้ใช้ 2026-11-08: รีดีไซน์ทั้งชุด — id เดิมไว้ให้ชุดสกิล/tune/…
 W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 
-## js/10-net.js (211) — 
+## js/10-net.js (211) — เครือข่าย (PeerJS / WebRTC)
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
-## js/11-host.js (582) — 
+## js/11-host.js (583) — 
 G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 freshStats:11 newPlayer:18 djOk:22 emptyInput:23 frameOk:25 addPlayer:26 initHostLobby:35 lobbyMsg:42 lobbyTeam:44 broadcastLobby:45 INPN:47 hostOnData:48 hostDrop:81 hostRemove:90 validate:106 hostMapNext:122 hostStart:133 PSTAMP:160 matchReset:162 hostToLobby:163 MIDJOIN:170 modeCap:171 midJoin:172 CHATT:188 chatRelay:189 emoHost:197 resetBody:199 fmap:206 spawnPts:207 teamPts:209 spSpread:211 placeAll:212 respawn:224
 §243 ลูปหลักฝั่งโฮสต์
-hostTick:244 angDiff:261 cH:263 vR:264 updatePlayer:266 hitProp:513 damagePropsIn:520 nearUseProp:521 useProp:522
-§528 Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md)
-SQ_NAMES:532 sqSize:533 sqCount:534 sqMembers:535 sqLeader:536 sqPut:537 sqFix:539 sqToast:553 sqCmd:555
-§576 Arcade loadout (Castle Strike, notes/arcade-strike.md)
-arcMode:578 kitFor:579 kitModeFix:582
+hostTick:244 angDiff:261 cH:263 vR:264 updatePlayer:266 hitProp:514 damagePropsIn:521 nearUseProp:522 useProp:523
+§529 Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md)
+SQ_NAMES:533 sqSize:534 sqCount:535 sqMembers:536 sqLeader:537 sqPut:538 sqFix:540 sqToast:554 sqCmd:556
+§577 Arcade loadout (Castle Strike, notes/arcade-strike.md)
+arcMode:579 kitFor:580 kitModeFix:583
 
 ## js/12-buildings.js (473) — environment damage / rays / collision shared by breakable things
 BLDON:4 bldMoundH:5 damageEnv:7 bldRay:16 aimClip:21 aimLineH:29 aimRay3:30 projEl:57 bldPush:62 updateBldg:68
@@ -527,7 +527,7 @@ frGuardMat:2
 §9 ภาพของสายน้ำแข็ง: ดาบ/ขวานน้ำแข็งที่ปลายไม้ ท่าฟัน โล่อัศวิน ไถล แช่แ…
 iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
-makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 fwSwing:142 FWL_N:154 fwLink:155 fwMat:158 SLIDE_POSE:161 _slQ:163 frostSlideHead:164 _slAx:170 frostWandLink:171 frostFX:179
+makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 fwSwing:142 FWL_N:154 fwLink:155 fwMat:158 SLIDE_POSE:161 SLIDE_LEAN:161 _slQ:163 frostSlideHead:164 _slAx:170 frostWandLink:171 frostFX:179
 
 ## js/35-sync.js (1545) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
@@ -723,7 +723,7 @@ ESURF_MUDB:1344 _eMudCG:1348 _eMudCM:1348 eMudCrest:1349 earthMudCone:1357 _sm:1
 §1458 Stone Mark v2 VFX (user 2026-12-07): spike line along the ground + bi…
 ESPK:1462 eSpikeGeo:1463 eSpikeMat:1466 eSpike:1467 eSpikeLineStart:1471 eSpikeLineEnd:1472 eSpikeBig:1473 _eWarmed:1480 eSpikeLines:1481
 
-## js/47-earth2-view.js (121) — 
+## js/47-earth2-view.js (123) — 
 _ob:9 E2:10 E2S:11
 §12 animations
 §22 events
@@ -731,9 +731,9 @@ earth2Efx:23
 §39 per-player view
 earth2View:40
 §41 Rock Ride
-RRV:42 rrBoard:43 rrPose:45 drawRrHud:88
-§90 Rock Spikes (standing spikes before the launch)
-rspMesh:91 rspShard:92 rspClear:93 rspView:94 rspProjMesh:120
+RRV:42 rrBoard:43 rrPose:45 drawRrHud:89 k:90 on:90
+§92 Rock Spikes (standing spikes before the launch)
+rspMesh:93 rspShard:94 rspClear:95 rspView:96 rspProjMesh:122
 
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
@@ -982,28 +982,28 @@ NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 nat
 ## js/68-storm-bow.js (282) — 
 SB_FULL:2 _sbShard:3 sbShard:4 sbMat:5 sbJag:6 SB_TIP:8 _sbBlade:9 sbBlade:10 sbMake:11 SB_START:33 SB_ANCHOR:33 SB_POLE:33 stormBowView:34 _ikS:90 _ikE:90 _ikH:90 _ikT:90 _ikP:90 _ikD:90 _ikA:90 _ikQ:90 _ikQ2:90 sbAim:91 stormBowForearm:94 stormBowFx:106 sbStaffAxis:122 sbStaffMake:123 stormStaffView:140 stormStaffCast:152 stormStaffSwing:155 _sbWaveG:157 sbWaveGeo:158 SB_WAVE_F:159 stormWaveMake:169 stormWaveTick:173 SMK:181 SWAVE_BURSTS:182 WAVE_BURST_CYAN:183 stormWaveBurst:184 stormWaveBurstTick:209 _smkEye:239 _smkRot:239 SMK_ATLAS:244 smkCell:245 SMK_S:249 SMK_SLOT:249 smkSprite:250 stormMarkSet:251 stormMarkClear:260 stormMarkTick:264
 
-## js/68-storm-orb-view.js (546) — 
+## js/68-storm-orb-view.js (548) — 
 SO_C:10 SO_ALL:11 _soTex:12 _soShardG:12 _soRockG:12 _soRockM:12 _soDomeG:12 _soBeamG:12 _soOrbG:12 soEase:13 soEO:13 soEO3:13 soW:14 soGlowTex:15 soSprite:17 soAdd:18 soDrop:19 soFlash:20 soLight:21 soBoltP:23 soJag:25 soBranch:27 soGroundPath:31 soGroundBranches:33 _soQ:35 soNear:36 soBig:37
 §39 the orb (ref 1: deep blue ball, bright angular lightning on and out o…
-SO_ORB_FS:40 SO_ORB_VS:54 soOrbMake:55 soOrbShock:67 soOrbBurstFx:76 SO_HELD:78 SO_AIMP:78 soLocal:79 soActLocal:81 stormOrbView:92 soPose:148 SO_RUN:177 _soRq:178 _soRx:178 _soRv:178 _soRb:178 soRunPose:179 SO_AIMBY:226 SO_AIMRZ:226 SO_AIMF:228 SO_AIMU:228 stormAimFrame:229 stormOrbGlobalTick:232
-§237 terrain-hugging disc (aura / shield rings / strike cracks)
-SO_DISC_VS:238 soDiscMesh:239 soDiscSet:244 soShape:251 soStrokeS:253 soStroke:259 soArcNew:263 soArcDraw:270 soArcs:281
-§285 aura (ref 1: soft light-blue disc, bright rim, lightning inside + alo…
-SO_AURA_FS:286 soAuraOne:294 soAuraView:299 soAuraPulse:305
-§307 Overload dome (crisp: few distinct jagged lines, brighter than the do…
-SO_DOME_FS:308 soDomeGeo:325 soShardGeo:326 soRocks:329 soDebris:330 soShards:334 soShardsTick:339 soDome:340
-§360 Orb Shot impact (ref 2): sky strike + crown + dark petals + side claw…
-SO_CRACK_FS:361 soStrike:373
-§393 Relay Shot (no dome): very bright branches shocking out all round the…
-soRelayFx:394
-§403 Lightning Shield: 2 spinning deep-blue panels with crisp lightning + …
-SO_SH_FS:404 soShMat:424 SO_SHARC:426 SO_SHP:426 soShR:427 soShieldMake:428 soShPt:431 soShieldView:432 soShieldHit:456
-§458 Aim laser (soft-edged, mostly blue)
-SO_BEAM_FS:459 soBeamGeo:463 soLaserFx:467 soMuzzleFx:474
-§483 Lightning Line (BA, orb outside): forked line, muzzle flash at the ha…
-soLineFx:484
-§492 events
-SO_EV:493 soGlitchAt:494 soParkPulse:497 soAct:498 stormOrbEfx:499
+SO_ORB_FS:40 SO_ORB_VS:54 soOrbMake:55 soOrbShock:67 soOrbBurstFx:76 SO_HELD:78 SO_AIMP:78 soLocal:79 soActLocal:81 stormOrbView:92 soPose:148 SO_RUN:177 _soRq:178 _soRx:178 _soRv:178 _soRb:178 soRunPose:179 SO_AIMBY:228 SO_AIMRZ:228 SO_AIMF:230 SO_AIMU:230 stormAimFrame:231 stormOrbGlobalTick:234
+§239 terrain-hugging disc (aura / shield rings / strike cracks)
+SO_DISC_VS:240 soDiscMesh:241 soDiscSet:246 soShape:253 soStrokeS:255 soStroke:261 soArcNew:265 soArcDraw:272 soArcs:283
+§287 aura (ref 1: soft light-blue disc, bright rim, lightning inside + alo…
+SO_AURA_FS:288 soAuraOne:296 soAuraView:301 soAuraPulse:307
+§309 Overload dome (crisp: few distinct jagged lines, brighter than the do…
+SO_DOME_FS:310 soDomeGeo:327 soShardGeo:328 soRocks:331 soDebris:332 soShards:336 soShardsTick:341 soDome:342
+§362 Orb Shot impact (ref 2): sky strike + crown + dark petals + side claw…
+SO_CRACK_FS:363 soStrike:375
+§395 Relay Shot (no dome): very bright branches shocking out all round the…
+soRelayFx:396
+§405 Lightning Shield: 2 spinning deep-blue panels with crisp lightning + …
+SO_SH_FS:406 soShMat:426 SO_SHARC:428 SO_SHP:428 soShR:429 soShieldMake:430 soShPt:433 soShieldView:434 soShieldHit:458
+§460 Aim laser (soft-edged, mostly blue)
+SO_BEAM_FS:461 soBeamGeo:465 soLaserFx:469 soMuzzleFx:476
+§485 Lightning Line (BA, orb outside): forked line, muzzle flash at the ha…
+soLineFx:486
+§494 events
+SO_EV:495 soGlitchAt:496 soParkPulse:499 soAct:500 stormOrbEfx:501
 
 ## js/68-water-view.js (321) — 
 WTV:5 WTC:6 WT_BODY:8 WMB_POSE:14 waterMoonPose:15 waterCharacterPose:19 wtState:49 wtStop:50 wtMesh:51 _wtV:53 _wtP:53 wtBakeClone:54 wtLineMat:65 _wtOlMat:72 wtOutline:74 WT_SINKD:80 wtSinkOffset:81 wtAlive:88 wtLoop:90 WT_FR:93 WT_COIL:95 wtFrCoil:96 _wtFc:97 wtFrPathB:98 wtFrPath:99 _wtFa:101 _wtFb:101 _wtFs:101 _wtFn:101 wtFamRiseMesh:102 WT_POOL:107 wtFamRise:108 wtFamRiseOff:116 _wtTube:118 WT_BEAM_V:119 WT_BEAM_F:122 WT_BEAM_O:126 wtBeamMesh:129 wtBeamSync:133 wtBeamOff:143
@@ -1058,8 +1058,8 @@ ARSV:6 arsReady:7 arsBuild:8 arsView:34 arsFx:42
 ## js/72-dash-pose.js (261) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 dashPose:200 _zpP:241 zapMix:242 dpApply:251
 
-## js/72-glide-view.js (151) — 
-GLVW:12 FSW_F:13 fswaveMesh:16 fswaveTick:22 GLP:28 _eb:30 _es:30 glideView:32 glPose:46 GLTR_N:75 glTrail:76 FLP:85 flgPose:87 FLEX:109 flgStreak:111 FDLF:117 fdLimbFire:118 flgWeapon:132 drawGlHud:137 GL_EV:140 glEfx:141
+## js/72-glide-view.js (144) — Views for js/09-glide (user 2026-12-07): Fire Dash + Permafrost flight pose and trails, F…
+GLVW:12 fswaveMesh:14 fswaveTick:16 GLP:19 _eb:21 _es:21 glideView:23 glPose:37 GLTR_N:66 glTrail:67 FLP:76 flgPose:78 FLEX:101 flgSwordLine:103 FDLF:110 fdLimbFire:111 flgWeapon:125 drawGlHud:130 GL_EV:133 glEfx:134
 
 ## js/72-loco.js (155) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46

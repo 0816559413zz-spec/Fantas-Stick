@@ -1113,7 +1113,7 @@ function syncPlayers(P,mode,now,dt){
     hitRecoilPose(o,dt);
     frostSwapPose(o);
     lightLeanPose(o,p,v,dt,ready);
-    if(o.nkLv||p.nk)nkRunPose(o,p,v,dt,now);   // Nature Leafveil run pose (js/68-nature-kit-view)
+    if(o.nkLv||p.nk||p.so)nkRunPose(o,p,v,dt,now);   // Nature Leafveil run pose (js/68-nature-kit-view) • Storm Aura run uses it too (user 2026-12-08)
     if(o.rig){
       if(ready&&o.stSpine)stanceSpine(o,ready);else stanceSpineOff(o);
       lcSpineLate(o);   // loco spine counter-turn on top of the stance spine (js/72-loco)
