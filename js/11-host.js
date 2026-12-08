@@ -431,7 +431,7 @@ function updatePlayer(p,dt,acting){
   }
   else if(p.slideT>0||p.slip>0){
     // ลื่น: ความเร็วค่อยๆ ตามทิศที่กด หยุดทันทีไม่ได้
-    const k=Math.min(1,(p.slideT>0?2.2:1.6)*dt);
+    const k=Math.min(1,(p.slideT>0?2.2:p.iceK>G.time?3:1.6)*dt);   // iceK = map ice floor (js/09-arena-sys): a bit less slippery than spell slip
     p.mvx=(p.mvx||0)+(mx*spd-(p.mvx||0))*k;p.mvy=(p.mvy||0)+(my*spd-(p.mvy||0))*k;
     if(p.slideT>0&&!mx&&!my){p.mvx+=(Math.cos(p.ang)*spd-p.mvx)*k*0.5;p.mvy+=(Math.sin(p.ang)*spd-p.mvy)*k*0.5;}
     p.x+=p.mvx*dt;p.y+=p.mvy*dt;

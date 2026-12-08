@@ -558,7 +558,17 @@
   "hall-arena": {
    "file": "maps/hall-arena.glb",
    "data": "maps/hall-arena.json",
-   "v": 10
+   "v": 11
+  },
+  "frostfang": {
+   "file": "maps/frostfang.glb",
+   "data": "maps/frostfang.json",
+   "v": 5
+  },
+  "ironkeep": {
+   "file": "maps/ironkeep.glb",
+   "data": "maps/ironkeep.json",
+   "v": 5
   }
  },
  "ptex": {}

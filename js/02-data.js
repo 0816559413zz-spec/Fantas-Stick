@@ -159,8 +159,8 @@ const MAPS={
 // แผนที่ที่ปิดไว้ชั่วคราว (ไฟล์ยังอยู่ครบ ไม่สุ่ม/เลือกไม่ได้) — ใส่ id ลงชุดนี้ • greathall เคยปิด 2026-10-27 (ข้ามโต๊ะไม่ได้) แก้แล้ว
 const MAP_OFF=new Set([]);
 // only map in play (user 2026-12-07: remove every map except the latest Hall Arena) — others stay on disk, hidden from picker/random
-const MAP_ONLY='hall-arena';
-MAP_OFF.has=function(k){return k!==MAP_ONLY||Set.prototype.has.call(this,k);};
+const MAP_ONLY='hall-arena',MAP_PLAY=new Set([MAP_ONLY,'frostfang','ironkeep']);   // 2026-12-09: + snow pass + castle keep (branch, for review)
+MAP_OFF.has=function(k){return !MAP_PLAY.has(k)||Set.prototype.has.call(this,k);};
 // test / demo maps (user 2026-11-26): kept loadable (Map Builder ▶ Play = ?playmap=<id>) but never in the map picker or the random pool.
 // Rule by id (MAP-STANDARD): *-demo, demo-*, tmp-*, test-*, tonelab • MAP_OFF gets them in regFileMap
 const MAP_TEST=/(^|-)demo($|-)|^tmp-|^test-|^tonelab$/;
@@ -179,6 +179,7 @@ function regFileMap(id,e,d){
   const obs=(d.obs||[]).map(o=>Object.assign({x:o.x,y:o.y,r:o.r,hgt:o.hgt,k:o.k||'col',fm:1},o.ring!=null?{ring:o.ring}:{},o.b!=null?{b:o.b}:{},o.st?{st:1}:{},o.bot!=null?{bot:o.bot}:{},o.fid!=null?{fid:o.fid}:{},o.vp?{vp:o.vp}:{},o.hx!=null?{hx:o.hx,hy:o.hy}:{},o.w!=null?{w:o.w}:{}));   // hx,hy = capsule half axis (straight walls, js/12-buildings obsD2)   // fid = fence section (k:'fcf', js/12-efs)   // bot = วงชนลอย เริ่มสูงจากพื้นเท่านี้ (กำแพง/ของบนพื้นชั้นบนจาก Map Builder — ไม่ขวางคนข้างล่าง)   // st = ยืนบนหลังได้ (โต๊ะห้องโถง) — groundH js/04   // b = กลุ่มของบังที่พังได้ (d.brk[b]) • ring = ความสูงห่วงควิดดิช (k:'hoop')
   (d.houses||[]).forEach((h,i)=>obs.push({x:h.x,y:h.y,r:Math.max(h.w,h.d)/2,k:'house',hgt:10,w:h.w,d:h.d,s:(i*0.37)%1,ry:h.ry||0,nb:h.nb?1:0}));
   const terr={c:d.c,nx:d.nx,ny:d.ny,g:b64i16(d.g),fl:(d.fl||[]).map(f=>({x0:f.x0,y0:f.y0,nx:f.nx,ny:f.ny,top:b64i16(f.top),bot:b64i16(f.bot)}))};
+  (d.gate||[]).forEach((g,i)=>obs.push({x:g.x,y:g.y,r:g.r,hx:g.hx,hy:g.hy,hgt:g.H,H0:g.H,k:'gate',fm:1,gi:i}));   // timed gates (js/09-arena-sys arsGates toggles hgt)
   {const keep=TERR;TERR=terr;for(const o of obs)if(o.fm)o.top=terrT(o.x,o.y)+o.hgt;TERR=keep;}   // ที่ชนจากไฟล์: เทียบความสูงจริง (พื้นใต้ตัวกับใต้ที่ชนสูงไม่เท่ากันได้)
   MAPS[id]={name:d.name||id,d:d.desc||'',W:d.W,H:d.H,obs,terr,fm:{file:e.file,v:e.v||0,sky:d.sky||'night',fog:d.fog||null,music:d.music||'',modes:d.modes||null,
     spawns:d.spawns||[],props:d.props,espawn:d.espawn||[],rings:d.rings||[],tasks:d.tasks||[],lights:d.lights||[],env:d.env||[],weather:d.weather||'',fx:d.fx||[],brk:d.brk||[],look:d.look||'',lt:d.lt||null,bd:d.bd||null}};   // bd = Map Builder backdrop (js/67-coast bdGridSrc)   // look = ชื่อพรีเซ็ต Look (js/74) • lt = แสง/ฟ้าเฉพาะแมพ (js/28 buildFileMap: hemi/sun/sky)
@@ -188,10 +189,10 @@ function regFileMap(id,e,d){
   if(d.pnl)MAPS[id].pnl=d.pnl;   // breakable panels (js/12-pnl)
   roomsFromFile(MAPS[id],d,id);   // breakable room props + stone wall faces (js/02-fcs-rooms.js) — MAP-STANDARD round 3
   if(d.broom)MAPS[id].broomZ=d.broom.map(q=>({x0:q.x0,y0:q.y0,x1:q.x1,y1:q.y1,top:q.top==null?60:q.top,tm:q.tm||''}));   // broom zones (top = m above ground) — stored, broom rules not wired yet
-  MAPS[id].vd=d.vd||0;MAPS[id].jpad=d.jpad||null;MAPS[id].hpc=d.hpc||null;MAPS[id].nosurf=d.nosurf||0;   // arena systems: void height / jump pads / health cubes (js/09-arena-sys)
+  MAPS[id].vd=d.vd||0;MAPS[id].jpad=d.jpad||null;MAPS[id].hpc=d.hpc||null;MAPS[id].gate=d.gate||null;if(d.navC)MAPS[id].navC=d.navC;MAPS[id].gateObs=obs.filter(o=>o.k==='gate');MAPS[id].nosurf=d.nosurf||0;   // arena systems: void height / jump pads / health cubes (js/09-arena-sys)
   MAPS[id].water=d.water||null;
   MAPS[id].phg=d.phg||null;   // phase ground scorch rects (js/28-maps-build phTick)   // Map Builder water surfaces (js/67-pond.js pondBuild) — look only
-  if(d.wind)MAPS[id].wind=d.wind.map(q=>({x0:q.x0,y0:q.y0,x1:q.x1,y1:q.y1,dx:q.dx||0,dy:q.dy||0,s:q.s==null?8:q.s}));   // wind push zones — stored, push not wired yet
+  if(d.wind)MAPS[id].wind=d.wind.map(q=>({x0:q.x0,y0:q.y0,x1:q.x1,y1:q.y1,dx:q.dx||0,dy:q.dy||0,s:q.s==null?8:q.s,on:q.on||0,off:q.off||0,ph:q.ph||0}));   // wind push zones (+ gusts) — js/09-arena-sys
   if(d.siege)sgFromFile(MAPS[id],d,id);   // Map Builder siege map (js/02-fcs.js) — MAP-STANDARD round 2
   const ri=RANDOM_MAPS.indexOf(id);
   if(d.random===0){if(ri>=0)RANDOM_MAPS.splice(ri,1);}else if(ri<0&&!MAP_OFF.has(id))RANDOM_MAPS.push(id);
