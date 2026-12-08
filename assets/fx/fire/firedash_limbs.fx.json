@@ -1,0 +1,226 @@
+{
+ "v": 1,
+ "desc": "Fire Dash (Pyro): fire tail lines from both hands and both feet while dashing (user 2026-12-08) • loop, follows the player; the game passes the posed hand/foot bones (att handR/handL/footR/footL)",
+ "tags": [
+  "fire",
+  "dash",
+  "pyro",
+  "trail"
+ ],
+ "pal": "fire",
+ "dur": 1,
+ "layers": [
+  {
+   "id": "tail_handR",
+   "t": "trail",
+   "loop": true,
+   "life": 1,
+   "att": "handR",
+   "col": "#ffa020",
+   "col2": "#d01800",
+   "w": 0.24,
+   "tlife": 0.26,
+   "k": 1.25
+  },
+  {
+   "id": "core_handR",
+   "t": "trail",
+   "loop": true,
+   "life": 1,
+   "att": "handR",
+   "col": "#ffe27a",
+   "col2": "#ff7a10",
+   "w": 0.09,
+   "tlife": 0.14,
+   "k": 1.1
+  },
+  {
+   "id": "fire_handR",
+   "t": "emit",
+   "loop": true,
+   "life": 1,
+   "att": "handR",
+   "rate": 45,
+   "from": "sphere",
+   "fr": 0.08,
+   "dir": "up",
+   "spread": 0.6,
+   "speed": [
+    0.3,
+    1.2
+   ],
+   "plife": [
+    0.14,
+    0.28
+   ],
+   "look": "fire",
+   "size": [
+    3,
+    5
+   ],
+   "col": "$hi",
+   "c2": "$deep",
+   "gravity": -2,
+   "drag": 3
+  },
+  {
+   "id": "tail_handL",
+   "t": "trail",
+   "loop": true,
+   "life": 1,
+   "att": "handL",
+   "col": "#ffa020",
+   "col2": "#d01800",
+   "w": 0.24,
+   "tlife": 0.26,
+   "k": 1.25
+  },
+  {
+   "id": "core_handL",
+   "t": "trail",
+   "loop": true,
+   "life": 1,
+   "att": "handL",
+   "col": "#ffe27a",
+   "col2": "#ff7a10",
+   "w": 0.09,
+   "tlife": 0.14,
+   "k": 1.1
+  },
+  {
+   "id": "fire_handL",
+   "t": "emit",
+   "loop": true,
+   "life": 1,
+   "att": "handL",
+   "rate": 45,
+   "from": "sphere",
+   "fr": 0.08,
+   "dir": "up",
+   "spread": 0.6,
+   "speed": [
+    0.3,
+    1.2
+   ],
+   "plife": [
+    0.14,
+    0.28
+   ],
+   "look": "fire",
+   "size": [
+    3,
+    5
+   ],
+   "col": "$hi",
+   "c2": "$deep",
+   "gravity": -2,
+   "drag": 3
+  },
+  {
+   "id": "tail_footR",
+   "t": "trail",
+   "loop": true,
+   "life": 1,
+   "att": "footR",
+   "col": "#ffa020",
+   "col2": "#d01800",
+   "w": 0.3,
+   "tlife": 0.32,
+   "k": 1.25
+  },
+  {
+   "id": "core_footR",
+   "t": "trail",
+   "loop": true,
+   "life": 1,
+   "att": "footR",
+   "col": "#ffe27a",
+   "col2": "#ff7a10",
+   "w": 0.09,
+   "tlife": 0.14,
+   "k": 1.1
+  },
+  {
+   "id": "fire_footR",
+   "t": "emit",
+   "loop": true,
+   "life": 1,
+   "att": "footR",
+   "rate": 45,
+   "from": "sphere",
+   "fr": 0.08,
+   "dir": "up",
+   "spread": 0.6,
+   "speed": [
+    0.3,
+    1.2
+   ],
+   "plife": [
+    0.14,
+    0.28
+   ],
+   "look": "fire",
+   "size": [
+    3,
+    5
+   ],
+   "col": "$hi",
+   "c2": "$deep",
+   "gravity": -2,
+   "drag": 3
+  },
+  {
+   "id": "tail_footL",
+   "t": "trail",
+   "loop": true,
+   "life": 1,
+   "att": "footL",
+   "col": "#ffa020",
+   "col2": "#d01800",
+   "w": 0.3,
+   "tlife": 0.32,
+   "k": 1.25
+  },
+  {
+   "id": "core_footL",
+   "t": "trail",
+   "loop": true,
+   "life": 1,
+   "att": "footL",
+   "col": "#ffe27a",
+   "col2": "#ff7a10",
+   "w": 0.09,
+   "tlife": 0.14,
+   "k": 1.1
+  },
+  {
+   "id": "fire_footL",
+   "t": "emit",
+   "loop": true,
+   "life": 1,
+   "att": "footL",
+   "rate": 45,
+   "from": "sphere",
+   "fr": 0.08,
+   "dir": "up",
+   "spread": 0.6,
+   "speed": [
+    0.3,
+    1.2
+   ],
+   "plife": [
+    0.14,
+    0.28
+   ],
+   "look": "fire",
+   "size": [
+    3,
+    5
+   ],
+   "col": "$hi",
+   "c2": "$deep",
+   "gravity": -2,
+   "drag": 3
+  }
+ ]
+}

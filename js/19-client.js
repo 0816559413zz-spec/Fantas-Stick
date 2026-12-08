@@ -260,6 +260,21 @@ function iceShardTrail(dx,dz,L,s){const a=-Math.atan2(dz,dx),n=Math.max(1,Math.r
     const g=_iceShardGeo[(Math.random()*8)|0].clone();g.applyMatrix4(_isM.compose(_isP,_isQ,_isS));geos.push(g);}
   const geo=mergeGeometries(geos,false);geos.forEach(g=>g.dispose());return geo;}
 let _iceShardMat=null;
+// Permafrost path (user 2026-12-08): thick angular ice slabs that follow the flight — a slab from the last drop to here + a hex joint
+//  (so turns read as faceted corners). Top face = the standable surface (local y 0), the ice goes PFSL.T m down.
+const PFSL={T:0.32,wK:1.5,mat:null},PF_LIVE=new Map();
+function pfSlab(x,y,r,t,lx,ly,dh){
+  if(!PFSL.mat){PFSL.mat=new THREE.MeshStandardMaterial({color:'#5aa8e0',emissive:'#0d3f7a',emissiveIntensity:0.25,roughness:0.6,metalness:0.1,flatShading:true});PFSL.mat.userData.keep=true;}
+  const g=new THREE.Group();g.position.set(tx(x),0.03+GY(x,y),tz(y));scene.add(g);
+  const w=r*S3*PFSL.wK,T=PFSL.T,geos=[];
+  const jt=new THREE.CylinderGeometry(w*0.44,w*0.36,T,6,1);jt.translate(0,-T/2,0);jt.rotateY(rnd(0,1.05));geos.push(jt);
+  if(lx!==undefined){const dx=tx(lx)-tx(x),dz=tz(ly)-tz(y),L=Math.hypot(dx,dz);
+    if(L>0.01&&L<12){const b=new THREE.BoxGeometry(L,T,w*0.86,1,1,1),P=b.attributes.position;
+      for(let i=0;i<P.count;i++){if(P.getY(i)>0)P.setY(i,P.getY(i)+(P.getX(i)<0?0:(dh||0))+rnd(-0.03,0.03));else P.setZ(i,P.getZ(i)*0.8);}   // top follows the height change, bottom narrower (bevelled look)
+      b.translate(L/2,-T/2,0);b.rotateY(-Math.atan2(dz,dx));geos.push(b);}}
+  const geo=mergeGeometries(geos.map(q=>q.index?q.toNonIndexed():q),false);geos.forEach(q=>q.dispose());geo.computeVertexNormals();
+  const m=new THREE.Mesh(geo,PFSL.mat);m.castShadow=false;m.receiveShadow=true;g.add(m);
+  return {g,mats:[],spikes:[],age:0,t,path:true,geo};}
 function makeIceFloor(x,y,r,t,ring,lx,ly,wv){
   if(!ring&&!wv){
     if(!_icePathMat){_icePathMat=new THREE.MeshStandardMaterial({color:'#a8d4ec',emissive:'#1f5f90',emissiveIntensity:0.18,roughness:0.85,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});_icePathMat.userData.keep=true;}

@@ -64,7 +64,7 @@ TERR:5 TSTEP:6 TSLOPE:6 terrT:7 floorAt:12 terrSolid:14 terrMove:21 updateGlacie
 ## js/06-pyro.js (205) — สายไฟ: ยิงปกติ 2 โหมด / พุ่งชาร์จ (ไม่มีโล่)
 PYV:3 pyroBigBoom:10 pyroBall:16 pyroBasic:17 PHEAT:38 pyroHeatLv:39 pyroHeatGain:40 pyroHeatTick:41 pyroHeatDmg:42 pyroHeatSpd:43 pyroDash:46 pyroPathEnd:66 updateFirePaths:71 pyroKindleVolley:94 pyroKindleCurve:97 KINDLE:99 DRAGONF:101 dragonfallDive:110 dragonfallTick:111 dragonfallBoom:127 RINGE:132 BLAZEF:139 SNAP:141 COLOS:148 pyroNova:151 pyroSnap:156 colossusTick:169 updateERings:188
 
-## js/07-frost-spells.js (34) — 
+## js/07-frost-spells.js (34) — สายน้ำแข็ง — ความเย็น: สะสม 3 ชั้น = แข็ง • ปิดจบด้วยหอกน้ำแข็ง (ยิ่งเย็นยิ่งแรง ถ้าแข็ง …
 FROSTF:4 GREND:6 frostGlacier:11 PERMA:16 CRYO:18 FAURA:25 MIRROR:27 mirrorStart:30
 
 ## js/08-storm.js (346) — 
@@ -133,8 +133,8 @@ RIDE:12 rrEnd:20 rrTick:22 rrRegen:30 rrSnap:31
 RSP:34 rspBase:44 rspAimUpd:46 rspTick:51 rspFire:56 rspBoom:63 rspSnap:65 earth2Tick:67
 §69 kit: Stone Mark • Rock Spikes • Stone Barrage • Rock Ride • Rock Surf
 
-## js/09-glide.js (65) — 
-FDASH:11 FLUNGE:15 glDir:21 glStart:24 glEnd:27 glTick:30 flgTick:47 flgHit:56 flgEnd:61 glSnap:62 flgSnap:64 glReset:65
+## js/09-glide.js (67) — 
+FDASH:12 FLUNGE:16 glDir:22 glStart:25 glEnd:28 glTick:31 PF_SEG:47 flgTick:49 flgHit:58 flgEnd:63 glSnap:64 flgSnap:66 glReset:67
 
 ## js/09-ledge.js (75) — 
 LEDGE:9 ledgeFind:11 ledgeTry:25 ledgePlace:37 ledgeLet:38 ledgeTick:40 _ldgE:73 _ldgS:74 ledgeSnap:75
@@ -355,7 +355,7 @@ MY:219 myDB:220 mySave:221 myLoad:224 myDecodeReady:230 myPlay:231 myNext:243 my
 §265 เพลงประกอบ (สร้างสดตามแผนที่)
 MUSIC:266 THEMES:267 padNote:272 musicTick:279 toggleMusic:308
 
-## js/19-client.js (348) — 
+## js/19-client.js (363) — ฝั่งแสดงผล (ทุกเครื่อง รวมโฮสต์ ใช้ snapshot เดียวกัน)
 cv:4 cx:4 DPR:5 SW:5 SH:5 resize:6 VIEW:12 screen:13 lastBuffKey:13 overShown:13 lastCount:13 PARTS:14 TEXTS:14
 §15 งบเอฟเฟกต์ (VFX budget)
 VFXB:20 combatFxParams:21 FULL_COMBAT_VFX:22 combatVfxReduced:23 _apush:24 vfxQual:33 vfxBegin:35 vfxEnd:39 vfxOnce:41 vfxExtra:43 FXERR:45 PCOL:46 setScreen:48 onLobby:61
@@ -368,7 +368,7 @@ PRED:126 predictMe:127 myPos:149
 §151 เอฟเฟกต์
 SMOKE_K:154 burst:155 smoke:168 ring:169 floatText:170 shake:171 weaponContactAge:172 weaponImpactAge:188 wandPos:193 impactFX:195 explosionFX:218
 §230 เอฟเฟกต์คาถาใหม่
-ZV:231 COLB:231 WVV:231 GLV:231 ICEV:231 SLV:231 ULTV:231 OBV:231 _iceDisc:233 _iceEdge:234 _iceSpk:235 iceFloorMat:236 _icePlane:237 _icePathMat:238 _iceWvM:238 iceWvMat:240 _iceShardGeo:253 _isM:256 _isQ:256 _isP:256 _isS:256 _isY:256 iceShardTrail:257 _iceShardMat:262 makeIceFloor:263 ICE_WV:298 updateIceFloors:299 FLASHM:311 FLASHING:312 flashModel:313 endFlash:326 tickFlash:327 GHOSTM:329 SOLIDM:329 ghostOf:330 setGhost:336 hitSparks:344
+ZV:231 COLB:231 WVV:231 GLV:231 ICEV:231 SLV:231 ULTV:231 OBV:231 _iceDisc:233 _iceEdge:234 _iceSpk:235 iceFloorMat:236 _icePlane:237 _icePathMat:238 _iceWvM:238 iceWvMat:240 _iceShardGeo:253 _isM:256 _isQ:256 _isP:256 _isS:256 _isY:256 iceShardTrail:257 _iceShardMat:262 PFSL:265 PF_LIVE:265 pfSlab:266 makeIceFloor:278 ICE_WV:313 updateIceFloors:314 FLASHM:326 FLASHING:327 flashModel:328 endFlash:341 tickFlash:342 GHOSTM:344 SOLIDM:344 ghostOf:345 setGhost:351 hitSparks:359
 
 ## js/20-vfx-pyro-storm.js (1221) — Dragonfall (ภาพ)
 makeDfCircle:3 stormCircleCyan:21 DFV:26 dfCracks:27 updateDfCracks:37 _domeAim:38 domeChargeOrb:39 _spearUp:47 _spearDir:47 _spearA:47 _spearB:47 DOME_SPEAR_LEN:48 stormDomePath:49 stormDomeSpearFX:53 stormDomeHoverFX:84 stormDomeReadyFX:108 stormDomeGroundPoint:129 stormDomeFracture:132 stormDomeFloorPullFX:178 stormDomeFieldFX:205 SDOME_POSE:242 stormDomePose:243 dragonfallFX:307
@@ -405,7 +405,7 @@ BRKV:180 BRK_COL:180 brkSetup:181 BRK_CM:200 brkCrackMat:201 brkClip:217 brkYc:2
 ## js/24-minions-view.js (68) — สัตว์เวท: โมเดลโปร่งแสง + ซิงก์จาก snapshot (MN)
 MM3:2 makeMinion:3 syncMins:36 drawMinBars:58
 
-## js/25-efx.js (443) — efxFX: ภาพของ event "efx" ทุกคาถา (หนึ่ง case ต่อหนึ่งเอฟเฟกต์)
+## js/25-efx.js (444) — efxFX: ภาพของ event "efx" ทุกคาถา (หนึ่ง case ต่อหนึ่งเอฟเฟกต์)
 efxState:4 efxFX:21 an:46 rr:46
 
 ## js/26-fx-events.js (286) — fx(ev): เอฟเฟกต์+เสียงของทุก event จากโฮสต์ • statusFX (สถานะบนตัว) •…
@@ -522,7 +522,7 @@ localVel:3
 §11 ภาพของสายไฟ: ชาร์จลูกไฟ / ย่อตัวชาร์จพุ่ง / วงเวทพ่นไฟ / ดีดนิ้ว / กล…
 _pw:12 simOf:13 makeColossus:14 makeMagicCircle:67 _fsGeo:77 fireShieldFX:79 KINDLE_AIM:104 pyroFX:105 NOVAD:316 _novaGeo:316 novaDome:317 updateNovaDomes:322 frostMlCast:326 pyroNovaCharge:346 pyFire:362 pyTip:363 BLZV:366 blzOutlineMat:367 blzOutline:369 blazeLinks:374 blazeVignette:383 _kdS:390 _kdH:390 _kdD:390 _kdQ:390 _kdP:390 _kdW:390 kindleAimLate:391
 
-## js/34-frost-view.js (402) — 
+## js/34-frost-view.js (403) — 
 frGuardMat:2
 §9 ภาพของสายน้ำแข็ง: ดาบ/ขวานน้ำแข็งที่ปลายไม้ ท่าฟัน โล่อัศวิน ไถล แช่แ…
 iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
@@ -637,34 +637,34 @@ SCR:391 impactFrame:394 screenFlash:395 screenRadial:396 screenKick:397 screenHu
 §419 Double jump wave (user 2026-12-08): flat brush-stroke shockwave under…
 DJW:421 DJWV:421 DJW_FS:422 djWave:432 updateDjWaves:439 updateVfxKit:442
 
-## js/45-fx-runtime.js (434) — 
+## js/45-fx-runtime.js (436) — 
 FXR:9 FXDEG:10
 §11 โหลด
 fxFetch:12 fxDefaults:13 fxBoot:14 fxOverrides:24 fxLoad:27 fxData:31
 §32 ค่า: ตัวเลข / สูตร / ช่วงสุ่ม / เส้นโค้ง / สี
 _fxExpr:33 fxExpr:34 fxEval:38 fxV:40 fxIsCurve:47 _fxCK:50 _fxCKon:50 fxCurveKeys:51 fxCurve:52 fxG:60 fxCol:61 fxPal:62
 §63 ตำแหน่ง: กรอบของเอฟเฟกต์ (+x ขวา, +y ขึ้น, +z ทิศเล็ง) → พิกัดแผนที่
-_fxw:64 fxAnchor:65 fxBase:68 fxLocal:71 fxDir:73 fxYawV:76 fxPos:77 fxPlace:78
-§79 เล่น / หยุด
-fxPlay:80 fxStart:81 fxStop:90 fxKill:91 fxClearAll:92 fxGate:94
-§96 ทุกเฟรม
-updateFx:97
-§116 สร้างชั้น
-fxN:117 VLOD_N:118 fxSpawn:119 fxTick:153 fxEnd:164
-§171 อนุภาค
-_fxrnd:172 fxUnit:173 fxCone:174 fxEmit:176 fxPart:193
-§208 รูปทรง 3D
-FXGEO:209 fxMerge:210 fxRibbon:215 fxGeo:221 fxEnergyMat:241 fxWaterMat:256 fxToonWaterMat:269 fxWindShellMat:285 fxToonMat:294 fxArmorMat:304 fxArmorLines:315 fxMeshMake:332 fxMeshTick:356 fxFlipTex:371
-§376 หางแสง / รอยฟัน
-fxTrailTick:377
-§383 สายฟ้า
-fxBolt:384
-§390 ฟังก์ชันในโค้ดที่ไฟล์เรียกได้ (ชั้น t:"code")
-FXCODE:391
-§404 ผูกกับ event ของเกม (assets/fx/bind.json) — เรียกจาก fx(ev)
-fxLoopName:406 blzFxName:407 fxLoopKeep:408 fshHitFx:410 fxBind:413
-§424 แม่แบบ playFx เป็นไฟล์ (assets/fx/tpl/*, sig/*, rec/*)
-fxTpl:426
+_fxw:64 fxAnchor:65 fxBase:69 fxLocal:73 fxDir:75 fxYawV:78 fxPos:79 fxPlace:80
+§81 เล่น / หยุด
+fxPlay:82 fxStart:83 fxStop:92 fxKill:93 fxClearAll:94 fxGate:96
+§98 ทุกเฟรม
+updateFx:99
+§118 สร้างชั้น
+fxN:119 VLOD_N:120 fxSpawn:121 fxTick:155 fxEnd:166
+§173 อนุภาค
+_fxrnd:174 fxUnit:175 fxCone:176 fxEmit:178 fxPart:195
+§210 รูปทรง 3D
+FXGEO:211 fxMerge:212 fxRibbon:217 fxGeo:223 fxEnergyMat:243 fxWaterMat:258 fxToonWaterMat:271 fxWindShellMat:287 fxToonMat:296 fxArmorMat:306 fxArmorLines:317 fxMeshMake:334 fxMeshTick:358 fxFlipTex:373
+§378 หางแสง / รอยฟัน
+fxTrailTick:379
+§385 สายฟ้า
+fxBolt:386
+§392 ฟังก์ชันในโค้ดที่ไฟล์เรียกได้ (ชั้น t:"code")
+FXCODE:393
+§406 ผูกกับ event ของเกม (assets/fx/bind.json) — เรียกจาก fx(ev)
+fxLoopName:408 blzFxName:409 fxLoopKeep:410 fshHitFx:412 fxBind:415
+§426 แม่แบบ playFx เป็นไฟล์ (assets/fx/tpl/*, sig/*, rec/*)
+fxTpl:428
 
 ## js/46-fx-make.js (356) — 
 FXMK:10 MKD:11 mkRng:12 mkHash:13 mkNoise:15 mkL:17 mkR2:18
@@ -1058,8 +1058,8 @@ ARSV:6 arsReady:7 arsBuild:8 arsView:34 arsFx:42
 ## js/72-dash-pose.js (261) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 dashPose:200 _zpP:241 zapMix:242 dpApply:251
 
-## js/72-glide-view.js (114) — 
-GLVW:9 fswaveMesh:10 fswaveTick:12 GLP:14 _eb:16 _es:16 glideView:18 glPose:31 GLTR_N:60 glTrail:61 FLP:70 flgPose:72 FLEX:94 flgWeapon:96 drawGlHud:101 GL_EV:104 glEfx:105
+## js/72-glide-view.js (177) — Views for js/09-glide (user 2026-12-07): Fire Dash + Permafrost flight pose and trails, F…
+GLVW:12 fswaveMesh:14 fswaveTick:16 _fwV:20 fswRoll:21 FWB:28 fwBuffView:29 GLP:47 _eb:49 _es:49 glideView:51 glPose:66 GLTR_N:95 glTrail:96 FLP:105 flgPose:107 FLEX:130 FLGR:133 flgSwordLine:134 flgRibbon:137 flgRibbonTick:144 FDLF:151 fdLimbFx:152 flgWeapon:158 drawGlHud:163 GL_EV:166 glEfx:167
 
 ## js/72-loco.js (155) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
@@ -1150,4 +1150,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 43754 lines)
+(141 files, 43838 lines)

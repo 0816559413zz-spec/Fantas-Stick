@@ -2,7 +2,7 @@
  "v": 1,
  "fx": {
   "card/barrier_down": {
-   "v": "f528779a",
+   "v": "fb717618",
    "desc": "การ์ดกำแพงเวท: กำแพงแตก/หมดเวลา — เศษแสงร่วงตามแนวกำแพง • r = ยาวกำแพง (ม.)",
    "pal": "col",
    "tags": [
@@ -24,7 +24,7 @@
    "n": 5
   },
   "card/bar_hit": {
-   "v": "33031ded",
+   "v": "765f2b91",
    "desc": "การ์ดกำแพงเวท: กระสุนชนกำแพง — ประกายเล็ก",
    "pal": "col",
    "tags": [
@@ -68,7 +68,7 @@
    "n": 11
   },
   "card/lance_charge": {
-   "v": "0b528773",
+   "v": "8d8b9d95",
    "desc": "การ์ดหอกทะลุ: ง้าง 0.5 วิ ที่ปลายไม้ (พลังรวมเข้าหา) • สีตามธาตุ",
    "pal": "col",
    "tags": [
@@ -79,7 +79,7 @@
    "n": 4
   },
   "card/scout_pulse": {
-   "v": "e6caee2e",
+   "v": "c3d2fa2e",
    "desc": "การ์ดตาเวท: คลื่นสแกนแผ่ออกเป็นวงใหญ่บนพื้น + วงแนวตั้งรอบตัว • r = รัศมีสแกน (ม.)",
    "pal": "col",
    "tags": [
@@ -90,7 +90,7 @@
    "n": 5
   },
   "card/ward_break": {
-   "v": "a63529fc",
+   "v": "e3ddd343",
    "desc": "การ์ดโล่เวท: โล่แตก — เศษเปลือกแตกกระจาย",
    "pal": "col",
    "tags": [
@@ -101,7 +101,7 @@
    "n": 3
   },
   "card/ward_ok": {
-   "v": "6c0855f1",
+   "v": "1b63d12a",
    "desc": "การ์ดโล่เวท: โล่อยู่ครบเวลา = ฮีลคืน — แสงฮีลลอยขึ้น",
    "pal": "col",
    "tags": [
@@ -124,7 +124,7 @@
    "n": 4
   },
   "city/tower_fall": {
-   "v": "87c84589",
+   "v": "e9a425dd",
    "desc": "เมือง/ตึกไฮไลต์ล้มทั้งตึก (ขั้น 7, สไตล์ C): ฝุ่นก้อนการ์ตูนกลิ้งออกเป็นวงใหญ่ + กำแพงฝุ่นพวยสูง + ฝุ่นฟุ้งค้างนาน + เศษกระจก/คอนกรีต • เล่นหลายจุดตามแนวที่ล้ม • s = ความกว้างตึก (1–2.2)",
    "pal": "earth",
    "tags": [
@@ -159,7 +159,7 @@
    "n": 2
   },
   "darkness/flow_mark_preview": {
-   "v": "9db846c2",
+   "v": "4b85e745",
    "desc": "Darkness — เคียวตวัดทันที ปล่อยคลื่นติดตราสามทางใน Flow",
    "pal": "arcane",
    "tags": [
@@ -282,7 +282,7 @@
    "n": 2
   },
   "darkness/scythe_ba": {
-   "v": "ddae57db",
+   "v": "289f8c3a",
    "desc": "Darkness — ท่าฟัน BA เคียว (พรีวิว): เงื้อ 0.2 วิ กวาดแนวนอนขวา→ซ้าย 120° เปลวบนใบยืดเป็นหาง • วนทุก 1.6 วิ",
    "pal": "arcane",
    "tags": [
@@ -355,7 +355,7 @@
    "n": 2
   },
   "darkness/ult_preview": {
-   "v": "8ebc894a",
+   "v": "aedd0e81",
    "desc": "Darkness — พรีวิวอัลติ สัตว์เงาทรงหยดน้ำ ออกจากมือซ้าย พุ่งเร็วแล้วช้าลง ค้าง อ้าเพิ่ม งับแรงที่ระยะ 600 แล้วแตกสลาย",
    "pal": "arcane",
    "tags": [
@@ -367,7 +367,7 @@
    "n": 21
   },
   "darkness/ult_v1": {
-   "v": "f05a5da6",
+   "v": "9182c0fe",
    "desc": "Darkness อัลติ แบบ 1 (ที่ตกลง): หัวเส้นหมึก ตัวผ้าซ้อน ออร่าเป็นสายควันไหลจากขอบตัว",
    "pal": "arcane",
    "tags": [
@@ -379,7 +379,7 @@
    "n": 42
   },
   "darkness/ult_v2": {
-   "v": "46c9e79d",
+   "v": "21aa995d",
    "desc": "Darkness อัลติ แบบ 2: ผิวควันเดือด ออร่าเป็นเส้นเงายาวหลุดออกจากตัว",
    "pal": "arcane",
    "tags": [
@@ -403,7 +403,7 @@
    "n": 38
   },
   "darkness/unmarked_chase_preview": {
-   "v": "43f81ed5",
+   "v": "10207cfe",
    "desc": "Darkness — พรีวิวท่าไล่ตามแบบไม่มีตรา พุ่งแล้วงัดขึ้นทันที",
    "pal": "arcane",
    "tags": [
@@ -425,7 +425,7 @@
    "n": 2
   },
   "darkness/ward_drain_preview": {
-   "v": "c9aafc28",
+   "v": "5b12e510",
    "desc": "Darkness — พรีวิวบีมเงาลงพื้นและฝูงเงาลดพลังโล่",
    "pal": "arcane",
    "tags": [
@@ -728,7 +728,7 @@
    "n": 10
   },
   "fire/blazeform_b": {
-   "v": "d619bb52",
+   "v": "e32097a9",
    "desc": "Blazeform แบบ B (วงเวทไฟ): ไฟลามทั้งตัว, ไฟกลิ้งออก, กำแพงไฟขอบสูงกว่า + อักขระไฟบนพื้น + เสาไฟพุ่งสุ่ม + สะเก็ดไฟวนรอบ + ไอร้อน • วนจน fxStop • ลดไฟรอบตัวและความสูงลง (ผู้ใช้ 2026-11-09)",
    "pal": "fire",
    "tags": [
@@ -743,7 +743,7 @@
    "n": 35
   },
   "fire/blazeform_c": {
-   "v": "53ae4f85",
+   "v": "7c4afb80",
    "desc": "Blazeform แบบ C (เบา): ไฟลามทั้งตัว, ไฟกลิ้งออก, กำแพงไฟขอบเตี้ย 8 ท่อน + กองไฟสุ่ม 3 กองมีควัน + ไอร้อน (ชิ้นน้อย สำหรับเครื่องช้า) • วนจน fxStop",
    "pal": "fire",
    "tags": [
@@ -801,7 +801,7 @@
    "n": 55
   },
   "fire/colossus_cast": {
-   "v": "986cfd8e",
+   "v": "8684ff15",
    "desc": "Inferno Colossus: จุดกระโดดบนพื้น (วงกระแทก เสาไฟ รอยไหม้ แสง เสียง) • efx:colossus replace",
    "pal": "fire",
    "tags": [
@@ -815,7 +815,7 @@
    "n": 6
   },
   "fire/colossus_gone": {
-   "v": "7aec5f96",
+   "v": "042152e0",
    "desc": "Inferno Colossus: ตอนร่างหาย (ถ่านไฟกระจาย + แสงวาบ) — ตัวร่างไหม้สลายอยู่ใน end ของ fire/colossus • efx:colend replace",
    "pal": "fire",
    "tags": [
@@ -829,7 +829,7 @@
    "n": 2
   },
   "fire/colossus_shot": {
-   "v": "6fff8bd6",
+   "v": "7e398e0c",
    "desc": "Inferno Colossus: ลูกไฟปาจากมือซ้ายของร่างยักษ์ไปจุดเป้า (หางไฟหนา) • efx:colbolt replace (ระเบิด = colboom โค้ดเดิม)",
    "pal": "fire",
    "tags": [
@@ -1093,6 +1093,19 @@
    ],
    "dur": 1,
    "n": 4
+  },
+  "fire/firedash_limbs": {
+   "v": "48b97a2e",
+   "desc": "Fire Dash (Pyro): fire tail lines from both hands and both feet while dashing (user 2026-12-08) • loop, follows the player; the game passes the posed hand/foot bones (att handR/handL/footR/footL)",
+   "pal": "fire",
+   "tags": [
+    "fire",
+    "dash",
+    "pyro",
+    "trail"
+   ],
+   "dur": 1,
+   "n": 12
   },
   "fire/flick": {
    "v": "5a5554e4",
@@ -2032,7 +2045,7 @@
    "n": 6
   },
   "nature/tree_summon": {
-   "v": "a0ae899b",
+   "v": "a89e8e80",
    "desc": "Nature — อัญเชิญต้นไม้พลังงาน รากแผ่ เส้นเขียวม้วนขึ้นแล้วคลี่กิ่ง (Studio)",
    "pal": "nature",
    "tags": [
@@ -2343,7 +2356,7 @@
    "n": 2
   },
   "stance/nature_hand": {
-   "v": "6404ebb7",
+   "v": "2641a873",
    "desc": "Nature free hand round 2 (user 2026-11-28): idle drift, bigger run swing",
    "pal": "",
    "tags": [
@@ -2422,7 +2435,7 @@
    "n": 2
   },
   "stance/storm_check": {
-   "v": "9361ee4d",
+   "v": "4993d243",
    "desc": "Storm round 2 check (2026-11-28): beam, Thunderbomb, Lightning Mark on self",
    "pal": "",
    "tags": [
@@ -2433,7 +2446,7 @@
    "n": 2
   },
   "stance/storm_dash_check": {
-   "v": "395afe7d",
+   "v": "1fdff181",
    "desc": "Storm dashes round 2 (2026-11-28): forward, back, side, then God Lightning forward/back",
    "pal": "",
    "tags": [
@@ -2455,7 +2468,7 @@
    "n": 2
   },
   "stance/storm_dome_air": {
-   "v": "de55ad6f",
+   "v": "4921dcb5",
    "desc": "Storm Dome shot into the air (2026-11-28 check)",
    "pal": "",
    "tags": [
@@ -2466,7 +2479,7 @@
    "n": 2
   },
   "stance/storm_dome_check": {
-   "v": "4e7b6fd1",
+   "v": "0f604ccd",
    "desc": "Storm Dome round 2 check (2026-11-28): aim delay, muzzle blast, visible dome",
    "pal": "",
    "tags": [
@@ -2499,7 +2512,7 @@
    "n": 2
   },
   "stance/storm_dome_wall": {
-   "v": "f7628488",
+   "v": "37d8ef2f",
    "desc": "Storm Dome shot at a wall (2026-11-28 check, map=citytest)",
    "pal": "",
    "tags": [
@@ -4853,7 +4866,7 @@
    "n": 6
   },
   "wind/slip_back": {
-   "v": "2a05e8ce",
+   "v": "41ba44f3",
    "desc": "Slipstream แดชหลัง ตอนบิน หางลมตามตัว",
    "pal": "wind",
    "tags": [
@@ -4864,7 +4877,7 @@
    "n": 4
   },
   "wind/slip_back_g": {
-   "v": "3f67394b",
+   "v": "64f6bd06",
    "desc": "Slipstream แดชหลัง ตอนอยู่พื้น หางลมตามตัว",
    "pal": "wind",
    "tags": [
@@ -4875,7 +4888,7 @@
    "n": 4
   },
   "wind/slip_back_gw": {
-   "v": "2a98e719",
+   "v": "e8987644",
    "desc": "Slipstream แดชหลัง ตอนอยู่พื้น ปีกกระพือ",
    "pal": "wind",
    "tags": [
@@ -4886,7 +4899,7 @@
    "n": 6
   },
   "wind/slip_back_w": {
-   "v": "84179627",
+   "v": "1614e9ed",
    "desc": "Slipstream แดชหลัง ตอนบิน ปีกกระพือ",
    "pal": "wind",
    "tags": [
@@ -4908,7 +4921,7 @@
    "n": 4
   },
   "wind/slip_fwd": {
-   "v": "ae827959",
+   "v": "5c5d12c8",
    "desc": "Slipstream แดชหน้า ตอนบิน หางลมตามตัว: ปีกสะบัดแล้วคลื่นลมระเบิดด้านหลัง หางลมตามตัว",
    "pal": "wind",
    "tags": [
@@ -4919,7 +4932,7 @@
    "n": 4
   },
   "wind/slip_fwd_g": {
-   "v": "f329ce7f",
+   "v": "a2b6aa4d",
    "desc": "Slipstream แดชหน้า ตอนอยู่พื้น หางลมตามตัว: ปีกสะบัดแล้วคลื่นลมระเบิดด้านหลัง หางลมตามตัว",
    "pal": "wind",
    "tags": [
@@ -4930,7 +4943,7 @@
    "n": 4
   },
   "wind/slip_fwd_gw": {
-   "v": "680275d6",
+   "v": "515aceee",
    "desc": "Slipstream แดชหน้า ตอนอยู่พื้น คลื่นลมจุดเริ่ม: ปีกสะบัดแล้วคลื่นลมระเบิดด้านหลัง หางลมตามตัว",
    "pal": "wind",
    "tags": [
@@ -4941,7 +4954,7 @@
    "n": 3
   },
   "wind/slip_fwd_w": {
-   "v": "e7c38b5d",
+   "v": "2d4b72fe",
    "desc": "Slipstream แดชหน้า ตอนบิน คลื่นลมจุดเริ่ม: ปีกสะบัดแล้วคลื่นลมระเบิดด้านหลัง หางลมตามตัว",
    "pal": "wind",
    "tags": [
@@ -4974,7 +4987,7 @@
    "n": 2
   },
   "wind/slip_side_l": {
-   "v": "95bf3ecc",
+   "v": "0b594c8b",
    "desc": "Slipstream แดชซ้าย ตอนบิน หางลมที่ปีก",
    "pal": "wind",
    "tags": [
@@ -4985,7 +4998,7 @@
    "n": 2
   },
   "wind/slip_side_l_g": {
-   "v": "36481db7",
+   "v": "b4679e3a",
    "desc": "Slipstream แดชซ้าย ตอนอยู่พื้น หางลมที่ปีก",
    "pal": "wind",
    "tags": [
@@ -4996,7 +5009,7 @@
    "n": 2
   },
   "wind/slip_side_r": {
-   "v": "ebd619c0",
+   "v": "e630f2b1",
    "desc": "Slipstream แดชขวา ตอนบิน หางลมที่ปีก",
    "pal": "wind",
    "tags": [
@@ -5007,7 +5020,7 @@
    "n": 2
   },
   "wind/slip_side_r_g": {
-   "v": "5b422024",
+   "v": "b7d0c572",
    "desc": "Slipstream แดชขวา ตอนอยู่พื้น หางลมที่ปีก",
    "pal": "wind",
    "tags": [
@@ -5018,7 +5031,7 @@
    "n": 2
   },
   "wind/slip_side_w": {
-   "v": "31975a0e",
+   "v": "68aa37a7",
    "desc": "Slipstream แดชข้าง ตอนบิน คลื่นลมจุดเริ่ม",
    "pal": "wind",
    "tags": [
@@ -5029,7 +5042,7 @@
    "n": 2
   },
   "wind/slip_side_w_g": {
-   "v": "32310851",
+   "v": "af4c4d09",
    "desc": "Slipstream แดชข้าง ตอนอยู่พื้น คลื่นลมจุดเริ่ม",
    "pal": "wind",
    "tags": [
@@ -5076,7 +5089,7 @@
    "n": 37
   },
   "wind/sonic_end": {
-   "v": "449437ce",
+   "v": "8a144145",
    "desc": "Sonic Boom จบแดช: ลมตามมาชนแรง",
    "pal": "wind",
    "tags": [
@@ -5711,13 +5724,13 @@
    "n": 4
   },
   "colossus_coil": {
-   "v": "f646c86e",
+   "v": "06d16928",
    "desc": "Inferno Colossus: เกลียวไฟพันตัวตอนกระโดดขึ้น (ท่อเส้นเดียว 3 รอบ สูง 2.7 ม.)",
    "mat": "fire",
    "n": 1
   },
   "colossus_palmball": {
-   "v": "2e822b70",
+   "v": "69d633ac",
    "desc": "Inferno Colossus: ลูกไฟในกำมือ (อยู่ที่ปลายแขน colossus_arm — ใช้ pos/rot ชุดเดียวกับแขน)",
    "mat": "fire",
    "n": 1
@@ -5741,49 +5754,49 @@
    "n": 2
   },
   "dark_ab_cloth": {
-   "v": "3de7b5a9",
+   "v": "d1453e73",
    "desc": "Darkness อัลติ A+B แผ่นผ้าซ้อนบนตัว",
    "mat": "solid",
    "n": 1
   },
   "dark_ab_crest": {
-   "v": "adb81eb5",
+   "v": "fcc14636",
    "desc": "Darkness อัลติ A+B ลิ้นเปลวบนหัว",
    "mat": "solid",
    "n": 1
   },
   "dark_ab_hem": {
-   "v": "343025ef",
+   "v": "4c4a33fc",
    "desc": "Darkness อัลติ A+B ชายผ้าขาดใต้ตัว",
    "mat": "solid",
    "n": 1
   },
   "dark_ab_lower": {
-   "v": "a18fd239",
+   "v": "754475c8",
    "desc": "Darkness อัลติ A+B ขากรรไกรล่าง",
    "mat": "solid",
    "n": 1
   },
   "dark_ab_portal": {
-   "v": "057deb47",
+   "v": "5165493f",
    "desc": "Darkness อัลติ วงเวทเงาที่สัตว์พุ่งออกมา (แนวตั้ง ระนาบ XY)",
    "mat": "solid",
    "n": 1
   },
   "dark_ab_ribbon": {
-   "v": "4d1bfc5e",
+   "v": "4c94cdcf",
    "desc": "Darkness อัลติ A+B ริ้วผ้าสะบัด",
    "mat": "solid",
    "n": 1
   },
   "dark_ab_rift_edge": {
-   "v": "9a69c50e",
+   "v": "0403953e",
    "desc": "Darkness อัลติ รอยฉีกเงา: ขอบฉีกและหนวดหมึกม้วน",
    "mat": "solid",
    "n": 1
   },
   "dark_ab_rift_void": {
-   "v": "2b09530a",
+   "v": "5e467082",
    "desc": "Darkness อัลติ รอยฉีกเงา: หลุมดำทรงไม่สม่ำเสมอ",
    "mat": "solid",
    "n": 1
@@ -5795,103 +5808,103 @@
    "n": 1
   },
   "dark_ab_shard": {
-   "v": "ad887287",
+   "v": "fd74ce9d",
    "desc": "Darkness อัลติ A+B เศษเงา",
    "mat": "solid",
    "n": 1
   },
   "dark_ab_strands_lower": {
-   "v": "4da79a99",
+   "v": "b3f12ae0",
    "desc": "Darkness อัลติ A+B เส้นหมึกขากรรไกรล่าง",
    "mat": "solid",
    "n": 1
   },
   "dark_ab_strands_upper": {
-   "v": "6e8ed774",
+   "v": "472d823a",
    "desc": "Darkness อัลติ A+B เส้นหมึกบนหัว",
    "mat": "solid",
    "n": 1
   },
   "dark_ab_tail": {
-   "v": "27aa40ff",
+   "v": "78d7589a",
    "desc": "Darkness อัลติ A+B ตัวผ้าคลุม (คอ z=0 → มือ z=-1)",
    "mat": "solid",
    "n": 1
   },
   "dark_ab_tail_spikes": {
-   "v": "c7018c0b",
+   "v": "f7e1bbd0",
    "desc": "Darkness อัลติ A+B หนามบนหลังตัว",
    "mat": "solid",
    "n": 1
   },
   "dark_ab_tail_strands": {
-   "v": "c2cf7d0c",
+   "v": "620367e8",
    "desc": "Darkness อัลติ A+B เส้นหมึกบนหลังตัว",
    "mat": "solid",
    "n": 1
   },
   "dark_ab_teeth_lower": {
-   "v": "cd61c0c2",
+   "v": "0808234b",
    "desc": "Darkness อัลติ A+B ฟันล่าง",
    "mat": "solid",
    "n": 1
   },
   "dark_ab_teeth_upper": {
-   "v": "1bfb6847",
+   "v": "f1d14c03",
    "desc": "Darkness อัลติ A+B ฟันบน",
    "mat": "solid",
    "n": 1
   },
   "dark_ab_upper": {
-   "v": "7fca5e8c",
+   "v": "0d032600",
    "desc": "Darkness อัลติ A+B กะโหลกส่วนบน (ใหญ่กว่า หน้าผากลาด) จุดหมุน = มุมปาก",
    "mat": "solid",
    "n": 1
   },
   "dark_ab_wisp": {
-   "v": "d4e55bba",
+   "v": "fe9261ef",
    "desc": "Darkness อัลติ A+B เส้นเงาหลุด",
    "mat": "solid",
    "n": 1
   },
   "dark_drop_lower": {
-   "v": "1a683d43",
+   "v": "bcdcadaf",
    "desc": "Darkness อัลติ หัวหยดน้ำส่วนล่าง (เล็กกว่า)",
    "mat": "energy",
    "n": 1
   },
   "dark_drop_shard": {
-   "v": "625a8db4",
+   "v": "0c3bf7f8",
    "desc": "Darkness อัลติ เศษเงาแหลม",
    "mat": "solid",
    "n": 1
   },
   "dark_drop_tail": {
-   "v": "84d75e4b",
+   "v": "b7602cd7",
    "desc": "Darkness อัลติ หางหยดน้ำ (หัว z=0 → มือ z=-1)",
    "mat": "energy",
    "n": 1
   },
   "dark_drop_teeth_lower": {
-   "v": "2812d4c1",
+   "v": "67b7564b",
    "desc": "Darkness อัลติ ฟันล่าง",
    "mat": "solid",
    "n": 1
   },
   "dark_drop_teeth_upper": {
-   "v": "918e0914",
+   "v": "14571a1f",
    "desc": "Darkness อัลติ ฟันบน สูงต่ำ/ห่างไม่เท่ากัน",
    "mat": "solid",
    "n": 1
   },
   "dark_drop_upper": {
-   "v": "433191c8",
+   "v": "1849f2e1",
    "desc": "Darkness อัลติ หัวหยดน้ำส่วนบน (ใหญ่กว่า) จุดหมุน = บานพับปาก",
    "mat": "energy",
    "n": 1
   },
   "dark_drop_wisp": {
-   "v": "ae9eccc5",
+   "v": "4f4cae6a",
    "desc": "Darkness อัลติ เงาเส้นยาวหลุดจากตัว",
    "mat": "solid",
    "n": 1
@@ -7145,13 +7158,13 @@
    "n": 5
   },
   "wind_tail_edge": {
-   "v": "49602237",
+   "v": "516354a3",
    "desc": "Tailwind: เส้นขอบร่องลมสองข้าง",
    "mat": "glow",
    "n": 2
   },
   "wind_tail_lane": {
-   "v": "f4fa1f22",
+   "v": "3cbc06a2",
    "desc": "Tailwind: แผ่นร่องลมแบนบนพื้น ยาว 30 ม. กว้าง 9 ม.",
    "mat": "glow",
    "n": 1

@@ -61,7 +61,8 @@ const an=a+rnd(-1.05,1.05),rr=R*rnd(0.55,1.05);PARTS.push({x:px+Math.cos(an)*rr,
       burst(x,y,ev.m?'#bfeaff':'#ffffff',10,120,0.35,1.8,{h:H,g:0});if(ev.id===NET.myId)snd('ui_click');break;}
     case 'slide':burst(x,y,'#dff6ff',16,200,0.4,2,{h:0.3,vh:[0.5,2],g:3,sh:4,vr:5,c2:'#5ab8ff'});for(let i=0;i<4;i++){const an=i/4*6.283+rnd(-0.2,0.2),r=rnd(12,26);iceBit(_plateG,x+Math.cos(an)*r,y+Math.sin(an)*r,0.1,rnd(0.35,0.55),0.5,rnd(0.35,0.5),{rx:rnd(-0.6,-0.3),ry:-an,life:0.6,up:0.06,down:0.3});}iceChips(x,y,0.3,8,180,4);if(near)snd('whoosh',ev);break;
     case 'ice':
-      {const iv=makeIceFloor(x,y,ev.r,ev.t,ev.c,ev.lx,ev.ly,ev.w);if(iv&&iv.g&&ev.h)iv.g.position.y+=ev.h;ICEV.push(iv);}
+      {if(ev.pf){const old=PF_LIVE.get(ev.o);if(old)old.age=old.t;PF_LIVE.delete(ev.o);}   // Permafrost: nv = live piece from the last corner to the player (replaced every drop), else a fixed 5 m slab
+        const iv=ev.pf?pfSlab(x,y,ev.r,ev.t,ev.lx,ev.ly,(ev.lh??ev.h??0)-(ev.h||0)):makeIceFloor(x,y,ev.r,ev.t,ev.c,ev.lx,ev.ly,ev.w);if(iv&&iv.g&&ev.h)iv.g.position.y+=ev.h;ICEV.push(iv);if(ev.nv)PF_LIVE.set(ev.o,iv);}
       if(ev.c)ZV.push({x,y,r:ev.r,t:ev.t,kind:'icering',col:'#8fe0ff',file:null});   // Permafrost: ไม่ใช้ไฟล์โซนเงาวาว (ผู้ใช้ 2026-11-15: สะท้อนแสงเกิน)
       else if(Math.random()<0.5)burst(x,y,'#ffffff',3,60,0.4,1.4,{h:0.2,g:0});
       break;

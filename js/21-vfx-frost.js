@@ -138,10 +138,10 @@ function frostSlashGeo(){if(FSL.geo)return FSL.geo;const N=44,M=8,R=2.6,TL=0.45,
     for(let b=0;b<=M;b++){const v=b/M;P.push(Math.sin(TL)*r,Math.cos(TL)*r,fz-tl*v);U.push(u,v);}}
   for(let a=0;a<N;a++)for(let b=0;b<M;b++){const q=a*(M+1)+b,r=q+M+1;I.push(q,r,q+1,r,r+1,q+1);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.userData.keep=true;return FSL.geo=g;}
-function frostSlashGet(){let m=FSL.pool.pop();if(!m){m=new THREE.Mesh(frostSlashGeo(),new THREE.ShaderMaterial({uniforms:{time:FIRE_U.time,uFade:{value:1},uSeed:{value:0}},transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,
+function frostSlashGet(){let m=FSL.pool.pop();if(!m){m=new THREE.Mesh(frostSlashGeo(),new THREE.ShaderMaterial({uniforms:{time:FIRE_U.time,uFade:{value:1},uSeed:{value:0},uW:{value:1}},transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,
     vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-    fragmentShader:'uniform float time,uFade,uSeed;varying vec2 vUv;void main(){float u=vUv.x,v=vUv.y,au=abs(u);float tp=1.0-au*au*au;'+
-      'float line=1.0-smoothstep(0.035,0.085,v);float glow=(1.0-smoothstep(0.06,0.34,v))*0.9;'+
+    fragmentShader:'uniform float time,uFade,uSeed,uW;varying vec2 vUv;void main(){float u=vUv.x,v=vUv.y,au=abs(u);float tp=1.0-au*au*au;'+
+      'float line=1.0-smoothstep(0.035*uW,0.085*uW,v);float glow=(1.0-smoothstep(0.06*uW,0.34*uW,v))*0.9;'+
       'float st=pow(abs(sin(u*31.0+uSeed+2.5*sin(u*9.0+uSeed))),14.0),st2=pow(abs(sin(u*57.0-uSeed*2.0)),22.0);'+
       'float tail=(st*0.95+st2*0.6)*pow(1.0-v,1.6)*(0.7+0.3*sin(time*34.0+u*40.0-v*18.0));float sheet=0.1*pow(1.0-v,3.0);'+
       'float a=clamp(line+glow+tail+sheet,0.0,1.0)*tp*uFade;if(a<0.01)discard;'+
@@ -161,7 +161,7 @@ function updateZV(dt){
     M.position.set(tx(x),wy,tz(y));
     if(w.gnd)_fsl.set(tx(x+c*40),wy,tz(y+sn*40));else{const cp=Math.cos(w.pt);_fsl.set(tx(x+c*cp*40),wy+Math.sin(w.pt)*2,tz(y+sn*cp*40));}
     // คลื่นใหญ่ขึ้นเห็นชัด ×1.75 (ผู้ใช้ 2026-11-15)
-    M.lookAt(_fsl);M.scale.setScalar((0.35+0.65*Math.min(1,w.d/80))*1.75);M.material.uniforms.uFade.value=k>0.82?(1-k)/0.18:1;M.material.uniforms.uSeed.value=w.len*0.01+i;
+    M.lookAt(_fsl);M.scale.setScalar((0.35+0.65*Math.min(1,w.d/80))*1.75);M.material.uniforms.uFade.value=k>0.82?(1-k)/0.18:1;M.material.uniforms.uSeed.value=w.len*0.01+i;M.material.uniforms.uW.value=1;
     LREQ.push({x:tx(x),y:wy,z:tz(y),col:'#8fe0ff',int:2.6,dist:10});
     for(let q=0;q<4;q++){const s2=rnd(-48,48);PARTS.push({x:x+px*s2,y:y+py*s2,h:(w.gnd?1.05:w.h)+rnd(-0.15,0.15),vx:c*60,vy:sn*60,vh:0,life:0.16,max:0.16,col:q%2?'#ffffff':'#7fd4ff',size:rnd(4,6.5),g:0});}   // แสงแนวคมคลื่น
     // เศษน้ำแข็งเล็กปลิวตามหลัง (น้อย ไม่บังเส้น)

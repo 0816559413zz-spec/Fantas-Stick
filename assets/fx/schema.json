@@ -25,7 +25,7 @@
     "life": {"type": "num", "def": 0.4, "min": 0.02, "max": 10, "step": 0.01, "expr": true, "th": "อยู่นาน (วิ)", "desc": "How long the layer lives (for emitters: how long they emit)."},
     "loop": {"type": "bool", "def": false, "th": "วนจนสั่งหยุด", "desc": "Keep repeating until the effect is stopped (auras, zones, buffs). Curves cycle every 'life' seconds."},
     "end": {"type": "bool", "def": false, "th": "เล่นตอนจบ", "desc": "Start only when the effect is stopped (end burst of an aura). 'at' counts from the stop."},
-    "att": {"type": "enum", "of": "atts", "def": "point", "th": "ยึดกับ", "desc": "Anchor: point (event point incl. height) • ground (event point on the ground) • feet/chest/head/wand (of the followed player; without one: point at 0/1.2/1.9 m)."},
+    "att": {"type": "enum", "of": "atts", "def": "point", "th": "ยึดกับ", "desc": "Anchor: point (event point incl. height) • ground (event point on the ground) • feet/chest/head/wand (of the followed player; without one: point at 0/1.2/1.9 m) • handR/handL/footR/footL = that bone of the followed player after the pose (falls back to chest/feet when the game gives no bone)."},
     "pos": {"type": "vec3", "def": [0, 0, 0], "curve": true, "expr": true, "th": "ตำแหน่ง (ม.)", "desc": "Offset from the anchor in metres: +x right, +y up, +z forward (aim). A curve moves the layer."},
     "yaw": {"type": "num", "def": 0, "min": -180, "max": 180, "step": 1, "expr": true, "th": "หมุนซ้าย-ขวา (องศา)", "desc": "Turn the layer's forward direction (positive = to the right)."},
     "x": {"type": "bool", "def": false, "th": "ชั้นเสริม", "desc": "Optional pretty layer: skipped on low graphics and far away."},
@@ -33,7 +33,7 @@
     "own": {"type": "bool", "def": false, "th": "เฉพาะของเรา", "desc": "Only when the effect belongs to my own player (screen effects, big flashes)."},
     "other": {"type": "bool", "def": false, "th": "เฉพาะของคนอื่น", "desc": "Only when the effect belongs to someone else (e.g. a smaller shake for players nearby)."}
   },
-  "atts": ["point", "ground", "feet", "chest", "head", "wand"],
+  "atts": ["point", "ground", "feet", "chest", "head", "wand", "handR", "handL", "footR", "footL"],
   "types": {
     "flash": {"th": "แฟลชแกน", "desc": "Short white-hot core sprite (additive).", "icon": "✦", "fields": {
       "col": {"type": "col", "def": "$core", "th": "สี"},

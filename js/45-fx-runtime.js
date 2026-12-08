@@ -64,9 +64,11 @@ function fxPal(name,col){if(col&&(name==='col'||!name))return palOf('col',col);r
 const _fxw=new THREE.Vector3();
 function fxAnchor(I){const o=I.o;if(o.follow==null)return;const P=PM3.get(o.follow);if(!P)return;const q=simOf(P.g.position);I.x=q.x;I.y=q.y;I.fz=Math.max(0,q.h-GY(q.x,q.y));if(o.off){I.x+=o.off[0];I.y+=o.off[1];I.fz+=o.off[2]||0;}   // off = เลื่อนชั่วคราว (โล่สายฟ้าเด้งตามตัว)
   if(o.aim!==false){const v=VIEW.cur&&VIEW.cur.P.find(p=>p.id===o.follow);if(v&&v.a!==undefined)I.a=v.a;}
-  if(P.tip){if(P.tipW&&performance.now()-(P.tipWT||0)<200)_fxw.copy(P.tipW);else P.tip.getWorldPosition(_fxw);const t=simOf(_fxw);I.wand=[t.x,t.y,Math.max(0,t.h-GY(t.x,t.y))];}}   // tipW = ปลายไม้หลังใส่ท่าแล้ว (getWorldPosition ตรงนี้ได้ท่ายืน → แสงไปอยู่ที่สะโพก)
+  if(P.tip){if(P.tipW&&performance.now()-(P.tipWT||0)<200)_fxw.copy(P.tipW);else P.tip.getWorldPosition(_fxw);const t=simOf(_fxw);I.wand=[t.x,t.y,Math.max(0,t.h-GY(t.x,t.y))];}
+  if(P.limbW&&performance.now()-(P.limbWT||0)<200)I.limb=P.limbW;}   // limbW = hand/foot bones after the pose (game view fills it, e.g. js/72 Fire Dash)   // tipW = ปลายไม้หลังใส่ท่าแล้ว (getWorldPosition ตรงนี้ได้ท่ายืน → แสงไปอยู่ที่สะโพก)
 function fxBase(I,att){switch(att){case 'ground':return [I.x,I.y,I.o.gh!==undefined?I.o.gh:0];case 'feet':return [I.x,I.y,I.fz];case 'chest':return [I.x,I.y,I.fz+1.2];case 'head':return [I.x,I.y,I.fz+1.9];
-  case 'wand':return I.wand?I.wand.slice():[I.x,I.y,I.fz+1.3];default:return [I.x,I.y,I.h];}}
+  case 'wand':return I.wand?I.wand.slice():[I.x,I.y,I.fz+1.3];
+  case 'handR':case 'handL':case 'footR':case 'footL':return I.limb&&I.limb[att]?I.limb[att].slice():[I.x,I.y,I.fz+(att[0]==='h'?1.2:0)];default:return [I.x,I.y,I.h];}}
 // local [x,y,z] เมตร → [simX, simY, h]
 function fxLocal(I,b,p,pivot=0){const d=fxDir(I,[p[0],p[1]-pivot,p[2]]),x=b[0]+d[0],y=b[1]+d[1];
   return [x,y,b[2]+d[2]+pivot+(I.o.pivotY!==undefined?GY(b[0],b[1])-GY(x,y):0)];}

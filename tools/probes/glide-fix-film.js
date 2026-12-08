@@ -9,21 +9,30 @@ const me=HL.me(),I=WD.INPUT,images={},slot=id=>me.kitIds.indexOf(id);
 const film=(name,N,cam,fn)=>{HL.cam(cam==='game'?null:cam,cam==='side'?{dist:4.2,h:1.1}:{});for(let i=0;i<N;i++){fn&&fn(i);HL.step(2);images['gx_'+name+'_'+String(i).padStart(4,'0')]=HL.snap(560).toDataURL('image/jpeg',0.85);}};
 const cdz=()=>{for(const k in me.cd)me.cd[k]=0;};
 const X0=me.x,Y0=me.y,A0=me.ang+Math.PI,home=()=>{me.x=X0;me.y=Y0;me.z=0;};
-if(seg==='forge'){home();HL.aim(A0,0.05);HL.step(10);cdz();WD.castSlot(me,slot('frostforge'));HL.step(40);film('forge_game',40,'game',i=>{I.fire=i%10<1?1:0;});I.fire=0;}
+if(seg==='forge'){home();HL.aim(A0,0.05);HL.step(10);cdz();
+  film('forge_buff',30,'q34',i=>{if(i===2)WD.castSlot(me,slot('frostforge'));});
+  film('forge_game',45,'game',i=>{I.fire=i%10<1?1:0;});I.fire=0;HL.step(30);
+  film('forge_side',45,'side',i=>{I.fire=i%10<1?1:0;});I.fire=0;}
 else if(seg==='fire'){home();HL.aim(A0,0.05);HL.step(20);
   film('fire_side',30,'side',i=>{if(i===2)WD.castSlot(me,slot('firedash'));if(i===29)WD.castSlot(me,slot('firedash'));});
   HL.step(30);home();HL.aim(A0+0.6,0.05);HL.step(20);cdz();
   film('fire_game',30,'game',i=>{if(i===2)WD.castSlot(me,slot('firedash'));if(i===29)WD.castSlot(me,slot('firedash'));});}
 else if(seg==='frost'){home();HL.aim(A0,-0.3);HL.step(20);cdz();
-  film('perma_side',36,'side',i=>{if(i===2)WD.castSlot(me,slot('permafrost'));});
-  HL.step(300);home();HL.step(10);cdz();
-  const foe=WD.spawnBot(0,0,me.x+Math.cos(A0)*500,me.y+Math.sin(A0)*500);if(foe.ai)foe.ai.still=1;foe.inv=0;HL.step(10);foe.hp=foe.maxHp=1000;
+  const part=new URLSearchParams(location.search).get('part')||'all';
+  if(part!=='lunge'){film('perma_side',36,'side',i=>{if(i===2)WD.castSlot(me,slot('permafrost'));});
+  HL.step(300);home();HL.aim(A0,-0.1);HL.step(10);cdz();
+  film('perma_turn',50,'game',i=>{if(i===2)WD.castSlot(me,slot('permafrost'));if(i>10&&i<40)HL.aim(A0+(i-10)*0.05,i<25?-0.1:0.15);});
+  HL.step(200);home();HL.aim(A0,-0.1);HL.step(10);cdz();
+  {const c=Math.cos(A0),s=Math.sin(A0);film('perma_top',45,null,i=>{if(i===0)WD.camHook=cam=>{const fx=WD.tx(X0+c*250),fz=WD.tz(Y0+s*250);cam.position.set(fx-s*0.1,22,fz+0.1);cam.lookAt(fx,0,fz);};if(i===2)WD.castSlot(me,slot('permafrost'));if(i>10&&i<40)HL.aim(A0+(i-10)*0.06,0);});}}
+  if(part!=='perma'){HL.step(300);home();HL.step(10);cdz();
+  const foe=WD.spawnBot(0,0,me.x+Math.cos(A0)*740,me.y+Math.sin(A0)*740);if(foe.ai)foe.ai.still=1;foe.inv=0;HL.step(10);foe.hp=foe.maxHp=1000;
   HL.aim(A0,0.05);HL.step(10);
   film('lunge_side',26,'side',i=>{if(i===2)WD.castSlot(me,slot('frostlunge'));});
   cdz();home();HL.aim(A0,0.05);HL.step(10);
   film('lunge_game',26,'game',i=>{if(i===2)WD.castSlot(me,slot('frostlunge'));});
-  cdz();home();HL.aim(A0,0.05);HL.step(10);WD.castSlot(me,slot('frostforge'));HL.step(40);
-  film('forge_game',40,'game',i=>{I.fire=i%10<1?1:0;});I.fire=0;}
+  cdz();home();HL.aim(A0,0.05);HL.step(10);
+  {const c=Math.cos(A0),s=Math.sin(A0);film('lunge_wide',30,null,i=>{if(i===0)WD.camHook=cam=>{const fx=WD.tx(X0-c*60),fz=WD.tz(Y0-s*60),ex=WD.tx(X0+c*500),ez=WD.tz(Y0+s*500);cam.position.set(fx+s*1.5,5,fz-c*1.5);cam.lookAt(ex,0.5,ez);};if(i===2)WD.castSlot(me,slot('frostlunge'));});}
+  }}
 if(seg==='dj'){home();HL.aim(A0,0.05);HL.step(20);
   const jp=()=>{I.c.jp=(I.c.jp|0)+1;};
   for(const cam of ['side','game']){home();HL.step(10);HL.input({u:true});

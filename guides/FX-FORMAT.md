@@ -32,7 +32,7 @@
 | `life` | num | `0.4` | 0.02–10 | สูตร | อยู่นาน (วิ) — How long the layer lives (for emitters: how long they emit). |
 | `loop` | bool | `false` |  |  | วนจนสั่งหยุด — Keep repeating until the effect is stopped (auras, zones, buffs). Curves cycle every 'life' seconds. |
 | `end` | bool | `false` |  |  | เล่นตอนจบ — Start only when the effect is stopped (end burst of an aura). 'at' counts from the stop. |
-| `att` | enum (point/ground/feet/chest/head/wand) | `point` |  |  | ยึดกับ — Anchor: point (event point incl. height) • ground (event point on the ground) • feet/chest/head/wand (of the followed player; without one: point at 0/1.2/1.9 m). |
+| `att` | enum (point/ground/feet/chest/head/wand/handR/handL/footR/footL) | `point` |  |  | ยึดกับ — Anchor: point (event point incl. height) • ground (event point on the ground) • feet/chest/head/wand (of the followed player; without one: point at 0/1.2/1.9 m) • handR/handL/footR/footL = that bone of the followed player after the pose (falls back to chest/feet when the game gives no bone). |
 | `pos` | vec3 | `[0,0,0]` |  | เส้นโค้ง · สูตร | ตำแหน่ง (ม.) — Offset from the anchor in metres: +x right, +y up, +z forward (aim). A curve moves the layer. |
 | `yaw` | num | `0` | -180–180 | สูตร | หมุนซ้าย-ขวา (องศา) — Turn the layer's forward direction (positive = to the right). |
 | `x` | bool | `false` |  |  | ชั้นเสริม — Optional pretty layer: skipped on low graphics and far away. |
@@ -327,7 +327,7 @@ Escape hatch: call a registered helper (FXCODE in js/45-fx-runtime.js) with args
 - ปล่อยจาก (from): point, sphere, hemisphere, ring, disc, cone, box, line, mesh
 - ทิศ (dir): out, flat, up, down, in, aim, tangent, random — flat = กระจายแนวนอน (ความเร็วขึ้นจาก up)
 - หน้าตาเม็ด (look): glow, spark, streak, ring, flake, smoke, fire, ember, model
-- ยึดกับ (att): point, ground, feet, chest, head, wand
+- ยึดกับ (att): point, ground, feet, chest, head, wand, handR, handL, footR, footL
 
 ## โมเดลที่ปั้นเอง — `assets/fx/mesh/<ชื่อ>.mesh.json` (แท็บ 🧊 โมเดล ในสตูดิโอ)
 โมเดลที่ปั้นในสตูดิโอ assets/fx/mesh/<ชื่อ>.mesh.json = รายการชิ้นส่วน (parts) — เกมปั้นเองตอนโหลด • ใช้: ชั้น mesh {"shape": "model","model": "<ชื่อ>"} • หน่วยเมตร +x ขวา +y บน +z หน้า • uv v: 0 โคน/ใน → 1 ปลาย/นอก (ไฟ/พลังงานไหลตาม v)
