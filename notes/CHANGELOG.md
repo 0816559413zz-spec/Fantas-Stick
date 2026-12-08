@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-08 (test branch, round 9) — Permafrost: both feet stand on the ice instead of sinking in. Frostforge waves are shorter and a bit thicker. Storm: teleporting with Overload makes Orb Shot ready again right away.
 - 2026-12-08 (test branch, round 8) — Permafrost: your feet always stand on the ice, also while climbing. Frostforge waves are smaller and slimmer with a shorter tail.
 - 2026-12-08 (test branch, round 7) — Fire Dash fire lines start at the hands, with a small fire path under the feet. Permafrost tilts with the real slope like a surfboard. Frost Lunge's end slash follows the sword's own swing.
 - 2026-12-08 (test branch, round 6) — Fire Dash trails are cleaner with visible hand lines. Permafrost no longer twists sideways when tilting, and the ice strip ends in a square block.

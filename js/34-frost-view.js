@@ -325,9 +325,10 @@ function frostFX(o,p,pz,now,dt){
   // head still looks forward (cursor), arms balance with a little sway. Attacks square the body back up.
   if(flags&1){o.slK=Math.min(1,(o.slK||0)+dt/0.15);const k=o.slK,busy=o.swT>0||o.grDown>0||o.grUp>0;
     o.slTw=lerp(o.slTw||0,busy?0:1,Math.min(1,dt*10));const tw=o.slTw*k,S=window.__SLV||SLIDE_POSE,sw=Math.sin(now/260),sw2=Math.sin(now/410+1);
-    o.b.rotation.x=lerp(o.b.rotation.x,p.gl&&p.gl[0]===2?SLIDE_LEAN:0,k);o.b.position.y=-0.18*k;o.b.rotation.y=lerp(o.b.rotation.y,S[0],tw);o.b.rotation.z=0.04*sw2*tw;   // Permafrost: slide stance kept + forward lean (rotation.x above, user 2026-12-08)
+    o.b.rotation.x=lerp(o.b.rotation.x,p.gl&&p.gl[0]===2?SLIDE_LEAN:0,k);o.b.position.y=(p.gl&&p.gl[0]===2?-0.07:-0.18)*k;o.b.rotation.y=lerp(o.b.rotation.y,S[0],tw);o.b.rotation.z=0.04*sw2*tw;   // Permafrost: slide stance kept + forward lean (rotation.x above, user 2026-12-08)
     // body side-on: spread in the body frame = one foot ahead, one behind along the slide
     o.legs[0].rotation.x=S[1]*k;o.legs[0].rotation.z=S[2]*k;o.legs[1].rotation.x=S[3]*k;o.legs[1].rotation.z=S[4]*k;
+    if(p.gl&&p.gl[0]===2){const L=SLIDE_LEAN*k,Y=o.b.rotation.y;for(const g of o.legs){g.rotation.x-=L*Math.cos(Y);g.rotation.z-=L*Math.sin(Y);}}   // Permafrost: legs undo the forward lean so both feet stay on the ice (lean = upper body only, user 2026-12-08)
     if(!busy){o.armL.rotation.x=lerp(o.armL.rotation.x,-0.2+0.12*sw,k);o.armL.rotation.z=lerp(o.armL.rotation.z,1.15+0.18*sw2,k);
       o.armR.rotation.z=lerp(o.armR.rotation.z,o.armR.rotation.z-0.35-0.12*sw2,tw);}
     o.slHead=-S[0]*tw*0.85;
