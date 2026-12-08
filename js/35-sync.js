@@ -1344,6 +1344,7 @@ function syncProj(v,now){
       for(let i=0;i<14;i++){const an=rnd(0,6.283),sp=rnd(150,340);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0,5),life:rnd(0.2,0.4),max:0.4,col:i%2?'#ffb347':'#fff0b0',size:1.6,g:7,drag:3});}}
     if(o.lp&&o.pt==='pfireb'){const [x,y,H]=o.lp;fireBlast(x,y,Math.max(0.3,H),2.4,0.55);}
     if(o.lp&&o.pt==='pfire'){const [x,y,H]=o.lp;fireBlast(x,y,Math.max(0.3,H),1.3,0.4);}
+    if(o.fsw){for(const m of [o.fsw.m,o.fsw.m2])if(m){m.removeFromParent();m.position.set(0,0,0);m.scale.setScalar(1);FSL.pool.push(m);}o.fsw=null;}   // Frostforge wave crescents back to the pool
     scene.remove(o.g);o.g.traverse(m=>{if(m.material&&m.material!==o.halo.material&&!m.material.userData.keep)m.material.dispose();if(m.isLine)m.geometry.dispose();});JM3.delete(id);}
 }
 let _awT=0;

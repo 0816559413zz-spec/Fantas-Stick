@@ -85,7 +85,7 @@ function frostDash(p,inp,pr,dt,setCd){
 }
 // พื้นน้ำแข็ง (ทางไถล / ทางคลื่นดาบ / วงน้ำแข็ง)
 function addIce(o){const z=Object.assign({t:4},o);if(z.h==null){const ow=G.players[z.owner];z.h=groundH(z.x,z.y,ow?(ow.z||0)+0.5:0.5);}   // high ground: ice lies on the floor under its owner
-  (G.ices||(G.ices=[])).push(z);const ev={k:'efx',z:'ice',x:z.x,y:z.y,r:z.r,t:z.t,c:z.kind==='ring'?1:0,h:Math.round(z.h*100)/100};if(o.wv)ev.w=1;if(o.lx!==undefined){ev.lx=Math.round(o.lx);ev.ly=Math.round(o.ly);}if(z.kind==='pf'){ev.pf=1;ev.o=z.owner;if(o.nv)ev.nv=1;if(o.lh!==undefined)ev.lh=Math.round(o.lh*100)/100;}emit(ev);return z;}
+  (G.ices||(G.ices=[])).push(z);const ev={k:'efx',z:'ice',x:z.x,y:z.y,r:z.r,t:z.t,c:z.kind==='ring'?1:0,h:Math.round(z.h*100)/100};if(o.wv)ev.w=1;if(o.lx!==undefined){ev.lx=Math.round(o.lx);ev.ly=Math.round(o.ly);}if(z.kind==='pf'){ev.pf=1;ev.o=z.owner;}emit(ev);return z;}
 function updateIces(dt){
   for(const q of plist())q.iceB=0;
   if(!G.ices||!G.ices.length)return;

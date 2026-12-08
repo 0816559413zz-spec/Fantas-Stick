@@ -43,8 +43,7 @@ function glTick(p,dt){
   p.cd.basic=Math.max(p.cd.basic||0,0.1);   // no basic attacks while gliding
   if(fire){p.z+=(gz+V.lift-p.z)*Math.min(1,dt*10);}   // hover over the floor (steps, ramps)
   else{let vz=S.dz*spd/20;if(p.z<=gz+0.05&&vz<0)vz=0;p.z=Math.max(gz,p.z+vz*dt);   // on the ground: only up
-    S.it-=dt;if(S.it<=0){S.it=V.iceGap;const q={x:p.x,y:p.y,r:V.iceR,t:V.ice,h:p.z,owner:p.id,team:p.team,kind:'pf',st:1};const dl=S.lx===undefined?1e9:Math.hypot(p.x-S.lx,p.y-S.ly);if(dl<PF_SEG){q.nv=1;q.lx=S.lx;q.ly=S.ly;q.lh=S.lh;}else{if(dl<400){q.lx=S.lx;q.ly=S.ly;q.lh=S.lh;}S.lx=p.x;S.ly=p.y;S.lh=p.z;}addIce(q);}}}   // standable circles every iceGap; the view draws one angular slab per ~PF_SEG (5 m) so turns read as corners (js/19 pfSlab)
-const PF_SEG=100;
+    S.it-=dt;if(S.it<=0){S.it=V.iceGap;addIce({x:p.x,y:p.y,r:V.iceR,t:V.ice,h:p.z,owner:p.id,team:p.team,kind:'pf',st:1});}}}   // view joins the drops into one smooth ice strip (js/19 pfPathAdd)
 // Frost Lunge: wind-up (still) -> lunge (hits along the way) -> end slash (hits around the arrival point)
 function flgTick(p,dt){const F=p.flg,V=FLUNGE.v;
   if(!p.alive||p.downed||p.stun>0||p.rgT>0||p.frz>0){flgEnd(p);return;}

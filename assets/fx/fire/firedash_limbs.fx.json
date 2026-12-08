@@ -1,6 +1,6 @@
 {
  "v": 1,
- "desc": "Fire Dash (Pyro): fire tail lines from both hands and both feet while dashing (user 2026-12-08) • loop, follows the player; the game passes the posed hand/foot bones (att handR/handL/footR/footL)",
+ "desc": "Fire Dash (Pyro): fire tail lines from both hands and both feet while dashing (user 2026-12-08) • loop, follows the player; the game passes the posed hand/foot bones (att handR/handL/footR/footL) • hands: extra long glowing lines (user 2026-12-08: hands looked empty)",
  "tags": [
   "fire",
   "dash",
@@ -221,6 +221,54 @@
    "c2": "$deep",
    "gravity": -2,
    "drag": 3
+  },
+  {
+   "id": "glow_handR",
+   "t": "trail",
+   "loop": true,
+   "life": 1,
+   "att": "handR",
+   "col": "#fff6d0",
+   "col2": "#ff8a20",
+   "w": 0.16,
+   "tlife": 0.5,
+   "k": 2.4
+  },
+  {
+   "id": "halo_handR",
+   "t": "trail",
+   "loop": true,
+   "life": 1,
+   "att": "handR",
+   "col": "#ffc050",
+   "col2": "#ff4010",
+   "w": 0.45,
+   "tlife": 0.35,
+   "k": 0.9
+  },
+  {
+   "id": "glow_handL",
+   "t": "trail",
+   "loop": true,
+   "life": 1,
+   "att": "handL",
+   "col": "#fff6d0",
+   "col2": "#ff8a20",
+   "w": 0.16,
+   "tlife": 0.5,
+   "k": 2.4
+  },
+  {
+   "id": "halo_handL",
+   "t": "trail",
+   "loop": true,
+   "life": 1,
+   "att": "handL",
+   "col": "#ffc050",
+   "col2": "#ff4010",
+   "w": 0.45,
+   "tlife": 0.35,
+   "k": 0.9
   }
  ]
 }

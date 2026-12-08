@@ -1095,8 +1095,8 @@
    "n": 4
   },
   "fire/firedash_limbs": {
-   "v": "48b97a2e",
-   "desc": "Fire Dash (Pyro): fire tail lines from both hands and both feet while dashing (user 2026-12-08) • loop, follows the player; the game passes the posed hand/foot bones (att handR/handL/footR/footL)",
+   "v": "4f1db993",
+   "desc": "Fire Dash (Pyro): fire tail lines from both hands and both feet while dashing (user 2026-12-08) • loop, follows the player; the game passes the posed hand/foot bones (att handR/handL/footR/footL) • hands: extra long glowing lines (user 2026-12-08: hands looked empty)",
    "pal": "fire",
    "tags": [
     "fire",
@@ -1105,7 +1105,7 @@
     "trail"
    ],
    "dur": 1,
-   "n": 12
+   "n": 16
   },
   "fire/flick": {
    "v": "5a5554e4",

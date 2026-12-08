@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-08 (test branch, round 4) — Fire Dash hands get glowing lines. Permafrost lays one smooth, thick rectangular ice strip that follows turns and slopes. Frostforge waves fly 40 m and look bolder, and the buffed sword turns into a big ice blade. Frost Lunge ends with a clear blue slash.
 - 2026-12-08 (test branch) — Fire Dash leaves fire tails from both hands and feet. Permafrost keeps the slide pose with a lean and lays a thick, angular ice path. Frostforge waves follow the sword swing, the buffed sword grows ice crystals, and the 3rd swing no longer smashes the floor. Frost Lunge goes further with a visible sword line and end slash.
 - 2026-12-08 — Storm Aura runs with the Leafveil pose. Rock Ride has no gauge: it rides for 3 s, then an 8 s cooldown, in a leaning slide stance.
 - 2026-12-08 — Double jump goes much higher and gives a quick speed burst toward the direction you hold.
