@@ -1107,6 +1107,19 @@
    "dur": 1,
    "n": 12
   },
+  "fire/firedash_path": {
+   "v": "1e9e9cb0",
+   "desc": "Fire Dash (glide): small fire path along the feet, copied from the old Pyro Dash path fire/dash_path (user 2026-12-08: smaller, fades fast) • len = segment length (m)",
+   "pal": "fire",
+   "tags": [
+    "fire",
+    "dash",
+    "pyro",
+    "zone"
+   ],
+   "dur": 1.5,
+   "n": 6
+  },
   "fire/flick": {
    "v": "5a5554e4",
    "desc": "โล่ไฟ สะบัด: หมุนตัวครึ่งรอบ ริบบิ้นไฟหนา 3 สายหมุนเกลียวออกถึงรัศมี 9 ม. ใน 0.5 วิ + ไฟลุกตามสาย + ประกาย",

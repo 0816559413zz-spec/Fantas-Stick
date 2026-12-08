@@ -46,7 +46,7 @@ function fwBuffView(o,p,dt,now){const W=o.sword;if(!W)return;
   if(on&&B.t<FWB.grow+0.1&&Math.random()<0.9){W.updateWorldMatrix(true,false);_fwV.set(rnd(-0.1,0.1),-0.2-B.k*1.8,0).applyMatrix4(W.matrixWorld);const q=simOf(_fwV);burst(q.x,q.y,'#ffffff',3,90,0.35,1.8,{h:q.h-GY(q.x,q.y),vh:[0.5,2],g:1});}   // activation: frost bursts up the blade
   else if(on&&Math.random()<0.6){W.updateWorldMatrix(true,false);_fwV.set(rnd(-0.1,0.1),rnd(-0.2,-2),0).applyMatrix4(W.matrixWorld);const q=simOf(_fwV);burst(q.x,q.y,Math.random()<0.5?'#ffffff':'#9fe0ff',1,20,0.4,1.4,{h:q.h-GY(q.x,q.y),vh:[0.2,0.8],g:-0.3});}}
 // Glide pose tunables (rig signs measured 2026-12-08: arm/leg rotation.x + = back, b.rotation.x + = lean forward, R.z - / L.z + = arm out)
-const PF_PITCH=0.55;   // Permafrost body pitch per radian of flight pitch
+const PF_PITCH=1;   // Permafrost body pitch per radian of flight pitch
 const GLP={gK:0.75,gS:1,wrap:0.55,lean:0.78,armX:1.55,armZ:0.28,thR:-1.6,knR:1.75,thL:0.3,knL:0.12,ant:0.13,whip:0.2,out:0.5,crouch:0.26};
 globalThis.GLP=GLP;
 const _eb=u=>{const c=1.9;u=clamp(u,0,1);return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2);},_es=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};   // ease-out-back (overshoot), smoothstep
@@ -67,10 +67,14 @@ function glideView(o,p,dt,now){
   if(G2&&G2[0]===2&&!o.glFire){   // Permafrost: the whole body pitches with the flight (camera up = body up, user 2026-12-08) + banks into turns
     const yaw=o.g.rotation.y,dy=Math.atan2(Math.sin(yaw-(o.glYaw??yaw)),Math.cos(yaw-(o.glYaw??yaw)));o.glYaw=yaw;
     o.glBank=lerp(o.glBank||0,clamp(-dy/Math.max(dt,1e-3)*0.09,-0.38,0.38),Math.min(1,dt*8));
-    o.pfPitch=lerp(o.pfPitch||0,-(G2[1]/100)*PF_PITCH,Math.min(1,dt*10));o.glTilt=[o.pfPitch,o.glBank];}
-  else o.pfPitch=0;
+    const gp=o.g.position,lp=o.pfLP;if(lp&&dt>0){const dh=Math.hypot(gp.x-lp.x,gp.z-lp.z);if(dh>0.004)o.pfSlope=lerp(o.pfSlope||0,Math.atan2(gp.y-lp.y,dh),Math.min(1,dt*12));}
+    o.pfLP=(o.pfLP||gp.clone()).copy(gp);
+    o.pfPitch=-(o.pfSlope||0)*PF_PITCH;o.glTilt=[o.pfPitch,o.glBank];}   // feet on the ice like a surfboard: tilt = the real climb/dive angle of the body (= the slab slope)
+  else{o.pfPitch=0;o.pfSlope=0;o.pfLP=null;}
   if(o.glTilt){o.g.rotation.order='YXZ';o.g.rotation.x=o.glTilt[0];   // YXZ: pitch/bank about the body's own axes (XYZ tilted it sideways when facing along world x, user 2026-12-08)
-    o.g.rotation.z=o.glTilt[1];o.glTilt=null;o.glTiltOn=1;if(o.ring)o.ring.visible=false;}else if(o.glTiltOn){o.g.rotation.x=0;o.g.rotation.z=0;o.clWrap=0;o.glTiltOn=0;}}   // whole body + robe tilt into the flight   // blocks ready stance + jump legs (js/35)
+    o.g.rotation.z=o.glTilt[1];o.glTilt=null;o.glTiltOn=1;if(o.ring)o.ring.visible=false;}else if(o.glTiltOn){o.g.rotation.x=0;o.g.rotation.z=0;o.clWrap=0;o.glTiltOn=0;}
+  fdLimbFx(o,p,!!G2&&o.glFire,dt);   // after the body tilt, so the hand/foot positions match what is drawn
+}   // whole body + robe tilt into the flight   // blocks ready stance + jump legs (js/35)
 // target pose for one moment: anticipation crouch -> launch whip (overshoot) -> hold flight -> brake on exit -> settle
 function glPose(o,p,A,dt,now){const t=now/1000,fire=o.glFire,pt=A?A[1]/100:0,P=GLP;
   // bank into turns
@@ -132,7 +136,7 @@ function flgPose(o,p,F,dt,now){const P=FLP,t=now/1000;
   o.b.rotation.x=lerp(o.b.rotation.x,lx,w);o.b.rotation.y=lerp(o.b.rotation.y,tw,w);o.b.position.y-=cy*w;
   if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,thR,w);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,thL,w);o.legs[0].rotation.z*=1-w;o.legs[1].rotation.z*=1-w;}
   o.glP={kr:knR*w,kl:knL*w,el:el*w,er:0.2*w};
-  flgSwordLine(o,!!F&&F[0]===2);
+  flgSwordLine(o,!!F&&(F[0]===2||F[0]===3));   // the end slash = the blade's own sweep (exactly where the sword swings, user 2026-12-08)
   if(F&&F[0]===2){o.g.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1),a=F[1]/100,gh=q.h-GY(q.x,q.y);
     for(let i=0;i<3;i++)burst(q.x-Math.cos(a)*10+rnd(-8,8),q.y-Math.sin(a)*10+rnd(-8,8),i?'#bfeaff':'#ffffff',1,180,0.35,rnd(1.6,2.6),{h:gh+rnd(0.2,1.6),a:a+Math.PI,spread:0.3,vh:[-0.3,0.3],g:0,drag:2});}}
 const FLEX={wind:0.06};
@@ -147,7 +151,7 @@ function flgSlashTick(dt){for(let i=FLGS.length-1;i>=0;i--){const S=FLGS[i];S.ag
   const U=S.m.material.uniforms;U.uRev.value=e;U.uFade.value=k>0.55?(1-k)/0.45:1;}}   // the arc is drawn from one end like a sword swing, then fades
 // Lunge: glowing lines left by the sword tip + mid-blade while lunging (user 2026-12-08: glow line following the sword along the way)
 //  2026-12-08 round 3: the additive trails vanished on the white floor -> own ribbon (normal blending, deep blue edge + white core) swept by the blade
-const FLGR={n:30,life:0.7,mat:null};
+const FLGR={n:30,life:0.45,mat:null};
 function flgSwordLine(o,on){const W=o.sword;if(!on||!W)return;const R=o.flgRb||flgRibbon(o);
   W.updateWorldMatrix(true,false);const a=new THREE.Vector3(0,-2.05,0).applyMatrix4(W.matrixWorld),b=new THREE.Vector3(0,-0.55,0).applyMatrix4(W.matrixWorld);
   R.pts.push({a,b,t:0});if(R.pts.length>FLGR.n)R.pts.shift();}
@@ -165,13 +169,12 @@ function flgRibbonTick(o,dt){const R=o.flgRb;if(!R)return;R.pts.forEach(q=>q.t+=
   R.g.attributes.position.needsUpdate=true;R.g.attributes.fa.needsUpdate=true;}
 // Fire Dash: fire tail lines from both hands and both feet = VFX file fire/firedash_limbs (user 2026-12-08: made as a file, not code) •
 //  this only hands the posed bone positions to the fx runtime (att handR/handL/footR/footL, js/45 fxAnchor) and starts/stops the loop
-const FDLF={n:{handR:'hand_R',handL:'hand_L',footR:'foot_R',footL:'foot_L'},fx:'fire/firedash_limbs'};
+const FDLF={n:{handR:'hand_R',handL:'hand_L',footR:'foot_R',footL:'foot_L'},fx:'fire/firedash_limbs',path:'fire/firedash_path',seg:70};
 function fdLimbFx(o,p,on,dt){
-  if(on&&o.fileModel){if(!(dt>0))return;   // a dt=0 redraw (screenshots) has the un-posed bones: keep the last positions, no spikes in the trails
-    if(o.fdBm!==o.fileModel){o.fdBm=o.fileModel;o.fdB={};for(const k in FDLF.n)o.fdB[k]=o.fileModel.getObjectByName(FDLF.n[k]);}
-    const L=o.limbW||(o.limbW={});o.g.updateMatrixWorld(true);for(const k in o.fdB){const b=o.fdB[k];if(!b)continue;b.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1);L[k]=[q.x,q.y,Math.max(0,q.h-GY(q.x,q.y))];}
-    o.limbWT=performance.now();if(!o.fdFx)o.fdFx=fxPlay(FDLF.fx,{x:p.x,y:p.y,h:p.z||0,follow:p.id});}
-  else if(o.fdFx){fxStop(o.fdFx);o.fdFx=null;}}
+  if(on&&o.fileModel){if(o.fdBm!==o.fileModel){o.fdBm=o.fileModel;o.fdB={};for(const k in FDLF.n)o.fdB[k]=o.fileModel.getObjectByName(FDLF.n[k]);}   // bones; positions are read by the fx runtime (js/45 fxAnchor) after all pose passes
+    if(!o.fdFx)o.fdFx=fxPlay(FDLF.fx,{x:p.x,y:p.y,h:p.z||0,follow:p.id});
+    const L=o.fdPL;if(!L)o.fdPL={x:p.x,y:p.y};else{const d=Math.hypot(p.x-L.x,p.y-L.y);if(d>=FDLF.seg){const g=groundH(L.x,L.y,p.z||0);fxPlay(FDLF.path,{x:L.x,y:L.y,h:g,gh:g,a:Math.atan2(p.y-L.y,p.x-L.x),p:{len:d/20}});o.fdPL={x:p.x,y:p.y};}}}   // small fire path on the floor, one piece per ~FDLF.seg px
+  else{o.fdPL=null;if(o.fdFx){fxStop(o.fdFx);o.fdFx=null;}}}
 // sword target while lunging (P = FWP in body space: +x left, +y up, +z front) • returns 1 or null
 function flgWeapon(o,p,P){const F=p.flg;if(!F&&!(o.flgT>0))return null;
   if(F&&F[0]!==3){P.x=-0.7;P.y=1.25;P.z=-1.3;P.bx=-0.1;P.by=0.08;P.bz=-1;P.nx=0;P.ny=1;P.nz=0;P.rate=F[0]===1?18:30;P.strike=F[0]===2;return 1;}   // trailing behind, tip pointing back • lunge: the sword ribbon (js/34 o.wtr) = glowing line following the sword (user 2026-12-08)
@@ -191,5 +194,5 @@ function glEfx(ev){if(!GL_EV.has(ev.z))return false;const x=ev.x,y=ev.y,H=ev.h||
     case 'flggo':burst(x,y,'#ffffff',10,180,0.3,2,{h:H+0.6,vh:[0.5,2],g:2});ring(x,y,'#9fe0ff',30,0.25,H+0.1);if(near)snd('whoosh',{x,y,vol:0.8});if(mine)shake(0.25);break;
     case 'flghit':burst(x,y,'#dff4ff',12,220,0.35,2.4,{h:H,vh:[-1,3],g:4,hit:1});FX.flashSprite(x,y,H,'#cfefff',.16,1.6,.07,1.4);if(near)snd('impact',{x,y,vol:0.55});if(mine)shake(0.35);break;
     case 'flgend':burst(x,y,'#bfeaff',10,200,0.35,2.2,{h:H+0.8,vh:[0.5,3],g:4});if(near)snd('swing',{x,y,vol:0.7});
-      flgEndSlash(x,y,H,ev.a||0,0.15);/* one clean slash, drawn along the arc (user 2026-12-08: was 2 crossing slashes) */break;}
+      break;}
   return true;}

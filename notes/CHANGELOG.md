@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-08 (test branch, round 7) — Fire Dash fire lines start at the hands, with a small fire path under the feet. Permafrost tilts with the real slope like a surfboard. Frost Lunge's end slash follows the sword's own swing.
 - 2026-12-08 (test branch, round 6) — Fire Dash trails are cleaner with visible hand lines. Permafrost no longer twists sideways when tilting, and the ice strip ends in a square block.
 - 2026-12-08 (test branch, round 5) — Fire Dash hands burn brighter without wing-like trails. Permafrost starts straight in the slide, tilts with the camera up and down, and lays a light-blue angular strip just ahead of you. Frostforge buff is subtle again, with no ice spikes on the floor, and its waves are smaller and thinner. Frost Lunge is 25% slower and ends with one clean slash.
 - 2026-12-08 (test branch, round 4) — Fire Dash hands get glowing lines. Permafrost lays one smooth, thick rectangular ice strip that follows turns and slopes. Frostforge waves fly 40 m and look bolder, and the buffed sword turns into a big ice blade. Frost Lunge ends with a clear blue slash.

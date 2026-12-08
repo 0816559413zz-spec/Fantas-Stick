@@ -637,34 +637,34 @@ SCR:391 impactFrame:394 screenFlash:395 screenRadial:396 screenKick:397 screenHu
 §419 Double jump wave (user 2026-12-08): flat brush-stroke shockwave under…
 DJW:421 DJWV:421 DJW_FS:422 djWave:432 updateDjWaves:439 updateVfxKit:442
 
-## js/45-fx-runtime.js (436) — 
+## js/45-fx-runtime.js (437) — 
 FXR:9 FXDEG:10
 §11 โหลด
 fxFetch:12 fxDefaults:13 fxBoot:14 fxOverrides:24 fxLoad:27 fxData:31
 §32 ค่า: ตัวเลข / สูตร / ช่วงสุ่ม / เส้นโค้ง / สี
 _fxExpr:33 fxExpr:34 fxEval:38 fxV:40 fxIsCurve:47 _fxCK:50 _fxCKon:50 fxCurveKeys:51 fxCurve:52 fxG:60 fxCol:61 fxPal:62
 §63 ตำแหน่ง: กรอบของเอฟเฟกต์ (+x ขวา, +y ขึ้น, +z ทิศเล็ง) → พิกัดแผนที่
-_fxw:64 fxAnchor:65 fxBase:69 fxLocal:73 fxDir:75 fxYawV:78 fxPos:79 fxPlace:80
-§81 เล่น / หยุด
-fxPlay:82 fxStart:83 fxStop:92 fxKill:93 fxClearAll:94 fxGate:96
-§98 ทุกเฟรม
-updateFx:99
-§118 สร้างชั้น
-fxN:119 VLOD_N:120 fxSpawn:121 fxTick:155 fxEnd:166
-§173 อนุภาค
-_fxrnd:174 fxUnit:175 fxCone:176 fxEmit:178 fxPart:195
-§210 รูปทรง 3D
-FXGEO:211 fxMerge:212 fxRibbon:217 fxGeo:223 fxEnergyMat:243 fxWaterMat:258 fxToonWaterMat:271 fxWindShellMat:287 fxToonMat:296 fxArmorMat:306 fxArmorLines:317 fxMeshMake:334 fxMeshTick:358 fxFlipTex:373
-§378 หางแสง / รอยฟัน
-fxTrailTick:379
-§385 สายฟ้า
-fxBolt:386
-§392 ฟังก์ชันในโค้ดที่ไฟล์เรียกได้ (ชั้น t:"code")
-FXCODE:393
-§406 ผูกกับ event ของเกม (assets/fx/bind.json) — เรียกจาก fx(ev)
-fxLoopName:408 blzFxName:409 fxLoopKeep:410 fshHitFx:412 fxBind:415
-§426 แม่แบบ playFx เป็นไฟล์ (assets/fx/tpl/*, sig/*, rec/*)
-fxTpl:428
+_fxw:64 fxAnchor:65 fxBase:70 fxLocal:74 fxDir:76 fxYawV:79 fxPos:80 fxPlace:81
+§82 เล่น / หยุด
+fxPlay:83 fxStart:84 fxStop:93 fxKill:94 fxClearAll:95 fxGate:97
+§99 ทุกเฟรม
+updateFx:100
+§119 สร้างชั้น
+fxN:120 VLOD_N:121 fxSpawn:122 fxTick:156 fxEnd:167
+§174 อนุภาค
+_fxrnd:175 fxUnit:176 fxCone:177 fxEmit:179 fxPart:196
+§211 รูปทรง 3D
+FXGEO:212 fxMerge:213 fxRibbon:218 fxGeo:224 fxEnergyMat:244 fxWaterMat:259 fxToonWaterMat:272 fxWindShellMat:288 fxToonMat:297 fxArmorMat:307 fxArmorLines:318 fxMeshMake:335 fxMeshTick:359 fxFlipTex:374
+§379 หางแสง / รอยฟัน
+fxTrailTick:380
+§386 สายฟ้า
+fxBolt:387
+§393 ฟังก์ชันในโค้ดที่ไฟล์เรียกได้ (ชั้น t:"code")
+FXCODE:394
+§407 ผูกกับ event ของเกม (assets/fx/bind.json) — เรียกจาก fx(ev)
+fxLoopName:409 blzFxName:410 fxLoopKeep:411 fshHitFx:413 fxBind:416
+§427 แม่แบบ playFx เป็นไฟล์ (assets/fx/tpl/*, sig/*, rec/*)
+fxTpl:429
 
 ## js/46-fx-make.js (356) — 
 FXMK:10 MKD:11 mkRng:12 mkHash:13 mkNoise:15 mkL:17 mkR2:18
@@ -1058,8 +1058,8 @@ ARSV:6 arsReady:7 arsBuild:8 arsView:34 arsFx:42
 ## js/72-dash-pose.js (261) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 dashPose:200 _zpP:241 zapMix:242 dpApply:251
 
-## js/72-glide-view.js (195) — Views for js/09-glide (user 2026-12-07): Fire Dash + Permafrost flight pose and trails, F…
-GLVW:12 fswaveMesh:14 fswaveTick:17 _fwV:22 fswRoll:23 FWB:30 fwBuffView:31 PF_PITCH:49 GLP:50 _eb:52 _es:52 glideView:54 glPose:75 GLTR_N:103 glTrail:104 FLP:113 flgPose:115 FLEX:138 FLGS:141 FLGS_K:141 flgEndSlash:142 flgSlashTick:144 FLGR:150 flgSwordLine:151 flgRibbon:154 flgRibbonTick:161 FDLF:168 fdLimbFx:169 flgWeapon:176 drawGlHud:181 GL_EV:184 glEfx:185
+## js/72-glide-view.js (198) — 
+GLVW:12 fswaveMesh:14 fswaveTick:17 _fwV:22 fswRoll:23 FWB:30 fwBuffView:31 PF_PITCH:49 GLP:50 _eb:52 _es:52 glideView:54 glPose:79 GLTR_N:107 glTrail:108 FLP:117 flgPose:119 FLEX:142 FLGS:145 FLGS_K:145 flgEndSlash:146 flgSlashTick:148 FLGR:154 flgSwordLine:155 flgRibbon:158 flgRibbonTick:165 FDLF:172 fdLimbFx:173 flgWeapon:179 drawGlHud:184 GL_EV:187 glEfx:188
 
 ## js/72-loco.js (155) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
@@ -1150,4 +1150,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 43869 lines)
+(141 files, 43873 lines)
