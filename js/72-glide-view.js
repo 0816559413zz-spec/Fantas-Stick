@@ -11,11 +11,11 @@
 Object.assign(PCOL,{fswave:'#9fe0ff'});
 const GLVW={v1:new THREE.Vector3(),fire:['#ffd27a','#ff8a2a','#ff5a1a','#ffb347']};
 // Frostforge slash wave (user 2026-12-08): the Glacier Rend wave (js/21 frostSlashGet: thin crescent edge + streaky tail), smaller • sd 0 = chop (upright), +-1 = side sweeps (laid flat-ish)
-function fswaveMesh(o,j){const m=frostSlashGet();scene.remove(m);m.material.uniforms.uSeed.value=Math.random()*20;m.material.uniforms.uW.value=3.2;m.material.uniforms.uFade.value=0;
-  const m2=frostSlashGet();scene.remove(m2);m2.material.uniforms.uSeed.value=Math.random()*20;m2.material.uniforms.uW.value=1.3;m2.material.uniforms.uFade.value=0;m2.position.z=-0.35;   // 2nd thinner crescent just behind = double-edge look (user 2026-12-08: bolder)
+function fswaveMesh(o,j){const m=frostSlashGet();scene.remove(m);m.material.uniforms.uSeed.value=Math.random()*20;m.material.uniforms.uW.value=1.7;m.material.uniforms.uFade.value=0;
+  const m2=frostSlashGet();scene.remove(m2);m2.material.uniforms.uSeed.value=Math.random()*20;m2.material.uniforms.uW.value=1.0;m2.material.uniforms.uFade.value=0;m2.position.z=-0.12;m2.rotation.z=0.1;   // 2nd thin crescent, slightly rolled = a bit of depth (user 2026-12-08: thin, tapered, not flat 2D)
   const sd=j?j.sd:1,P=new THREE.Group();P.add(m,m2);P.rotation.z=fswRoll(j)??(sd===0?0:sd*1.15);o.g.add(P);o.fileModel=P;o.halo.visible=false;o.fsw={m,m2,P,age:0,last:FIRE_U.time.value*1000};}
 function fswaveTick(o){const S=o.fsw;if(!S||!S.m)return;const now=FIRE_U.time.value*1000,dt=Math.min(.05,(now-S.last)/1000)||.016,V=FROSTF.v;S.last=now;S.age+=dt;
-  const L=V.wRange/V.wSpd,k=S.age/L;S.m.material.uniforms.uFade.value=Math.min(1,S.age/.03)*(k>0.75?Math.max(0,(1-k)/0.25):1);const sc=(0.45+0.55*Math.min(1,S.age/.06))*(5.2+1.6*Math.min(1,k));S.m.scale.setScalar(sc);S.m2.scale.setScalar(sc*0.82);S.m2.material.uniforms.uFade.value=S.m.material.uniforms.uFade.value*0.9;
+  const L=V.wRange/V.wSpd,k=S.age/L;S.m.material.uniforms.uFade.value=Math.min(1,S.age/.03)*(k>0.75?Math.max(0,(1-k)/0.25):1);const sc=(0.45+0.55*Math.min(1,S.age/.06))*(3.1+0.6*Math.min(1,k));S.m.scale.set(sc,sc,sc*0.5);S.m2.scale.set(sc*0.9,sc*0.9,sc*0.42);   // z 0.5 = short thin tail (user 2026-12-08: smaller, thinner tail)S.m2.material.uniforms.uFade.value=S.m.material.uniforms.uFade.value*0.9;
   if(Math.random()<0.9){S.m.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1);for(let i=0;i<2;i++)burst(q.x+rnd(-14,14),q.y+rnd(-14,14),i?'#9fdcff':'#ffffff',1,40,0.45,rnd(1.6,2.6),{h:q.h-GY(q.x,q.y)+rnd(-1,1),vh:[-0.3,0.4],g:0.4,drag:2});}}   // frost sparkles left along the way   // projectile group is scaled ~0.42 -> ~1.3 world (Glacier Rend: 1.75)
 // Wave roll = the owner's sword-tip motion at the strike (so the crescent lies on the swing line, user 2026-12-08). Projectile group: +z = travel
 //  (lookAt), x = up x z, y = z x x. Crescent chord (js/21 frostSlashGeo, tilt TL .45) is rotated onto the tip motion. null = no owner data.
@@ -27,7 +27,7 @@ function fswRoll(j){if(!j)return null;const X=tx(j.x),Z=tz(j.y);let best=null,bd
   if(Math.hypot(cx,cy)<1e-4)return null;return Math.atan2(cy,cx)-Math.atan2(Math.cos(0.45),Math.sin(0.45));}
 // sword tip motion per frame (fswRoll) + Frostforge buffed-sword look (user 2026-12-08): ice crystals grow hilt -> tip on activation,
 //  glowing core along the blade, frost sparkles, pulsing tip glow • flags bit 8 of p.fr = buff on
-const FWB={n:10,grow:0.4};
+const FWB={n:7,grow:0.4};
 function fwBuffView(o,p,dt,now){const W=o.sword;if(!W)return;
   if(W.parent&&W.parent.visible!==false){W.updateWorldMatrix(true,false);_fwV.set(0,-2.0,0).applyMatrix4(W.matrixWorld);
     if(o.swTipL){const d=_fwV.clone().sub(o.swTipL);if(d.lengthSq()>4e-4){o.swTipD=d;o.swTipT=performance.now();}}(o.swTipL||(o.swTipL=new THREE.Vector3())).copy(_fwV);}
@@ -35,18 +35,18 @@ function fwBuffView(o,p,dt,now){const W=o.sword;if(!W)return;
   if(!B){if(!on)return;const g=new THREE.Group(),add=new THREE.MeshBasicMaterial({color:hdr('#9fe6ff',1.6),transparent:true,opacity:0.7,blending:THREE.AdditiveBlending,depthWrite:false}),
       cm=new THREE.MeshStandardMaterial({color:'#a8dcff',emissive:'#2a8cf0',emissiveIntensity:0.45,roughness:0.2,flatShading:true,transparent:true,opacity:0.95});
     const core=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.012,1.9,6),add);core.position.y=-1.05;g.add(core);
-    const shG=new THREE.CylinderGeometry(0.03,0.2,2.15,4,1);shG.scale(1,1,0.28);const shell=new THREE.Mesh(shG,new THREE.MeshStandardMaterial({color:'#8fd0ff',emissive:'#1f6fd0',emissiveIntensity:0.7,roughness:0.15,flatShading:true,transparent:true,opacity:0.62,depthWrite:false}));shell.position.y=-1.15;g.add(shell);   // big ice blade over the sword (user 2026-12-08: bolder buff)
-    const cr=[];for(let i=0;i<FWB.n;i++){const m=new THREE.Mesh(new THREE.OctahedronGeometry(0.11,0),cm),u=(i+0.5)/FWB.n,sd=i%2?1:-1;m.position.set(sd*0.14,-0.25-u*1.6,0);m.rotation.set(0,0,sd*0.7);m.userData={u,sy:1.9-u*0.9};m.position.x*=1.6;g.add(m);cr.push(m);}
+    const cr=[];for(let i=0;i<FWB.n;i++){const m=new THREE.Mesh(new THREE.OctahedronGeometry(0.11,0),cm),u=(i+0.5)/FWB.n,sd=i%2?1:-1;m.position.set(sd*0.14,-0.25-u*1.6,0);m.rotation.set(0,0,sd*0.7);m.userData={u,sy:1.6-u*0.8};g.add(m);cr.push(m);}
     const tip=new THREE.Sprite(glowMat('#bfeeff',0.9));tip.position.y=-2.0;tip.scale.setScalar(0.7);g.add(tip);
-    W.add(g);B=o.fwBuf={g,core,shell,cr,tip,k:0,t:0,mats:[add,cm,shell.material]};}
+    W.add(g);B=o.fwBuf={g,core,cr,tip,k:0,t:0,mats:[add,cm]};}
   B.t=on?B.t+dt:0;B.k=clamp(B.k+(on?dt/FWB.grow:-dt*3),0,1);B.g.visible=B.k>0.005;if(!B.g.visible)return;
   const pl=0.75+0.25*Math.sin(now/140);
-  B.core.scale.set(1,Math.max(0.01,B.k),1);B.shell.scale.set(Math.max(0.01,B.k),Math.max(0.01,B.k),Math.max(0.01,B.k));B.shell.position.y=-0.1-1.05*B.k;B.shell.material.opacity=0.62*Math.min(1,B.k*1.5);B.core.position.y=-0.1-0.95*B.k;B.core.material.opacity=0.65*pl;
-  B.cr.forEach(m=>{const e=clamp((B.k-m.userData.u*0.7)/0.3,0,1),ov=e<1?1+0.35*Math.sin(Math.PI*e):1;m.scale.set(1.1*e*ov,m.userData.sy*1.4*e*ov,1.1*e*ov);});
+  B.core.scale.set(1,Math.max(0.01,B.k),1);B.core.position.y=-0.1-0.95*B.k;B.core.material.opacity=0.65*pl;
+  B.cr.forEach(m=>{const e=clamp((B.k-m.userData.u*0.7)/0.3,0,1),ov=e<1?1+0.35*Math.sin(Math.PI*e):1;m.scale.set(0.6*e*ov,m.userData.sy*e*ov,0.6*e*ov);});
   B.tip.material.opacity=B.k*pl;B.tip.scale.setScalar(0.5+0.3*pl);
   if(on&&B.t<FWB.grow+0.1&&Math.random()<0.9){W.updateWorldMatrix(true,false);_fwV.set(rnd(-0.1,0.1),-0.2-B.k*1.8,0).applyMatrix4(W.matrixWorld);const q=simOf(_fwV);burst(q.x,q.y,'#ffffff',3,90,0.35,1.8,{h:q.h-GY(q.x,q.y),vh:[0.5,2],g:1});}   // activation: frost bursts up the blade
-  else if(on&&Math.random()<0.35){W.updateWorldMatrix(true,false);_fwV.set(rnd(-0.1,0.1),rnd(-0.2,-2),0).applyMatrix4(W.matrixWorld);const q=simOf(_fwV);burst(q.x,q.y,Math.random()<0.5?'#ffffff':'#9fe0ff',1,20,0.4,1.4,{h:q.h-GY(q.x,q.y),vh:[0.2,0.8],g:-0.3});}}
+  else if(on&&Math.random()<0.6){W.updateWorldMatrix(true,false);_fwV.set(rnd(-0.1,0.1),rnd(-0.2,-2),0).applyMatrix4(W.matrixWorld);const q=simOf(_fwV);burst(q.x,q.y,Math.random()<0.5?'#ffffff':'#9fe0ff',1,20,0.4,1.4,{h:q.h-GY(q.x,q.y),vh:[0.2,0.8],g:-0.3});}}
 // Glide pose tunables (rig signs measured 2026-12-08: arm/leg rotation.x + = back, b.rotation.x + = lean forward, R.z - / L.z + = arm out)
+const PF_PITCH=0.55;   // Permafrost body pitch per radian of flight pitch
 const GLP={gK:0.75,gS:1,wrap:0.55,lean:0.78,armX:1.55,armZ:0.28,thR:-1.6,knR:1.75,thL:0.3,knL:0.12,ant:0.13,whip:0.2,out:0.5,crouch:0.26};
 globalThis.GLP=GLP;
 const _eb=u=>{const c=1.9;u=clamp(u,0,1);return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2);},_es=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};   // ease-out-back (overshoot), smoothstep
@@ -64,6 +64,11 @@ function glideView(o,p,dt,now){
   if(G2||o.glTr)glTrail(o,!!G2,G2?G2[0]===1:o.glFire,dt);
   if(F||o.flgT>0)flgPose(o,p,F,dt,now);else o.flgPh=0;
   o.glB=!!o.glP||!!o.rrB||!!(G2&&!o.glFire);
+  if(G2&&G2[0]===2&&!o.glFire){   // Permafrost: the whole body pitches with the flight (camera up = body up, user 2026-12-08) + banks into turns
+    const yaw=o.g.rotation.y,dy=Math.atan2(Math.sin(yaw-(o.glYaw??yaw)),Math.cos(yaw-(o.glYaw??yaw)));o.glYaw=yaw;
+    o.glBank=lerp(o.glBank||0,clamp(-dy/Math.max(dt,1e-3)*0.09,-0.38,0.38),Math.min(1,dt*8));
+    o.pfPitch=lerp(o.pfPitch||0,-(G2[1]/100)*PF_PITCH,Math.min(1,dt*10));o.glTilt=[o.pfPitch,o.glBank];}
+  else o.pfPitch=0;
   if(o.glTilt){o.g.rotation.x=o.glTilt[0];o.g.rotation.z=o.glTilt[1];o.glTilt=null;o.glTiltOn=1;if(o.ring)o.ring.visible=false;}else if(o.glTiltOn){o.g.rotation.x=0;o.g.rotation.z=0;o.clWrap=0;o.glTiltOn=0;}}   // whole body + robe tilt into the flight   // blocks ready stance + jump legs (js/35)
 // target pose for one moment: anticipation crouch -> launch whip (overshoot) -> hold flight -> brake on exit -> settle
 function glPose(o,p,A,dt,now){const t=now/1000,fire=o.glFire,pt=A?A[1]/100:0,P=GLP;
@@ -133,13 +138,13 @@ function flgPose(o,p,F,dt,now){const P=FLP,t=now/1000;
 const FLEX={wind:0.06};
 // Lunge end slash (user 2026-12-08: the end slash was not visible): the same crescent as the Glacier Rend / Frostforge wave (normal-blend
 //  blue + white edge, reads on the white floor), lying flat around the arrival point, sweeping and fading in ~0.45 s • tick: js/21 updateZV
-const FLGS=[],FLGS_K={life:0.45,R:3.4};
-function flgEndSlash(x,y,H,a,tilt){const m=frostSlashGet();const u=m.material.uniforms;u.uSeed.value=Math.random()*20;u.uW.value=2.6;u.uFade.value=0;
+const FLGS=[],FLGS_K={life:0.42,R:3.2,draw:0.11};
+function flgEndSlash(x,y,H,a,tilt){const m=frostSlashGet();const u=m.material.uniforms;u.uSeed.value=Math.random()*20;u.uW.value=1.9;u.uFade.value=1;u.uRev.value=0;
   m.position.set(tx(x),GY(x,y)+(H||0)+1.0,tz(y));m.rotation.order='YXZ';m.rotation.set(tilt||0,Math.atan2(Math.cos(a),Math.sin(a)),0.45-Math.PI/2);FLGS.push({m,age:0,y0:m.rotation.y});}
 function flgSlashTick(dt){for(let i=FLGS.length-1;i>=0;i--){const S=FLGS[i];S.age+=dt;const k=S.age/FLGS_K.life;
   if(k>=1){S.m.rotation.set(0,0,0);S.m.scale.setScalar(1);frostSlashPut(S.m);FLGS.splice(i,1);continue;}
-  const e=1-Math.pow(1-Math.min(1,S.age/0.12),3);S.m.scale.setScalar(FLGS_K.R*(0.5+0.5*e));S.m.rotation.y=S.y0+0.5*(e-0.5);
-  S.m.material.uniforms.uFade.value=Math.min(1,S.age/0.03)*(k>0.5?(1-k)/0.5:1);}}
+  const e=1-Math.pow(1-Math.min(1,S.age/FLGS_K.draw),3);S.m.scale.set(FLGS_K.R,FLGS_K.R,FLGS_K.R*0.6);S.m.rotation.y=S.y0+0.35*(e-0.5);
+  const U=S.m.material.uniforms;U.uRev.value=e;U.uFade.value=k>0.55?(1-k)/0.45:1;}}   // the arc is drawn from one end like a sword swing, then fades
 // Lunge: glowing lines left by the sword tip + mid-blade while lunging (user 2026-12-08: glow line following the sword along the way)
 //  2026-12-08 round 3: the additive trails vanished on the white floor -> own ribbon (normal blending, deep blue edge + white core) swept by the blade
 const FLGR={n:30,life:0.7,mat:null};
@@ -184,6 +189,6 @@ function glEfx(ev){if(!GL_EV.has(ev.z))return false;const x=ev.x,y=ev.y,H=ev.h||
     case 'flgwind':burst(x,y,'#bfeaff',6,60,0.3,1.6,{h:H+1,vh:[0,1],g:0});if(near)snd('parry',{x,y,vol:0.35});break;
     case 'flggo':burst(x,y,'#ffffff',10,180,0.3,2,{h:H+0.6,vh:[0.5,2],g:2});ring(x,y,'#9fe0ff',30,0.25,H+0.1);if(near)snd('whoosh',{x,y,vol:0.8});if(mine)shake(0.25);break;
     case 'flghit':burst(x,y,'#dff4ff',12,220,0.35,2.4,{h:H,vh:[-1,3],g:4,hit:1});FX.flashSprite(x,y,H,'#cfefff',.16,1.6,.07,1.4);if(near)snd('impact',{x,y,vol:0.55});if(mine)shake(0.35);break;
-    case 'flgend':burst(x,y,'#bfeaff',16,240,0.4,2.4,{h:H+0.8,vh:[0.5,3],g:4});ring(x,y,'#9fe0ff',ev.r||90,0.3,H+0.12);if(near)snd('swing',{x,y,vol:0.7});
-      flgEndSlash(x,y,H,ev.a||0,0.12);flgEndSlash(x,y,H,(ev.a||0)+0.35,-0.5);makeSlash(x,y,H+1.1,(ev.a||0),(ev.r||90)*1.25,false,0.12,'#1f7ae8',1,0.5,true);makeSlash(x,y,H+1.0,(ev.a||0)+0.3,(ev.r||90)*1.0,false,-0.12,'#8fd8ff',1,0.32,true);makeSlash(x,y,H+1.05,(ev.a||0),(ev.r||90)*1.15,false,0.05,'#ffffff',2.4,0.12);/* normal-blend blue: shows on the white floor (user 2026-12-08) */break;}
+    case 'flgend':burst(x,y,'#bfeaff',10,200,0.35,2.2,{h:H+0.8,vh:[0.5,3],g:4});if(near)snd('swing',{x,y,vol:0.7});
+      flgEndSlash(x,y,H,ev.a||0,0.15);/* one clean slash, drawn along the arc (user 2026-12-08: was 2 crossing slashes) */break;}
   return true;}

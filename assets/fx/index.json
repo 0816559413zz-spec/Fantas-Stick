@@ -1095,8 +1095,8 @@
    "n": 4
   },
   "fire/firedash_limbs": {
-   "v": "4f1db993",
-   "desc": "Fire Dash (Pyro): fire tail lines from both hands and both feet while dashing (user 2026-12-08) • loop, follows the player; the game passes the posed hand/foot bones (att handR/handL/footR/footL) • hands: extra long glowing lines (user 2026-12-08: hands looked empty)",
+   "v": "0f85cc7c",
+   "desc": "Fire Dash (Pyro): fire tail lines from both hands and both feet while dashing (user 2026-12-08) • loop, follows the player; the game passes the posed hand/foot bones (att handR/handL/footR/footL) • hands: dense fire ball + thin lines, no wide wing-like trails (user 2026-12-08)",
    "pal": "fire",
    "tags": [
     "fire",
@@ -1409,15 +1409,15 @@
    "n": 5
   },
   "frost/forge_axe": {
-   "v": "f05b8ef8",
-   "desc": "Frostforge โหมดประชิด: ขวานผลึกงอกจากพื้นหน้าขวา (หนามน้ำแข็งแตก + เศษ + พื้นร้าว) แล้วหมุนลอยขึ้นเข้าที่ — มีเกล็ด/ประกายตามทางขึ้น + ดาววิ้งตอนล็อกเข้าที่",
+   "v": "bd93968a",
+   "desc": "Frostforge โหมดประชิด: ขวานผลึกงอกจากพื้นหน้าขวา (หนามน้ำแข็งแตก + เศษ + พื้นร้าว) แล้วหมุนลอยขึ้นเข้าที่ — มีเกล็ด/ประกายตามทางขึ้น + ดาววิ้งตอนล็อกเข้าที่ • 2026-12-08: no ice spikes / cracks / chunks on the floor (user)",
    "pal": "ice",
    "tags": [
     "frost",
     "buff"
    ],
    "dur": 1.8,
-   "n": 10
+   "n": 7
   },
   "frost/forge_b": {
    "v": "400a8005",

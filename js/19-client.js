@@ -263,21 +263,25 @@ let _iceShardMat=null;
 // Permafrost path (user 2026-12-08 round 4): one long flat rectangular ice strip that follows the flight — smooth through turns and
 //  up/down (Chaikin-smoothed drop points), PFSL.T m thick with straight sides. Each drop point fades on its own (ice time), so the strip
 //  shrinks from the tail. Top = the standable surface. A new strip starts when the owner's last drop is old or far (a new flight).
-const PFSL={T:0.3,wK:1.45,mat:null,newT:0.4,newD:200},PF_PATHS=[],PF_CUR=new Map();
+const PFSL={T:0.5,wK:1.45,mat:null,newT:0.4,newD:200,lead:12},PF_PATHS=[],PF_CUR=new Map();
 function pfPathAdd(own,x,y,h,t,r){if(window.WD)WD.PF_PATHS=PF_PATHS;let S=PF_CUR.get(own);const L=S&&S.pts[S.pts.length-1];
-  if(!S||!L||L.age>PFSL.newT||Math.hypot(x-L.x,y-L.y)>PFSL.newD){S={pts:[],m:null,w:r*S3*PFSL.wK};PF_PATHS.push(S);PF_CUR.set(own,S);}
+  if(!S||!L||L.age>PFSL.newT||Math.hypot(x-L.x,y-L.y)>PFSL.newD){S={pts:[],m:null,w:r*S3*PFSL.wK,own};PF_PATHS.push(S);PF_CUR.set(own,S);}
   S.pts.push({x,y,h,t,age:0});}
+// the strip runs PFSL.lead px (~half a step) ahead of its flying owner, so it is laid in front of the feet
+function pfLead(S,P){if(PF_CUR.get(S.own)!==S||!S.pts.length||S.pts[S.pts.length-1].age>PFSL.newT)return;const o=PM3.get(S.own);if(!o||!o.g)return;
+  const q=simOf(o.g.position),L=S.pts[S.pts.length-1],dx=q.x-L.x,dy=q.y-L.y,l=Math.hypot(dx,dy);if(l<1)return;
+  const x=q.x+dx/l*PFSL.lead,y=q.y+dy/l*PFSL.lead;P.push({X:tx(x),Y:0.03+Math.max(GY(x,y),L.h),Z:tz(y),k:1});}
 function pfChaikin(P){if(P.length<3)return P;const O=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],f=(u,v,k)=>u+(v-u)*k;
     for(const k of [0.25,0.75])O.push({X:f(a.X,b.X,k),Y:f(a.Y,b.Y,k),Z:f(a.Z,b.Z,k),k:f(a.k,b.k,k)});}O.push(P[P.length-1]);return O;}
 function pfPathBuild(S){let P=S.pts.map(q=>({X:tx(q.x),Y:0.03+Math.max(GY(q.x,q.y),q.h),Z:tz(q.y),k:Math.min(1,q.age/0.12)*Math.min(1,Math.max(0,(q.t-q.age)/0.6))}));
-  if(P.length===1){const q=P[0];P=[{...q,X:q.X-0.01},q];}P=pfChaikin(pfChaikin(P));
+  if(P.length===1){const q=P[0];P=[{...q,X:q.X-0.01},q];}pfLead(S,P);P=pfChaikin(P);   // one pass: continuous but still faceted (user 2026-12-08: angular, not molded)
   const n=P.length,T=PFSL.T,pos=new Float32Array(n*6*3),idx=[];
   for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)];let dx=b.X-a.X,dz=b.Z-a.Z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
     const hw=S.w*0.5*P[i].k+0.001,sx=-dz*hw,sz=dx*hw,q=P[i],o=i*18,bw=0.88;
     pos.set([q.X+sx,q.Y,q.Z+sz, q.X-sx,q.Y,q.Z-sz,   q.X+sx,q.Y,q.Z+sz, q.X+sx*bw,q.Y-T,q.Z+sz*bw,   q.X-sx,q.Y,q.Z-sz, q.X-sx*bw,q.Y-T,q.Z-sz*bw],o);
     if(i<n-1)for(const s of [0,2,4]){const A=i*6+s,B=A+6;idx.push(A,B,A+1,A+1,B,B+1);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
-  if(!PFSL.mat){PFSL.mat=new THREE.MeshStandardMaterial({color:'#5aa8e0',emissive:'#0d3f7a',emissiveIntensity:0.25,roughness:0.45,metalness:0.1,side:THREE.DoubleSide});PFSL.mat.userData.keep=true;}
+  if(!PFSL.mat){PFSL.mat=new THREE.MeshStandardMaterial({color:'#7cc0ee',emissive:'#2468a8',emissiveIntensity:0.1,roughness:0.95,metalness:0,flatShading:true,side:THREE.DoubleSide});PFSL.mat.userData.keep=true;}
   if(!S.m){S.m=new THREE.Mesh(g,PFSL.mat);S.m.receiveShadow=true;S.m.frustumCulled=false;scene.add(S.m);}else{S.m.geometry.dispose();S.m.geometry=g;}}
 function pfPathTick(dt){for(let i=PF_PATHS.length-1;i>=0;i--){const S=PF_PATHS[i];S.pts.forEach(q=>q.age+=dt);while(S.pts.length&&S.pts[0].age>=S.pts[0].t)S.pts.shift();
     if(!S.pts.length){if(S.m){scene.remove(S.m);S.m.geometry.dispose();}PF_PATHS.splice(i,1);for(const [k,v] of PF_CUR)if(v===S)PF_CUR.delete(k);continue;}

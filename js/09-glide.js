@@ -13,8 +13,8 @@ const FDASH=defSpell(0,{id:'firedash',v:{g:4,regen:0.3,delay:3,spd:2.25,lift:0.3
   d:'กดเปิด/กดอีกทีปิด: ลอยจากพื้นเล็กน้อยแล้วพุ่งไปข้างหน้าเร็ว 2.25 เท่า เลี้ยวตามกล้องได้ตลอด • เกจรวม 4 วิ คืน 0.3/วิ หลังไม่ได้ใช้ 3 วิ',fx:'ระหว่างพุ่งตีธรรมดาไม่ได้',
   toggle(p){if(p.gl&&p.gl.k===1){glEnd(p,0);return true;}return false;},
   cast(p,S){if(p.gl||p.esurf||p.dfall)return false;if(p.fdG===undefined)p.fdG=S.v.g;if(p.fdG<S.v.min)return false;glStart(p,1);}});
-const FLUNGE=defSpell(1,{id:'frostlunge',v:{dist:760,t:0.19,wind:0.06,dmg:30,w:34,endR:100,endT:0.22},vn:{dist:'ระยะพุ่ง',t:'เวลาพุ่ง (วิ)',wind:'ท่าเตรียม (วิ)',dmg:'ดาเมจ (ครั้งเดียวต่อศัตรู)',w:'ความกว้างที่โดนระหว่างทาง',endR:'ฟันตอนถึง • รัศมี',endT:'ท่าฟันตอนถึง (วิ)'},role:'engage',n:'Frost Lunge',ic:'🗡️',cd:8,
-  d:'ตั้งการ์ด ดาบชี้ไปข้างหลัง แล้วพุ่งตรงไปข้างหน้า ~38 ม. ในพริบตา (ทั้งท่า 0.25 วิ) ฟันศัตรูระหว่างทางและตรงจุดที่ถึง 30 ดาเมจ (โดนครั้งเดียวต่อตัว)',fx:'ไม่ทำให้ตัวปลิว • พุ่งกลางอากาศได้ (ไม่ตกระหว่างพุ่ง)',
+const FLUNGE=defSpell(1,{id:'frostlunge',v:{dist:760,t:0.25,wind:0.06,dmg:30,w:34,endR:100,endT:0.22},vn:{dist:'ระยะพุ่ง',t:'เวลาพุ่ง (วิ)',wind:'ท่าเตรียม (วิ)',dmg:'ดาเมจ (ครั้งเดียวต่อศัตรู)',w:'ความกว้างที่โดนระหว่างทาง',endR:'ฟันตอนถึง • รัศมี',endT:'ท่าฟันตอนถึง (วิ)'},role:'engage',n:'Frost Lunge',ic:'🗡️',cd:8,
+  d:'ตั้งการ์ด ดาบชี้ไปข้างหลัง แล้วพุ่งตรงไปข้างหน้า ~38 ม. เร็วมาก (ทั้งท่า ~0.3 วิ) ฟันศัตรูระหว่างทางและตรงจุดที่ถึง 30 ดาเมจ (โดนครั้งเดียวต่อตัว)',fx:'ไม่ทำให้ตัวปลิว • พุ่งกลางอากาศได้ (ไม่ตกระหว่างพุ่ง)',
   cast(p,S){if(p.gl||p.flg||p.esurf)return false;const i=p.inp||{},dx=(i.ax??p.x)-p.x,dy=(i.ay??p.y)-p.y,a=!p.bot&&Math.hypot(dx,dy)>1?Math.atan2(dy,dx):p.ang;
     p.flg={ph:1,t:S.v.wind,a,hit:new Set()};p.d2on=0;p.d2f=0;p.ang=a;p.shieldOn=false;p.slideT=0;emit({k:'efx',z:'flgwind',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(a*100)/100,id:p.id});}});
 PATHS[0].def=['kindle','dragonfall','firedash','blazeform'];
