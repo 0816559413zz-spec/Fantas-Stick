@@ -147,7 +147,7 @@ function frostSlashGet(){let m=FSL.pool.pop();if(!m){m=new THREE.Mesh(frostSlash
       'float a=clamp(line+glow+tail+sheet,0.0,1.0)*tp*uFade*(1.0-smoothstep(uRev*1.15-0.15,uRev*1.15,u*0.5+0.5));if(a<0.01)discard;'+
       'vec3 c=mix(vec3(0.05,0.3,0.95),vec3(0.12,0.55,1.0),clamp(1.0-v*1.6,0.0,1.0));c=mix(c,vec3(0.6,0.9,1.0),tail*0.6);c=mix(c,vec3(1.0),line);gl_FragColor=vec4(c,a);}'}));
     m.material.userData.keep=true;m.frustumCulled=false;m.renderOrder=5;}
-  m.material.uniforms.uW.value=1;m.material.uniforms.uRev.value=1;scene.add(m);return m;}   // uRev: arc drawn from one end (1 = whole)
+  m.geometry=frostSlashGeo();m.material.uniforms.uW.value=1;m.material.uniforms.uRev.value=1;scene.add(m);return m;}   // uRev: arc drawn from one end (1 = whole)
 function frostSlashPut(m){scene.remove(m);FSL.pool.push(m);}
 function updateZV(dt){
   {let t=performance.now();const T=k=>{pf('zv.'+k,t);t=performance.now();};   // แยกเวลาแต่ละส่วน (WD.PROF — ปิดอยู่ = ไม่คิดเวลา)

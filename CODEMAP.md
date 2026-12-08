@@ -1058,8 +1058,8 @@ ARSV:6 arsReady:7 arsBuild:8 arsView:34 arsFx:42
 ## js/72-dash-pose.js (261) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 dashPose:200 _zpP:241 zapMix:242 dpApply:251
 
-## js/72-glide-view.js (198) — 
-GLVW:12 fswaveMesh:14 fswaveTick:17 _fwV:22 fswRoll:23 FWB:30 fwBuffView:31 PF_PITCH:49 GLP:50 _eb:52 _es:52 glideView:54 glPose:79 GLTR_N:107 glTrail:108 FLP:117 flgPose:119 FLEX:142 FLGS:145 FLGS_K:145 flgEndSlash:146 flgSlashTick:148 FLGR:154 flgSwordLine:155 flgRibbon:158 flgRibbonTick:165 FDLF:172 fdLimbFx:173 flgWeapon:179 drawGlHud:184 GL_EV:187 glEfx:188
+## js/72-glide-view.js (206) — 
+GLVW:12 FSW_GEO:15 fswGeo:16 fswaveMesh:21 fswaveTick:24 _fwV:30 fswRoll:31 FWB:38 fwBuffView:39 PF_PITCH:57 GLP:58 _eb:60 _es:60 glideView:62 glPose:87 GLTR_N:115 glTrail:116 FLP:125 flgPose:127 FLEX:150 FLGS:153 FLGS_K:153 flgEndSlash:154 flgSlashTick:156 FLGR:162 flgSwordLine:163 flgRibbon:166 flgRibbonTick:173 FDLF:180 fdLimbFx:181 flgWeapon:187 drawGlHud:192 GL_EV:195 glEfx:196
 
 ## js/72-loco.js (155) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
@@ -1150,4 +1150,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 43878 lines)
+(141 files, 43886 lines)

@@ -115,7 +115,7 @@ branch smooth-movement (ยังไม่ขึ้นเว็บ) • แม�
 - ลิงก์/ไฟล์: `/shots/bond-badge.png`
 - ลิงก์/ไฟล์: `/shots/bond-badge-zoom.png`
 
-## #227 รอบ 2026-12-08 (9): Permafrost เท้าไม่จมน้ำแข็ง / คลื่นดาบสั้นลงหนาขึ้น / Storm วาร์ปแล้ว Orb Shot พร้อม
+## #227 รอบ 2026-12-08 (10): คลื่นดาบโค้งขึ้น สั้นลง ใหญ่ขึ้นนิด
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Camera • สาย/ส่วน: Pyro / Frost / Storm / Earth / ทุกคลาส
 
 **วิธีดู / อะไรรอรีวิว:**
@@ -123,7 +123,7 @@ Fire Dash เร็ว 2.25 เท่า • Permafrost ท่าไถลโน
 
 - ลิงก์/ไฟล์: `/shots/motion_kindcam.gif`
 
-> **Claude ตอบ:** แก้แล้ว: ขาไม่ทะลุน้ำแข็ง (สองเท้าอยู่บนผิว) • คลื่นดาบสั้นลง หนาขึ้นนิด • Storm: Overload วาร์ปแล้วรีคูลดาวน์ Orb Shot ทันที • คลิป review-vids/2026-12-08-fix/perma_*, forge_*
+> **Claude ตอบ:** แก้แล้ว: คลื่นดาบรูปโค้งของตัวเอง (ไม่ตรงแล้ว) สั้นลง เส้นหนาขึ้น • คลิป review-vids/2026-12-08-fix/forge_game, forge_side, forge_wside
 
 ## #227 แก้รอบ 2026-12-08: Fire Dash / Permafrost / Frost Lunge / คลื่นดาบ Frostforge
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Skill • สาย/ส่วน: Pyro / Frost
