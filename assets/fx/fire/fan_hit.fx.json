@@ -1,0 +1,131 @@
+{
+ "v": 1,
+ "desc": "ประกายไฟแดง ตอนโดน: แวบแกนเหลือง + ฮาโลแดง + เปลวพู่กันแตกออก + เส้นประกาย + วงวนเล็ก (< 0.4 วิ, เกมส่ง s 0.5–1)",
+ "tags": [
+  "fire",
+  "pyro",
+  "impact",
+  "red"
+ ],
+ "pal": "fire",
+ "dur": 0.5,
+ "layers": [
+  {
+   "id": "flash",
+   "t": "flash",
+   "at": 0,
+   "life": 0.08,
+   "col": "#fff0a0",
+   "size": 1.6,
+   "size0": 0.6,
+   "k": 2
+  },
+  {
+   "id": "halo",
+   "t": "halo",
+   "at": 0,
+   "life": 0.22,
+   "col": "#e8201a",
+   "size": 1.8,
+   "size0": 0.5,
+   "k": 1.2
+  },
+  {
+   "id": "swirl",
+   "t": "mesh",
+   "at": 0,
+   "life": 0.3,
+   "shape": "model",
+   "model": "fire_amp_ring",
+   "mat": "tex",
+   "tex": "tex/fire_red_core",
+   "col": "#ffffff",
+   "col2": "#000000",
+   "rim": 0,
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "scale": {
+    "0": 0.35,
+    "1": 1.25,
+    "ease": "out"
+   },
+   "op": {
+    "0": 1,
+    "1": 0
+   },
+   "int": 1.8,
+   "uvScroll": [
+    -4,
+    0
+   ],
+   "fade": 0.4
+  },
+  {
+   "id": "wisps",
+   "t": "emit",
+   "at": 0,
+   "life": 0.04,
+   "burst": 10,
+   "from": "sphere",
+   "fr": 0.1,
+   "dir": "out",
+   "speed": [
+    4,
+    8
+   ],
+   "plife": [
+    0.18,
+    0.32
+   ],
+   "look": "glow",
+   "fb": "tex/fire_red_wisp",
+   "size": [
+    4,
+    7
+   ],
+   "col": "#ffffff",
+   "c2": "#ffffff",
+   "gravity": 0,
+   "drag": 6,
+   "curl": false,
+   "up": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "sparks",
+   "t": "emit",
+   "at": 0,
+   "life": 0.04,
+   "burst": 12,
+   "from": "sphere",
+   "fr": 0.05,
+   "dir": "out",
+   "speed": [
+    5,
+    11
+   ],
+   "up": [
+    0,
+    2
+   ],
+   "plife": [
+    0.18,
+    0.32
+   ],
+   "look": "streak",
+   "size": [
+    2.5,
+    4
+   ],
+   "col": "#ffd040",
+   "c2": "#ff4a2a",
+   "gravity": 3,
+   "drag": 2
+  }
+ ]
+}

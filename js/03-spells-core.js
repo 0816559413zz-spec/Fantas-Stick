@@ -124,7 +124,7 @@ function frostSlow(t){
   if(t.fslUltT>0)s=MIRROR.v.slow;
   return Math.min(Math.max(80,MIRROR.v.slow),s);
 }
-function moveMul(t){if(t.mlCast>0)return 0;let m=1;const fs=frostSlow(t);if(fs>0)m*=1-fs/100;if(t.chl>0)m*=1-0.1*t.chl;if(t.slowT>0)m*=t.slowF;if(t.soAim)m*=stormOrbMove(t);if(t.soAura)m*=SAURA.v.run;if(t.nkCh||t.nkLV>0||t.nkTL)m*=nkMove(t);if(t.haste>0)m*=t.hasteF;if(t.blaze>0)m*=BLAZEF.v.spdUp;if(t.fheat>0)m*=pyroHeatSpd(t);if(t.pbr>0&&t.alive)m*=PBR.walk;if(t.wtlT>0)m*=W_VO.tlUp;if(t.lgFiring&&t.pathIdx===LIGHTP)m*=LTV.baMove;if(t.lgEmp>G.time&&t.pathIdx===LIGHTP)m*=LT_EM.spd;if(t.lgSip)m*=LT_SC.move;return Math.max(t.wbsT>0?0.08:0.25,m)*(t.natureSlow>G.time?2/3:1)*(t.devSpd||1);}
+function moveMul(t){if(t.mlCast>0)return 0;let m=1;const fs=frostSlow(t);if(fs>0)m*=1-fs/100;if(t.chl>0)m*=1-0.1*t.chl;if(t.slowT>0)m*=t.slowF;if(t.soAim)m*=stormOrbMove(t);if(t.soAura)m*=SAURA.v.run;if(t.nkCh||t.nkLV>0||t.nkTL)m*=nkMove(t);if(t.haste>0)m*=t.hasteF;if(t.blaze>0)m*=BLAZEF.v.spdUp;if(t.fheat>0)m*=pyroHeatSpd(t);if(t.wtlT>0)m*=W_VO.tlUp;if(t.lgFiring&&t.pathIdx===LIGHTP)m*=LTV.baMove;if(t.lgEmp>G.time&&t.pathIdx===LIGHTP)m*=LT_EM.spd;if(t.lgSip)m*=LT_SC.move;return Math.max(t.wbsT>0?0.08:0.25,m)*(t.natureSlow>G.time?2/3:1)*(t.devSpd||1);}
 // Burning (สายไฟ): สูงสุด BRN_MAX ชั้น • เผา 0.3/วิ/ชั้น (แค่ดาเมจเสริม) • ไม่โดนเพิ่ม 6 วิ แล้วลดทีละ 1 ชั้นทุก 1 วิ (เนิร์ฟ 2026-10-27: เดิม 2/วิ, 10 วิ)
 const BRN_MAX=6;
 function addBurn(t,n,src){if(t.dead)return;const was=t.brn|0;t.brn=Math.min(BRN_MAX,was+n);t.brnT=6;t.brnSrc=src;if(!(t.brnTick>0))t.brnTick=0.5;if(t.brn>was)emit({k:'efx',z:'brn',x:t.x,y:t.y,h:cH(t)+0.8,n:t.brn});}
@@ -144,7 +144,7 @@ function healT(t,amt,src){
 }
 function tickStatus(t,dt){
   if(t.naturePoison||t.natureWrap)natureStatus(t);
-  if(t.brn>0){t.brnTick-=dt;if(t.brnTick<=0){t.brnTick=0.5;damage(t,0.15*t.brn,t.brnSrc,'burn');}t.brnT-=dt;if(t.brnT<=0&&t.brn>0){t.brn--;t.brnT=1;}}
+  if(t.brn>0){t.brnTick-=dt;if(t.brnTick<=0){t.brnTick=0.5;damage(t,0.15*t.brn*(t.brnX>G.time?PYV.ampX:1),t.brnSrc,'burn');}t.brnT-=dt;if(t.brnT<=0&&t.brn>0){t.brn--;t.brnT=1;}}
   if(t.onF>0){t.onF-=dt;t.onFTk-=dt;if(t.onFTk<=0&&t.onF>0){t.onFTk=t.onFEv||1.5;addBurn(t,1,t.onFSrc);}}   // On Fire (อัลติไฟ): ดับไม่ได้
   if(t.xb>0){t.xb-=dt;t.xbTick-=dt;if(t.xbTick<=0){t.xbTick=0.5;damage(t,4,t.xbSrc,'burn');}}
   if(t.blaze>0)t.blaze-=dt;
@@ -165,7 +165,7 @@ function tickStatus(t,dt){
   if((t.isE||t.isM)&&t.root>0)t.root-=dt;
   if(t.ward){t.ward.t-=dt;if(t.ward.t<=0)t.ward=null;}
 }
-function clearStatus(t){for(const k of ['wbsT','slowT','shk','frz','sil','chl','chlT','frzImm','chlImm','rootImm','ccT','ccN','haste','ovc','burn','psn','psnT','fear','bld','mrk','heat','heatT','flare','frostA','wallCd','brn','brnT','xb','onF','novaT','mlCast','blaze','kindle','kindleT','hover','fsl','fslT','fslBigT','fslR','fslA','fslP','fslUltT','slip','ripT','ffT','cryo','auraT','mirror','xhp','slideT','grT','breath','dfall','snapT','colos','dchg','mudT','sbk'])t[k]=0;t.dchgOn=false;t.ward=null;t.dr=null;}
+function clearStatus(t){for(const k of ['wbsT','slowT','shk','frz','sil','chl','chlT','frzImm','chlImm','rootImm','ccT','ccN','haste','ovc','burn','psn','psnT','fear','bld','mrk','heat','heatT','flare','frostA','wallCd','brn','brnT','brnX','xb','onF','novaT','mlCast','blaze','kindle','kindleT','hover','fsl','fslT','fslBigT','fslR','fslA','fslP','fslUltT','slip','ripT','ffT','cryo','auraT','mirror','xhp','slideT','grT','breath','dfall','snapT','colos','dchg','mudT','sbk'])t[k]=0;t.dchgOn=false;t.ward=null;t.dr=null;}
 function fxMask(t){return (t.stun>0?1:0)|(t.burn>0?2:0)|((t.chl>0||t.slowT>0||frostSlow(t)>0)?4:0)|(t.frz>0?8:0)|(t.shk>0?(16|(t.shkGod?FX_SHOCK_CYAN:0)):0)|(t.root>0?32:0)|(t.sil>0?64:0)|(t.ward?128:0)|(t.haste>0?256:0)|(t.ovc>0?512:0)|(t.psn>0||t.naturePoison?1024:0)|(t.fear>0?2048:0)|(t.bld>0?4096:0)|(t.mrk>0?8192:0)|(t.dr?16384:0)|((t.heat>0||t.brn>0)?32768:0)|((t.flare>0||t.kindle>0)?65536:0)|(t.blaze>0?131072:0)|(t.xb>0?262144:0)|(t.mudT>0||t.mudD>0?524288:0)|(t.onF>0?FX_ONFIRE:0);}
 
 // ---------- วัตถุในสนามที่คาถาสร้าง: โซน / ฟ้าผ่าหน่วงเวลา / กำแพง / ช่องร่ายต่อเนื่อง ----------
@@ -262,7 +262,7 @@ function takePoison(t){const n=t.psn|0;t.psn=0;t.psnT=0;return n;}
 
 // ---------- ความสามารถพื้นฐาน (คลิกซ้าย) ของแต่ละสาย: สะสมสถานะตั้งต้นให้เองทุกๆ N ครั้งที่ยิงโดน ----------
 const PBASIC=[
-  {id:'b_pyro',type:'spark',n:'ยิงไฟ / พ่นไฟ / อุกกาบาต',d:'แตะคลิกซ้าย = ยิงประกายไฟ 8 ดาเมจ ทุก 0.3 วิ โดนเป้าเดียว 2 นัด = +1 Burning • กดค้างคลิกซ้าย = พ่นไฟจากปาก กรวยยาว 7 ม. โดน 3 ดาเมจ ทุก 0.25 วิ อยู่ในไฟครบ 1 วิ = +1 Burning (เดินช้าลง 30% ระหว่างพ่น) • กดค้างคลิกขวา 1 วิ แล้วปล่อย = ปาอุกกาบาตตรงไปตามเป้าเล็ง (ช้า มีวงเตือนบนพื้นตรงจุดตก) ระเบิดเมื่อโดนตัวหรือถึงจุด วง 4 ม. 30 ดาเมจ +2 Burning คูลดาวน์ 6 วิ',
+  {id:'b_pyro',type:'spark',n:'ยิงพัด / คลื่นไฟ',d:'คลิกซ้าย = ยิงไฟ 3 ลูกเป็นรูปพัด ลูกละ 4 ดาเมจ (โดนครบ 12) ทุก 0.45 วิ ระยะ ~15 ม. (กดค้าง = ยิงรัว) โดนรวม 3 ลูก = +1 Burning (ลูกไฟเลี้ยวเข้าหาศัตรูนิดหน่อยถ้าเล็งใกล้ตัว) • คลิกขวา = โบกคลื่นไฟเป็นพัดตรงหน้า ~6 ม. 10 ดาเมจ +1 Burning คนที่โดนไฟลุกแรง (เผา x2) 3 วิ คูลดาวน์ 5 วิ',
     dsd:'พุ่ง (Shift): กดค้างชาร์จ (สูงสุด 4 วิ ห้ามขยับ ยิ่งชาร์จยิ่งย่อตัวต่ำ) ปล่อย = ระเบิดดันตัวพุ่ง 150-1100 อมตะระหว่างพุ่ง คูลดาวน์ 3 วิ',
     hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');if((t.spkN=(t.spkN|0)+1)>=PYV.sparkN){t.spkN=0;addBurn(t,1,pr.owner);}},
     tick:pyroBasic,dash:pyroDash,noShield:()=>true},   // no shield (user 2026-11-30)

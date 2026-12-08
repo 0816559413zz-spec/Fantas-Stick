@@ -1055,7 +1055,7 @@ function syncPlayers(P,mode,now,dt){
     else if(teamOn()){o.ring.visible=true;o.ring.material.color.set(TEAMC[p.tm]);}
     else if(isMe){o.ring.visible=true;o.ring.material.color.set('#ffffff');}
     else o.ring.visible=false;
-    o.tip.scale.setScalar(0.3+0.08*Math.sin(now/120)+(o.castT>0?0.4:0))*((p.cg||0)>0?0.4:1);
+    o.tip.scale.setScalar(0.3+0.08*Math.sin(now/120)+(o.castT>0?0.4:0));
     const pz=o.zs;
     pyroFX(o,p,pz,now,dt);
     stormFX(o,p,pz,now,dt);
@@ -1236,7 +1236,7 @@ function makeProj(col,t,left=false){
 }
 const _a=new THREE.Vector3(),_b=new THREE.Vector3();
 // กระสุนที่มีเอฟเฟกต์จากไฟล์ติดตัว (ผู้ใช้เลือก VFX 2026-10-22): [ระหว่างบิน (วน), ตอนโดน]
-const PJFX={spark:['fire/spark_fly','fire/spark_hit'],pfire:['fire/fireball_fly',null],icicle:['frost/icicle_fly','frost/icicle_hitb'],wblade:['wind/feather_fly',null],wpush:['wind/push_fly','wind/ba_gust_hit'],wbl:['wind/blade_fly',null],wball:['wind/gale_orb_fly',null],wplume:['wind/plume_fly',null],wshp:['wind/shield_fly',null],wdrop:['water/ba_fly','water/ba_hit'],wcage:['water/cage_fly',null]};
+const PJFX={spark:['fire/fan_fly','fire/fan_hit'],pfire:['fire/fireball_fly',null],icicle:['frost/icicle_fly','frost/icicle_hitb'],wblade:['wind/feather_fly',null],wpush:['wind/push_fly','wind/ba_gust_hit'],wbl:['wind/blade_fly',null],wball:['wind/gale_orb_fly',null],wplume:['wind/plume_fly',null],wshp:['wind/shield_fly',null],wdrop:['water/ba_fly','water/ba_hit'],wcage:['water/cage_fly',null]};
 function syncProj(v,now){
   const ex=VIEW.ex!==null?VIEW.ex:clamp((now-VIEW.tCur)/1000,0,0.1),seen=new Set();
   for(const j of v.J){
@@ -1518,7 +1518,7 @@ function drawCrosshair(){
   // ทิศที่โดนยิง (โค้งแดงรอบเป้า ชี้ไปทางคนยิง)
   for(let i=DIRI.length-1;i>=0;i--){const d=DIRI[i];d.t-=1/60;if(d.t<=0||!SET.dirm){DIRI.splice(i,1);continue;}
     const rel=d.a-yaw-Math.PI/2;cx.strokeStyle=`rgba(255,60,60,${Math.min(0.85,d.t)})`;cx.lineWidth=6;cx.beginPath();cx.arc(x,y,96,rel-0.32,rel+0.32);cx.stroke();}
-  const _v=VIEW.cur,_me=_v&&_v.P&&_v.P.find(q=>q.id===NET.myId),hot=_me&&(_me.cg>=1||_me.dc>=1);
+  const _v=VIEW.cur,_me=_v&&_v.P&&_v.P.find(q=>q.id===NET.myId),hot=_me&&_me.dc>=1;
   if(!(_me&&_me.ea&&_me.al&&_me.sh&&!(_me.ea[0]>0)))drawXh(x,y,hot);   // สายดินถือโล่: ซ่อนเป้าเล็ง (โชว์โค้ง HP โล่ + ตัวเลขแทน ใน drawEarthHud)
   if(_me&&_me.sm&&_me.al){
     drawStormHud(x,y,_me.sm);

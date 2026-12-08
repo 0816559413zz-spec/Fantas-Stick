@@ -1,5 +1,7 @@
 # Pyro TDM rework — design (user 2026-12-08, built 2026-12-08, waiting for review)
 
+> **Current basic attack = the fan kit (2026-12-08, section "Fan kit" at the bottom).** The breath and meteor parts below are history.
+
 Goal: Pyro for 5v5 TDM, less aiming, the loop is "light enemies (Burning stacks) → Ignition Snap".
 Status: answers below are the user's; lines marked *(proposal)* are Claude's suggestions not yet confirmed.
 
@@ -26,6 +28,14 @@ Status: answers below are the user's; lines marked *(proposal)* are Claude's sug
 3. **Fire Dash** — unchanged. *(proposal: leaves a fire trail ~2 s; enemies crossing it +1 Burning)*
 4. **Ignition Snap** — back in the kit. *(proposal: 12 dmg per stack (was 15) and heal 4 per stack, since stacking is easier; no Heat bonus)*
 
+## Changes after first review (2026-12-08, user)
+- Flame breath removed; hold left = auto fire sparks.
+- Meteor floats over the head while charging (cooler pose), no cooldown, flight much faster (950 u/s ≈ 47 m/s).
+- Dragonfall dive time by distance: near = quick, far = slower (0.22–0.65 s).
+
+- Spark aim help (user): bends slowly toward the spot a foe stood at the shot (walking away = miss, standing still = hit) only if the crosshair is close to it (~1.5 m at 10 m), in range and in sight; aim away = no help. Meteor: straight, faster (1400 u/s), +1 Burning (user).
+- Meteor look (user, anime cel-fire reference; the molten-rock model was rejected): flat-colour fireball + flame bands, charge-in effect = fire lines / flecks / bands pulled in (like an electric charge-up, but fire). Files `fire/meteor_charge`, `fire/meteor_fly`, textures `tex/fire_toon_*` (`tools/fire-toon-tex.py`).
+
 ## Built (2026-12-08)
 - Numbers as proposed: spark 8 dmg / 2 hits = +1 Burning; breath 7 m cone, 3 dmg / 0.25 s, 1 s inside = +1 Burning, walk 70 %; meteor charge 1 s, 30 dmg + 2 Burning, r 4 m, cd 6 s; Dragonfall +2 Burning; Fire Dash trail 2 s (+1 Burning, once per s per enemy); Snap 12 / stack, heal 4 / stack. Heat off (`PHEAT_ON=false`), Blazeform retired.
 - Code: `js/06-pyro.js` (PBR, PMET, pyroBreathTick, pyroMeteor, pyroMetTick), `js/09-glide.js` (FDTR, fdTrail), view `js/33-pyro-view.js` (breath), `js/42-fire-vfx.js` (pyroMeteorFX/Hit). Capture `tools/capture-pyro-tdm.js`.
@@ -35,3 +45,13 @@ Status: answers below are the user's; lines marked *(proposal)* are Claude's sug
 - The *(proposal)* numbers above (normal shot, breath, Dragonfall +2, Fire Dash trail, Snap numbers).
 - Ragdoll for breath / normal shot / Snap: assumed none (same as now) — confirm.
 - After building: GIFs from the game for every changed piece + a `wait` entry in review/reviews.json.
+
+## Fan kit (user 2026-12-08, replaces spark + meteor)
+User: "make Pyro play like Anran, normal shot + secondary shot" — our own names and look, no copied character.
+- **Left click = fan shot**: 3 fire sparks in a small fan (centre + 2 turned out ±0.1 rad), 4 dmg each (12 if all hit), every 0.45 s (hold = auto fire), range ~15 m (spark life 0.3 s), 3 spark hits on one target = +1 Burning. Aim help kept (each spark picks its own target, so the side sparks bend in too).
+- **Right click = fire wave**: close fan in front, radius ~6 m (120 u), half-angle 0.62 rad, 10 dmg +1 Burning to every foe inside and in sight (not through walls); hit foes get **amplified burning** for 3 s (Burning ticks ×2); cooldown 5 s (held = goes again when ready). Backhand sweep pose.
+- **Meteor removed** entirely. **No ragdoll / knockback** (user).
+- Look (user): "beautiful effects" + reference = a spinning fire tornado (brush-stroke flame ribbons twisting in a spiral, bright core, spark lines, swirl on the ground), **but red**.
+- Numbers in `PYV` (tune / F8): `sparkDmg 4, sparkCd 0.45, sparkN 3, fanA 0.1, waveR 120, waveA 0.62, waveDmg 10, waveCd 5, ampT 3, ampX 2`.
+- Code: `js/06-pyro.js` (`pyroSpark`, `pyroWave`, `pyroBasic`), `js/03-spells-core.js` (burn ×`ampX` while `t.brnX > G.time`), snapshot `pf` = wave cooldown (js/15-modes), HUD right-click slot "คลื่นไฟ" (js/38-hud), bot uses the wave at ~5 m (js/15-bot), efx `pfan` / `pfamp` (js/25-efx → js/42-fire-vfx `pyroWaveFX` / `pyroAmpFX`), pose `o.pfSw` (js/33-pyro-view). VFX files `fire/fan_wave`, `fire/fan_amp`, `fire/fan_fly`, `fire/fan_hit`, textures from `tools/fire-red-tex.py`. Protocol v163.
+- Measured (headless `tools/probes/pyro-fan.js`): wave hits 3 dummies 4 m ahead for ~10 + 1 Burning + 3 s amp each, nothing behind, 3 waves in 11 s of holding; fan shot 4 taps = ~48 dmg + 4 Burning at 5 / 10 / 15 m, 0 at 20 m; hold 2 s at 8 m = 48 dmg.

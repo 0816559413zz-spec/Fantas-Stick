@@ -403,7 +403,7 @@ function updateProjectiles(dt){
 function projStep(pr,dt,ps){
   if(pr.bz)windCurveStep(pr,dt);
   if(pr.kc)pyroKindleCurve(pr,dt);
-  if(pr.grav)pr.vh-=pr.grav*dt;if(pr.hm)cardHome(pr,dt);   // basic cards: grenade arc / seeker orbs (js/09-cards)   // Kindle side fireballs   // ขนนกสายลม: วิ่งตามเส้นโค้ง
+  if(pr.grav)pr.vh-=pr.grav*dt;if(pr.hm)cardHome(pr,dt);if(pr.shm)sparkHome(pr,dt);   // basic cards: grenade arc / seeker orbs (js/09-cards)   // Kindle side fireballs   // ขนนกสายลม: วิ่งตามเส้นโค้ง
     if(pr.type==='wcage'){
       waterCageSteer(pr,dt);
       if(pr.cageWait>0){pr.life-=dt;return;}
