@@ -40,6 +40,7 @@ export const OBJ = {
   light: { n: 'Light', cat: 'sys', c: '#ffb060', note: '12 max' },
   jpad: { n: 'Jump Pad', cat: 'sys', c: '#38e0ff', note: 'booster: shoots straight up `up` m (players steer in the air) • put it at the foot of a high spot • y = pad height' },
   hpc: { n: 'Health Cube', cat: 'sys', c: '#ff5a7a', note: 'big 1 = +60% HP, back in 45 s • else +25%, 20 s • y = height' },
+  hz: { n: 'Hazard / Heal Zone', cat: 'sys', c: '#ff7a3a', note: 'rectangle • Look spike / fire / spring • Value = HP per second (+ hurts, − heals) • Active s / Rest s / Offset s (Active 0 = always on)' },
   gate: { n: 'Timed Gate (portcullis)', cat: 'sys', c: '#d0a040', note: 'iron gate across a doorway, opens/closes by match time • Width (sx) along its Rotation, Height (sy) • Open s / Closed s / Offset s • same offset = move together, offset = half the loop = the opposite gate' },
   pcrate: { n: 'Wood Crate', cat: 'game', c: '#a07a46', r: 0.9, h: 1.4 }, pbarrel: { n: 'Wood Barrel', cat: 'game', c: '#8a5a32', r: 0.75, h: 1.6 },
   pchest: { n: 'Treasure Chest', cat: 'game', c: '#e8c060', r: 0.9, h: 1.0, note: '2 max' },
@@ -104,7 +105,7 @@ export function waterDig(M, o, depth) { const [i0, j0, i1, j1] = waterBox(M, o),
     const w = r < 0.55 ? 1 : 1 - (r - 0.55) / 0.45, s = w * w * (3 - 2 * w), t = lv + 0.3 - (depth + 0.3) * s, k = j * M.nx + i; if (t < M.hg[k]) M.hg[k] = clamp(+t.toFixed(2), HMIN, HMAX); }
   return [i0, j0, i1, j1]; }
 // axis-aligned rectangle areas (size sx×sz, no rotation in the game)
-export const AREA = new Set(['phase', 'ceil', 'lz', 'sgHold', 'sgLoot', 'brz', 'wind', 'phg']);
+export const AREA = new Set(['phase', 'ceil', 'lz', 'sgHold', 'sgLoot', 'brz', 'wind', 'phg', 'hz']);
 export const PHG_K = [['burn', 'Burnt (black ground + grass)'], ['flat', 'Bare (no grass)'], ['frost', 'Frozen']];
 // decor drawn by the game (MAP-STANDARD round 4): the same builder the code rooms use (js/28-fcs-castle.js fcsDecoKit) — no collision,
 // not in the .glb. k = material key: stone/dark (castle ashlar), roof, lit (glowing window), wood, iron, carpet, slit (dark opening)
@@ -455,7 +456,7 @@ export function gameData(M, dim) {
       const g = gh(M, x, z), h = top - 0.15 - g; if (h === h && h < 1e9 && h > (ramp ? 0.3 : TSTEP)) put({ x, z, r, hgt: h }, null, { k: 'flr' }); }
   }
   const spawns = [], espawn = [], rings = [], tasks = [], props = [], houses = [], lights = [];
-  const jpad = [], hpc = [], gate = [];
+  const jpad = [], hpc = [], gate = [], hz = [];
   const sg = { cores: [], zones: [], sp: { A: {}, B: {} }, phases: [], bw: [], hold: { A: {}, B: {} }, loot: {}, items: [] }, ceil = [], lz = [], rprops = [], deco = [], pnl = [], broom = [], wind = [], water = [], phg = [];
   const rect = o => { const w = (o.sx || 1) * PX, d = (o.sz || 1) * PX; return { x0: r1(o.x * PX - w / 2), y0: r1(o.z * PX - d / 2), x1: r1(o.x * PX + w / 2), y1: r1(o.z * PX + d / 2) }; };
   for (const o of allObjs) {
@@ -470,7 +471,7 @@ export function gameData(M, dim) {
     else if (o.t === 'sgItem') sg.items.push({ ph: o.ph || 1, x: X, y: Y, t: Math.max(1, Math.min(3, Math.round(o.tier || 1))) });
     else if (o.t === 'brz') broom.push(Object.assign(rect(o), { top: r2(o.top == null ? 60 : o.top), tm: o.tm === 'A' || o.tm === 'B' ? o.tm : '' }));   // tm '' = both teams
     else if (o.t === 'phg') phg.push(Object.assign(rect(o), { ph: Math.max(1, o.ph | 0 || 2), k: o.k || 'burn', a: r2(o.a == null ? 1 : o.a) }));   // phase ground scorch (js/28-maps-build phTick → scarRect js/50)
-    else if (o.t === 'wind') { const a = (o.dir || 0) * Math.PI / 180; wind.push(Object.assign(rect(o), { dx: r2(Math.sin(a)), dy: r2(Math.cos(a)), s: r2(o.str == null ? 8 : o.str) }, o.gon > 0 ? { on: r2(o.gon), off: r2(o.goff || 0), ph: r2(o.gph || 0) } : {})); }   // gon > 0 = gusts: blows gon s, calm goff s (js/09-arena-sys)   // push direction in map px axes (x right, y down)
+    else if (o.t === 'wind') { const a = (o.dir || 0) * Math.PI / 180; wind.push(Object.assign(rect(o), { dx: r2(Math.sin(a)), dy: r2(Math.cos(a)), s: r2(o.str == null ? 8 : o.str) }, o.gon > 0 ? { on: r2(o.gon), off: r2(o.goff || 0), ph: r2(o.gph || 0) } : {}, o.gdm > 0 ? { dm: r2(o.gdm) } : {}, o.gwn > 0 ? { wn: r2(o.gwn) } : {})); }   // gdm = HP share lost once per gust (avalanche), gwn = warning s before it   // gon > 0 = gusts: blows gon s, calm goff s (js/09-arena-sys)   // push direction in map px axes (x right, y down)
     else if (o.t === 'water') water.push(Object.assign({ x: X, y: Y, w: r1((o.sx || 1) * PX), h: r1((o.sz || 1) * PX), lv: r2(o.y || 0), k: o.k || 'lake' }, rot ? { a: +rot.toFixed(4) } : {}, ...WATER_OPT.filter(q => o[q] != null).map(q => ({ [q]: o[q] }))));   // js/67-pond.js (a = three rotation.y)
     else if (o.t === 'lz') lz.push(Object.assign(rect(o), { top: r2(o.y == null ? 22 : o.y), k: r2(o.k == null ? 1 : o.k) }));   // indoor light zone (js/28-fcs-hall.js)
     else if (o.t === 'ceil') ceil.push(Object.assign(rect(o), { h: r2(o.y == null ? 21 : o.y) }, o.zmax != null ? { zmax: r2(o.zmax) } : {}));
@@ -481,7 +482,8 @@ export function gameData(M, dim) {
     else if (isRP(o.t)) rprops.push(Object.assign({ k: o.t.slice(3), x: X, y: Y, a: +(-rot).toFixed(3) }, o.L ? { L: r1(o.L * PX) } : {}, o.y ? { z0: r2(o.y) } : {}));
     else if (o.t === 'spawn' || o.t === 'spawnR' || o.t === 'spawnB') { const s = { x: X, y: Y, a: +Math.atan2(Math.cos(rot), Math.sin(rot)).toFixed(3) }; if (o.t !== 'spawn') s.t = o.t === 'spawnR' ? 1 : 0; spawns.push(s); }
     else if (o.t === 'jpad') jpad.push({ x: X, y: Y, h: r2(o.y || 0), a: +Math.atan2(Math.cos(rot), Math.sin(rot)).toFixed(3), d: r1((o.dist || 12) * PX), up: r2(o.up || 4), dh: r2(o.dh || 0) });   // js/09-arena-sys
-    else if (o.t === 'gate') { const L = (o.sx || 4) * PX; gate.push({ x: X, y: Y, hx: r1(Math.cos(rot) * L / 2), hy: r1(-Math.sin(rot) * L / 2), r: r1(Math.max(0.3, (o.sz || 0.6) / 2) * PX), H: r2(o.sy || 5), h: r2(o.y || 0), on: r2(o.on == null ? 6 : o.on), off: r2(o.off == null ? 6 : o.off), ph: r2(o.ph || 0) }); }   // js/09-arena-sys timed gates
+    else if (o.t === 'gate') { const L = (o.sx || 4) * PX; gate.push(Object.assign({ x: X, y: Y, hx: r1(Math.cos(rot) * L / 2), hy: r1(-Math.sin(rot) * L / 2), r: r1(Math.max(0.3, (o.sz || 0.6) / 2) * PX), H: r2(o.sy || 5), h: r2(o.y || 0), on: r2(o.on == null ? 6 : o.on), off: r2(o.off == null ? 6 : o.off), ph: r2(o.ph || 0) }, o.lk ? { lk: o.lk } : {})); }   // js/09-arena-sys timed gates (lk 'shelf' = bookcase that sinks into the floor)
+    else if (o.t === 'hz') hz.push(Object.assign(rect(o), { k: o.k || 'spike', v: r2(o.v == null ? 20 : o.v), on: r2(o.on || 0), off: r2(o.off || 0), ph: r2(o.ph || 0), h: r2(o.y || 0) }));   // hazard / heal zone (js/09-arena-sys)
     else if (o.t === 'hpc') hpc.push({ x: X, y: Y, h: r2(o.y || 0), b: o.big ? 1 : 0 });
     else if (o.t === 'espawn') espawn.push({ x: X, y: Y });
     else if (o.t === 'ring') rings.push({ x: X, y: Y, h: r2(Math.max(1, o.y || 6)) });
@@ -529,6 +531,7 @@ export function gameData(M, dim) {
   if (jpad.length) data.jpad = jpad;
   if (hpc.length) data.hpc = hpc;
   if (gate.length) data.gate = gate;
+  if (hz.length) data.hz = hz;
   if (M.navC > 0) data.navC = M.navC;   // bot path grid cell (px) — small for maps with narrow doors (js/15-botnav)
   if (M.bd && M.bd.on) data.bd = bdPack(M.bd);   // backdrop: the game draws it (js/67-coast.js)
   if (M.style) data.style = M.style;

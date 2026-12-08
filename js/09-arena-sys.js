@@ -10,6 +10,9 @@
 //   • Ice floor (surface 'ice' → env mask): standing on it = slippery (p.slip, gentler than spell slip: p.iceK).
 //   • Timed gates (Map Builder `gate`): portcullis = capsule obs k:'gate', open `on` s / closed `off` s (match time + ph).
 //     Collision toggles on host + clients (arsGates); look/warning js/72-arena-view.js.
+//   • Avalanche = gust with `dm` (HP share lost once per gust, the first time it catches you) + `wn` s warning (rumble + snow puffs, view).
+//   • Hazard / heal zones (Map Builder `hz`, rect): spike / fire hurt `v` HP/s, spring heals (v < 0); timed like gates (on 0 = always).
+//     Ticks every 0.5 s while you stand inside on the ground (no damage numbers spam).
 //   Match time: host G.time, clients ARSV.at from snapshot AT (+ time since it arrived) → arsT().
 //  Void throw-back flight: p.jpT > 0 = fixed path (no walking), p.jvx/jvy px/s (js/11 movement uses it).
 //  Snapshot `HC` = one char per cube, 1 = ready (view js/72-arena-view.js).
@@ -21,6 +24,7 @@ const arsT=()=>NET.isHost?G.time:(ARSV.at||0)+(performance.now()-(ARSV.atR||perf
 const arsLoop=(q,t)=>{const c=(q.on||0)+(q.off||0);return c>0?((t+(q.ph||0))%c+c)%c:0;};
 const arsGust=(q,t)=>!(q.on>0)||arsLoop(q,t)<q.on;   // wind zone blowing now?
 const arsGateOpen=(q,t)=>arsLoop(q,t)<q.on;
+const arsHzOn=(q,t)=>!(q.on>0)||arsLoop(q,t)<q.on;
 // gates → obs hgt (0 = open) • called by host arsTick + client arsView
 function arsGates(){
   const m=arsMap();if(!m||!m.gateObs||!m.gateObs.length)return;const t=arsT();
@@ -67,7 +71,15 @@ function arsPlayer(p,dt){
   if(m.wind&&!(p.jpT>0)){const t=G.time;for(const q of m.wind){
     if(p.x<q.x0||p.x>q.x1||p.y<q.y0||p.y>q.y1||!arsGust(q,t))continue;
     const k=q.on>0?Math.min(1,arsLoop(q,t)/0.5,(q.on-arsLoop(q,t))/0.4+0.25):1,a=6*q.s*20*k*dt;   // soft start/end of a gust
-    p.vx+=q.dx*a;p.vy+=q.dy*a;}}
+    p.vx+=q.dx*a;p.vy+=q.dy*a;
+    if(q.dm>0){const c=Math.floor((t+(q.ph||0))/(q.on+q.off)),k2='av'+m.wind.indexOf(q);p.avC=p.avC||{};if(p.avC[k2]!==c){p.avC[k2]=c;p.vz=Math.max(p.vz||0,5);damage(p,p.maxHp*q.dm,null,'void',false);emit({k:'ars',z:'aval',x:Math.round(p.x),y:Math.round(p.y),h:0,id:p.id});if(!p.alive||p.downed)return;}}}}
+  // hazard / heal zones (0.5 s ticks)
+  if(m.hz){const t=G.time;for(const q of m.hz){
+    if(p.x<q.x0||p.x>q.x1||p.y<q.y0||p.y>q.y1||!arsHzOn(q,t)||p.z>(q.h||0)+(q.k==='spring'?0.6:0.9))continue;
+    p.hzT=(p.hzT||0)-dt;if(p.hzT>0)break;p.hzT=0.5;
+    if(q.v<0){if(p.hp<p.maxHp){healT(p,-q.v*0.5);emit({k:'ars',z:'spr',x:Math.round(p.x),y:Math.round(p.y),h:q.h||0});}}
+    else{damage(p,q.v*0.5,null,q.k==='fire'?'fire':'trap',false);if(!p.alive||p.downed)return;}
+    break;}}
   // ice floor
   if(onG&&m.fm&&m.fm.env&&m.fm.env.length&&arsIce(m,p.x,p.y)){p.slip=Math.max(p.slip||0,0.12);p.iceK=G.time+0.12;}
   // health cubes

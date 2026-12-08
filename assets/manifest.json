@@ -563,12 +563,12 @@
   "frostfang": {
    "file": "maps/frostfang.glb",
    "data": "maps/frostfang.json",
-   "v": 5
+   "v": 8
   },
   "ironkeep": {
    "file": "maps/ironkeep.glb",
    "data": "maps/ironkeep.json",
-   "v": 5
+   "v": 10
   }
  },
  "ptex": {}

@@ -321,6 +321,7 @@ function markerMesh(o) {
     const f = noPick(new THREE.Mesh(new THREE.PlaneGeometry(sx, sz).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: wc, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.45 + 0.4 * (1 - (o.cl != null ? o.cl : D0.cl)), depthWrite: false })));
     f.renderOrder = 2; g.add(f); const e = noPick(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(sx, 0.05, sz)), new THREE.LineBasicMaterial({ color: '#bfe8ff', transparent: true, opacity: 0.7 }))); e.userData.area = 1; g.add(e);
     const hd = new THREE.Mesh(new THREE.OctahedronGeometry(0.6), helpMat('#bfe8ff')); hd.position.y = 0.6; g.add(hd); const l = labelSprite('Water ' + (o.y || 0).toFixed(1) + ' m', '#bfe8ff'); l.position.y = 2; l.userData.area = 1; g.add(l); return g; }
+  if (o.t === 'hz') { const hc = o.k === 'spring' ? '#4fd0c0' : o.k === 'fire' ? '#ff6a2a' : c; areaMesh(o, g, hc, 0.15); const l = labelSprite((o.k || 'spike') + ' ' + (o.v == null ? 20 : o.v) + (o.on ? ' ' + o.on + '/' + (o.off || 0) : ''), hc); l.position.y = 2.4; g.add(l); return g; }
   if (o.t === 'gate') { const sx = o.sx || 4, sy = o.sy || 5, b = add(new THREE.BoxGeometry(sx, sy, o.sz || 0.6), helpMat(c, 0.55), 0, sy / 2, 0); const l = labelSprite('Gate ' + (o.on == null ? 6 : o.on) + '/' + (o.off == null ? 6 : o.off) + (o.ph ? ' +' + o.ph : ''), c); l.position.y = sy + 1; g.add(l); return g; }
   if (o.t === 'lz') { areaMesh(o, g, c, 0); const l = labelSprite('Indoor light', c); l.position.y = 1.4; g.add(l); return g; }   // drawn at its Top height
   if (D.rp) { const R = MD.RPK[D.rp], L = R.L ? Math.max(0.3, o.L || 4) : R.w, w = R.L ? R.w : R.w; const lk = rpLook(o, D.rp); if (lk) { g.add(lk); return g; }
@@ -733,6 +734,7 @@ function protoObj(x, z) {
   else if (t === 'sgCap') Object.assign(o, { ph: 1, sh: 'rect', sx: 16, sz: 16 });
   else if (t === 'brz') Object.assign(o, { sx: 60, sz: 60, top: 60, tm: '', rot: 0 });
   else if (t === 'wind') Object.assign(o, { sx: 20, sz: 20, dir: 0, str: 8, rot: 0 });
+  else if (t === 'hz') Object.assign(o, { sx: 6, sz: 6, k: 'spike', v: 20, on: 2, off: 4, ph: 0, rot: 0 });
   else if (t === 'gate') Object.assign(o, { sx: 4, sy: 5, sz: 0.6, on: 6, off: 6, ph: 0, rot: 0 });
   else if (t === 'ceil') Object.assign(o, { sx: 20, sz: 20, y: 21, rot: 0 });
   else if (t === 'lz') Object.assign(o, { sx: 30, sz: 20, y: 22, k: 1, rot: 0 });
@@ -1510,7 +1512,9 @@ function renderSide() {
         it.t === 'phg' ? fld('Look', it, 'k', { type: 'select', items: MD.PHG_K, get: () => it.k || 'burn' }) : null,
         it.t === 'phg' ? fld('Strength (0–1)', it, 'a', { get: () => it.a == null ? 1 : it.a, min: 0, max: 1, step: 0.05 }) : null,
         ...(it.t === 'wind' ? [fld('Gust: blow s (0 = always)', it, 'gon', { get: () => it.gon || 0, min: 0, step: 0.5 }), fld('Gust: calm s', it, 'goff', { get: () => it.goff || 0, min: 0, step: 0.5 }), fld('Gust: offset s', it, 'gph', { get: () => it.gph || 0, min: 0, step: 0.5 })] : []),
-        ...(it.t === 'gate' ? [fld('Width', it, 'sx', { min: 1, step: 0.5 }), fld('Height', it, 'sy', { min: 1, step: 0.5 }), fld('Thickness', it, 'sz', { min: 0.3, step: 0.1 }), fld('Open s', it, 'on', { min: 0.5, step: 0.5 }), fld('Closed s', it, 'off', { min: 0.5, step: 0.5 }), fld('Offset s', it, 'ph', { min: 0, step: 0.5 })] : []),
+        ...(it.t === 'hz' ? [fld('Look', it, 'k', { type: 'select', items: [['spike', 'Floor spikes'], ['fire', 'Fire vents'], ['spring', 'Hot spring (heal)']], get: () => it.k || 'spike' }), fld('Value (HP/s, − = heal)', it, 'v', { get: () => it.v == null ? 20 : it.v, step: 1 }), fld('Active s (0 = always)', it, 'on', { min: 0, step: 0.5 }), fld('Rest s', it, 'off', { min: 0, step: 0.5 }), fld('Offset s', it, 'ph', { min: 0, step: 0.5 })] : []),
+        ...(it.t === 'wind' ? [fld('Gust: HP share lost (avalanche)', it, 'gdm', { get: () => it.gdm || 0, min: 0, max: 1, step: 0.05 }), fld('Gust: warning s', it, 'gwn', { get: () => it.gwn || 0, min: 0, step: 0.5 })] : []),
+        ...(it.t === 'gate' ? [fld('Look', it, 'lk', { type: 'select', items: [['', 'Iron portcullis'], ['shelf', 'Secret bookcase']], get: () => it.lk || '' }), fld('Width', it, 'sx', { min: 1, step: 0.5 }), fld('Height', it, 'sy', { min: 1, step: 0.5 }), fld('Thickness', it, 'sz', { min: 0.3, step: 0.1 }), fld('Open s', it, 'on', { min: 0.5, step: 0.5 }), fld('Closed s', it, 'off', { min: 0.5, step: 0.5 }), fld('Offset s', it, 'ph', { min: 0, step: 0.5 })] : []),
         it.t === 'wind' ? fld('Direction (deg, 0 = +Z)', it, 'dir', { get: () => it.dir || 0, step: 15 }) : null, it.t === 'wind' ? fld('Strength', it, 'str', { get: () => it.str == null ? 8 : it.str, min: 0 }) : null,
         ...(it.t === 'water' ? [fld('Width (X)', it, 'sx', { min: 1 }), fld('Length (Z)', it, 'sz', { min: 1 }), fld('Level (m, absolute)', it, 'y', { step: 0.05 }),
           fld('Look (preset)', it, 'k', { type: 'select', items: MD.WATER_LOOK, get: () => it.k || 'lake', set: v => { it.k = v; for (const q of MD.WATER_OPT) delete it[q]; }, after: () => { resync(); renderSide(); } }),
