@@ -1,5 +1,8 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-08 — Double jump flips the way you move: standing still = corkscrew (back flip with a twist), back = back flip, forward = front flip, left/right = tucked side flip; steady turn that slows into the landing, legs open. The burst shows only when you press jump; nothing while you are in the air.
+- 2026-12-08 — Pyro rework for team fights: tap = fire shot, hold left = fire breath from the mouth, hold right = meteor thrown straight at the crosshair (warning ring on the ground). Dragonfall and the Fire Dash trail add more Burning; Ignition Snap is back (12 per stack, heals 4 per stack). Heat removed. Waiting for review.
+- 2026-12-08 — Pyro Dragonfall: after clicking to dive, the fall now takes 1 s (was 0.45 s) so enemies have time to dodge.
 - 2026-12-08 (test branch, round 10) — Frostforge waves are more curved, shorter and a bit bigger.
 - 2026-12-08 (test branch, round 9) — Permafrost: both feet stand on the ice instead of sinking in. Frostforge waves are shorter and a bit thicker. Storm: teleporting with Overload makes Orb Shot ready again right away.
 - 2026-12-08 (test branch, round 8) — Permafrost: your feet always stand on the ice, also while climbing. Frostforge waves are smaller and slimmer with a shorter tail.
@@ -99,6 +102,7 @@
 - 2026-12-04 — Earth round 3: Rampart has more colour (each stone pillar its own hue, warm lit tops, cool shadowed base); the mud starts wider and its border waves in and out like water; Rock Surf pose leans forward with the front leg bent and the back leg pushing. All classes: legs no longer do the running cycle while in the air.
 - 2026-12-04 — Earth round 2: Rock Surf rides a bigger round lumpy rock with a flat top (plain colours) and the feet stay planted; the mud is now a long triangle reaching ~14 m; Rampart is thinner and a bit longer, its gold seams sit inside the cracks instead of floating.
 - 2026-12-04 — Earth reworked for 5v5 Team Deathmatch: Terra Isle is now Rock Surf (ride a stone slab like a surfboard, steer freely up/down, the first enemy hit takes 30 and is knocked flying), Mud Swamp is now a soft mud cone in front (no damage, 40% slow, no Dash), Rampart is smaller (8 m, 150 HP, 6 s, cooldown 15 s). Protocol v135.
+- 2026-12-04 — Smoother on High graphics: the screen effects pass costs about a third of before (9.3 → 3.6 ms at 1080p; rain-only code now runs only when it rains), and grass behind the camera / far away is no longer drawn (~2 ms). Same look.
 - 2026-12-03 Lobby: the Elf Gate test map can now be picked for Castle Strike (siege) in the map picker, so friends can play it together.
 - 2026-12-03 Elf Village kit pieces in Map Builder now block the way they look (collision made from each model's real shape: houses, trees, walls, rocks). New tool tools/kit-autocol.mjs does this for any kit; tools/elf-col-sheet.py draws shape vs collision.
 - 2026-12-03 — Big fights run smoother: the HUD's looping decoration (embers, flipbooks, glows) pauses by itself when 5+ other players are close or the frame rate drops, and comes back after 3 s of calm. 6v6 Castle Strike bench: median frame 36 → 18 ms.

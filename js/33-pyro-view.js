@@ -9,7 +9,7 @@ function localVel(o,x,z,dt,rotY){
   return {lvx:o.svx*c-o.svz*s,lvz:o.svx*s+o.svz*c,sp:Math.hypot(o.svx,o.svz)};
 }
 // ---------- ภาพของสายไฟ: ชาร์จลูกไฟ / ย่อตัวชาร์จพุ่ง / วงเวทพ่นไฟ / ดีดนิ้ว / กลายร่าง / ร่างยักษ์ไฟ ----------
-const _pw=new THREE.Vector3();
+const _pw=new THREE.Vector3(),_pbH=new THREE.Vector3();
 function simOf(v){return {x:v.x*20+MW/2,y:v.z*20+MH/2,h:v.y};}
 function makeColossus(){
   // ร่างยักษ์ไฟแบบซูซาโนโอะของซาสึเกะ: ใส่เกราะซามูไรทั้งตัว (อกเกราะ เกราะท้องเป็นชั้น กระโปรงเกราะ
@@ -149,6 +149,18 @@ function pyroFX(o,p,pz,now,dt){
     if(full)for(let i=0;i<3;i++){const an=now/90+i*2.094;PARTS.push({x:s.x+Math.cos(an)*14,y:s.y+Math.sin(an)*14,h:s.h+Math.sin(an*1.3)*0.5,vx:0,vy:0,vh:rnd(0.5,1.5),life:0.3,max:0.3,col:i?'#ffd27a':'#fff4c8',size:2.8,g:-1});}
     LREQ.push({abs:1,x:_pw.x,y:_pw.y,z:_pw.z,col:'#ff8a3a',int:0.8+k*2,dist:8});
   }else if(o.fball)o.fball.visible=false;
+  // flame breath (hold left, user 2026-12-08): lean in, one hand up by the mouth, thick fire cone from the mouth (7 m)
+  if(p.pb&&o.pyroOn){o.pbT=(o.pbT||0)+dt;const e=_cs(Math.min(1,o.pbT/0.15)),sh=Math.sin(now/45)*0.03;
+    o.b.rotation.x+=0.2*e;o.armL.rotation.x=lerp(o.armL.rotation.x,-1.75+sh,e);o.armL.rotation.z=lerp(o.armL.rotation.z,-0.35,e);o.armR.rotation.x=lerp(o.armR.rotation.x,0.35,e);o.armR.rotation.z=lerp(o.armR.rotation.z,-0.45,e);o.armL.updateMatrixWorld(true);
+    const hd=stLoc(o,'head',_pbH),mh=hd?hd.y:1.55,mz=hd?hd.z+0.18:0.3,L=6.4*e;
+    if(!o.pbTail){o.pbTail=makeFireTail({speed:6,heat:0.05,int:1.1,flip:1});o.g.add(o.pbTail);o.pbTail2=makeFireTail({speed:8,heat:0.3,int:1.3,flip:1});o.g.add(o.pbTail2);}
+    o.pbTail.visible=o.pbTail2.visible=true;o.pbTail.position.set(0,mh-0.05,mz+L);o.pbTail.scale.set(1.25+0.1*Math.sin(now/37),1.0,Math.max(0.05,L));
+    o.pbTail2.position.set(0,mh-0.03,mz+L*0.55);o.pbTail2.scale.set(0.5,0.42,Math.max(0.05,L*0.55));
+    const mx=p.x+ca*(mz*20),my=p.y+sa*(mz*20),mzH=pz+mh-0.05;
+    for(let i=0;i<4;i++){const an=a+rnd(-0.38,0.38),s=rnd(260,380);flame(mx,my,mzH+rnd(-0.1,0.1),{vx:Math.cos(an)*s,vy:Math.sin(an)*s,vh:rnd(-0.6,0.8),life:rnd(0.32,0.42),size:rnd(7,11),g:-0.6,drag:1.4});}
+    if(Math.random()<0.35)PARTS.push({x:mx+ca*90,y:my+sa*90,h:mzH+0.4,vx:ca*120,vy:sa*120,vh:1,life:0.9,max:0.9,col:'#2a2222',size:6,g:-0.5,smoke:true,grow:1.4,drag:1.5});
+    LREQ.push({x:tx(mx+ca*50),y:mzH+0.3,z:tz(my+sa*50),col:'#ff7a2a',int:3.5,dist:12});}
+  else{o.pbT=0;if(o.pbTail){o.pbTail.visible=o.pbTail2.visible=false;}}
   // พุ่ง: ตัวเอนไปข้างหน้า หางไฟหนา เศษถ่าน/ประกายแตกออกสองข้าง • จบด้วยไฟปะทุเล็ก ๆ ที่จุดลง
   // หางไฟหนา (กรวย shader) ตามหลังตอนพุ่ง + ระเบิดดันข้างหลังตอนออกตัว
   const cds=p.ds&&!p.d2;   // class dash only: the shared Dash (snapshot d2) has no fire (user 2026-12-07)

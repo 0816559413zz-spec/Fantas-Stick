@@ -17,7 +17,7 @@ const FLUNGE=defSpell(1,{id:'frostlunge',v:{dist:760,t:0.25,wind:0.06,dmg:30,w:3
   d:'ตั้งการ์ด ดาบชี้ไปข้างหลัง แล้วพุ่งตรงไปข้างหน้า ~38 ม. เร็วมาก (ทั้งท่า ~0.3 วิ) ฟันศัตรูระหว่างทางและตรงจุดที่ถึง 30 ดาเมจ (โดนครั้งเดียวต่อตัว)',fx:'ไม่ทำให้ตัวปลิว • พุ่งกลางอากาศได้ (ไม่ตกระหว่างพุ่ง)',
   cast(p,S){if(p.gl||p.flg||p.esurf)return false;const i=p.inp||{},dx=(i.ax??p.x)-p.x,dy=(i.ay??p.y)-p.y,a=!p.bot&&Math.hypot(dx,dy)>1?Math.atan2(dy,dx):p.ang;
     p.flg={ph:1,t:S.v.wind,a,hit:new Set()};p.d2on=0;p.d2f=0;p.ang=a;p.shieldOn=false;p.slideT=0;emit({k:'efx',z:'flgwind',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(a*100)/100,id:p.id});}});
-PATHS[0].def=['kindle','dragonfall','firedash','blazeform'];
+PATHS[0].def=['kindle','dragonfall','firedash','ignitionsnap'];if(SPELLS.blazeform)SPELLS.blazeform.retired=1;   // Blazeform out (user 2026-12-08, notes/pyro-tdm.md)
 PATHS[1].def=['frostforge','frostlunge','permafrost','glacierrend'];
 function glDir(p,maxP){const i=p.inp||{},dx=(i.ax??p.x)-p.x,dy=(i.ay??p.y)-p.y,dist=Math.hypot(dx,dy);
   const a=!p.bot&&dist>0.01?Math.atan2(dy,dx):p.ang,pt=maxP&&!p.bot&&dist>0.01&&Number.isFinite(i.ah)?clamp(Math.atan2((i.ah-(p.z+1.2))*20,dist),-maxP,maxP):0;
@@ -27,6 +27,13 @@ function glStart(p,k){const d=glDir(p,k===2?PERMA.v.pitch:0);
   emit({k:'efx',z:'glon',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n:k,id:p.id});}
 function glEnd(p,why){const S=p.gl;if(!S)return;p.gl=null;p.dash=0;p.dashSp=0;p.d2h=0;if(S.k===1)p.fdLast=G.time;
   emit({k:'efx',z:'gloff',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n:S.k,id:p.id});}
+// Fire Dash fire trail (user 2026-12-08, notes/pyro-tdm.md): short segments on the floor for FDTR.t s; enemies crossing get +1 Burning
+//  (no damage, max once per FDTR.cd s per enemy across all segments) • host G.fpaths (js/06 updateFirePaths) • view efx fdtr (js/36 PFTR)
+const FDTR={every:0.12,t:2,w:30,cd:1};
+function fdTrail(p,dt){const S=p.gl;S.tr=(S.tr||0)-dt;if(S.tr>0&&S.tx!=null)return;S.tr=FDTR.every;
+  if(S.tx!=null&&Math.hypot(p.x-S.tx,p.y-S.ty)>4){const ph=groundH(p.x,p.y,p.z);(G.fpaths||(G.fpaths=[])).push({h:ph,x0:S.tx,y0:S.ty,x1:p.x,y1:p.y,t:FDTR.t,tt:0.5,owner:p.id,team:p.team,on:new Map(),w:FDTR.w,nd:1});
+    emit({k:'efx',z:'fdtr',x:Math.round(S.tx),y:Math.round(S.ty),x2:Math.round(p.x),y2:Math.round(p.y),h:Math.round(ph*10)/10,t:FDTR.t});}
+  S.tx=p.x;S.ty=p.y;}
 // every tick, before the move (js/11 hostStep)
 function glTick(p,dt){
   earth2Tick(p,dt);if(p.gl&&p.gl.k===3){rrTick(p,dt);return;}   // Earth: Rock Ride / Rock Spikes (js/09-earth2)
@@ -35,7 +42,7 @@ function glTick(p,dt){
   const S=p.gl;if(!S)return;
   if(!p.alive||p.downed||p.stun>0||p.rgT>0||p.frz>0||p.root>0||p.cryo>0){glEnd(p,0);return;}
   const fire=S.k===1,V=fire?FDASH.v:PERMA.v,gz=groundH(p.x,p.y,p.z);
-  if(fire){p.fdG-=dt;if(p.fdG<=0){p.fdG=0;glEnd(p,0);return;}}else{S.t-=dt;if(S.t<=0){glEnd(p,0);return;}}
+  if(fire){p.fdG-=dt;if(p.fdG<=0){p.fdG=0;glEnd(p,0);return;}fdTrail(p,dt);}else{S.t-=dt;if(S.t<=0){glEnd(p,0);return;}}
   const d=glDir(p,fire?0:V.pitch),k=1-Math.exp(-V.turn*dt);
   let nx=S.dx+(d.x-S.dx)*k,ny=S.dy+(d.y-S.dy)*k,nz=fire?0:S.dz+(d.z-S.dz)*k;const L=Math.hypot(nx,ny,nz)||1;S.dx=nx/L;S.dy=ny/L;S.dz=nz/L;
   const spd=PLAY.walk*V.spd,hz=Math.hypot(S.dx,S.dy);

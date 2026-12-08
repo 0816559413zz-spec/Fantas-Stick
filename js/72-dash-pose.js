@@ -163,28 +163,30 @@ function dash2Roll(o,p,dt,S,on){
 // Double jump backflip (user 2026-12-08, every class): quick gather (knees dip, arms back), arms swing up as the body leaves, one full backward turn
 //  round the waist (same turn code as the Earth backflip, js/47 eSurfFlip) with a tight tuck, opens out for the landing, knees soak the landing, slow stand-up
 //  • snapshot dj=[event id] (js/15-modes) • o.djs = flip state, checked by jumpLegPose / readyAllowed / loco so nothing fights the pose
-const DJF={gat:0.075,gatOut:0.16,s0:0.05,s1:0.5,c:0.95,land:0.34,out:0.3,kAir:30,kLand:13,sp:{v0:0.8,up:0.1,down:0.62,v1:0.5}};
+const DJF={gat:0.075,gatOut:0.16,s0:0.05,s1:0.5,s2:0.74,c:0.95,land:0.34,out:0.3,kAir:30,kLand:13,sp:{v0:0.8,up:0.1,down:0.62,v1:0.5}};
 function djFlip(o,p,dt){
   const k=p.dj?p.dj[0]:0;let S=o.djs;
-  if(k&&p.al&&k!==o.djk&&!(p.rg||p.dn||p.fl||o.rag)){o.djk=k;S=o.djs={t:0,land:-1,pv:null,kr:0,kl:0};}   // new double jump (o.djk = last handled id)
+  if(k&&p.al&&k!==o.djk&&!(p.rg||p.dn||p.fl||o.rag)){o.djk=k;S=o.djs={t:0,land:-1,pv:null,kr:0,kl:0,dir:p.dj[1]|0};}   // new double jump (o.djk = last handled id)
   if(!k&&!S)o.djk=0;
   if(!S)return false;
   const g=o.g;
-  if(!p.al||p.dn||p.fl||p.ds||o.rag||p.lgd){g.rotation.x=0;g.rotation.order='XYZ';o.djs=null;return false;}
+  if(!p.al||p.dn||p.fl||p.ds||o.rag||p.lgd){djUnspin(g,S);o.djs=null;return false;}
   if(!S.pv){const b=[];for(const r of d2Limbs(o))b.push(r.x,r.y,r.z);b.push(o.b.rotation.x,o.b.position.y,0,0);S.pv=b;}
   const air=(p.z||0)-groundH(p.x,p.y,p.z)>0.14,D=DJF;
-  if(S.land<0){S.t+=dt*(!air&&S.t>0.12&&S.t<D.s1?2.6:1);if(!air&&S.t>=D.s1)S.land=0;}   // touched down early: finish the turn quickly
+  const st=DJS.st||[9,6,10,7,8][S.dir]||0,sE=st>=6?D.s2:D.s1;   // ?djs=N forces a style; else by move direction (user 2026-12-08): still = corkscrew, fwd = front flip, back = back flip, sides = side flip
+  if(S.land<0){S.t+=dt*(!air&&S.t>0.12&&S.t<sE?2.6:1);if(!air&&S.t>=sE)S.land=0;}   // touched down early: finish the turn quickly
   else S.land+=dt;
-  if(S.land>=D.land+D.out){g.rotation.x=0;g.rotation.order='XYZ';o.djs=null;return false;}
+  if(S.land>=D.land+D.out){djUnspin(g,S);o.djs=null;return false;}
   o.dp=null;o.clFlip=1;o.bz=1;if(o.ring)o.ring.visible=false;
   const t=S.t,c01=x=>Math.min(1,Math.max(0,x));
   if(S.land>=D.land){   // standing up: ease every limb back to the normal pose
-    g.rotation.x=0;g.rotation.order='XYZ';S.kr=S.kl=0;d2Ease(o,S,dt,D.kLand);return true;}
+    djUnspin(g,S);S.kr=S.kl=0;d2Ease(o,S,dt,D.kLand);return true;}
   if(S.land>=0){   // landing: knees soak, body tips forward, arms out for balance, hold, then up
-    g.rotation.x=0;g.rotation.order='XYZ';const f=S.land/D.land,l=f<0.22?_cs(f/0.22):1-_cs((f-0.22)/0.78);
+    djUnspin(g,S);const f=S.land/D.land,l=f<0.22?_cs(f/0.22):1-_cs((f-0.22)/0.78);
     o.b.position.y-=0.36*l;o.b.rotation.x+=0.34*l;o.legs[0].rotation.x=-0.6*l;o.legs[1].rotation.x=0.32*l;o.legs[0].rotation.z=-0.12*l;o.legs[1].rotation.z=0.12*l;S.kr=1.5*l;S.kl=1.15*l;
     const R=o.armR.rotation,L=o.armL.rotation;R.x=-0.7*l;R.z=-0.3-0.55*l;L.x=-0.6*l;L.z=0.3+0.55*l;
     d2Ease(o,S,dt,D.kLand);return true;}
+  if(st){djStyle(o,S,t,dt,c01,st);d2Ease(o,S,dt,D.kAir);return true;}   // alternative styles (preview, user 2026-12-08: head should not go down)
   const x=c01((t-D.s0)/(D.s1-D.s0)),turn=spinEase(x,D.sp),ang=-Math.PI*2*turn;   // negative = backward (measured with eSurfFlip)
   const gat=t<D.gat?_cs(t/D.gat):1-_cs(c01((t-D.gat)/(D.gatOut-D.gat))),swing=_cs(c01((t-0.04)/0.13)),tw=_cs(c01((x-0.1)/0.22))*(1-_cs(c01((x-0.72)/0.26))),open=t>=D.s1?1:_cs(c01((x-0.72)/0.28));
   g.rotation.order='YXZ';g.rotation.x=ang;const yaw=g.rotation.y,dy=D.c-D.c*Math.cos(ang),dz=-D.c*Math.sin(ang);g.position.x+=Math.sin(yaw)*dz;g.position.z+=Math.cos(yaw)*dz;g.position.y+=dy;   // turn round the waist
@@ -196,6 +198,57 @@ function djFlip(o,p,dt){
   S.kr=1.3*gat*(1-tw)+1.95*tw+0.5*open;S.kl=1.0*gat*(1-tw)+0.6*tw+0.3*open;
   d2Ease(o,S,dt,D.kAir);
   return true;
+}
+// Double jump style preview (user 2026-12-08: the backflip puts the head down, not pretty). ?djs=N picks one; 0 = backflip above.
+//  1 magic burst: palms push down, body shoots up straight, legs hang • 2 air step: one knee high, the other leg kicks down off thin air
+//  3 spin: one turn round the body's own up axis, arms out, robe flares • 4 tuck + spring: knees to chest, then burst open in a star
+//  5 half flip: leans back ~40 deg and comes back upright • 6 front flip (arms overhead, legs split) • 7/8 side flip left/right
+//  Live (user 2026-12-08): by move direction at the jump (snapshot dj[1]): still/back = backflip, forward = 6, left = 7, right = 8. No VFX in the air.
+const DJS={st:+(new URLSearchParams(location.search).get('djs')||0)};   // ?djs=N forces one style (preview); 0 = by move direction
+// Flip orientation as one quaternion: facing yaw, then the flip axis (x = front/back, z = side), then a twist round the body's long axis;
+//  turns round the waist (DJF.c). S.yaw0 = facing (sync's value this frame, or ours from last frame); djUnspin puts the plain yaw back.
+const _djQ=new THREE.Quaternion(),_djQ2=new THREE.Quaternion(),_djV=new THREE.Vector3(),_djAx={x:new THREE.Vector3(1,0,0),y:new THREE.Vector3(0,1,0),z:new THREE.Vector3(0,0,1)};
+function djTurn(x){x=Math.min(1,Math.max(0,x));return 0.45*x+0.55*(1-(1-x)*(1-x));}   // quick off the jump, steady, slows at the end (never speeds up)
+function djOrient(o,S,ax,a,tw){const g=o.g;if(S.wy===undefined||g.rotation.y!==S.wy)S.yaw0=g.rotation.y;
+  _djQ.setFromAxisAngle(_djAx.y,S.yaw0);_djQ2.setFromAxisAngle(_djAx[ax],a);_djQ.multiply(_djQ2);if(tw){_djQ2.setFromAxisAngle(_djAx.y,tw);_djQ.multiply(_djQ2);}
+  g.rotation.order='YXZ';g.quaternion.copy(_djQ);_djV.set(0,DJF.c,0).applyQuaternion(_djQ);g.position.x-=_djV.x;g.position.y+=DJF.c-_djV.y;g.position.z-=_djV.z;S.wy=g.rotation.y;}
+function djUnspin(g,S){if(S&&S.wy!==undefined){if(g.rotation.y===S.wy)g.rotation.y=S.yaw0;S.wy=undefined;}g.rotation.x=g.rotation.z=0;g.rotation.order='XYZ';}
+function djStyle(o,S,t,dt,c01,st){
+  const D=DJF,g=o.g,x=c01((t-D.s0)/(D.s1-D.s0));let gat=t<D.gat?_cs(t/D.gat):1-_cs(c01((t-D.gat)/(D.gatOut-D.gat))),go=_cs(c01((t-0.04)/0.12)),open=t>=D.s1?1:_cs(c01((x-0.7)/0.3));
+  const R=o.armR.rotation,L=o.armL.rotation,lr=o.legs[0].rotation,ll=o.legs[1].rotation;
+  if(st<5){g.rotation.x=g.rotation.z=0;g.rotation.order='XYZ';}
+  let rx,rz,lx,lz,bx,by,l0,l1,z0,z1,kr,kl;
+  if(st===1){const h=go*(1-open);   // arms down/out, palms to the floor; legs dangle
+    rx=lerp(lerp(0.2,-0.5,gat),0.25,h);rz=lerp(-0.25,-1.05,h);lx=lerp(lerp(0.2,-0.45,gat),0.25,h);lz=lerp(0.25,1.05,h);
+    bx=0.3*gat-0.12*h;by=-0.22*gat;l0=-0.45*gat-0.3*h;l1=0.2*gat+0.18*h;z0=-0.06-0.05*h;z1=0.06+0.05*h;kr=1.2*gat+0.7*h;kl=0.9*gat+0.45*h;}
+  else if(st===2){const h=go*(1-open),ph=c01((x-0.05)/0.5),k2=Math.sin(Math.PI*ph);   // knee drive + kick down, arms swing like a sprint
+    rx=lerp(lerp(0.2,0.7,gat),0.85,h);rz=-0.3;lx=lerp(lerp(0.2,0.6,gat),-1.35,h);lz=0.3;
+    bx=0.3*gat+0.22*h;by=-0.2*gat;l0=-0.5*gat-1.65*h;l1=0.2*gat+(0.55*k2+0.15)*h;z0=-0.06;z1=0.06;kr=1.2*gat+2.1*h;kl=0.9*gat+(0.15+0.6*(1-k2))*h;}
+  else if(st===3){const h=go*(1-open),sp=Math.PI*2*spinEase(c01((t-0.06)/(D.s1-0.06)),D.sp);   // spin round the up axis (relative to the facing this frame)
+    const base=S.wy!==undefined&&g.rotation.y===S.wy?S.by:g.rotation.y;S.by=base;g.rotation.y=base+sp;S.wy=g.rotation.y;
+    rx=lerp(0.2,-0.25,h);rz=lerp(-0.25,-1.35,h);lx=lerp(0.2,-0.25,h);lz=lerp(0.25,1.35,h);
+    bx=0.3*gat-0.05*h;by=-0.2*gat;l0=-0.4*gat-0.15*h;l1=0.2*gat+0.05*h;z0=-0.06+0.08*h;z1=0.06-0.08*h;kr=1.1*gat+0.35*h;kl=0.9*gat+0.25*h;}
+  else if(st===4){const tu=go*(1-_cs(c01((x-0.28)/0.12))),sg=_cs(c01((x-0.3)/0.12))*(1-open);   // tuck, then star
+    rx=lerp(lerp(lerp(0.2,0.7,gat),-1.1,tu),-2.2,sg);rz=lerp(-0.25,-1.15,sg);lx=lerp(lerp(lerp(0.2,0.6,gat),-1.2,tu),-2.2,sg);lz=lerp(0.25,1.15,sg);
+    bx=0.3*gat+0.45*tu-0.1*sg;by=-0.2*gat-0.12*tu;l0=-0.5*gat-1.7*tu+0.05*sg;l1=0.2*gat-1.5*tu+0.12*sg;z0=-0.06-0.38*sg;z1=0.06+0.38*sg;kr=1.2*gat+2.2*tu+0.1*sg;kl=0.9*gat+2.1*tu+0.1*sg;}
+  else if(st>=6){const xr=c01((t-D.s0)/(D.s2-D.s0)),turn=djTurn(xr),sp=Math.sin(Math.PI*c01((xr-0.06)/0.8));   // whole-body flips: steady turn that slows into the landing (user 2026-12-08: no speed-up on the way down)
+    open=t>=D.s2?1:_cs(c01((xr-0.72)/0.28));const h=go*(1-open);
+    if(st===6){djOrient(o,S,'x',Math.PI*2*turn,0);   // front flip: arms overhead, legs split (user liked this one)
+      const reach=_cs(c01((t-0.03)/0.1));rx=lerp(lerp(0.2,0.8,gat),-2.95,reach);rz=lerp(-0.25,-0.18,reach);lx=lerp(lerp(0.2,0.7,gat),-2.95,reach);lz=lerp(0.25,0.18,reach);
+      bx=0.3*gat-0.25*sp;by=-0.2*gat;l0=-0.5*gat-1.25*sp;l1=0.2*gat+0.85*sp;z0=-0.06;z1=0.06;kr=1.2*gat+0.25*sp;kl=0.9*gat+0.45*sp;}
+    else if(st===9||st===10){const tw=st===9?Math.PI*2*_cs(c01((xr-0.12)/0.62)):0,ti=st===9?Math.sin(Math.PI*c01((xr-0.1)/0.7)):0;djOrient(o,S,'x',-Math.PI*2*turn,tw);   // 9 corkscrew (back flip + one twist, still) • 10 back flip (moving back)
+      rx=lerp(lerp(lerp(0.2,0.75,gat),-2.3,h),-1.1,ti);rz=lerp(lerp(-0.25,-0.9,h),0.55,ti);lx=lerp(lerp(lerp(0.2,0.65,gat),-2.2,h),-1.0,ti);lz=lerp(lerp(0.25,0.9,h),-0.55,ti);   // arms up on take-off, pulled in across the chest for the twist
+      bx=0.3*gat-0.18*sp;by=-0.2*gat;l0=-0.5*gat-0.85*sp;l1=0.2*gat+0.55*sp;z0=-0.06-0.18*sp;z1=0.06+0.18*sp;kr=1.2*gat+0.55*sp;kl=0.9*gat+0.35*sp;}   // legs open, knees soft
+    else{const sd=st===8?1:-1,tu=Math.sin(Math.PI*c01((xr-0.04)/0.78));djOrient(o,S,'z',sd*Math.PI*2*turn,0);   // 7/8 side flip: tucked, no hands, turns toward the side you hold
+      rx=lerp(lerp(0.2,0.7,gat),-2.2,h*(1-tu))-1.0*tu;rz=lerp(-0.25,-0.5,h)+0.25*tu;lx=lerp(lerp(0.2,0.6,gat),-2.1,h*(1-tu))-1.05*tu;lz=lerp(0.25,0.5,h)-0.25*tu;
+      bx=0.3*gat+0.35*tu;by=-0.2*gat-0.08*tu;l0=-0.5*gat-1.45*tu;l1=0.2*gat-1.15*tu;z0=-0.06-0.22*tu;z1=0.06+0.22*tu;kr=1.2*gat+1.9*tu;kl=0.9*gat+1.7*tu;}}
+  else{const h=go*(1-open),a=-0.7*Math.sin(Math.PI*c01((t-0.04)/(D.s1-0.04)));   // half flip: lean back and return, round the waist like the full flip
+    g.rotation.order='YXZ';g.rotation.x=a;const yaw=g.rotation.y,dy=D.c-D.c*Math.cos(a),dz=-D.c*Math.sin(a);g.position.x+=Math.sin(yaw)*dz;g.position.z+=Math.cos(yaw)*dz;g.position.y+=dy;
+    rx=lerp(lerp(0.2,0.75,gat),-2.3,h);rz=lerp(-0.25,-0.6,h);lx=lerp(lerp(0.2,0.65,gat),-2.2,h);lz=lerp(0.25,0.6,h);
+    bx=0.3*gat-0.1*h;by=-0.2*gat;l0=-0.5*gat-0.9*h;l1=0.2*gat-0.2*h;z0=-0.06;z1=0.06;kr=1.2*gat+1.4*h;kl=0.9*gat+0.7*h;}
+  // last part of the air time: open out for the landing (same as the backflip)
+  R.x=lerp(rx,-0.55,open);R.z=lerp(rz,-0.85,open);L.x=lerp(lx,-0.45,open);L.z=lerp(lz,0.85,open);
+  o.b.rotation.x=lerp(bx,0.1,open);o.b.position.y+=by;lr.x=lerp(l0,-0.4,open);ll.x=lerp(l1,0.28,open);lr.z=z0;ll.z=z1;S.kr=lerp(kr,0.5,open);S.kl=lerp(kl,0.3,open);
 }
 function dashPose(o,p,dt,now){
   o.clWrap=0;   // set again by dash2Roll while rolling

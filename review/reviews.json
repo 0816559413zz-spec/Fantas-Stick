@@ -5017,6 +5017,24 @@
    "links": [],
    "feedback": "",
    "reply": "คลิป: fire_side / fire_game / perma_side / lunge_side / lunge_game / forge_game"
+  },
+  {
+   "id": 239,
+   "title": "ไฟ (TDM): ตีธรรมดาใหม่ + อุกกาบาต + ชุดสกิลใหม่",
+   "text": "แตะซ้าย = ยิงไฟ 8 dmg (โดน 2 ครั้ง +1 ติดไฟ) / ค้างซ้าย = พ่นไฟจากปาก 7 ม. 3 dmg ทุก 0.25 วิ อยู่ในไฟครบ 1 วิ +1 ติดไฟ เดินช้า 70% / ค้างขวา 1 วิ = อุกกาบาต ปาตรงเป้าใส่ตัว ระเบิดเมื่อโดนศัตรู 30 dmg +2 ติดไฟ รัศมี 4 ม. คูลดาวน์ 6 วิ มีวงเตือนบนพื้น / สกิล: Kindle, Dragonfall (+2 ติดไฟ), Fire Dash (ทิ้งทางไฟ 2 วิ +1 ติดไฟ), ดีดนิ้ว (12/สแต็ก ฮีล 4/สแต็ก) / เอาระบบ Heat ออก วิธีดู: เลือกไฟ โหมดซ้อม",
+   "kind": "Skill",
+   "who": "Pyro",
+   "status": "wait",
+   "created": "2026-12-08T11:30:00",
+   "updated": "2026-12-08T11:30:00",
+   "imgs": [
+    "img/r227-pspark.gif",
+    "img/r227-pbreath.gif",
+    "img/r227-pmeteor.gif",
+    "img/r227-pdfall.gif",
+    "img/r227-pfdash.gif",
+    "img/r227-psnap.gif"
+   ]
   }
  ]
 }

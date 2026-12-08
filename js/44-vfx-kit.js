@@ -429,14 +429,15 @@ const DJW_FS=SOFT_GLSL+'uniform float uT;uniform float uSeed;uniform vec3 uC1;un
   'float disc=(1.-smoothstep(0.,rf,r))*(1.-r)*.22*(1.-t);'+
   'vec3 c=uC3*(back+disc)+uC2*mb*1.3+uC1*core*2.0;float k=min(1.,fade*1.8)*edge*softK(.2);float al=(back+disc+mb*.8+core)*k;'+
   'gl_FragColor=vec4(c*k,al);}';
-function djWave(x,y,h){if(combatVfxReduced()&&DJW.length>=3)return;
+function djWaveAt(v,sc){djWave(0,0,0,v,sc);}   // wave at a three.js world point (double jump style 6 hand pad)
+function djWave(x,y,h,w,sc){if(combatVfxReduced()&&DJW.length>=3)return;
   const g=new THREE.PlaneGeometry(2,2);g.rotateX(-Math.PI/2);
   const m=fxMat(new THREE.ShaderMaterial({uniforms:{uT:{value:0},uSeed:{value:Math.random()*40},uC1:{value:new THREE.Color(DJWV.c1)},uC2:{value:new THREE.Color(DJWV.c2)},uC3:{value:new THREE.Color(DJWV.c3)}},
     vertexShader:'varying vec2 vP;varying float vVZ;void main(){vP=position.xz;vec4 mv=modelViewMatrix*vec4(position,1.0);vVZ=-mv.z;gl_Position=projectionMatrix*mv;}',
     fragmentShader:DJW_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
-  const mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;mesh.renderOrder=4;mesh.scale.setScalar(DJWV.R);mesh.position.set(tx(x),h+GY(x,y)+0.06,tz(y));mesh.rotation.y=Math.random()*6.28;
-  fxScene.add(mesh);DJW.push({m:mesh,t:0});}
+  const mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;mesh.renderOrder=4;mesh.scale.setScalar(DJWV.R*(sc||1));if(w)mesh.position.copy(w);else mesh.position.set(tx(x),h+GY(x,y)+0.06,tz(y));mesh.rotation.y=Math.random()*6.28;
+  fxScene.add(mesh);DJW.push({m:mesh,t:0,sc:sc||1});}
 function updateDjWaves(dt){for(let i=DJW.length-1;i>=0;i--){const w=DJW[i];w.t+=dt;const u=w.t/DJWV.life;
   if(u>=1){fxScene.remove(w.m);w.m.geometry.dispose();w.m.material.dispose();FXMATS.delete(w.m.material);DJW.splice(i,1);continue;}
-  w.m.material.uniforms.uT.value=u;w.m.scale.setScalar(DJWV.R*(1+0.1*u));}}
+  w.m.material.uniforms.uT.value=u;w.m.scale.setScalar(DJWV.R*w.sc*(1+0.1*u));}}
 function updateVfxKit(dt){updateTrails(dt);updateScreenFx(dt);updateBf(dt);updateDjWaves(dt);}
