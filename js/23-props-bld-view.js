@@ -182,10 +182,10 @@ function fwBoxGeo(){if(FWV.box)return FWV.box;const g=new THREE.BoxGeometry(1,1,
 function fwallPostView(w){const mat=fwIceMat();FWV.geos||=Array.from({length:8},(_,i)=>fwShardGeo(i+1));
   const g=new THREE.Group(),a=w[6]/100,r=w[3]*S3,H=(w[8]||36)/10,ta=w[9]!==undefined?w[9]/100:a+Math.PI/2,sp=[];
   const ox=Math.cos(a),oz=Math.sin(a),tx_=Math.cos(ta),tz_=Math.sin(ta),up=new THREE.Vector3(0,1,0),q=new THREE.Quaternion(),qy=new THREE.Quaternion();   // world x/z (tz grows with y)
-  const n=H>4?7:H>2?5:4;
-  for(let i=0;i<n;i++){const main=i===0,h=main?H:H*rnd(0.3,0.85),wd=(main?0.55:rnd(0.26,0.42))*(r+H*0.12);
+  const n=H>4?9:H>2?7:5;   // dense: no gaps (user 2026-12-08)
+  for(let i=0;i<n;i++){const main=i===0,h=main?H:H*rnd(0.3,0.85),wd=(main?0.6:rnd(0.3,0.48))*(r+H*0.1);
     const m=new THREE.Mesh(FWV.geos[(Math.random()*8)|0],mat);m.userData={h,wd,th:wd*rnd(0.8,1.1)};
-    const al=rnd(-1,1)*r*1.0,of=main?rnd(-0.2,0.2)*r:rnd(-0.7,0.9)*r;m.position.set(tx_*al+ox*of,0,tz_*al+oz*of);
+    const al=rnd(-1,1)*r*0.8,of=main?rnd(-0.2,0.2)*r:rnd(-0.8,1.0)*r;m.position.set(tx_*al+ox*of,0,tz_*al+oz*of);
     const lo=rnd(FWV.out[0],FWV.out[1])*(main?0.7:1),la=rnd(FWV.along[0],FWV.along[1]),d=new THREE.Vector3(ox*Math.sin(lo)+tx_*Math.sin(la),1,oz*Math.sin(lo)+tz_*Math.sin(la)).normalize();
     q.setFromUnitVectors(up,d);qy.setFromAxisAngle(up,Math.atan2(tx_,tz_)+rnd(-0.4,0.4));m.quaternion.copy(q).multiply(qy);m.castShadow=main;m.scale.set(0.001,0.001,0.001);g.add(m);sp.push(m);}   // blade faces along the line
   if(false){const m=new THREE.Mesh(fwBoxGeo(),mat),bs=rnd(0.45,0.8);m.userData={h:bs,wd:bs,th:bs};m.position.set(-ox*r*0.5+tx_*rnd(-r,r)*0.5,-0.1,-oz*r*0.5+tz_*rnd(-r,r)*0.5);m.rotation.set(rnd(-0.3,0.3),rnd(0,6),rnd(-0.3,0.3));m.scale.set(0.001,0.001,0.001);g.add(m);sp.push(m);}   // chunky block at the base (sketch)

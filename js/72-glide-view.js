@@ -12,6 +12,7 @@ Object.assign(PCOL,{fswave:'#9fe0ff'});
 const GLVW={v1:new THREE.Vector3(),fire:['#ffd27a','#ff8a2a','#ff5a1a','#ffb347']};
 // Frostforge slash wave (user 2026-12-08): the Glacier Rend wave (js/21 frostSlashGet: thin crescent edge + streaky tail), smaller • sd 0 = chop (upright), +-1 = side sweeps (laid flat-ish)
 // Frostforge wave crescent (user 2026-12-08): own shape = deeper bow, short tail, so it reads curved (the shared slash squashed in z looked straight)
+const FSWB={roll:-0.95};   // big wave roll: -1.12 = chord flat, a bit less = slightly tilted
 let FSW_GEO=null;
 let FSW_GEOB=null;
 function fswGeo(big){if(big?FSW_GEOB:FSW_GEO)return big?FSW_GEOB:FSW_GEO;const N=44,M=8,R=big?2.0:2.6,TL=0.45,P=[],U=[],I=[],TH=big?1.62:1.35,FZ=big?1.4:1.05,TLL=big?0.75:1.2;   // big: deeper bow + shorter (user 2026-12-08)
@@ -25,8 +26,8 @@ function fswaveMesh(o,j){const m=frostSlashGet();scene.remove(m);m.geometry=fswG
   if(big){m.geometry=m2.geometry=fswGeo(1);for(const q of [m,m2]){q.material.uniforms.uC1.value.set(0.0,0.42,0.55);q.material.uniforms.uC2.value.set(0.15,0.9,0.85);}m.material.uniforms.uW.value=3.0;m2.material.uniforms.uW.value=1.8;   // teal = different from the normal blue waves (user 2026-12-08)
       // big wave (3rd hit / enhanced, user 2026-12-08): thicker + a wide soft aura crescent behind
     m3=frostSlashGet();scene.remove(m3);m3.geometry=fswGeo(1);m3.material.uniforms.uC1.value.set(0.1,0.75,0.8);m3.material.uniforms.uC2.value.set(0.5,1.0,0.95);m3.material.uniforms.uSeed.value=Math.random()*20;m3.material.uniforms.uW.value=4.2;m3.material.uniforms.uFade.value=0;m3.position.z=-0.25;P.add(m3);
-    const gl=new THREE.Sprite(glowMat('#3fe6d0',1.5));gl.scale.set(6,4,1);gl.position.z=-0.4;P.add(gl);o.fswGl=gl;}   // + soft blue glow behind it (user 2026-12-08: the big wave did not read)
-  P.rotation.z=fswRoll(j)??(sd===0?0:sd*1.15);o.g.add(P);o.fileModel=P;o.halo.visible=false;o.fsw={m,m2,m3,P,big,age:0,last:FIRE_U.time.value*1000};}
+    const gl=new THREE.Sprite(glowMat('#3fe6d0',1.5));gl.scale.set(6,2.2,1);gl.position.z=-0.4;P.add(gl);o.fswGl=gl;}   // + soft blue glow behind it (user 2026-12-08: the big wave did not read)
+  P.rotation.z=big?FSWB.roll:fswRoll(j)??(sd===0?0:sd*1.15);o.g.add(P);   /* big wave lies almost flat (user 2026-12-08: upright was too tall to aim high; flat = the whole curve is seen) */o.fileModel=P;o.halo.visible=false;o.fsw={m,m2,m3,P,big,age:0,last:FIRE_U.time.value*1000};}
 function fswaveTick(o){const S=o.fsw;if(!S||!S.m)return;const now=FIRE_U.time.value*1000,dt=Math.min(.05,(now-S.last)/1000)||.016,V=FROSTF.v;S.last=now;S.age+=dt;
   const L=V.wRange/(S.big?V.wSpd:V.wSpd*V.wSpdN),k=S.age/L;S.m.material.uniforms.uFade.value=Math.min(1,S.age/.03)*(k>0.75?Math.max(0,(1-k)/0.25):1);const sc=(0.45+0.55*Math.min(1,S.age/.06))*(1.55+0.25*Math.min(1,k));const bk=S.big?1.85:1;S.m.scale.set(sc*bk,sc*bk,sc*bk);S.m2.scale.set(sc*0.9*bk,sc*0.9*bk,sc*0.85*bk);if(S.m3){S.m3.scale.set(sc*bk*1.12,sc*bk*1.12,sc*bk*1.3);S.m3.material.uniforms.uFade.value=S.m.material.uniforms.uFade.value*(0.45+0.15*Math.sin(now/45));}   /* user 2026-12-08: shorter, more curved, a bit bigger (short tail is in fswGeo) */
   S.m2.material.uniforms.uFade.value=S.m.material.uniforms.uFade.value*0.9;

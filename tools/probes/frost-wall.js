@@ -12,7 +12,7 @@ for(const f of [fin,fout]){if(f.ai)f.ai.still=1;f.inv=0;f.hp=f.maxHp=500;}HL.ste
 const d0=[fin,fout].map(f=>Math.hypot(f.x-X0,f.y-Y0));
 if(FILM==='1')HL.cam(null,{});
 const shot=n=>{images['gx_wall_'+n]=HL.snap(560).toDataURL('image/jpeg',0.85);};
-const c=Math.cos(a),s=Math.sin(a),C=[X0+c*100,Y0+s*100];
+const c=Math.cos(a),s=Math.sin(a),C=[X0+c*130,Y0+s*130];
 if(FILM!=='2')WD.castSlot(me,slot('glacierwall'));
 for(let i=0;i<(FILM==='1'?95:FILM?0:20);i++){HL.step(FILM&&i<40?1:2);if(FILM){
   if(i===55)WD.camHook=cam=>{cam.position.set(WD.tx(C[0])-c*3,26,WD.tz(C[1])-s*3);cam.lookAt(WD.tx(C[0]),0,WD.tz(C[1]));};
