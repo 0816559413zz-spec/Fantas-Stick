@@ -125,6 +125,14 @@ branch smooth-movement (ยังไม่ขึ้นเว็บ) • แม�
 
 > **Claude ตอบ:** ทำแล้ว รอดู
 
+## #227 แก้รอบ 2026-12-08: Fire Dash / Permafrost / Frost Lunge / คลื่นดาบ Frostforge
+- สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Skill • สาย/ส่วน: Pyro / Frost
+
+**วิธีดู / อะไรรอรีวิว:**
+Fire Dash: แขนชี้ไปข้างหลังสูงขึ้น ไฟที่มือ 2 ข้าง + เท้า 2 ข้าง เปลวไวขึ้น ~3 เท่า ไม่มีวงที่เท้า • Permafrost: ใช้ท่าไถลน้ำแข็ง (Shift เก่า) • Frost Lunge: ไกล ~28 ม. ทั้งท่า 0.25 วิ มีเส้นฟันตามทาง + รอยฟันใหญ่ตอนถึง • คลื่นดาบ Frostforge: คลื่นแบนพุ่งออกแบบ Storm สีน้ำแข็ง ไกล ~17 ม. วิธีดู: คลิปใน review-vids/2026-12-08-fix/ หรือเข้าเกม โหมดซ้อม Pyro / Frost
+
+> **Claude ตอบ:** คลิป: fire_side / fire_game / perma_side / lunge_side / lunge_game / forge_game
+
 ## #226 กล้องอัลติ: Wind Sonic Boom + Earth Wrath + Light Radiant Sovereign
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Camera • สาย/ส่วน: Wind, Earth, Light
 

@@ -1,5 +1,5 @@
 {
- "next": 227,
+ "next": 228,
  "items": [
   {
    "id": 223,
@@ -5003,6 +5003,20 @@
    "links": [],
    "feedback": "",
    "reply": "GIF ทุกสกิล: ง้าง / Verdant / Thornrush / Leafveil / ต้นไม้ / ระเบิด / มาร์ค"
+  },
+  {
+   "id": 227,
+   "title": "แก้รอบ 2026-12-08: Fire Dash / Permafrost / Frost Lunge / คลื่นดาบ Frostforge",
+   "text": "Fire Dash: แขนชี้ไปข้างหลังสูงขึ้น ไฟที่มือ 2 ข้าง + เท้า 2 ข้าง เปลวไวขึ้น ~3 เท่า ไม่มีวงที่เท้า • Permafrost: ใช้ท่าไถลน้ำแข็ง (Shift เก่า) • Frost Lunge: ไกล ~28 ม. ทั้งท่า 0.25 วิ มีเส้นฟันตามทาง + รอยฟันใหญ่ตอนถึง • คลื่นดาบ Frostforge: คลื่นแบนพุ่งออกแบบ Storm สีน้ำแข็ง ไกล ~17 ม. วิธีดู: คลิปใน review-vids/2026-12-08-fix/ หรือเข้าเกม โหมดซ้อม Pyro / Frost",
+   "kind": "Skill",
+   "who": "Pyro / Frost",
+   "status": "wait",
+   "created": "2026-12-08T08:00:00",
+   "updated": "2026-12-08T08:00:00",
+   "imgs": [],
+   "links": [],
+   "feedback": "",
+   "reply": "คลิป: fire_side / fire_game / perma_side / lunge_side / lunge_game / forge_game"
   }
  ]
 }

@@ -179,7 +179,7 @@ function frostWandLink(o,now){
 function frostFX(o,p,pz,now,dt){
   const F=p.fr;
   if(!F){if(o.fw)o.fw.g.visible=false;if(o.fwLk)o.fwLk.visible=false;if(o.ishield)o.ishield.visible=false;if(o.cryoM)o.cryoM.visible=false;if(o.cryoFx){fxKill(o.cryoFx);o.cryoFx=null;}if(o.fwx)o.fwx.forEach(c=>{c.g.visible=false;c.on=0;});return;}
-  const melee=F[0]===0,flags=F[3]|0,ff=flags&8,fwOn=melee&&!p.fl;
+  const melee=F[0]===0,flags=(F[3]|0)|(p.gl&&p.gl[0]===2?1:0),ff=flags&8,fwOn=melee&&!p.fl;
   if(!o.fw){o.fw=fwWeapons();o.g.add(o.fw.g);o.sword=o.fw.sword;o.axe=o.fw.axe;o.fwLk=fwLink();scene.add(o.fwLk);(o.g.userData.extra||(o.g.userData.extra=[])).push(o.fwLk);}
   else if(!o.sword.userData.file&&MODELS.ready.get('mesh_ice_sword')&&MODELS.ready.get('mesh_ice_axe')){   // โมเดลไฟล์โหลดเสร็จทีหลัง → สลับเป็นแบบไฟล์
     for(const k of ['sword','axe']){const old=o[k],nw=k==='sword'?makeIceSword():makeIceAxe();nw.position.set(0,0,0);nw.scale.copy(old.scale);old.parent.add(nw);old.parent.remove(old);disposeTree(old);o[k]=o.fw[k]=nw;}}
@@ -320,6 +320,7 @@ function frostFX(o,p,pz,now,dt){
     if(o.ishield)o.ishield.visible=false;
   }else{if(o.gwave)o.gwave.visible=false;o.grdIn=0;if(!p.sh)o.grdC=null;if(o.shFx){fxStop(o.shFx);o.shFx=null;}if(o.ishield)o.ishield.visible=false;}
   // ไถลน้ำแข็ง
+  // Permafrost flight uses this pose too (flags bit 1 forced while p.gl[0]===2, user 2026-12-08)
   // Slide pose (user 2026-11-23): surf stance — body turned side-on, one leg front / one leg back, feet planted,
   // head still looks forward (cursor), arms balance with a little sway. Attacks square the body back up.
   if(flags&1){o.slK=Math.min(1,(o.slK||0)+dt/0.15);const k=o.slK,busy=o.swT>0||o.grDown>0||o.grUp>0;
