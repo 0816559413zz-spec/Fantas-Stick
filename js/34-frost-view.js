@@ -412,8 +412,7 @@ function frostFX(o,p,pz,now,dt){
 
 // beat-3 chop lands (user 2026-12-09): floor cracks + ice chips + snow at the blade tip, flash, shake / hit-stop for the caster
 function frostChopImpact(o,p,ff){const W=ff?o.axe:o.sword;if(!W)return;W.updateWorldMatrix(true,false);_tv2.set(0,-2.05,0).applyMatrix4(W.matrixWorld);const q=simOf(_tv2),x=q.x,y=q.y;
-  dfCracks(x,y,0.06,60,'#bfeaff',1.1);iceChips(x,y,0.15,10,200,4);
-  burst(x,y,'#eaf8ff',12,150,0.45,2.2,{h:0.3,vh:[1,3.5],g:5});
+  // no floor stomp (cracks/chips/burst/shake) — slash only (user 2026-12-08)
   for(let i=0;i<8;i++)PARTS.push({x:x+rnd(-20,20),y:y+rnd(-20,20),h:rnd(0.2,1.2),vx:rnd(-40,40),vy:rnd(-40,40),vh:rnd(0.5,1.6),life:rnd(0.8,1.3),max:1.3,col:'#9fe0ff',size:rnd(3,4.5),g:0.6,drag:2,sh:5,rot:rnd(0,6.283),vr:rnd(-2,2)});
   FX.flashSprite(x,y,0.5,'#cff6ff',0.3,2.2,0.1,1.8);
-  if(p.id===NET.myId){shake(1.6);hitStop(0.06);}}
+}
