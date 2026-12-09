@@ -20,6 +20,7 @@
 
 ## Latest notes (newest first)
 
+- 2026-12-10 **Frost plunge merged to main (v168).** PREFIX bumped (plunge: new host slam with inner/outer damage).
 - 2026-12-10 **Frost plunge round 7 (branch only).** `fwPlungeIce` now draws ONE disc (r) with a painted map + alphaMap (`FPI.tx[ri/r]`): deep blue middle to Permafrost pale edge, gradient knee at ri, soft frost clouds; Permafrost disc hidden (op 0), its edge line kept; inner disc + inner line removed.
 - 2026-12-10 **Frost plunge round 6 (branch only).** Inner plunge disc gets a radial alphaMap (`FPI.tex`, solid to 55%, fades out by the edge, frosty mottling), scaled 1.18x ri, inner border line opacity .8 to .22: the two layers blend instead of a hard cut.
 - 2026-12-10 **Frost plunge round 5 (branch only).** Host: `FROSTV.slamRin` 65 full damage, outside x `slamOut` .5 (30/15; Frostforge 50/25); efx slam carries `ri`. View `fwPlungeIce(x,y,r,ri)`: outer Permafrost disc op .5, inner deeper disc op .85 + bright border line, Permafrost single spikes hidden, 8 clumps of 3-5 `_iceSpk` cones round the edge (all ride ICEV fade/scale).

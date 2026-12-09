@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 — Frost plunge (jump + attack: dive and plant the sword, ice floor, 30 middle / 15 outer) is live.
 - 2026-12-10 (test branch) — Frost plunge: the ice floor is one smooth sheet, deep blue in the middle fading to pale ice at the edge.
 - 2026-12-10 (test branch) — Frost plunge: the darker middle of the ice floor now fades softly into the outer ring.
 - 2026-12-10 (test branch) — Frost plunge: 30 damage in the middle, 15 at the outer ring; the ice floor shows the two rings and the edge has clumps of spikes.
