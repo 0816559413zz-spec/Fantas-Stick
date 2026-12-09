@@ -139,18 +139,18 @@ const FF_RISE=0.75;   // Frostforge เปิด: เวลาที่ขวา
 function fwIdle(P,now,ff,seed){const bob=Math.sin(now/430+seed)*0.09,sw=Math.sin(now/700+seed)*0.12;
   P.x=ff?-1.15:-1.0;P.y=1.5+bob;P.z=0.75;P.bx=-0.2+sw;P.by=0.92;P.bz=0.35;P.nx=1;P.ny=0;P.nz=0.2;P.rate=9;P.strike=false;P.ax=-0.95;P.az=-0.3;P.ty=-0.1;P.tx=0;}
 // ท่าฟันคอมโบที่เวลา k (0..1) ของจังหวะ c: 0 = ขวา→ซ้าย (ลงเฉียง) • 1 = ซ้าย→ขวา (ขึ้นเฉียง) • 2 = ยกสูงแล้วสับลงพื้นหน้า (ตรงกับระเบิด slam3) • ขวานง้างนานกว่า หนักกว่า
-// beat-3 chop (user 2026-12-09 'not smooth'): same timing as before (raise .08-.28, chop .28-.48, hold, settle) but one smooth curve (was a speed break at 60 deg + a mid-air hit-stop) and no floor clipping.
-//  fwChopF: from rest, peak speed near the 60 deg point (k .38 = host hit .19 s = wave leaves), still moving when it meets the floor (f'(1)=.5)
-const fwChopF=u=>u*u*(5.692-7.884*u+3.192*u*u),FW3={r:0.28,c:0.48,h:0.6,th0:-0.62,th1:1.8,dy:0.9};   // dy = sword drops this low at the end (user 2026-12-09: 'down more, almost to the ground')
+// beat 3 v3 (user 2026-12-09: charge before the chop, chop top -> bottom very fast and deeper, near the floor the blade tips up so the point never hits it):
+//  dip -> raise overhead (to Z.r) -> charge hold, shivering (to Z.q) -> very fast chop (to Z.c): deep drop (Z.dy) to th1, last part tips the blade up to th2 -> hold -> settle
+const FW3={r:0.2,q:0.46,c:0.54,h:0.7,th0:-0.62,th1:1.75,th2:1.5,dy:1.15,len:0.62};   // len = beat-3 swing time (s) • host hit FROST_SWING3_HIT (js/04) sits inside the chop
 function fwSwing(P,c,ff,k){P.strike=false;P.dy=0;P.st=0;
   if(c===2){const Z=FW3;
-    // anticipation dip -> big raise (lean back, stretch) -> fast chop (lean in, front step) -> hit-stop hold -> rebound settle. P.dy = body drop, P.st = front step
-    if(k<0.08){const e=_ss(k/0.08);fwChop(P,lerp(-0.1,0.2,e),ff);P.rate=16;P.ax=lerp(-1.2,-0.95,e);P.tx=lerp(0,0.1,e);P.az=-0.15;P.ty=-0.05;P.dy=-0.09*e;P.st=0;}
-    else if(k<Z.r){const e=_eo((k-0.08)/(Z.r-0.08));fwChop(P,lerp(0.2,Z.th0,e),ff);P.y+=0.6*e;P.rate=16;P.ax=lerp(-0.95,-3.05,e);P.tx=lerp(0.1,-0.32,e);P.az=-0.15;P.ty=lerp(-0.05,-0.18,e);P.dy=lerp(-0.09,0.05,e);P.st=0;}
-    else if(k<Z.c){const e=(k-Z.r)/(Z.c-Z.r),f=fwChopF(e);   // blade on the floor at k Z.c
-      fwChop(P,lerp(Z.th0,Z.th1,f),ff);P.y+=0.6*(1-f)-Z.dy*f;P.strike=true;P.ax=lerp(-3.05,-0.35,f);P.tx=lerp(-0.32,0.55,f);P.az=-0.1;P.ty=lerp(-0.18,0.08,f);P.dy=lerp(0.05,-0.17,f);P.st=f;}
-    else if(k<Z.h){const j=Math.sin(k*900)*0.012;fwChop(P,Z.th1+j,ff);P.y-=Z.dy;P.rate=60;P.ax=-0.35;P.tx=0.55;P.az=-0.1;P.ty=0.08;P.dy=-0.17;P.st=1;}   // hit-stop hold (tiny shiver)
-    else{const e=_eo((k-Z.h)/(1-Z.h)),b=Math.sin(Math.min(1,(k-Z.h)/0.18)*Math.PI)*0.12;fwChop(P,lerp(Z.th1,1.62,e)-b,ff);P.y-=Z.dy*(1-e);P.rate=lerp(30,8,e);P.ax=lerp(-0.35,-0.95,e);P.tx=lerp(0.55,0,e);P.az=-0.2;P.ty=lerp(0.08,-0.05,e);P.dy=lerp(-0.17,0,e);P.st=1-e;}
+    if(k<0.06){const e=_ss(k/0.06);fwChop(P,lerp(-0.1,0.2,e),ff);P.rate=16;P.ax=lerp(-1.2,-0.95,e);P.tx=lerp(0,0.1,e);P.az=-0.15;P.ty=-0.05;P.dy=-0.09*e;P.st=0;}
+    else if(k<Z.r){const e=_eo((k-0.06)/(Z.r-0.06));fwChop(P,lerp(0.2,Z.th0,e),ff);P.y+=0.6*e;P.rate=16;P.ax=lerp(-0.95,-3.05,e);P.tx=lerp(0.1,-0.32,e);P.az=-0.15;P.ty=lerp(-0.05,-0.18,e);P.dy=lerp(-0.09,0.05,e);P.st=0;}
+    else if(k<Z.q){const e=(k-Z.r)/(Z.q-Z.r),j=Math.sin(k*700)*0.02*e;fwChop(P,Z.th0-0.12*_ss(e)+j,ff);P.y+=0.6+0.06*_ss(e);P.rate=24;P.ax=-3.05-0.1*_ss(e);P.tx=-0.32-0.06*_ss(e);P.az=-0.15;P.ty=-0.18;P.dy=0.05+0.03*_ss(e);P.st=0;}   // charge: held overhead, leaning back a bit more, shiver grows
+    else if(k<Z.c){const e=(k-Z.q)/(Z.c-Z.q),d=Math.min(1,e/0.75),f=d*d*(2-d),t0=Z.th0-0.12,th=e<0.75?lerp(t0,Z.th1,f):lerp(Z.th1,Z.th2,_ss((e-0.75)/0.25));   // very fast, accelerating; tips up at the bottom
+      fwChop(P,th,ff);P.y+=0.66*(1-f)-Z.dy*f;P.strike=true;P.rate=60;P.ax=lerp(-3.15,-0.3,f);P.tx=lerp(-0.38,0.6,f);P.az=-0.1;P.ty=lerp(-0.18,0.1,f);P.dy=lerp(0.08,-0.22,f);P.st=f;}
+    else if(k<Z.h){const j=Math.sin(k*900)*0.012;fwChop(P,Z.th2+j,ff);P.y-=Z.dy;P.rate=60;P.ax=-0.3;P.tx=0.6;P.az=-0.1;P.ty=0.1;P.dy=-0.22;P.st=1;}   // hold (tiny shiver)
+    else{const e=_eo((k-Z.h)/(1-Z.h));fwChop(P,lerp(Z.th2,1.62,e),ff);P.y-=Z.dy*(1-e);P.rate=lerp(30,8,e);P.ax=lerp(-0.3,-0.95,e);P.tx=lerp(0.6,0,e);P.az=-0.2;P.ty=lerp(0.1,-0.05,e);P.dy=lerp(-0.22,0,e);P.st=1-e;}
     return P;}
   const sd=c===1?-1:1,W=ff?0.32:0.24,S=ff?0.62:0.56,P0=-1.95*sd,P1=1.8*sd,h0=sd>0?2.15:0.85,h1=sd>0?0.95:2.0;
   if(k<W){const e=_eo(k/W);fwSweep(P,P0-0.3*sd*e,lerp(1.6,h0+0.25,e),ff);P.rate=ff?16:22;P.az=lerp(-0.3,-1.15*sd,e);P.ax=lerp(-0.95,-1.4,e);P.ty=lerp(-0.1,-0.45*sd,e);P.tx=0;}
@@ -217,7 +217,7 @@ function frostFX(o,p,pz,now,dt){
   else if(o.axe&&o.axe.scale.x!==1)o.axe.scale.setScalar(1);
   // ---- ท่า: อาวุธลอยฟันเอง + มือขวาร่ายไม้ตามจังหวะ (host ตีทันทีตอนกด / จังหวะ 3 ตีหลัง 0.32 วิ — ภาพฟันจริงอยู่ในช่วงนั้น) ----
   if(o.swN===undefined)o.swN=F[1];
-  if(F[1]!==o.swN){o.swN=F[1];o.swC=F[2];o.swLen=o.swC===2?0.5:ff?0.48:0.40;o.swT=o.swLen;o.fwK0=0;o.fwRawAge=0;}
+  if(F[1]!==o.swN){o.swN=F[1];o.swC=F[2];o.swLen=o.swC===2?FW3.len:ff?0.48:0.40;o.swT=o.swLen;o.fwK0=0;o.fwRawAge=0;}
   const SWT=o.swLen||0.40;
   if(o.swT>0){
     const hit=o.weaponContact;
@@ -420,6 +420,8 @@ function frostChopImpact(o,p,ff){const W=ff?o.axe:o.sword;if(!W)return;W.updateW
   snd('whoosh',{x,y,vol:0.6});   // the old floor-slam efx carried beat 3's only sound
   for(let i=0;i<8;i++)PARTS.push({x:x+rnd(-20,20),y:y+rnd(-20,20),h:rnd(0.2,1.2),vx:rnd(-40,40),vy:rnd(-40,40),vh:rnd(0.5,1.6),life:rnd(0.8,1.3),max:1.3,col:'#9fe0ff',size:rnd(3,4.5),g:0.6,drag:2,sh:5,rot:rnd(0,6.283),vr:rnd(-2,2)});
   FX.flashSprite(x,y,0.5,'#cff6ff',0.3,2.2,0.1,1.8);
-  FX.flashSprite(x,y,1.0,'#ffffff',0.12,4.5,0.05,2.4);FX.flashLight(x,y,1,'#9fe8ff',4,14,0.2);   // impact flash at the blade (user 2026-12-09: beat 3 felt soft)
-  if(p.id===NET.myId){shake(3);screenKick(0.3);}   /* hit-stop only when it connects (efx fw3hit) */
+  FX.flashSprite(x,y,1.0,'#ffffff',0.16,6,0.06,2.6);FX.flashLight(x,y,1,'#9fe8ff',5,18,0.25);   // impact flash at the blade (user 2026-12-09: beat 3 felt soft)
+  const a=p.ang||0;fw3Shock(p.x+Math.cos(a)*40,p.y+Math.sin(a)*40,(p.z||0)+1.0,a);   // shock ring flying forward
+  for(let i=0;i<16;i++){const an=a+rnd(-0.5,0.5),sp=rnd(150,420);PARTS.push({x:x,y:y,h:rnd(0.3,1.6),vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0.5,3),life:rnd(0.3,0.6),max:0.6,col:i%3?'#bff4ff':'#ffffff',size:rnd(1.8,3),g:3,drag:3,sh:i%2?4:0,rot:rnd(0,6),vr:rnd(-6,6)});}   // frost spray forward
+  if(p.id===NET.myId){shake(5);screenKick(0.45);screenFlash('#dff8ff',0.1,0.08);}   /* hit-stop only when it connects (efx fw3hit) */
 }

@@ -51,15 +51,31 @@ function fswRoll(j){if(!j)return null;const X=tx(j.x),Z=tz(j.y);let best=null,bd
 // sword tip motion per frame (fswRoll) + Frostforge buffed-sword look (user 2026-12-08): ice crystals grow hilt -> tip on activation,
 //  glowing core along the blade, frost sparkles, pulsing tip glow • flags bit 8 of p.fr = buff on
 const FWB={n:7,grow:0.4};
-// Beat-3 wind-up (user 2026-12-09: show it is the heavy hit): glow grows along the blade while the sword rises, frost motes pulled in,
-//  bright at the chop, then fades • k = swing progress 0..1 (FW3.c = chop), -1 = not swinging
-function fw3ChargeView(o,p,k,ff){const W=ff?o.axe:o.sword;if(!W)return;let C=o.fw3C;
-  if(!C){if(k<0)return;const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:hdr('#8ff0ff',2.4),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
-    const core=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.03,2.0,8),mat);core.position.y=-1.05;g.add(core);const tip=new THREE.Sprite(glowMat('#dffcff',1.4));tip.position.y=-2.05;g.add(tip);W.add(g);C=o.fw3C={g,core,tip,a:0};}
-  const want=k<0?0:k<FW3.c?0.35+0.65*k/FW3.c:1-(k-FW3.c)/(1-FW3.c);C.a=k<0?Math.max(0,C.a-0.08):want;C.g.visible=C.a>0.01;if(!C.g.visible)return;
-  C.core.material.opacity=0.75*C.a;C.core.scale.set(1+0.6*C.a,1,1+0.6*C.a);C.tip.material.opacity=C.a;C.tip.scale.setScalar(0.6+1.2*C.a);
-  if(k>=0&&k<FW3.c&&Math.random()<0.7){C.tip.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1),an=rnd(0,6.283),d=rnd(30,55);   // motes pulled into the blade
-    PARTS.push({x:q.x+Math.cos(an)*d,y:q.y+Math.sin(an)*d,h:q.h+rnd(-1,1),vx:-Math.cos(an)*d*4,vy:-Math.sin(an)*d*4,vh:0,life:0.22,max:0.22,col:Math.random()<0.5?'#ffffff':'#8ff0ff',size:rnd(1.6,2.4),g:0,drag:0});}}
+// Beat-3 charge (user 2026-12-09: charge clearly BEFORE the chop): raise = faint • charge hold (FW3.r..FW3.q) = blade core + wide aura shell
+//  brighten and pulse, tip star grows, a ring shrinks onto the tip, many motes pulled in; full charge = ting flash • chop = brightest • then fades
+//  k = swing progress 0..1, -1 = not swinging
+function fw3ChargeView(o,p,k,ff){const W=ff?o.axe:o.sword;if(!W)return;let C=o.fw3C;const Z=FW3;
+  if(!C){if(k<0)return;const g=new THREE.Group(),mk=(c,i)=>new THREE.MeshBasicMaterial({color:hdr(c,i),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+    const core=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.03,2.0,8),mk('#8ff0ff',2.4));core.position.y=-1.05;g.add(core);
+    const shell=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.12,2.3,10,1,true),mk('#3fd8e8',1.4));shell.position.y=-1.1;g.add(shell);
+    const tip=new THREE.Sprite(glowMat('#dffcff',1.6));tip.position.y=-2.05;g.add(tip);
+    const ring=new THREE.Mesh(new THREE.RingGeometry(0.85,1,40),mk('#bff8ff',2));ring.position.y=-2.05;g.add(ring);W.add(g);C=o.fw3C={g,core,shell,tip,ring,a:0,full:0};}
+  let a=0;if(k>=0){a=k<Z.r?0.15*k/Z.r:k<Z.q?0.15+0.85*_ss((k-Z.r)/(Z.q-Z.r)):k<Z.c?1:Math.max(0,1-(k-Z.c)/0.25);}else a=Math.max(0,C.a-0.1);
+  C.a=a;C.g.visible=a>0.01;if(k<0||k<Z.r)C.full=0;if(!C.g.visible)return;
+  const now=performance.now(),pl=k>=Z.r&&k<Z.q?0.75+0.25*Math.sin(now/35):1,chg=k>=Z.r&&k<Z.q?(k-Z.r)/(Z.q-Z.r):0;
+  C.core.material.opacity=0.85*a*pl;C.core.scale.set(1+0.8*a,1,1+0.8*a);C.shell.material.opacity=0.35*a*pl;C.shell.scale.set(1+0.3*Math.sin(now/50),1,1+0.3*Math.sin(now/50));
+  C.tip.material.opacity=a;C.tip.scale.setScalar(0.5+2.2*a*pl);
+  C.ring.visible=chg>0;if(chg>0){const rs=lerp(2.6,0.3,chg);C.ring.scale.set(rs,rs,rs);C.ring.material.opacity=0.8*chg;C.ring.quaternion.copy(cam.quaternion);W.getWorldQuaternion(_fwQ2).invert();C.ring.quaternion.premultiply(_fwQ2);}
+  if(k>=Z.q&&!C.full){C.full=1;C.tip.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1);FX.flashSprite(q.x,q.y,q.h-GY(q.x,q.y),'#ffffff',.12,3.2,.05,2.2);if(p.id===NET.myId||Math.hypot(q.x-(myPos()?.x||q.x),q.y-(myPos()?.y||q.y))<900)snd('parry',{x:q.x,y:q.y,vol:0.6});}   // full charge: ting
+  if(k>=Z.r&&k<Z.q){C.tip.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1);for(let i=0;i<3;i++){const an=rnd(0,6.283),d=rnd(40,80),dh=rnd(-1.5,1.5);   // motes pulled into the tip
+    PARTS.push({x:q.x+Math.cos(an)*d,y:q.y+Math.sin(an)*d,h:q.h+dh,vx:-Math.cos(an)*d*5,vy:-Math.sin(an)*d*5,vh:-dh*5,life:0.2,max:0.2,col:i?'#8ff0ff':'#ffffff',size:rnd(1.6,2.6),g:0,drag:0});}}}
+const _fwQ2=new THREE.Quaternion();
+// Beat-3 release (js/34 frostChopImpact, user 2026-12-09: the impact must read clearly, unlike beats 1-2): a shock ring that flies forward and widens
+const FWSHK=[];
+function fw3Shock(x,y,h,a){const m=new THREE.Mesh(new THREE.RingGeometry(0.7,1,48),new THREE.MeshBasicMaterial({color:hdr('#c8faff',2.2),transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  m.position.set(tx(x),GY(x,y)+h,tz(y));m.lookAt(tx(x+Math.cos(a)*100),GY(x,y)+h,tz(y+Math.sin(a)*100));m.scale.setScalar(0.3);scene.add(m);FWSHK.push({m,t:0,a,x0:m.position.x,z0:m.position.z});}
+function fw3ShockTick(dt){for(let i=FWSHK.length-1;i>=0;i--){const S=FWSHK[i];S.t+=dt;const u=S.t/0.3;if(u>=1){scene.remove(S.m);S.m.geometry.dispose();S.m.material.dispose();FWSHK.splice(i,1);continue;}
+  const e=1-Math.pow(1-u,3);S.m.scale.setScalar(0.3+2.4*e);S.m.position.x=S.x0+Math.cos(S.a)*3*e;S.m.position.z=S.z0+Math.sin(S.a)*3*e;S.m.material.opacity=0.9*(1-u);}}
 // Enhanced next swing (flags 64: Sword Guard charge / Lunge spin, user 2026-12-08): blue-white glow along the blade,
 //  a white glint runs hilt -> tip every FWE.gap s and winks at the tip, flash when it first charges
 const FWE={gap:0.8,run:0.22,y0:-0.15,y1:-2.05};
@@ -296,7 +312,7 @@ function fwSlashArcTick(dt){const V=FWALL.v,K=FWSA_K;for(let i=FWSA.length-1;i>=
     const e=1-Math.pow(1-Math.min(1,S.t/K.draw),3),t0=S.t>K.draw?Math.min(1,(S.t-K.draw)/K.life*1.2):0,P=S.m.geometry.attributes.position.array,U=S.m.geometry.attributes.uv.array,X=tx(S.x),Z=tz(S.y),Y=GY(S.x,S.y)+S.H+K.h;
     for(let j=0;j<=S.n;j++){const u=j/S.n,b=S.a+lerp(V.a0,V.a1,lerp(t0*e,e,u));const c=Math.cos(b),s=Math.sin(b);P.set([X+c*K.ri,Y,Z+s*K.ri,X+c*K.ro,Y-0.25,Z+s*K.ro],j*6);U.set([u,0,u,1],j*4);}
     S.m.geometry.attributes.position.needsUpdate=true;S.m.geometry.attributes.uv.needsUpdate=true;S.m.material.uniforms.uF.value=S.t>K.draw?1-(S.t-K.draw)/K.life:1;}}
-function fwRunTick(dt){fwSlashArcTick(dt);const V=FWALL.v;for(let i=FWRUN.length-1;i>=0;i--){const R=FWRUN[i];R.t+=dt;const s=Math.min(1,R.t/V.rise);
+function fwRunTick(dt){fwSlashArcTick(dt);fw3ShockTick(dt);const V=FWALL.v;for(let i=FWRUN.length-1;i>=0;i--){const R=FWRUN[i];R.t+=dt;const s=Math.min(1,R.t/V.rise);
   if(R.t<=V.rise+dt){const q=fwallPt(R.x,R.y,R.a,s),hh=fwallH(s);FX.flashSprite(q.x,q.y,R.H+hh*0.6,'#dff8ff',.12,1.6+hh*0.35,.05,1.2);
     burst(q.x,q.y,'#ffffff',2,160,0.3,2.2,{h:R.H+0.4,vh:[2,4+hh],g:8});burst(q.x,q.y,'#36c8d4',2,140,0.45,2.4,{h:R.H+0.6,vh:[1,3+hh],g:8,sh:4,vr:6,c2:'#1a3fa8'});}
   if(s>=V.peak&&!R.pk){R.pk=1;const q=fwallPt(R.x,R.y,R.a,V.peak);FX.flashSprite(q.x,q.y,R.H+V.hMax*0.6,'#f0fdff',.3,6,.12,1.8);burst(q.x,q.y,'#ffffff',22,380,0.6,3,{h:R.H+V.hMax*0.5,vh:[3,9],g:9,sh:4,vr:6,c2:'#2f7fd0'});FX.flashLight(q.x,q.y,V.hMax*0.6,'#9fe8ff',6,26,0.35);ring(q.x,q.y,'#cdeeff',140,0.4,R.H+0.1);if(nearMe(q.x,q.y,900))shake(0.9);}   // tallest spikes: second, bigger hit (user 2026-12-09)

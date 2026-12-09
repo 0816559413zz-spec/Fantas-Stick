@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-09 (test branch) — Frost beat 3: you raise the sword and charge it first (glow, shrinking ring, ting when full), then chop down very fast and deep with the blade tipping up near the floor; the release sends a shock ring forward with a big flash and frost spray.
 - 2026-12-09 (test branch) — Frost beat 3 hits harder: the sword glows as you raise it, the chop flashes at the blade, and a hit freezes the screen for a moment, shakes it and pushes the enemy back about 1 m.
 - 2026-12-09 — Live: the new Frost kit, Storm Aim Mode left-click laser, a smaller Hall Arena and the new snowy map Frostfang Pass (avalanches, hot springs, slippery ice, wind gusts). The castle map Iron Keep is not playable yet.
 - 2026-12-09 (test branch) — Maps round 2: Frostfang Pass and Iron Keep are bigger with more cover. Frostfang has avalanche lanes (a wall of snow sweeps through every 20 s, with a warning first) and hot springs that heal you. Iron Keep has grey stone floors, balconies above the Great Hall with boosters, spike traps, fire vents, a healing font in the chapel and secret bookcase doors.
