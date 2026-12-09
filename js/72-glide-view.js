@@ -202,7 +202,7 @@ function glTrail(o,on,fire,dt){let T=o.glTr;
   for(let i=0;i<GLTR_N;i++){const s=T.s[i],q=T.h[i*2];s.visible=!!q&&T.k>0;if(!s.visible)continue;const u=i/(GLTR_N-1),fl=fire?1+Math.sin(performance.now()/40+i*1.7)*0.18:1;
     s.position.copy(q);s.scale.setScalar((fire?1.0:0.8)*(1-u*0.7)*fl);s.material.opacity=T.k*(1-u)*(fire?0.6:0.5);}}
 // Frost Lunge body pose (sword: flgWeapon from frostFX js/34) • timeline per phase: wind-up gather -> lunge hold -> end slash whip, hit-stop, settle
-const FLP={tw:0.45,lean:0.6,crouch:0.32,endT:0.85,whip:0.55,stop:0.08,turns:2,bodyTurns:1,sw0:0.5};   // user 2026-12-09: the body spins 1 turn to the right, the sword 2 turns (faster) • sw0 = sword start angle (fwSweep, + = left)   // whip = the spin, `turns` full turns (user 2026-12-08: 2 turns, slower)
+const FLP={tw:0.45,lean:0.6,crouch:0.32,endT:1.1,whip:0.8,stop:0.08,turns:2,bodyTurns:1,sw0:0.5};   // user 2026-12-09: the body spins 1 turn to the right, the sword 2 turns (faster) • sw0 = sword start angle (fwSweep, + = left)   // whip = the spin, `turns` full turns (user 2026-12-08: 2 turns, slower)
 globalThis.FLP=FLP;
 function flgPose(o,p,F,dt,now){const P=FLP,t=now/1000;
   const ph=F?F[0]:3;if(ph!==o.flgPh){o.flgPh=ph;o.flgPT=0;}else o.flgPT=(o.flgPT||0)+dt;

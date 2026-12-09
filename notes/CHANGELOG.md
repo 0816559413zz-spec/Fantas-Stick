@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-09 (test branch) — Frost Lunge spin is a quarter second slower.
 - 2026-12-09 (test branch) — Frost Lunge spin: your body turns once to the right while the sword whirls twice around you.
 - 2026-12-09 (test branch) — Frost: basic attacks 10/10/20, waves 10/10/30. Frost Lunge throws farther, pauses a moment before pulling you in, you slide on a bit after arriving, and the spin is easier to see.
 - 2026-12-09 — Frost beat 3 is live: charge with sparks rushing into the sword, a very fast deep chop with the body following, slash smear with wind streaks, camera jolt, hit-stop and a small push back.
