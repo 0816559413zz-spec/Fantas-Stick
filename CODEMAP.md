@@ -518,11 +518,11 @@ stageMenuFx:135 _sv:146
 §147 ฉากประจำบ้าน (โผล่ตอนเลือกบ้านในหน้าสร้างตัวละคร)
 CRESTTEX:148 crestTex:149 crestBanner:157 buildHouseEnvs:165 TONE0:213 _tc:214 stageTone:215 stageScreen:228 renderStage:229 drawStageLabels:290
 
-## js/33-pyro-view.js (407) — ภาพของสายไฟ (pyroFX: ชาร์จ/พุ่ง/ดีดนิ้ว/กลายร่าง/Dragonfall/Colossus)…
+## js/33-pyro-view.js (409) — ภาพของสายไฟ (pyroFX: ชาร์จ/พุ่ง/ดีดนิ้ว/กลายร่าง/Dragonfall/Colossus)…
 §2 sync ตัวละคร/ศัตรู/ลูกเวท กับ snapshot
 localVel:3
 §11 ภาพของสายไฟ: ชาร์จลูกไฟ / ย่อตัวชาร์จพุ่ง / วงเวทพ่นไฟ / ดีดนิ้ว / กล…
-_pw:12 pyHandBall:13 pyChargePos:14 simOf:15 makeColossus:16 makeMagicCircle:69 _fsGeo:79 fireShieldFX:81 KINDLE_AIM:106 pyroFX:107 NOVAD:324 _novaGeo:324 novaDome:325 updateNovaDomes:330 frostMlCast:334 pyroNovaCharge:354 pyFire:370 pyTip:371 BLZV:374 blzOutlineMat:375 blzOutline:377 blazeLinks:382 blazeVignette:391 _kdS:398 _kdH:398 _kdD:398 _kdQ:398 _kdP:398 _kdW:398 kindleAimLate:399
+_pw:12 pyHandBall:13 pyChargePos:14 simOf:15 makeColossus:16 makeMagicCircle:69 _fsGeo:79 fireShieldFX:81 KINDLE_AIM:106 pyroFX:107 NOVAD:326 _novaGeo:326 novaDome:327 updateNovaDomes:332 frostMlCast:336 pyroNovaCharge:356 pyFire:372 pyTip:373 BLZV:376 blzOutlineMat:377 blzOutline:379 blazeLinks:384 blazeVignette:393 _kdS:400 _kdH:400 _kdD:400 _kdQ:400 _kdP:400 _kdW:400 kindleAimLate:401
 
 ## js/34-frost-view.js (422) — 
 frGuardMat:2
@@ -591,7 +591,7 @@ SWK:176 swSetup:177
 §196 เช็คการ์ดจอตอนเปิดเกม
 GPUC:199 gpuCheck:200
 
-## js/42-fire-vfx.js (393) — ไฟแบบใหม่ (2026-10-19): shader ไฟเคลื่อนไหวจริง (noise ไหล) ใช้กับลูก…
+## js/42-fire-vfx.js (407) — ไฟแบบใหม่ (2026-10-19): shader ไฟเคลื่อนไหวจริง (noise ไหล) ใช้กับลูก…
 FIRE_U:4 FIRE_GLSL:5 fireMat:27
 §62 ชิ้นงานสำเร็จรูป
 _fbGeo:63 _fbGeo2:63 makeFireBall:65 _ftGeo:73 makeFireTail:74 makeFireWall:77 FIREV:85 fireBlast:86 fireTemp:91 updateFireV:92
@@ -600,13 +600,13 @@ makeFireWings:100 poseFireWings:107
 §108 ชิ้นงานพื้น/กระแทก (รอบ Pyro 2026-10-19): พื้นแตกเป็นใย (ดำ + ไฟลุกตา…
 _crackPaths:111 _crackGeo:120 _decM:124 _crackRibbon:126 fireCrackWeb:134 _charTex:156 charTex:157 _discGeo:160 scorch:161 _fruneTex:165 fruneTex:166 fireRune:174 _rockGeo:180 _rockM:181 _rockRestProx:182 rockChunks:183 fireGeyser:192 _mv1:200 _mv2:200 fireMeteor:201
 §213 Pyro mid-range kit = code-built shader fire, orange (user 2026-12-09:…
-pyroWaveFX:216 pyroLanceFX:230 pyroLanceHit:237 PAMPV:243 pyroAmpFX:244
-§250 อากาศร้อนบิดเบี้ยว (heat haze) — Blazeform "ออร่าความร้อน" (ผู้เล่น 2…
-HZM:253 hazeMat:254 _hzPlane:264 _hzRing:265 hazeOf:267 fireBurn:272
-§281 ไฟ 3 มิติจริง (volumetric) — ผู้เล่น 2026-10-19: "ไฟดูเป็นภาพ 2D เกิน…
-NOISE3D:286 FIRE3D:295 _fvIdx:300 fireVol:301 fireVolTemp:346
-§347 ไฟ 3 มิติที่ bake จาก Blender ทั้งก้อน (วิธี 1 — ผู้เล่นเลือก 2026-10…
-FSEQ:351 fireSeqLoad:352 fireSeqReady:356 fireSeqVol:357 fireSeqAt:379 _sqA:386 _sqB:386 _sqX:386 _sqY:386 _sqZ:386 _sqM:386 fireSeqLine:387
+pyroWaveFX:217 _spShaft:233 _spHead:233 makeFireSpear:234 pyroLanceFX:244 pyroLanceHit:251 PAMPV:257 pyroAmpFX:258
+§264 อากาศร้อนบิดเบี้ยว (heat haze) — Blazeform "ออร่าความร้อน" (ผู้เล่น 2…
+HZM:267 hazeMat:268 _hzPlane:278 _hzRing:279 hazeOf:281 fireBurn:286
+§295 ไฟ 3 มิติจริง (volumetric) — ผู้เล่น 2026-10-19: "ไฟดูเป็นภาพ 2D เกิน…
+NOISE3D:300 FIRE3D:309 _fvIdx:314 fireVol:315 fireVolTemp:360
+§361 ไฟ 3 มิติที่ bake จาก Blender ทั้งก้อน (วิธี 1 — ผู้เล่นเลือก 2026-10…
+FSEQ:365 fireSeqLoad:366 fireSeqReady:370 fireSeqVol:371 fireSeqAt:393 _sqA:400 _sqB:400 _sqX:400 _sqY:400 _sqZ:400 _sqM:400 fireSeqLine:401
 
 ## js/43-frost-vfx.js (145) — 
 FROST_U:6
@@ -1155,4 +1155,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44478 lines)
+(141 files, 44494 lines)

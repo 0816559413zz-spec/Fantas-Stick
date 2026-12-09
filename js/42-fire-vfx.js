@@ -211,27 +211,41 @@ function fireMeteor(x,y,T,fromX,fromY){const gy=GY(x,y),E=new THREE.Vector3(tx(x
     LREQ.push({abs:1,x:g.position.x,y:g.position.y,z:g.position.z,col:'#ff8a3a',int:4,dist:14});});
   later(T+0.1,()=>scene.remove(sh));}
 // ---------- Pyro mid-range kit = code-built shader fire, orange (user 2026-12-09: keep the original code fire look, not the painted red files) ----------
-// fire breath: 5 fire-tail sheets fanned across ±w from the mouth (narrow hot end at the mouth), shooting out to ev.r in ev.t s like the host
-// wave front, then they lift and burn out • flames thrown across the fan, smoke at the far end, light moving out
-function pyroWaveFX(ev){const a=ev.a||0,R=(ev.r||240)*S3,W=ev.w||0.785,T=Math.max(0.1,ev.t||0.3),N=5,mx=ev.x+Math.cos(a)*10,my=ev.y+Math.sin(a)*10,mh=(ev.h||0)+1.45,gy=GY(mx,my);
-  const g=new THREE.Group(),mats=[],tails=[];g.position.set(tx(mx),gy+mh,tz(my));
-  for(let i=0;i<N;i++){const c=i===(N>>1),ai=a+(i/(N-1)*2-1)*W*0.78,t=makeFireTail({speed:c?8:6.5,heat:c?0.22:0.04,int:c?1.3:1.15,flip:1});
-    t.userData.d=new THREE.Vector3(Math.cos(ai),0,Math.sin(ai));t.userData.k=c?1:0.85+0.1*Math.random();g.add(t);mats.push(t.userData.mat);tails.push(t);}
-  const life=T+0.42,v0=new THREE.Vector3();
-  fireTemp(g,mats,life,(v,k,dt)=>{const e=Math.min(1,v.age/T),grow=1-Math.pow(1-e,2.2),out=Math.max(0,(v.age-T)/(life-T));
-    for(const t of tails){const L=Math.max(0.05,R*grow*t.userData.k),d=t.userData.d;t.position.copy(d).multiplyScalar(L);t.position.y=out*0.6;
-      v0.copy(g.position).add(t.position).add(d);t.lookAt(v0);t.scale.set((0.35+L*0.24)*(1+0.12*out),0.3+L*0.07+out*0.4,L);
-      t.userData.mat.uniforms.uDis.value=out*0.9;t.userData.mat.uniforms.uOp.value=1-out*out;}
-    if(e<1){const n=6;for(let i=0;i<n;i++){const an=a+rnd(-W,W)*0.85,sp=R*20/T*rnd(0.55,0.95);flame(mx,my,mh+rnd(-0.15,0.15),{vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-0.4,1),life:rnd(0.3,0.42),size:rnd(9,14),g:-0.8,drag:2.6});}}
-    else if(out<0.6&&Math.random()<0.6){const an=a+rnd(-W,W)*0.8,rr=R*20*rnd(0.5,1);PARTS.push({x:mx+Math.cos(an)*rr,y:my+Math.sin(an)*rr,h:mh+rnd(-0.3,0.5),vx:Math.cos(an)*40,vy:Math.sin(an)*40,vh:rnd(0.6,1.5),life:1,max:1,col:'#2a2222',size:rnd(10,15),g:-0.5,smoke:true,grow:1.4,drag:1.5});}
-    const lr=R*20*grow*0.55;LREQ.push({x:tx(mx+Math.cos(a)*lr),y:gy+mh,z:tz(my+Math.sin(a)*lr),col:'#ff7a2a',int:3.5*(1-out),dist:14});});
-  for(let i=0;i<10;i++){const an=a+rnd(-W,W),sp=rnd(300,520);PARTS.push({x:mx,y:my,h:mh,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0,3),life:rnd(0.3,0.5),max:0.5,col:i%2?'#ffd27a':'#ff8a2a',size:2.2,g:2,drag:1.2});}}
-// Searing Lance flight: a stretched shader fireball + long fire tail moving from (x,y,h) to (x2,y2,h2) over ev.t s, flames shed along the path
+// fire fan (right click): the burning left hand sweeps from the right edge to the left edge (sim angle a+W -> a-W = the
+// character's right -> left) and 7 fire-tail sheets open one after another like a hand fan, each shooting out to ev.r so the whole
+// fan is open by ~ev.t (host wave front), then they lift and burn out • flames along the sweep and out along each blade, smoke, light
+function pyroWaveFX(ev){const a=ev.a||0,R=(ev.r||240)*S3,W=(ev.w||0.785)*0.86,T=Math.max(0.1,ev.t||0.3),N=7,SW=0.1,ox=ev.x+Math.cos(a)*8,oy=ev.y+Math.sin(a)*8,oh=(ev.h||0)+1.15,gy=GY(ox,oy);
+  const g=new THREE.Group(),mats=[],tails=[];g.position.set(tx(ox),gy+oh,tz(oy));
+  for(let i=0;i<N;i++){const u=i/(N-1),ai=a+W-2*W*u,c=i===(N>>1),t=makeFireTail({speed:c?8:6.5,heat:c?0.2:0.04,int:c?1.3:1.15,flip:1});
+    t.userData.d=new THREE.Vector3(Math.cos(ai),0,Math.sin(ai));t.userData.ai=ai;t.userData.t0=u*SW;t.userData.k=0.92+0.08*Math.random();t.visible=false;g.add(t);mats.push(t.userData.mat);tails.push(t);}
+  const life=T+0.45,gT=T*0.85,v0=new THREE.Vector3();
+  fireTemp(g,mats,life,(v,k,dt)=>{const out=Math.max(0,(v.age-T-0.05)/(life-T-0.05)),sw=Math.min(1,v.age/SW),as=a+W-2*W*sw;
+    for(const t of tails){const e=(v.age-t.userData.t0)/gT;if(e<=0)continue;t.visible=true;const grow=1-Math.pow(1-Math.min(1,e),2.2),L=Math.max(0.05,R*grow*t.userData.k),d=t.userData.d;
+      t.position.copy(d).multiplyScalar(L);t.position.y=out*0.6;v0.copy(g.position).add(t.position).add(d);t.lookAt(v0);t.scale.set((0.25+L*0.15)*(1+0.15*out),0.22+L*0.05+out*0.35,L);
+      t.userData.mat.uniforms.uDis.value=out*0.9;t.userData.mat.uniforms.uOp.value=1-out*out;
+      if(e<1&&Math.random()<0.7){const sp=R*20/gT*rnd(0.55,0.95),an=t.userData.ai+rnd(-0.08,0.08);flame(ox,oy,oh+rnd(-0.1,0.1),{vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-0.3,0.8),life:rnd(0.3,0.42),size:rnd(9,13),g:-0.8,drag:2.6});}}
+    if(sw<1)for(let i=0;i<3;i++){const rr=rnd(14,40);flame(ox+Math.cos(as)*rr,oy+Math.sin(as)*rr,oh+rnd(-0.1,0.1),{vx:Math.cos(as)*120,vy:Math.sin(as)*120,vh:rnd(0,1),life:0.28,size:rnd(8,11),g:-0.5,drag:3});}   // the sweep itself
+    if(v.age>T&&out<0.6&&Math.random()<0.6){const an=a+rnd(-W,W),rr=R*20*rnd(0.5,1);PARTS.push({x:ox+Math.cos(an)*rr,y:oy+Math.sin(an)*rr,h:oh+rnd(-0.3,0.5),vx:Math.cos(an)*40,vy:Math.sin(an)*40,vh:rnd(0.6,1.5),life:1,max:1,col:'#2a2222',size:rnd(10,15),g:-0.5,smoke:true,grow:1.4,drag:1.5});}
+    const lr=R*20*Math.min(1,v.age/T)*0.55;LREQ.push({x:tx(ox+Math.cos(a)*lr),y:gy+oh,z:tz(oy+Math.sin(a)*lr),col:'#ff7a2a',int:3.5*(1-out),dist:14});});
+  for(let i=0;i<10;i++){const an=a+rnd(-W,W),sp=rnd(300,520);PARTS.push({x:ox,y:oy,h:oh,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0,3),life:rnd(0.3,0.5),max:0.5,col:i%2?'#ffd27a':'#ff8a2a',size:2.2,g:2,drag:1.2});}}
+// Searing Lance = a real spear made of fire: glowing shaft + white-hot pointed head, flames wrapped round it streaming back, glow at the tip.
+// Points along +z, centre at the middle of the shaft. Used in the hand during the wind-up (js/33) and in flight. mats = own materials (to dispose)
+const _spShaft=(()=>{const g=new THREE.CylinderGeometry(1,1,1,8,1,true);g.rotateX(Math.PI/2);g.userData.keep=true;return g;})(),_spHead=(()=>{const g=new THREE.ConeGeometry(1,1,10);g.rotateX(Math.PI/2);g.userData.keep=true;return g;})();
+function makeFireSpear(len){len=len||1.9;const g=new THREE.Group(),add=o=>new THREE.MeshBasicMaterial(Object.assign({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending},o));
+  const m1=add({color:hdr('#ff6a1a',1.5),opacity:0.9}),m2=add({color:hdr('#ffe0a0',2.2)}),m3=add({color:hdr('#fff0c0',2.4)}),m4=add({color:hdr('#ff8a2a',1.4),opacity:0.8});
+  const sh=new THREE.Mesh(_spShaft,m1);sh.scale.set(0.06,0.06,len);const co=new THREE.Mesh(_spShaft,m2);co.scale.set(0.025,0.025,len);
+  const hd=new THREE.Mesh(_spHead,m3);hd.scale.set(0.13,0.13,0.6);hd.position.z=len/2+0.3;const hg=new THREE.Mesh(_spHead,m4);hg.scale.set(0.2,0.2,0.75);hg.position.z=len/2+0.26;   // head + glow shell
+  const bl=new THREE.Mesh(_spShaft,m4);bl.scale.set(0.2,0.03,0.12);bl.position.z=len/2-0.02;   // small guard below the head
+  const fw=makeFireTail({speed:9,heat:0.18,int:1.25});fw.position.z=len/2+0.05;fw.scale.set(0.2,0.2,len*1.15);   // flames wrapped round, streaming back
+  const fw2=makeFireTail({speed:12,heat:0.4,int:1.35});fw2.position.z=len/2+0.1;fw2.scale.set(0.1,0.1,len*0.7);
+  const gl=new THREE.Sprite(glowMat('#ffb050',0.9));gl.scale.setScalar(0.9);gl.position.z=len/2+0.3;
+  g.add(sh,co,hd,hg,bl,fw,fw2,gl);g.userData.mats=[m1,m2,m3,m4,fw.userData.mat,fw2.userData.mat];g.userData.len=len;return g;}
+// Searing Lance flight: the fire spear flies point first from (x,y,h) to (x2,y2,h2) over ev.t s, a long fire tail behind it, flames shed along the path
 function pyroLanceFX(ev){const T=Math.max(0.05,ev.t||0.2),S=new THREE.Vector3(tx(ev.x),GY(ev.x,ev.y)+(ev.h||0),tz(ev.y)),E=new THREE.Vector3(tx(ev.x2),GY(ev.x2,ev.y2)+(ev.h2||0),tz(ev.y2));
-  const g=new THREE.Group(),mg=new THREE.Group(),ball=makeFireBall({flow:[0,0,-1]}),tail=makeFireTail({speed:7,heat:0.12,int:1.25}),tail2=makeFireTail({speed:9,heat:0.35,int:1.35});
-  ball.scale.set(0.3,0.3,0.75);tail.scale.set(0.3,0.3,2.6);tail2.scale.set(0.14,0.14,1.5);mg.add(ball,tail,tail2);mg.position.copy(S);g.add(mg);mg.lookAt(E);
-  fireTemp(g,[...ball.userData.mats,tail.userData.mat,tail2.userData.mat],T+0.02,(v,k,dt)=>{const e=Math.min(1,v.age/T);mg.position.lerpVectors(S,E,e);ball.userData.shell.rotation.z+=dt*9;
-    const q=simOf(mg.position);for(let i=0;i<3;i++)flame(q.x+rnd(-4,4),q.y+rnd(-4,4),q.h+rnd(-0.15,0.15),{vh:rnd(0.4,1.5),life:rnd(0.18,0.3),size:rnd(6,9),g:0,drag:3});
+  const g=new THREE.Group(),mg=new THREE.Group(),sp=makeFireSpear(2.1),tail=makeFireTail({speed:7,heat:0.05,int:1.15});
+  sp.scale.setScalar(1.15);tail.position.z=-1.1;tail.scale.set(0.22,0.22,3);mg.add(sp,tail);mg.position.copy(S);g.add(mg);mg.lookAt(E);
+  fireTemp(g,[...sp.userData.mats,tail.userData.mat],T+0.02,(v,k,dt)=>{const e=Math.min(1,v.age/T);mg.position.lerpVectors(S,E,e);
+    const q=simOf(mg.position);for(let i=0;i<2;i++)flame(q.x+rnd(-3,3),q.y+rnd(-3,3),q.h+rnd(-0.1,0.1),{vh:rnd(0.4,1.2),life:rnd(0.16,0.26),size:rnd(5,8),g:0,drag:3});
     LREQ.push({abs:1,x:mg.position.x,y:mg.position.y,z:mg.position.z,col:'#ff8a3a',int:3,dist:10});});}
 // lance hit on a foe (big=false) / at the end of the path (big=true)
 function pyroLanceHit(ev,big){const x=ev.x,y=ev.y,H=ev.h||0,a=ev.a||0,s=big?1.3:1;fireBlast(x,y,H+(big?0.6:1.1),1.3*s,0.4);
@@ -239,7 +253,7 @@ function pyroLanceHit(ev,big){const x=ev.x,y=ev.y,H=ev.h||0,a=ev.a||0,s=big?1.3:
   for(let i=0;i<8;i++){const an=a+rnd(-1.2,1.2),sp=rnd(250,480);PARTS.push({x,y,h:H+1,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(1,4),life:rnd(0.25,0.4),max:0.4,col:i%2?'#ffd27a':'#ff8a2a',size:2,g:3,drag:1.5});}
   if(big){scorch(x,y,(ev.h||0)+0.02,1.2,2);PARTS.push({x,y,h:H+0.8,vx:0,vy:0,vh:1,life:1,max:1,col:'#2a2222',size:12,g:-0.5,smoke:true,grow:1.4,drag:1.5});}
   FX.flashLight(x,y,H+1,'#ff8a3a',2.5,9,0.25);}
-// amplified burning (fire breath hit, burn x2 for ev.t s): thick orange flames licking up the body, follows the player (dummies: the hit spot)
+// amplified burning (fire fan hit, burn x2 for ev.t s): thick orange flames licking up the body, follows the player (dummies: the hit spot)
 const PAMPV=new Map();
 function pyroAmpFX(ev){const old=PAMPV.get(ev.id);if(old)old.age=old.life;const pl=!ev.e&&PM3.has(ev.id),x0=ev.x,y0=ev.y,h0=ev.h||0,T=ev.t||3;
   fireTemp(new THREE.Group(),[],T,(v,k,dt)=>{let x=x0,y=y0,h=h0;const o=pl&&PM3.get(ev.id);if(pl){if(!o||!o.g.visible){v.age=v.life;return;}const q=simOf(o.g.position);x=q.x;y=q.y;h=q.h;}

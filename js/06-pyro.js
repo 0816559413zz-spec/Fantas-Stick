@@ -3,7 +3,7 @@
 const PYV=PATHS[0].v={sparkDmg:8,sparkCd:0.3,sparkN:2,waveR:240,waveA:0.785,waveT:0.3,waveDmg:10,waveCd:2,ampT:3,ampX:2,chargeT:1.6,ballDmg:20,ballCd:0.5,
   dashT:4,dashD0:150,dashD1:950,dashSp:2000,dashCd:3,pathT:3,pathW:15,pathDps:8};
 PATHS[0].vn={sparkDmg:'ลูกไฟ • ดาเมจ',sparkN:'ลูกไฟ • โดนกี่ลูกได้ Burning',sparkCd:'ลูกไฟ • เว้นยิง (วิ)',
-  waveR:'พ่นไฟ • ระยะ',waveA:'พ่นไฟ • ครึ่งมุมพัด (rad)',waveT:'พ่นไฟ • ไฟวิ่งถึงปลาย (วิ)',waveDmg:'พ่นไฟ • ดาเมจ',waveCd:'พ่นไฟ • คูลดาวน์ (วิ, ใช้เมื่อปิด Dash กลาง)',ampT:'ไฟแรง • นาน (วิ)',ampX:'ไฟแรง • เผาแรง (เท่า)',
+  waveR:'พัดไฟ • ระยะ',waveA:'พัดไฟ • ครึ่งมุมพัด (rad)',waveT:'พัดไฟ • ไฟวิ่งถึงปลาย (วิ)',waveDmg:'พัดไฟ • ดาเมจ',waveCd:'พัดไฟ • คูลดาวน์ (วิ, ใช้เมื่อปิด Dash กลาง)',ampT:'ไฟแรง • นาน (วิ)',ampX:'ไฟแรง • เผาแรง (เท่า)',
   chargeT:'ลูกไฟชาร์จ • เวลาชาร์จ (วิ)',ballDmg:'ลูกไฟชาร์จ • ดาเมจ',ballCd:'ลูกไฟชาร์จ • เว้นยิง (วิ)',
   dashT:'พุ่ง • ชาร์จนานสุด (วิ)',dashD0:'พุ่ง • ระยะต่ำสุด',dashD1:'พุ่ง • ระยะเพิ่มเมื่อชาร์จเต็ม',dashSp:'พุ่ง • ความเร็ว',dashCd:'พุ่ง • คูลดาวน์ (วิ)',pathT:'ทางไฟ • อยู่นาน (วิ)',pathW:'ทางไฟ • ความกว้าง',pathDps:'ทางไฟ • ดาเมจ/วิ'};
 SPELLS.pyroball={id:'pyroball',hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');addBurn(t,1,pr.owner);}};
@@ -18,7 +18,7 @@ function pyroBigBoom(pr){
 function pyroBall(p){shoot(p,'pfire',{sp:'pyroball',dmg:PYV.ballDmg,hand:1});}   // 2026-11-14: 12→20, charge 1.9→1.6 s
 // ---------- Pyro mid-range kit (user 2026-12-09, notes/pyro-tdm.md) ----------
 // left = one fire shot (old numbers: 8 dmg, every 0.3 s, hold = auto fire, 2 hits on one foe = +1 Burning, ~20 m) with aim help round 2
-// right = fire breath (no charge): a big fire fan from the mouth, runs out to waveR (12 m) in waveT s, half-angle waveA (45 deg); each foe
+// right = fire fan (no charge): the burning hand sweeps a big fan of fire, runs out to waveR (12 m) in waveT s, half-angle waveA (45 deg); each foe
 //  the fire reaches (in sight) takes waveDmg +1 Burning and burns x ampX for ampT s • cooldown = the shared Dash cooldown (user) • no ragdoll
 // Spark aim help (user 2026-12-08: easier but not a cheat; round 2 same day: "less aiming, not hard, not easy"): at the shot, take the
 //  foe nearest the crosshair line, only if the line passes within SPKA.cone (capped at SPKA.off units) + its body of it, in range and in
@@ -45,9 +45,9 @@ function sparkHome(pr,dt){const tx=pr.shx,ty=pr.shy;if(Math.hypot(tx-pr.x,ty-pr.
   const na=a+clamp(df,-SPKA.turn*dt,SPKA.turn*dt);pr.vx=Math.cos(na)*sp;pr.vy=Math.sin(na)*sp;
   const dist=Math.max(30,Math.hypot(tx-pr.x,ty-pr.y)),want=clamp((pr.shh-pr.h)/(dist/sp),-sp/5,sp/5);pr.vh+=clamp(want-pr.vh,-SPKA.vturn*dt*sp/20,SPKA.vturn*dt*sp/20);}
 function pyroSpark(p){const pr=shoot(p,'spark',{sp:'b_pyro',dmg:PYV.sparkDmg,hand:1});sparkPick(p,pr);return pr;}
-function pyroTdmReset(p){p.chg=0;p.pfCd=0;p.slW=0;}   // respawn / match start: no breath cooldown or lance wind-up carried over
+function pyroTdmReset(p){p.chg=0;p.pfCd=0;p.slW=0;}   // respawn / match start: no fan cooldown or lance wind-up carried over
 function pyroWaveCd(){return typeof DASH2!=='undefined'&&DASH2.on?DASH2.cd:PYV.waveCd;}   // right click cooldown = the Dash cooldown (user 2026-12-09)
-// fire breath: starts at once (no charge); the fire front runs out to waveR in waveT s (G.pwaves, ticked in updateFirePaths)
+// fire fan: starts at once (no charge); the fire front runs out to waveR in waveT s (G.pwaves, ticked in updateFirePaths)
 function pyroWave(p){const V=PYV,z=p.z||0,a=p.ang;p.pfCd=pyroWaveCd();
   (G.pwaves||(G.pwaves=[])).push({owner:p.id,team:p.team,x:p.x,y:p.y,z,a,t:0,hit:new Set()});
   emit({k:'efx',z:'pfan',x:Math.round(p.x),y:Math.round(p.y),h:Math.round(z*10)/10,a:Math.round(a*100)/100,r:V.waveR,w:V.waveA,t:V.waveT,id:p.id});}
@@ -66,7 +66,7 @@ function pyroBasic(p,inp,dt,setCd){
   if(p.pfCd>0)p.pfCd-=dt;
   if(p.dfall){if(p.dfall.ph===2&&inp.fire&&!prev)dragonfallDive(p);p.chg=0;return;}
   if(p.snapT>0||p.stun>0||p.frz>0||p.slW>0){p.chg=0;return;}
-  // fire breath: right click, no charge (held = goes again when the cooldown ends)
+  // fire fan: right click, no charge (held = goes again when the cooldown ends)
   if(inp.sh&&!(p.pfCd>0)&&!(p.kindle>0)){pyroWave(p);setCd('basic',Math.max(p.cd.basic,0.25));return;}
   if(inp.fire&&!prev){
     // Kindle: คลิก = ลูกไฟชาร์จเต็มทันที
