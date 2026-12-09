@@ -1066,6 +1066,7 @@ function syncPlayers(P,mode,now,dt){
     else o.ring.visible=false;
     o.tip.scale.setScalar(0.3+0.08*Math.sin(now/120)+(o.castT>0?0.4:0));
     const pz=o.zs;
+    foeOutline(o,p.al!==false&&!isMe&&(teamOn()?!!myP&&p.tm!==myP.tm:FOE_ALL.has(VIEW.cur&&VIEW.cur.mode)));   // red rim on the other side (user 2026-12-09)
     pyroFX(o,p,pz,now,dt);
     stormFX(o,p,pz,now,dt);
     waterHealFX(o,p,pz,now);
@@ -1556,3 +1557,29 @@ function drawCrosshair(){
     cx.fillStyle=HG2;cx.fillText(t,SW/2,SH/2+55);
   }
 }
+
+// ---------- red rim on opponents (user 2026-12-09: hard to tell who is on the other team) ----------
+// inverted-hull shell like blzOutline (js/33); team modes = other team, ffa / duel / br = everyone but me
+const FOE_ALL=new Set(['ffa','duel','br']);
+const foeOlMat=new THREE.MeshBasicMaterial({color:'#ff1010',side:THREE.DoubleSide,depthWrite:false});foeOlMat.userData.keep=true;
+// shell pushed .3 m away from the camera (the body wins in front) and spread on screen away from the body centre (uniform foeC) by a
+// fixed width: the whole silhouette gets a thick rim, thin cloak sheets included (normal-based shells missed them). One material copy per
+// character (same program) carries its centre; cloth sheets (js/49, world space) use it too.
+function foeOlPatch(sh,m){sh.uniforms.foeC={value:m.userData.c};sh.vertexShader='#define FOE_OL_W .013\nuniform vec3 foeC;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+
+  'mvPosition.xyz+=normalize(mvPosition.xyz)*.3;gl_Position=projectionMatrix*mvPosition;'+
+  '{vec4 c=projectionMatrix*viewMatrix*vec4(foeC,1.);float asp=projectionMatrix[1][1]/projectionMatrix[0][0];'+
+  'vec2 d=gl_Position.xy/gl_Position.w-c.xy/c.w;d.x*=asp;float l=length(d);if(l>1e-5){d/=l;d.x/=asp;gl_Position.xy+=d*FOE_OL_W*gl_Position.w;}}');}
+function foeOlMake(){const m=foeOlMat.clone();m.userData.keep=true;m.userData.c=new THREE.Vector3();m.onBeforeCompile=sh=>foeOlPatch(sh,m);m.customProgramCacheKey=()=>'foeOl';return m;}
+foeOlMat.userData.c=new THREE.Vector3();foeOlMat.onBeforeCompile=sh=>foeOlPatch(sh,foeOlMat);foeOlMat.customProgramCacheKey=()=>'foeOl';   // warm-up copy (js/51)
+function foeOutline(o,on){
+  if(!on&&!o.foeOut&&!o.foeCl)return;
+  const M=o.foeM||(o.foeM=foeOlMake());o.g.getWorldPosition(M.userData.c);M.userData.c.y+=1;
+  if(o.foeOut&&o.foeOutM!==(o.fileModel||null)){for(const {c} of o.foeOut)c.parent&&c.parent.remove(c);o.foeOut=null;}   // file model arrived: rebuild on it
+  if(on&&!o.foeOut&&(o.fileModel||o.b)){const hulls=[],mt=m=>m.material&&!Array.isArray(m.material)?m.material:null;   // whole body (model + robe pieces on o.g), no fx: skip see-through / basic / shader materials
+    o.g.traverse(m=>{const u=m.userData,t=mt(m);if(m.isMesh&&m.visible&&t&&!t.transparent&&t.type!=='MeshBasicMaterial'&&t.type!=='ShaderMaterial'&&!u.natOutline&&!u.blzOut&&!u.onfOut&&!u.smkOut&&!u.foeOut)hulls.push(m);});
+    o.foeOut=hulls.map(m=>{const c=m.isSkinnedMesh?new THREE.SkinnedMesh(m.geometry,M):new THREE.Mesh(m.geometry,M);if(m.isSkinnedMesh)c.bind(m.skeleton,m.bindMatrix);c.userData.foeOut=true;c.renderOrder=996;m.parent.add(c);return {m,c};});
+    o.foeOutM=o.fileModel||null;}
+  for(const {m,c} of o.foeOut||[]){c.visible=on&&m.visible;c.position.copy(m.position);c.quaternion.copy(m.quaternion);c.scale.copy(m.scale);}
+  const C=o.cloth;   // cloak = world-space cloth sheets (js/49), not in the model: shell them too
+  if(on&&C&&C.mo&&!o.foeCl)o.foeCl=[C.mo,C.mi].filter(Boolean).map(m=>{const c=new THREE.Mesh(m.geometry,M);c.frustumCulled=false;c.userData.foeOut=true;c.renderOrder=996;scene.add(c);return {m,c};});
+  for(const {m,c} of o.foeCl||[])c.visible=on&&m.visible;}
