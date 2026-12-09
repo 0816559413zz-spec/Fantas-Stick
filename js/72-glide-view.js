@@ -72,14 +72,15 @@ function fw3ChargeView(o,p,k,ff){const W=ff?o.axe:o.sword;if(!W)return;let C=o.f
 const _fwQ2=new THREE.Quaternion();
 // Beat-3 chop smear (user 2026-12-09: heavy, anime-style): a thick ribbon swept by the real blade (30% of the blade -> a bit past the tip)
 //  during the chop (FW3.q..FW3.c), white near the edge, teal inside, the older part thinner; held a moment, then fades
-const FW3S={n:24,ext:0.5,life:0.16,mat:null};
+const FW3S={n:24,ext:1.1,life:0.24,mat:null};   // ext: wind streaks reach past the tip (user 2026-12-09: wind slash following the sword)
 function fw3SmearView(o,k,ff){const W=ff?o.axe:o.sword;if(!W)return;let S=o.fw3S;const Z=FW3,on=k>=Z.q&&k<Z.c+0.02;
   if(!S){if(!on)return;const n=FW3S.n,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*6),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(n*4),2));
     const I=[];for(let i=0;i<n-1;i++){const q=i*2;I.push(q,q+1,q+2,q+1,q+3,q+2);}g.setIndex(I);
     FW3S.mat||=new THREE.ShaderMaterial({uniforms:{uF:{value:1}},transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,blending:THREE.AdditiveBlending,
       vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-      fragmentShader:'uniform float uF;varying vec2 vU;void main(){float u=vU.x,v=vU.y;float body=smoothstep(0.0,0.35,v)*(1.0-smoothstep(0.96,1.0,v));float edge=smoothstep(0.75,0.92,v)*(1.0-smoothstep(0.97,1.0,v));'+
-        'float a=(body*0.4+edge*0.85)*smoothstep(0.0,0.5,u)*uF;if(a<0.01)discard;vec3 c=mix(vec3(0.25,0.85,0.95),vec3(1.0),edge);gl_FragColor=vec4(c*1.6,a);}'});
+      fragmentShader:'uniform float uF;varying vec2 vU;void main(){float u=vU.x,v=vU.y;float body=smoothstep(0.0,0.25,v)*(1.0-smoothstep(0.48,0.56,v));float edge=smoothstep(0.4,0.5,v)*(1.0-smoothstep(0.52,0.57,v));'+
+        'float ln=floor(v*26.0),h=fract(sin(ln*43.7)*4375.85),st=smoothstep(0.55,0.95,sin(v*163.4)*0.5+0.5)*step(h*0.55,u)*(1.0-smoothstep(0.62,1.0,u-h*0.3));'+   /* wind streaks: thin lines along the motion, random lengths */
+        'float a=(body*0.3*smoothstep(0.0,0.5,u)+edge*0.8*smoothstep(0.0,0.5,u)+st*0.75*smoothstep(0.4,0.6,v)*(1.0-smoothstep(0.85,1.0,v)))*uF;if(a<0.01)discard;vec3 c=mix(vec3(0.25,0.85,0.95),vec3(1.0),max(edge,st));gl_FragColor=vec4(c*1.6,a);}'});
     FW3S.mat.userData.keep=true;const m=new THREE.Mesh(g,FW3S.mat.clone());m.frustumCulled=false;m.renderOrder=6;scene.add(m);S=o.fw3S={m,g,pts:[],age:0};}
   if(on){if(!S.live){S.live=1;S.pts.length=0;S.age=0;}W.updateWorldMatrix(true,false);const A=_flA.set(0,-0.8,0).applyMatrix4(W.matrixWorld).clone(),B=_flA.set(0,-2.05-FW3S.ext,0).applyMatrix4(W.matrixWorld).clone();if(B.y<A.y+1.3)S.pts.push([A,B]);   /* only the lower part of the arc: no beam into the sky */if(S.pts.length>FW3S.n)S.pts.shift();}
   else if(S.live){S.age+=1/60;if(S.age>FW3S.life){S.live=0;S.pts.length=0;}}

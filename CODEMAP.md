@@ -526,12 +526,12 @@ localVel:3
 §11 ภาพของสายไฟ: ชาร์จลูกไฟ / ย่อตัวชาร์จพุ่ง / วงเวทพ่นไฟ / ดีดนิ้ว / กล…
 _pw:12 PYTEX:12 pyChargePos:13 simOf:14 makeColossus:15 makeMagicCircle:68 _fsGeo:78 fireShieldFX:80 KINDLE_AIM:105 pyroFX:106 NOVAD:315 _novaGeo:315 novaDome:316 updateNovaDomes:321 frostMlCast:325 pyroNovaCharge:345 pyFire:361 pyTip:362 BLZV:365 blzOutlineMat:366 blzOutline:368 blazeLinks:373 blazeVignette:382 _kdS:389 _kdH:389 _kdD:389 _kdQ:389 _kdP:389 _kdW:389 kindleAimLate:390
 
-## js/34-frost-view.js (427) — 
+## js/34-frost-view.js (432) — 
 frGuardMat:2
 §9 ภาพของสายน้ำแข็ง: ดาบ/ขวานน้ำแข็งที่ปลายไม้ ท่าฟัน โล่อัศวิน ไถล แช่แ…
 iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
-makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 FW3:144 fwSwing:145 FWL_N:161 fwLink:162 fwMat:165 SLIDE_POSE:168 SLIDE_LEAN:168 _slQ:170 frostSlideHead:171 _slAx:177 frostWandLink:178 frostFX:186 frostChopImpact:418
+makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 FW3:146 _io3:148 fwSwing:149 FWL_N:166 fwLink:167 fwMat:170 SLIDE_POSE:173 SLIDE_LEAN:173 _slQ:175 frostSlideHead:176 _slAx:182 frostWandLink:183 frostFX:191 frostChopImpact:423
 
 ## js/35-sync.js (1546) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
@@ -1062,8 +1062,8 @@ ARSV:10 arsReady:11 arsBuild:12 arsHzBuild:63 arsHzView:73 arsAvalView:83 ARSDOT
 ## js/72-dash-pose.js (314) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 DJS:207 _djQ:210 _djQ2:210 _djV:210 _djAx:210 djTurn:211 djOrient:212 djUnspin:215 djStyle:216 dashPose:253 _zpP:294 zapMix:295 dpApply:304
 
-## js/72-glide-view.js (374) — 
-GLVW:12 FSWB:15 _fwsV:16 FSW_GEO:17 FSW_GEOB:18 fswGeo:19 fswaveMesh:24 fswaveTick:35 _fwV:45 fswRoll:46 FWB:53 fw3ChargeView:57 _fwQ2:72 FW3S:75 fw3SmearView:76 FW3W:91 fw3Wind:92 fw3WindTick:97 FWE:103 fwEnhView:104 fwBuffView:118 PF_PITCH:136 GLP:137 _eb:139 _es:139 glideView:141 glPose:166 GLTR_N:194 glTrail:195 FLP:204 flgPose:206 FLEX:229 FLSR:232 flgSpinMesh:233 flgSpinRing:241 flgSwordAura:253 _flQ:261 _flY:261 _flD:261 _flA:261 _flS:261 flgThrownSword:262 FLGS:272 FLGS_K:272 flgEndSlash:273 flgSlashTick:275 FLGR:281 flgSwordLine:282 flgRibbon:285 flgRibbonTick:292 FDLF:299 fdLimbFx:300 flgWeapon:306 FWSL:313 fwsPose:314 FWRUN:323 FWSA:323 FWSA_K:323 fwallFx:324 fwSlashArcTick:330 fwRunTick:337 drawGlHud:345 GL_EV:348 glEfx:349 fswaveFloorMark:367 fswaveFromBlade:372
+## js/72-glide-view.js (375) — 
+GLVW:12 FSWB:15 _fwsV:16 FSW_GEO:17 FSW_GEOB:18 fswGeo:19 fswaveMesh:24 fswaveTick:35 _fwV:45 fswRoll:46 FWB:53 fw3ChargeView:57 _fwQ2:72 FW3S:75 fw3SmearView:76 FW3W:92 fw3Wind:93 fw3WindTick:98 FWE:104 fwEnhView:105 fwBuffView:119 PF_PITCH:137 GLP:138 _eb:140 _es:140 glideView:142 glPose:167 GLTR_N:195 glTrail:196 FLP:205 flgPose:207 FLEX:230 FLSR:233 flgSpinMesh:234 flgSpinRing:242 flgSwordAura:254 _flQ:262 _flY:262 _flD:262 _flA:262 _flS:262 flgThrownSword:263 FLGS:273 FLGS_K:273 flgEndSlash:274 flgSlashTick:276 FLGR:282 flgSwordLine:283 flgRibbon:286 flgRibbonTick:293 FDLF:300 fdLimbFx:301 flgWeapon:307 FWSL:314 fwsPose:315 FWRUN:324 FWSA:324 FWSA_K:324 fwallFx:325 fwSlashArcTick:331 fwRunTick:338 drawGlHud:346 GL_EV:349 glEfx:350 fswaveFloorMark:368 fswaveFromBlade:373
 
 ## js/72-loco.js (155) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
@@ -1154,4 +1154,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44457 lines)
+(141 files, 44463 lines)
