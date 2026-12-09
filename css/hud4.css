@@ -414,15 +414,17 @@
 #h4 .h4Cd:not(.cd) .fc .hg svg,#h4 .h4Cd:not(.cd) .fc .hg .fl{animation-play-state:paused}
 .h4Cd:not(.cd) .fc .hg{visibility:hidden;transition:opacity .2s,visibility 0s .2s}
 
-/* Frost Sword Guard gauge (js/66 h4Guard, user 2026-12-10: minimal curved arc under the crosshair) */
-#h4Guard{position:fixed;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);pointer-events:none;z-index:5;opacity:0;transition:opacity .18s}
+/* Frost Sword Guard gauge (js/66 h4Guard, user 2026-12-10: minimal white/grey arc under the crosshair) */
+#h4Guard{position:fixed;left:50%;top:50%;width:140px;height:140px;transform:translate(-50%,-50%);pointer-events:none;z-index:5;opacity:0;transition:opacity .18s}
 #h4Guard.on{opacity:1}
 #h4Guard svg{width:100%;height:100%;overflow:visible}
 #h4Guard path{fill:none;stroke-linecap:round}
-#h4Guard .bg{stroke:rgba(0,0,0,.35);stroke-width:4}
-#h4Guard .fl{stroke:#cdf2ff;stroke-width:2.5;transition:stroke-dasharray .1s;filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}
-#h4Guard .tk{stroke:rgba(10,30,50,.85);stroke-width:1.5}
-#h4Guard.enh .fl{stroke:#fff;animation:h4GEnh .6s ease-in-out infinite alternate}
-@keyframes h4GEnh{from{filter:drop-shadow(0 0 2px #6fe0ff)}to{filter:drop-shadow(0 0 6px #9ff0ff)}}
-#h4Guard.brk .bg{animation:h4GBrk .35s ease-out}
-@keyframes h4GBrk{0%{stroke:#fff;stroke-width:7}100%{stroke:rgba(0,0,0,.35);stroke-width:4}}
+#h4Guard .ol{stroke:rgba(0,0,0,.28);stroke-width:5.5}
+#h4Guard .bg{stroke:rgba(120,126,132,.45);stroke-width:2.5}
+#h4Guard .fl{stroke:#fff;stroke-width:2.5;transition:stroke-dasharray .12s}
+#h4Guard .pm{stroke:#fff;stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 1px rgba(0,0,0,.7));transition:stroke .2s}
+#h4Guard .pm.off{stroke:rgba(110,116,122,.7)}
+#h4Guard.enh .fl{animation:h4GEnh .6s ease-in-out infinite alternate}
+@keyframes h4GEnh{from{filter:drop-shadow(0 0 1px #fff)}to{filter:drop-shadow(0 0 5px #fff)}}
+#h4Guard.brk .ol{animation:h4GBrk .35s ease-out}
+@keyframes h4GBrk{0%{stroke:rgba(255,255,255,.9);stroke-width:9}100%{stroke:rgba(0,0,0,.28);stroke-width:5.5}}

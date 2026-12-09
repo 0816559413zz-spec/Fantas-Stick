@@ -903,16 +903,16 @@ BKICO:376 buffShow:380
 §399 จอมืดตอนเริ่มแมตช์ (ผู้ใช้ 2026-10-23: กระตุกตอนเริ่มแมตช์แรก)
 BRIEF_PIC:403 gameCover:404
 
-## js/66-hud4.js (253) — HUD รอบ 4 (ผู้ใช้ 2026-10-23, designs/hud-full-mock.html)
-H4E:5 H4:15 h4God:16 h4Pal:17 hud4Col:19 h4Parts:21 h4AuBits:26 h4Key:41 h4Ico:42 h4Build:43 h4Set:73 hud4Draw:74 h4Heat:133 H4G:139 h4Guard:140 h4Ammo:146 h4Shield:150
-§155 ไพ่สกิล: นาฬิกาทราย / ท่าใช้ / สลับตำแหน่ง
-h4Glass:157 h4Bits:163 h4Re:167 h4Fx:168 h4CardUse:170 h4GlassOut:174 h4Place:178 h4OrdKey:181 h4OrdLoad:182 h4Swap:185 h4Pick:188 h4AltKey:190 h4CardWire:194
-§205 ไพ่อัลติ
-H4SH:207 h4UltCard:209 h4UltUse:214 hud4Frame:216 hud4Hide:217
-§218 ไพ่อัลติกลางจอ (ผู้ใช้ 2026-11-01)
-h4UltX:221
-§228 รูปตัวละครเรา (FFA / TDM แทนแผนที่ย่อ)
-H4PF:230 h4PfMode:231 h4PfAvatar:233 h4Portrait:235 h4PfRead:246 h4MapBox:253
+## js/66-hud4.js (254) — HUD รอบ 4 (ผู้ใช้ 2026-10-23, designs/hud-full-mock.html)
+H4E:5 H4:15 h4God:16 h4Pal:17 hud4Col:19 h4Parts:21 h4AuBits:26 h4Key:41 h4Ico:42 h4Build:43 h4Set:73 hud4Draw:74 h4Heat:133 H4G:139 h4Guard:140 h4Ammo:147 h4Shield:151
+§156 ไพ่สกิล: นาฬิกาทราย / ท่าใช้ / สลับตำแหน่ง
+h4Glass:158 h4Bits:164 h4Re:168 h4Fx:169 h4CardUse:171 h4GlassOut:175 h4Place:179 h4OrdKey:182 h4OrdLoad:183 h4Swap:186 h4Pick:189 h4AltKey:191 h4CardWire:195
+§206 ไพ่อัลติ
+H4SH:208 h4UltCard:210 h4UltUse:215 hud4Frame:217 hud4Hide:218
+§219 ไพ่อัลติกลางจอ (ผู้ใช้ 2026-11-01)
+h4UltX:222
+§229 รูปตัวละครเรา (FFA / TDM แทนแผนที่ย่อ)
+H4PF:231 h4PfMode:232 h4PfAvatar:234 h4Portrait:236 h4PfRead:247 h4MapBox:254
 
 ## js/66-hudlay.js (35) — HUD layout (HUD Editor, user 2026-11-24)
 HUDL_DEF:5 HUDL:11 HL0:12 hlGet:13 hudHs:14 hlSet:16 hlJson:20 hlApplyDom:22 hlBegin:26 hlEnd:28 hlBox:30 HL_DEMO_FEED:31
@@ -1154,4 +1154,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44549 lines)
+(141 files, 44550 lines)

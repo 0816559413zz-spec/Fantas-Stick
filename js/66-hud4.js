@@ -133,16 +133,17 @@ function hud4Draw(me,v){
 function h4Heat(me){const on=me.wh!==undefined&&me.al;let A=document.getElementById('h4Heat');
   if(on&&!A){A=document.body.appendChild(Object.assign(document.createElement('div'),{id:'h4Heat'}));A.innerHTML='<b></b>';}
   if(A){A.style.display=on?'':'none';if(on&&A._v!==me.wh){A._v=me.wh;const lk=me.wh>=1000,h=lk?100:me.wh;A.classList.toggle('lk',lk);A.firstChild.style.width=h+'%';A.classList.toggle('hot',h>70);}}}
-// Frost Sword Guard gauge (user 2026-12-10: minimal, one joined bar, curved): a thin arc under the crosshair while guarding (stays
-//  H4G.hold s after) • fill = guard left (only hits lower it) • 2 small ticks split it in FROST_GUARD.phases parts • a part emptied = the
-//  arc flashes • enhanced next swing ready = the arc glows
+// Frost Sword Guard gauge (user 2026-12-10: minimal, one joined bar, curved, longer, white/grey): an arc under the crosshair while
+//  guarding (stays H4G.hold s after) • white fill = guard left (only hits lower it), grey track • phase marks = short notches just
+//  outside the arc, white while that phase is still full, grey once broken • a phase emptied = the arc flashes • enhanced swing ready = soft white glow
 const H4G={hold:1.2};
 function h4Guard(me){const fr=me.fr,frost=!!fr&&me.al&&getKit(me.id).path===1,on=frost&&me.sh;let A=document.getElementById('h4Guard');
   if(!A){if(!frost)return;A=document.body.appendChild(Object.assign(document.createElement('div'),{id:'h4Guard'}));
-    A.innerHTML='<svg viewBox="0 0 120 120"><path class="bg" d="M24.8 89.6 A46 46 0 0 0 95.2 89.6" pathLength="100"/><path class="fl" d="M24.8 89.6 A46 46 0 0 0 95.2 89.6" pathLength="100"/><line class="tk" x1="48.0" y1="100.2" x2="45.7" y2="107.9"/><line class="tk" x1="72.0" y1="100.2" x2="74.3" y2="107.9"/></svg>';A._t=0;A._se=-1;A._seg=FROST_GUARD.phases;A._fl=A.querySelector('.fl');}
+    A.innerHTML='<svg viewBox="0 0 140 140"><path class="ol" d="M17.8 84.0 A54 54 0 0 0 122.2 84.0"/><path class="bg" d="M17.8 84.0 A54 54 0 0 0 122.2 84.0" pathLength="100"/><path class="fl" d="M17.8 84.0 A54 54 0 0 0 122.2 84.0" pathLength="100"/><line class="pm" data-k="1" x1="45.5" y1="122.6" x2="43.4" y2="127.1"/><line class="pm" data-k="2" x1="94.5" y1="122.6" x2="96.6" y2="127.1"/></svg>';A._t=0;A._se=-1;A._seg=FROST_GUARD.phases;A._fl=A.querySelector('.fl');A._pm=[...A.querySelectorAll('.pm')];}
   const now=performance.now();if(on)A._t=now;const show=frost&&(on||now-A._t<H4G.hold*1000);A.classList.toggle('on',show);if(!frost)return;
   const se=Math.max(0,Math.min(100,me.se||0)),per=100/FROST_GUARD.phases;A.classList.toggle('enh',!!(fr[3]&64));
-  if(A._se!==se){A._se=se;A._fl.style.strokeDasharray=se.toFixed(1)+' 100';const seg=Math.ceil(se/per-1e-3);if(seg<A._seg)h4Re(A,'brk');A._seg=seg;}}
+  if(A._se!==se){A._se=se;A._fl.style.strokeDasharray=se.toFixed(1)+' 100';const seg=Math.ceil(se/per-1e-3);
+    A._pm.forEach(m=>m.classList.toggle('off',se<+m.dataset.k*per-0.5));if(seg<A._seg)h4Re(A,'brk');A._seg=seg;}}
 function h4Ammo(me){h4Heat(me);h4Guard(me);const ek=me.ek,on=ek!==undefined&&me.al;let A=document.getElementById('h4Ammo');
   if(on&&!A){A=document.body.appendChild(Object.assign(document.createElement('div'),{id:'h4Ammo'}));A.innerHTML='<i></i>'.repeat(EROCK.max);}
   if(A){A.style.display=on?'':'none';if(on&&A._ek!==ek){A._ek=ek;const k=A.children;for(let i=0;i<k.length;i++){const f=clamp(ek-i,0,1);k[i].style.opacity=f>=1?'0.95':(0.15+0.35*f).toFixed(2);k[i].style.transform=f>=1?'':'scale('+(0.6+0.4*f).toFixed(2)+')';}}}}
