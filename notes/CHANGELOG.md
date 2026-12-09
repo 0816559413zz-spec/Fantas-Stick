@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — Frost guard gauge: slim curved bar right of the crosshair, with 3 small diamonds for the phases.
 - 2026-12-10 (test branch) — Frost guard gauge moved above the crosshair, thinner, black phase dividers.
 - 2026-12-10 (test branch) — Frost guard gauge: longer white arc, clearer phase marks.
 - 2026-12-10 (test branch) — Frost guard gauge: a thin curved line under the crosshair.
