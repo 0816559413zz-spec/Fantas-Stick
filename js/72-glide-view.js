@@ -79,12 +79,14 @@ function fwSlamPose(o,p,dt){const q=fwSlamPh(o);if(!q)return;const S=q[0],u=q[1]
 // Plunge ice floor (user 2026-12-10: Permafrost ice look, same colours as the other frost floors), two layers like the damage:
 //  inner disc (r = ri, full damage) deeper blue + solid with a bright line on its border; outer ring (to r, half damage) paler and more see-through;
 //  clumps of 3-5 spikes round the edge instead of single points. Everything rides js/19 makeIceFloor / updateIceFloors (fade + spike scale).
-const FPI={life:1.3,out:0.5,inn:0.85,edge:0.85,n:8};
+const FPI={life:1.3,out:0.5,inn:0.9,edge:0.85,n:8};
 function fwPlungeIce(x,y,r,ri){const v=makeIceFloor(x,y,r,FPI.life,1);ri=ri||r*0.5;
   if(v.mats[0])v.mats[0][1]=FPI.out;if(v.mats[2])v.mats[2][1]=FPI.edge;for(const s of v.spikes){const u=s.userData;if(u){u.hh=0.0001;u.rr=0.0001;}}   // Permafrost single spikes off
-  const im=iceFloorMat(FPI.inn);im.color.set('#5f9fd4');im.emissive.set('#1d5c98');im.emissiveIntensity=0.22;im.roughness=0.55;
-  const inn=new THREE.Mesh(_iceDisc,im);inn.scale.setScalar(ri*S3);inn.position.y=0.01;v.g.add(inn);v.mats.push([im,FPI.inn]);
-  const lm=new THREE.MeshBasicMaterial({color:hdr('#bff4ff',1.2),transparent:true,opacity:0.8,blending:THREE.AdditiveBlending,depthWrite:false}),ln=new THREE.Mesh(_iceEdge,lm);ln.scale.setScalar(ri*S3);ln.position.y=0.02;v.g.add(ln);v.mats.push([lm,0.8]);
+  FPI.tex||=(()=>{const t=texCanvas(256,256,(g,W,H)=>{const G=g.createRadialGradient(W/2,H/2,0,W/2,H/2,W/2);G.addColorStop(0,'#fff');G.addColorStop(0.55,'#fff');G.addColorStop(0.8,'#bbb');G.addColorStop(1,'#000');g.fillStyle=G;g.fillRect(0,0,W,H);   /* soft edge: inner ice melts into the outer ring */
+    for(let i=0;i<260;i++){const a=Math.random()*6.283,d=W*0.5*Math.sqrt(Math.random())*0.9,x=W/2+Math.cos(a)*d,y=H/2+Math.sin(a)*d;g.fillStyle='rgba(0,0,0,'+(0.05+Math.random()*0.12)+')';g.beginPath();g.arc(x,y,2+Math.random()*7,0,6.283);g.fill();}},false);t.userData={keep:true};return t;})();   /* frosty mottling */
+  const im=iceFloorMat(FPI.inn);im.alphaMap=FPI.tex;im.color.set('#5f9fd4');im.emissive.set('#1d5c98');im.emissiveIntensity=0.22;im.roughness=0.55;
+  const inn=new THREE.Mesh(_iceDisc,im);inn.scale.setScalar(ri*S3*1.18);inn.position.y=0.01;v.g.add(inn);v.mats.push([im,FPI.inn]);
+  const lm=new THREE.MeshBasicMaterial({color:hdr('#bff4ff',1.2),transparent:true,opacity:0.22,blending:THREE.AdditiveBlending,depthWrite:false}),ln=new THREE.Mesh(_iceEdge,lm);ln.scale.setScalar(ri*S3);ln.position.y=0.02;v.g.add(ln);v.mats.push([lm,0.22]);
   for(const c of v.g.children)if(!c.isInstancedMesh)c.renderOrder=-3;   // floor first: drawn after the (fading) characters it washed them out
   const sm=iceMat(0.92);v.mats.push([sm,0.92]);const R=r*S3;
   for(let i=0;i<FPI.n;i++){const an=i/FPI.n*6.283+rnd(-0.2,0.2),k=3+((Math.random()*3)|0);   // a clump of spikes leaning out, one tall + smaller ones round it
