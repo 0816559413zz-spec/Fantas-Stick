@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — Frost: guard refills slower (4 HP/s) and sword swings are a bit slower (0.61 s, 1.4 s after the 3rd).
 - 2026-12-10 (test branch) — Frost: sword guard now absorbs up to 150 damage.
 - 2026-12-10 — Frost update live: new card icons, guard gauge with crystals, enhanced swing after guarding, stronger sword swings (v169).
 - 2026-12-10 (test branch) — Frost: guard-enhanced swing can come at most once every 6 s; crystals show the cooldown.

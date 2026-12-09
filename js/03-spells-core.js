@@ -4,7 +4,7 @@ const SHIELD_OFF=true;
 const REGEN={wait:5,rate:15};
 // Frost right-click Sword Guard (user 2026-11-23): only class with a guard. Front half-circle, blocks `block` of each hit
 // into a guard worth `hp` damage (shieldE 0..100 = guard HP %), slow walk, can still attack. No time drain.
-const FROST_GUARD={block:0.7,hp:150,phases:3,cd:6};   // cd: shared seconds between guard-phase enhances (user 2026-12-10, no spam)
+const FROST_GUARD={block:0.7,hp:150,phases:3,cd:6,reg:4};   // reg: guard HP/s refill when not blocking (user 2026-12-10, was ~6)   // cd: shared seconds between guard-phase enhances (user 2026-12-10, no spam)
    // block 70% from the front (user 2026-12-08, was 60%) • blocking `enh` damage in one guard = next swing is a big wave (js/04 p.frEnh)
 const FROST_SWAP_T=1.3;   // Frost sword<->wand swap animation length (user 2026-11-25): host locks attacks/skills/dodge this long, js/34 plays the 3 beats
 const shieldAllowed=p=>!SHIELD_OFF||p.pathIdx===1;   // shields are off except Frost Sword Guard (user 2026-12-03: Light shield removed too)
