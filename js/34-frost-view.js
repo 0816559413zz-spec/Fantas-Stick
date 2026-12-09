@@ -143,7 +143,8 @@ function fwIdle(P,now,ff,seed){const bob=Math.sin(now/430+seed)*0.09,sw=Math.sin
 //  poseMirror) arm snaps from overhead to stretched forward-down, body twists so the left side leads, other arm flung back; blade drops deep (Z.dy)
 //  to th1 and tips up to th2 near the floor -> hold low (to Z.h) -> return with a delay then speeding up (ease in-out), not a floaty ease-out
 //  times in seconds of a Z.len swing: raise .12, charge till .285, chop till .32 (~2 frames, host hit .31), hold till .48, back to stance by .8 • body locked to the sword (v6 user: 'very very fast')
-const FW3={r:0.155,q:0.356,c:0.4,h:0.6,th0:-0.62,th1:1.72,th2:1.58,dy:1.65,crouch:0.38,len:0.8,
+const FW3R={enhRate:4.5};   // enhanced beat 3: raise+hold from FW3.r*.6 to FW3.q in ~.07 s (host FROSTV.enhHit .1 = chop)
+const FW3={r:0.135,q:0.44,c:0.478,h:0.652,th0:-0.62,th1:1.72,th2:1.58,dy:1.65,crouch:0.38,len:0.92,
   arm0:-3.15,arm1:-1.0,yaw0:-0.35,yaw1:0.6,lean1:0.62,oth0:[-1.3,0.5],oth1:[0.55,0.55]};   // arm = chop arm rotation.x (overhead -> stretched forward-down) • yaw + = left side forward • oth = other arm [x,z]
 const _io3=u=>u<0.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
 function fwSwing(P,c,ff,k){P.strike=false;P.dy=0;P.st=0;P.lx=null;P.snap=0;
@@ -222,12 +223,13 @@ function frostFX(o,p,pz,now,dt){
   else if(o.axe&&o.axe.scale.x!==1)o.axe.scale.setScalar(1);
   // ---- ท่า: อาวุธลอยฟันเอง + มือขวาร่ายไม้ตามจังหวะ (host ตีทันทีตอนกด / จังหวะ 3 ตีหลัง 0.32 วิ — ภาพฟันจริงอยู่ในช่วงนั้น) ----
   if(o.swN===undefined)o.swN=F[1];
-  if(F[1]!==o.swN){o.swN=F[1];o.swC=F[2];o.swLen=o.swC===2?FW3.len:ff?0.48:0.40;o.swT=o.swLen;o.fwK0=0;o.fwRawAge=0;}
+  if(F[1]!==o.swN){o.swN=F[1];o.swC=F[2]&3;o.swE=!!(F[2]&4)&&o.swC===2;o.swLen=o.swC===2?FW3.len:ff?0.48:0.40;o.swT=o.swLen;o.fwK0=0;o.fwRawAge=0;
+    if(o.swE){o.fwRawAge=FW3.r*0.6*FW3.len;o.swT=o.swLen-o.fwRawAge;}}   // enhanced (user 2026-12-10): already charged, no charge hold: raise fast then chop at once
   const SWT=o.swLen||0.40;
   if(o.swT>0){
     const hit=o.weaponContact;
     const contact=hit?.kind==='frost'&&hit.swing===o.swN&&o.swC!==2?hit:null;   // beat 3: no contact hit-stop (froze the blade mid-air at 60 deg, then lurched — user 2026-12-09 'not smooth')
-    const age=o.fwRawAge+dt;
+    const kk=o.fwRawAge/SWT,age=o.fwRawAge+dt*(o.swE&&kk<FW3.q?FW3R.enhRate:1);   // enhanced: the raise + hold plays FW3R.enhRate x faster
     o.swT=Math.max(0,SWT-weaponImpactAge(contact,age,frostContactTime(o.swC,ff),o.fwRawAge,.075,.03));   // shorter hit-stop: the .14 s default lurched hard to catch up (user wants smooth)
     o.fwRawAge=age;
   }
@@ -238,7 +240,7 @@ function frostFX(o,p,pz,now,dt){
   else if(fwOn&&o.swT>0){const k=clamp(1-o.swT/SWT,0,1);
     fwSwing(P,o.swC,ff,k);if(P.strike){o.fwSub=1;o.fwKs=[o.fwK0||0,k];}o.fwK0=k;
     if(o.swC===2&&k>=FW3.c&&o.b3Imp!==o.swN){o.b3Imp=o.swN;frostChopImpact(o,p,ff);}}
-  {const k3=fwOn&&o.swT>0&&o.swC===2?clamp(1-o.swT/SWT,0,1):-1;fw3ChargeView(o,p,k3,ff);fw3SmearView(o,k3,ff);}   // beat-3 wind-up glow (js/72)
+  {const k3=fwOn&&o.swT>0&&o.swC===2?clamp(1-o.swT/SWT,0,1):-1;fw3ChargeView(o,p,k3,ff,o.swE);fw3SmearView(o,k3,ff);}   // beat-3 wind-up glow (js/72)
   // Glacier Rend โหมดประชิด (ผู้ใช้ 2026-11-06): ไม่ชาร์จ • เอาอาวุธลงล่าง ค้างนิดเดียว (nearWind) แล้วฟันงัดขึ้น คลื่นพุ่งตอนงัด
   if(fwOn&&(flags&32)){fwChop(P,2.35,ff);P.rate=26;P.strike=false;o.fwSub=0;P.ax=-0.3;P.az=-0.1;P.tx=0.3;P.ty=0.25;}
   let ax=P.ax,az=P.az,by=P.ty,bx=P.tx;

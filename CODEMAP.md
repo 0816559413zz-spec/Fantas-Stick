@@ -55,8 +55,8 @@ ROLE_N:260 takePoison:261
 §263 ความสามารถพื้นฐาน (คลิกซ้าย) ของแต่ละสาย: สะสมสถานะตั้งต้นให้เองทุกๆ …
 PBASIC:264
 
-## js/04-frost-mech.js (170) — สายน้ำแข็ง: ประชิด/ไกล (V) • ฟันดาบ/ขวาน • ไถลน้ำแข็ง • พื้นน้ำแข็ง/ภ…
-FROSTV:3 FROST_SWING3_HIT:9 frostContactTime:10 frostShieldPitch:11 frostBoom:16 meleeHit:23 mirrorPos:34 frostGuardGain:36 frostBasic:38 frostCutTick:64 frostSlam3:74 frostSlam:83 frostDash:89 addIce:94 pfIceProj:98 updateIces:102 frostWavePitch:119 frostWaveSolid:122 updateWaves:128 _stN:146 OBS_STEP:146 groundH:147 frostSlashWave:166
+## js/04-frost-mech.js (173) — สายน้ำแข็ง: ประชิด/ไกล (V) • ฟันดาบ/ขวาน • ไถลน้ำแข็ง • พื้นน้ำแข็ง/ภ…
+FROSTV:3 FROST_SWING3_HIT:9 frostContactTime:11 frostShieldPitch:12 frostBoom:17 meleeHit:24 mirrorPos:35 frostGuardGain:39 frostBasic:41 frostCutTick:67 frostSlam3:77 frostSlam:86 frostDash:92 addIce:97 pfIceProj:101 updateIces:105 frostWavePitch:122 frostWaveSolid:125 updateWaves:131 _stN:149 OBS_STEP:149 groundH:150 frostSlashWave:169
 
 ## js/05-terrain.js (45) — พื้นสูงต่ำ (แผนที่จากไฟล์ Blender — กติกาฝั่งคนปั้นใน guides/MAP-DESI…
 TERR:5 TSTEP:6 TSLOPE:6 terrT:7 floorAt:12 terrSolid:14 terrMove:21 updateGlaciers:30
@@ -261,7 +261,7 @@ W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 ## js/10-net.js (211) — เครือข่าย (PeerJS / WebRTC)
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
-## js/11-host.js (585) — 
+## js/11-host.js (585) — ฝั่งโฮสต์: สถานะเกมทั้งหมดคำนวณที่นี่ (server-authoritative)
 G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 freshStats:11 newPlayer:18 djOk:22 emptyInput:23 frameOk:25 addPlayer:26 initHostLobby:35 lobbyMsg:42 lobbyTeam:44 broadcastLobby:45 INPN:47 hostOnData:48 hostDrop:81 hostRemove:90 validate:106 hostMapNext:122 hostStart:133 PSTAMP:160 matchReset:162 hostToLobby:163 MIDJOIN:170 modeCap:171 midJoin:172 CHATT:188 chatRelay:189 emoHost:197 resetBody:199 fmap:206 spawnPts:207 teamPts:209 spSpread:211 placeAll:212 respawn:224
 §243 ลูปหลักฝั่งโฮสต์
 hostTick:244 angDiff:261 cH:263 vR:264 updatePlayer:266 hitProp:516 damagePropsIn:523 nearUseProp:524 useProp:525
@@ -526,12 +526,12 @@ localVel:3
 §11 ภาพของสายไฟ: ชาร์จลูกไฟ / ย่อตัวชาร์จพุ่ง / วงเวทพ่นไฟ / ดีดนิ้ว / กล…
 _pw:12 PYTEX:12 pyChargePos:13 simOf:14 makeColossus:15 makeMagicCircle:68 _fsGeo:78 fireShieldFX:80 KINDLE_AIM:105 pyroFX:106 NOVAD:315 _novaGeo:315 novaDome:316 updateNovaDomes:321 frostMlCast:325 pyroNovaCharge:345 pyFire:361 pyTip:362 BLZV:365 blzOutlineMat:366 blzOutline:368 blazeLinks:373 blazeVignette:382 _kdS:389 _kdH:389 _kdD:389 _kdQ:389 _kdP:389 _kdW:389 kindleAimLate:390
 
-## js/34-frost-view.js (433) — 
+## js/34-frost-view.js (435) — 
 frGuardMat:2
 §9 ภาพของสายน้ำแข็ง: ดาบ/ขวานน้ำแข็งที่ปลายไม้ ท่าฟัน โล่อัศวิน ไถล แช่แ…
 iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
-makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 FW3:146 _io3:148 fwSwing:149 FWL_N:166 fwLink:167 fwMat:170 SLIDE_POSE:173 SLIDE_LEAN:173 _slQ:175 frostSlideHead:176 _slAx:182 frostWandLink:183 frostFX:191 frostChopImpact:424
+makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 FW3R:146 FW3:147 _io3:149 fwSwing:150 FWL_N:167 fwLink:168 fwMat:171 SLIDE_POSE:174 SLIDE_LEAN:174 _slQ:176 frostSlideHead:177 _slAx:183 frostWandLink:184 frostFX:192 frostChopImpact:426
 
 ## js/35-sync.js (1546) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
@@ -903,16 +903,16 @@ BKICO:376 buffShow:380
 §399 จอมืดตอนเริ่มแมตช์ (ผู้ใช้ 2026-10-23: กระตุกตอนเริ่มแมตช์แรก)
 BRIEF_PIC:403 gameCover:404
 
-## js/66-hud4.js (243) — HUD รอบ 4 (ผู้ใช้ 2026-10-23, designs/hud-full-mock.html)
-H4E:5 H4:15 h4God:16 h4Pal:17 hud4Col:19 h4Parts:21 h4AuBits:26 h4Key:41 h4Ico:42 h4Build:43 h4Set:73 hud4Draw:74 h4Heat:133 h4Ammo:136 h4Shield:140
-§145 ไพ่สกิล: นาฬิกาทราย / ท่าใช้ / สลับตำแหน่ง
-h4Glass:147 h4Bits:153 h4Re:157 h4Fx:158 h4CardUse:160 h4GlassOut:164 h4Place:168 h4OrdKey:171 h4OrdLoad:172 h4Swap:175 h4Pick:178 h4AltKey:180 h4CardWire:184
-§195 ไพ่อัลติ
-H4SH:197 h4UltCard:199 h4UltUse:204 hud4Frame:206 hud4Hide:207
-§208 ไพ่อัลติกลางจอ (ผู้ใช้ 2026-11-01)
-h4UltX:211
-§218 รูปตัวละครเรา (FFA / TDM แทนแผนที่ย่อ)
-H4PF:220 h4PfMode:221 h4PfAvatar:223 h4Portrait:225 h4PfRead:236 h4MapBox:243
+## js/66-hud4.js (253) — HUD รอบ 4 (ผู้ใช้ 2026-10-23, designs/hud-full-mock.html)
+H4E:5 H4:15 h4God:16 h4Pal:17 hud4Col:19 h4Parts:21 h4AuBits:26 h4Key:41 h4Ico:42 h4Build:43 h4Set:73 hud4Draw:74 h4Heat:133 H4G:138 h4Guard:139 h4Ammo:146 h4Shield:150
+§155 ไพ่สกิล: นาฬิกาทราย / ท่าใช้ / สลับตำแหน่ง
+h4Glass:157 h4Bits:163 h4Re:167 h4Fx:168 h4CardUse:170 h4GlassOut:174 h4Place:178 h4OrdKey:181 h4OrdLoad:182 h4Swap:185 h4Pick:188 h4AltKey:190 h4CardWire:194
+§205 ไพ่อัลติ
+H4SH:207 h4UltCard:209 h4UltUse:214 hud4Frame:216 hud4Hide:217
+§218 ไพ่อัลติกลางจอ (ผู้ใช้ 2026-11-01)
+h4UltX:221
+§228 รูปตัวละครเรา (FFA / TDM แทนแผนที่ย่อ)
+H4PF:230 h4PfMode:231 h4PfAvatar:233 h4Portrait:235 h4PfRead:246 h4MapBox:253
 
 ## js/66-hudlay.js (35) — HUD layout (HUD Editor, user 2026-11-24)
 HUDL_DEF:5 HUDL:11 HL0:12 hlGet:13 hudHs:14 hlSet:16 hlJson:20 hlApplyDom:22 hlBegin:26 hlEnd:28 hlBox:30 HL_DEMO_FEED:31
@@ -1062,8 +1062,8 @@ ARSV:10 arsReady:11 arsBuild:12 arsHzBuild:63 arsHzView:73 arsAvalView:83 ARSDOT
 ## js/72-dash-pose.js (314) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 DJS:207 _djQ:210 _djQ2:210 _djV:210 _djAx:210 djTurn:211 djOrient:212 djUnspin:215 djStyle:216 dashPose:253 _zpP:294 zapMix:295 dpApply:304
 
-## js/72-glide-view.js (425) — Views for js/09-glide (user 2026-12-07): Fire Dash + Permafrost flight pose and trails, F…
-GLVW:12 FSWB:15 _fwsV:16 FSW_GEO:17 FSW_GEOB:18 fswGeo:19 fswaveMesh:24 fswaveTick:35 _fwV:45 fswRoll:46 FWB:53 FSLM:58 fwSlamPh:62 fwSlamWeapon:63 fwSlamPose:65 FPI:82 fwPlungeIce:83 fw3ChargeView:104 _fwV3:118 _fwQ2:119 FW3S:122 fw3SmearView:123 FW3W:139 fw3Wind:140 fw3WindTick:145 FWE:151 fwEnhView:152 fwBuffView:166 PF_PITCH:184 GLP:185 _eb:187 _es:187 glideView:189 glPose:215 GLTR_N:243 glTrail:244 FLP:253 flgPose:255 FLEX:278 FLSR:281 flgSpinMesh:282 flgSpinRing:290 flgSwordAura:304 _flQ:312 _flY:312 _flD:312 _flA:312 _flS:312 flgThrownSword:313 FLGS:323 FLGS_K:323 flgEndSlash:324 flgSlashTick:326 FLGR:332 flgSwordLine:333 flgRibbon:336 flgRibbonTick:343 FDLF:350 fdLimbFx:351 flgWeapon:357 FWSL:364 fwsPose:365 FWRUN:374 FWSA:374 FWSA_K:374 fwallFx:375 fwSlashArcTick:381 fwRunTick:388 drawGlHud:396 GL_EV:399 glEfx:400 fswaveFloorMark:418 fswaveFromBlade:423
+## js/72-glide-view.js (433) — Views for js/09-glide (user 2026-12-07): Fire Dash + Permafrost flight pose and trails, F…
+GLVW:12 FSWB:15 _fwsV:16 FSW_GEO:17 FSW_GEOB:18 fswGeo:19 fswaveMesh:24 fswaveTick:35 _fwV:45 fswRoll:46 FWB:53 FSLM:58 fwSlamPh:62 fwSlamWeapon:63 fwSlamPose:65 FPI:82 fwPlungeIce:83 fw3ChargeView:104 _fwV3:118 _fwQ2:119 FW3S:122 fw3SmearView:123 FW3W:139 fw3Wind:140 fw3WindTick:145 FWE:151 fwEnhView:152 fwBuffView:174 PF_PITCH:192 GLP:193 _eb:195 _es:195 glideView:197 glPose:223 GLTR_N:251 glTrail:252 FLP:261 flgPose:263 FLEX:286 FLSR:289 flgSpinMesh:290 flgSpinRing:298 flgSwordAura:312 _flQ:320 _flY:320 _flD:320 _flA:320 _flS:320 flgThrownSword:321 FLGS:331 FLGS_K:331 flgEndSlash:332 flgSlashTick:334 FLGR:340 flgSwordLine:341 flgRibbon:344 flgRibbonTick:351 FDLF:358 fdLimbFx:359 flgWeapon:365 FWSL:372 fwsPose:373 FWRUN:382 FWSA:382 FWSA_K:382 fwallFx:383 fwSlashArcTick:389 fwRunTick:396 drawGlHud:404 GL_EV:407 glEfx:408 fswaveFloorMark:426 fswaveFromBlade:431
 
 ## js/72-loco.js (155) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
@@ -1154,4 +1154,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44526 lines)
+(141 files, 44549 lines)

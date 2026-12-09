@@ -1,12 +1,13 @@
 // ---------- สายน้ำแข็ง: ประชิด/ไกล (V) • ฟันดาบ/ขวาน • ไถลน้ำแข็ง • พื้นน้ำแข็ง/ภูเขาน้ำแข็ง ----------
 // ตัวเลขพื้นฐานของสายน้ำแข็งอยู่ใน FROSTV + v:{...} ของแต่ละสกิล (js/07) — ปรับได้ใน tune.html / F8
-const FROSTV=PATHS[1].v={push3:130,icicleDmg:7,icicleCd:0.4,icicleSlow:10,c1:10,c2:10,c3:20,meleeR:120,swingCd:0.46,swing3Cd:0.93,swingShCd:0.66,heal3:20,slamDmg:30,slamR:130,slamRin:65,slamOut:0.5,slamCd:0.6,slamHang:0.14,slamVz:30,slamFwd:200,
+const FROSTV=PATHS[1].v={push3:130,icicleDmg:7,icicleCd:0.4,icicleSlow:10,c1:10,c2:10,c3:20,meleeR:120,swingCd:0.46,swing3Cd:1.05,enhHit:0.1,swingShCd:0.66,heal3:20,slamDmg:30,slamR:130,slamRin:65,slamOut:0.5,slamCd:0.6,slamHang:0.14,slamVz:30,slamFwd:200,
   slideT:5,slideCd:11,slowMax:30,slowT:3,slowPath:10,ripT:1.5};
 PATHS[1].vn={icicleDmg:'แท่งน้ำแข็ง (ไกล) • ดาเมจ',icicleCd:'แท่งน้ำแข็ง • เว้นยิง (วิ)',icicleSlow:'แท่งน้ำแข็ง • สลอว์ต่อนัด (%)',c1:'ดาบ • ดาเมจจังหวะ 1',c2:'ดาบ • ดาเมจจังหวะ 2',c3:'ดาบ • ดาเมจจังหวะ 3',meleeR:'ดาบ • ระยะฟัน',
-  swingCd:'ดาบ • เว้นฟัน (วิ)',swing3Cd:'ดาบ • เว้นหลังจังหวะ 3 (วิ)',swingShCd:'ดาบ • เว้นฟันตอนยกโล่ (วิ)',heal3:'ดาบ • ฮีลจังหวะ 3',slamDmg:'กระโดดฟาดจากที่สูง • ดาเมจ',slamR:'กระโดดฟาด • รัศมี',slamRin:'กระโดดฟาด • รัศมีวงใน (ดาเมจเต็ม)',slamOut:'กระโดดฟาด • วงนอก ดาเมจคูณ',slamHang:'กระโดดฟาด • ค้างกลางอากาศ (วิ)',slamVz:'กระโดดฟาด • ความเร็วดิ่ง',slamFwd:'กระโดดฟาด • พุ่งไปหน้าตอนดิ่ง',slamCd:'กระโดดฟาด • เว้น (วิ)',
+  swingCd:'ดาบ • เว้นฟัน (วิ)',enhHit:'ดาบ • ท่าเสริมพลัง ฟันลงหลังกด (วิ)',swing3Cd:'ดาบ • เว้นหลังจังหวะ 3 (วิ)',swingShCd:'ดาบ • เว้นฟันตอนยกโล่ (วิ)',heal3:'ดาบ • ฮีลจังหวะ 3',slamDmg:'กระโดดฟาดจากที่สูง • ดาเมจ',slamR:'กระโดดฟาด • รัศมี',slamRin:'กระโดดฟาด • รัศมีวงใน (ดาเมจเต็ม)',slamOut:'กระโดดฟาด • วงนอก ดาเมจคูณ',slamHang:'กระโดดฟาด • ค้างกลางอากาศ (วิ)',slamVz:'กระโดดฟาด • ความเร็วดิ่ง',slamFwd:'กระโดดฟาด • พุ่งไปหน้าตอนดิ่ง',slamCd:'กระโดดฟาด • เว้น (วิ)',
   slideT:'ไถลน้ำแข็ง (พุ่ง) • นาน (วิ)',slideCd:'ไถลน้ำแข็ง • คูลดาวน์ (วิ)',slowMax:'สลอว์สะสมสูงสุด (%)',slowT:'สลอว์อยู่นาน (วิ)',slowPath:'ยืนบนทางน้ำแข็ง • สลอว์ (%)',ripT:'Parry • จังหวะ 3 พร้อมใช้ (วิ)'};
 SPELLS.iceboulder={id:'iceboulder',hit(pr,t){}};
-const FROST_SWING3_HIT=0.31;   // v3 2026-12-09: charge hold first, hit inside the very fast chop (view js/34 FW3) • was 0.19:   // beat-3 hit + big wave = blade 60 deg down from overhead (was 0.36: felt delayed, user 2026-12-09)
+const FROST_SWING3_HIT=0.43;   // 2026-12-10: normal beat 3 charges ~0.12 s longer (view FW3 len .92) • enhanced swing skips the charge: hit at FROSTV.enhHit
+// was 0.31   // v3 2026-12-09: charge hold first, hit inside the very fast chop (view js/34 FW3) • was 0.19:   // beat-3 hit + big wave = blade 60 deg down from overhead (was 0.36: felt delayed, user 2026-12-09)
 const frostContactTime=(combo,axe)=>combo===2?FROST_SWING3_HIT:axe?.226:.16;
 function frostShieldPitch(p){
   const i=p.inp,dist=Math.hypot(i?.ax-p.x,i?.ay-p.y);
@@ -32,11 +33,13 @@ function meleeHit(p,ox,oy,range,dmg,arc,fn,impact){
   return n;
 }
 function mirrorPos(p,s){const c=Math.cos(p.ang),sn=Math.sin(p.ang);return {x:p.x+c*30-sn*55*s,y:p.y+sn*30+c*55*s};}
-// Sword Guard charge (user 2026-12-08): blocking FROST_GUARD.enh damage in one guard = next swing is a big wave (p.frEnh, snapshot)
-function frostGuardGain(p,n){if(p.pathIdx!==1||p.frEnh||!(n>0))return;p.fgAbs=(p.fgAbs||0)+n;
-  if(p.fgAbs>=FROST_GUARD.enh){p.fgAbs=0;p.frEnh=1;emit({k:'efx',z:'fgenh',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});}}
+// Sword Guard phases (user 2026-12-10): the guard gauge (shieldE, only goes down when hit, refills when not guarding) is split in
+//  FROST_GUARD.phases parts; each time a hit empties one part the next swing is enhanced (p.frEnh, snapshot flag 64) • checked after
+//  every guard hit and every tick (projectile blocks go through js/12 without calling here)
+function frostGuardGain(p){if(p.pathIdx!==1)return;const seg=Math.ceil(p.shieldE/(100/FROST_GUARD.phases)-1e-3);
+  if(p.fgSeg!==undefined&&seg<p.fgSeg&&!p.frEnh){p.frEnh=1;emit({k:'efx',z:'fgenh',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});}p.fgSeg=seg;}
 function frostBasic(p,inp,dt,setCd){
-  if(!p.shieldOn)p.fgAbs=0;
+  frostGuardGain(p);
   if(p.cryo>0||p.grT>0||p.slam)return;
   const ff=p.ffT>0;
   if(p.fmode===1){
@@ -55,11 +58,11 @@ function frostBasic(p,inp,dt,setCd){
   const FV=FROSTF.v,D=[FROSTV.c1,FROSTV.c2,FROSTV.c3],R=FROSTV.meleeR;   // Frostforge (user 2026-12-07): own sword, faster swings + slash wave (no axe)
   const enh=!!p.frEnh;if(enh){p.frEnh=0;ci=2;}   // enhanced = jump straight to beat 3 (user 2026-12-08)
     // enhanced next attack (Sword Guard charge / Frost Lunge spin, user 2026-12-08) = big wave on this swing
-  if(ci===2){p.slam3={t:FROST_SWING3_HIT,R,dm:D[2],ff,enh};}
+  if(ci===2){p.slam3={t:enh?FROSTV.enhHit:FROST_SWING3_HIT,R,dm:D[2],ff,enh};}   // enhanced: already charged, chops at once (user 2026-12-10)
   else p.frostCut={t:frostContactTime(ci,ff),range:R,dmg:D[ci],side:ci===1?-1:1,ci,enh};
-  p.cmbN=(ci+1)%3;p.cmbT=1;p.swN=((p.swN|0)+1)%250;p.swC=ci;
+  p.cmbN=(ci+1)%3;p.cmbT=1;p.swN=((p.swN|0)+1)%250;p.swC=ci+(enh?4:0);   // +4 = enhanced (view skips the charge)
   emit({k:'efx',z:'swing',x:p.x,y:p.y,h:p.z+1.1,a:Math.round(p.ang*100)/100,c:ci,ax:0,r:R,id:p.id,m:p.mirror>0?1:0});
-  setCd('basic',(ci===2?FROSTV.swing3Cd:p.shieldOn?FROSTV.swingShCd:FROSTV.swingCd)*(ff?FV.spdK:1));
+  setCd('basic',(ci===2?FROSTV.swing3Cd-(enh?FROST_SWING3_HIT-FROSTV.enhHit:0):p.shieldOn?FROSTV.swingShCd:FROSTV.swingCd)*(ff?FV.spdK:1));
 }
 function frostCutTick(p,dt){
   const q=p.frostCut;if(!q)return;
