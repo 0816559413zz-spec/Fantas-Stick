@@ -346,6 +346,7 @@ const an=a+rnd(-1.05,1.05),rr=R*rnd(0.55,1.05);PARTS.push({x:px+Math.cos(an)*rr,
     case 'plance':{const o=PM3.get(ev.id);if(o){o.slW=0;o.slThr=0.3;}pyroLanceFX(ev);if(near)snd('whoosh',ev);break;}
     case 'plancex':pyroLanceHit(ev,false);if(near)snd('boom',{x,y,vol:0.3});break;
     case 'plancee':pyroLanceHit(ev,true);break;
+    case 'plancecut':fireBlast(x,y,(ev.h||0)+1.2,0.5,0.25);if(ev.id===NET.myId)snd('pickup',{vol:0.5});break;   // all 3 spears hit: Searing Lance cooldown -4 s
     case 'bigboom':explosionFX(x,y,Math.max(0.3,H),0.6);ring(x,y,'#ffb347',ev.r*0.7,0.35,0.15);   // Kindle ระเบิดเล็กลง (ผู้ใช้ 2026-11-11)
       for(let i=0;i<24;i++){const an=i/24*6.283;flame(x+Math.cos(an)*12,y+Math.sin(an)*12,0.15,{vx:Math.cos(an)*ev.r*3,vy:Math.sin(an)*ev.r*3,vh:rnd(1.5,4),life:0.38,size:rnd(9,13),drag:5});}
       for(let i=0;i<10;i++)flame(x+rnd(-15,15),y+rnd(-15,15),0.2,{vh:rnd(6,10),life:0.45,size:rnd(10,14),g:-1});if(near){snd('boom',ev);shake(4);}break;

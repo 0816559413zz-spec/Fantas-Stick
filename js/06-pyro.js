@@ -170,23 +170,30 @@ function dragonfallBoom(p,x,y,gh){
 //  along the crosshair (3D) up to 18 m and goes through every foe on the line: 15 dmg + burning each. In fist form this slot is the dash punch
 //  (FISTF below, shared cooldown).
 //  Stops at walls / ground. No ragdoll. Host G.plances (ticked in updateFirePaths) • efx plancew (wind-up) / plance (flight) / plancex (hit) / plancee (end)
-const LANCE=defSpell(0,{id:'searinglance',v:{wind:0.4,range:360,sp:1500,r:22,dmg:15,env:30},vn:{wind:'ท่าง้าง (วิ)',range:'ระยะ',sp:'ความเร็วหอก',r:'ความกว้างโดน (ครึ่ง)',dmg:'ดาเมจต่อคน',env:'ดาเมจใส่บ้าน/ของ'},role:'builder',n:'Searing Lance',ic:'🔱',cd:8,d:'ง้างแขน 0.4 วิ แล้วขว้างหอกเพลิงพุ่งตรงตามเป้ากลางจอ ไกล ~18 ม. ทะลุทุกคนในแนว คนละ 15 ดาเมจ ติดไฟ • ชนกำแพง/พื้น = หยุด • ร่างหมัดไฟ: ช่องนี้เป็นพุ่งต่อย (คูลดาวน์ใช้ร่วมกัน)',fx:'ทะลุศัตรูทุกคนในแนว (โดนคนละครั้ง) • ไม่ปลิว',
+const LANCE=defSpell(0,{id:'searinglance',v:{wind:0.4,range:360,sp:1500,r:22,dmg:15,env:30,n:3,spread:0.175,cut:4},vn:{n:'จำนวนหอก',spread:'หอกข้าง • มุมกาง (rad)',cut:'หอกโดนครบทุกอัน • ลดคูลดาวน์ (วิ)',wind:'ท่าง้าง (วิ)',range:'ระยะ',sp:'ความเร็วหอก',r:'ความกว้างโดน (ครึ่ง)',dmg:'ดาเมจต่อคน',env:'ดาเมจใส่บ้าน/ของ'},role:'builder',n:'Searing Lance',ic:'🔱',cd:8,d:'ง้างแขน 0.4 วิ แล้วขว้างหอกเพลิง 3 อันกางเป็นพัด (±10°) ตามเป้ากลางจอ ไกล ~18 ม. แต่ละอันทะลุทุกคนในแนว คนละ 15 ดาเมจ ติดไฟ • หอกโดนศัตรูครบทั้ง 3 อัน = คูลดาวน์ลด 4 วิ • ชนกำแพง/พื้น = หยุด • ร่างหมัดไฟ: ช่องนี้เป็นพุ่งต่อย (คูลดาวน์ใช้ร่วมกัน)',fx:'ทะลุศัตรูทุกคนในแนว (โดนคนละครั้ง) • ไม่ปลิว',
   cast(p,S){if(p.pfist>0)return pyroFistDash(p);if(p.slW>0||p.dfall||p.colos>0||p.pfW>0)return false;p.slW=S.v.wind;p.shieldOn=false;emit({k:'efx',z:'plancew',x:Math.round(p.x),y:Math.round(p.y),h:Math.round((p.z||0)*10)/10,t:S.v.wind,id:p.id});}});
 function pyroLance(p){const V=LANCE.v,a=p.ang,sh=(p.z||0)+1.6,sx=p.x+Math.cos(a)*14,sy=p.y+Math.sin(a)*14;let q=aimRay3(p,sh,V.range);
   if(!q){let best=null,bs=1e9;for(const t of foesOf(p.team)){if(t.dead||t.alive===false)continue;const dx=t.x-p.x,dy=t.y-p.y,dd=Math.hypot(dx,dy);if(dd>V.range||dd<1)continue;const da=Math.abs(angDiff(Math.atan2(dy,dx),a));if(da<0.35&&da+dd/4000<bs){bs=da+dd/4000;best=t;}}
     if(best){const dx=best.x-sx,dy=best.y-sy,dd=Math.hypot(dx,dy)||1,k=V.range/dd;q={x:sx+dx*k,y:sy+dy*k,h:sh+(cH(best)-sh)*k};}   // bots: through the nearest foe in front
     else q={x:sx+Math.cos(a)*V.range,y:sy+Math.sin(a)*V.range,h:sh-0.3};}
+  // 3 spears (user 2026-12-09): middle on the aim, the others turned ±spread round the throw point; every spear that hits a foe counts once, all n = cooldown -cut
+  const grp={n:0,need:V.n,p:p.id},q0=q;
+  for(let i=0;i<V.n;i++){const da=(i-(V.n-1)/2)*V.spread,cs=Math.cos(da),sn=Math.sin(da),ox=q0.x-sx,oy=q0.y-sy;q={x:sx+ox*cs-oy*sn,y:sy+ox*sn+oy*cs,h:q0.h};
   const c=aimClip(sx,sy,sh,{x:q.x,y:q.y},0);if(c.hit){const f=Math.hypot(c.x-sx,c.y-sy)/(Math.hypot(q.x-sx,q.y-sy)||1);q={x:c.x,y:c.y,h:sh+(q.h-sh)*f};}
   const L=Math.hypot(q.x-sx,q.y-sy,(q.h-sh)*20)||1,T=Math.max(0.05,L/V.sp);
-  (G.plances||(G.plances=[])).push({owner:p.id,team:p.team,x0:sx,y0:sy,h0:sh,x1:q.x,y1:q.y,h1:q.h,T,t:0,hit:new Set()});
-  emit({k:'efx',z:'plance',x:Math.round(sx),y:Math.round(sy),h:Math.round(sh*10)/10,x2:Math.round(q.x),y2:Math.round(q.y),h2:Math.round(q.h*10)/10,t:Math.round(T*100)/100,id:p.id});}
+  (G.plances||(G.plances=[])).push({owner:p.id,team:p.team,x0:sx,y0:sy,h0:sh,x1:q.x,y1:q.y,h1:q.h,T,t:0,hit:new Set(),grp});
+  emit({k:'efx',z:'plance',x:Math.round(sx),y:Math.round(sy),h:Math.round(sh*10)/10,x2:Math.round(q.x),y2:Math.round(q.y),h2:Math.round(q.h*10)/10,t:Math.round(T*100)/100,id:p.id});}}
+// a spear hit its first foe: when every spear of the throw has, cut the Searing Lance slot cooldown
+function pyroLanceGrp(L,p){const g=L.grp;if(!g||L.cnt)return;L.cnt=1;if(++g.n<g.need)return;
+  const i=p.kitIds?p.kitIds.indexOf('searinglance'):-1;if(i<0)return;const k=SLOTK[i];p.cd[k]=Math.max(0,(p.cd[k]||0)-LANCE.v.cut);
+  emit({k:'efx',z:'plancecut',x:Math.round(p.x),y:Math.round(p.y),h:Math.round((p.z||0)*10)/10,id:p.id});}
 function pyroLanceTick(dt){if(!G.plances||!G.plances.length)return;const V=LANCE.v;
   for(const L of G.plances){const k0=Math.min(1,L.t/L.T);L.t+=dt;const k1=Math.min(1,L.t/L.T),p=G.players[L.owner],a=Math.atan2(L.y1-L.y0,L.x1-L.x0);
     const ax=lerp(L.x0,L.x1,k0),ay=lerp(L.y0,L.y1,k0),ah=lerp(L.h0,L.h1,k0),bx=lerp(L.x0,L.x1,k1),by=lerp(L.y0,L.y1,k1),bh=lerp(L.h0,L.h1,k1);
     if(p)for(const t of foesOf(L.team)){if(L.hit.has(t)||t.dead||t.alive===false||t.downed||t.gh)continue;
       const sx=bx-ax,sy=by-ay,l2=sx*sx+sy*sy||1,u=clamp(((t.x-ax)*sx+(t.y-ay)*sy)/l2,0,1),cx=ax+sx*u,cy=ay+sy*u,hh=lerp(ah,bh,u);
       if(Math.hypot(t.x-cx,t.y-cy)>V.r+(t.r||PR))continue;const tz=t.isE?(t.h||0):(t.z||0);if(hh<tz-0.5||hh>tz+2.7)continue;
-      L.hit.add(t);aoeHit(p,t,V.dmg,t=>addBurn(t,1,L.owner));
+      L.hit.add(t);aoeHit(p,t,V.dmg,t=>addBurn(t,1,L.owner));pyroLanceGrp(L,p);
       emit({k:'efx',z:'plancex',x:Math.round(cx),y:Math.round(cy),h:Math.round(hh*10)/10,a:Math.round(a*100)/100});}
     if(k1>=1){L.done=1;emit({k:'efx',z:'plancee',x:Math.round(L.x1),y:Math.round(L.y1),h:Math.round(L.h1*10)/10,a:Math.round(a*100)/100});damageEnv(L.x1,L.y1,40,V.env,L.owner,'fireblast',L.h1);}}
   G.plances=G.plances.filter(L=>!L.done);}
@@ -200,11 +207,11 @@ function pyroLanceTick(dt){if(!G.plances||!G.plances.length)return;const V=LANCE
 //   behind it (fanR, half-angle fanA, fanDmg) • no ragdoll, no knockdown, no stun
 //   state: p.pfW wind-up • p.pfist time left • p.pfN/pfLast combo • p.pfSl ground punch wind-up • p.pfD dash punch • p.pfCut kill cut
 // =====================================================================
-const FISTF=defSpell(0,{id:'flamefist',v:{time:10,wind:0.5,taken:0.75,killCut:5,p1:8,p3:16,reach:120,arc:0.75,slamR:60,slamWind:0.14,gap:0.3,slamRec:0.5,reset:1,kDmg:15,kShots:2,dash:200,dashT:0.28,dashDmg:20,fanR:210,fanA:1.4,fanDmg:12,env:20},
+const FISTF=defSpell(0,{id:'flamefist',v:{time:10,wind:0.5,taken:0.75,killCut:5,p1:8,p3:16,reach:120,arc:0.75,slamR:100,slamWind:0.14,gap:0.3,slamRec:0.5,reset:1,kDmg:15,kShots:2,dash:200,dashT:0.28,dashDmg:20,fanR:210,fanA:1.4,fanDmg:12,env:20},
   vn:{time:'ร่างหมัด • อยู่ได้ (วิ)',wind:'ท่าเข้าร่าง (วิ, โดนตีไม่ได้)',taken:'ร่างหมัด • รับดาเมจ (เท่า)',killCut:'พุ่งต่อยฆ่าได้ • ลดคูลดาวน์ (วิ)',p1:'ต่อยหมัด 1-2 • ดาเมจ',p3:'หมัด 3 ลงพื้น • ดาเมจ',reach:'ต่อย • ระยะ',arc:'ต่อย • ครึ่งมุม (rad)',slamR:'หมัด 3 • รัศมีวง',slamWind:'หมัด 3 • ง้าง (วิ)',gap:'ต่อย • เว้น (วิ)',slamRec:'หมัด 3 • ฟื้นตัว (วิ)',reset:'คอมโบหายถ้าไม่ต่อย (วิ)',
     kDmg:'Kindle หมัด • ดาเมจ/ลูก',kShots:'Kindle หมัด • จำนวนลูก',dash:'พุ่งต่อย • ระยะ',dashT:'พุ่งต่อย • เวลาพุ่ง (วิ)',dashDmg:'พุ่งต่อย • ดาเมจ',fanR:'พุ่งต่อย • ไฟพัดไกล',fanA:'พุ่งต่อย • ไฟพัดครึ่งมุม (rad)',fanDmg:'พุ่งต่อย • ไฟพัดดาเมจ',env:'ดาเมจใส่บ้าน/ของ'},
   role:'engage',n:'Flame Fist',ic:'👊',cd:15,cdLater:1,
-  d:'ยกไม้คาถาเรียกร่างวิญญาณไฟขึ้นข้างหลังแล้วรวมเข้าตัว (0.5 วิ โดนตีไม่ได้) → ร่างหมัดไฟ 10 วิ: ตัวเรืองไฟ โดนตีเบาลง 25% • คลิกซ้าย = ต่อย 8 / 8 / หมัด 3 ต่อยลงพื้น วง 3 ม. 16 • Kindle = ต่อยลูกไฟ 2 ลูก ลูกละ 15 • ช่องหอกเพลิง = พุ่งต่อย 10 ม. 20 ดาเมจ แล้วไฟพัดกว้างออกจากหมัดใส่คนข้างหลัง 10 ม. 12 ดาเมจ • กดอีกครั้ง = กลับร่างปกติ',
+  d:'ยกไม้คาถาเรียกร่างวิญญาณไฟขึ้นข้างหลังแล้วรวมเข้าตัว (0.5 วิ โดนตีไม่ได้) → ร่างหมัดไฟ 10 วิ: ตัวเรืองไฟ โดนตีเบาลง 25% • คลิกซ้าย = ต่อย 8 / 8 / หมัด 3 ต่อยลงพื้น วง 5 ม. 16 • Kindle = ต่อยลูกไฟ 2 ลูก ลูกละ 15 • ช่องหอกเพลิง = พุ่งต่อย 10 ม. 20 ดาเมจ แล้วไฟพัดกว้างออกจากหมัดใส่คนข้างหลัง 10 ม. 12 ดาเมจ • กดอีกครั้ง = กลับร่างปกติ',
   fx:'คูลดาวน์ 15 วิ เริ่มนับตอนกลับร่าง (กลับก่อนเวลา = เวลาที่เหลือไปลดคูลดาวน์) • พุ่งต่อยฆ่าได้ = คูลดาวน์ลด 5 วิ • ร่างหมัดไม่ทำให้ติดไฟ ไม่ปลิว ไม่ล้ม',
   toggle(p){if(p.pfist>0&&!(p.pfW>0)){pyroFistEnd(p,1);return true;}return false;},
   cast(p,S){if(p.pfist>0||p.pfW>0||p.dfall||p.slW>0||p.colos>0)return false;if(p.gl)glEnd(p,0);
