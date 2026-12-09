@@ -1,6 +1,6 @@
 // ---------- สายน้ำแข็ง: ประชิด/ไกล (V) • ฟันดาบ/ขวาน • ไถลน้ำแข็ง • พื้นน้ำแข็ง/ภูเขาน้ำแข็ง ----------
 // ตัวเลขพื้นฐานของสายน้ำแข็งอยู่ใน FROSTV + v:{...} ของแต่ละสกิล (js/07) — ปรับได้ใน tune.html / F8
-const FROSTV=PATHS[1].v={icicleDmg:7,icicleCd:0.4,icicleSlow:10,c1:15,c2:15,c3:20,meleeR:120,swingCd:0.46,swing3Cd:0.93,swingShCd:0.66,heal3:20,slamDmg:30,slamR:150,slamCd:0.6,
+const FROSTV=PATHS[1].v={push3:130,icicleDmg:7,icicleCd:0.4,icicleSlow:10,c1:15,c2:15,c3:20,meleeR:120,swingCd:0.46,swing3Cd:0.93,swingShCd:0.66,heal3:20,slamDmg:30,slamR:150,slamCd:0.6,
   slideT:5,slideCd:11,slowMax:30,slowT:3,slowPath:10,ripT:1.5};
 PATHS[1].vn={icicleDmg:'แท่งน้ำแข็ง (ไกล) • ดาเมจ',icicleCd:'แท่งน้ำแข็ง • เว้นยิง (วิ)',icicleSlow:'แท่งน้ำแข็ง • สลอว์ต่อนัด (%)',c1:'ดาบ • ดาเมจจังหวะ 1',c2:'ดาบ • ดาเมจจังหวะ 2',c3:'ดาบ • ดาเมจจังหวะ 3',meleeR:'ดาบ • ระยะฟัน',
   swingCd:'ดาบ • เว้นฟัน (วิ)',swing3Cd:'ดาบ • เว้นหลังจังหวะ 3 (วิ)',swingShCd:'ดาบ • เว้นฟันตอนยกโล่ (วิ)',heal3:'ดาบ • ฮีลจังหวะ 3',slamDmg:'กระโดดฟาดจากที่สูง • ดาเมจ',slamR:'กระโดดฟาด • รัศมี',slamCd:'กระโดดฟาด • เว้น (วิ)',
@@ -72,7 +72,8 @@ function frostCutTick(p,dt){
 // จังหวะ 3: ง้างแล้วฟาดลงพื้นตรงหน้า (ดาเมจออกหลังง้าง 0.32 วิ) + ระเบิดน้ำแข็ง
 function frostSlam3(p){
   const q=p.slam3;p.slam3=null;if(!q||!p.alive||p.downed)return;
-  const n=meleeHit(p,p.x,p.y,q.R,q.dm,1.0,null,{weapon:'frost',angle:p.ang});
+  const hx=[],n=meleeHit(p,p.x,p.y,q.R,q.dm,1.0,t=>{knock(t,p.x,p.y,FROSTV.push3);hx.push(t);},{weapon:'frost',angle:p.ang});   // beat 3 pushes back a little (~1 m, user 2026-12-09)
+  if(n>0)emit({k:'efx',z:'fw3hit',x:Math.round(hx[0].x),y:Math.round(hx[0].y),h:Math.round(((hx[0].z||0)+1.2)*10)/10,n,id:p.id});   // view: hit-stop + shake + flash for the striker (js/72)
   if(q.ff||q.enh)frostSlashWave(p,0,2);
   if(n>0)healT(p,(p.mirror>0?(q.ff?MIRROR.v.healAxe:MIRROR.v.heal):(q.ff?FROSTF.v.heal3:FROSTV.heal3))*n);   // heal per enemy hit (user 2026-12-08: 20 each)
   if(p.mirror>0)for(const s of [-1,1]){const m=mirrorPos(p,s);meleeHit(p,m.x,m.y,q.R,q.dm*MIRROR.v.clone,1.0);}

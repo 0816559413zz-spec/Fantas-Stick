@@ -51,6 +51,15 @@ function fswRoll(j){if(!j)return null;const X=tx(j.x),Z=tz(j.y);let best=null,bd
 // sword tip motion per frame (fswRoll) + Frostforge buffed-sword look (user 2026-12-08): ice crystals grow hilt -> tip on activation,
 //  glowing core along the blade, frost sparkles, pulsing tip glow • flags bit 8 of p.fr = buff on
 const FWB={n:7,grow:0.4};
+// Beat-3 wind-up (user 2026-12-09: show it is the heavy hit): glow grows along the blade while the sword rises, frost motes pulled in,
+//  bright at the chop, then fades • k = swing progress 0..1 (FW3.c = chop), -1 = not swinging
+function fw3ChargeView(o,p,k,ff){const W=ff?o.axe:o.sword;if(!W)return;let C=o.fw3C;
+  if(!C){if(k<0)return;const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:hdr('#8ff0ff',2.4),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+    const core=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.03,2.0,8),mat);core.position.y=-1.05;g.add(core);const tip=new THREE.Sprite(glowMat('#dffcff',1.4));tip.position.y=-2.05;g.add(tip);W.add(g);C=o.fw3C={g,core,tip,a:0};}
+  const want=k<0?0:k<FW3.c?0.35+0.65*k/FW3.c:1-(k-FW3.c)/(1-FW3.c);C.a=k<0?Math.max(0,C.a-0.08):want;C.g.visible=C.a>0.01;if(!C.g.visible)return;
+  C.core.material.opacity=0.75*C.a;C.core.scale.set(1+0.6*C.a,1,1+0.6*C.a);C.tip.material.opacity=C.a;C.tip.scale.setScalar(0.6+1.2*C.a);
+  if(k>=0&&k<FW3.c&&Math.random()<0.7){C.tip.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1),an=rnd(0,6.283),d=rnd(30,55);   // motes pulled into the blade
+    PARTS.push({x:q.x+Math.cos(an)*d,y:q.y+Math.sin(an)*d,h:q.h+rnd(-1,1),vx:-Math.cos(an)*d*4,vy:-Math.sin(an)*d*4,vh:0,life:0.22,max:0.22,col:Math.random()<0.5?'#ffffff':'#8ff0ff',size:rnd(1.6,2.4),g:0,drag:0});}}
 // Enhanced next swing (flags 64: Sword Guard charge / Lunge spin, user 2026-12-08): blue-white glow along the blade,
 //  a white glint runs hilt -> tip every FWE.gap s and winks at the tip, flash when it first charges
 const FWE={gap:0.8,run:0.22,y0:-0.15,y1:-2.05};
@@ -298,7 +307,7 @@ function fwRunTick(dt){fwSlashArcTick(dt);const V=FWALL.v;for(let i=FWRUN.length
 function drawGlHud(x,y,A){if(A&&(A[0]===3||A[0]===-1))return drawRrHud(x,y,A);if(!A||A[0]===2)return;const k=clamp((A[2]||0)/10/FDASH.v.g,0,1),on=A[0]===1;
   cx.save();cx.globalAlpha=on?1:0.75;hudArc(x,y,k,k<FDASH.v.min/FDASH.v.g?'#ff5a4a':on?'#ffb347':'#ffd8a0');cx.restore();}
 // events (js/25 efxFX)
-const GL_EV=new Set(['glon','gloff','flgwind','flggo','flghit','flgend','fgenh','fwslash','fwall']);
+const GL_EV=new Set(['fw3hit','glon','gloff','flgwind','flggo','flghit','flgend','fgenh','fwslash','fwall']);
 function glEfx(ev){if(!GL_EV.has(ev.z))return false;const x=ev.x,y=ev.y,H=ev.h||0,me=myPos(),near=!me||Math.hypot(x-me.x,y-me.y)<1000,mine=ev.id===NET.myId;
   switch(ev.z){
     case 'glon':if(ev.n===1){burst(x,y,'#ff8a2a',14,220,0.4,2.6,{h:H+0.3,vh:[1,4],g:3});if(near)snd('whoosh',{x,y,vol:0.7});}
@@ -310,6 +319,8 @@ function glEfx(ev){if(!GL_EV.has(ev.z))return false;const x=ev.x,y=ev.y,H=ev.h||
     case 'fgenh':burst(x,y,'#7fd0ff',16,180,0.45,2.4,{h:H+1.2,vh:[0.5,2.5],g:1});FX.flashSprite(x,y,H+1.2,'#9fdcff',.2,1.8,.08,1.2);if(near)snd('parry',{x,y,vol:0.6});break;   // Sword Guard charged: next swing = big wave
     case 'fwslash':{const o=PM3.get(ev.id);if(o)o.fwsT=0;FWSA.push({x,y,H,a:ev.a,t:-FWSL.wind+0.02,m:null});if(near)setTimeout(()=>snd('swing',{x,y,vol:0.9}),FWSL.wind*1000-30);break;}   // big flat crescent as the sword sweeps
     case 'fwall':fwallFx(ev,near,mine);break;
+    case 'fw3hit':burst(x,y,'#ffffff',12,260,0.3,2.6,{h:H,vh:[-1,3],g:4,hit:1});burst(x,y,'#7ff0e0',8,200,0.5,2.4,{h:H,vh:[0,3],g:3,sh:5,vr:4});FX.flashSprite(x,y,H,'#e8fbff',.14,3.2,.06,2);
+      if(mine){hitStop(0.07);shake(7);screenFlash('#bff4ff',0.18,0.12);screenKick(0.6);}else if(near)shake(2);if(near)snd('impact',{x,y,vol:0.8});break;   // beat 3 connected: heavier
     case 'flgend':burst(x,y,'#bfeaff',16,260,0.35,2.2,{h:H+1,vh:[0,2],g:2});if(near)snd('swing',{x,y,vol:0.8});if(mine)shake(0.3);   // spin slash: 3 crescents sweeping one turn round us
       break;}
   return true;}

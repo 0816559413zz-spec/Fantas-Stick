@@ -233,6 +233,7 @@ function frostFX(o,p,pz,now,dt){
   else if(fwOn&&o.swT>0){const k=clamp(1-o.swT/SWT,0,1);
     fwSwing(P,o.swC,ff,k);if(P.strike){o.fwSub=1;o.fwKs=[o.fwK0||0,k];}o.fwK0=k;
     if(o.swC===2&&k>=FW3.c&&o.b3Imp!==o.swN){o.b3Imp=o.swN;frostChopImpact(o,p,ff);}}
+  fw3ChargeView(o,p,fwOn&&o.swT>0&&o.swC===2?clamp(1-o.swT/SWT,0,1):-1,ff);   // beat-3 wind-up glow (js/72)
   // Glacier Rend โหมดประชิด (ผู้ใช้ 2026-11-06): ไม่ชาร์จ • เอาอาวุธลงล่าง ค้างนิดเดียว (nearWind) แล้วฟันงัดขึ้น คลื่นพุ่งตอนงัด
   if(fwOn&&(flags&32)){fwChop(P,2.35,ff);P.rate=26;P.strike=false;o.fwSub=0;P.ax=-0.3;P.az=-0.1;P.tx=0.3;P.ty=0.25;}
   let ax=P.ax,az=P.az,by=P.ty,bx=P.tx;
@@ -419,4 +420,6 @@ function frostChopImpact(o,p,ff){const W=ff?o.axe:o.sword;if(!W)return;W.updateW
   snd('whoosh',{x,y,vol:0.6});   // the old floor-slam efx carried beat 3's only sound
   for(let i=0;i<8;i++)PARTS.push({x:x+rnd(-20,20),y:y+rnd(-20,20),h:rnd(0.2,1.2),vx:rnd(-40,40),vy:rnd(-40,40),vh:rnd(0.5,1.6),life:rnd(0.8,1.3),max:1.3,col:'#9fe0ff',size:rnd(3,4.5),g:0.6,drag:2,sh:5,rot:rnd(0,6.283),vr:rnd(-2,2)});
   FX.flashSprite(x,y,0.5,'#cff6ff',0.3,2.2,0.1,1.8);
+  FX.flashSprite(x,y,1.0,'#ffffff',0.12,4.5,0.05,2.4);FX.flashLight(x,y,1,'#9fe8ff',4,14,0.2);   // impact flash at the blade (user 2026-12-09: beat 3 felt soft)
+  if(p.id===NET.myId){shake(3);screenKick(0.3);}   /* hit-stop only when it connects (efx fw3hit) */
 }

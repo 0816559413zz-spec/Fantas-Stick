@@ -1,5 +1,5 @@
 {
- "next": 244,
+ "next": 245,
  "items": [
   {
    "id": 223,
@@ -5093,6 +5093,20 @@
    "links": [],
    "feedback": "",
    "reply": "รอบ 2 เสร็จ ดูภาพมุมบน shots/top_ironkeep.jpg (ตัดหลังคา) และ shots/top_frostfang.jpg • ภาพในเกม shots/ik2_sheet.jpg, shots/ff2_sheet.jpg • เล่น: index.html?playmap=frostfang / ?playmap=ironkeep"
+  },
+  {
+   "id": 244,
+   "title": "Frost ตีครั้งที่ 3: แรงขึ้น (แสงชาร์จ + hit-stop + จอสั่น + flash + ผลักถอย)",
+   "text": "ตีครั้งที่ 3: ตอนง้างดาบมีแสงชาร์จตามใบดาบ + ละอองน้ำแข็งดูดเข้าดาบ • ตอนฟันลงมีแสงวาบที่ปลายดาบ จอสั่นนิดๆ • ถ้าโดนศัตรู: hit-stop 0.07 วิ + จอสั่นแรงขึ้น + จอวาบฟ้า + เศษน้ำแข็งกระเด็น + ผลักถอย ~1 ม. • ออร่าคลื่นยังแนบตัวคลื่น ไม่ฟุ้งออกข้าง",
+   "kind": "Skill",
+   "who": "Frost",
+   "status": "wait",
+   "created": "2026-12-09T12:00:00",
+   "updated": "2026-12-09T12:00:00",
+   "imgs": "[]",
+   "links": "[]",
+   "feedback": "",
+   "reply": "คลิป review-vids/2026-12-09/beat3_sw (มุมข้าง), beat3_game (มุมเกม) • hit-stop กับจอสั่นต้องลองในเกมจริง (คลิปถ่ายทีละเฟรมเลยไม่เห็น)"
   }
  ]
 }
