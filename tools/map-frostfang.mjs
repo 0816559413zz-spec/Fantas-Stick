@@ -12,9 +12,9 @@
 // Play: index.html?nosw&playmap=frostfang
 import fs from 'fs';
 import * as MD from '../mapbuild/model.js';
-const K = 2, PW = 96, PH = 64, MG = 18, W = PW * K + 2 * MG, H = PH * K + 2 * MG, CX = PW / 2, CZ = PH / 2;   // plan 96×64 drawn ×K (user round 3 2026-12-09: a lot bigger, fewer box covers, higher ridges) → 192×128 m, props a bit bigger (KS)
+const K = 2.6, PW = 96, PH = 64, MG = 18, W = PW * K + 2 * MG, H = PH * K + 2 * MG, CX = PW / 2, CZ = PH / 2;   // plan 96×64 drawn ×K (user round 3 2026-12-09: a lot bigger, fewer box covers, higher ridges) → 250×166 m (user: still bigger), props a bit bigger (KS)
 const M = MD.newMap({ id: 'frostfang', name: 'Frostfang Pass (ช่องเขาเขี้ยวน้ำแข็ง)', W, H, surf: 9 });
-M.desc = 'ช่องเขาหิมะ 192×128 ม. • ทะเลสาบน้ำแข็งกลาง (ลื่น) + เกาะหินกล่องเลือดใหญ่ • ลมกระโชกเหนือ/ใต้สลับกันทุก 5 วิ • ผนังน้ำแข็งพังได้ • สันเขา 3.6 ม. 2 ฝั่ง (ทางลาด + booster)';
+M.desc = 'ช่องเขาหิมะ 250×166 ม. • ทะเลสาบน้ำแข็งกลาง (ลื่น) + เกาะหินกล่องเลือดใหญ่ • ลมกระโชกเหนือ/ใต้สลับกันทุก 5 วิ • ผนังน้ำแข็งพังได้ • สันเขา 3.6 ม. 2 ฝั่ง (ทางลาด + booster)';
 M.modes = ['tdm', 'ffa', 'duel']; M.random = 0; M.autoProps = 0; M.sky = 'day'; M.skirt = 0;
 M.fx = ['snow']; M.music = 'lake';
 M.lt = { hemi: ['#e8f2ff', '#8a96a8', 0.8], sun: ['#fff4e6', 1.25, [-50, 70, 40]], exp: 0.86 };
@@ -27,7 +27,7 @@ const S = { snow: 9, ice: 14, rock: 5, dark: 7, path: 4, gravel: 18 };
 let seed = 11;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const obj = o => M.objs.push(Object.assign({ id: nid(), y: 0, rot: 0 }, o));
-const KS = 1.35;   // props/cover grow a bit with the map (user: cover bigger/higher)
+const KS = 1.6;   // props/cover grow a bit with the map (user: cover bigger/higher)
 const kit = (k, x, z, s = 1, rot = 0, y = 0) => obj({ t: 'kit:' + k, x: X(x), z: Z(z), s: s * KS, rot, y });
 const box = (x, z, sx, sz, sy, c, o = {}) => obj(Object.assign({ t: 'box', x: X(x), z: Z(z), sx, sz, sy, c, col: 1 }, o));
 const deco = (t, x, z, sx, sz, sy, y, c, o = {}) => obj(Object.assign({ t, x: X(x), z: Z(z), sx, sz, sy, y, c, col: 0, nosink: 1 }, o));
