@@ -142,8 +142,9 @@ function botPlay(p,dt,tg,c0){
       if(rdy('cryoshell')&&hpR<0.35&&d<400)go('cryoshell');           // รีเซ็ตตัวเองตอนเลือดน้อย
       else if(rdy('frostforge')&&d<330&&!(p.ffT>0))go('frostforge');
       else if(rdy('permafrost')&&d>600)go('permafrost');
-      else if(rdy('frostlunge')&&d<300&&d>110)go('frostlunge');
+      else if(rdy('frostlunge')&&d<380&&d>110)go('frostlunge');   // throw sticks in the first enemy up to 400
       else if(rdy('glacierrend')&&d<400&&d>100)go('glacierrend');
+      else if(rdy('glacierwall')&&d<260&&d>120)go('glacierwall');
     }
     ult(520);
     return;
@@ -315,6 +316,7 @@ function aiBot(p,dt){
   // Block: ยกโล่ค้างไว้ หันหน้าหากระสุน (ระดับยาก = ยกตอนใกล้โดน → Perfect Parry)
   const canSh=shieldAllowed(p)&&p.pathIdx!==2&&!p.aug&&!p.wwAim&&p.shieldBroken<=0;
   if(p.pathIdx!==2&&!classPlan)inp.sh=0;
+  if(p.pathIdx===0&&!(p.pfCd>0)&&!tg.dead&&Math.hypot(tg.x-p.x,tg.y-p.y)<100&&Math.abs(angDiff(Math.atan2(tg.y-p.y,tg.x-p.x),p.ang))<0.5)inp.sh=1;   // Pyro: fire wave when a foe is ~5 m in front
   if(!SHIELD_OFF&&p.pathIdx===WATERP&&!used&&!waterCageBusy(p)&&!p.wab&&p.hp<p.maxHp*.7&&dist2(p,tg)>260*260&&p.whg>0&&p.shieldE>20&&p.shieldBroken<=0)inp.sh=1;
   if(A.blk){const B=A.blk;B.t-=dt;
     if(B.t<=0||!canSh)A.blk=null;

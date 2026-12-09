@@ -20,6 +20,7 @@ function navSig(){
   if(cityOn()){for(const d of CITYD.b)s+=d.cl*3;for(const it of CITYD.it)if(it.st===1)s++;}
   for(const p of PNL)if(!p.tl)for(let c=0;c<p.nc;c++)if(!pnSolid(p,c))s+=1009+c;   // breakable panels: bottom row opened
   if(PROPON)for(const o of PROPS)if(o.st===1)s+=7919;
+  const MG0=MAPS[MAPID];if(MG0&&MG0.gateObs)MG0.gateObs.forEach((o,i)=>{if(o.hgt>0)s+=4099*(i+1);});   // timed gates (js/09-arena-sys): closed gate = blocked cell
   if(G&&G.sg)G.sg.bw.forEach((v,i)=>{if(v===0)s+=3301*(i+1);});   // กำแพงพังได้โหมดบุกปราสาท (js/15-siege)
   return s;
 }

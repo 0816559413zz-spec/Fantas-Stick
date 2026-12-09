@@ -4,7 +4,7 @@ const SHIELD_OFF=true;
 const REGEN={wait:5,rate:15};
 // Frost right-click Sword Guard (user 2026-11-23): only class with a guard. Front half-circle, blocks `block` of each hit
 // into a guard worth `hp` damage (shieldE 0..100 = guard HP %), slow walk, can still attack. No time drain.
-const FROST_GUARD={block:0.6,hp:100};
+const FROST_GUARD={block:0.7,hp:100,enh:33};   // block 70% from the front (user 2026-12-08, was 60%) • blocking `enh` damage in one guard = next swing is a big wave (js/04 p.frEnh)
 const FROST_SWAP_T=1.3;   // Frost sword<->wand swap animation length (user 2026-11-25): host locks attacks/skills/dodge this long, js/34 plays the 3 beats
 const shieldAllowed=p=>!SHIELD_OFF||p.pathIdx===1;   // shields are off except Frost Sword Guard (user 2026-12-03: Light shield removed too)
 // =====================================================================
@@ -144,7 +144,7 @@ function healT(t,amt,src){
 }
 function tickStatus(t,dt){
   if(t.naturePoison||t.natureWrap)natureStatus(t);
-  if(t.brn>0){t.brnTick-=dt;if(t.brnTick<=0){t.brnTick=0.5;damage(t,0.15*t.brn,t.brnSrc,'burn');}t.brnT-=dt;if(t.brnT<=0&&t.brn>0){t.brn--;t.brnT=1;}}
+  if(t.brn>0){t.brnTick-=dt;if(t.brnTick<=0){t.brnTick=0.5;damage(t,0.15*t.brn*(t.brnX>G.time?PYV.ampX:1),t.brnSrc,'burn');}t.brnT-=dt;if(t.brnT<=0&&t.brn>0){t.brn--;t.brnT=1;}}
   if(t.onF>0){t.onF-=dt;t.onFTk-=dt;if(t.onFTk<=0&&t.onF>0){t.onFTk=t.onFEv||1.5;addBurn(t,1,t.onFSrc);}}   // On Fire (อัลติไฟ): ดับไม่ได้
   if(t.xb>0){t.xb-=dt;t.xbTick-=dt;if(t.xbTick<=0){t.xbTick=0.5;damage(t,4,t.xbSrc,'burn');}}
   if(t.blaze>0)t.blaze-=dt;
@@ -165,7 +165,7 @@ function tickStatus(t,dt){
   if((t.isE||t.isM)&&t.root>0)t.root-=dt;
   if(t.ward){t.ward.t-=dt;if(t.ward.t<=0)t.ward=null;}
 }
-function clearStatus(t){for(const k of ['wbsT','slowT','shk','frz','sil','chl','chlT','frzImm','chlImm','rootImm','ccT','ccN','haste','ovc','burn','psn','psnT','fear','bld','mrk','heat','heatT','flare','frostA','wallCd','brn','brnT','xb','onF','novaT','mlCast','blaze','kindle','kindleT','hover','fsl','fslT','fslBigT','fslR','fslA','fslP','fslUltT','slip','ripT','ffT','cryo','auraT','mirror','xhp','slideT','grT','breath','dfall','snapT','colos','dchg','mudT','sbk'])t[k]=0;t.dchgOn=false;t.ward=null;t.dr=null;}
+function clearStatus(t){for(const k of ['wbsT','slowT','shk','frz','sil','chl','chlT','frzImm','chlImm','rootImm','ccT','ccN','haste','ovc','burn','psn','psnT','fear','bld','mrk','heat','heatT','flare','frostA','wallCd','brn','brnT','brnX','xb','onF','novaT','mlCast','blaze','kindle','kindleT','hover','fsl','fslT','fslBigT','fslR','fslA','fslP','fslUltT','slip','ripT','ffT','cryo','auraT','mirror','xhp','slideT','grT','breath','dfall','snapT','colos','dchg','mudT','sbk'])t[k]=0;t.dchgOn=false;t.ward=null;t.dr=null;}
 function fxMask(t){return (t.stun>0?1:0)|(t.burn>0?2:0)|((t.chl>0||t.slowT>0||frostSlow(t)>0)?4:0)|(t.frz>0?8:0)|(t.shk>0?(16|(t.shkGod?FX_SHOCK_CYAN:0)):0)|(t.root>0?32:0)|(t.sil>0?64:0)|(t.ward?128:0)|(t.haste>0?256:0)|(t.ovc>0?512:0)|(t.psn>0||t.naturePoison?1024:0)|(t.fear>0?2048:0)|(t.bld>0?4096:0)|(t.mrk>0?8192:0)|(t.dr?16384:0)|((t.heat>0||t.brn>0)?32768:0)|((t.flare>0||t.kindle>0)?65536:0)|(t.blaze>0?131072:0)|(t.xb>0?262144:0)|(t.mudT>0||t.mudD>0?524288:0)|(t.onF>0?FX_ONFIRE:0);}
 
 // ---------- วัตถุในสนามที่คาถาสร้าง: โซน / ฟ้าผ่าหน่วงเวลา / กำแพง / ช่องร่ายต่อเนื่อง ----------
@@ -262,11 +262,11 @@ function takePoison(t){const n=t.psn|0;t.psn=0;t.psnT=0;return n;}
 
 // ---------- ความสามารถพื้นฐาน (คลิกซ้าย) ของแต่ละสาย: สะสมสถานะตั้งต้นให้เองทุกๆ N ครั้งที่ยิงโดน ----------
 const PBASIC=[
-  {id:'b_pyro',type:'spark',n:'ยิงไฟ / อุกกาบาต',d:'คลิกซ้าย = ยิงประกายไฟ 8 ดาเมจ ทุก 0.3 วิ (กดค้าง = ยิงรัว) โดนเป้าเดียว 2 นัด = +1 Burning (ลูกไฟเลี้ยวเข้าหาศัตรูนิดหน่อยถ้าเล็งใกล้ตัว อยู่ในระยะและมองเห็น) • กดค้างคลิกขวา 1 วิ = อุกกาบาตลอยขึ้นเหนือหัว ปล่อย = ปาตรงเป้ากลางจอ ระเบิดเมื่อโดนศัตรูตัวแรก 30 ดาเมจ +1 Burning รัศมี 4 ม. ไม่มีคูลดาวน์ (ปล่อยก่อนเต็ม = ไม่ปา)',
+  {id:'b_pyro',type:'spark',n:'ยิงพัด / คลื่นไฟ',d:'คลิกซ้าย = ยิงไฟ 3 ลูกเป็นรูปพัด ลูกละ 4 ดาเมจ (โดนครบ 12) ทุก 0.45 วิ ระยะ ~15 ม. (กดค้าง = ยิงรัว) โดนรวม 3 ลูก = +1 Burning (ลูกไฟเลี้ยวเข้าหาศัตรูนิดหน่อยถ้าเล็งใกล้ตัว) • คลิกขวา = โบกคลื่นไฟเป็นพัดตรงหน้า ~6 ม. 10 ดาเมจ +1 Burning คนที่โดนไฟลุกแรง (เผา x2) 3 วิ คูลดาวน์ 5 วิ',
     dsd:'พุ่ง (Shift): กดค้างชาร์จ (สูงสุด 4 วิ ห้ามขยับ ยิ่งชาร์จยิ่งย่อตัวต่ำ) ปล่อย = ระเบิดดันตัวพุ่ง 150-1100 อมตะระหว่างพุ่ง คูลดาวน์ 3 วิ',
     hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');if((t.spkN=(t.spkN|0)+1)>=PYV.sparkN){t.spkN=0;addBurn(t,1,pr.owner);}},
     tick:pyroBasic,dash:pyroDash,noShield:()=>true},   // no shield (user 2026-11-30)
-  {id:'b_frost',type:'icicle',n:'ดาบน้ำแข็ง / แท่งน้ำแข็ง',d:'กด V สลับโหมด • ประชิด: ดาบน้ำแข็งคอมโบ 10/10/15 ระยะ ~120 จังหวะ 3 ฮีล 10 เดินได้ระหว่างฟัน • ไกล: แท่งน้ำแข็ง 7 ดาเมจ ทุก 0.3 วิ ระยะ ~700 ช้าลง +10% (สูงสุด 30%) • อยู่สูงกว่า ~4 เมตร + ฟัน = กระโดดฟาดลงพื้น 30',
+  {id:'b_frost',type:'icicle',n:'ดาบน้ำแข็ง / แท่งน้ำแข็ง',d:'กด V สลับโหมด • ประชิด: ดาบน้ำแข็งคอมโบ 15/15/20 ระยะ ~120 จังหวะ 3 ฮีล 20 ต่อศัตรูที่โดน • คลิกขวาค้าง = ยกดาบกัน 70% ด้านหน้า กันได้ 33 ดาเมจ (1/3 การ์ด) = ดาบเรืองแสง ตีครั้งถัดไปเป็นจังหวะ 3 ทันที (คลื่นดาบใหญ่ + ฮีล) เดินได้ระหว่างฟัน • ไกล: แท่งน้ำแข็ง 7 ดาเมจ ทุก 0.3 วิ ระยะ ~700 ช้าลง +10% (สูงสุด 30%) • อยู่สูงกว่า ~4 เมตร + ฟัน = กระโดดฟาดลงพื้น 30',
     shd:'การ์ดดาบ (คลิกขวาค้าง): ยกดาบขวางหน้า กันครึ่งวงหน้า ลดดาเมจ 60% เข้าการ์ด (รับได้ 100) เดินช้า ฟันได้ • เดิม: โล่อัศวินน้ำแข็ง: กันเฉพาะด้านหน้า 120° ยกได้นานกว่าปกติ 2 เท่า ฟันดาบระหว่างยกโล่ได้ (ช้าลง) • Parry = ฟันครั้งต่อไปใน 1.5 วิ เป็นจังหวะ 3 ทันที',dsd:'ไถลน้ำแข็ง (Shift) 5 วิ เร็ว +80% (ลื่น หยุดทันทีไม่ได้) ทิ้งทางน้ำแข็ง 4 วิ: ศัตรูเดินทับช้า +10% และลื่น เราเดินทับเร็ว +20% • คูลดาวน์ 6 วิหลังไถลจบ',
     front:true,frontA:Math.PI/2,aim3d:()=>true,shDrain:0,shieldSwing:true,
     hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');addFrostSlow(t,FROSTV.icicleSlow);},

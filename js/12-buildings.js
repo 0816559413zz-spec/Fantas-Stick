@@ -279,7 +279,7 @@ function damage(t,amt,srcId,kind,noFlash=false,impact){
   if(G.ball&&G.ball.holder===t.id&&kind!=='burn'&&kind!=='zone')quidDrop(t);
   if(t.stS&&kind!=='burn'){t.stS.abs+=amt;emit({k:'efx',z:'sthit',x:Math.round(t.x),y:Math.round(t.y),h:t.z+1.2,sx:src?Math.round(src.x):undefined,sy:src?Math.round(src.y):undefined,n:Math.round(amt),id:t.id});if(t.stS.abs>90)stormShieldBlast(t,true);return;}
   if(t.shieldOn&&kind!=='burn'&&frostGuardFaces(t,src?src.x:null,src?src.y:null,src&&src.z!=null?src.z+1.2:null)){   // Frost Sword Guard: soak part of the hit
-    const ab=Math.min(t.shieldE*FROST_GUARD.hp/100,amt*FROST_GUARD.block);t.shieldE-=ab*100/FROST_GUARD.hp;amt-=ab;t.shBlk=(t.shBlk|0)+1;
+    const ab=Math.min(t.shieldE*FROST_GUARD.hp/100,amt*FROST_GUARD.block);t.shieldE-=ab*100/FROST_GUARD.hp;amt-=ab;t.shBlk=(t.shBlk|0)+1;frostGuardGain(t,ab);
     emit({k:'block',x:t.x,y:t.y,h:t.z+1.2,id:t.id,n:Math.round(ab)});if(t.shieldE<=0.01){t.shieldE=0;breakShield(t);}if(amt<=0.01)return;}
   if(t.pathIdx!==DARKP&&t.shieldOn&&(kind==='melee'||kind==='aoe')&&shieldFaces(t,src?src.x:null,src?src.y:null,src&&src.z!=null?src.z+1.2:null)){
     pyroHeatGain(t,amt);if(t.pathIdx===EARTH)earthShHit(t,amt);else{t.shieldE-=amt*(lgOn(t)?lightShieldGauge(t):PBASIC[t.pathIdx|0]?.shMul||1.5);t.shBlk=(t.shBlk|0)+1;}emit({k:'block',x:t.x,y:t.y,h:t.z+1.2,id:t.id});
@@ -319,7 +319,7 @@ function damage(t,amt,srcId,kind,noFlash=false,impact){
 function playerDown(t,srcId){
   lightReleaseAlly(t);
   t.shieldOn=false;t.burn=0;t.fly=false;
-  t.frostCut=null;
+  t.frostCut=null;t.fwl=null;t.frEnh=0;t.fgAbs=0;
   t.stS=null;t.sdome=null;t.sdW=0;t.stMarkAim=null;t.stPulse=0;t.stAllyMark=null;t.stStaff=0;t.slnT=0;t.beam=0;t.sdHit=null;earthReset(t);windReset(t);waterReset(t);natureReset(t);lightReset(t,true);darkReset(t);if(t.god>0){t.god=0;t.xhp=0;}
   // ท่าที่ง้าง/ค้างอยู่ตอนล้ม: ไม่งั้นคนล้ม (co-op) ยังปล่อยท่าได้ หรือท่าค้างไว้แล้วออกเองทันทีที่ถูกชุบ
   t.dfall=null;t.snapT=0;t.grT=0;t.slam=false;t.slam3=null;t.dchgOn=false;t.dchg=0;t.chg=0;t.dash=0;t.dashSp=0;t.trail=null;
@@ -414,7 +414,7 @@ function projStep(pr,dt,ps){
     {const t0=TERR?terrT(pr.x,pr.y):0;pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;pr.h+=pr.vh*dt;if(TERR)pr.h-=terrT(pr.x,pr.y)-t0;}pr.life-=dt;
     if(pr.flak&&broomFlak(pr))return;   // Flak บนไม้กวาด: ใกล้ศัตรู = แตกเป็นกรวย (js/69)
     if(pr.life<=0||pr.x<20||pr.x>MW-20||pr.y<20||pr.y>MH-20||pr.h>40){killProj(pr);return;}
-    if(pr.h<0.05||(TERR&&terrSolid(pr.x,pr.y,pr.h))||(PNL.length&&pr.h<bldMoundH(pr.x,pr.y))){pr.h=Math.max(pr.h,0.1);killProj(pr);return;}   // + ชนเนินซากบ้าน
+    if(pr.h<(pr.big&&pr.type==='fswave'?0.6:0.05)||(TERR&&terrSolid(pr.x,pr.y,pr.h))||(PNL.length&&pr.h<bldMoundH(pr.x,pr.y))){pr.h=Math.max(pr.h,0.1);killProj(pr);return;}   // + ชนเนินซากบ้าน
     let hp=false;
     for(const c of sgNear(sgObs(),pr.x,pr.y,pr.r,_sgPO))if(c.bi===undefined&&!(c.bot!==undefined&&pr.h<c.bot)&&(c.top!==undefined?terrT(pr.x,pr.y)+pr.h<c.top:pr.h<c.hgt)&&obsD2(c,pr.x,pr.y)<(c.r+pr.r)**2){hp=true;if(c.cb!==undefined||c.ci!==undefined)cityHitObs(c,pr);if(c.sgw!==undefined)sgWallHit(c,pr);if(c.efs!==undefined)efsProj(c,pr);break;}
     if(!hp&&PROPON)for(const c of sgNear(sgProps(),pr.x,pr.y,pr.r,_sgPP))if(c.st!==1&&pr.h<c.hgt&&(pr.x-c.x)**2+(pr.y-c.y)**2<(c.r+pr.r)**2){hitProp(c,pr.dmg||5,pr.owner);hp=true;break;}
@@ -427,7 +427,8 @@ function projStep(pr,dt,ps){
     if(!hp&&eProjHit(pr))hp=true;
     if(!hp&&windProjHit(pr,dt))hp=true;
     if(!hp&&pnlProj(pr,dt))hp=true;   // breakable panels (js/12-pnl)
-    if(!hp&&cityProjIn(pr,dt))hp=true;   // ตึกกลวงในเมือง: ผนังนอกทีละแผ่น / พื้นชั้นบน / ทางลาด
+    if(!hp&&cityProjIn(pr,dt))hp=true;
+    if(!hp&&pfIceProj(pr,prevH))hp=true;   // Permafrost ice strip (js/04)   // ตึกกลวงในเมือง: ผนังนอกทีละแผ่น / พื้นชั้นบน / ทางลาด
     if(hp){killProj(pr);return;}
     for(const p of ps){
       if(!p.alive||p.downed||p.id===pr.owner||p.team===pr.team||(pr.hs&&pr.hs.has(p)))continue;
@@ -444,7 +445,7 @@ function projStep(pr,dt,ps){
           emit({k:'parry',x:p.x,y:p.y,h:p.z+1.3,id:p.id});
           {const B=PBASIC[p.pathIdx|0];if(B&&B.onParry&&!p.shPar){p.shPar=1;B.onParry(p);}}
         }else{
-          pyroHeatGain(p,pr.dmg);if(p.pathIdx===EARTH)earthShHit(p,pr.dmg);else{p.shieldE-=pr.dmg*(lgOn(p)?lightShieldGauge(p):PBASIC[p.pathIdx|0]?.shMul||1.6);p.shBlk=(p.shBlk|0)+1;}pr.dead=true;emit({k:'block',x:pr.x,y:pr.y,h:pr.h,id:p.id});
+          pyroHeatGain(p,pr.dmg);frostGuardGain(p,pr.dmg);if(p.pathIdx===EARTH)earthShHit(p,pr.dmg);else{p.shieldE-=pr.dmg*(lgOn(p)?lightShieldGauge(p):PBASIC[p.pathIdx|0]?.shMul||1.6);p.shBlk=(p.shBlk|0)+1;}pr.dead=true;emit({k:'block',x:pr.x,y:pr.y,h:pr.h,id:p.id});
           {const B=PBASIC[p.pathIdx|0];if(B&&B.onBlock)B.onBlock(p);}
           if(p.shieldE<=0)breakShield(p);
         }

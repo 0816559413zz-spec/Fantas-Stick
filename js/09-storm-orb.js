@@ -79,9 +79,9 @@ function soThrow(p){const so=soState(p);if(so.m!==0)return;
     emit({k:'efx',z:'sothrow',x:SO_R(s.x),y:SO_R(s.y),h:SO_R1(s.h),x2:SO_R(ex),y2:SO_R(ey),h2:SO_R1(eh),T:Math.round(so.d/SOV.throwSp*100)/100,id:p.id});}
 
 function stormOrbBasic(p,inp,dt,setCd){
-  const so=soState(p),prevSh=p.soShPrv;p.soShPrv=inp.sh;
+  const so=soState(p),prevF=p.soFPrv;p.soFPrv=inp.fire;
   if(p.soOv||p.soThW||p.soShW||p.soTp||p.soLnW)return;   // wind-ups: hands busy
-  if(p.soAim&&inp.sh&&!prevSh&&!p.soAim.shot){soLaser(p);return;}   // Aim Mode: right click = the special laser (normal BA still works)
+  if(p.soAim&&!p.soAim.shot){if(inp.fire&&!prevF)soLaser(p);return;}   // Aim Mode: left click = the special laser (user 2026-12-08, was right click; no normal BA until it is fired)
   if(!inp.fire||p.cd.basic>0)return;
   if(so.m===0){   // Orb Throw: short wind-up (orb pulls back behind the shoulder), then soThrow
     p.soThW={t:SOV.throwWind};emit({k:'efx',z:'sothw',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),T:SOV.throwWind,id:p.id});setCd('basic',SOV.throwWind+SOV.throwCd);
@@ -101,7 +101,7 @@ function soLine(p){const so=soState(p);if(so.m!==3)return;
 PBASIC[2].tick=stormOrbBasic;PBASIC[2].dash=null;PBASIC[2].hit=function(pr,t){damage(t,pr.dmg,pr.owner,'proj');};
 PBASIC[2].n='ขว้างออร์บ / เส้นสายฟ้า';
 PBASIC[2].d='ออร์บอยู่กับตัว: คลิก = ขว้างออร์บไกล 400 ช็อตทุกคนใกล้ทาง 15 (ไม่ช้า) สุดระยะแล้ววาร์ปกลับ (glitch) ขว้างได้ทุก ~1 วิ • ออร์บอยู่ข้างนอก: เส้นสายฟ้า 6 ดาเมจ ทุก 0.7 วิ ไกล 600 (ไม่ช้า)';
-PBASIC[2].shd='ไม่มีโล่คลิกขวา — ใน Aim Mode คลิกขวา = เลเซอร์พิเศษ';
+PBASIC[2].shd='ไม่มีโล่คลิกขวา — ใน Aim Mode คลิกซ้าย = เลเซอร์พิเศษ (ยิงปกติไม่ได้จนกว่าจะยิงเลเซอร์)';
 // ---------- skills ----------
 // 1. Orb Shot: with orb = shoot it to the aim spot, burst once (no slow), it parks there 8 s • outside = pull it back (press again, no cooldown)
 const OSHOT=defSpell(2,{id:'orbshot',v:{range:600,r:120,dmg:20},vn:{range:'ระยะยิง',r:'รัศมีระเบิด',dmg:'ดาเมจระเบิด'},role:'damage',n:'Orb Shot',ic:'🔵',cd:10,
@@ -149,7 +149,7 @@ function stormOrbDR(t){return t.soSh&&soShieldIn(t)?1-LSHLD.v.dr:1;}   // called
 const AIMM=defSpell(2,{id:'aimmode',v:{time:3,slow:.7,range:1200,dmg:25,w:26,splashR:120,splash:15,relayWait:.3,relayR:200,relayDmg:40,orbHit:46},
   vn:{time:'นาน (วิ)',slow:'ความเร็วเดิน (เท่า)',range:'ระยะเลเซอร์',dmg:'ดาเมจเลเซอร์',w:'ความกว้างเลเซอร์',splashR:'รัศมีกระจาย',splash:'ดาเมจกระจาย',relayWait:'Relay • รอ (วิ)',relayR:'Relay • รัศมี',relayDmg:'Relay • ดาเมจ',orbHit:'Relay • ระยะโดนออร์บ'},
   role:'damage',n:'Aim Mode',ic:'🎯',cd:10,
-  d:'3 วิ: ซูม ออร์บไปอยู่หลังไหล่ขวา เดินช้า 30% • คลิกขวา = เลเซอร์ยาว 1200 ครั้งเดียว 25 ดาเมจ + กระจายรอบจุดโดน r120 15 • ยิงโดนออร์บที่อยู่ข้างนอก = Relay Shot ระเบิด 40 r200 (ออร์บอยู่ที่เดิม) • ยิงปกติได้ระหว่างนี้',fx:'กดสกิลอีกครั้ง = ยิงเลเซอร์ด้วย',
+  d:'3 วิ: ซูม ออร์บไปอยู่หลังไหล่ขวา เดินช้า 30% • คลิกซ้าย = เลเซอร์ยาว 1200 ครั้งเดียว 25 ดาเมจ + กระจายรอบจุดโดน r120 15 • ยิงโดนออร์บที่อยู่ข้างนอก = Relay Shot ระเบิด 40 r200 (ออร์บอยู่ที่เดิม) ',fx:'กดสกิลอีกครั้ง = ยิงเลเซอร์ด้วย',
   toggle(p){if(SORB_ON&&p.soAim&&!p.soAim.shot){soLaser(p);return true;}return false;},
   cast(p,S){p.soAim={t:S.v.time,shot:0};emit({k:'efx',z:'soaim',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),T:S.v.time,id:p.id});}});
 function stormOrbMove(t){return t.soAim&&t.soAim.t>0?AIMM.v.slow:1;}   // called from moveMul (js/03)

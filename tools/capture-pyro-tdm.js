@@ -1,7 +1,7 @@
-// Pyro TDM rework capture (headless, user 2026-12-08, notes/pyro-tdm.md): tap spark, flame breath, meteor (right click),
+// Pyro capture (headless, user 2026-12-08, notes/pyro-tdm.md): fan shot (3 sparks), fire wave (right click) + amplified burning,
 // Dragonfall, Fire Dash trail, Ignition Snap. Run: python tools/serve.py 8765, then
 //   node tools/headless.js --game --url "index.html?nosw&part=12" --js tools/capture-pyro-tdm.js --timeout 400 --quiet
-//   python tools/pack-motion-gif.py pspark pbreath pmeteor pdfall pfdash psnap --fps 20
+//   python tools/pack-motion-gif.py pspark pwave pdfall pfdash psnap --fps 20
 WD.SHR.on=false;
 const P=WD.PATHS.findIndex(x=>x.id==='pyro');await HL.solo({kit:String(P)});HL.step(30);const G=WD.G,me=HL.me(),I=WD.INPUT;if(G.tr)G.tr.god=0;
 me.kitIds=['kindle','dragonfall','firedash','ignitionsnap'];
@@ -16,10 +16,10 @@ let cx=me.x,cy=me.y,side=1;
 WD.camHook=(cam)=>{cx+=(me.x-cx)*0.25;cy+=(me.y-cy)*0.25;const fx=WD.tx(cx),fz=WD.tz(cy),gy=WD.groundH(cx,cy,me.z);cam.position.set(fx-c*6+s*9*side,gy+3.2+(me.z-gy)*0.6,fz-s*6-c*9*side);cam.lookAt(fx+c*4,gy+1+(me.z-gy)*0.6,fz+s*4);};
 const LK={};for(const k of ['ax','ay','ah','gx','gy']){LK['_'+k]=I[k];Object.defineProperty(I,k,{configurable:true,get(){return k in LK?LK[k]:LK['_'+k];},set(v){LK['_'+k]=v;}});}   // camera aim overwrites INPUT every frame: lock it
 const f0=foes[1],aimAt=(x,y,h)=>{LK.ax=x;LK.ay=y;LK.ah=h;LK.gx=x;LK.gy=y;};
-const reset=()=>{for(const f of foes){f.hp=f.maxHp;f.brn=0;f.brnT=0;}for(const k in me.cd)me.cd[k]=0;me.pmCd=0;I.fire=0;I.sh=0;};
+const reset=()=>{for(const f of foes){f.hp=f.maxHp;f.brn=0;f.brnT=0;}for(const k in me.cd)me.cd[k]=0;me.pfCd=0;I.fire=0;I.sh=0;};
 const burns=()=>foes.map(f=>f.brn|0).join('/');
 const res={},PART=new URLSearchParams(location.search).get('part')||'123456',on=n=>PART.includes(String(n));
-// 1) tap spark x4
+// 1) fan shot: 4 taps (3 sparks each)
 if(on(1)){
 aimAt(f0.x+(-s)*28,f0.y+c*28,(f0.z||0)+1.2);   // aim ~1.4 m beside the foe: the spark bends in (aim help)
 reset();HL.step(5);
@@ -27,17 +27,11 @@ for(let k=0;k<4;k++){I.fire=1;HL.step(2);shot();I.fire=0;for(let i=0;i<5;i++){HL
 for(let i=0;i<8;i++){HL.step(2);shot();}
 res.spark={burn:burns(),hp:Math.round(f0.hp)};
 }
-// 2) (flame breath removed 2026-12-08)
+// 2) fire wave: foes 3.5-6 m in front, one right click, then watch the amplified burning (red swirl) for ~3 s
 if(on(2)){
-tag='pbreath';reset();for(const [i,f] of foes.entries()){f.x=me.x+c*(70+i*25)+(-s)*(i-1)*30;f.y=me.y+s*(70+i*25)+c*(i-1)*30;}HL.step(6);aimAt(f0.x,f0.y,(f0.z||0)+1.2);
-I.fire=1;for(let i=0;i<30;i++){HL.step(2);shot();}I.fire=0;for(let i=0;i<8;i++){HL.step(2);shot();}
-res.breath={burn:burns(),hp:foes.map(f=>Math.round(f.hp)).join('/')};
-}
-// 3) meteor x2 (no cooldown): hold right 1 s (forms over the head), release at the middle foe
-if(on(3)){
-tag='pmeteor';reset();for(const [i,f] of foes.entries()){f.x=me.x+c*(330+i*15)+(-s)*(i-1)*45;f.y=me.y+s*(330+i*15)+c*(i-1)*45;}HL.step(6);aimAt(f0.x,f0.y,(f0.z||0)+1.0);
-for(let r=0;r<2;r++){I.sh=1;for(let i=0;i<32;i++){HL.step(2);shot();}I.sh=0;for(let i=0;i<14;i++){HL.step(2);shot();}}for(let i=0;i<10;i++){HL.step(2);shot();}
-res.meteor={burn:burns(),hp:foes.map(f=>Math.round(f.hp)).join('/')};
+tag='pwave';reset();for(const [i,f] of foes.entries()){f.x=me.x+c*(70+i*22)+(-s)*(i-1)*34;f.y=me.y+s*(70+i*22)+c*(i-1)*34;}HL.step(6);aimAt(f0.x,f0.y,(f0.z||0)+1.2);
+for(let i=0;i<4;i++){HL.step(2);shot();}I.sh=1;HL.step(2);shot();I.sh=0;for(let i=0;i<40;i++){HL.step(2);shot();}for(let i=0;i<30;i++){HL.step(4);shot();}
+res.wave={burn:burns(),hp:foes.map(f=>Math.round(f.hp)).join('/'),cd:+(me.pfCd||0).toFixed(1)};
 }
 // 4) Dragonfall: near target (quick dive), then far target (slower dive)
 if(on(4)){

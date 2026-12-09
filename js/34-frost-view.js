@@ -139,11 +139,18 @@ const FF_RISE=0.75;   // Frostforge เปิด: เวลาที่ขวา
 function fwIdle(P,now,ff,seed){const bob=Math.sin(now/430+seed)*0.09,sw=Math.sin(now/700+seed)*0.12;
   P.x=ff?-1.15:-1.0;P.y=1.5+bob;P.z=0.75;P.bx=-0.2+sw;P.by=0.92;P.bz=0.35;P.nx=1;P.ny=0;P.nz=0.2;P.rate=9;P.strike=false;P.ax=-0.95;P.az=-0.3;P.ty=-0.1;P.tx=0;}
 // ท่าฟันคอมโบที่เวลา k (0..1) ของจังหวะ c: 0 = ขวา→ซ้าย (ลงเฉียง) • 1 = ซ้าย→ขวา (ขึ้นเฉียง) • 2 = ยกสูงแล้วสับลงพื้นหน้า (ตรงกับระเบิด slam3) • ขวานง้างนานกว่า หนักกว่า
-function fwSwing(P,c,ff,k){P.strike=false;
-  if(c===2){
-    if(k<0.5){const e=_eo(k/0.5);fwChop(P,lerp(-0.1,-0.45,e),ff);P.y+=0.5*e;P.rate=14;P.ax=lerp(-1.2,-2.95,e);P.tx=lerp(0,-0.25,e);P.az=-0.15;P.ty=-0.05;}
-    else if(k<0.62){const e=_ei((k-0.5)/0.12);fwChop(P,lerp(-0.45,2.05,e),ff);P.y+=0.5*(1-e);P.strike=true;P.ax=lerp(-2.95,-0.55,e);P.tx=lerp(-0.25,0.35,e);P.az=-0.1;P.ty=0;}
-    else{const e=_eo((k-0.62)/0.38);fwChop(P,2.05-0.25*e,ff);P.rate=lerp(30,8,e);P.ax=lerp(-0.55,-0.95,e);P.tx=lerp(0.35,0,e);P.az=-0.2;P.ty=-0.05;}
+// beat-3 chop (user 2026-12-09 'not smooth'): same timing as before (raise .08-.28, chop .28-.48, hold, settle) but one smooth curve (was a speed break at 60 deg + a mid-air hit-stop) and no floor clipping.
+//  fwChopF: from rest, peak speed near the 60 deg point (k .38 = host hit .19 s = wave leaves), still moving when it meets the floor (f'(1)=.5)
+const fwChopF=u=>u*u*(5.692-7.884*u+3.192*u*u),FW3={r:0.28,c:0.48,h:0.6,th0:-0.62,th1:1.8,dy:0.9};   // dy = sword drops this low at the end (user 2026-12-09: 'down more, almost to the ground')
+function fwSwing(P,c,ff,k){P.strike=false;P.dy=0;P.st=0;
+  if(c===2){const Z=FW3;
+    // anticipation dip -> big raise (lean back, stretch) -> fast chop (lean in, front step) -> hit-stop hold -> rebound settle. P.dy = body drop, P.st = front step
+    if(k<0.08){const e=_ss(k/0.08);fwChop(P,lerp(-0.1,0.2,e),ff);P.rate=16;P.ax=lerp(-1.2,-0.95,e);P.tx=lerp(0,0.1,e);P.az=-0.15;P.ty=-0.05;P.dy=-0.09*e;P.st=0;}
+    else if(k<Z.r){const e=_eo((k-0.08)/(Z.r-0.08));fwChop(P,lerp(0.2,Z.th0,e),ff);P.y+=0.6*e;P.rate=16;P.ax=lerp(-0.95,-3.05,e);P.tx=lerp(0.1,-0.32,e);P.az=-0.15;P.ty=lerp(-0.05,-0.18,e);P.dy=lerp(-0.09,0.05,e);P.st=0;}
+    else if(k<Z.c){const e=(k-Z.r)/(Z.c-Z.r),f=fwChopF(e);   // blade on the floor at k Z.c
+      fwChop(P,lerp(Z.th0,Z.th1,f),ff);P.y+=0.6*(1-f)-Z.dy*f;P.strike=true;P.ax=lerp(-3.05,-0.35,f);P.tx=lerp(-0.32,0.55,f);P.az=-0.1;P.ty=lerp(-0.18,0.08,f);P.dy=lerp(0.05,-0.17,f);P.st=f;}
+    else if(k<Z.h){const j=Math.sin(k*900)*0.012;fwChop(P,Z.th1+j,ff);P.y-=Z.dy;P.rate=60;P.ax=-0.35;P.tx=0.55;P.az=-0.1;P.ty=0.08;P.dy=-0.17;P.st=1;}   // hit-stop hold (tiny shiver)
+    else{const e=_eo((k-Z.h)/(1-Z.h)),b=Math.sin(Math.min(1,(k-Z.h)/0.18)*Math.PI)*0.12;fwChop(P,lerp(Z.th1,1.62,e)-b,ff);P.y-=Z.dy*(1-e);P.rate=lerp(30,8,e);P.ax=lerp(-0.35,-0.95,e);P.tx=lerp(0.55,0,e);P.az=-0.2;P.ty=lerp(0.08,-0.05,e);P.dy=lerp(-0.17,0,e);P.st=1-e;}
     return P;}
   const sd=c===1?-1:1,W=ff?0.32:0.24,S=ff?0.62:0.56,P0=-1.95*sd,P1=1.8*sd,h0=sd>0?2.15:0.85,h1=sd>0?0.95:2.0;
   if(k<W){const e=_eo(k/W);fwSweep(P,P0-0.3*sd*e,lerp(1.6,h0+0.25,e),ff);P.rate=ff?16:22;P.az=lerp(-0.3,-1.15*sd,e);P.ax=lerp(-0.95,-1.4,e);P.ty=lerp(-0.1,-0.45*sd,e);P.tx=0;}
@@ -210,21 +217,22 @@ function frostFX(o,p,pz,now,dt){
   else if(o.axe&&o.axe.scale.x!==1)o.axe.scale.setScalar(1);
   // ---- ท่า: อาวุธลอยฟันเอง + มือขวาร่ายไม้ตามจังหวะ (host ตีทันทีตอนกด / จังหวะ 3 ตีหลัง 0.32 วิ — ภาพฟันจริงอยู่ในช่วงนั้น) ----
   if(o.swN===undefined)o.swN=F[1];
-  if(F[1]!==o.swN){o.swN=F[1];o.swC=F[2];o.swLen=o.swC===2?0.69:ff?0.48:0.40;o.swT=o.swLen;o.fwK0=0;o.fwRawAge=0;}
+  if(F[1]!==o.swN){o.swN=F[1];o.swC=F[2];o.swLen=o.swC===2?0.5:ff?0.48:0.40;o.swT=o.swLen;o.fwK0=0;o.fwRawAge=0;}
   const SWT=o.swLen||0.40;
   if(o.swT>0){
     const hit=o.weaponContact;
-    const contact=hit?.kind==='frost'&&hit.swing===o.swN?hit:null;
+    const contact=hit?.kind==='frost'&&hit.swing===o.swN&&o.swC!==2?hit:null;   // beat 3: no contact hit-stop (froze the blade mid-air at 60 deg, then lurched — user 2026-12-09 'not smooth')
     const age=o.fwRawAge+dt;
-    o.swT=Math.max(0,SWT-weaponImpactAge(contact,age,frostContactTime(o.swC,ff),o.fwRawAge));
+    o.swT=Math.max(0,SWT-weaponImpactAge(contact,age,frostContactTime(o.swC,ff),o.fwRawAge,.075,.03));   // shorter hit-stop: the .14 s default lurched hard to catch up (user wants smooth)
     o.fwRawAge=age;
   }
   // (เดิม: อัลติเพิ่งเปิด = กวาดฟันรัว 0.4 วิ ตอนพุ่ง — เอาออก 2026-11-14 ไม่มีพุ่งแล้ว)
   const fa=o.fa||(o.fa={ax:-1.05,az:0.15,by:0,bx:0}),P=FWP;
-  fwIdle(P,now,ff,o.fwSeed||(o.fwSeed=rnd(0,6)));o.fwSub=0;
+  fwIdle(P,now,ff,o.fwSeed||(o.fwSeed=rnd(0,6)));P.dy=0;P.st=0;o.fwSub=0;
   if(false){}   // (เดิม: กวาดฟันตอนพุ่งอัลติ — เอาออกแล้ว)
   else if(fwOn&&o.swT>0){const k=clamp(1-o.swT/SWT,0,1);
-    fwSwing(P,o.swC,ff,k);if(P.strike){o.fwSub=1;o.fwKs=[o.fwK0||0,k];}o.fwK0=k;}
+    fwSwing(P,o.swC,ff,k);if(P.strike){o.fwSub=1;o.fwKs=[o.fwK0||0,k];}o.fwK0=k;
+    if(o.swC===2&&k>=FW3.c&&o.b3Imp!==o.swN){o.b3Imp=o.swN;frostChopImpact(o,p,ff);}}
   // Glacier Rend โหมดประชิด (ผู้ใช้ 2026-11-06): ไม่ชาร์จ • เอาอาวุธลงล่าง ค้างนิดเดียว (nearWind) แล้วฟันงัดขึ้น คลื่นพุ่งตอนงัด
   if(fwOn&&(flags&32)){fwChop(P,2.35,ff);P.rate=26;P.strike=false;o.fwSub=0;P.ax=-0.3;P.az=-0.1;P.tx=0.3;P.ty=0.25;}
   let ax=P.ax,az=P.az,by=P.ty,bx=P.tx;
@@ -262,7 +270,9 @@ function frostFX(o,p,pz,now,dt){
   fa.ax+=(ax-fa.ax)*sm;fa.az+=(az-fa.az)*sm;fa.by+=(by-fa.by)*sm;fa.bx+=(bx-fa.bx)*sm;
   const meleeAction=melee&&(p.sh||o.swT>0||o.grDown>0||o.grUp>0||o.slamT>0||o.mlcT>0||(flags&32));
   o.fPose=(meleeAction&&!o.caN||rpose)&&!p.fl;   // js/35 mirrors this to the left (wand) hand
+  fa.dy=(fa.dy||0)+((P.dy||0)-(fa.dy||0))*sm;fa.st=(fa.st||0)+((P.st||0)-(fa.st||0))*sm;
   if((meleeAction&&!o.caN||rpose)&&!p.fl){o.armR.rotation.x=fa.ax;o.armR.rotation.z=fa.az;o.b.rotation.y=fa.by;if(Math.abs(fa.bx)>0.01)o.b.rotation.x+=fa.bx;
+    if(Math.abs(fa.dy)>0.005)o.b.position.y+=fa.dy;if(fa.st>0.01&&(o.vsp||0)<0.6){o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,-0.55,fa.st);o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,0.4,fa.st);}   // beat-3 crouch + front step
     if(rpose){o.armL.rotation.x=lerp(-0.2,-1.6,o.grUp>0?1:0.5);o.armL.rotation.z=0.25;}
     if(melee&&!p.sh){const act=o.swT>0||o.grDown>0||(flags&32)||o.mlcT>0;o.armL.rotation.x=act?-0.75:-0.4;o.armL.rotation.z=act?0.8:0.35;}}   // มือซ้ายกางทรงตัวตอนร่าย
   else o.b.rotation.y*=0.8;
@@ -270,7 +280,7 @@ function frostFX(o,p,pz,now,dt){
   // รอยฟัน = ริบบิ้นติดใบดาบ/ขวาน ทุกเฟรมที่กำลังฟัน (ผู้ใช้ 2026-10-20: รอยต้องตามดาบ • ขวานต้องดูหนักและต่างจากดาบ ไม่ใช่แค่หนากว่า)
   //   ดาบ = ปาดสว่างคม: ริบบิ้นขาว-ฟ้าตามใบ + คลื่นฟ้าจางยื่นเลยปลายใบ + ประกายจากปลาย
   //   ขวาน = ปาดหนัก: ริบบิ้นน้ำเงินเข้ม + ทิ้งแนวผลึกน้ำแข็งตามทางที่หัวขวานผ่าน (ค้างแล้วร่วงแตก) + หมอกหนา + จบท่าแล้วพื้นร้าว/เศษน้ำแข็ง
-  {const W=ff?o.axe:o.sword,sw=W&&o.fwStrike;
+  {const W=ff?o.axe:o.sword,sw=W&&o.fwStrike&&o.swC!==2;   // beat 3: the wave is the slash (its trail arc read as the wave turning, user 2026-12-09)
     if(sw){if(!o.wtr){const ch=(o.swC===2&&o.swT>0)||o.grDown>0,kk=ch?0.5:1,lk=ch?0.7:1;   // สับแนวตั้ง = ริบบิ้นสูงเป็นกำแพง → หรี่ลง ไม่ให้ขาวทั้งจอ
         o.wtr=trailNew({sweep:true,col:ff?'#d8ecff':ch?'#cfefff':'#ffffff',col2:ff?'#1a52c8':'#54c2ff',life:(ff?0.3:0.2)*lk,k:(ff?1.3:1.7)*kk});
         o.wAx=!!ff;}   // หางเดียว (ผู้ใช้ 2026-11-15: เดิมมี 2 ชั้น + ของเล่มเสริม)
@@ -283,8 +293,8 @@ function frostFX(o,p,pz,now,dt){
         _tv3.set(0,ff?-1.5:-1.3,0).applyMatrix4(M);_ev.set(0,ff?-2.75:-2.9,0).applyMatrix4(M);
         }
       const q=simOf(_tv2);o.wTip=[q.x,q.y];
-      if(ff){// แนวผลึกน้ำแข็งตามทางหัวขวาน
-        for(let i=0;i<2;i++){const c=rnd(0.07,0.13);iceBit(_cryG,q.x+rnd(-6,6),q.y+rnd(-6,6),Math.max(0.05,q.h-GY(q.x,q.y)+rnd(-0.25,0.25)),c,c*rnd(2,3.2),c,{life:rnd(0.45,0.7),up:0.03,down:0.3,rx:rnd(-1,1),rz:rnd(-1,1),v:[rnd(-25,25),rnd(-25,25),rnd(-1.5,0.3)],spin:rnd(-4,4)});}
+      if(ff){// แนวผลึกน้ำแข็งตามทางหัวขวาน (only while the tip is low: the beat-3 raise left crystals hanging in the sky)
+        const th=q.h-GY(q.x,q.y);if(th<1.8)for(let i=0;i<2;i++){const c=rnd(0.07,0.13);iceBit(_cryG,q.x+rnd(-6,6),q.y+rnd(-6,6),Math.max(0.05,th+rnd(-0.25,0.25)),c,c*rnd(2,3.2),c,{life:rnd(0.45,0.7),up:0.03,down:0.3,rx:rnd(-1,1),rz:rnd(-1,1),v:[rnd(-25,25),rnd(-25,25),rnd(-1.5,0.3)],spin:rnd(-4,4)});}
         /* ไม่มีหมอกตาม BA (ผู้ใช้ 2026-11-16) */}
       else{PARTS.push({x:q.x,y:q.y,h:q.h,vx:rnd(-40,40),vy:rnd(-40,40),vh:rnd(-0.5,1),life:0.25,max:0.25,col:Math.random()<0.5?'#ffffff':'#bfeaff',size:rnd(1.4,2.2),g:1});
         /* ไม่มีหมอกตาม BA (ผู้ใช้ 2026-11-16) */}}
@@ -401,4 +411,12 @@ function frostFX(o,p,pz,now,dt){
         if(c.endT<=0){c.g.visible=false;c.endT=0;for(let j=0;j<26;j++){const an=rnd(0,6.283),v=rnd(40,160);PARTS.push({x:q.x+rnd(-10,10),y:q.y+rnd(-10,10),h:q.h+rnd(-1,1),vx:Math.cos(an)*v,vy:Math.sin(an)*v,vh:rnd(-0.5,2),life:rnd(0.5,0.9),max:0.9,col:j%3===0?'#ffffff':j%3===1?'#dff6ff':'#9fe0ff',size:rnd(1.4,2.4),g:2.5,drag:1});}
           iceChips(q.x,q.y,Math.max(0.3,q.h),6,120,3);}}
       else c.g.visible=false;});}
+}
+
+// beat-3 chop lands (user 2026-12-09): floor cracks + ice chips + snow at the blade tip, flash, shake / hit-stop for the caster
+function frostChopImpact(o,p,ff){const W=ff?o.axe:o.sword;if(!W)return;W.updateWorldMatrix(true,false);_tv2.set(0,-2.05,0).applyMatrix4(W.matrixWorld);const q=simOf(_tv2),x=q.x,y=q.y;
+  // no floor stomp (cracks/chips/burst/shake) — slash only (user 2026-12-08)
+  snd('whoosh',{x,y,vol:0.6});   // the old floor-slam efx carried beat 3's only sound
+  for(let i=0;i<8;i++)PARTS.push({x:x+rnd(-20,20),y:y+rnd(-20,20),h:rnd(0.2,1.2),vx:rnd(-40,40),vy:rnd(-40,40),vh:rnd(0.5,1.6),life:rnd(0.8,1.3),max:1.3,col:'#9fe0ff',size:rnd(3,4.5),g:0.6,drag:2,sh:5,rot:rnd(0,6.283),vr:rnd(-2,2)});
+  FX.flashSprite(x,y,0.5,'#cff6ff',0.3,2.2,0.1,1.8);
 }

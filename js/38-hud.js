@@ -333,6 +333,7 @@ function slotKey(s){const m={Q:'q',E:'e',R:'r',F:'f',Shift:'dash',X:'ult',B:'bro
 function mySlots(me){
   const k=getKit(me.id),sp=k.ids.map(i=>SPELL_LIST[i]),P=PATHS[k.path],ult=SPELL_LIST[k.ult],nb=VIEW.cur&&NOBROOM.has(VIEW.cur.mode)&&!devBroomOk();
   const L=SLOTS.filter(s=>!(nb&&s[3]===-3)).map(s0=>{const s=[slotKey(s0[0]),...s0.slice(1)];return (s[3]>=1&&s[3]<=4?[s[0],{id:sp[s[3]-1].id,c:P.col},sp[s[3]-1].n,s[3]]:s[3]===-2?[s[0],{id:ult.id,c:P.col},ult.n,-2]:s[3]===0?[s[0],{id:'b_'+P.id+(P.id==='frost'&&me.fr&&me.fr[0]===0?'_m':''),c:P.col},PBASIC[k.path].n,0]:s[3]===-1&&hasIco('sh_'+P.id)?[s[0],{id:'sh_'+P.id,c:P.col},s[2],-1]:s[3]===5&&hasIco('dsh_'+P.id)?[s[0],{id:'dsh_'+P.id,c:P.col},s[2],5]:s);});
+  if(P.id==='pyro')for(let i=0;i<L.length;i++)if(L[i][3]===-1)L[i]=[L[i][0],'🔥','คลื่นไฟ',-1];   // right click = fire wave (js/06 pyroWave)
   // สายดิน: ช่อง BA ชาร์จ (กดค้างคลิกซ้าย) ต่อจากช่องยิง • Tectonic รอบหนีบได้ = ไอคอนบีบกำแพง
   if(P.id==='earth'){   // hold-to-slam hint removed (Stand gone)
     if(me.ea&&me.ea[8])for(const s of L)if(s[1]&&s[1].id==='tectoniccrush')s[1]={id:'tectoniccrush_sq',c:'#ffc27a'};
@@ -349,6 +350,7 @@ function slotState(me,v,ci){
   const st={ratio:0,txt:'',ready:true,hl:false,dim:false};
   const locked=v&&v.mode==='br'&&BR_LOCK[ci]&&!(me.ul||'').split(',').includes(BR_LOCK[ci]);
   if(ci>=0){st.ratio=me.cd[ci]/me.cm[ci];if(me.cd[ci]>0){st.ready=false;st.txt=me.cd[ci]<1?me.cd[ci].toFixed(1):String(Math.ceil(me.cd[ci]));}}
+  else if(ci===-1&&getKit(me.id).path===0){const c=me.pf||0;if(c>0){st.ready=false;st.ratio=c/PYV.waveCd;st.txt=c<1?c.toFixed(1):String(Math.ceil(c));}}   // Pyro fire wave cooldown (snapshot pf)
   else if(ci===-1){st.ready=me.se>5;const U=me.lt?.[14];if(U&&U[0]>1&&U[12]){st.ready=false;st.dim=true;}}   // Radiance X guard used up: icon dark
   else if(ci===-3){st.ready=true;st.hl=!!me.fl;}
   else if(ci===-4){const A=me.ea||[],c=eSmooth('cb',A[10]|0);   // BA ชาร์จสายดิน: ชาร์จอยู่ = เรือง • คูลดาวน์ 6 วิ (ค่าปัดขึ้นจาก snapshot → นับถอยเองให้ลื่น)

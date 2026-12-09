@@ -49,6 +49,7 @@ function makePointSys(additive){
         'if(s==1){vec2 q=abs(r);a=max(0.0,1.0-q.x*7.0)*(1.0-q.y)+max(0.0,1.0-q.y*7.0)*(1.0-q.x)+(1.0-smoothstep(0.0,0.3,d));}'+
         'else if(s==2){a=max(0.0,1.0-abs(r.y)*6.0)*(1.0-smoothstep(0.55,1.0,abs(r.x)))*(1.15-0.3*r.x);}'+
         'else if(s==3){a=smoothstep(0.55,0.78,d)*(1.0-smoothstep(0.82,1.0,d))*1.4;}'+
+        'else if(s==5){float an=atan(r.y,r.x),k=mod(an+0.5236,1.0472)-0.5236;vec2 q=vec2(d*cos(k),abs(d*sin(k)));a=max(0.0,1.0-q.y*14.0)*(1.0-smoothstep(0.75,0.95,d))+max(0.0,1.0-abs((q.x-0.45)*0.6-q.y*0.8)*16.0)*step(0.45,q.x)*step(q.x,0.72)+(1.0-smoothstep(0.0,0.16,d));}'+   // snowflake: 6 arms + side branches
         'else{vec2 q=abs(r);float h=max(q.x*0.866+q.y*0.5,q.y);a=(1.0-smoothstep(0.62,0.72,h))*(0.45+0.55*smoothstep(0.35,0.7,h))+max(0.0,1.0-abs(r.x)*12.0)*(1.0-smoothstep(0.6,0.7,h))*0.6;}'+
         'a=clamp(a,0.0,1.6);}float o=min(1.0,a)*vC.a;gl_FragColor=vec4(vC.rgb*a*vC.a*o,o*'+PGLOW_OCC.toFixed(2)+');'+
         // cel: จุดแสง = แผ่นสีทึบขอบคม 2 ชั้น (ขอบ + แกนสว่าง) หดเล็กลงตามอายุ แทนแสงฟุ้ง

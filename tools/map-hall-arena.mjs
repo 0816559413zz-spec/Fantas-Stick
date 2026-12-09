@@ -9,10 +9,11 @@
 // Play: index.html?nosw&playmap=hall-arena
 import fs from 'fs';
 import * as MD from '../mapbuild/model.js';
-const PW = 140, PH = 92, MG = 16, WH = 12, CX = PW / 2, CZ = PH / 2;   // hall size, stands band, wall height, centre
+const S0 = 0.8, PW = 112, PH = 74, MG = 16,   // fast pace (2026-12-09): play area ×0.8 (112×74 m), every group keeps its own shape (grp)
+  WH = 12, CX = PW / 2, CZ = PH / 2;   // hall size, stands band, wall height, centre
 const W = PW + 2 * MG, H = PH + 2 * MG;
 const M = MD.newMap({ id: 'hall-arena', name: 'Hall Arena (ห้องโถงประลอง)', W, H, surf: 6 });
-M.desc = 'ห้องโถงประลอง 140×92 ม. • หอ 7 ม. 2 หอ (booster ด้านหลัง) • แท่นแดง 2 ชั้น / แท่นน้ำเงิน+ทางลาด • วงกลางกล่องเลือดใหญ่ • กล่องเล็กบนที่สูงสุด';
+M.desc = 'ห้องโถงประลอง 112×74 ม. (เร็วขึ้น) • หอ 7 ม. 2 หอ (booster ด้านหลัง) • แท่นแดง 2 ชั้น / แท่นน้ำเงิน+ทางลาด • วงกลางกล่องเลือดใหญ่ • กล่องเล็กบนที่สูงสุด';
 M.nosurf = 1;   // user: no sand/wood texture on blocks — flat clean colours like the reference pictures
 M.modes = ['tdm', 'ffa', 'duel']; M.random = 0; M.autoProps = 0; M.sky = 'day'; M.skirt = 0;
 M.lt = { hemi: ['#eef2fa', '#6a6458', 0.7], sun: ['#fff1dc', 1.35, [40, 95, 30]], exp: 0.82 };
@@ -21,16 +22,18 @@ const { nx, ny } = M;
 for (let k = 0; k < nx * ny; k++) { M.hg[k] = 0; M.sf[k] = 6; }
 let id = 1;
 const nid = () => id++;
-const X = v => v + MG;                                        // plan → map m
+let GX = 0, GZ = 0;                                           // group shift: old 140×92 plan anchor → anchor × S0
+const X = v => v + MG + GX, Z = v => v + MG + GZ;            // plan → map m
+const grp = (ax, az, fn) => { GX = ax * S0 - ax; GZ = az * S0 - az; fn(); GX = GZ = 0; };
 const FLOOR = '#7d8ea3', LINE = '#62758c', WALLC = '#6e6a74', WOOD = '#8b5a2b', WOODD = '#5e3b1b', STONE = '#3d4450', GOLD = '#d6a92c', RAIL = '#e2dccd';
 const TEAM = ['#c8343a', '#2d5fc4', '#3b9a4a', '#d6a92c'];
 const obj = o => M.objs.push(Object.assign({ id: nid(), y: 0, rot: 0 }, o));
-const deco = (t, x, z, sx, sz, sy, y, c, o = {}) => obj(Object.assign({ t, x: X(x), z: X(z), sx, sz, sy, y, c, col: 0, nosink: 1 }, o));
-const box = (x, z, sx, sz, sy, c, o = {}) => obj(Object.assign({ t: 'box', x: X(x), z: X(z), sx, sz, sy, c, col: 1 }, o));
-const wall = (pts, o = {}) => M.walls.push(Object.assign({ id: nid(), pts: pts.map(([x, z]) => [X(x), X(z)]), th: 0.5, h: 1.0, c: RAIL, m: 'stone', closed: 0, curve: 0, brk: 0 }, o));
-const floor = (x, z, w, d, y, y2, steps, c, rot = 0) => M.floors.push({ id: nid(), x: X(x), z: X(z), w, d, rot, y, y2, th: 0.6, c, steps });   // rot π/2: low-z end → west
-const pad = (x, z, up, y = 0) => obj({ t: 'jpad', x: X(x), z: X(z), y, up });   // booster: straight up `up` m, steer onto the ledge yourself
-const cube = (x, z, y = 0, big = 0) => obj({ t: 'hpc', x: X(x), z: X(z), y, big });
+const deco = (t, x, z, sx, sz, sy, y, c, o = {}) => obj(Object.assign({ t, x: X(x), z: Z(z), sx, sz, sy, y, c, col: 0, nosink: 1 }, o));
+const box = (x, z, sx, sz, sy, c, o = {}) => obj(Object.assign({ t: 'box', x: X(x), z: Z(z), sx, sz, sy, c, col: 1 }, o));
+const wall = (pts, o = {}) => M.walls.push(Object.assign({ id: nid(), pts: pts.map(([x, z]) => [X(x), Z(z)]), th: 0.5, h: 1.0, c: RAIL, m: 'stone', closed: 0, curve: 0, brk: 0 }, o));
+const floor = (x, z, w, d, y, y2, steps, c, rot = 0) => M.floors.push({ id: nid(), x: X(x), z: Z(z), w, d, rot, y, y2, th: 0.6, c, steps });   // rot π/2: low-z end → west
+const pad = (x, z, up, y = 0) => obj({ t: 'jpad', x: X(x), z: Z(z), y, up });   // booster: straight up `up` m, steer onto the ledge yourself
+const cube = (x, z, y = 0, big = 0) => obj({ t: 'hpc', x: X(x), z: Z(z), y, big });
 let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -78,7 +81,7 @@ stand(0, 0, PW, 0, 0, -1); stand(PW, PH, 0, PH, 0, 1); stand(0, PH, 0, 0, -1, 0)
 for (const [x, z] of [[-8, -8], [PW + 8, -8], [-8, PH + 8], [PW + 8, PH + 8]]) { deco('box', x, z, 1.6, 1.6, 32, 0, '#3a3e48'); deco('box', x, z, 4.5, 1.3, 2.4, 31.5, '#fff1cf', { rot: Math.atan2(PH / 2 - z, PW / 2 - x) + Math.PI / 2 }); }
 
 // ---------- spawns ----------
-for (const z of [CZ - 6, CZ - 2, CZ + 2, CZ + 6]) { obj({ t: 'spawnR', x: X(5), z: X(z), rot: Math.PI / 2 }); obj({ t: 'spawnB', x: X(PW - 5), z: X(z), rot: -Math.PI / 2 }); }
+for (const z of [CZ - 6, CZ - 2, CZ + 2, CZ + 6]) { obj({ t: 'spawnR', x: X(5), z: Z(z), rot: Math.PI / 2 }); obj({ t: 'spawnB', x: X(PW - 5), z: Z(z), rot: -Math.PI / 2 }); }
 
 // ---------- watch towers 7 m: booster only, booster on the back side (away from the middle), small health on top ----------
 const TWB = '#5d5470', TWT = '#7b4fb0';
@@ -96,21 +99,25 @@ const tower = (x, z, back) => {   // back: [dx, dz] unit toward the booster side
   cube(x, z, 7);
   pad(x + back[0] * 5.3, z + back[1] * 5.3, 8.5);
 };
-tower(79.5, 15.5, [0, -1]);    // north tower: booster on its north side (wall side)
-tower(60, 76, [0, 1]);         // south-west tower: booster on its south side
+grp(79.5, 15.5, () => tower(79.5, 15.5, [0, -1]));    // north tower: booster on its north side (wall side)
+grp(60, 76, () => tower(60, 76, [0, 1]));         // south-west tower: booster on its south side
 
 // ---------- red: two-step terrace — 2.4 m (grab the yellow lip) → stairs → 4.5 m (small health on top) ----------
+grp(38, 25, () => {
 box(38, 25, 20, 14, 2.4, '#b8956a'); deco('box', 38, 25, 20.1, 14.1, 0.1, 2.4, '#c9a46a');
 deco('box', 38, 32.05, 20.1, 0.22, 0.2, 2.2, '#f2c230'); deco('box', 48.05, 25, 0.22, 14.1, 0.2, 2.2, '#f2c230');
 box(36.5, 22.5, 9, 7, 4.5, '#c06a2a'); deco('box', 36.5, 22.5, 9.1, 7.1, 0.1, 4.5, '#d9772e');
 floor(43, 22.5, 4, 4, 4.5, 2.4, 1, RAIL, Math.PI / 2);                            // stairs: top at the 4.5 block (west), down east onto the 2.4 terrace
 cube(35, 23.5, 4.5);
 
+});
 // ---------- blue: 4.5 m platform, ramp up from the floor (south), open top (user: no parapet), small health on top ----------
+grp(103, 64, () => {
 box(103, 64, 14, 12, 4.5, '#c06a2a'); deco('box', 103, 64, 14.1, 12.1, 0.1, 4.5, '#d9772e');
 floor(103, 75, 6, 10, 4.5, 0, 0, '#b78a55');                                      // ramp: 4.5 at the platform (north) → floor at z 80 (user: shorter)
 cube(106.5, 66.5, 4.5);
 
+});
 // ---------- centre: green circle + gold rim + big health ----------
 deco('cyl', CX, CZ, 23.2, 23.2, 0.03, 0.025, GOLD); deco('cyl', CX, CZ, 22, 22, 0.03, 0.04, '#3fae6a');
 cube(CX, CZ, 0, 1);
@@ -118,20 +125,20 @@ cube(CX, CZ, 0, 1);
 // ---------- cover (wood crate 1.8 m = can hop on / dark stone 2.6 m = full cover) ----------
 const crate = (x, z, sx, sz) => { box(x, z, sx, sz, 1.8, WOOD); deco('box', x, z, sx + 0.06, sz + 0.06, 0.18, 1.7, WOODD); deco('box', x, z, sx + 0.06, sz + 0.06, 0.18, 0, WOODD); };
 const stone = (x, z, sx, sz, h = 2.6) => { box(x, z, sx, sz, h, STONE); deco('box', x, z, sx + 0.08, sz + 0.08, 0.1, h, '#525a68'); };
-stone(19, 46, 3, 8);                               // 1 red: blocks the straight line from the middle into the red spawn
-crate(28, 61.5, 6, 3);                             // 2 red: south flank route
-stone(119.5, 41.5, 3, 9); stone(121.5, 47.5, 7, 3);   // 3 blue: L stone, same job as 1, different shape
-crate(51, 69, 4, 4); crate(54.5, 71.5, 3, 3);       // 6 red: crate pair on the south walk to the circle
-crate(92, 28, 4, 4);                               // 7 blue: north walk to the circle
-stone(77.5, 73.5, 3, 3);                           // 9 south of the circle: last cover before stepping in
-crate(89, 65.5, 4, 3);                             // 10 blue: from the platform foot to the circle
+stone(15.2, 36.8, 3, 8);                               // 1 red: blocks the straight line from the middle into the red spawn
+crate(22.4, 49.2, 6, 3);                             // 2 red: south flank route
+stone(95.6, 33.2, 3, 9); stone(97.2, 38.0, 7, 3);   // 3 blue: L stone, same job as 1, different shape
+crate(40.8, 55.2, 4, 4); crate(43.6, 57.2, 3, 3);       // 6 red: crate pair on the south walk to the circle
+crate(73.6, 22.4, 4, 4);                               // 7 blue: north walk to the circle
+stone(62.0, 58.8, 3, 3);                           // 9 south of the circle: last cover before stepping in
+crate(71.2, 52.4, 4, 3);                             // 10 blue: from the platform foot to the circle
 // C: round the middle — fight for the big cube from behind these
-stone(54.75, 43.5, 2.5, 7);                        // west of the circle
-stone(85.25, 49.5, 2.5, 7);                        // east of the circle (offset south: not a mirror)
-crate(65, 62.5, 4, 3);                             // south walk in
-crate(76.5, 31.5, 3, 3);                           // north walk in
-stone(70, 27, 2, 2, 4);                            // tall post on the north side (blocks the tower ↔ circle line a bit)
-obj({ t: 'spawn', x: X(CX), z: X(20), rot: 0 });
+stone(43.8, 34.8, 2.5, 7);                        // west of the circle
+stone(68.2, 39.6, 2.5, 7);                        // east of the circle (offset south: not a mirror)
+crate(52.0, 50.0, 4, 3);                             // south walk in
+crate(61.2, 25.2, 3, 3);                           // north walk in
+stone(56.0, 21.6, 2, 2, 4);                            // tall post on the north side (blocks the tower ↔ circle line a bit)
+obj({ t: 'spawn', x: X(CX), z: Z(16), rot: 0 });
 M.seq = id;
 fs.mkdirSync('maps/build', { recursive: true });
 fs.writeFileSync('maps/build/hall-arena.json', JSON.stringify(MD.pack(M)));
