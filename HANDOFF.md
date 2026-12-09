@@ -20,6 +20,7 @@
 
 ## Latest notes (newest first)
 
+- 2026-12-09 **Frost Lunge spin (branch only).** `FLP.bodyTurns` 1 (body turns 1x to the right, wrapped so the settle does not unwind), sword `fwSweep` from `FLP.sw0` .5 down by 2 turns (`FLP.turns`, - = right) in `flgWeapon`; was body 2 turns + sword ~240 deg leftward.
 - 2026-12-09 **Frost nerf + Lunge (branch only).** Basic `FROSTV` c1/c2 15->10 (c3 20); waves `FROSTF.v.wDmg` 15->10 (w3 30). `FLUNGE.v`: dist 400->550, reach .15->.3 (pause after the sword lands), new slide 650 / slideT .35 (host `flgTick` ph 3 keeps a quadratic-decay dash along `F.a`, measured +70 px). View: spin sheet brighter (wind .2, lines .95) + whirl streaks round the body in the spin direction (`flgSpinRing`).
 - 2026-12-09 **Frost beat 3 (v1-v8) merged to main** (user approved). Protocol v166 (new efx `fw3hit`, beat-3 hit time .31 s and push back on the host).
 - 2026-12-09 **Frost beat 3 v8 (branch only).** Charge sparks: 10/frame from mid-raise, 16 -> 38/frame through the hold, life .07-.12 s (fast), sizes 3.5-5 (every 4th white 6-8), plus 2 small flash sprites per frame on the blade.
