@@ -236,7 +236,7 @@ function flgSpinMesh(o){const n=FLSR.n,g=new THREE.BufferGeometry();g.setAttribu
   FLSR.mat||=new THREE.ShaderMaterial({uniforms:{uF:{value:1}},transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,
     vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
     fragmentShader:'uniform float uF;varying vec2 vU;void main(){float u=vU.x,v=vU.y;float edge=smoothstep(0.78,0.93,v)*(1.0-smoothstep(0.97,1.0,v))*1.4;'+
-      'float ln=pow(abs(sin(v*40.0+u*3.0)),50.0)*0.6*smoothstep(0.35,0.8,v)*(1.0-smoothstep(0.85,0.9,v));float wind=0.07*v*v;float a=(edge+ln+wind)*smoothstep(0.0,0.6,u)*uF;if(a<0.01)discard;'+
+      'float ln=pow(abs(sin(v*40.0+u*3.0)),50.0)*0.95*smoothstep(0.35,0.8,v)*(1.0-smoothstep(0.85,0.9,v));float wind=0.2*v*v;float a=(edge+ln+wind)*smoothstep(0.0,0.6,u)*uF;if(a<0.01)discard;'+
       'vec3 c=mix(vec3(0.1,0.45,1.0),vec3(1.0),smoothstep(0.8,0.95,v)*(1.0-smoothstep(0.97,1.0,v)));gl_FragColor=vec4(c,clamp(a,0.0,1.0));}'});
   FLSR.mat.userData.keep=true;const m=new THREE.Mesh(g,FLSR.mat);m.frustumCulled=false;m.renderOrder=6;scene.add(m);return {m,g,done:1};}
 function flgSpinRing(o,on,dt){let R=o.flgSR;const W=o.sword;flgSwordAura(o,W,on,dt);
@@ -244,7 +244,9 @@ function flgSpinRing(o,on,dt){let R=o.flgSR;const W=o.sword;flgSwordAura(o,W,on,
     if(!R)R=o.flgSR=flgSpinMesh(o);
     if(R.done){Object.assign(R,{th0:th,prev:th,sw:0,r:Math.max(0.8,r),y:tip.y,done:0});R.m.visible=true;}
     else{let d=th-R.prev;d=Math.atan2(Math.sin(d),Math.cos(d));R.sw=clamp(R.sw+d,-Math.PI*2*FLP.turns,Math.PI*2*FLP.turns);R.prev=th;R.r=Math.max(0.8,R.r*0.7+r*0.3);R.y=lerp(R.y,tip.y,0.3);}
-    R.cx=c.x;R.cz=c.z;R.age=0;R.tl=0;}
+    R.cx=c.x;R.cz=c.z;R.age=0;R.tl=0;
+    {const q=simOf(c),gh=q.h-GY(q.x,q.y),sg=Math.sign(R.sw)||-1,rr=R.r/S3*0.95;for(let i=0;i<7;i++){const a=th+rnd(-0.6,0.6)-sg*rnd(0,1.2),rs=rr*rnd(0.55,1.05),sp=rnd(700,1100);   // whirl streaks running round the body with the spin (user 2026-12-09)
+      PARTS.push({x:q.x+Math.cos(a)*rs,y:q.y+Math.sin(a)*rs,h:gh+rnd(0.3,2.0),vx:-Math.sin(a)*sg*sp,vy:Math.cos(a)*sg*sp,vh:rnd(-0.5,0.8),life:rnd(0.1,0.16),max:0.16,col:i%3?'#a8f0ff':'#ffffff',size:rnd(3,4.6),g:0,drag:1,sh:2});}}}
   else if(R&&!R.done){R.age+=dt;R.tl+=FLSR.tailSp*dt;if(R.age>FLSR.life||R.tl>=Math.abs(R.sw)){R.done=1;R.m.visible=false;}}
   if(!R||R.done)return;const P=R.g.attributes.position.array,U=R.g.attributes.uv.array,n=FLSR.n,ro=R.r+0.3,ri=R.r*0.3;
   const sg=Math.sign(R.sw)||1,aw=Math.abs(R.sw),t0=Math.max(aw-FLSR.trail,R.tl||0,0);

@@ -13,8 +13,8 @@ const FDASH=defSpell(0,{id:'firedash',v:{g:4,regen:0.3,delay:3,spd:2.25,lift:0.3
   d:'กดเปิด/กดอีกทีปิด: ลอยจากพื้นเล็กน้อยแล้วพุ่งไปข้างหน้าเร็ว 2.25 เท่า เลี้ยวตามกล้องได้ตลอด • เกจรวม 4 วิ คืน 0.3/วิ หลังไม่ได้ใช้ 3 วิ',fx:'ระหว่างพุ่งตีธรรมดาไม่ได้',
   toggle(p){if(p.gl&&p.gl.k===1){glEnd(p,0);return true;}return false;},
   cast(p,S){if(p.gl||p.esurf||p.dfall)return false;if(p.fdG===undefined)p.fdG=S.v.g;if(p.fdG<S.v.min)return false;glStart(p,1);}});
-const FLUNGE=defSpell(1,{id:'frostlunge',v:{dist:400,throwSp:1600,reach:0.15,t:0.32,dmg:15,throwDmg:20,endR:150,endT:0.75},vn:{throwDmg:'ดาบที่ขว้าง • ดาเมจ (ปักศัตรูตัวแรก)',dist:'ขว้างดาบ • ระยะ',throwSp:'ขว้างดาบ • ความเร็ว',reach:'ยื่นมือก่อนพุ่ง (วิ)',t:'พุ่งตามดาบ (วิ)',dmg:'หมุนฟัน • ดาเมจต่อรอบ (2 รอบ)',endR:'หมุนฟัน • รัศมี',endT:'ท่าหมุนฟัน (วิ)'},role:'engage',n:'Frost Lunge',ic:'🗡️',cd:8,
-  d:'ขว้างดาบไปตามจุดเล็ง (ไกลสุด ~16 ม. ขึ้นลงได้ ชนกำแพงก็ปักตรงนั้น) ดาบปักค้างกลางอากาศ แล้วยื่นมือพุ่งตัวตามไปหาดาบ ดาบโดนศัตรูตัวแรก = 20 ดาเมจ แล้วปักที่ตัวนั้น • ถึงแล้วหมุนฟันรอบตัว 2 รอบ r150 รอบละ 15 • ตีครั้งถัดไป = จังหวะ 3 ทันที (คลื่นดาบใหญ่ + ฮีล)',fx:'ไม่ทำให้ตัวปลิว • ระหว่างพุ่งไม่ตก',
+const FLUNGE=defSpell(1,{id:'frostlunge',v:{dist:550,throwSp:1600,reach:0.3,slide:650,slideT:0.35,t:0.32,dmg:15,throwDmg:20,endR:150,endT:0.75},vn:{slide:'ไหลต่อหลังพุ่งถึงดาบ • ความเร็วเริ่ม',slideT:'ไหลต่อ • เวลา (วิ)',throwDmg:'ดาบที่ขว้าง • ดาเมจ (ปักศัตรูตัวแรก)',dist:'ขว้างดาบ • ระยะ',throwSp:'ขว้างดาบ • ความเร็ว',reach:'ยื่นมือก่อนพุ่ง (วิ)',t:'พุ่งตามดาบ (วิ)',dmg:'หมุนฟัน • ดาเมจต่อรอบ (2 รอบ)',endR:'หมุนฟัน • รัศมี',endT:'ท่าหมุนฟัน (วิ)'},role:'engage',n:'Frost Lunge',ic:'🗡️',cd:8,
+  d:'ขว้างดาบไปตามจุดเล็ง (ไกลสุด ~22 ม. ขึ้นลงได้ ชนกำแพงก็ปักตรงนั้น) ดาบปักค้างกลางอากาศ แล้วยื่นมือพุ่งตัวตามไปหาดาบ ดาบโดนศัตรูตัวแรก = 20 ดาเมจ แล้วปักที่ตัวนั้น • ถึงแล้วหมุนฟันรอบตัว 2 รอบ r150 รอบละ 15 • ตีครั้งถัดไป = จังหวะ 3 ทันที (คลื่นดาบใหญ่ + ฮีล)',fx:'ไม่ทำให้ตัวปลิว • ระหว่างพุ่งไม่ตก',
   cast(p,S){if(p.gl||p.flg||p.esurf)return false;const V=S.v,i=p.inp||{},h0=(p.z||0)+1.3;   // user 2026-12-08: sword throw + pull (like a dash-to-sword), was a straight lunge
     let dx=Math.cos(p.ang),dy=Math.sin(p.ang),dz=0;
     if(!p.bot&&Number.isFinite(i.ax)&&Math.hypot(i.ax-p.x,i.ay-p.y)>1){dx=i.ax-p.x;dy=i.ay-p.y;dz=Number.isFinite(i.ah)?(i.ah-h0)*20:0;}
@@ -73,9 +73,10 @@ function flgTick(p,dt){const F=p.flg,V=FLUNGE.v;
       p.dash=V.t;p.dashSp=d/V.t;if(d>1){p.dashX=(F.tx-p.x)/d;p.dashY=(F.ty-p.y)/d;}
       emit({k:'efx',z:'flggo',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(F.a*100)/100,id:p.id});}return;}
   if(F.ph===2){p.vz=0;p.d2h=1;p.ang=F.a;const u=clamp(1-F.t/V.t,0,1);p.z=lerp(F.z0,F.tz,u);
-    if(F.t<=0||!(p.dash>0)){F.ph=3;F.t=V.endT;p.dash=0;p.dashSp=0;flgHit(p,V.endR);F.s2=V.endT*0.5;p.frEnh=1;
+    if(F.t<=0||!(p.dash>0)){F.ph=3;F.t=V.endT;F.sl=V.slideT;p.dash=0;p.dashSp=0;flgHit(p,V.endR);F.s2=V.endT*0.5;p.frEnh=1;
       emit({k:'efx',z:'flgend',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(F.a*100)/100,r:V.endR,id:p.id});}return;}
-  p.vz=0;p.d2h=1;if(F.s2!=null&&F.t<=F.s2){F.s2=null;F.hit.clear();flgHit(p,V.endR);}   // 2nd spin slash (15 + 15)
+  p.vz=0;p.d2h=1;if(F.sl>0){F.sl-=dt;const u=Math.max(0,F.sl/V.slideT);p.dash=0.05;p.dashSp=V.slide*u*u;p.dashX=Math.cos(F.a);p.dashY=Math.sin(F.a);}else if(F.sl!=null){F.sl=null;p.dash=0;p.dashSp=0;}   // momentum: keep sliding forward after the pull, easing out (user 2026-12-09)
+  if(F.s2!=null&&F.t<=F.s2){F.s2=null;F.hit.clear();flgHit(p,V.endR);}   // 2nd spin slash (15 + 15)
   if(F.t<=0)flgEnd(p);}
 function flgHit(p,R,ax,ay){const F=p.flg,V=FLUNGE.v;ax??=p.x;ay??=p.y;const ux=p.x-ax,uy=p.y-ay,uu=ux*ux+uy*uy;   // distance to the segment moved this tick (fast lunge skips no one)
   for(const t of foesOf(p.team)){if(F.hit.has(t)||t.dead||t.alive===false||t.downed)continue;
