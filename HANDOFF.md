@@ -20,6 +20,7 @@
 
 ## Latest notes (newest first)
 
+- 2026-12-10 **Frost plunge round 2 (branch only).** Sword planted deeper (`FSLM.plant_.hilt` y .85). Dive: air-resistance streak cone + flash at the blade tip, sparks left along the path. Landing: removed the `efx:slam` binding (assets/fx/bind.json, `frost/slam` fx drew the cracks and replaced js/25) and the EFXAUG slam/slamgo ice_impact/ice_charge (js/44); js/25 slam = `makeIceFloor(r,1.2,ring)` ice disc with a few edge spikes, mist, burst, flash, hit-stop. `frost/slamgo` binding kept.
 - 2026-12-10 **Frost plunge (branch only).** Attack above 4 m: host `FROSTV.slamHang` .14 (js/11 gravity holds `p.slamH`), then `slamVz` 30 down + `slamFwd` 200, plant on landing `frostSlam` r `slamR` 175, dmg 30, no hard-landing slow. View js/72 `FSLM` hang/dive/plant poses (asymmetric arms, user), `fwSlamWeapon` (sword point down, planted), sparks into the blade on hang, speed lines on dive; js/25 efx slam: 2 ice-spike rings ~1 s + ice burst + hit-stop .06 for the striker. Timers `o.slamA`/`o.slamP` (js/25, js/34).
 - 2026-12-09 **Frost nerf + Lunge changes merged to main** (user approved). Protocol v167 (host damage + Frost Lunge timing changed).
 - 2026-12-09 **Frost Lunge catch pause (branch only).** Host `FLUNGE.v.spinDelay` .15: arrival no longer hits; 1st spin hit + `flgend` efx at `F.s1` (after the pause), 2nd at 45% of the spin; `endT` 1.0->1.15. View `FLP.delay` .15 shifts the spin pose/sword/ring; `FLP.endT` 1.25.

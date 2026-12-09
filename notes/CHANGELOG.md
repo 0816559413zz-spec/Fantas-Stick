@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — Frost plunge: the sword sinks deeper, the point cuts through the air with streaks and sparks on the way down, and the floor turns to ice (a few spikes at the edge) instead of cracking, gone quickly.
 - 2026-12-10 (test branch) — Frost plunge: attack from high up to hang for a moment, dive point-first and plant the sword (30 damage, wide area) with frost spikes around it.
 - 2026-12-09 — Frost update is live: basic attacks 10/10/20, waves 10/10/30; Frost Lunge throws farther, pauses before the pull, slides on after, pauses, then spins (body once, sword twice, to the right).
 - 2026-12-09 (test branch) — Frost Lunge: a short pause after catching the sword before the spin.

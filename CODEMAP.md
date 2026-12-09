@@ -407,7 +407,7 @@ BRKV:221 BRK_COL:221 brkSetup:222 BRK_CM:241 brkCrackMat:242 brkClip:258 brkYc:2
 ## js/24-minions-view.js (68) — สัตว์เวท: โมเดลโปร่งแสง + ซิงก์จาก snapshot (MN)
 MM3:2 makeMinion:3 syncMins:36 drawMinBars:58
 
-## js/25-efx.js (447) — efxFX: ภาพของ event "efx" ทุกคาถา (หนึ่ง case ต่อหนึ่งเอฟเฟกต์)
+## js/25-efx.js (448) — efxFX: ภาพของ event "efx" ทุกคาถา (หนึ่ง case ต่อหนึ่งเอฟเฟกต์)
 efxState:4 efxFX:21 an:46 rr:46
 
 ## js/26-fx-events.js (286) — fx(ev): เอฟเฟกต์+เสียงของทุก event จากโฮสต์ • statusFX (สถานะบนตัว) •…
@@ -621,7 +621,7 @@ _wpM:108 fileWeapon:109
 §117 Ice circle (Permafrost): ริบบิ้นแสงวนเป็นก้นหอยบนพื้น + ผลึกลอยหมุนรอ…
 SWIRL_FS:118 ICIRC:122 iceCircle:123 updateIceCircles:134
 
-## js/44-vfx-kit.js (443) — 
+## js/44-vfx-kit.js (443) — ชุดเครื่องมือ VFX กลาง (ขั้น 2 ของแผนอัปเกรด VFX)
 §8 1) หางแสง
 TRMAX:11 TRPTS:11 TRAILS:11 _trL:12 trailLayer:13 trailNew:22 trailPoint:25 trailStop:28 _tv1:29 _tv2:29 _tv3:29 updateTrails:30
 §53 2) สูตรเอฟเฟกต์ = จานสี (ธาตุ) × แม่แบบ (ขนาด/ชนิด)
@@ -1062,8 +1062,8 @@ ARSV:10 arsReady:11 arsBuild:12 arsHzBuild:63 arsHzView:73 arsAvalView:83 ARSDOT
 ## js/72-dash-pose.js (314) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 DJS:207 _djQ:210 _djQ2:210 _djV:210 _djAx:210 djTurn:211 djOrient:212 djUnspin:215 djStyle:216 dashPose:253 _zpP:294 zapMix:295 dpApply:304
 
-## js/72-glide-view.js (399) — Views for js/09-glide (user 2026-12-07): Fire Dash + Permafrost flight pose and trails, F…
-GLVW:12 FSWB:15 _fwsV:16 FSW_GEO:17 FSW_GEOB:18 fswGeo:19 fswaveMesh:24 fswaveTick:35 _fwV:45 fswRoll:46 FWB:53 FSLM:58 fwSlamPh:62 fwSlamWeapon:63 fwSlamPose:65 fw3ChargeView:78 _fwV3:92 _fwQ2:93 FW3S:96 fw3SmearView:97 FW3W:113 fw3Wind:114 fw3WindTick:119 FWE:125 fwEnhView:126 fwBuffView:140 PF_PITCH:158 GLP:159 _eb:161 _es:161 glideView:163 glPose:189 GLTR_N:217 glTrail:218 FLP:227 flgPose:229 FLEX:252 FLSR:255 flgSpinMesh:256 flgSpinRing:264 flgSwordAura:278 _flQ:286 _flY:286 _flD:286 _flA:286 _flS:286 flgThrownSword:287 FLGS:297 FLGS_K:297 flgEndSlash:298 flgSlashTick:300 FLGR:306 flgSwordLine:307 flgRibbon:310 flgRibbonTick:317 FDLF:324 fdLimbFx:325 flgWeapon:331 FWSL:338 fwsPose:339 FWRUN:348 FWSA:348 FWSA_K:348 fwallFx:349 fwSlashArcTick:355 fwRunTick:362 drawGlHud:370 GL_EV:373 glEfx:374 fswaveFloorMark:392 fswaveFromBlade:397
+## js/72-glide-view.js (403) — Views for js/09-glide (user 2026-12-07): Fire Dash + Permafrost flight pose and trails, F…
+GLVW:12 FSWB:15 _fwsV:16 FSW_GEO:17 FSW_GEOB:18 fswGeo:19 fswaveMesh:24 fswaveTick:35 _fwV:45 fswRoll:46 FWB:53 FSLM:58 fwSlamPh:62 fwSlamWeapon:63 fwSlamPose:65 fw3ChargeView:82 _fwV3:96 _fwQ2:97 FW3S:100 fw3SmearView:101 FW3W:117 fw3Wind:118 fw3WindTick:123 FWE:129 fwEnhView:130 fwBuffView:144 PF_PITCH:162 GLP:163 _eb:165 _es:165 glideView:167 glPose:193 GLTR_N:221 glTrail:222 FLP:231 flgPose:233 FLEX:256 FLSR:259 flgSpinMesh:260 flgSpinRing:268 flgSwordAura:282 _flQ:290 _flY:290 _flD:290 _flA:290 _flS:290 flgThrownSword:291 FLGS:301 FLGS_K:301 flgEndSlash:302 flgSlashTick:304 FLGR:310 flgSwordLine:311 flgRibbon:314 flgRibbonTick:321 FDLF:328 fdLimbFx:329 flgWeapon:335 FWSL:342 fwsPose:343 FWRUN:352 FWSA:352 FWSA_K:352 fwallFx:353 fwSlashArcTick:359 fwRunTick:366 drawGlHud:374 GL_EV:377 glEfx:378 fswaveFloorMark:396 fswaveFromBlade:401
 
 ## js/72-loco.js (155) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
@@ -1154,4 +1154,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44492 lines)
+(141 files, 44497 lines)

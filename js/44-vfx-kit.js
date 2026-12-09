@@ -159,8 +159,8 @@ function fxLayer(L,x,y,h,s,o,P,m){
 // ---------- 3) ผูกเอฟเฟกต์ซ้อนชั้นกับเหตุการณ์ของทุกสาย (เพิ่มทับของเดิม ไม่ลบหน้าตาเดิม) ----------
 // [สูตร, ขนาด, ult] • ult=1 = อัลติ/ท่าใหญ่: ถ้าเป็นของเรา → เบลอพุ่งเข้าหาจุด + แฟลชจอ
 const EFXAUG={
-  // สายน้ำแข็ง (ส่วนใหญ่เรียก playFx เองอยู่แล้วใน efxFX)
-  slam:['ice_impact',1],slamgo:['ice_charge',1],auhit:['ice_pop',1],aura:['ice_summon',1],mirrorend:['ice_impact',1],freeze:['ice_hit',0.8],fswap:['ice_pop',1],mirror:['',1,1],
+  // สายน้ำแข็ง (ส่วนใหญ่เรียก playFx เองอยู่แล้วใน efxFX)   // slam/slamgo unbound: Frost plunge has its own look (user 2026-12-09: no cracks)
+  auhit:['ice_pop',1],aura:['ice_summon',1],mirrorend:['ice_impact',1],freeze:['ice_hit',0.8],fswap:['ice_pop',1],mirror:['',1,1],
   // สายไฟ
   kindle:['fire_summon',1],dfrise:['fire_charge',1.4,1],dfdive:['fire_charge',1],dfboom:['fire_big',1.2],dfcancel:['fire_pop',1],fblock:['fire_hit',0.9],
   orbget:['fire_pop',1],orbshot:['fire_pop',0.8],orbhit:['fire_hit',0.9],bigboom:['fire_impact',0.8],ering:['fire_impact',1.2],eringhit:['fire_pop',1],

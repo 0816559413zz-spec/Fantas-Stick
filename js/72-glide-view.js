@@ -58,7 +58,7 @@ const FWB={n:7,grow:0.4};
 const FSLM={hang:0.14,plant:0.45,back:0.4,
   hang_:{hilt:[0.05,3.5,0.55],dir:[0,-1,0.12],lean:-0.25,dy:0.1,wand:[-2.9,0.15],oth:[-0.55,1.25],kr:0.95,kl:0.35,el:0.2,er:0.75},
   dive_:{hilt:[0,1.45,0.45],dir:[0,-1,0.18],lean:0.3,dy:0,wand:[-3.0,0.25],oth:[0.35,1.4],kr:0.45,kl:1.15,el:0.12,er:0.85},
-  plant_:{hilt:[0,1.55,1.05],dir:[0,-1,0.04],lean:0.6,dy:-0.45,wand:[-2.45,0.35],oth:[-0.15,1.1],kr:1.35,kl:0.7,el:0.35,er:0.6}};
+  plant_:{hilt:[0,0.85,1.05],dir:[0,-1,0.04],lean:0.6,dy:-0.45,wand:[-2.45,0.35],oth:[-0.15,1.1],kr:1.35,kl:0.7,el:0.35,er:0.6}};
 function fwSlamPh(o){if(o.slamP>0)return [FSLM.plant_,1-o.slamP/FSLM.plant];if(!(o.slamT>0))return null;return [(o.slamA||0)<FSLM.hang?FSLM.hang_:FSLM.dive_,0];}
 function fwSlamWeapon(o,P){const q=fwSlamPh(o);if(!q)return 0;const S=q[0],u=q[1];if(u>1-FSLM.back)return 0;   // last part of the plant: the normal stance takes the sword back
   P.x=S.hilt[0];P.y=S.hilt[1];P.z=S.hilt[2];const L=Math.hypot(...S.dir);P.bx=S.dir[0]/L;P.by=S.dir[1]/L;P.bz=S.dir[2]/L;P.nx=1;P.ny=0;P.nz=0;P.rate=S===FSLM.hang_?20:60;P.strike=S===FSLM.dive_;return 1;}
@@ -70,7 +70,11 @@ function fwSlamPose(o,p,dt){const q=fwSlamPh(o);if(!q)return;const S=q[0],u=q[1]
   const W=o.sword;if(!W||!o.fw||!o.fw.g.visible)return;
   if(S===FSLM.hang_){for(let i=0;i<14;i++){_fwV3.set(0,-rnd(0.3,2.1),0);W.localToWorld(_fwV3);const s=simOf(_fwV3),h0=s.h-GY(s.x,s.y),an=rnd(0,6.283),d=rnd(40,110),dh=rnd(-1.6,1.6),T=rnd(0.07,0.11);   // sparks rush into the blade
     PARTS.push({x:s.x+Math.cos(an)*d,y:s.y+Math.sin(an)*d,h:h0+dh,vx:-Math.cos(an)*d/T,vy:-Math.sin(an)*d/T,vh:-dh/T,life:T,max:T,col:i%4?'#9ff4ff':'#ffffff',size:i%4?rnd(3,4.5):rnd(5.5,7),g:0,drag:0,sh:2});}}
-  else if(S===FSLM.dive_){o.g.getWorldPosition(GLVW.v1);const s=simOf(GLVW.v1),h0=s.h-GY(s.x,s.y);for(let i=0;i<5;i++){const an=rnd(0,6.283),r=rnd(12,30);   // speed lines streaming up past the body
+  else if(S===FSLM.dive_){W.updateWorldMatrix(true,false);_fwV3.set(0,-2.1,0).applyMatrix4(W.matrixWorld);{const s=simOf(_fwV3),h0=s.h-GY(s.x,s.y);   // tip pushing through the air: a cone of streaks peeling off the point + sparks left along the path
+    for(let i=0;i<8;i++){const an=rnd(0,6.283),sp=rnd(120,260);PARTS.push({x:s.x,y:s.y,h:h0+rnd(-0.1,0.2),vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(5,10),life:rnd(0.08,0.14),max:0.14,col:i%3?'#c8fbff':'#ffffff',size:rnd(2.6,3.6),g:0,drag:4,sh:2});}
+    for(let i=0;i<4;i++)PARTS.push({x:s.x+rnd(-12,12),y:s.y+rnd(-12,12),h:h0+rnd(0,1),vx:rnd(-60,60),vy:rnd(-60,60),vh:rnd(-1,1),life:rnd(0.3,0.55),max:0.55,col:i%2?'#9ff4ff':'#ffffff',size:rnd(1.6,2.6),g:-1,drag:2,sh:4,rot:rnd(0,6),vr:rnd(-8,8)});
+    FX.flashSprite(s.x,s.y,h0,'#e8fbff',0.05,1.2,0.02,2);}
+    o.g.getWorldPosition(GLVW.v1);const s=simOf(GLVW.v1),h0=s.h-GY(s.x,s.y);for(let i=0;i<5;i++){const an=rnd(0,6.283),r=rnd(12,30);   // speed lines streaming up past the body
     PARTS.push({x:s.x+Math.cos(an)*r,y:s.y+Math.sin(an)*r,h:h0+rnd(-0.5,2.2),vx:0,vy:0,vh:rnd(14,22),life:0.12,max:0.12,col:i%2?'#dff8ff':'#9ff4ff',size:rnd(2.6,3.8),g:0,drag:0,sh:2});}}}
 // Beat-3 charge (user 2026-12-09: charge clearly BEFORE the chop): raise = faint • charge hold (FW3.r..FW3.q) = blade core + wide aura shell
 //  brighten and pulse, tip star grows, sparks shoot into the blade (more as it fills); full charge = ting flash • chop = brightest • then fades
