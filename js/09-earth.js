@@ -7,7 +7,7 @@
 // =====================================================================
 // Tectonic Crush: Stand ดันช้า (TECT.v.push) แล้วกำแพงปิดเร็ว (TECT.v.slide) • ERV.env = ตัวคูณความแรงพังบ้าน/ของของทุกสกิลสายดิน (ผู้ใช้ 2026-10-21)
 const EARTH=6;   // ตัวเลขของสายดิน: ERV (ท่าพื้นฐาน/โล่/Dash) + v:{...} ของแต่ละสกิล — ปรับได้ใน tune.html / F8
-PATHS.push({id:'earth',n:'สายดิน',ic:'⛰️',col:'#c9a36a',d:'สถาปนิกสนามรบ (playmaker) — ปาหินจากวงหิน 9 ก้อน ปาหิน ขี่หินพุ่งชน โคลนกรวย และกำแพงบังกระสุน',
+PATHS.push({id:'earth',n:'สายดิน',ic:'⛰️',col:'#c9a36a',d:'สถาปนิกสนามรบ (playmaker) — ปาหินจากวงหิน 12 ก้อน ปาหิน ขี่หินพุ่งชน โคลนกรวย และกำแพงบังกระสุน',
   combo:'Stone Mark มาร์คศัตรู → ปาหิน (BA / Stone Barrage) ใส่จนครบ 5 ชั้น = กลายเป็นหิน 1 วิ • Mud Swamp โคลนกรวยช้า 40% ห้าม Dash • Rock Surf ขี่หินพุ่งชนให้ปลิว • Rampart กำแพงบังกระสุน • Wrath ปาเสา 100 + บึงโคลน'});
 const ERV=PATHS[EARTH].v={sh:300,shDelay:3,shRegen:4.5,standOff:10,punch:10,punchR:500,punchCd:0.8,punchDelay:0.34,rockCd:0.35,cbHold:0.25,cbCharge:2,cbDmg:50,cbR:180,cbShardDmg:20,cbStun:0,cbKnock:300,cbCd:6,cbSlow:0.6,
   rampT:1.2,rampSp:500,rampDmg:15,rampStun:0,rampKnock:350,rampCd:8,slamR:150,slamDmg:20,slamStun:0,slamKnock:300,boostDist:400,boostR:120,boostKnock:900,boostCd:6,env:2.5};
@@ -95,8 +95,8 @@ function earthReset(p){p.ebuf=0;p.ebs=null;p.esl=null;p.esm=null;p.erRl=0;p.erk=
 // one rock at a time. Hold = keep throwing every `rate` s while rocks last. No charged attack any more.
 // user 2026-12-02: 9 rocks • not shooting = +1 rock every `regen` s • ring empty = reload (open-hand pull-up) refills all in `reload` s,
 // can walk/Dash/cast meanwhile but not throw • right click = 3 rocks thrown ONE BY ONE (alternate hands, small random spread), 15 each, cd 1.125 s (user 2026-12-08) • rock speed 3640 / life 0.16 s = range ~580 px (was 2600 / 0.3 s = 780)
-const EROCK={max:9,rate:0.5,regen:0.5,reload:4.5,splash:34,dmg:15,pull:0.12,fan:{n:3,cd:1.125,gap:0.17,lead:0.2,spread:0.045,vjit:1.0,side:18},
-  bfan:{n:3,cd:1.2,gap:0.09,lead:0.12,spread:0.05,vjit:1.2,side:18}};   // reload 4.5 s (user 2026-12-10) • bfan = BA during the Stone Barrage buff: 3 rocks one by one, fast, a little spread, every 1.2 s (hold ok)   // pull: rock flies from the ring into the hand first, then leaves the hand (user 2026-12-07: rocks out of the back read confusing) • fan = tight straight volley (user: right click much more accurate)
+const EROCK={max:12,rate:0.5,regen:0.5,reload:3,splash:34,dmg:15,pull:0.12,fan:{n:3,cd:1.125,gap:0.17,lead:0.2,spread:0.045,vjit:1.0,side:18},
+  bfan:{n:3,cd:1.2,gap:0.09,lead:0.12,spread:0.05,vjit:1.2,side:18}};   // 12 rocks, reload 3 s (user 2026-12-10, was 9 / 4.5) • bfan = BA during the Stone Barrage buff: 3 rocks one by one, fast, a little spread, every 1.2 s (hold ok)   // pull: rock flies from the ring into the hand first, then leaves the hand (user 2026-12-07: rocks out of the back read confusing) • fan = tight straight volley (user: right click much more accurate)
 function earthRockTick(p,dt){if(p.erk===undefined)p.erk=EROCK.max;
   if(p.erRlAt){if(G.time<p.erRlAt)return;p.erRlAt=0;p.erRl=EROCK.reload;emit({k:'efx',z:'erreload',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});emit({k:'sk',id:p.id,s:'erreload'});}   // reload starts after the last throw animation
   if(p.erRl>0){p.erRl-=dt;p.erk=p.erRl<=0?EROCK.max:EROCK.max*(1-p.erRl/EROCK.reload);if(p.erRl<=0){p.erRl=0;p.erRlEnd=G.time+0.3;}return;}   // reload fills the ring gradually • then 0.3 s for the fist-to-chest pull
@@ -299,9 +299,9 @@ function earthCrush(p){const T=p.tec;p.crush=null;if(!T)return;
 const DUSTB={v:{range:500,r:350,time:5,rWeak:200,timeWeak:3,delay:0.6,cloud:3}};
 // (dormant since 2026-12-04, replaced by Rock Surf) Terra Isle — Stand ต่อยจุ่มลงพื้นตรงจุดเล็งแล้วยกเกาะหินลอยขึ้นมา (ลอยต่ำ กระโดดขึ้นได้)
 // มีคนยืนบน = เกาะค่อย ๆ ลอยสูงขึ้น • ทุกคนยืนได้ • มี HP • อยู่ 12 วิ
-const ISLE=({id:'terraisle',v:{range:600,r:72,h0:1.25,hMax:6.5,acc:34,vMax:15,hp:150,life:12,punch:0.15,lift:0.5,env:20},
-  vn:{range:'ระยะเล็ง',r:'เกาะ • รัศมี',h0:'เกาะ • ลอยตอนเกิด (ม.)',hMax:'เกาะ • สูงสุด (ม.)',acc:'มีคนยืน • เร่ง/เบรก (ม./วิ²)',vMax:'มีคนยืน • ความเร็วสูงสุด (ม./วิ)',hp:'เกาะ • HP',life:'อยู่นาน (วิ)'},
-  role:'utility',n:'Terra Isle',ic:'🏝',cd:14,d:'ชี้จุด: พื้นแตกสั่นแป๊บนึงแล้วเกาะหินลอยขึ้นมาเอง (ลอยต่ำ กระโดดขึ้นได้) • มีคนยืนบนเกาะ = ค่อย ๆ ลอยสูงขึ้น (สูงสุด ~6.5 ม.) • ทุกคนยืนได้ บังกระสุนด้านล่าง • HP 150 อยู่ 12 วิ',
+const ISLE=({id:'terraisle',v:{range:600,r:72,h0:1.25,hMax:14,acc:34,vMax:15,sink:4,sinkWait:0.6,hp:150,life:12,punch:0.15,lift:0.5,env:20},
+  vn:{range:'ระยะเล็ง',r:'เกาะ • รัศมี',h0:'เกาะ • ลอยตอนเกิด (ม.)',hMax:'เกาะ • สูงสุด (ม.)',sink:'ไม่มีคนยืน • ลงช้า ๆ (ม./วิ)',sinkWait:'ไม่มีคนยืน • รอก่อนลง (วิ)',acc:'มีคนยืน • เร่ง/เบรก (ม./วิ²)',vMax:'มีคนยืน • ความเร็วสูงสุด (ม./วิ)',hp:'เกาะ • HP',life:'อยู่นาน (วิ)'},
+  role:'utility',n:'Terra Isle',ic:'🏝',cd:14,d:'ชี้จุด: พื้นแตกสั่นแป๊บนึงแล้วเกาะหินลอยขึ้นมาเอง (ลอยต่ำ กระโดดขึ้นได้) • มีคนยืนบนเกาะ = ค่อย ๆ ลอยสูงขึ้น (สูงสุด ~14 ม.) ไม่มีคนยืน = ค่อย ๆ ลงกลับ • ทุกคนยืนได้ บังกระสุนด้านล่าง • HP 150 อยู่ 12 วิ',
   cast(p,S){if(p.aug||p.ramp||p.ecb||p.wr)return false;const V=S.v,o=aimPoint(p,V.range),x=o.x,y=o.y,seed=(Math.random()*1e6)|0,team=p.team,id=p.id,bz=surfH(p,x,y);
     if(p.isle){const old=(G.eso||[]).find(q=>q.id===p.isle);if(old)eKill(old);}
     emit({k:'efx',z:'eislecall',x:Math.round(x),y:Math.round(y),h:bz,a:Math.round(Math.atan2(y-p.y,x-p.x)*100)/100,n:seed,id});
@@ -362,7 +362,9 @@ function earthIsleTick(dt){if(!G.eso)return;const V=ISLE.v;
         if((t.x-w.x1)**2+(t.y-w.y1)**2<w.r*w.r&&Math.abs(z-w.h)<0.2){on=true;break;}}
       // smooth: accelerates from rest, cruises, then brakes into the top (user 2026-11-24) • nobody on = drifts to a stop
       const room=bz+V.hMax-w.h,vBrake=Math.sqrt(2*V.acc*Math.max(0,room));w.v=w.v||0;
-      w.v=on&&room>0.01?Math.min(w.v+V.acc*dt,V.vMax,vBrake):Math.max(0,w.v-V.acc*1.5*dt);w.h=Math.min(bz+V.hMax,w.h+w.v*dt);}
+      w.v=on&&room>0.01?Math.min(w.v+V.acc*dt,V.vMax,vBrake):Math.max(0,w.v-V.acc*1.5*dt);w.h=Math.min(bz+V.hMax,w.h+w.v*dt);
+      // nobody on (user 2026-12-10): after a moment it sinks back to its low start height, so people below can jump on again
+      w.off=on?0:(w.off||0)+dt;if(w.off>V.sinkWait&&w.v<=0&&w.h>bz+V.h0)w.h=Math.max(bz+V.h0,w.h-V.sink*Math.min(1,(w.off-V.sinkWait)/0.5)*dt);}
     w.hgt=w.h;}}
 
 // ---------- สกิล 5: Terra Auger ----------
@@ -513,7 +515,7 @@ function earthSnapW(){return {ES:(G.eso||[]).filter(w=>w.k!=='rspk').map(w=>[w.i
   ED:(G.edust||[]).map(d=>[d.id,Math.round(d.x),Math.round(d.y),d.r,Math.round(d.t*10)/10,d.team,d.boom?1:0,d.boom?d.ids:0])};}
 
 // ท่าพื้นฐาน + โล่ + Dash ของสาย (PBASIC ต้องอยู่ช่องที่ 6 = ลำดับใน PATHS)
-PBASIC.push({id:'b_earth',type:'erock',n:'วงหินปา',d:'วงหิน 9 ก้อนลอยหลังตัว • คลิกซ้าย/ค้าง = ปาหินทีละก้อนทุก 0.5 วิ ระเบิดกระจาย 15 ดาเมจ (รัศมี ~1.7 ม.) หินพุ่งเร็ว 3640 หางหินชัด ระยะ ~580 (เดิม 2600 / 780) • คลิกขวา = ปาหิน 3 ก้อน "ทีละก้อน" สลับมือขวา-ซ้าย ห่างก้อนละ 0.17 วิ กระจายนิด ๆ (ไม่แม่น 100%) ก้อนละ 15 คูลดาวน์ 1.125 วิ (เดิม 0.75) • ไม่ยิง = หินเติมก้อนละ 0.5 วิ • หินหมด = กางมือดึงหินขึ้นมาใหม่เต็มวงใน 1.5 วิ (เดิน/Dash/ใช้สกิลได้ แต่ปาหินไม่ได้)',
+PBASIC.push({id:'วงหิน 12 ก้อนลอยหลังตัว • คลิก/ค้าง = ปาหิน 3 ก้อนทีละก้อน ก้อนละ 15 ดาเมจ ระเบิดกระจาย • หินหมดวง = รีโหลด 3 วิ (เดินและใช้สกิลได้) • ไม่มีคลิกขวา',type:'erock',n:'วงหินปา',d:'วงหิน 9 ก้อนลอยหลังตัว • คลิกซ้าย/ค้าง = ปาหินทีละก้อนทุก 0.5 วิ ระเบิดกระจาย 15 ดาเมจ (รัศมี ~1.7 ม.) หินพุ่งเร็ว 3640 หางหินชัด ระยะ ~580 (เดิม 2600 / 780) • คลิกขวา = ปาหิน 3 ก้อน "ทีละก้อน" สลับมือขวา-ซ้าย ห่างก้อนละ 0.17 วิ กระจายนิด ๆ (ไม่แม่น 100%) ก้อนละ 15 คูลดาวน์ 1.125 วิ (เดิม 0.75) • ไม่ยิง = หินเติมก้อนละ 0.5 วิ • หินหมด = กางมือดึงหินขึ้นมาใหม่เต็มวงใน 1.5 วิ (เดิน/Dash/ใช้สกิลได้ แต่ปาหินไม่ได้)',
   shd:'ไม่มีโล่',
   dsd:'Shift บนพื้น (กดค้าง) = เสาหินดันตัวพุ่งขึ้นสูง ศัตรูรอบตัวกระเด็น คูลดาวน์ 8 วิ • Shift กลางอากาศ = เตะหินไปข้างหน้า 20 ดาเมจ ตัวเราถอยหลัง คูลดาวน์ 5 วิ',
   hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');},tick:earthBasic,dash:earthDash});

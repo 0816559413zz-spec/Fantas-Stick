@@ -922,7 +922,7 @@ function eRockToHand(ev,hand,n,d){const o=PM3.get(ev.id);if(!o)return;const F=o.
 // (EROCK.max slots evenly round the ring), nothing slides around. A new rock (regen or reload) jumps up off the ground beside
 // the feet in a clear arc into the next empty slot (dust where it leaves, gold spark when it lands); a thrown rock leaves from
 // the highest slot and flies to the hand. The ring keeps turning at the same speed the whole time.
-const ERIN={d:0.34,rad:0.85,spin:1.6};
+const ERIN={d:0.34,rad:0.95,spin:1.6};   // rad .85→.95 for 12 rocks (user 2026-12-10)
 function eRingSlot(R,k,now){const a=R.rot+k/EROCK.max*Math.PI*2;return [Math.cos(a)*ERIN.rad,Math.sin(a)*ERIN.rad+Math.sin(now/420+k*1.7)*0.03,0];}
 function earthRockRing(o,p,now,dt){const ek=p.ek;if(ek===undefined||!p.al||p.ea&&p.ea[13]&&p.ea[3]!==3){if(o.eRing)o.eRing.g.visible=false;return;}
   if(!ERING.geo){ERING.geo=new THREE.IcosahedronGeometry(0.17,0);ERING.mat=new THREE.MeshStandardMaterial({color:'#b89a72',roughness:0.95,flatShading:true});ERING.mat.userData.keep=true;}
@@ -959,30 +959,47 @@ function earthRockRing(o,p,now,dt){const ek=p.ek;if(ek===undefined||!p.al||p.ea&
 
 // Rampart cast v3 (user 2026-11-24): side-on like Terra Isle — body turns so the slapping left side leads, head on target
 if(CANIM.rampcast){const T=[-0.25,-0.55,-0.55,-0.55,-0.1,0];CANIM.rampcast.k.forEach((k,i)=>{k[3]=T[Math.min(i,T.length-1)];});CANIM.rampcast.d=1.4;}   // v7: slower — slam 0.28 s, longer hold, lift 0.75 s (user: rose too soon after the slam)
-const EISLE={top:['#c99b62','#a66f3c','#8e9850','#d6b781','#a9603d'],mat:null,geo:new Map()};
+const EISLE={top:['#c99b62','#a66f3c','#8e9850','#d6b781','#a9603d'],mat:null,geo:new Map(),tile:2.0,tex:null};
 function eIsleGeo(seed,small){if(small&&EISLE.kg)return EISLE.kg;if(!small&&EISLE.geo.has(seed))return EISLE.geo.get(seed);
-  const R=eRng(seed),rad=small?0.42:ISLE.v.r*S3,n=24,o1=R()*10,o2=R()*10,Z=EISLE.top.map(c=>new THREE.Color(c)),pts=[];
+  const R=eRng(seed),rad=small?0.42:ISLE.v.r*S3,n=small?24:64,o1=R()*10,o2=R()*10,Z=EISLE.top.map(c=>new THREE.Color(c)),pts=[];
   for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=rad*(0.9+0.12*Math.sin(a*3+o1)+0.07*Math.sin(a*5+o2));pts.push([Math.cos(a)*r,Math.sin(a)*r]);}
   const zone=(x,z)=>{const u=Math.sin(x*1.6+o1)*Math.cos(z*1.4+o2)+0.5*Math.sin((x+z)*2.6+o2);const k=(u+1.5)/3*(Z.length-1),i0=Math.max(0,Math.min(Z.length-2,Math.floor(k))),f=k-i0;return Z[i0].clone().lerp(Z[i0+1],Math.min(1,Math.max(0,f)));};
   const P=[],C=[],I=[],vtx=(x,z,y,c)=>{P.push(x,y,z);C.push(c.r,c.g,c.b);return P.length/3-1;},under=Z[1];
-  const c0=vtx(0,0,0.1,zone(0,0)),m=pts.map(q=>vtx(q[0]*0.55,q[1]*0.55,0.07,zone(q[0]*0.55,q[1]*0.55))),e=pts.map(q=>vtx(q[0],q[1],0,zone(q[0],q[1]).multiplyScalar(0.94)));
-  for(let i=0;i<n;i++){const j=(i+1)%n;I.push(c0,m[j],m[i],m[i],m[j],e[j],m[i],e[j],e[i]);}
+  const bump=(x,z)=>small?0:0.05*Math.sin(x*2.3+o1)*Math.cos(z*2.1+o2)+0.025*Math.sin(x*5.7+z*4.9+o2);   // gentle top relief
+  const c0=vtx(0,0,0.1,zone(0,0)),FR=small?[0.55,1]:[0.25,0.5,0.72,0.88,1],TR=FR.map(f=>pts.map(q=>{const x=q[0]*f,z=q[1]*f;return vtx(x,z,f>=1?0:0.1*(1-f*f)+bump(x,z),f>=1?zone(x,z).multiplyScalar(0.94):zone(x,z));}));
+  for(let i=0;i<n;i++){const j=(i+1)%n;I.push(c0,TR[0][j],TR[0][i]);for(let r=1;r<TR.length;r++){const A=TR[r-1],B=TR[r];I.push(A[i],A[j],B[j],A[i],B[j],B[i]);}}
+  const e=TR[TR.length-1];
   // underside (user 2026-11-24 v3): one smooth body with 2-3 hanging points. Polar grid from the rim inward; depth =
   // shallow bowl + 2-3 cone-like lobes (soft falloff) so it stays continuous, darker the deeper it goes
   const NL=small?0:2+(R()<0.55?1:0),lobes=[];for(let k=0;k<NL;k++){const a=k/NL*Math.PI*2+R()*0.7,d=rad*(0.4+0.15*R());lobes.push([Math.cos(a)*d,Math.sin(a)*d,(k?1.2:1.7)+R()*0.5,rad*(0.36+0.08*R())]);}
-  const depth=(x,z,t)=>{let y=small?0.08+0.3*Math.pow(t,0.6):0.25+0.9*Math.pow(t,0.8);for(const L of lobes){const q=Math.hypot(x-L[0],z-L[1])/L[3];if(q<1)y+=L[2]*Math.pow(1-q,1.7);}return y;};
-  const RG=10;let prev=e,maxD=0.01;const rings=[];
+  const depth=(x,z,t)=>{let y=small?0.08+0.3*Math.pow(t,0.6):0.25+0.9*Math.pow(t,0.8)+0.14*t*(Math.sin(x*3.1+o1)*Math.cos(z*2.7+o2)+0.5*Math.sin(x*7.3-z*6.1));for(const L of lobes){const q=Math.hypot(x-L[0],z-L[1])/L[3];if(q<1)y+=L[2]*Math.pow(1-q,1.7);}return y;};
+  const RG=small?10:22;let prev=e,maxD=0.01;const rings=[];
   for(let r=1;r<=RG;r++){const t=r/RG,sc=1-t;rings.push(pts.map((q,i)=>{const L=0.93+0.1*Math.sin(i*1.7+r*2.1+o1);return [q[0]*sc*L,q[1]*sc*L,t];}));}
   for(const ring of rings)for(const q of ring)maxD=Math.max(maxD,depth(q[0],q[1],q[2]));
   for(const ring of rings){const idx=ring.map(q=>{const d=depth(q[0],q[1],q[2]);return vtx(q[0],q[1],-d,under.clone().multiplyScalar(0.62-0.42*Math.min(1,d/maxD)));});
     for(let i=0;i<n;i++){const j=(i+1)%n;I.push(prev[i],prev[j],idx[j],prev[i],idx[j],idx[i]);}prev=idx;}
   {const d=depth(0,0,1),cc=vtx(0,0,-d,under.clone().multiplyScalar(0.62-0.42*Math.min(1,d/maxD)));for(let i=0;i<n;i++){const j=(i+1)%n;I.push(prev[i],prev[j],cc);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();
+  {const UV=[];for(let i=0;i<P.length;i+=3)UV.push((P[i]+P[i+1]*0.35)/EISLE.tile,(P[i+2]-P[i+1]*0.35)/EISLE.tile);g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));}   // planar uv (metres / tile), underside skewed by depth so the sides are not one smeared stripe
   if(small){g.translate(0,0.12,0);EISLE.kg=g;return g;}EISLE.geo.set(seed,g);if(EISLE.geo.size>8){const k=EISLE.geo.keys().next().value;EISLE.geo.get(k).dispose();EISLE.geo.delete(k);}
   return g;}
 function eIsleTint(g,c,mul,keep){const P=g.attributes.position,old=g.attributes.color,C=new Float32Array(P.count*3);
   for(let i=0;i<P.count;i++){const s=keep&&old?old.getX(i):1;C[i*3]=c.r*mul*s;C[i*3+1]=c.g*mul*s;C[i*3+2]=c.b*mul*s;}g.setAttribute('color',new THREE.BufferAttribute(C,3));}
-function eIsleMesh(seed,small){if(!EISLE.mat){EISLE.mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95,metalness:0,side:THREE.DoubleSide});EISLE.mat.userData.keep=true;}
+// detail texture (user 2026-12-10: isle looked '144p'): 1024 tileable grey dirt/rock detail, multiplied over the zone vertex colours + same map as bump
+function eIsleTex(){if(EISLE.tex)return EISLE.tex;const N=1024,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),R=eRng(911);
+  x.fillStyle='#cfcfcf';x.fillRect(0,0,N,N);
+  const wrap=(fn)=>{for(const ox of [-N,0,N])for(const oy of [-N,0,N]){x.save();x.translate(ox,oy);fn();x.restore();}};
+  for(const [n,r0,r1,a] of [[90,60,150,.16],[420,18,60,.2],[1600,4,16,.24]])for(let i=0;i<n;i++){const px=R()*N,py=R()*N,r=r0+R()*(r1-r0),v=Math.round(115+R()*140),al=a*(.5+R());
+    wrap(()=>{const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,`rgba(${v},${v},${v},${al})`);g.addColorStop(1,`rgba(${v},${v},${v},0)`);x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2);});}
+  for(let i=0;i<260;i++){const px=R()*N,py=R()*N,rx=3+R()*9,ry=rx*(.55+R()*.4),rot=R()*3.14,v=Math.round(200+R()*55);   // pebbles: light top, dark shadow under
+    wrap(()=>{x.fillStyle='rgba(60,60,60,.35)';x.beginPath();x.ellipse(px+1.5,py+2,rx,ry,rot,0,6.283);x.fill();x.fillStyle=`rgb(${v},${v},${v})`;x.beginPath();x.ellipse(px,py,rx,ry,rot,0,6.283);x.fill();});}
+  x.lineCap='round';for(let i=0;i<46;i++){let px=R()*N,py=R()*N,a=R()*6.283;const n=5+(R()*8|0),w=.8+R()*1.6;   // hairline cracks
+    const pts=[[px,py]];for(let k=0;k<n;k++){a+=(R()-.5)*1.1;px+=Math.cos(a)*(10+R()*18);py+=Math.sin(a)*(10+R()*18);pts.push([px,py]);}
+    wrap(()=>{x.strokeStyle='rgba(70,70,70,.5)';x.lineWidth=w;x.beginPath();x.moveTo(...pts[0]);for(const q of pts)x.lineTo(...q);x.stroke();});}
+  const im=x.getImageData(0,0,N,N),d=im.data;for(let i=0;i<d.length;i+=4){const s=(R()-.5)*26;d[i]+=s;d[i+1]+=s;d[i+2]+=s;}x.putImageData(im,0,0);   // fine grain
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.userData.keep=true;
+  const b=new THREE.CanvasTexture(c);b.wrapS=b.wrapT=THREE.RepeatWrapping;b.anisotropy=8;b.userData.keep=true;return EISLE.tex={t,b};}
+function eIsleMesh(seed,small){if(!EISLE.mat){const T=eIsleTex();EISLE.mat=new THREE.MeshStandardMaterial({vertexColors:true,color:new THREE.Color(1.55,1.55,1.55),map:T.t,bumpMap:T.b,bumpScale:2.2,roughness:0.95,metalness:0,side:THREE.DoubleSide});EISLE.mat.userData.keep=true;}
   const m=new THREE.Mesh(eIsleGeo(seed,small),EISLE.mat);m.castShadow=m.receiveShadow=true;return m;}
 // Stand punch: big Stand rises, cocks a fist high, slams it into the ground (accelerating), holds/strains, then yanks up
 // no Stand (user 2026-11-24): ground cracks at the spot, rumbles with dust, then the isle comes up on its own
@@ -1006,7 +1023,7 @@ function syncEarth(v,dt,now){
       else if(o.k!==3){burst(o.x,o.y,ECOL.dust,14,140,0.9,4,{h:0.3,vh:[1,4],g:3,smoke:true,grow:1.5});}}
     const age=(now-o.born)/1000;
     if(o.k===0||o.k===2)o.g.scale.y=Math.min(1,0.05+age/(o.k===0?0.22:0.3));
-    if(o.k===5){const th=(w[11]||0)/100;o.ih=o.ih===undefined?th:o.ih+(th-o.ih)*Math.min(1,dt*10);const em=Math.min(1,age/0.3),ee=em*em*(3-2*em);o.g.position.copy(eW(o.x,o.y,o.ih-4.5*(1-ee)));}   // rises out of the ground as the Stand pulls
+    if(o.k===5){o.ihp=w[7];const th=(w[11]||0)/100;o.ih=o.ih===undefined?th:o.ih+(th-o.ih)*Math.min(1,dt*10);const em=Math.min(1,age/0.3),ee=em*em*(3-2*em);o.g.position.copy(eW(o.x,o.y,o.ih-4.5*(1-ee)));}   // rises out of the ground as the Stand pulls
     if(o.k===4){const u=Math.min(1,age/0.32),e=u*u*(3-2*u);o.g.position.copy(o.base);o.g.position.y-=RAMPART.v.hgt*1.05*(1-e);if(o.vein)o.vein.color.copy(ERAMP.vein).multiplyScalar(0.35+1.6*Math.max(0,1-age/0.9));}
     if(o.k===3)o.mat.opacity=0.14+0.08*Math.sin(now/300);
     else if(w[7]!==o.hp&&o.mat){o.hp=w[7];for(const m of o.mats){if(!m.userData.c0)m.userData.c0=m.color.clone();m.color.copy(m.userData.c0).lerp(new THREE.Color('#5a4632'),1-w[7]/100);}burst(o.x,o.y,ECOL.dust,4,60,0.5,2,{h:rnd(0.5,o.h),g:4});}}
@@ -1491,3 +1508,8 @@ function eSpikeLines(dt){if(!_eWarmed){_eWarmed=1;try{earthMudCone({x:WARM_X,y:W
     L.d=nd;
     if(L.stop!=null&&L.d>=L.stop-0.01){ESPK.lines.delete(k);if(L.end)eSpikeBig(L.end);}
     else if(L.stop==null&&L.d>=L.l+200)ESPK.lines.delete(k);}}   // lost end event: give up
+// Terra Isle HP bar (user 2026-12-10: minimal, no outline): thin bar just above the top, fades with distance. Called from drawHUD (js/38)
+function eIsleHud(me){if(!EV||!EV.es)return;for(const o of EV.es.values()){if(o.k!==5||o.ih===undefined)continue;
+  const d=me?Math.hypot(o.x-me.x,o.y-me.y)/20:0;if(d>70)continue;const s=toScreen(o.x,o.ih+0.45,o.y);if(!s||s[0]<0||s[0]>SW||s[1]<0||s[1]>SH)continue;
+  const a=d<45?1:1-(d-45)/25,W=Math.round(clamp(140-d*1.6,48,110)),H=4,x=s[0]-W/2,y=s[1],f=clamp((o.ihp??100)/100,0,1);
+  cx.fillStyle=`rgba(20,14,8,${0.45*a})`;cx.fillRect(x,y,W,H);cx.fillStyle=`rgba(232,200,140,${0.95*a})`;cx.fillRect(x,y,W*f,H);}}
