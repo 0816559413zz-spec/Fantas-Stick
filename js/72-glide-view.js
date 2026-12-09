@@ -66,8 +66,8 @@ function fw3ChargeView(o,p,k,ff){const W=ff?o.axe:o.sword;if(!W)return;let C=o.f
   C.core.material.opacity=0.85*a*pl;C.core.scale.set(1+0.8*a,1,1+0.8*a);C.shell.material.opacity=0.35*a*pl;C.shell.scale.set(1+0.3*Math.sin(now/50),1,1+0.3*Math.sin(now/50));
   C.tip.material.opacity=a;C.tip.scale.setScalar(0.5+2.2*a*pl);
   if(k>=Z.q&&!C.full){C.full=1;C.tip.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1);FX.flashSprite(q.x,q.y,q.h-GY(q.x,q.y),'#ffffff',.12,3.2,.05,2.2);if(p.id===NET.myId||Math.hypot(q.x-(myPos()?.x||q.x),q.y-(myPos()?.y||q.y))<900)snd('parry',{x:q.x,y:q.y,vol:0.6});}   // full charge: ting
-  if(k>=Z.r&&k<Z.q){const n=4+Math.round(8*chg);for(let i=0;i<n;i++){_fwV3.set(0,-rnd(0.5,2.1),0);C.g.localToWorld(_fwV3);const q=simOf(_fwV3),h0=q.h-GY(q.x,q.y),an=rnd(0,6.283),d=rnd(50,110),dh=rnd(-1.6,1.6),L=rnd(0.14,0.22);   // sparks shooting into the blade (user 2026-12-09: sparks, not a ring)
-    PARTS.push({x:q.x+Math.cos(an)*d,y:q.y+Math.sin(an)*d,h:h0+dh,vx:-Math.cos(an)*d/L,vy:-Math.sin(an)*d/L,vh:-dh/L,life:L,max:L,col:i%3?'#9ff4ff':'#ffffff',size:rnd(2,3.2),g:0,drag:0,sh:2});}}}
+  if(k>=Z.r*0.5&&k<Z.q){const n=k<Z.r?10:16+Math.round(22*chg);for(let i=0;i<n;i++){_fwV3.set(0,-rnd(0.4,2.1),0);C.g.localToWorld(_fwV3);const q=simOf(_fwV3),h0=q.h-GY(q.x,q.y),an=rnd(0,6.283),d=rnd(40,120),dh=rnd(-1.8,1.8),L=rnd(0.07,0.12),big=i%4===0;if(i<2&&k>=Z.r)FX.flashSprite(q.x,q.y,h0,i?'#bff8ff':'#ffffff',0.06,rnd(0.5,0.9),0.02,1.8);   // sparks shooting fast into the blade (user 2026-12-09: many, fast, powerful)
+    PARTS.push({x:q.x+Math.cos(an)*d,y:q.y+Math.sin(an)*d,h:h0+dh,vx:-Math.cos(an)*d/L,vy:-Math.sin(an)*d/L,vh:-dh/L,life:L,max:L,col:big?'#ffffff':i%2?'#7fefff':'#c8fbff',size:big?rnd(6,8):rnd(3.5,5),g:0,drag:0,sh:2});}}}
 const _fwV3=new THREE.Vector3();
 const _fwQ2=new THREE.Quaternion();
 // Beat-3 chop smear (user 2026-12-09: heavy, anime-style): a thick ribbon swept by the real blade (30% of the blade -> a bit past the tip)

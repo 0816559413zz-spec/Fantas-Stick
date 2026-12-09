@@ -20,6 +20,7 @@
 
 ## Latest notes (newest first)
 
+- 2026-12-09 **Frost beat 3 v8 (branch only).** Charge sparks: 10/frame from mid-raise, 16 -> 38/frame through the hold, life .07-.12 s (fast), sizes 3.5-5 (every 4th white 6-8), plus 2 small flash sprites per frame on the blade.
 - 2026-12-09 **Frost beat 3 v7 (branch only).** Charge: the shrinking ring is gone (user); `fw3ChargeView` now shoots streak sparks (`sh:2`) into random points along the blade, 4 -> 12 per frame as the charge fills.
 - 2026-12-09 **Frost beat 3 v6 (branch only).** The body lagged the sword because of the global pose smoother (js/35 `poseSmoothEnd`, ~.15 s blend on big jumps). New `o.psmSnap` (set by js/34 during beat-3 chop/hold/return) uses `PSM.snap` 400 so the pose passes straight through. Chop now ~2 frames (`FW3.c` .4), arm/body locked to the sword (`fa=e/0.7`). Note: older review clips were encoded at 30 fps from 60 fps frames = 2x slow; clips are now 60 fps (real speed) + a `_slow4x` copy.
 - 2026-12-09 **Frost beat 3 v5 (branch only).** Chop pose: `FW3` gains arm0/arm1 (chop arm overhead -> stretched forward-down), yaw0/yaw1 (body twist, + = left side forward after poseMirror), lean1, oth0/oth1 (other arm, via `P.lx/P.lz`). `P.snap` turns off arm/body smoothing (sm=1) during chop/hold/return, which was the main reason the chop looked slow. Swing `len` .62 -> .8 s (same chop time .285-.335 s, host hit .31): hold low till .48 s, then `_io3` ease in-out return (delay then speed up). Smear (`fw3SmearView`) now has wind streaks reaching 1.1 m past the tip, life .24.
