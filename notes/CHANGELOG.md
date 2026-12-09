@@ -1,8 +1,11 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
-- 2026-12-10 (test branch) — Earth Boulder Shove: much bigger rock that floats in front of the hand, stronger wind-up and push animation.
-- 2026-12-09 (test branch) — Frost: sword waves from the 1st and 2nd swings are now a clear flat line flying straight ahead; the 3rd swing charges longer then chops very fast; Frost Lunge spins over 10 m (cooldown 12 s) and its spin circle vanishes as soon as the spin ends; Permafrost is slower (1.6x) with a 16 s cooldown.
-- 2026-12-10 (test branch) — Earth: 12 rocks in the ring and a 3 s reload; Rock Ride faster (1.9x); Terra Isle rises much higher (14 m), sinks back down when nobody stands on it, has a small health bar and a sharper rock look; Boulder Shove rock is bigger and hits harder on launch.
+- 2026-12-10 — Opponents now have a thick red rim around their whole body (other team in team modes, everyone else in free-for-all), so you can tell friend from foe at a glance.
+- 2026-12-10 — Pyro: Fire Dash is slower (1.8x walk), lasts 3 s and refills slower. In Flame Fist form the camera sits further back and higher so you can see who you punch; a punch hits anyone inside the red fan wherever the camera looks; Kindle fireballs in fist form now fly to the crosshair.
+- 2026-12-10 — Hall Arena 1.5× bigger (168×111 m) with less cover.
+- 2026-12-10 — Earth Boulder Shove: much bigger rock that floats in front of the hand, stronger wind-up and push animation.
+- 2026-12-09 — Frost: sword waves from the 1st and 2nd swings are now a clear flat line flying straight ahead; the 3rd swing charges longer then chops very fast; Frost Lunge spins over 10 m (cooldown 12 s) and its spin circle vanishes as soon as the spin ends; Permafrost is slower (1.6x) with a 16 s cooldown.
+- 2026-12-10 — Earth: 12 rocks in the ring and a 3 s reload; Rock Ride faster (1.9x); Terra Isle rises much higher (14 m), sinks back down when nobody stands on it, has a small health bar and a sharper rock look; Boulder Shove rock is bigger and hits harder on launch.
 - 2026-12-09 — Fixed again: a character's head could slowly turn round to face the camera (seen on Pyro); the head turn no longer builds up frame after frame.
 - 2026-12-09 — Pyro: Searing Lance now throws 3 spears in a small fan; if all 3 hit an enemy, its cooldown drops by 4 s. Flame Fist's 3rd punch (ground punch) now covers a 5 m circle.
 - 2026-12-09 — Pyro Flame Fist: punches now reach as far as Frost's normal sword swing (6 m), and Kindle in fist form punches out big fireballs the same size as the normal-form Kindle ball. No broom in Team PvP anymore, even with the dev broom setting on. Skill 4 dash punch now rushes 10 m and its fire fan spreads wide and far like Frost's Glacier Wall.

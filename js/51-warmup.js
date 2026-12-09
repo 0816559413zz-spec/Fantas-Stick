@@ -156,7 +156,7 @@ function warmStep(step){
 WARM.cv=new Set();WARM.cvx=[];
 // Materials a system puts on (or as a shell over) character body meshes: preloadCharMat(name, material | src=>material, mesh=>bool)
 function preloadCharMat(n,mk,ok){WARM.cvx.push([n,typeof mk==='function'?mk:()=>mk,ok||(()=>true)]);}
-preloadCharMat('eol',()=>_eOlMat);preloadCharMat('wol',()=>_wtOlMat);preloadCharMat('onf',()=>onfOutlineMat);preloadCharMat('blz',()=>blzOutlineMat);preloadCharMat('nol',()=>natOutlineMat);preloadCharMat('lge',()=>lgEmpOlMat);
+preloadCharMat('eol',()=>_eOlMat);preloadCharMat('wol',()=>_wtOlMat);preloadCharMat('onf',()=>onfOutlineMat);preloadCharMat('blz',()=>blzOutlineMat);preloadCharMat('fol',()=>foeOlMat);preloadCharMat('nol',()=>natOutlineMat);preloadCharMat('lge',()=>lgEmpOlMat);
 // outline shells fade out by switching transparent on the shared material (= another program): warm the see-through copy too
 function warmTrCopy(src){const c=src.clone();c.transparent=true;c.opacity=.5;c.onBeforeCompile=src.onBeforeCompile;const k=src.customProgramCacheKey();c.customProgramCacheKey=()=>k;return c;}
 for(const [n,f] of [['onfT',()=>onfOutlineMat],['blzT',()=>blzOutlineMat],['nolT',()=>natOutlineMat]]){let c=null;preloadCharMat(n,()=>c||(c=warmTrCopy(f())));}

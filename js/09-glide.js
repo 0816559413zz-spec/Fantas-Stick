@@ -9,8 +9,8 @@
 //  Moves through p.dash (like Rock Surf, js/09-earth) with gravity off (p.d2h). Snapshots: gl = [kind 1 fire / 2 frost / 0 gauge only,
 //  pitch*100, gauge*10] • flg = [1 throw / 2 pull / 3 spin slash, angle*100, sword x, y, h*10]
 // =====================================================================
-const FDASH=defSpell(0,{id:'firedash',v:{g:4,regen:0.3,delay:3,spd:2.25,lift:0.3,turn:10,min:0.3},vn:{g:'เกจรวม (วิ)',regen:'เกจคืน /วิ',delay:'เริ่มคืนหลังไม่ใช้ (วิ)',spd:'ความเร็ว (เท่าของเดิน)',lift:'ลอยจากพื้น (ม.)',turn:'เลี้ยวไว',min:'เกจขั้นต่ำที่เปิดได้ (วิ)'},role:'mobility',n:'Fire Dash',ic:'🔥',cd:0.4,
-  d:'กดเปิด/กดอีกทีปิด: ลอยจากพื้นเล็กน้อยแล้วพุ่งไปข้างหน้าเร็ว 2.25 เท่า เลี้ยวตามกล้องได้ตลอด • เกจรวม 4 วิ คืน 0.3/วิ หลังไม่ได้ใช้ 3 วิ',fx:'ระหว่างพุ่งตีธรรมดาไม่ได้',
+const FDASH=defSpell(0,{id:'firedash',v:{g:3,regen:0.2,delay:3,spd:1.8,lift:0.3,turn:10,min:0.3},vn:{g:'เกจรวม (วิ)',regen:'เกจคืน /วิ',delay:'เริ่มคืนหลังไม่ใช้ (วิ)',spd:'ความเร็ว (เท่าของเดิน)',lift:'ลอยจากพื้น (ม.)',turn:'เลี้ยวไว',min:'เกจขั้นต่ำที่เปิดได้ (วิ)'},role:'mobility',n:'Fire Dash',ic:'🔥',cd:0.4,
+  d:'กดเปิด/กดอีกทีปิด: ลอยจากพื้นเล็กน้อยแล้วพุ่งไปข้างหน้าเร็ว 1.8 เท่า เลี้ยวตามกล้องได้ตลอด • เกจรวม 3 วิ คืน 0.2/วิ หลังไม่ได้ใช้ 3 วิ',fx:'ระหว่างพุ่งตีธรรมดาไม่ได้',
   toggle(p){if(p.gl&&p.gl.k===1){glEnd(p,0);return true;}return false;},
   cast(p,S){if(p.gl||p.esurf||p.dfall)return false;if(p.fdG===undefined)p.fdG=S.v.g;if(p.fdG<S.v.min)return false;glStart(p,1);}});
 const FLUNGE=defSpell(1,{id:'frostlunge',v:{dist:550,throwSp:1600,reach:0.3,slide:650,slideT:0.35,spinDelay:0.15,t:0.32,dmg:15,throwDmg:20,endR:200,endT:1.15},vn:{spinDelay:'ถึงดาบแล้วหน่วงก่อนหมุน (วิ)',slide:'ไหลต่อหลังพุ่งถึงดาบ • ความเร็วเริ่ม',slideT:'ไหลต่อ • เวลา (วิ)',throwDmg:'ดาบที่ขว้าง • ดาเมจ (ปักศัตรูตัวแรก)',dist:'ขว้างดาบ • ระยะ',throwSp:'ขว้างดาบ • ความเร็ว',reach:'ยื่นมือก่อนพุ่ง (วิ)',t:'พุ่งตามดาบ (วิ)',dmg:'หมุนฟัน • ดาเมจต่อรอบ (2 รอบ)',endR:'หมุนฟัน • รัศมี',endT:'ท่าหมุนฟัน (วิ)'},role:'engage',n:'Frost Lunge',ic:'🗡️',cd:12,
