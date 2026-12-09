@@ -9,11 +9,11 @@
 // Play: index.html?nosw&playmap=hall-arena
 import fs from 'fs';
 import * as MD from '../mapbuild/model.js';
-const K = 2, S0 = 0.8 * K, PW = 112 * K, PH = 74 * K, MG = 16,   // round 3 (user 2026-12-09: much bigger for fast pace) ×2 = 224×148 m (user: still bigger) •   // fast pace (2026-12-09): play area ×0.8 (112×74 m), every group keeps its own shape (grp)
+const K = 1, S0 = 0.8 * K, PW = 112 * K, PH = 74 * K, MG = 16,   // round 3 (user 2026-12-09: much bigger for fast pace) round 8 (user tried it: too big, half) K 1 = 112×74 m •   // fast pace (2026-12-09): play area ×0.8 (112×74 m), every group keeps its own shape (grp)
   WH = 14, CX = PW / 2, CZ = PH / 2;   // hall size, stands band, wall height, centre
 const W = PW + 2 * MG, H = PH + 2 * MG;
 const M = MD.newMap({ id: 'hall-arena', name: 'Hall Arena (ห้องโถงประลอง)', W, H, surf: 6 });
-M.desc = 'ห้องโถงประลอง 224×148 ม. (ใหญ่ขึ้นมาก) • หอ 10 ม. 2 หอ (booster ด้านหลัง) • แท่นแดง 2 ชั้น / แท่นน้ำเงิน+ทางลาด • วงกลางกล่องเลือดใหญ่ • กล่องเล็กบนที่สูงสุด';
+M.desc = 'ห้องโถงประลอง 112×74 ม. (ใหญ่ขึ้นมาก) • หอ 10 ม. 2 หอ (booster ด้านหลัง) • แท่นแดง 2 ชั้น / แท่นน้ำเงิน+ทางลาด • วงกลางกล่องเลือดใหญ่ • กล่องเล็กบนที่สูงสุด';
 M.nosurf = 1;   // user: no sand/wood texture on blocks — flat clean colours like the reference pictures
 M.modes = ['tdm', 'ffa', 'duel']; M.random = 0; M.autoProps = 0; M.sky = 'day'; M.skirt = 0;
 M.lt = { hemi: ['#eef2fa', '#6a6458', 0.7], sun: ['#fff1dc', 1.35, [40, 95, 30]], exp: 0.82 };
@@ -116,7 +116,7 @@ cube(34, 23.5, HG);
 // ---------- blue: 4.5 m platform, ramp up from the floor (south), open top (user: no parapet), small health on top ----------
 grp(103, 64, () => {
 box(103, 64, 14, 12, HG, '#c06a2a'); deco('box', 103, 64, 14.1, 12.1, 0.1, HG, '#d9772e');
-floor(103, 80, 6, 20, HG, 0, 0, '#b78a55');                                      // ramp: 4.5 at the platform (north) → floor at z 80 (user: shorter)
+floor(103, 77, 6, 14, HG, 0, 0, '#b78a55');                                      // ramp: 4.5 at the platform (north) → floor at z 80 (user: shorter)
 cube(106.5, 66.5, HG);
 
 });
@@ -126,7 +126,7 @@ cube(CX, CZ, 0, 1);
 
 // ---------- cover (wood crate 1.8 m = can hop on / dark stone 2.6 m = full cover) ----------
 // round 3: cover spread ×K with the hall, pieces ×1.4 bigger, crates 2.4 m (grab height), stone 3.6 m
-const CB = 1.7, CH = 3.5, SH = 3.5;   // round 5: cover 3.5 m = climb with a double jump (peak ~4.3 m)
+const CB = 1.2, CH = 3.5, SH = 3.5;   // round 5: cover 3.5 m = climb with a double jump (peak ~4.3 m)
 const crate = (x, z, sx, sz) => { x *= K; z *= K; sx *= CB; sz *= CB; box(x, z, sx, sz, CH, WOOD); deco('box', x, z, sx + 0.06, sz + 0.06, 0.18, CH - 0.1, WOODD); deco('box', x, z, sx + 0.06, sz + 0.06, 0.18, 0, WOODD); };
 const stone = (x, z, sx, sz, h = SH) => { x *= K; z *= K; sx *= CB; sz *= CB; box(x, z, sx, sz, h, STONE); deco('box', x, z, sx + 0.08, sz + 0.08, 0.1, h, '#525a68'); };
 stone(15.2, 36.8, 3, 8);                               // 1 red: blocks the straight line from the middle into the red spawn
