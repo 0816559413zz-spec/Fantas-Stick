@@ -202,13 +202,13 @@ function glTrail(o,on,fire,dt){let T=o.glTr;
   for(let i=0;i<GLTR_N;i++){const s=T.s[i],q=T.h[i*2];s.visible=!!q&&T.k>0;if(!s.visible)continue;const u=i/(GLTR_N-1),fl=fire?1+Math.sin(performance.now()/40+i*1.7)*0.18:1;
     s.position.copy(q);s.scale.setScalar((fire?1.0:0.8)*(1-u*0.7)*fl);s.material.opacity=T.k*(1-u)*(fire?0.6:0.5);}}
 // Frost Lunge body pose (sword: flgWeapon from frostFX js/34) • timeline per phase: wind-up gather -> lunge hold -> end slash whip, hit-stop, settle
-const FLP={tw:0.45,lean:0.6,crouch:0.32,endT:1.1,whip:0.8,stop:0.08,turns:2,bodyTurns:1,sw0:0.5};   // user 2026-12-09: the body spins 1 turn to the right, the sword 2 turns (faster) • sw0 = sword start angle (fwSweep, + = left)   // whip = the spin, `turns` full turns (user 2026-12-08: 2 turns, slower)
+const FLP={tw:0.45,lean:0.6,crouch:0.32,delay:0.15,endT:1.25,whip:0.8,stop:0.08,turns:2,bodyTurns:1,sw0:0.5};   // user 2026-12-09: the body spins 1 turn to the right, the sword 2 turns (faster) • sw0 = sword start angle (fwSweep, + = left)   // whip = the spin, `turns` full turns (user 2026-12-08: 2 turns, slower)
 globalThis.FLP=FLP;
 function flgPose(o,p,F,dt,now){const P=FLP,t=now/1000;
   const ph=F?F[0]:3;if(ph!==o.flgPh){o.flgPh=ph;o.flgPT=0;}else o.flgPT=(o.flgPT||0)+dt;
   if(ph===3&&!(o.flgT>0)&&o.flgPT<0.01)o.flgT=P.endT;
   if(ph===3){o.flgT=Math.max(0,P.endT-o.flgPT);if(!F&&o.flgPT>=P.endT){o.flgT=0;return;}}else o.flgT=P.endT;
-  const T=o.flgPT,tr=Math.sin(t*41)*0.025;
+  const T=ph===3?Math.max(0,o.flgPT-P.delay):o.flgPT,tr=Math.sin(t*41)*0.025;   // ph 3: hold the catch pose for P.delay, then spin
   let lx,cy,tw,ax,az,lx2,lz,thL,knL,thR,knR,el,w=1;
   if(ph===1){const e=_eb(T/0.06),r=_es((T-0.08)/0.1);w=Math.min(1,T/0.03);   // throw (user 2026-12-08): arm snaps forward, then both hands reach for the sword, body leans down
     lx=0.25*e+0.3*r;cy=0.12*e+0.14*r;tw=-0.25*e;ax=-1.55*e;az=0.1;lx2=-1.3*r;lz=-0.1;thL=-0.4*e-0.35*r;knL=0.6*e+0.45*r;thR=0.3*e+0.3*r;knR=0.25;el=0.15;}
@@ -224,7 +224,7 @@ function flgPose(o,p,F,dt,now){const P=FLP,t=now/1000;
   o.b.rotation.x=lerp(o.b.rotation.x,lx,w);o.b.rotation.y=lerp(o.b.rotation.y,tw,w);o.b.position.y-=cy*w;
   if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,thR,w);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,thL,w);o.legs[0].rotation.z*=1-w;o.legs[1].rotation.z*=1-w;}
   o.glP={kr:knR*w,kl:knL*w,el:el*w,er:0.2*w};
-  flgThrownSword(o,p,F);flgSpinRing(o,!!F&&F[0]===3&&o.flgPT<FLP.whip+0.02,dt);   // the end slash = the blade's own sweep (exactly where the sword swings, user 2026-12-08)
+  flgThrownSword(o,p,F);flgSpinRing(o,!!F&&F[0]===3&&o.flgPT>=FLP.delay&&o.flgPT<FLP.delay+FLP.whip+0.02,dt);   // the end slash = the blade's own sweep (exactly where the sword swings, user 2026-12-08)
   if(F&&F[0]===2){o.g.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1),a=F[1]/100,gh=q.h-GY(q.x,q.y);
     for(let i=0;i<3;i++)burst(q.x-Math.cos(a)*10+rnd(-8,8),q.y-Math.sin(a)*10+rnd(-8,8),i?'#bfeaff':'#ffffff',1,180,0.35,rnd(1.6,2.6),{h:gh+rnd(0.2,1.6),a:a+Math.PI,spread:0.3,vh:[-0.3,0.3],g:0,drag:2});}}
 const FLEX={wind:0.06};
@@ -310,7 +310,7 @@ function flgWeapon(o,p,P){const F=p.flg;
   if(!F&&o.fwsT!==undefined){const S=FWSL,e=_eb(clamp((o.fwsT-S.wind)/S.hit,0,1)),bk=_es(o.fwsT/S.wind);fwSweep(P,o.fwsT<S.wind?lerp(-0.6,-1.9,bk):lerp(-1.9,1.9,e),1.2,0);P.rate=45;P.strike=o.fwsT>S.wind-0.02&&o.fwsT<S.wind+S.hit+0.04;return 1;}   // Glacier Wall: sword back to the right, then one big sweep right -> left
   if(!F&&!(o.flgT>0))return null;
   if(F&&F[0]!==3){P.x=-0.7;P.y=1.25;P.z=-1.3;P.bx=-0.1;P.by=0.08;P.bz=-1;P.nx=0;P.ny=1;P.nz=0;P.rate=F[0]===1?18:30;P.strike=F[0]===2;return 1;}   // trailing behind, tip pointing back • lunge: the sword ribbon (js/34 o.wtr) = glowing line following the sword (user 2026-12-08)
-  const T=o.flgPT||0,e=_eb(clamp(T/FLP.whip,0,1));
+  const T=Math.max(0,(o.flgPT||0)-FLP.delay),e=_eb(clamp(T/FLP.whip,0,1));
   fwSweep(P,FLP.sw0-Math.PI*2*FLP.turns*e,1.25,0);P.rate=40;P.strike=T<FLP.whip+0.04;return 1;}
 // Glacier Wall slash pose (user 2026-12-08: show the slash): sword back to the right (wind), one fast wide sweep right -> left, hold, settle
 const FWSL={wind:0.2,hit:0.1,hold:0.14,T:0.62};

@@ -135,8 +135,8 @@ RIDE:12 rrEnd:20 rrTick:22 rrRegen:30 rrSnap:31
 RSP:34 rspBase:44 rspAimUpd:46 rspTick:51 rspFire:56 rspBoom:63 rspSnap:65 earth2Tick:67
 §69 kit: Stone Mark • Rock Spikes • Stone Barrage • Rock Ride • Rock Surf
 
-## js/09-glide.js (90) — 
-FDASH:12 FLUNGE:16 glDir:32 glStart:35 glEnd:38 FDTR:42 fdTrail:43 glTick:48 flgTick:65 flgHit:81 flgEnd:86 glSnap:87 flgSnap:89 glReset:90
+## js/09-glide.js (91) — 
+FDASH:12 FLUNGE:16 glDir:32 glStart:35 glEnd:38 FDTR:42 fdTrail:43 glTick:48 flgTick:65 flgHit:82 flgEnd:87 glSnap:88 flgSnap:90 glReset:91
 
 ## js/09-ledge.js (75) — 
 LEDGE:9 ledgeFind:11 ledgeTry:25 ledgePlace:37 ledgeLet:38 ledgeTick:40 _ldgE:73 _ldgS:74 ledgeSnap:75
@@ -1154,4 +1154,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44466 lines)
+(141 files, 44467 lines)
