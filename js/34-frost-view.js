@@ -143,9 +143,9 @@ function fwIdle(P,now,ff,seed){const bob=Math.sin(now/430+seed)*0.09,sw=Math.sin
 //  poseMirror) arm snaps from overhead to stretched forward-down, body twists so the left side leads, other arm flung back; blade drops deep (Z.dy)
 //  to th1 and tips up to th2 near the floor -> hold low (to Z.h) -> return with a delay then speeding up (ease in-out), not a floaty ease-out
 //  times in seconds of a Z.len swing: raise .12, charge till .285, chop till .32 (~2 frames, host hit .31), hold till .48, back to stance by .8 • body locked to the sword (v6 user: 'very very fast')
-const FW12={w:0.22,h:0.27,s:0.5,o:0.66,back:0.45,yaw:0.6,yaw2:0.55,crouch:0.16,over:0.25};   // beats 1-2 timing (k of a .40 s swing; host hit .16 s = k .4, inside the strike) + pose sizes
-const FW3R={enhRate:6.1};   // enhanced beat 3: raise+hold from FW3.r*.6 to FW3.q in ~.07 s (host FROSTV.enhHit .1 = chop)
-const FW3={r:0.215,q:0.495,c:0.529,h:0.686,th0:-0.62,th1:1.72,th2:1.58,dy:1.65,crouch:0.38,len:1.02,
+const FW12={w:0.22,h:0.27,s:0.5,o:0.66,back:-0.3,yaw:0.6,yaw2:0.55,crouch:0.16,over:0.25};   // beats 1-2 timing (k of a .40 s swing; host hit .16 s = k .4, inside the strike) + pose sizes
+const FW3R={enhRate:2.4};   // enhanced beat 3: raise+hold from FW3.r*.6 to FW3.q in ~.08 s (host FROSTV.enhHit .1 = chop)
+const FW3={r:0.2,q:0.372,c:0.452,h:0.733,th0:-0.62,th1:1.72,th2:1.58,dy:1.65,crouch:0.38,len:0.75,   // user 2026-12-09: much faster (raise .15 s, charge till .279, chop .279-.339, host hit .3 = blade half way down)
   arm0:-3.15,arm1:-1.0,yaw0:-0.35,yaw1:0.6,lean1:0.62,oth0:[-1.3,0.5],oth1:[0.55,0.55]};   // arm = chop arm rotation.x (overhead -> stretched forward-down) • yaw + = left side forward • oth = other arm [x,z]
 const _io3=u=>u<0.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
 function fwSwing(P,c,ff,k){P.strike=false;P.dy=0;P.st=0;P.lx=null;P.snap=0;P.soft=0;P.blend=-1;

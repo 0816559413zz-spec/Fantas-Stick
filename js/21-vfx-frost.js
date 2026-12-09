@@ -147,7 +147,7 @@ function frostSlashGet(){let m=FSL.pool.pop();if(!m){m=new THREE.Mesh(frostSlash
       'float a=clamp(line+glow+tail+sheet,0.0,1.0)*tp*uFade*(1.0-smoothstep(uRev*1.15-0.15,uRev*1.15,u*0.5+0.5));if(a<0.01)discard;'+
       'vec3 c=mix(uC1,uC2,clamp(1.0-v*1.6,0.0,1.0));c=mix(c,vec3(0.6,0.9,1.0),tail*0.6);c=mix(c,vec3(1.0),line*uCore);gl_FragColor=vec4(c,a);}'}));
     m.material.userData.keep=true;m.frustumCulled=false;m.renderOrder=5;}
-  m.geometry=frostSlashGeo();const U=m.material.uniforms;U.uW.value=1;U.uRev.value=1;U.uCore.value=1;U.uC1.value.set(0.05,0.3,0.95);U.uC2.value.set(0.12,0.55,1.0);scene.add(m);return m;}   // uC1/uC2 = body colours (big Frostforge wave tints them teal)   // uRev: arc drawn from one end (1 = whole)
+  m.geometry=frostSlashGeo();m.renderOrder=5;const U=m.material.uniforms;U.uW.value=1;U.uRev.value=1;U.uCore.value=1;U.uC1.value.set(0.05,0.3,0.95);U.uC2.value.set(0.12,0.55,1.0);scene.add(m);return m;}   // uC1/uC2 = body colours (big Frostforge wave tints them teal)   // uRev: arc drawn from one end (1 = whole)
 function frostSlashPut(m){scene.remove(m);FSL.pool.push(m);}
 function updateZV(dt){
   {let t=performance.now();const T=k=>{pf('zv.'+k,t);t=performance.now();};   // แยกเวลาแต่ละส่วน (WD.PROF — ปิดอยู่ = ไม่คิดเวลา)
