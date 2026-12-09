@@ -20,7 +20,7 @@ function soState(p){if(!p.so)p.so={m:0,x:p.x,y:p.y,h:(p.z||0)+SOV.h0,vx:0,vy:0,v
 function soHeld(p){return !p.so||p.so.m===0;}
 function soOut(p){return !!p.so&&p.so.m===3;}
 function soShoulder(p){const a=p.ang+Math.PI/2;return {x:p.x+Math.cos(a)*9,y:p.y+Math.sin(a)*9,h:(p.z||0)+SOV.h0};}   // right shoulder (sim units)
-function soAimH(p,def){const i=p.inp;return i&&Number.isFinite(i.ah)?clamp(i.ah,(p.z||0)-1,(p.z||0)+8):def;}
+function soAimH(p,def,lo){const i=p.inp;return i&&Number.isFinite(i.ah)?clamp(i.ah,(p.z||0)-(lo??1),(p.z||0)+8):def;}   // lo = how far below the feet the aim may go (Orb Shot/throw: 40 m, user 2026-12-10: aim down from high ground)
 function soAimPt(p,maxR){const i=p.inp||{};let ax=Number.isFinite(i.ax)?i.ax:p.x+Math.cos(p.ang)*maxR,ay=Number.isFinite(i.ay)?i.ay:p.y+Math.sin(p.ang)*maxR;
   const d=Math.hypot(ax-p.x,ay-p.y);if(d>maxR){ax=p.x+(ax-p.x)/d*maxR;ay=p.y+(ay-p.y)/d*maxR;}
   return {x:clamp(ax,30,MW-30),y:clamp(ay,30,MH-30)};}
@@ -67,14 +67,17 @@ function stormOrbTick(p,dt){
   if(p.soOv)soOverloadTick(p,dt);
   if(p.soAura)soAuraTick(p,dt);
   if(p.soSh){p.soSh.t-=dt;if(p.soSh.z&&!soOut(p))p.soSh.t=0;if(p.soSh.t<=0)p.soSh=null;}
-  if(p.soAim){p.soAim.t-=dt;if(p.soAim.t<=0||p.stun>0)p.soAim=null;}
+  if(p.soAim){const A=p.soAim;A.t-=dt;A.age=(A.age||0)+dt;
+    if(!A.shot&&!p.bot&&A.k&&p.inp&&!p.inp['h'+A.k]&&A.age>.06&&!(p.stun>0))soLaser(p);   // Aim Mode = hold the key, release = laser (user 2026-12-10)
+    else if(!A.shot&&A.t<=0&&!(p.stun>0))soLaser(p);   // held to the end = fires by itself
+    if(p.soAim&&(p.soAim.t<=0||p.stun>0))p.soAim=null;}
   if(p.soRel){p.soRel.t-=dt;if(p.soRel.t<=0){const r=p.soRel;p.soRel=null;soBurst(p,r.x,r.y,r.h,AIMM.v.relayR,AIMM.v.relayDmg);
     emit({k:'efx',z:'sorelayb',x:SO_R(r.x),y:SO_R(r.y),h:SO_R1(r.h),g:SO_R1(groundH(r.x,r.y,r.h)),r:AIMM.v.relayR,id:p.id});}}
 }
 // ---------- basic attack ----------
 function soThrow(p){const so=soState(p);if(so.m!==0)return;
     const s=soShoulder(p),a=soAimPt(p,SOV.throwR),d=Math.hypot(a.x-s.x,a.y-s.y)||1,R=SOV.throwR,ex=s.x+(a.x-s.x)/d*R,ey=s.y+(a.y-s.y)/d*R;
-    const eh=clamp(s.h+(soAimH(p,s.h)-s.h)*R/Math.max(d,60),(p.z||0)+.3,(p.z||0)+7);
+    const eh=clamp(s.h+(soAimH(p,s.h,40)-s.h)*R/Math.max(d,60),(p.z||0)-40,(p.z||0)+7);
     so.m=1;so.hd=0;so.hit=new Set();soAim3(so,s.x,s.y,s.h,ex,ey,eh,SOV.throwSp);
     emit({k:'efx',z:'sothrow',x:SO_R(s.x),y:SO_R(s.y),h:SO_R1(s.h),x2:SO_R(ex),y2:SO_R(ey),h2:SO_R1(eh),T:Math.round(so.d/SOV.throwSp*100)/100,id:p.id});}
 
@@ -107,8 +110,10 @@ PBASIC[2].shd='ไม่มีโล่คลิกขวา — ใน Aim Mode
 const OSHOT=defSpell(2,{id:'orbshot',v:{range:600,r:120,dmg:20},vn:{range:'ระยะยิง',r:'รัศมีระเบิด',dmg:'ดาเมจระเบิด'},role:'damage',n:'Orb Shot',ic:'🔵',cd:10,
   d:'ออร์บอยู่กับตัว: ยิงออร์บไปจุดเล็ง (ไกล 600) ระเบิด 1 ครั้ง r120 20 ดาเมจ แล้วค้างอยู่ตรงนั้น 8 วิ (ไม่ช็อต) • ออร์บอยู่ข้างนอก: กดอีกครั้ง = ดึงออร์บกลับ',fx:'ไม่มี slow',
   toggle(p){if(SORB_ON&&soOut(p)){soHome(p,false);return true;}return false;},
-  cast(p,S){const so=soState(p);if(so.m!==0||p.soOv||p.soThW||p.soShW||p.soTp)return false;p.soShW={t:SOV.shotWind};emit({k:'efx',z:'soshw',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),T:SOV.shotWind,id:p.id});}});
-function soShotFire(p){const so=soState(p),S=OSHOT;if(so.m!==0)return;const s=soShoulder(p),a=soAimPt(p,S.v.range);    const eh=Math.max(groundH(a.x,a.y,(p.z||0)+2)+.9,soAimH(p,(p.z||0)+1)-.0);
+  cast(p,S){const so=soState(p);if(p.soOv||p.soShW||p.soTp||so.m===2||so.m===3)return false;
+    if(so.m===1||so.m===4)soHome(p,true);p.soThW=null;   // bug fix 2026-12-10: orb mid-throw / flying home blocked the cast with the cooldown ready
+    p.soShW={t:SOV.shotWind};emit({k:'efx',z:'soshw',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),T:SOV.shotWind,id:p.id});}});
+function soShotFire(p){const so=soState(p),S=OSHOT;if(so.m!==0)return;const s=soShoulder(p),a=soAimPt(p,S.v.range);const ah=soAimH(p,(p.z||0)+1,40);const eh=Math.max(groundH(a.x,a.y,ah+1)+.9,ah);   // floor under the aim point, not under us
     so.m=2;soAim3(so,s.x,s.y,s.h,a.x,a.y,Math.min(eh,(p.z||0)+8),SOV.shotSp);
     emit({k:'efx',z:'soshot',x:SO_R(s.x),y:SO_R(s.y),h:SO_R1(s.h),x2:SO_R(so.x+so.vx*so.d/SOV.shotSp),y2:SO_R(so.y+so.vy*so.d/SOV.shotSp),h2:SO_R1(so.h+so.vh*so.d/SOV.shotSp),id:p.id});}
 // 2. Overload (the only stagger): with orb = orb rises above-front (wind-up) and explodes as a dome • outside = teleport to the orb, same burst there, orb collected, BA ready
@@ -153,9 +158,9 @@ function stormOrbDR(t){return t.soSh&&soShieldIn(t)?1-(t.soSh.dr??LSHLD.v.dr):1;
 const AIMM=defSpell(2,{id:'aimmode',v:{time:3,slow:.7,range:1200,dmg:25,w:26,splashR:120,splash:15,relayWait:.3,relayR:200,relayDmg:40,orbHit:46},
   vn:{time:'นาน (วิ)',slow:'ความเร็วเดิน (เท่า)',range:'ระยะเลเซอร์',dmg:'ดาเมจเลเซอร์',w:'ความกว้างเลเซอร์',splashR:'รัศมีกระจาย',splash:'ดาเมจกระจาย',relayWait:'Relay • รอ (วิ)',relayR:'Relay • รัศมี',relayDmg:'Relay • ดาเมจ',orbHit:'Relay • ระยะโดนออร์บ'},
   role:'damage',n:'Aim Mode',ic:'🎯',cd:10,
-  d:'3 วิ: ซูม ออร์บไปอยู่หลังไหล่ขวา เดินช้า 30% • คลิกซ้าย = เลเซอร์ยาว 1200 ครั้งเดียว 25 ดาเมจ + กระจายรอบจุดโดน r120 15 • ยิงโดนออร์บที่อยู่ข้างนอก = Relay Shot ระเบิด 40 r200 (ออร์บอยู่ที่เดิม) ',fx:'กดสกิลอีกครั้ง = ยิงเลเซอร์ด้วย',
+  d:'กดค้าง = เล็ง (ซูม ออร์บไปอยู่หลังไหล่ขวา เดินช้า 30% นานสุด 3 วิ) • ปล่อยปุ่ม (หรือคลิกซ้าย) = เลเซอร์ยาว 1200 ครั้งเดียว 25 ดาเมจ + กระจายรอบจุดโดน r120 15 • ยิงโดนออร์บที่อยู่ข้างนอก = Relay Shot ระเบิด 40 r200 (ออร์บอยู่ที่เดิม) ',fx:'ค้างครบ 3 วิ = ยิงเอง',
   toggle(p){if(SORB_ON&&p.soAim&&!p.soAim.shot){soLaser(p);return true;}return false;},
-  cast(p,S){p.soAim={t:S.v.time,shot:0};emit({k:'efx',z:'soaim',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),T:S.v.time,id:p.id});}});
+  cast(p,S){const i=p.kitIds.indexOf('aimmode');p.soAim={t:S.v.time,shot:0,k:i>=0?'qerf'[i]:null,age:0};emit({k:'efx',z:'soaim',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),T:S.v.time,id:p.id});}});
 function stormOrbMove(t){return t.soAim&&t.soAim.t>0?AIMM.v.slow:1;}   // called from moveMul (js/03)
 function soLaser(p){const V=AIMM.v,A=p.soAim;if(!A||A.shot)return;A.shot=1;A.t=Math.min(A.t,.25);
   const h=(p.z||0)+1.55,a=p.ang,c=Math.cos(a),sn=Math.sin(a),ax=p.inp&&Number.isFinite(p.inp.ax)?p.inp.ax:p.x+c*300,ay=p.inp&&Number.isFinite(p.inp.ay)?p.inp.ay:p.y+sn*300;
