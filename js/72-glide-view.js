@@ -51,6 +51,27 @@ function fswRoll(j){if(!j)return null;const X=tx(j.x),Z=tz(j.y);let best=null,bd
 // sword tip motion per frame (fswRoll) + Frostforge buffed-sword look (user 2026-12-08): ice crystals grow hilt -> tip on activation,
 //  glowing core along the blade, frost sparkles, pulsing tip glow • flags bit 8 of p.fr = buff on
 const FWB={n:7,grow:0.4};
+// Frost plunge (user 2026-12-09, attack above 4 m): hang FSLM.hang s (host FROSTV.slamHang) with the sword raised point down + sparks
+//  rushing in -> fast dive, sword under the body point first, speed lines -> plant the sword in the floor (efx slam, r175) and hold FSLM.plant s
+//  Arms never mirror each other (user): wand (left after poseMirror) arm up, the other arm spread out, elbows/knees bent unevenly.
+//  Arm values are pre-mirror (armR = the wand arm), knees/elbows (glP) are final-side.
+const FSLM={hang:0.14,plant:0.45,back:0.4,
+  hang_:{hilt:[0.05,3.5,0.55],dir:[0,-1,0.12],lean:-0.25,dy:0.1,wand:[-2.9,0.15],oth:[-0.55,1.25],kr:0.95,kl:0.35,el:0.2,er:0.75},
+  dive_:{hilt:[0,1.45,0.45],dir:[0,-1,0.18],lean:0.3,dy:0,wand:[-3.0,0.25],oth:[0.35,1.4],kr:0.45,kl:1.15,el:0.12,er:0.85},
+  plant_:{hilt:[0,1.55,1.05],dir:[0,-1,0.04],lean:0.6,dy:-0.45,wand:[-2.45,0.35],oth:[-0.15,1.1],kr:1.35,kl:0.7,el:0.35,er:0.6}};
+function fwSlamPh(o){if(o.slamP>0)return [FSLM.plant_,1-o.slamP/FSLM.plant];if(!(o.slamT>0))return null;return [(o.slamA||0)<FSLM.hang?FSLM.hang_:FSLM.dive_,0];}
+function fwSlamWeapon(o,P){const q=fwSlamPh(o);if(!q)return 0;const S=q[0],u=q[1];if(u>1-FSLM.back)return 0;   // last part of the plant: the normal stance takes the sword back
+  P.x=S.hilt[0];P.y=S.hilt[1];P.z=S.hilt[2];const L=Math.hypot(...S.dir);P.bx=S.dir[0]/L;P.by=S.dir[1]/L;P.bz=S.dir[2]/L;P.nx=1;P.ny=0;P.nz=0;P.rate=S===FSLM.hang_?20:60;P.strike=S===FSLM.dive_;return 1;}
+function fwSlamPose(o,p,dt){const q=fwSlamPh(o);if(!q)return;const S=q[0],u=q[1],w=S===FSLM.plant_&&u>1-FSLM.back?1-_es((u-(1-FSLM.back))/FSLM.back):1;
+  const R=o.armR.rotation,L=o.armL.rotation;R.x=lerp(R.x,S.wand[0],w);R.z=lerp(R.z,-S.wand[1],w);L.x=lerp(L.x,S.oth[0],w);L.z=lerp(L.z,S.oth[1],w);
+  o.b.rotation.x=lerp(o.b.rotation.x,S.lean,w);o.b.position.y+=S.dy*w;
+  if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,S===FSLM.plant_?0.55:-0.35,w);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,S===FSLM.plant_?-0.6:0.5,w);}   // legs split unevenly
+  o.glP={kr:S.kr*w,kl:S.kl*w,el:S.el*w,er:S.er*w};
+  const W=o.sword;if(!W||!o.fw||!o.fw.g.visible)return;
+  if(S===FSLM.hang_){for(let i=0;i<14;i++){_fwV3.set(0,-rnd(0.3,2.1),0);W.localToWorld(_fwV3);const s=simOf(_fwV3),h0=s.h-GY(s.x,s.y),an=rnd(0,6.283),d=rnd(40,110),dh=rnd(-1.6,1.6),T=rnd(0.07,0.11);   // sparks rush into the blade
+    PARTS.push({x:s.x+Math.cos(an)*d,y:s.y+Math.sin(an)*d,h:h0+dh,vx:-Math.cos(an)*d/T,vy:-Math.sin(an)*d/T,vh:-dh/T,life:T,max:T,col:i%4?'#9ff4ff':'#ffffff',size:i%4?rnd(3,4.5):rnd(5.5,7),g:0,drag:0,sh:2});}}
+  else if(S===FSLM.dive_){o.g.getWorldPosition(GLVW.v1);const s=simOf(GLVW.v1),h0=s.h-GY(s.x,s.y);for(let i=0;i<5;i++){const an=rnd(0,6.283),r=rnd(12,30);   // speed lines streaming up past the body
+    PARTS.push({x:s.x+Math.cos(an)*r,y:s.y+Math.sin(an)*r,h:h0+rnd(-0.5,2.2),vx:0,vy:0,vh:rnd(14,22),life:0.12,max:0.12,col:i%2?'#dff8ff':'#9ff4ff',size:rnd(2.6,3.8),g:0,drag:0,sh:2});}}}
 // Beat-3 charge (user 2026-12-09: charge clearly BEFORE the chop): raise = faint • charge hold (FW3.r..FW3.q) = blade core + wide aura shell
 //  brighten and pulse, tip star grows, sparks shoot into the blade (more as it fills); full charge = ting flash • chop = brightest • then fades
 //  k = swing progress 0..1, -1 = not swinging
@@ -150,6 +171,7 @@ function glideView(o,p,dt,now){
   if((G2||o.glOut>0)&&o.glFire)glPose(o,p,G2,dt,now);else if(o.glOut>0)o.glOut=0;   // Permafrost: old Frost slide stance (js/34 frostFX), user 2026-12-08
   fdLimbFx(o,p,!!G2&&o.glFire,dt);
   if(G2||o.glTr)glTrail(o,!!G2,G2?G2[0]===1:o.glFire,dt);
+  if(o.slamT>0||o.slamP>0)fwSlamPose(o,p,dt);
   if(F||o.flgT>0)flgPose(o,p,F,dt,now);else{o.flgPh=0;if(o.fwsT!==undefined)fwsPose(o,dt);}   // Glacier Wall slash (efx fwslash)
   o.glB=!!o.glP||!!o.rrB||!!(G2&&!o.glFire);
   if(G2&&G2[0]===2&&!o.glFire){   // Permafrost: the whole body pitches with the flight (camera up = body up, user 2026-12-08) + banks into turns

@@ -55,8 +55,8 @@ ROLE_N:260 takePoison:261
 §263 ความสามารถพื้นฐาน (คลิกซ้าย) ของแต่ละสาย: สะสมสถานะตั้งต้นให้เองทุกๆ …
 PBASIC:264
 
-## js/04-frost-mech.js (169) — สายน้ำแข็ง: ประชิด/ไกล (V) • ฟันดาบ/ขวาน • ไถลน้ำแข็ง • พื้นน้ำแข็ง/ภ…
-FROSTV:3 FROST_SWING3_HIT:9 frostContactTime:10 frostShieldPitch:11 frostBoom:16 meleeHit:23 mirrorPos:34 frostGuardGain:36 frostBasic:38 frostCutTick:63 frostSlam3:73 frostSlam:82 frostDash:88 addIce:93 pfIceProj:97 updateIces:101 frostWavePitch:118 frostWaveSolid:121 updateWaves:127 _stN:145 OBS_STEP:145 groundH:146 frostSlashWave:165
+## js/04-frost-mech.js (170) — สายน้ำแข็ง: ประชิด/ไกล (V) • ฟันดาบ/ขวาน • ไถลน้ำแข็ง • พื้นน้ำแข็ง/ภ…
+FROSTV:3 FROST_SWING3_HIT:9 frostContactTime:10 frostShieldPitch:11 frostBoom:16 meleeHit:23 mirrorPos:34 frostGuardGain:36 frostBasic:38 frostCutTick:64 frostSlam3:74 frostSlam:83 frostDash:89 addIce:94 pfIceProj:98 updateIces:102 frostWavePitch:119 frostWaveSolid:122 updateWaves:128 _stN:146 OBS_STEP:146 groundH:147 frostSlashWave:166
 
 ## js/05-terrain.js (45) — พื้นสูงต่ำ (แผนที่จากไฟล์ Blender — กติกาฝั่งคนปั้นใน guides/MAP-DESI…
 TERR:5 TSTEP:6 TSLOPE:6 terrT:7 floorAt:12 terrSolid:14 terrMove:21 updateGlaciers:30
@@ -261,14 +261,14 @@ W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 ## js/10-net.js (211) — เครือข่าย (PeerJS / WebRTC)
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
-## js/11-host.js (584) — 
+## js/11-host.js (585) — 
 G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 freshStats:11 newPlayer:18 djOk:22 emptyInput:23 frameOk:25 addPlayer:26 initHostLobby:35 lobbyMsg:42 lobbyTeam:44 broadcastLobby:45 INPN:47 hostOnData:48 hostDrop:81 hostRemove:90 validate:106 hostMapNext:122 hostStart:133 PSTAMP:160 matchReset:162 hostToLobby:163 MIDJOIN:170 modeCap:171 midJoin:172 CHATT:188 chatRelay:189 emoHost:197 resetBody:199 fmap:206 spawnPts:207 teamPts:209 spSpread:211 placeAll:212 respawn:224
 §243 ลูปหลักฝั่งโฮสต์
-hostTick:244 angDiff:261 cH:263 vR:264 updatePlayer:266 hitProp:515 damagePropsIn:522 nearUseProp:523 useProp:524
-§530 Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md)
-SQ_NAMES:534 sqSize:535 sqCount:536 sqMembers:537 sqLeader:538 sqPut:539 sqFix:541 sqToast:555 sqCmd:557
-§578 Arcade loadout (Castle Strike, notes/arcade-strike.md)
-arcMode:580 kitFor:581 kitModeFix:584
+hostTick:244 angDiff:261 cH:263 vR:264 updatePlayer:266 hitProp:516 damagePropsIn:523 nearUseProp:524 useProp:525
+§531 Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md)
+SQ_NAMES:535 sqSize:536 sqCount:537 sqMembers:538 sqLeader:539 sqPut:540 sqFix:542 sqToast:556 sqCmd:558
+§579 Arcade loadout (Castle Strike, notes/arcade-strike.md)
+arcMode:581 kitFor:582 kitModeFix:585
 
 ## js/12-buildings.js (474) — environment damage / rays / collision shared by breakable things
 BLDON:4 bldMoundH:5 damageEnv:7 bldRay:16 aimClip:21 aimLineH:29 aimRay3:30 projEl:57 bldPush:62 updateBldg:68
@@ -526,12 +526,12 @@ localVel:3
 §11 ภาพของสายไฟ: ชาร์จลูกไฟ / ย่อตัวชาร์จพุ่ง / วงเวทพ่นไฟ / ดีดนิ้ว / กล…
 _pw:12 PYTEX:12 pyChargePos:13 simOf:14 makeColossus:15 makeMagicCircle:68 _fsGeo:78 fireShieldFX:80 KINDLE_AIM:105 pyroFX:106 NOVAD:315 _novaGeo:315 novaDome:316 updateNovaDomes:321 frostMlCast:325 pyroNovaCharge:345 pyFire:361 pyTip:362 BLZV:365 blzOutlineMat:366 blzOutline:368 blazeLinks:373 blazeVignette:382 _kdS:389 _kdH:389 _kdD:389 _kdQ:389 _kdP:389 _kdW:389 kindleAimLate:390
 
-## js/34-frost-view.js (432) — 
+## js/34-frost-view.js (433) — 
 frGuardMat:2
 §9 ภาพของสายน้ำแข็ง: ดาบ/ขวานน้ำแข็งที่ปลายไม้ ท่าฟัน โล่อัศวิน ไถล แช่แ…
 iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
-makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 FW3:146 _io3:148 fwSwing:149 FWL_N:166 fwLink:167 fwMat:170 SLIDE_POSE:173 SLIDE_LEAN:173 _slQ:175 frostSlideHead:176 _slAx:182 frostWandLink:183 frostFX:191 frostChopImpact:423
+makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 FW3:146 _io3:148 fwSwing:149 FWL_N:166 fwLink:167 fwMat:170 SLIDE_POSE:173 SLIDE_LEAN:173 _slQ:175 frostSlideHead:176 _slAx:182 frostWandLink:183 frostFX:191 frostChopImpact:424
 
 ## js/35-sync.js (1546) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
@@ -1062,8 +1062,8 @@ ARSV:10 arsReady:11 arsBuild:12 arsHzBuild:63 arsHzView:73 arsAvalView:83 ARSDOT
 ## js/72-dash-pose.js (314) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 DJS:207 _djQ:210 _djQ2:210 _djV:210 _djAx:210 djTurn:211 djOrient:212 djUnspin:215 djStyle:216 dashPose:253 _zpP:294 zapMix:295 dpApply:304
 
-## js/72-glide-view.js (377) — Views for js/09-glide (user 2026-12-07): Fire Dash + Permafrost flight pose and trails, F…
-GLVW:12 FSWB:15 _fwsV:16 FSW_GEO:17 FSW_GEOB:18 fswGeo:19 fswaveMesh:24 fswaveTick:35 _fwV:45 fswRoll:46 FWB:53 fw3ChargeView:57 _fwV3:71 _fwQ2:72 FW3S:75 fw3SmearView:76 FW3W:92 fw3Wind:93 fw3WindTick:98 FWE:104 fwEnhView:105 fwBuffView:119 PF_PITCH:137 GLP:138 _eb:140 _es:140 glideView:142 glPose:167 GLTR_N:195 glTrail:196 FLP:205 flgPose:207 FLEX:230 FLSR:233 flgSpinMesh:234 flgSpinRing:242 flgSwordAura:256 _flQ:264 _flY:264 _flD:264 _flA:264 _flS:264 flgThrownSword:265 FLGS:275 FLGS_K:275 flgEndSlash:276 flgSlashTick:278 FLGR:284 flgSwordLine:285 flgRibbon:288 flgRibbonTick:295 FDLF:302 fdLimbFx:303 flgWeapon:309 FWSL:316 fwsPose:317 FWRUN:326 FWSA:326 FWSA_K:326 fwallFx:327 fwSlashArcTick:333 fwRunTick:340 drawGlHud:348 GL_EV:351 glEfx:352 fswaveFloorMark:370 fswaveFromBlade:375
+## js/72-glide-view.js (399) — Views for js/09-glide (user 2026-12-07): Fire Dash + Permafrost flight pose and trails, F…
+GLVW:12 FSWB:15 _fwsV:16 FSW_GEO:17 FSW_GEOB:18 fswGeo:19 fswaveMesh:24 fswaveTick:35 _fwV:45 fswRoll:46 FWB:53 FSLM:58 fwSlamPh:62 fwSlamWeapon:63 fwSlamPose:65 fw3ChargeView:78 _fwV3:92 _fwQ2:93 FW3S:96 fw3SmearView:97 FW3W:113 fw3Wind:114 fw3WindTick:119 FWE:125 fwEnhView:126 fwBuffView:140 PF_PITCH:158 GLP:159 _eb:161 _es:161 glideView:163 glPose:189 GLTR_N:217 glTrail:218 FLP:227 flgPose:229 FLEX:252 FLSR:255 flgSpinMesh:256 flgSpinRing:264 flgSwordAura:278 _flQ:286 _flY:286 _flD:286 _flA:286 _flS:286 flgThrownSword:287 FLGS:297 FLGS_K:297 flgEndSlash:298 flgSlashTick:300 FLGR:306 flgSwordLine:307 flgRibbon:310 flgRibbonTick:317 FDLF:324 fdLimbFx:325 flgWeapon:331 FWSL:338 fwsPose:339 FWRUN:348 FWSA:348 FWSA_K:348 fwallFx:349 fwSlashArcTick:355 fwRunTick:362 drawGlHud:370 GL_EV:373 glEfx:374 fswaveFloorMark:392 fswaveFromBlade:397
 
 ## js/72-loco.js (155) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
@@ -1154,4 +1154,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44467 lines)
+(141 files, 44492 lines)

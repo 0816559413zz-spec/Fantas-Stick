@@ -4,8 +4,8 @@
 function efxState(ev){
   const x=ev.x,y=ev.y,o=ev.id!==undefined?PM3.get(ev.id):null;
   switch(ev.z){
-    case 'slamgo':if(o)o.slamT=1.5;break;
-    case 'slam':if(o)o.slamT=0;break;
+    case 'slamgo':if(o){o.slamT=1.5;o.slamA=0;o.slamP=0;}break;
+    case 'slam':if(o){o.slamT=0;o.slamP=FSLM.plant;}break;
     case 'gwave':{if(o&&!ev.cl)o.grDown=0.3;if(!(ev.len>0))break;if(o)o.grPt=ev.pt||0;WVV.push({n:ev.n,x,y,a:ev.a,len:ev.len,d:0,pt:ev.pt||0,h:ev.h!==undefined?ev.h:1,gnd:0,m:frostSlashGet()});break;}   // คลื่นดาบบางแบบใหม่ (js/21 frostSlash) แทน fx frost/rend_slash
     case 'gwend':{const w=WVV.find(q=>q.n===ev.n);if(w){w.x=x;w.y=y;w.h=ev.h??w.h;w.hitWall=1;w.d=w.len;}break;}   // คลื่นดาบชนกำแพงกลางอากาศ
     case 'glacier':if(o)o.grUp=0.5;if(ev.len>0)GLV.push(makeGlacier(x,y,ev.a,ev.len,ev.t,H));break;
@@ -53,7 +53,7 @@ const an=a+rnd(-1.05,1.05),rr=R*rnd(0.55,1.05);PARTS.push({x:px+Math.cos(an)*rr,
       ICEV.push(makeIceFloor(x,y,ev.r,1.4,1));SHAPES_Q.push({k:'ring',x,y,h:0.15,col:'#bfeaff',s1:ev.r*1.2*S3,life:0.35,op:0.5});burst(x,y,'#dff6ff',36,ev.r*3,0.7,2.8,{h:0.4,vh:[3,9],g:10,sh:4,vr:6,c2:'#4a9ef0'});burst(x,y,'#8fe0ff',10,ev.r*1.6,0.45,4,{h:0.3,vh:[0.5,2],g:1,smoke:true});SHAPES_Q.push({k:'decal',x,y,col:'#e8f6ff',s1:ev.r/24,life:3,op:0.6});FX.flashLight(x,y,1.5,'#8fe0ff',4,16,0.3);if(near){snd('slam',ev);snd('break',{x,y,vol:0.6});shake(ev.id===NET.myId?(ev.ax?7:5):2);}
       if(ev.m){const c=Math.cos(ev.a),s=Math.sin(ev.a);for(const k of [-1,1]){const mx=x-s*55*k,my=y+c*55*k;burst(mx,my,'#dff6ff',20,ev.r*2,0.5,2.4,{h:0.4,vh:[2,6],g:9});ring(mx,my,'#bfeaff',ev.r*0.8,0.3,0.15);}}break;}
     case 'slamgo':burst(x,y,'#dff6ff',16,160,0.4,2,{h:H,g:2});if(near)snd('whoosh',ev);break;
-    case 'slam':dfCracks(x,y,0.06,ev.r*(ev.ax?1.3:0.9),'#bfeaff',ev.ax?1.2:0.7);if(ev.ax){iceBurst(x,y,2.2,{life:1.1,hy:1.2,mist:12});playFx('ice_impact',x,y,0.6,{s:1.3});}mistWave(x,y,ev.r*0.4,ev.ax?20:12);iceRing(x,y,ev.r*0.55,12,0.7,0.45,{up:0.06,down:0.25});for(let i=0;i<14;i++){const an=i/14*6.283;PARTS.push({x,y,h:0.12,vx:Math.cos(an)*ev.r*3,vy:Math.sin(an)*ev.r*3,vh:0.3,life:0.35,max:0.35,col:i%2?'#ffffff':'#bfeaff',size:2,g:1,drag:3});}
+    case 'slam':dfCracks(x,y,0.06,ev.r*(ev.ax?1.3:0.9),'#bfeaff',ev.ax?1.2:0.7);iceBurst(x,y,ev.ax?2.2:1.8,{life:1.1,hy:1.2,mist:12});playFx('ice_impact',x,y,0.6,{s:1.3});mistWave(x,y,ev.r*0.4,ev.ax?20:14);iceRing(x,y,ev.r*0.45,12,1.1,1.0,{up:0.06,down:0.3});iceRing(x,y,ev.r*0.85,18,0.7,1.0,{up:0.1,down:0.3});if(ev.id===NET.myId)hitStop(0.06);   /* plunge (user 2026-12-09): frost spikes round the plant for ~1 s */for(let i=0;i<14;i++){const an=i/14*6.283;PARTS.push({x,y,h:0.12,vx:Math.cos(an)*ev.r*3,vy:Math.sin(an)*ev.r*3,vh:0.3,life:0.35,max:0.35,col:i%2?'#ffffff':'#bfeaff',size:2,g:1,drag:3});}
       ring(x,y,'#bfeaff',ev.r,0.45,0.2);ring(x,y,'#ffffff',ev.r*0.6,0.35,0.2);burst(x,y,'#dff6ff',60,ev.r*3,0.7,2.6,{h:0.4,vh:[2,8],g:9});SHAPES_Q.push({k:'decal',x,y,col:'#e8f6ff',s1:ev.r/30,life:3,op:0.5});FX.flashLight(x,y,1.5,'#8fe0ff',4,18,0.35);if(near){snd('slam',ev);shake(ev.id===NET.myId?(ev.ax?8:6):2);}break;
     case 'forge':playFx('ice_summon',x,y,H,{s:0.9});forgeRise(x,y);if(near)snd('parry',{x,y,vol:0.5});break;
     case 'fswap':{const o=PM3.get(ev.id);FX.flashSprite(x,y,H,'#dff6ff',0.3,2.2,0.12,2);if(o){o.tip.getWorldPosition(_pw);const t=simOf(_pw);_ev.set(0,-0.66,0);o.armR.localToWorld(_ev);const h=simOf(_ev);

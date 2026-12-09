@@ -1,9 +1,9 @@
 // ---------- สายน้ำแข็ง: ประชิด/ไกล (V) • ฟันดาบ/ขวาน • ไถลน้ำแข็ง • พื้นน้ำแข็ง/ภูเขาน้ำแข็ง ----------
 // ตัวเลขพื้นฐานของสายน้ำแข็งอยู่ใน FROSTV + v:{...} ของแต่ละสกิล (js/07) — ปรับได้ใน tune.html / F8
-const FROSTV=PATHS[1].v={push3:130,icicleDmg:7,icicleCd:0.4,icicleSlow:10,c1:10,c2:10,c3:20,meleeR:120,swingCd:0.46,swing3Cd:0.93,swingShCd:0.66,heal3:20,slamDmg:30,slamR:150,slamCd:0.6,
+const FROSTV=PATHS[1].v={push3:130,icicleDmg:7,icicleCd:0.4,icicleSlow:10,c1:10,c2:10,c3:20,meleeR:120,swingCd:0.46,swing3Cd:0.93,swingShCd:0.66,heal3:20,slamDmg:30,slamR:175,slamCd:0.6,slamHang:0.14,slamVz:30,slamFwd:200,
   slideT:5,slideCd:11,slowMax:30,slowT:3,slowPath:10,ripT:1.5};
 PATHS[1].vn={icicleDmg:'แท่งน้ำแข็ง (ไกล) • ดาเมจ',icicleCd:'แท่งน้ำแข็ง • เว้นยิง (วิ)',icicleSlow:'แท่งน้ำแข็ง • สลอว์ต่อนัด (%)',c1:'ดาบ • ดาเมจจังหวะ 1',c2:'ดาบ • ดาเมจจังหวะ 2',c3:'ดาบ • ดาเมจจังหวะ 3',meleeR:'ดาบ • ระยะฟัน',
-  swingCd:'ดาบ • เว้นฟัน (วิ)',swing3Cd:'ดาบ • เว้นหลังจังหวะ 3 (วิ)',swingShCd:'ดาบ • เว้นฟันตอนยกโล่ (วิ)',heal3:'ดาบ • ฮีลจังหวะ 3',slamDmg:'กระโดดฟาดจากที่สูง • ดาเมจ',slamR:'กระโดดฟาด • รัศมี',slamCd:'กระโดดฟาด • เว้น (วิ)',
+  swingCd:'ดาบ • เว้นฟัน (วิ)',swing3Cd:'ดาบ • เว้นหลังจังหวะ 3 (วิ)',swingShCd:'ดาบ • เว้นฟันตอนยกโล่ (วิ)',heal3:'ดาบ • ฮีลจังหวะ 3',slamDmg:'กระโดดฟาดจากที่สูง • ดาเมจ',slamR:'กระโดดฟาด • รัศมี',slamHang:'กระโดดฟาด • ค้างกลางอากาศ (วิ)',slamVz:'กระโดดฟาด • ความเร็วดิ่ง',slamFwd:'กระโดดฟาด • พุ่งไปหน้าตอนดิ่ง',slamCd:'กระโดดฟาด • เว้น (วิ)',
   slideT:'ไถลน้ำแข็ง (พุ่ง) • นาน (วิ)',slideCd:'ไถลน้ำแข็ง • คูลดาวน์ (วิ)',slowMax:'สลอว์สะสมสูงสุด (%)',slowT:'สลอว์อยู่นาน (วิ)',slowPath:'ยืนบนทางน้ำแข็ง • สลอว์ (%)',ripT:'Parry • จังหวะ 3 พร้อมใช้ (วิ)'};
 SPELLS.iceboulder={id:'iceboulder',hit(pr,t){}};
 const FROST_SWING3_HIT=0.31;   // v3 2026-12-09: charge hold first, hit inside the very fast chop (view js/34 FW3) • was 0.19:   // beat-3 hit + big wave = blade 60 deg down from overhead (was 0.36: felt delayed, user 2026-12-09)
@@ -49,7 +49,8 @@ function frostBasic(p,inp,dt,setCd){
   if(p.cmbT>0)p.cmbT-=dt;
   if(!inp.fire||p.cd.basic>0)return;
   // อยู่สูง (เช่นบนภูเขาน้ำแข็ง) = กระโดดฟาดลงพื้น
-  if(p.z>4){p.slam=true;p.vz=5;p.vx+=Math.cos(p.ang)*420;p.vy+=Math.sin(p.ang)*420;setCd('basic',FROSTV.slamCd);emit({k:'efx',z:'slamgo',x:p.x,y:p.y,h:p.z+1,id:p.id});return;}
+  if(p.z>4){p.slam=true;p.slamH=FROSTV.slamHang;p.vz=0;p.vx=0;p.vy=0;setCd('basic',FROSTV.slamCd);   // plunge: hang (js/11 gravity), then dive point-down and plant the sword
+   emit({k:'efx',z:'slamgo',x:p.x,y:p.y,h:p.z+1,id:p.id});return;}
   let ci=p.cmbT>0?(p.cmbN|0):0;if(p.ripT>0){ci=2;p.ripT=0;}
   const FV=FROSTF.v,D=[FROSTV.c1,FROSTV.c2,FROSTV.c3],R=FROSTV.meleeR;   // Frostforge (user 2026-12-07): own sword, faster swings + slash wave (no axe)
   const enh=!!p.frEnh;if(enh){p.frEnh=0;ci=2;}   // enhanced = jump straight to beat 3 (user 2026-12-08)

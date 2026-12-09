@@ -250,7 +250,7 @@ function frostFX(o,p,pz,now,dt){
     else{const e=1-Math.pow(1-(k-0.35)/0.65,3),pt=o.grPt||0,th=clamp(Math.PI/2-pt-0.2,0.15,1.75);ax=lerp(-2.85,-1.25-pt*0.9,e);bx=lerp(-0.25,-pt*0.28,e);if(fwOn){fwChop(P,lerp(-0.55,th,e),ff);P.strike=false;P.rate=lerp(30,10,e);}}}   // จบ: ใบชี้ตามแนวเล็ง (ผู้ใช้ 2026-11-11 คลื่นตามเป้า)
   if(fwOn&&flgWeapon(o,p,P)){o.fwSub=0;}   // Frost Lunge (js/72-glide-view)
   // ฟาดจากที่สูง (กระโดดลง): อาวุธพุ่งนำลงไปข้างหน้า ปลายชี้พื้น
-  if(fwOn&&o.slamT>0&&pz>0.2&&!(o.swT>0)){P.x=0;P.y=0.5;P.z=1.4;P.bx=0;P.by=-0.8;P.bz=0.6;P.nx=1;P.ny=0;P.nz=0;P.rate=14;P.strike=false;ax=-0.6;az=-0.1;bx=0.25;}
+  if(fwOn&&!(o.swT>0)&&fwSlamWeapon(o,P))o.fwSub=0;   // plunge: sword point down (js/72 FSLM)
   // Frostforge เปิด (ผู้ใช้ 2026-10-22 'new animation of axe coming up'): ขวานงอกจากใต้พื้นหน้าขวา หมุนวนขึ้นมาเข้าที่
   if(fwOn&&o.ffRise>0){o.ffRise-=dt;const k=1-Math.max(0,o.ffRise)/FF_RISE,e=1-Math.pow(1-k,3),sp=(1-e)*Math.PI*3,c=Math.cos(sp),s=Math.sin(sp);
     P.y=lerp(-1.1,P.y,e);P.z=lerp(0.85,P.z,e);P.x=lerp(-1.1,P.x,e);
@@ -274,7 +274,7 @@ function frostFX(o,p,pz,now,dt){
   o.fwStrike=fwOn&&P.strike;o.psmSnap=!!(o.swT>0&&o.swC===2&&P.snap);   // beat-3 chop: skip the js/35 pose smoother (it blended the chop over ~.15 s)
   const sm=o.swT>0&&P.snap?1:(o.swT>0||o.grDown>0||o.grUp>0||o.mlcT>0)?Math.min(1,dt*30):Math.min(1,dt*10);   // beat-3 chop/hold/return: no smoothing lag (user: chop must be very fast)
   fa.ax+=(ax-fa.ax)*sm;fa.az+=(az-fa.az)*sm;fa.by+=(by-fa.by)*sm;fa.bx+=(bx-fa.bx)*sm;
-  const meleeAction=melee&&(p.sh||o.swT>0||o.grDown>0||o.grUp>0||o.slamT>0||o.mlcT>0||(flags&32));
+  const meleeAction=melee&&(p.sh||o.swT>0||o.grDown>0||o.grUp>0||o.slamT>0||o.slamP>0||o.mlcT>0||(flags&32));
   o.fPose=(meleeAction&&!o.caN||rpose)&&!p.fl;   // js/35 mirrors this to the left (wand) hand
   fa.dy=(fa.dy||0)+((P.dy||0)-(fa.dy||0))*sm;fa.st=(fa.st||0)+((P.st||0)-(fa.st||0))*sm;
   if((meleeAction&&!o.caN||rpose)&&!p.fl){o.armR.rotation.x=fa.ax;o.armR.rotation.z=fa.az;o.b.rotation.y=fa.by;if(Math.abs(fa.bx)>0.01)o.b.rotation.x+=fa.bx;
@@ -314,7 +314,8 @@ function frostFX(o,p,pz,now,dt){
       iceBit(_hexG,q.x,q.y,0.03,0.17,0.24,1,{rx:-Math.PI/2,mat:frostM(),life:0.9,up:0.04,down:0.5});PARTS.push({x:q.x,y:q.y,h:0.15,vx:rnd(-8,8),vy:rnd(-8,8),vh:0.3,life:0.6,max:0.6,col:'#eef8ff',size:3,g:0,smoke:true,grow:0.8});
       if(Math.random()<0.5)PARTS.push({x:q.x,y:q.y,h:0.08,vx:rnd(-30,30),vy:rnd(-30,30),vh:rnd(0.5,1.2),life:0.3,max:0.3,col:'#ffffff',size:1.1,g:4});}
     o.stepS=st;}
-  if(o.slamT>0){o.slamT-=dt;if(pz<0.2&&o.slamT<1.3)o.slamT=0;else{const W=melee?(ff?o.axe:o.sword):o.tip;for(let i=0;i<2;i++){_ev.set(Math.cos(now/40+i*3.14)*0.12,(melee?-1:1)*(0.2+((now/300+i*0.5)%1)*(melee?1.8:1.2)),Math.sin(now/40+i*3.14)*0.12);W.localToWorld(_ev);const q=simOf(_ev);PARTS.push({x:q.x,y:q.y,h:q.h,vx:0,vy:0,vh:0,life:0.12,max:0.12,col:i?'#bfeaff':'#ffffff',size:2,g:0});}}}
+  if(o.slamP>0)o.slamP=Math.max(0,o.slamP-dt);
+  if(o.slamT>0){o.slamT-=dt;o.slamA=(o.slamA||0)+dt;if(pz<0.2&&o.slamT<1.3)o.slamT=0;else{const W=melee?(ff?o.axe:o.sword):o.tip;for(let i=0;i<2;i++){_ev.set(Math.cos(now/40+i*3.14)*0.12,(melee?-1:1)*(0.2+((now/300+i*0.5)%1)*(melee?1.8:1.2)),Math.sin(now/40+i*3.14)*0.12);W.localToWorld(_ev);const q=simOf(_ev);PARTS.push({x:q.x,y:q.y,h:q.h,vx:0,vy:0,vh:0,life:0.12,max:0.12,col:i?'#bfeaff':'#ffffff',size:2,g:0});}}}
   // ไอเย็นจางๆ ตามใบดาบ
   if(melee&&Math.random()<0.25){(ff?o.axe:o.sword).getWorldPosition(_pw);const s=simOf(_pw);PARTS.push({x:s.x+rnd(-8,8),y:s.y+rnd(-8,8),h:s.h-rnd(0.3,1.6),vx:0,vy:0,vh:-0.3,life:0.6,max:0.6,col:'#e8f6ff',size:1.4,g:0});}
   // Glacier Rend ชาร์จ: ดาบเรืองแสง ไอเย็นดูดเข้า

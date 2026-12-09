@@ -308,6 +308,7 @@ function updatePlayer(p,dt,acting){
   launchTick(p,dt);
   // ตกลงพื้นเมื่อไม่ได้บิน
   const gravity=(regular=false)=>{
+    if(p.slamH>0){p.slamH-=dt;p.vz=0;if(p.slamH<=0){p.vz=-FROSTV.slamVz;p.vx+=Math.cos(p.ang)*FROSTV.slamFwd;p.vy+=Math.sin(p.ang)*FROSTV.slamFwd;}return;}   // Frost plunge: hang, then fast dive (js/04)
     if(p.d2h&&p.dash>0){p.vz=0;return;}   // shared Dash in the air: no falling while dashing (js/09-dash2)
     const gh=groundH(p.x,p.y,p.z);
     const free=regular&&!p.slam&&!(p.hover>0)&&!(p.boltDown>0)&&!(p.stun>0)&&!(p.rgT>0)&&!cageBusy;
@@ -321,7 +322,7 @@ function updatePlayer(p,dt,acting){
     if(p.z+1.9>ceiling){p.z=Math.max(gh,ceiling-1.9);if(p.vz>0)p.vz=0;}
     if(p.z<=gh){
       if(p.vz<-12)emit({k:'land',x:p.x,y:p.y});
-      if(p.vz<-PLAY.hardV&&!p.d2f&&!(p.d2t&&G.time-p.d2t<(p.d2dur||0)+0.3)){const k=clamp((-p.vz-PLAY.hardV)/6,0,1);p.landT=G.time+PLAY.hardT*(0.5+0.5*k);p.landK=0.75-0.3*k;}   // hard landing: slowed briefly (user 2026-12-06)
+      if(p.vz<-PLAY.hardV&&!p.slam&&!p.d2f&&!(p.d2t&&G.time-p.d2t<(p.d2dur||0)+0.3)){const k=clamp((-p.vz-PLAY.hardV)/6,0,1);p.landT=G.time+PLAY.hardT*(0.5+0.5*k);p.landK=0.75-0.3*k;}   // hard landing: slowed briefly (user 2026-12-06)
       p.z=gh;p.vz=0;p.jumpAir=false;if(p.slam)frostSlam(p);
     }else if(free)p.airPose=p.vz<=0?2:p.jumpAir?1:0;
   };
