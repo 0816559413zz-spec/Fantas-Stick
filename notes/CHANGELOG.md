@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — Earth: Rock Spikes have uneven blunt/slanted tops and different heights, and are thrown one at a time.
 - 2026-12-10 (test branch) — Earth: Rock Spikes thicker with no gaps; the throw is a one-hand push with a braced front leg.
 - 2026-12-10 (test branch) — Earth: Rock Spikes are now 4.5 m tall, about twice the player.
 - 2026-12-10 (test branch) — Earth: Rock Spikes are now 3 m stone spikes that work as a wall (block enemy shots, 80 HP each), with a crack racing out before they burst up and a new lighter rock look.
