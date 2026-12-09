@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-09 — Frost update is live: basic attacks 10/10/20, waves 10/10/30; Frost Lunge throws farther, pauses before the pull, slides on after, pauses, then spins (body once, sword twice, to the right).
 - 2026-12-09 (test branch) — Frost Lunge: a short pause after catching the sword before the spin.
 - 2026-12-09 (test branch) — Frost Lunge spin is a quarter second slower.
 - 2026-12-09 (test branch) — Frost Lunge spin: your body turns once to the right while the sword whirls twice around you.
