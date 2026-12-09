@@ -20,6 +20,7 @@
 
 ## Latest notes (newest first)
 
+- 2026-12-10 **Gauge round 8 + beat-3 lift blend (branch only).** Gauge gaps 15 px wide (mask lines), crystals 11 px sit in the gaps. Beat 3 lift: one smootherstep over 0..FW3.r (dip removed); at beat-3 start `o.b3F` stores the sword pos/quat + arm `fa`, and while `P.blend>=0` they are lerped/slerped from there to the target (no exponential chase = no jump then slow-down).
 - 2026-12-10 **Guard gauge round 7 + beat-3 raise (branch only).** Gauge: no outline, 4.5 px, r 140, slanted gaps (mask `h4GM`) with ice crystals `.cr` (data-k = the part whose emptying greys it; one under the bottom end), `.off` grey. Beat 3: `FW3.r` .215, raise eased in-out (~.17 s), dip+raise `P.soft` = sword rate 8-16 and arm smoothing dt*12 so it glides out of beat 2.
 - 2026-12-10 **Beat 3 charge longer again (branch only).** `FROST_SWING3_HIT` .53, `swing3Cd` 1.15, FW3 len 1.02 (r .122 q .495 c .529 h .686), `FW3R.enhRate` 6.1 (enhanced still hits ~0.1 s). Guard gauge phase style: waiting for the user to pick (gap / inner notch / slant / dot).
 - 2026-12-10 **Guard gauge round 6 (branch only).** Diamonds removed; phases = thin black lines across the bar (SVG mask `h4GM` cuts a small gap under each, `.pm` lines poke out both sides).

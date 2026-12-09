@@ -147,10 +147,9 @@ const FW3R={enhRate:6.1};   // enhanced beat 3: raise+hold from FW3.r*.6 to FW3.
 const FW3={r:0.215,q:0.495,c:0.529,h:0.686,th0:-0.62,th1:1.72,th2:1.58,dy:1.65,crouch:0.38,len:1.02,
   arm0:-3.15,arm1:-1.0,yaw0:-0.35,yaw1:0.6,lean1:0.62,oth0:[-1.3,0.5],oth1:[0.55,0.55]};   // arm = chop arm rotation.x (overhead -> stretched forward-down) • yaw + = left side forward • oth = other arm [x,z]
 const _io3=u=>u<0.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
-function fwSwing(P,c,ff,k){P.strike=false;P.dy=0;P.st=0;P.lx=null;P.snap=0;P.soft=0;
+function fwSwing(P,c,ff,k){P.strike=false;P.dy=0;P.st=0;P.lx=null;P.snap=0;P.soft=0;P.blend=-1;
   if(c===2){const Z=FW3;
-    if(k<0.05){const e=_ss(k/0.05);fwChop(P,lerp(-0.1,0.2,e),ff);P.rate=8;P.soft=1;P.ax=lerp(-1.2,-0.95,e);P.tx=lerp(0,0.1,e);P.az=-0.15;P.ty=-0.05;P.dy=-0.09*e;P.st=0;}
-    else if(k<Z.r){const u=(k-0.05)/(Z.r-0.05),e=u<0.5?2*u*u:1-2*(1-u)*(1-u);/* raise: ease in-out ~.17 s, a visible lift not a snap (user 2026-12-10) */fwChop(P,lerp(0.2,Z.th0,e),ff);P.y+=0.6*e;P.rate=lerp(8,16,e);P.soft=1;P.ax=lerp(-0.95,-3.05,e);P.tx=lerp(0.1,-0.32,e);P.az=-0.15;P.ty=lerp(-0.05,Z.yaw0,e);P.dy=lerp(-0.09,0.05,e);P.st=0;P.lx=lerp(-0.75,Z.oth0[0],e);P.lz=lerp(0.8,Z.oth0[1],e);}
+    if(k<Z.r){const u=k/Z.r,e=u*u*u*(u*(6*u-15)+10);fwChop(P,lerp(-0.1,Z.th0,e),ff);P.y+=0.6*e;P.rate=12;P.soft=1;P.blend=e;P.ax=lerp(-1.2,-3.05,e);P.tx=lerp(0,-0.32,e);P.az=-0.15;P.ty=lerp(-0.05,Z.yaw0,e);P.dy=0.05*e;P.st=0;P.lx=lerp(-0.75,Z.oth0[0],e);P.lz=lerp(0.8,Z.oth0[1],e);}   // one smooth lift out of beat 2 (smootherstep, steady smoothing rate: no stop-start or late speed-up, user 2026-12-10)
     else if(k<Z.q){const e=(k-Z.r)/(Z.q-Z.r),j=Math.sin(k*700)*0.02*e;fwChop(P,Z.th0-0.12*_ss(e)+j,ff);P.y+=0.6+0.06*_ss(e);P.rate=24;P.ax=-3.05-0.1*_ss(e);P.tx=-0.32-0.06*_ss(e);P.az=-0.15;P.ty=Z.yaw0-0.05*_ss(e);P.dy=0.05+0.03*_ss(e);P.st=0;P.lx=Z.oth0[0];P.lz=Z.oth0[1];}   // charge: held overhead, leaning back a bit more, shiver grows
     else if(k<Z.c){const e=(k-Z.q)/(Z.c-Z.q),d=Math.min(1,e/0.75),f=d*(2-d),t0=Z.th0-0.12,th=e<0.75?lerp(t0,Z.th1,f):lerp(Z.th1,Z.th2,_ss((e-0.75)/0.25)),fa=Math.min(1,e/0.7);   // very fast, accelerating; tips up at the bottom
       fwChop(P,th,ff);P.y+=0.66*(1-f)-Z.dy*f;P.strike=true;P.snap=1;P.rate=60;P.ax=lerp(Z.arm0,Z.arm1,fa);P.tx=lerp(-0.38,Z.lean1,fa);P.az=-0.1;P.ty=lerp(Z.yaw0-0.05,Z.yaw1,fa);P.dy=lerp(0.08,-Z.crouch,f);P.st=f;P.lx=lerp(Z.oth0[0],Z.oth1[0],fa);P.lz=lerp(Z.oth0[1],Z.oth1[1],fa);}
@@ -224,7 +223,8 @@ function frostFX(o,p,pz,now,dt){
   // ---- ท่า: อาวุธลอยฟันเอง + มือขวาร่ายไม้ตามจังหวะ (host ตีทันทีตอนกด / จังหวะ 3 ตีหลัง 0.32 วิ — ภาพฟันจริงอยู่ในช่วงนั้น) ----
   if(o.swN===undefined)o.swN=F[1];
   if(F[1]!==o.swN){o.swN=F[1];o.swC=F[2]&3;o.swE=!!(F[2]&4)&&o.swC===2;o.swLen=o.swC===2?FW3.len:ff?0.48:0.40;o.swT=o.swLen;o.fwK0=0;o.fwRawAge=0;
-    if(o.swE){o.fwRawAge=FW3.r*0.6*FW3.len;o.swT=o.swLen-o.fwRawAge;}}   // enhanced (user 2026-12-10): already charged, no charge hold: raise fast then chop at once
+    if(o.swE){o.fwRawAge=FW3.r*0.6*FW3.len;o.swT=o.swLen-o.fwRawAge;}
+    o.b3F=o.swC===2&&o.fw&&o.fa?{p:o.fw.g.position.clone(),q:o.fw.g.quaternion.clone(),fa:{...o.fa}}:null;}   // beat 3 starts from the current sword/arm pose   // enhanced (user 2026-12-10): already charged, no charge hold: raise fast then chop at once
   const SWT=o.swLen||0.40;
   if(o.swT>0){
     const hit=o.weaponContact;
@@ -271,11 +271,13 @@ function frostFX(o,p,pz,now,dt){
     o.grdC=[cx,cy,cz,pt];ax=-1.85-pt*0.95;az=-0.05;by=0.6;bx=0;}   // body turned diagonal, head turned back to the cursor (frostSlideHead)
   // วางอาวุธ: ช่วงฟันจริงวางตรงทุกเฟรม (ทางโค้งคม ไม่ตัดมุม) • นอกนั้นไล่ตามนุ่ม ๆ
   fwAim(P.bx,P.by,P.bz,P.nx,P.ny,P.nz);_fwP.set(P.x,P.y,P.z);
-  {const G=o.fw.g;if(P.strike||!o.fwInit){G.position.copy(_fwP);G.quaternion.copy(_fwQ);o.fwInit=1;}else{const r=Math.min(1,dt*P.rate);G.position.lerp(_fwP,r);G.quaternion.slerp(_fwQ,r);}
+  {const G=o.fw.g;if(P.blend>=0&&o.b3F&&o.fwInit){const F=o.b3F;G.position.lerpVectors(F.p,_fwP,P.blend);G.quaternion.slerpQuaternions(F.q,_fwQ,P.blend);}   // beat-3 lift: timed blend from where beat 2 left the sword (accelerate then settle), not an exponential chase
+    else if(P.strike||!o.fwInit){G.position.copy(_fwP);G.quaternion.copy(_fwQ);o.fwInit=1;}else{const r=Math.min(1,dt*P.rate);G.position.lerp(_fwP,r);G.quaternion.slerp(_fwQ,r);}
     if(!o.fwSw&&G.scale.x!==FWS)G.scale.setScalar(FWS);}
   o.fwStrike=fwOn&&P.strike;o.psmSnap=!!(o.swT>0&&o.swC===2&&P.snap);   // beat-3 chop: skip the js/35 pose smoother (it blended the chop over ~.15 s)
-  const sm=o.swT>0&&P.snap?1:o.swT>0&&P.soft?Math.min(1,dt*12):(o.swT>0||o.grDown>0||o.grUp>0||o.mlcT>0)?Math.min(1,dt*30):Math.min(1,dt*10);   // beat-3 chop/hold/return: no smoothing lag (user: chop must be very fast)
-  fa.ax+=(ax-fa.ax)*sm;fa.az+=(az-fa.az)*sm;fa.by+=(by-fa.by)*sm;fa.bx+=(bx-fa.bx)*sm;
+  const sm=o.swT>0&&P.snap?1:o.swT>0&&P.soft?Math.min(1,dt*14):(o.swT>0||o.grDown>0||o.grUp>0||o.mlcT>0)?Math.min(1,dt*30):Math.min(1,dt*10);   // beat-3 chop/hold/return: no smoothing lag (user: chop must be very fast)
+  if(P.blend>=0&&o.b3F){const A=o.b3F.fa,e=P.blend;fa.ax=lerp(A.ax,ax,e);fa.az=lerp(A.az,az,e);fa.by=lerp(A.by,by,e);fa.bx=lerp(A.bx,bx,e);}
+  else{fa.ax+=(ax-fa.ax)*sm;fa.az+=(az-fa.az)*sm;fa.by+=(by-fa.by)*sm;fa.bx+=(bx-fa.bx)*sm;}
   const meleeAction=melee&&(p.sh||o.swT>0||o.grDown>0||o.grUp>0||o.slamT>0||o.slamP>0||o.mlcT>0||(flags&32));
   o.fPose=(meleeAction&&!o.caN||rpose)&&!p.fl;   // js/35 mirrors this to the left (wand) hand
   fa.dy=(fa.dy||0)+((P.dy||0)-(fa.dy||0))*sm;fa.st=(fa.st||0)+((P.st||0)-(fa.st||0))*sm;

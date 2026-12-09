@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — Frost: guard gauge phases split apart with crystals in the gaps; the lift from the 2nd to the 3rd swing is smooth.
 - 2026-12-10 (test branch) — Frost: guard gauge split by slanted gaps with ice crystals that go grey once used; the 3rd swing lifts the sword up smoothly instead of jumping.
 - 2026-12-10 (test branch) — Frost: the normal 3rd swing holds its charge a bit longer so you can see it.
 - 2026-12-10 (test branch) — Frost guard gauge: phases shown by black lines cutting the bar.
