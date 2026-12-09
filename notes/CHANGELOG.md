@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 — Frost update live: new card icons, guard gauge with crystals, enhanced swing after guarding, stronger sword swings (v169).
 - 2026-12-10 (test branch) — Frost: guard-enhanced swing can come at most once every 6 s; crystals show the cooldown.
 - 2026-12-10 (test branch) — Frost: 1st and 2nd sword swings hit harder: quick wind-up, whip-through with body twist and step, short hold.
 - 2026-12-10 (test branch) — Frost: guard gauge phases split apart with crystals in the gaps; the lift from the 2nd to the 3rd swing is smooth.
