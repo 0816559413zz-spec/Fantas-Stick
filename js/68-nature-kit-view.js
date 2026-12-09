@@ -29,18 +29,25 @@ function nkTex(){if(NKV.tex)return NKV.tex;
   NKV.tex={leaf,geo,M:{neon:mk('#7dff8e',1.6,1),green:mk('#5fc046',1),deep:mk('#2f8a32',1),gold:mk('#ffd86a',1.8,1),lime:mk('#c8ff5a',1.6,1)}};
   return NKV.tex;}
 // leaf particle: world pos, velocity m/s, life s, size, material key, gravity, drag, spin, optional swirl {c:centre V3, w rad/s, up m/s, pull}
-function nkLeaf(o){const T=nkTex();let L=NKV.lp.pop();
-  if(!L){if(NKV.leaves.length>=420)return null;const m=new THREE.Mesh(T.geo,T.M.neon);m.frustumCulled=false;L={m};}
-  L.m.material=T.M[o.c||'neon'];L.m.visible=true;if(!L.m.parent)scene.add(L.m);
+// perf (user 2026-12-09: Timber Lance lagged): leaves were one Mesh each = up to 420 draw calls. Now one InstancedMesh per colour.
+const NK_LEAF_CAP=420,_nkLE=new THREE.Euler(),_nkLQ=new THREE.Quaternion(),_nkLS=new THREE.Vector3(),_nkLM=new THREE.Matrix4();
+function nkLeafIM(){if(NKV.im)return NKV.im;const T=nkTex();NKV.im={};
+  for(const k in T.M){const m=new THREE.InstancedMesh(T.geo,T.M[k],NK_LEAF_CAP);m.count=0;m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);NKV.im[k]=m;}
+  return NKV.im;}
+function nkLeaf(o){if(NKV.leaves.length>=NK_LEAF_CAP)return null;const T=nkTex();let L=NKV.lp.pop()||{};
+  L.k=T.M[o.c]?o.c:'neon';
   L.p=(L.p||new THREE.Vector3()).copy(o.p);L.v=(L.v||new THREE.Vector3()).copy(o.v||_nkV3.set(0,0,0));L.t=0;L.T=o.life||1;L.s=o.s||1;L.g=o.g??-1.2;L.dr=o.dr??1.5;
   L.rx=Math.random()*6;L.ry=Math.random()*6;L.rz=Math.random()*6;L.sp=o.spin??6;L.sw=o.swirl||null;NKV.leaves.push(L);return L;}
-function nkLeafTick(dt){const A=NKV.leaves;for(let i=A.length-1;i>=0;i--){const L=A[i];L.t+=dt;
-  if(L.t>=L.T){L.m.visible=false;A.splice(i,1);NKV.lp.push(L);continue;}
+function nkLeafTick(dt){const A=NKV.leaves,IM=nkLeafIM();for(const k in IM){const m=IM[k];m.count=0;if(!m.parent)scene.add(m);}
+  for(let i=A.length-1;i>=0;i--){const L=A[i];L.t+=dt;
+  if(L.t>=L.T){A.splice(i,1);NKV.lp.push(L);continue;}
   if(L.sw){const S=L.sw,dx=L.p.x-S.c.x,dz=L.p.z-S.c.z,r=Math.hypot(dx,dz)||.01,a=Math.atan2(dz,dx)+S.w*dt,R=Math.max(.05,r+(S.pull||0)*dt);
     L.p.x=S.c.x+Math.cos(a)*R;L.p.z=S.c.z+Math.sin(a)*R;L.p.y+=(S.up||0)*dt;if(S.c.follow)S.c.copy(S.c.follow);}
   L.v.y+=L.g*dt;L.v.multiplyScalar(Math.exp(-L.dr*dt));L.p.addScaledVector(L.v,dt);
-  L.rx+=L.sp*dt;L.ry+=L.sp*.7*dt;L.m.position.copy(L.p);L.m.rotation.set(L.rx,L.ry,L.rz);
-  const k=L.t/L.T;L.m.scale.setScalar(L.s*Math.min(1,L.t*8)*(k>.7?1-(k-.7)/.3:1));}}
+  L.rx+=L.sp*dt;L.ry+=L.sp*.7*dt;
+  const k=L.t/L.T,sc=L.s*Math.min(1,L.t*8)*(k>.7?1-(k-.7)/.3:1),m=IM[L.k];
+  _nkLM.compose(L.p,_nkLQ.setFromEuler(_nkLE.set(L.rx,L.ry,L.rz,'XYZ')),_nkLS.setScalar(Math.max(1e-4,sc)));m.setMatrixAt(m.count++,_nkLM);}
+  for(const k in IM){const m=IM[k];m.visible=m.count>0;if(m.count)m.instanceMatrix.needsUpdate=true;}}
 // timeline effects: {t,T,fn(k,dt),end}
 function nkFx(T,fn,end){NKV.fx.push({t:0,T,fn,end});}
 function nkFxTick(dt){const A=NKV.fx;for(let i=A.length-1;i>=0;i--){const F=A[i];F.t+=dt;const k=Math.min(1,F.t/F.T);try{F.fn(k,dt,F.t);}catch(e){}if(k>=1){A.splice(i,1);if(F.end)F.end();}}}
@@ -51,7 +58,11 @@ function nkDispose(o){if(!o)return;if(o.parent)o.parent.remove(o);o.traverse(q=>
 function nkPlayerObj(id){return PM3.get(id);}
 // ---------- per-frame global tick (from js/20 next to stormOrbGlobalTick) ----------
 function nkGlobalTick(dt){NKV.t+=dt;NKV.dtv=dt;
-  if(NKV.pre&&!NKV.warm&&fxMeshGeo(NK_TREE_MODEL)){NKV.warm=1;const prev=gl.getRenderTarget();try{const T=nkTreeMake();T.g.position.set(0,-50,0);scene.add(T.g);gl.setRenderTarget(composer.renderTarget1);gl.compile(T.g,cam,scene);nkTreeDispose(T);}catch(e){}finally{gl.setRenderTarget(prev);}}   // compile the tree shaders before the first cast; into the composer target like js/51 SHR (screen target = sRGB key -> recompiled on the first cast, ~0.5 s freeze)
+  if(NKV.pre&&!NKV.warm&&fxMeshGeo(NK_TREE_MODEL)){NKV.warm=1;const prev=gl.getRenderTarget();try{const T=nkTreeMake();T.g.position.set(0,-50,0);
+    const IM=nkLeafIM();for(const k in IM){const m=IM[k];m.count=1;m.visible=true;T.g.add(m);}   // instanced leaf + burst programs too (bark, additive)
+    const W=[new THREE.Mesh(nkG('ico',()=>new THREE.IcosahedronGeometry(1,0)),nkBark()),new THREE.Mesh(nkG('ring64',()=>new THREE.RingGeometry(.86,1,64)),nkAddMat('#5dff7a',1.8,.5))];W.forEach(w=>T.g.add(w));
+    scene.add(T.g);gl.setRenderTarget(composer.renderTarget1);gl.compile(T.g,cam,scene);
+    for(const k in IM){const m=IM[k];m.count=0;T.g.remove(m);}W[1].material.dispose();W.forEach(w=>T.g.remove(w));nkTreeDispose(T);}catch(e){}finally{gl.setRenderTarget(prev);}}   // compile the tree shaders before the first cast; into the composer target like js/51 SHR (screen target = sRGB key -> recompiled on the first cast, ~0.5 s freeze)
   nkLeafTick(dt);nkFxTick(dt);nkMarksTick(dt);nkTreesView(dt);nkTrailsTick(dt);}
 // =====================================================================
 //  Bow pose + forms (called from natBowView every frame)
@@ -336,7 +347,7 @@ function nkMarkBurst(ev){const key=(ev.te?'e':'p')+ev.tid,M=NKV.marks.get(key);i
   SHAPES_Q.push({k:'ringv',x:ev.x,y:ev.y,h:ev.h,col:'#5dff7a',s1:1.6,life:.3});
   {const R=2.4,dome=new THREE.Mesh(new THREE.SphereGeometry(1,28,10,0,6.283,0,Math.PI/2),nkAddMat('#2fd04a',1.2,.25));dome.position.copy(P);dome.frustumCulled=false;scene.add(dome);   // small shock dome
     nkFx(.35,k=>{const e=nkOut(k);dome.scale.set(R*e+.05,R*.8*e+.05,R*e+.05);dome.material.opacity=.25*(1-k);},()=>nkDispose(dome));
-    const crack=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:nkCrackTex(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,color:hdr('#7dff6a',1.5)}));
+    const crack=new THREE.Mesh(nkG('plane1',()=>new THREE.PlaneGeometry(1,1)),new THREE.MeshBasicMaterial({map:nkCrackTex(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,color:hdr('#7dff6a',1.5)}));
     crack.rotation.x=-Math.PI/2;crack.rotation.z=Math.random()*6.283;crack.position.copy(P).add(_nkV1.set(0,.05,0));crack.frustumCulled=false;scene.add(crack);
     nkFx(1.4,k=>{crack.scale.setScalar(R*1.6*nkOut(Math.min(1,k*7))+.01);crack.material.opacity=k<.35?1:1-(k-.35)/.65;},()=>nkDispose(crack));}
   if(near){shake(.2);hitStop(.05);snd('impact',{...ev,vol:.7});}
@@ -455,7 +466,7 @@ function nkRunPose(o,p,v,dt,now){
 // =====================================================================
 //  Timber Lance: tree model + float + flight + burst
 // =====================================================================
-let _nkTreeMat=null;
+let _nkTreeMat=null;const _nkC=new THREE.Color();
 // world-space plane cut in the shader (discard), same result as three's clippingPlanes: renderer.compile() ignores clipping state, so the
 //  clipped tree / leaf programs could not be warmed by the shader-ready gate (js/51) and linked at the first draw = 0.5–0.7 s freeze on
 //  the first Timber Lance of a match (bench 2026-12-08). Same trick as the ragdoll slice (js/48 deathClipMat). The uniform is set from
@@ -493,7 +504,7 @@ function nkTreeMake(){const g=new THREE.Group(),inner=new THREE.Group(),piv=new 
   const L=new THREE.InstancedMesh(T.geo,lm,N*2),M4=new THREE.Matrix4(),q=new THREE.Quaternion(),sv=new THREE.Vector3(),pv=new THREE.Vector3();
   for(let i=0;i<N*2;i++){const P=pts[(i*7919)%pts.length];pv.set(P[0]+(Math.random()-.5)*3,P[1]+(Math.random()-.5)*2.4,P[2]+(Math.random()-.5)*3);
     q.setFromEuler(_nkE.set(Math.random()*6,Math.random()*6,Math.random()*6));sv.setScalar(5+Math.random()*3.5);M4.compose(pv,q,sv);L.setMatrixAt(i,M4);
-    L.setColorAt(i,new THREE.Color().setHSL(.28+Math.random()*.08,.6,.32+Math.random()*.22));}
+    L.setColorAt(i,_nkC.setHSL(.28+Math.random()*.08,.6,.32+Math.random()*.22));}
   L.frustumCulled=false;L.onBeforeRender=()=>{nkCutSet(lm,plane);};inner.add(L);
   // glowing neon leaf sparkles (additive) over the crown
   const glows=[];for(let i=0;i<14;i++){const s=nkGlow('#9dff8a',.5,.7),P=pts[(i*331)%Math.max(1,pts.length)]||[0,20,0];s.position.set(P[0]*NK_TREE_S,P[1]*NK_TREE_S,P[2]*NK_TREE_S);piv.add(s);glows.push({s,ph:Math.random()*6});}
@@ -541,23 +552,23 @@ function nkTreeBoomView(ev){let S=null,key=null;for(const [k,v] of NKV.trees)if(
   // flashes (green, not white) + short light pillar
   FX.flashSprite(ev.x,ev.y,ev.h,'#fff0b0',.12,5,.1,1.4);FX.flashSprite(ev.x,ev.y,ev.h,'#3dff6a',.7,14,.32,1.3);FX.flashSprite(ev.x,ev.y,G0+.5,'#3dcf4a',.25,R*1.2,.35,.9);
   // shockwave dome racing out to the full radius
-  const dome=new THREE.Mesh(new THREE.SphereGeometry(1,32,12,0,6.283,0,Math.PI/2),nkAddMat('#2fd04a',1.2,.22));dome.position.copy(PG);dome.frustumCulled=false;scene.add(dome);
-  const domeE=new THREE.Mesh(new THREE.SphereGeometry(1,32,12,0,6.283,0,Math.PI/2),nkAddMat('#9dff6a',1.2,.12));domeE.scale.setScalar(.97);domeE.frustumCulled=false;dome.add(domeE);
+  const dome=new THREE.Mesh(nkG('dome',()=>new THREE.SphereGeometry(1,32,12,0,6.283,0,Math.PI/2)),nkAddMat('#2fd04a',1.2,.22));dome.position.copy(PG);dome.frustumCulled=false;scene.add(dome);
+  const domeE=new THREE.Mesh(nkG('dome',()=>null),nkAddMat('#9dff6a',1.2,.12));domeE.scale.setScalar(.97);domeE.frustumCulled=false;dome.add(domeE);
   nkFx(.42,k=>{const e=nkOut(k);dome.scale.set(R*e+.1,R*.55*e+.1,R*e+.1);dome.material.opacity=.22*(1-k);domeE.material.opacity=.12*(1-k)*(1-k);},()=>nkDispose(dome));
   nkRingWave(PG,R*1.1,.5,'#9dff8a',.95);nkRingWave(PG,R*.75,.38,'#fff2b0',.7);setTimeout(()=>nkRingWave(PG,R*1.25,.6,'#3dff6a',.5),90);
   // ground crack decal with neon veins + dark scorch, fade slowly
-  const crack=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:nkCrackTex(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,color:hdr('#7dff6a',1.6)}));
+  const crack=new THREE.Mesh(nkG('plane1',()=>new THREE.PlaneGeometry(1,1)),new THREE.MeshBasicMaterial({map:nkCrackTex(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,color:hdr('#7dff6a',1.6)}));
   crack.rotation.x=-Math.PI/2;crack.rotation.z=Math.random()*6.283;crack.position.copy(PG).add(_nkV1.set(0,.06,0));crack.frustumCulled=false;scene.add(crack);
-  const dark=new THREE.Mesh(new THREE.CircleGeometry(.5,32),new THREE.MeshBasicMaterial({color:'#1a2410',transparent:true,opacity:.55,depthWrite:false}));dark.rotation.x=-Math.PI/2;dark.position.copy(PG).add(_nkV1.set(0,.04,0));dark.frustumCulled=false;scene.add(dark);
+  const dark=new THREE.Mesh(nkG('circ32',()=>new THREE.CircleGeometry(.5,32)),new THREE.MeshBasicMaterial({color:'#1a2410',transparent:true,opacity:.55,depthWrite:false}));dark.rotation.x=-Math.PI/2;dark.position.copy(PG).add(_nkV1.set(0,.04,0));dark.frustumCulled=false;scene.add(dark);
   nkFx(2.2,k=>{const e=nkOut(Math.min(1,k*8));crack.scale.setScalar(R*1.5*e+.01);dark.scale.setScalar(R*1.1*e+.01);crack.material.opacity=k<.3?1:1-(k-.3)/.7;dark.material.opacity=.55*(k<.5?1:1-(k-.5)/.5);},()=>{nkDispose(crack);nkDispose(dark);});
   // wood splinters: bark chunks with neon edges, thrown out, spinning, bounce
-  const bark=new THREE.MeshStandardMaterial({color:'#6a4626',roughness:.9,emissive:'#140c06',emissiveIntensity:.3,flatShading:true}),edge=nkAddMat('#5dcf4a',1,.22),chunks=[],gw=new THREE.Group();scene.add(gw);
-  for(let i=0;i<26;i++){const L=.6+Math.random()*1.4,t=.12+Math.random()*.16,bx=new THREE.IcosahedronGeometry(t*1.6,0),m=new THREE.Mesh(bx,bark);m.scale.set(1,.5+L*.5,.7);   // chunky wood bits, not spikes
+  const bark=nkBark(),edge=nkAddMat('#5dcf4a',1,.22),chunks=[],gw=new THREE.Group();scene.add(gw);
+  for(let i=0;i<26;i++){const L=.6+Math.random()*1.4,t=.12+Math.random()*.16,m=new THREE.Mesh(nkG('ico',()=>new THREE.IcosahedronGeometry(1,0)),bark),r0=t*1.6;m.scale.set(r0,r0*(.5+L*.5),r0*.7);   // chunky wood bits, not spikes
     m.position.copy(P);const a=Math.random()*6.283,sp=6+Math.random()*12,v=new THREE.Vector3(Math.cos(a)*sp,4+Math.random()*9,Math.sin(a)*sp).addScaledVector(dir,4);
-    m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);gw.add(m);chunks.push({m,v,w:new THREE.Vector3((Math.random()-.5)*16,(Math.random()-.5)*16,(Math.random()-.5)*16)});}
+    m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);gw.add(m);chunks.push({m,s0:m.scale.clone(),v,w:new THREE.Vector3((Math.random()-.5)*16,(Math.random()-.5)*16,(Math.random()-.5)*16)});}
   gw.traverse(q=>q.frustumCulled=false);
   nkFx(1.6,(k,dt)=>{for(const c of chunks){c.v.y-=22*dt;c.m.position.addScaledVector(c.v,dt);if(c.m.position.y<PG.y+.1){c.m.position.y=PG.y+.1;c.v.y*=-.3;c.v.x*=.6;c.v.z*=.6;c.w.multiplyScalar(.6);}
-      c.m.rotation.x+=c.w.x*dt;c.m.rotation.y+=c.w.y*dt;c.m.rotation.z+=c.w.z*dt;if(k>.7)c.m.scale.setScalar(Math.max(.001,1-(k-.7)/.3));}edge.opacity=.22*(1-k);},()=>{nkDispose(gw);bark.dispose();edge.dispose();});
+      c.m.rotation.x+=c.w.x*dt;c.m.rotation.y+=c.w.y*dt;c.m.rotation.z+=c.w.z*dt;if(k>.7)c.m.scale.copy(c.s0).multiplyScalar(Math.max(.001,1-(k-.7)/.3));}edge.opacity=.22*(1-k);},()=>{nkDispose(gw);edge.dispose();});
   // leaf storm + earth + dust ring
   for(let i=0;i<110;i++){const a=Math.random()*6.283,s=4+Math.random()*12;nkLeaf({p:P,v:_nkV1.set(Math.cos(a)*s,2+Math.random()*10,Math.sin(a)*s),life:1.2+Math.random(),s:.9+Math.random()*.8,c:i%6===0?'gold':i%3===0?'neon':i%2?'green':'deep',g:-7,dr:1.1,spin:12});}
   burst(ev.x,ev.y,'#8dff9e',50,700,.6,3,{h:ev.h,vh:[-2,10],g:7});burst(ev.x,ev.y,'#5a3c1e',40,560,1,3.4,{h:G0+.2,vh:[3,11],g:12});
@@ -571,7 +582,9 @@ function nkCrackTex(){if(_nkCrack)return _nkCrack;const c=document.createElement
     x.strokeStyle='rgba(120,255,110,.35)';x.lineWidth=18;x.stroke();x.strokeStyle='rgba(220,255,200,.95)';x.lineWidth=4;x.stroke();}
   x.globalCompositeOperation='destination-out';const gr=x.createRadialGradient(0,0,0,0,0,255);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.75,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');x.fillStyle=gr;x.fillRect(-256,-256,512,512);
   _nkCrack=new THREE.CanvasTexture(c);_nkCrack.colorSpace=THREE.SRGBColorSpace;return _nkCrack;}
-function nkRingWave(P,R,T,col,op){const m=new THREE.Mesh(new THREE.RingGeometry(.86,1,64),nkAddMat(col,1.8,op));m.rotation.x=-Math.PI/2;m.position.copy(P).add(_nkV1.set(0,.08,0));m.frustumCulled=false;scene.add(m);
+const NKG={};const nkG=(k,f)=>NKG[k]||(NKG[k]=(g=>{g.userData.keep=true;return g;})(f()));   // shared geometries for bursts (never disposed)
+let _nkBark=null;const nkBark=()=>_nkBark||(_nkBark=Object.assign(new THREE.MeshStandardMaterial({color:'#6a4626',roughness:.9,emissive:'#140c06',emissiveIntensity:.3,flatShading:true}),{userData:{keep:true}}));
+function nkRingWave(P,R,T,col,op){const m=new THREE.Mesh(nkG('ring64',()=>new THREE.RingGeometry(.86,1,64)),nkAddMat(col,1.8,op));m.rotation.x=-Math.PI/2;m.position.copy(P).add(_nkV1.set(0,.08,0));m.frustumCulled=false;scene.add(m);
   nkFx(T,k=>{m.scale.setScalar(.2+R*nkOut(k));m.material.opacity=op*(1-k);},()=>nkDispose(m));}
 function nkTreeCancel(ev){const S=NKV.trees.get(ev.id);if(!S)return;NKV.trees.delete(ev.id);const T=S.T;
   nkFx(.4,k=>{T.g.scale.setScalar(Math.max(.001,(1-k)));},()=>nkTreeDispose(T));}
