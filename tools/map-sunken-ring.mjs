@@ -54,7 +54,7 @@ for (const sx of [-1, 1]) {
 // pit: rune circle + big health
 A.deco('cyl', C, C, 20, 20, 0.04, 0.02, GOLD); A.deco('cyl', C, C, 18.6, 18.6, 0.04, 0.05, '#2d2a3a');
 A.deco('cyl', C, C, 9, 9, 0.04, 0.08, RUNE, { glow: 1 }); A.deco('cyl', C, C, 8, 8, 0.05, 0.09, '#2d2a3a');
-A.hp(C, C, 0, 1); A.light(C, C, 3, RUNE, 1.6, 22);
+A.hp(C, C, PIT, 1);   // hpc y = absolute height A.light(C, C, 3, RUNE, 1.6, 22);
 // pit cover: two low stones (point-symmetric) so the pit is not a pure shooting gallery from the rim
 A.box(C - 5.5, C + 4, 3, 1.6, 1.8, STONE, {}); A.box(C + 5.5, C - 4, 3, 1.6, 1.8, STONE, {});
 // inner ring cover (0 m, r 14–30): stones on the diagonals off the ramps, crates in front of the N/S gaps
@@ -70,11 +70,11 @@ for (const s of [0, Math.PI]) for (const a of [1.05, -1.05]) { A.wall(A.arc(C, C
 for (const [team, s, rot] of [[0, Math.PI, Math.PI / 2], [1, 0, -Math.PI / 2]]) {
   const pts = [[54, -0.11], [54, 0.11], [56, -0.04], [56, 0.04]].map(([r, d]) => P(r, s + d));
   A.spawns(team, pts, rot);
-  A.wall(A.arc(C, C, 50.5, s - 0.06, s + 0.06, 3), { h: 3.2, th: 1.0, c: team ? '#2d5fc4' : '#c8343a', curve: 1 });
+  A.wall(A.arc(C, C, 50.5, s - 0.06, s + 0.06, 3), { h: 3.2, th: 1.0, c: STONE, curve: 1 }); { const [x, z] = P(50.5, s); A.deco('box', x, z, 1.1, 6.2, 0.35, 3.2, team ? '#2d5fc4' : '#c8343a', { rot: -s }); }
   const [bx, bz] = P(57, s); A.deco('box', bx, bz, 2, 9, 7, 0, team ? '#2d5fc4' : '#c8343a', { rot: s });   // team banner on the wall
 }
 // small health on the raised ring (one per side, rotated copies)
-for (const a of [Math.PI / 2 + 0.35, -Math.PI / 2 + 0.35]) { const [x, z] = P(35, a); A.hp(x, z, 0); }
+for (const a of [Math.PI / 2 + 0.35, -Math.PI / 2 + 0.35]) { const [x, z] = P(35, a); A.hp(x, z, RAISE); }
 // lights round the outer ring
 for (let i = 0; i < 6; i++) { const [x, z] = P(52, i * Math.PI / 3); A.light(x, z, 6, '#ffd2a0', 1, 22); }
 for (let i = 0; i < 8; i++) { const [x, z] = P(i % 2 ? 44 : 53, i * Math.PI / 4 + Math.PI / 8); A.obj({ t: 'spawn', x, z, rot: Math.atan2(C - z, C - x) }); }   // FFA spawns round the outer ring

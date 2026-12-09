@@ -61,12 +61,12 @@ for (const bz of [32, H - 32]) {
   A.floor(x, bz, 18, 6.5, 0, 0, STONEB, { th: 0.7, rot: 0 });
   for (const s of [-1, 1]) A.wall([[x - 9, bz + s * 3.1], [x + 9, bz + s * 3.1]], { h: 1.0, th: 0.35, c: '#8c8274', base: 0 });
   for (const [px, pz] of [[x - 8.6, bz - 3.6], [x + 8.6, bz - 3.6], [x - 8.6, bz + 3.6], [x + 8.6, bz + 3.6]]) { A.cyl(px, pz, 1.2, 4, STONEB); A.deco('cyl', px, pz, 1.5, 1.5, 0.4, 4, GOLD); }
-  A.hp(x, bz, GD < 0 ? 0 : 0);   // small health under the bridge (gorge floor)
+  A.hp(x, bz, GD);   // small health under the bridge (gorge floor)
   void rot;
 }
 // gorge bottom: stream strip + big health in the middle + a few boulders for cover
 for (let z = 2; z < H - 2; z += 2) { const x = gx(z); if (inLens(x, z)) A.deco('box', x, z, 2.2, 2.3, 0.03, 0.02, '#5fb4d8', { rot: Math.atan(7 / 16 * Math.cos((z - CZ) / 16)), glow: 0 }); }
-A.hp(gx(CZ), CZ, 0, 1);
+A.hp(gx(CZ), CZ, GD, 1);   // hpc y = absolute height
 for (const [x, z] of [[gx(46) + 2.5, 46], [gx(H - 46) - 2.5, H - 46], [gx(20) - 2.5, 20], [gx(H - 20) + 2.5, H - 20]]) A.box(x, z, 2.4, 3.2, 2.2, DARK, { rot: 0.3 });
 // banks: rocks + crates (cover 2.4–3.5 m), mirrored
 const cover = [[58, 46, 2.6, 6, 3.4, 'r'], [62, 74, 5, 2.4, 2.4, 'c'], [46, 60, 3, 3, 3.4, 'r'], [22, 40, 5, 2.4, 3.4, 'r'], [24, 70, 2.6, 5, 2.4, 'c'], [60, 18, 4, 2.4, 3.4, 'r'], [64, 100, 2.6, 4.5, 3.4, 'r'], [48, 98, 3, 3, 2.4, 'c']];
@@ -74,12 +74,12 @@ for (const [x, z, sx, sz, h, k] of cover) for (const p of [[x, z], sym([x, z])])
   if (k === 'r') A.box(p[0], p[1], sx, sz, h, ROCK, { rot: 0.15 }); else { A.box(p[0], p[1], sx, sz, h, WOOD); A.deco('box', p[0], p[1], sx + 0.06, sz + 0.06, 0.16, h - 0.1, '#5e3b1b'); }
 }
 // plateau health + lights
-A.hp(PLAT[0] + 5, PLAT[1] + 5, 0); { const [x, z] = sym([PLAT[0] + 5, PLAT[1] + 5]); A.hp(x, z, 0); }
+A.hp(PLAT[0] + 5, PLAT[1] + 5, HI); { const [x, z] = sym([PLAT[0] + 5, PLAT[1] + 5]); A.hp(x, z, HI); }
 for (const z of [20, 60, 100]) { A.light(gx(z), z, 3, '#9fd8ff', 1, 16); }
 // spawns (red west, blue east) + shields + banners
 const red = [[19, 54], [19, 66], [17, 58], [17, 62]];
 A.spawns(0, red, Math.PI / 2); A.spawns(1, red.map(sym), -Math.PI / 2);
-for (const [p, c] of [[[28, 60], '#c8343a'], [sym([28, 60]), '#2d5fc4']]) { A.wall([[p[0], p[1] - 4], [p[0], p[1] + 4]], { h: 3.2, th: 1, c }); }
+for (const [p, c] of [[[28, 60], '#c8343a'], [sym([28, 60]), '#2d5fc4']]) { A.wall([[p[0], p[1] - 4], [p[0], p[1] + 4]], { h: 3.2, th: 1, c: STONEB }); A.deco('box', p[0], p[1], 1.1, 8.1, 0.35, 3.2, c); }
 A.deco('box', 10.2, 60, 0.3, 10, 8, 0, '#c8343a'); A.deco('box', W - 10.2, 60, 0.3, 10, 8, 0, '#2d5fc4');
 // FFA spawns
 for (const p of [[30, 50], [52, 18], [56, 50], [40, 93], [60, 66]]) for (const q of [p, sym(p)]) A.obj({ t: 'spawn', x: q[0], z: q[1], rot: Math.atan2(CZ - q[1], CX - q[0]) });
