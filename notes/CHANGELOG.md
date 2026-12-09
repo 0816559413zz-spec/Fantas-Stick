@@ -1,6 +1,7 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
 - 2026-12-09 (test branch) — Storm: Lightning Shield is gone; Storm Aura cast with the orb held now spins the orb fast around you, hits 15 per pulse (was 10) and gives 35% damage reduction for the aura plus 1.5 s. Storm has 4 skills (Orb Shot, Overload, Storm Aura, Aim Mode), no ult.
+- 2026-12-09 (test branch) — Maps: high ground higher (Hall Arena towers 14 m, platforms 9 m; Frostfang ridges 9 m); cover 3.5 m, climbable with a double jump.
 - 2026-12-09 (test branch) — Maps even bigger: Hall Arena 224×148 m, Frostfang 250×166 m, cover and props bigger to match.
 - 2026-12-09 (test branch) — Maps bigger for fast play: Hall Arena 168×111 m with 10 m towers, 6.5 m platforms and bigger/taller cover; Frostfang Pass 192×128 m with 6 m ridges, most box covers replaced by rocks.
 - 2026-12-10 (test branch) — Earth: Stone Mark and Rock Spikes are removed while new skills are designed (Earth should win with steady basic-attack damage, not bursts). The 4th skill slot is empty for now.

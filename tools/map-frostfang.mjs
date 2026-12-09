@@ -31,7 +31,7 @@ const KS = 1.6;   // props/cover grow a bit with the map (user: cover bigger/hig
 const kit = (k, x, z, s = 1, rot = 0, y = 0) => obj({ t: 'kit:' + k, x: X(x), z: Z(z), s: s * KS, rot, y });
 const box = (x, z, sx, sz, sy, c, o = {}) => obj(Object.assign({ t: 'box', x: X(x), z: Z(z), sx, sz, sy, c, col: 1 }, o));
 const deco = (t, x, z, sx, sz, sy, y, c, o = {}) => obj(Object.assign({ t, x: X(x), z: Z(z), sx, sz, sy, y, c, col: 0, nosink: 1 }, o));
-const wall = (pts, o = {}) => M.walls.push(Object.assign({ id: nid(), pts: pts.map(([x, z]) => [X(x), Z(z)]), th: 0.6, h: 2.2, c: '#bfe6ff', m: 'ice', closed: 0, curve: 0, brk: 1 }, o));
+const wall = (pts, o = {}) => M.walls.push(Object.assign({ id: nid(), pts: pts.map(([x, z]) => [X(x), Z(z)]), th: 0.6, h: 3.5, c: '#bfe6ff', m: 'ice', closed: 0, curve: 0, brk: 1 }, o));
 const mir = (x, z) => [PW - x, PH - z];
 const both = (fn, x, z, ...a) => { fn(x, z, ...a); const [mx, mz] = mir(x, z); fn(mx, mz, ...a); };
 
@@ -41,7 +41,7 @@ const noise = (x, z) => Math.sin(x * 0.21 + z * 0.13) * 0.5 + Math.sin(x * 0.07 
 const LAKE = { x: CX, z: CZ, rx: 17, rz: 11 };
 const lakeD = (x, z) => Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz);   // < 1 inside
 // ridge: plateau top 3.6, outer end ramp (walkable), other sides steep
-const RIDGE = { x0: 24, x1: 54, z0: 3, z1: 13, top: 6, ramp: 12 };   // north ridge (west of centre); south = point mirror
+const RIDGE = { x0: 24, x1: 54, z0: 3, z1: 13, top: 9, ramp: 12 };   // north ridge (west of centre); south = point mirror
 function ridgeH(x, z) {
   const r = RIDGE; if (z < r.z0 - 1 || z > r.z1 + 1) return 0;
   const inZ = sm(r.z1 + 0.9, r.z1 - 0.1, z) * (z < r.z0 ? sm(r.z0 - 1, r.z0, z) : 1);
@@ -95,7 +95,7 @@ obj({ t: 'wind', ...LZ, dir: 180, str: 5.5, gon: 3, goff: 7, gph: 5 });
 for (const [x, z, k, s, r] of [[CX - 12, CZ - 9, 'lake/lake_chunk_0', 1, 0.4], [CX + 13, CZ + 8, 'lake/lake_chunk_4', 1, 2.1], [CX + 15, CZ - 7, 'lake/lake_chunk_6', 0.9, 1.2], [CX - 15, CZ + 7.5, 'lake/lake_chunk_0', 0.9, 3.4]]) kit(k, x, z, s, r, -0.3);
 
 // ---------- ridges: booster at the lake-side foot (east end), small cube on top ----------
-both((x, z) => obj({ t: 'jpad', x: X(x), z: Z(z), y: 0, up: 7.6 }), RIDGE.x1 - 3, RIDGE.z1 + 2.6);
+both((x, z) => obj({ t: 'jpad', x: X(x), z: Z(z), y: 0, up: 10.6 }), RIDGE.x1 - 3, RIDGE.z1 + 2.6);
 both((x, z) => obj({ t: 'hpc', x: X(x), z: Z(z), y: 0 }), RIDGE.x0 + 6, (RIDGE.z0 + RIDGE.z1) / 2);
 // ridge cover: rocks on top (crouch behind) — north side look: pines; south side look: ruined stones
 both((x, z) => kit('lake/lake_rock', x, z, 0.9, 0.8), RIDGE.x0 + 14, RIDGE.z1 - 2);

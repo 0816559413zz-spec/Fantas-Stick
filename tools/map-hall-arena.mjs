@@ -84,7 +84,7 @@ for (const [x, z] of [[-8, -8], [PW + 8, -8], [-8, PH + 8], [PW + 8, PH + 8]]) {
 for (const z of [CZ - 6, CZ - 2, CZ + 2, CZ + 6]) { obj({ t: 'spawnR', x: X(5), z: Z(z), rot: Math.PI / 2 }); obj({ t: 'spawnB', x: X(PW - 5), z: Z(z), rot: -Math.PI / 2 }); }
 
 // ---------- watch towers 7 m: booster only, booster on the back side (away from the middle), small health on top ----------
-const TH = 10, TWB = '#5d5470', TWT = '#7b4fb0';
+const TH = 14, TWB = '#5d5470', TWT = '#7b4fb0';
 const tower = (x, z, back) => {   // back: [dx, dz] unit toward the booster side
   box(x, z, 7, 7, TH, TWB); deco('box', x, z, 7.1, 7.1, 0.1, TH, TWT);
   deco('box', x, z, 7.3, 7.3, 0.35, TH / 2, GOLD);                                    // gold band (look)
@@ -102,20 +102,21 @@ const tower = (x, z, back) => {   // back: [dx, dz] unit toward the booster side
 grp(79.5, 15.5, () => tower(79.5, 15.5, [0, -1]));    // north tower: booster on its north side (wall side)
 grp(60, 76, () => tower(60, 76, [0, 1]));         // south-west tower: booster on its south side
 
-const HG = 6.5;   // high ground tops (user round 3: higher; was 4.5)
+const HG = 9;   // high ground tops (user round 5: higher again; 4.5 → 6.5 → 9)
+const LO = 3.5;   // red lower terrace = double-jump height (single jump ~2.0 m, double jump peak ~4.3 m)
 // ---------- red: two-step terrace — 2.4 m (grab the yellow lip) → stairs → 4.5 m (small health on top) ----------
 grp(38, 25, () => {
-box(38, 25, 20, 14, 2.4, '#b8956a'); deco('box', 38, 25, 20.1, 14.1, 0.1, 2.4, '#c9a46a');
-deco('box', 38, 32.05, 20.1, 0.22, 0.2, 2.2, '#f2c230'); deco('box', 48.05, 25, 0.22, 14.1, 0.2, 2.2, '#f2c230');
+box(38, 25, 20, 14, LO, '#b8956a'); deco('box', 38, 25, 20.1, 14.1, 0.1, LO, '#c9a46a');
+deco('box', 38, 32.05, 20.1, 0.22, 0.2, LO - 0.2, '#f2c230'); deco('box', 48.05, 25, 0.22, 14.1, 0.2, LO - 0.2, '#f2c230');
 box(35.5, 22.5, 9, 7, HG, '#c06a2a'); deco('box', 35.5, 22.5, 9.1, 7.1, 0.1, HG, '#d9772e');
-floor(43, 22.5, 4, 6, HG, 2.4, 1, RAIL, Math.PI / 2);                            // stairs: top at the 4.5 block (west), down east onto the 2.4 terrace
+floor(44, 22.5, 4, 8, HG, LO, 1, RAIL, Math.PI / 2);                            // stairs: top at the 4.5 block (west), down east onto the 2.4 terrace
 cube(34, 23.5, HG);
 
 });
 // ---------- blue: 4.5 m platform, ramp up from the floor (south), open top (user: no parapet), small health on top ----------
 grp(103, 64, () => {
 box(103, 64, 14, 12, HG, '#c06a2a'); deco('box', 103, 64, 14.1, 12.1, 0.1, HG, '#d9772e');
-floor(103, 77, 6, 14, HG, 0, 0, '#b78a55');                                      // ramp: 4.5 at the platform (north) → floor at z 80 (user: shorter)
+floor(103, 80, 6, 20, HG, 0, 0, '#b78a55');                                      // ramp: 4.5 at the platform (north) → floor at z 80 (user: shorter)
 cube(106.5, 66.5, HG);
 
 });
@@ -125,7 +126,7 @@ cube(CX, CZ, 0, 1);
 
 // ---------- cover (wood crate 1.8 m = can hop on / dark stone 2.6 m = full cover) ----------
 // round 3: cover spread ×K with the hall, pieces ×1.4 bigger, crates 2.4 m (grab height), stone 3.6 m
-const CB = 1.7, CH = 2.4, SH = 3.6;
+const CB = 1.7, CH = 3.5, SH = 3.5;   // round 5: cover 3.5 m = climb with a double jump (peak ~4.3 m)
 const crate = (x, z, sx, sz) => { x *= K; z *= K; sx *= CB; sz *= CB; box(x, z, sx, sz, CH, WOOD); deco('box', x, z, sx + 0.06, sz + 0.06, 0.18, CH - 0.1, WOODD); deco('box', x, z, sx + 0.06, sz + 0.06, 0.18, 0, WOODD); };
 const stone = (x, z, sx, sz, h = SH) => { x *= K; z *= K; sx *= CB; sz *= CB; box(x, z, sx, sz, h, STONE); deco('box', x, z, sx + 0.08, sz + 0.08, 0.1, h, '#525a68'); };
 stone(15.2, 36.8, 3, 8);                               // 1 red: blocks the straight line from the middle into the red spawn
@@ -140,7 +141,7 @@ stone(43.8, 34.8, 2.5, 7);                        // west of the circle
 stone(68.2, 39.6, 2.5, 7);                        // east of the circle (offset south: not a mirror)
 crate(52.0, 50.0, 4, 3);                             // south walk in
 crate(61.2, 25.2, 3, 3);                           // north walk in
-stone(56.0, 21.6, 2, 2, 5.5);
+stone(56.0, 21.6, 2, 2, 7);
 // round 3: the bigger hall left empty corners — a few more pieces there (not mirrored)
 stone(20, 14, 6, 2.5); crate(26, 17, 3, 3);              // north-west corner
 crate(96, 12, 4, 3); stone(88, 26, 2.5, 6);              // north-east, near the tower walk

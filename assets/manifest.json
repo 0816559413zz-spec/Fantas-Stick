@@ -558,12 +558,12 @@
   "hall-arena": {
    "file": "maps/hall-arena.glb",
    "data": "maps/hall-arena.json",
-   "v": 16
+   "v": 18
   },
   "frostfang": {
    "file": "maps/frostfang.glb",
    "data": "maps/frostfang.json",
-   "v": 10
+   "v": 13
   },
   "ironkeep": {
    "file": "maps/ironkeep.glb",
