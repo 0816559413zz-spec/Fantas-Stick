@@ -1,27 +1,56 @@
-/* Minimal HUD (js/66-hudmin, Settings > หน้าจอ > รูปแบบ HUD) — thin lines, white text, no looping animation / filters */
-#hm{position:fixed;inset:0;z-index:1;pointer-events:none;font-family:'Kanit',sans-serif;color:#f2f3f5;--hs:1;--ac:#e2c27a;--ic:#fff;--line:rgba(255,255,255,.22);--bk:rgba(6,8,14,.42)}
+/* Minimal HUD = the only in-game HUD (js/66-hudmin) — thin lines, white text, light fantasy touch (diamond marks, Cinzel numbers) */
+#hm{position:fixed;inset:0;z-index:1;pointer-events:none;font-family:'Kanit',sans-serif;color:#f2f3f5;--hs:1;--ac:#e2c27a;--ac2:#fff;--ic:#fff;--line:rgba(255,255,255,.22);--bk:rgba(6,8,14,.46)}
 #hm[hidden]{display:none}
-#hm .hmL{position:absolute;left:26px;bottom:24px;display:flex;align-items:flex-end;gap:14px;transform:scale(var(--hs));transform-origin:left bottom}
-#hm .hmR{position:absolute;right:26px;bottom:24px;display:flex;align-items:flex-end;gap:10px;transform:scale(var(--hs));transform-origin:right bottom}
-/* minimap frame: the map itself is drawn on the game canvas underneath (js/38 drawMinimap → hmMapBox) */
+#hm .hmL{position:absolute;left:26px;bottom:24px;display:flex;align-items:flex-end;gap:16px;transform:scale(var(--hs));transform-origin:left bottom}
+#hm .hmR{position:absolute;right:26px;bottom:24px;display:flex;align-items:flex-end;gap:14px;transform:scale(var(--hs));transform-origin:right bottom}
+
+/* ---- top bar (team modes): heads | score • timer • score | heads ---- */
+#hm .hmTop{position:absolute;left:50%;top:10px;display:flex;align-items:center;gap:14px;transform:translateX(-50%) scale(var(--hs));transform-origin:center top}
+#hm .hmTop[hidden]{display:none}
+#hm .hmTop .tm{display:flex;gap:5px;min-width:10px}
+#hm .hmTop .tm.a{flex-direction:row-reverse}   /* my team grows outward from the score */
+#hm .hmTop .hd{position:relative;width:34px;height:34px;box-sizing:border-box;display:grid;place-items:center;background:linear-gradient(180deg,rgba(10,14,24,.72),rgba(10,14,24,.5));border-bottom:2px solid var(--tc);color:var(--tc)}
+#hm .hmTop .hd svg{width:20px;height:20px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+#hm .hmTop .hd.me{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+#hm .hmTop .hd .hb{position:absolute;left:3px;right:3px;bottom:3px;height:2px;background:rgba(255,255,255,.12)}
+#hm .hmTop .tm.b .hd .hb{display:none}
+#hm .hmTop .hd .hb u{display:block;height:100%;width:100%;background:#f2f3f5}
+#hm .hmTop .hd .rs{position:absolute;inset:0;display:grid;place-items:center;font:600 13px Kanit,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
+#hm .hmTop .hd.dead{color:#6b7080;border-bottom-color:rgba(120,125,140,.5);background:rgba(10,12,18,.55)}
+#hm .hmTop .hd.dead svg{opacity:.35}
+#hm .hmTop .hd.dead::after{content:'';position:absolute;left:6px;right:6px;top:50%;height:1.5px;background:rgba(255,90,90,.65);transform:rotate(-35deg)}
+#hm .hmTop .hd.dead .rs:empty{display:none}
+#hm .hmTop .hmSc{display:flex;align-items:center;gap:0;height:42px;background:linear-gradient(180deg,rgba(8,11,20,.78),rgba(8,11,20,.55));padding:0 4px;position:relative}
+#hm .hmTop .hmSc::before,#hm .hmTop .hmSc::after{content:'';position:absolute;top:50%;width:7px;height:7px;background:rgba(255,255,255,.55);transform:translateY(-50%) rotate(45deg)}
+#hm .hmTop .hmSc::before{left:-4px}#hm .hmTop .hmSc::after{right:-4px}
+#hm .hmTop .hmSc b{width:52px;text-align:center;font:600 26px/1 Cinzel,Kanit,serif;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#hm .hmTop .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:78px;height:100%;border-left:1px solid var(--line);border-right:1px solid var(--line);padding:0 8px}
+#hm .hmTop .mid .t{font:500 17px/1.1 Kanit,sans-serif;letter-spacing:.06em}
+#hm .hmTop .mid .t.low{color:#ff6a6a}
+#hm .hmTop .mid .lb{font-size:8px;letter-spacing:.22em;opacity:.55;margin-top:2px;white-space:nowrap}
+
+/* ---- bottom-left: portrait / minimap + name + HP ---- */
 #hm .hmMap{position:relative;width:150px;height:150px;box-sizing:border-box;border:1px solid var(--line);flex:none}
-#hm .hmMap::before{content:'';position:absolute;left:-1px;top:-3px;width:150px;height:2px;background:var(--ac);opacity:.7;transform:scaleX(.18);transform-origin:left}
+#hm .hmMap .hmPf{display:none}
+#hm .hmMap .cn{display:none}
+#hm .hmMap.pf{width:96px;height:96px;border:0;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.08),rgba(6,8,14,.55))}
+#hm .hmMap.pf .hmPf{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-mask:linear-gradient(180deg,#000 72%,transparent)}
+#hm .hmMap.pf .cn{display:block;position:absolute;width:12px;height:12px;border:0 solid var(--ac)}
+#hm .hmMap.pf .cn.a{left:-1px;top:-1px;border-width:2px 0 0 2px}
+#hm .hmMap.pf .cn.b{right:-1px;bottom:-1px;border-width:0 2px 2px 0}
+#hm .hmMap:not(.pf)::before{content:'';position:absolute;left:-1px;top:-3px;width:150px;height:2px;background:var(--ac);opacity:.7;transform:scaleX(.18);transform-origin:left}
 #hm .hmMap.off{visibility:hidden;width:0;border:0}
-#hm .hmInfo{width:230px;display:flex;flex-direction:column;gap:4px;text-shadow:0 1px 2px rgba(0,0,0,.8)}
-#hm .hmSq{display:flex;flex-direction:column;gap:3px;margin-bottom:6px}
-#hm .hmSq .r{display:grid;grid-template-columns:1fr 70px;align-items:center;gap:8px;font-size:11px;line-height:1;opacity:.85}
-#hm .hmSq .r b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#hm .hmSq .r i{height:2px;background:rgba(255,255,255,.15)}
-#hm .hmSq .r u{display:block;height:100%;background:#f2f3f5}
-#hm .hmSq .r.dead{opacity:.35}#hm .hmSq .r.dead b{text-decoration:line-through}
+#hm .hmInfo{width:240px;display:flex;flex-direction:column;gap:4px;text-shadow:0 1px 2px rgba(0,0,0,.8)}
 #hm .hmChips{display:flex;gap:4px;font-size:13px;min-height:0}
-#hm .hmNm{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;display:flex;gap:8px;align-items:baseline}
+#hm .hmNm{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;display:flex;gap:7px;align-items:center}
+#hm .hmNm .gl{width:14px;height:14px;color:var(--ac);display:grid}
+#hm .hmNm .gl svg{width:14px;height:14px}
 #hm .hmNm small{font-size:10px;font-weight:400;letter-spacing:.16em;color:var(--ac)}
 #hm .hmHp{display:flex;align-items:baseline;gap:6px;line-height:1}
-#hm .hmHp .hp{font-size:34px;font-weight:300;letter-spacing:.02em}
+#hm .hmHp .hp{font:500 34px/1 Cinzel,Kanit,serif;letter-spacing:.02em}
 #hm .hmHp .mh{font-size:12px;opacity:.6}
 #hm .hmHp .xh{font-size:13px;font-style:normal;color:#8fe0ff}
-#hm .hmBar{position:relative;height:5px;background:rgba(255,255,255,.12);--tk:10%}
+#hm .hmBar{position:relative;height:6px;background:rgba(255,255,255,.12);--tk:10%;clip-path:polygon(0 0,100% 0,calc(100% - 5px) 100%,0 100%)}
 #hm .hmBar i{position:absolute;left:0;top:0;bottom:0;width:0}
 #hm .hmBar .tr{background:rgba(255,255,255,.35)}
 #hm .hmBar .f{background:#f2f3f5;transition:width .12s}
@@ -33,7 +62,8 @@
 #hm .hmSub i{flex:1;height:2px;background:rgba(255,255,255,.12)}
 #hm .hmSub b{display:block;height:100%;background:#9fd0ff}
 #hm .hmSub.brk b{background:#ff8a5a}
-/* skill slots */
+
+/* ---- skill slots ---- */
 #hm .hmGm,#hm .hmSk{display:flex;gap:6px;align-items:flex-end}
 #hm .hmSk{gap:8px}
 #hm .hmS{position:relative;width:52px;height:52px;box-sizing:border-box;background:var(--bk);border:1px solid var(--line);display:grid;place-items:center;--r:0}
@@ -41,7 +71,7 @@
 #hm .hmS .ic{display:grid;place-items:center;opacity:.95}
 #hm .hmS .ic span{line-height:1}
 #hm .hmS .cd{position:absolute;left:0;right:0;top:0;height:calc(var(--r) * 100%);background:rgba(4,6,10,.62)}
-#hm .hmS.wait .ic{opacity:.45}
+#hm .hmS.wait .ic,#hm .hmS.wait .wp{opacity:.45}
 #hm .hmS .n{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:500;text-shadow:0 1px 3px #000}
 #hm .hmS.sm .n{font-size:11px}
 #hm .hmS .k{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:10px;letter-spacing:.06em;opacity:.65;white-space:nowrap}
@@ -49,14 +79,39 @@
 #hm .hmS.dim{opacity:.4}
 #hm .hmS.pop{animation:hmPop .45s ease-out}
 @keyframes hmPop{0%{border-color:#fff;background:rgba(255,255,255,.28)}100%{border-color:var(--line);background:var(--bk)}}
-/* ultimate */
-#hm .hmU{position:relative;width:64px;height:64px;margin-left:6px;box-sizing:border-box;background:var(--bk);border:1px solid var(--line);display:grid;place-items:center;--r:1}
-#hm .hmU .ic{opacity:.5}
-#hm .hmU .cd{position:absolute;left:0;right:0;top:0;height:calc(var(--r) * 100%);background:rgba(4,6,10,.55)}
-#hm .hmU .pct{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:500;letter-spacing:.06em;text-shadow:0 1px 3px #000}
-#hm .hmU .k{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:10px;opacity:.65}
-#hm .hmU .bar{position:absolute;left:-1px;right:-1px;top:-5px;height:2px;background:rgba(255,255,255,.12)}
-#hm .hmU .bar u{display:block;height:100%;width:0;background:var(--ac)}
-#hm .hmU.full{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
-#hm .hmU.full .ic{opacity:1}#hm .hmU.full .pct{top:auto;bottom:3px;inset:auto 0 3px 0;font-size:9px;color:var(--ac)}
+/* press-again tag above a slot: icon + what it does + key */
+#hm .hmS.re{border-color:var(--ac)}
+#hm .hmS .rc{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:3px 5px 3px 6px;white-space:nowrap;
+  background:rgba(8,11,20,.78);border:1px solid var(--ac);color:var(--ac2);font-size:10px;letter-spacing:.04em;animation:hmRcIn .22s cubic-bezier(.2,1.5,.4,1)}
+#hm .hmS .rc[hidden]{display:none}
+#hm .hmS .rc::after{content:'';position:absolute;left:50%;top:100%;width:6px;height:6px;background:rgba(8,11,20,.78);border:solid var(--ac);border-width:0 1px 1px 0;transform:translate(-50%,-3px) rotate(45deg)}
+#hm .hmS .rc svg{display:block;color:var(--ac)}
+#hm .hmS .rc kbd{font:600 10px/15px Kanit,sans-serif;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;text-align:center;color:#0a0c14;background:var(--ac2)}
+@keyframes hmRcIn{0%{opacity:0;translate:0 6px}100%{opacity:1;translate:0 0}}
+
+/* ---- weapon panel (Overwatch-style basic attack picture) ---- */
+#hm .hmW{width:168px;height:64px;border:0;background:linear-gradient(90deg,transparent,var(--bk) 22%);clip-path:polygon(10px 0,100% 0,100% 100%,0 100%)}
+#hm .hmW .wp{position:absolute;left:18px;top:4px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+#hm .hmW .wp .w{fill:#f4f6fa}
+#hm .hmW .wp .a{fill:var(--ac)}
+#hm .hmW .wp .s{fill:none;stroke:var(--ac)}
+#hm .hmW .k{left:auto;right:6px;bottom:4px;transform:none;font-size:9px}
+#hm .hmW .wn{position:absolute;left:24px;bottom:3px;font-size:9px;font-style:normal;letter-spacing:.12em;opacity:.5;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+#hm .hmW .cd{background:rgba(4,6,10,.45)}
+#hm .hmW .wp .zap{stroke-dasharray:14 6;animation:hmZap .5s linear infinite}
+#hm .hmW .wp .zap2{stroke-dasharray:9 11;animation:hmZap .35s linear infinite}
+@keyframes hmZap{to{stroke-dashoffset:-20}}
+
+/* ---- ultimate (bottom centre): diamond outline fills with the gauge ---- */
+#hm .hmU{position:absolute;left:50%;bottom:22px;width:64px;height:64px;display:grid;place-items:center;transform:translateX(-50%) scale(var(--hs));transform-origin:center bottom;--p:0}
+#hm .hmU .ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#hm .hmU .ring .bg{fill:rgba(6,8,14,.5);stroke:rgba(255,255,255,.18);stroke-width:1.5}
+#hm .hmU .ring .fg{fill:none;stroke:var(--ac);stroke-width:2.5;stroke-dasharray:calc(var(--p) * 1px) 100}
+#hm .hmU .ic{opacity:.45}
+#hm .hmU .pct{position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);font-size:10px;font-weight:500;letter-spacing:.1em;text-shadow:0 1px 3px #000;white-space:nowrap}
+#hm .hmU .k{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:10px;opacity:.6}
+#hm .hmU.full .ic{opacity:1}
+#hm .hmU.full .ring .bg{fill:rgba(6,8,14,.62);stroke:var(--ac)}
+#hm .hmU.full .pct{color:var(--ac)}
+#hm .hmU.full .ring{filter:drop-shadow(0 0 6px var(--ac))}
 #hm .hmU.dim{opacity:.4}

@@ -346,7 +346,7 @@ SGT:210 sgTeamPlan:211 sgBotMode:232 sgBreachAim:246 sgBotGoal:253 sgBotIn:272 s
 ## js/16-voice.js (89) — 
 VOICE:4 rosterIds:5 toggleMic:6 voiceSync:20 teamOn:37 teamOf:38 applyVoiceGates:39 VAC:49 onIncomingCall:50 voiceLevels:62 speakingIds:70 updateVoiceUI:76
 
-## js/17-input.js (66) — 
+## js/17-input.js (66) — การควบคุม
 INPUT:4 mouseX:5 mouseY:5 showBoard:5 SET_DEF:6 SET:7 KEYACT:9 KMAP:10 PMAP:10 SKORD:11 rebuildKeys:12 keyName:22 _rebind:24 MSANE:50 mouseSane:51 cvEl:66
 
 ## js/18-audio.js (315) — 
@@ -910,7 +910,7 @@ BKICO:376 buffShow:380
 §399 จอมืดตอนเริ่มแมตช์ (ผู้ใช้ 2026-10-23: กระตุกตอนเริ่มแมตช์แรก)
 BRIEF_PIC:403 gameCover:404
 
-## js/66-hud4.js (257) — HUD รอบ 4 (ผู้ใช้ 2026-10-23, designs/hud-full-mock.html)
+## js/66-hud4.js (258) — HUD รอบ 4 (ผู้ใช้ 2026-10-23, designs/hud-full-mock.html)
 H4E:5 H4:15 h4God:16 h4Pal:17 hud4Col:19 h4Parts:21 h4AuBits:26 h4Key:41 h4Ico:42 h4Build:43 h4Set:73 hud4Draw:74 h4Heat:133 H4G:140 h4Guard:141 h4Ammo:150 h4Shield:154
 §159 ไพ่สกิล: นาฬิกาทราย / ท่าใช้ / สลับตำแหน่ง
 h4Glass:161 h4Bits:167 h4Re:171 h4Fx:172 h4CardUse:174 h4GlassOut:178 h4Place:182 h4OrdKey:185 h4OrdLoad:186 h4Swap:189 h4Pick:192 h4AltKey:194 h4CardWire:198
@@ -919,13 +919,13 @@ H4SH:211 h4UltCard:213 h4UltUse:218 hud4Frame:220 hud4Hide:221
 §222 ไพ่อัลติกลางจอ (ผู้ใช้ 2026-11-01)
 h4UltX:225
 §232 รูปตัวละครเรา (FFA / TDM แทนแผนที่ย่อ)
-H4PF:234 h4PfMode:235 h4PfAvatar:237 h4Portrait:239 h4PfRead:250 h4MapBox:257
+H4PF:234 h4PfMode:235 h4PfAvatar:237 h4Portrait:239 h4PfRead:251 h4MapBox:258
 
 ## js/66-hudlay.js (35) — HUD layout (HUD Editor, user 2026-11-24)
 HUDL_DEF:5 HUDL:11 HL0:12 hlGet:13 hudHs:14 hlSet:16 hlJson:20 hlApplyDom:22 hlBegin:26 hlEnd:28 hlBox:30 HL_DEMO_FEED:31
 
-## js/66-hudmin.js (74) — Minimal HUD (Settings > หน้าจอ > รูปแบบ HUD, user 2026-11-25)
-HM:6 hudMin:7 hmSet:8 hmHs:9 hmMapBox:11 hmBuild:12 hudMinDraw:35 hudMinFrame:73
+## js/66-hudmin.js (155) — Minimal HUD = the only in-game HUD (user 2026-11-25, redesign 2026-12…
+HM:8 hudMin:9 hmSet:10 hmHs:11 hmMapBox:13 HM_GLYPH:15 hmGlyph:25 HM_BA:27 hmBaPic:38 HM_RC_IC:41 hmRecast:46 hmBuild:59 hmPortrait:87 hmTopBar:95 hmTopOn:116 hudMinDraw:117 hudMinFrame:154
 
 ## js/67-backdrop.js (141) — 
 BACKDROP:8
@@ -1163,4 +1163,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 45156 lines)
+(141 files, 45238 lines)

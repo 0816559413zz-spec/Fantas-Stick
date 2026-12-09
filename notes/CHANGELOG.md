@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 — New HUD (the minimal one is now the only HUD): team bar at the top with every player's class mark (dead = grey with respawn seconds) and the score + timer in the middle; a still portrait at the bottom left; your basic attack shown as a weapon picture at the bottom right (Frost sword, Storm orb with lightning, and so on); a small tag above a skill when pressing it again does something; ult gauge in the bottom centre.
 - 2026-12-10 — Opponents now have a thick red rim around their whole body (other team in team modes, everyone else in free-for-all), so you can tell friend from foe at a glance.
 - 2026-12-10 — Pyro: Fire Dash is slower (1.8x walk), lasts 3 s and refills slower. In Flame Fist form the camera sits further back and higher so you can see who you punch; a punch hits anyone inside the red fan wherever the camera looks; Kindle fireballs in fist form now fly to the crosshair.
 - 2026-12-10 — Hall Arena 1.5× bigger (168×111 m) with less cover.
