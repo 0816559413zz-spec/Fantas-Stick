@@ -569,6 +569,11 @@
    "file": "maps/ironkeep.glb",
    "data": "maps/ironkeep.json",
    "v": 10
+  },
+  "sunken-ring": {
+   "file": "maps/sunken-ring.glb",
+   "data": "maps/sunken-ring.json",
+   "v": 5
   }
  },
  "ptex": {}
