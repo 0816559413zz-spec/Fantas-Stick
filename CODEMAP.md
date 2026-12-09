@@ -156,19 +156,19 @@ lightSkillsTick:256 LIGHT_FORM_BASE:281 LIGHT_FORM_SCALE:282 LIGHT_FORM_PIVOT:28
 ## js/09-nature-ba.js (184) — 
 NATURE_BA_TEST:2 NATURE_WHIP:3 natureWhipEnabled:4 NAT_SLAM:8 NAT_LINE:8 natureEmpNear:9 natureEmpHit:10 natureWhipHit:19 natAimPitch:43 natureWhipBasic:44 NATURE_READY_YAW:68 NW_RINGS:69 NW_SIDES:69 nwCounterTurn:70 nwAimTurn:70 nwArmAim:70 nwRootAim:71 nwUp:71 nwPhase:72 nwEase:73 nwSwingAngle:74 nwRightRelease:80 natureWhipPose:83 natureWhipVisualMake:122 nwWandTipWorld:144 natureWhipWand:145 natureWhipView:165
 
-## js/09-nature-kit.js (165) — 
-NK_ON:11 NK:12 NK_R:25 NK_R1:25 nkOn:26 nkHpFix:27 nkTR:29 nkStart:31 nkShoot:32
-§55 Mark: full draw / Verdant Draw only
-nkMark:56
-§64 basic attack + draw
-nkBasic:65
-§80 per tick (js/11 hasPath NATUREP)
-nkTick:81 nkReset:92 nkMove:93
-§94 skills
-NK_VD:96 NK_TRS:100 NK_LVS:104 nkVeilBreak:107 nkLvPass:111 nkVeiled:116 NK_TLS:118 nkTreePos:122 nkTLTick:123 nkTLGo:128 nkTreesTick:137 nkTreeBoom:149
-§154 basic attack hookup
-§158 snapshot p.nk = [draw 0..100 (+1000 = Thornrush draw), Verdant s×10, …
-nkSnap:159 nkAimPitch:162
+## js/09-nature-kit.js (177) — Nature — bow kit (user design 2026-12-07, designs/nature.md top part). Old whip/plant kit…
+NK_ON:11 NK:12 NK_R:29 NK_R1:29 nkOn:30 nkHpFix:31 nkTR:33 nkDrawT:34 nkStart:36 nkStage:37 nkShoot:38
+§66 Mark: full draw / Verdant Draw only
+nkMark:67
+§75 basic attack + draw
+nkBasic:76
+§92 per tick (js/11 hasPath NATUREP)
+nkTick:93 nkReset:104 nkMove:105
+§106 skills
+NK_VD:108 NK_TRS:112 NK_LVS:116 nkVeilBreak:119 nkLvPass:123 nkVeiled:128 NK_TLS:130 nkTreePos:134 nkTLTick:135 nkTLGo:140 nkTreesTick:149 nkTreeBoom:161
+§166 basic attack hookup
+§170 snapshot p.nk = [draw 0..100 (+1000 = Thornrush draw), Verdant s×10, …
+nkSnap:171 nkAimPitch:174
 
 ## js/09-nature.js (486) — 
 NATUREP:2 NAT:3 natureDist:5 natureItems:6 natureLive:7 naturePlants:8 natureY:9 natureHead:10 natureTreeReady:11 natureEmit:12 natureWallLocal:15 natureWallContains:21 natureWallPush:28 natureBurnWall:36 natureWallDamage:43 natureWallTick:48 natureTrace:57 natureSight:75 natureGround:76 natureAimPoint:82 naturePlace:89 naturePlant:97 natureCastPlant:107 natureLotusToggle:123 natureMovePlants:131 natureAimSpot:142 natureAimStart:143 natureAimDone:144 natureAimTick:148 natureWallBuild:159 natureCastWall:160 NAT_WALLS:167 natureWallUse:168 natureWallCharges:169 naturePoison:176 natureStatus:181 natureSpore:193 natureSendSpore:200 NAT_SHIELD_HIT:210 natureShield:211 natureHookCandidates:225 NAT_DASH:230 natureDashCharge:231 natureHookPick:233 natureDash:249 natureHookMove:265 natureBall:300 natureBallTick:308 natureTree:327 natureTreeReach:332 natureGuardian:337 natureGuard:343 natureDamage:352 natureEnd:358 natureTurret:364 naturePeaSplash:397 NAT_TREE:404 natureTreeTick:405 natureUpdate:414 natureReset:448 natureSnapP:453 natureLotusCooldown:466 natureSnapW:471
@@ -978,14 +978,28 @@ _natFx:3 natFxClear:4 natFxMake:5 T:6 S:6 O:6 seed:7 ease:8 outQ:8 inQ:8 phase:8
 §91 อนุภาค
 Pool:92 leafGeo:100 LEAF:101 SPK:102 DIRT:103 PUFF:104 CHIP:105 POOLS:106 leafCols:107 leaves:108 sparks:109 dirt:110 puff:111 chips:112 TrailRibbon:114 WHIP_N:125 WHIP_L:125 WHIP_LAG:125 Whip:126 CLIPS:189 tick:190 clip:191 drop:192 natFx:195
 
-## js/68-nature-kit-view.js (680) — 
+## js/68-nature-kit-view.js (682) — Nature bow kit — view (host js/09-nature-kit.js). Snapshot p.nk = [draw 0..100, Verdant s…
 NKV:13 NK_TREE_MODEL:14 NK_TREE_H:14 NK_TREE_S:14 _nkV1:15 _nkV2:15 _nkV3:15 _nkQ:15 _nkE:15 nkW:16 nkSm:17 nkOut:17 nkBack:17
 §19 textures + leaf pool
 nkTex:20 nkLeaf:32 nkLeafTick:37 nkFx:45 nkFxTick:46 nkAddMat:48 nkGlow:49 nkDispose:50 nkPlayerObj:51
 §52 per-frame global tick (from js/20 next to stormOrbGlobalTick)
-nkGlobalTick:53 _nkPq:59 _nkPq2:59 _nkPe:59 _nkPy:59 NKP:60 NK_TUNE:61 _nkV7:62 _nkQ5:62 _nkV4:62 _nkV5:62 _nkV6:62 _nkQ2:62 _nkQ3:62 _nkQ4:62 nkVines:64 _nkWT:74 _nkST:74 nkWindTex:75 nkStarTex:80 nkArrowWind:84 nkBowPose:97 _nkSY:216 _nkSA:216 _nkSB:216 _nkSC:216 _nkSG:216 _nkSO:216 nkStringLook:217 NK_CP:226 nkCastPose:230 nkCastStart:235 nkArrowTip:236 nkArrowFit:238 nkFullFlash:239 nkThornForm:243 nkArrowModel:259 nkArrowMesh:266 nkArrowTick:271 nkImpact:274 nkLand:285 NK_MARK_W:292 NK_MARK_H:292 nkMarkPaths:293 nkMarkTex:303 nkMarkSprites:307 nkTargetPos:313 nkMarkSet:314 nkMarksTick:321 nkMarkBurst:330 nkNear:355 NKLV:360 NKTM:361 _nkTc:361 nkTintOf:362 nkTint:367 nkLvTex:372 nkRibbonMake:378 nkTrailFor:384 nkTrailFill:385 nkTrailsTick:393 nkVeilView:405 nkVeilFx:414 nkVeilPass:420
+nkGlobalTick:53
+§57 Bow pose + forms (called from natBowView every frame)
+_nkPq:59 _nkPq2:59 _nkPe:59 _nkPy:59 NKP:60 NK_TUNE:61 _nkV7:62 _nkQ5:62 _nkV4:62 _nkV5:62 _nkV6:62 _nkQ2:62 _nkQ3:62 _nkQ4:62 nkVines:64 _nkWT:74 _nkST:74 nkWindTex:75 nkStarTex:80 nkArrowWind:84 nkBowPose:97 _nkSY:216 _nkSA:216 _nkSB:216 _nkSC:216 _nkSG:216 _nkSO:216 nkStringLook:217 NK_CP:226 nkCastPose:230 nkCastStart:235 nkArrowTip:236 nkArrowFit:238 nkFullFlash:239 nkThornForm:243
+§257 Arrows
+nkArrowModel:259 nkArrowMesh:266 nkArrowTick:271 nkImpact:274 nkLand:285
+§290 Marks — the user's emblem (2026-12-07): left 3 pieces = stack 1, midd…
+NK_MARK_W:292 NK_MARK_H:292 nkMarkPaths:293 nkMarkTex:303 nkMarkSprites:307
+§311 Marks
+nkTargetPos:313 nkMarkSet:314 nkMarksTick:321 nkMarkBurst:330 nkNear:355
+§357 Leafveil (user 2026-12-08): green low-opacity sprint, Naruto-style ru…
+NKLV:360 NKTM:361 _nkTc:361 nkTintOf:362 nkTint:367 nkLvTex:372 nkRibbonMake:378 nkTrailFor:384 nkTrailFill:385 nkTrailsTick:393 nkVeilView:405 nkVeilFx:414 nkVeilPass:420
 §423 run pose: springs give anticipation (crouch, arm cocked forward), whi…
-nkSpring:424 NKRUN:425 _nkRq:426 _nkRe:426 nkRunPose:427 _nkTreeMat:458 nkPlaneCut:463 nkCutSet:468 nkTreeMat:469 _nkTreeGeo:476 nkTreeGeo:477 nkTreeMake:482 NK_TREE_R:507 nkTreeReveal:508 nkTreeDispose:514 nkTreeAnchor:517 nkTreeStart:519 nkTreeWind:526 nkTreeGo:527 nkTreeBoomView:534 _nkCrack:566 nkCrackTex:567 nkRingWave:574 nkTreeCancel:576 nkTreesView:579 nkTreePose:604 nkVDFx:620 nkTRFx:623 nkShotFx:629 NK_EV:645 nkEfx:646 NKHUD:670 drawNkCharge:671
+nkSpring:424 NKRUN:425 _nkRq:426 _nkRe:426 nkRunPose:427
+§456 Timber Lance: tree model + float + flight + burst
+_nkTreeMat:458 nkPlaneCut:463 nkCutSet:468 nkTreeMat:469 _nkTreeGeo:476 nkTreeGeo:477 nkTreeMake:482 NK_TREE_R:507 nkTreeReveal:508 nkTreeDispose:514 nkTreeAnchor:517 nkTreeStart:519 nkTreeWind:526 nkTreeGo:527 nkTreeBoomView:534 _nkCrack:566 nkCrackTex:567 nkRingWave:574 nkTreeCancel:576 nkTreesView:579 nkTreePose:604
+§618 Skill cast looks
+nkVDFx:620 nkTRFx:623 nkShotFx:629 NK_EV:645 nkEfx:646 NKHUD:670 drawNkCharge:671
 
 ## js/68-nature-view.js (1104) — 
 NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 natEase:7 natOut:8 natStd:9 natAdd:10 natMesh:11 natRing:12 natLeaf:16 natPlantM:19 natGlow:26 natArt:29 natureProjectileModel:31 natSet:37 natAnimate:38 natTube:39 natTrail:50 natSeed:68 natLotus:77 natBall:93 natPlantView:103 natStartStudy:113 natWearWall:131 natTreeGlow:154 natModelTick:174 natMarker:257 natMarks:268 natThorn:288 NAT_SHIELD_K:293 natShieldMake:294 natHandLight:367 natBarkWrap:369 natWrapProfile:371 natWrapShapes:372 NAT_WRAP:374 natSleeveRestore:387 natSleeveFit:393 natBarkStrips:425 natHandGearMake:490 natPlantHand:525 natHandGearTick:529 natureCharacter:555 natOutlineMat:585 natOutline:589 natLinks:601 syncNature:616 natureClear:635 natDome:644 natMuzzle:666 natSlam:676 natHook:693 natCoil:750 _nfQ:771 _nfT:771 _nfX:771 natWandTip:773 HOOK_HIT:776 natPullQ:776 natPullE:776 _nwQ:777 natForearmR:779 natEmpPose:783 natBigSlam:791 natRootWarn:798 natRootUp:802 natThornLine:823 natRest:839 natHookFoePose:844 natHookPose:860 natHookArm:876 natShock:878 natSprout:879 natHealRims:880 natWhipHit:882 natBallRange:883 natSummon:885 NAT_TREE_GREEN:893 NAT_TREE_RED:893 _natGlowRed:894 natFoe:895 natTreeTint:896 natTreeAura:897 natAuraDrop:907 NAT_HOLO:909 natHoloMake:910 natHolo:921 natHoloClear:924 natDirOf:925 natMoment:926 natureEvent:955 NTHUD:1023 drawNatureHud:1024 NPH:1043 NPH_IC:1044 natPortraitObj:1050 natPortrait:1051 natPlantHud:1063
@@ -1163,4 +1177,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 45238 lines)
+(141 files, 45252 lines)

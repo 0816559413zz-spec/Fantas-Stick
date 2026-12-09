@@ -16,7 +16,11 @@ const NK=PATHS[NATUREP].nk={hp:160,
   trRate:1.5,trSp:1.5,trCaT:.75,                                                 // Thornrush
   lvSpd:1.8,lvR:22,lvEnd:1,                                                       // Leafveil: speed x, pass-through reach (px beyond both radii), Marks added to each foe passed when it ends
   tlFloat:1,tlWind:.42,tlRoot:.62,tlSp:2400,tlRange:900,tlR:140,tlDmg:40,tlStun:1,tlW:26,tlUp:3.8,tlSide:80,   // Timber Lance (tree above-right: up m / side units)
-  side:16,nockH:1.62};                                                            // arrow start: units right of the body, metres above the feet
+  side:16,nockH:1.62,
+  // Charge ease (2026-12-10, notes/NATURE-CHARGE-EASE.md; ease:false = old binary draw): the draw passes 3 stages, each one a real shot —
+  //   stage 1 quick shot, stage 2 adds a Mark, stage 3 = the old full shot (pierce + push + Mark) • faster, flatter, wider arrows •
+  //   every basic-arrow hit banks draw time for the next draw (spam feeds the charge)
+  ease:true,eT:1.2,eSt:[.35,.7,1],eDmg:[15,22,30],eSp:[2300,2800,3300],eG:[4,1.5,0],eHw:[8,11,14],eRange:1540,bankHit:.18,bankMax:.54,bankT:3};                                                            // arrow start: units right of the body, metres above the feet
 PDEF.nkarr={spd:1500,r:4,dmg:8,life:2.1,col:'#8dff9e'};PDEF.nkcp={spd:1600,r:5,dmg:20,life:.7,col:'#b6ffbf'};PDEF.nkca={spd:2200,r:6,dmg:30,life:.7,col:'#d8ffb0'};   // arrows (view js/68-nature-kit-view)
 PATHS[NATUREP].n='สายธรรมชาติ';
 PATHS[NATUREP].d='นักธนูยิงรัว ตัวบาง (160 HP) — ดาเมจระยะกลาง–ไกล ต้องเล็งดักทางและเลือกตำแหน่ง ลูกธนูตกตามแรงโน้มถ่วง';
@@ -27,11 +31,14 @@ const nkOn=p=>NK_ON&&p&&p.pathIdx===NATUREP&&!arcMode();
 function nkHpFix(p){if(!NK_ON)return;const base=p.pathIdx===NATUREP?NK.hp:PLAY.hp,old=p.hpBase||PLAY.hp;if(base===old)return;
   p.maxHp=Math.max(1,(p.maxHp||PLAY.hp)-old+base);p.hpBase=base;p.hp=Math.min(p.hp??p.maxHp,p.maxHp);}
 function nkTR(p){return p.nkTR>0;}
+function nkDrawT(p){return nkTR(p)?NK.trCaT*(NK.ease?NK.eT/NK.caT:1):NK.ease?NK.eT:NK.caT;}   // full draw time (Thornrush halves it)
 // arrow start (bow nock beside the right side) and aim
 function nkStart(p){const a=p.ang,rx=-Math.sin(a),ry=Math.cos(a);return {x:p.x+Math.cos(a)*18+rx*NK.side,y:p.y+Math.sin(a)*18+ry*NK.side,h:(p.z||0)+NK.nockH};}
+function nkStage(k){let st=0;for(let i=0;i<3;i++)if(k>=NK.eSt[i]-1e-6)st=i+1;return st;}   // 0 = below stage 1
 function nkShoot(p,full,k){
-  const s=nkStart(p),tr=nkTR(p),ca=full||k>0;
-  const SP=ca?lerp(NK.caSp0,NK.caSp,full?1:k):NK.baSp*(tr?NK.trSp:1),g=ca?lerp(NK.caG0,NK.caG,full?1:k):NK.baG;
+  const s=nkStart(p),tr=nkTR(p),ca=full||k>0,st=NK.ease&&ca?(full?3:nkStage(k)):0;
+  let SP=ca?lerp(NK.caSp0,NK.caSp,full?1:k):NK.baSp*(tr?NK.trSp:1),g=ca?lerp(NK.caG0,NK.caG,full?1:k):NK.baG;
+  if(st){SP=NK.eSp[st-1];g=NK.eG[st-1];}
   const i=p.inp||{},human=!p.bot&&Number.isFinite(i.ax)&&Number.isFinite(i.ah);
   let ax,ay,ah;
   if(p.nkAimOv){ax=p.nkAimOv.x;ay=p.nkAimOv.y;ah=p.nkAimOv.h;}   // tests (headless): fixed aim point
@@ -41,14 +48,18 @@ function nkShoot(p,full,k){
   const A=Math.atan2(ay-s.y,ax-s.x),dd=Math.max(40,Math.hypot(ax-s.x,ay-s.y)),T=dd/SP;
   let vh=clamp((ah-s.h)/T,-Math.max(30,SP/5),Math.max(30,SP/5));
   if(!human)vh+=g*T/2;   // bots lead the drop (players aim high themselves)
-  const dmg=full?NK.caMax:ca?Math.round(lerp(NK.caMin,NK.caMax,k)):NK.baDmg;
-  const pr=shoot(p,full?'nkca':ca?'nkcp':'nkarr',{quiet:1,spd:SP,dmg,life:ca?NK.caLife:NK.baLife,grav:g,sp:'nkarrow',nkF:full?1:0,pierce:full?1:0,hs:full?new Set():undefined});
+  let dmg=full?NK.caMax:ca?Math.round(lerp(NK.caMin,NK.caMax,k)):NK.baDmg;
+  if(st){dmg=NK.eDmg[st-1];full=st===3;}
+  const pr=shoot(p,full?'nkca':ca?'nkcp':'nkarr',{quiet:1,spd:SP,dmg,life:st?NK.eRange/SP:ca?NK.caLife:NK.baLife,grav:g,sp:'nkarrow',nkF:full?1:0,pierce:full?1:0,hs:full?new Set():undefined});
   if(!pr)return null;
+  if(st){pr.hw=NK.eHw[st-1];if(st===2)pr.nkM=1;}   // wider hit vs bodies (walls still use r) • stage 2 = Mark without pierce/push
   pr.x=s.x;pr.y=s.y;pr.h=s.h;pr.vx=Math.cos(A)*SP;pr.vy=Math.sin(A)*SP;pr.vh=vh;
   emit({k:'efx',z:'nkshot',x:NK_R(s.x),y:NK_R(s.y),h:NK_R1(s.h),f:full?2:ca?1:0,tr:tr?1:0,id:p.id});
   return pr;}
 // projectile hit (js/12 hitProjectileTarget → SPELLS[pr.sp].hit)
 SPELLS.nkarrow={hit(pr,t){pr.nkHit=1;damage(t,pr.dmg,pr.owner,'proj');
+  if(NK.ease&&pr.type==='nkarr'&&!t.natKind){const o=G.players[pr.owner];if(o){o.nkBank=Math.min(NK.bankMax,(o.nkBank>0&&o.nkBankT>G.time?o.nkBank:0)+NK.bankHit);o.nkBankT=G.time+NK.bankT;}}   // basic hits bank draw time
+  if(pr.nkM){const o=G.players[pr.owner];if(o)nkMark(o,t);return;}
   if(!pr.nkF)return;
   const a=Math.atan2(pr.vy,pr.vx),f=isBig(t)?NK.knock*.3:NK.knock;if(!t.isM&&!t.natKind){t.vx=(t.vx||0)+Math.cos(a)*f;t.vy=(t.vy||0)+Math.sin(a)*f;}
   const o=G.players[pr.owner];if(o)nkMark(o,t);}};
@@ -69,11 +80,12 @@ function nkBasic(p,inp,dt,setCd){
   if(p.nkLV>0){p.nkCh=null;return;}   // Leafveil: no shooting
   // draw (right click hold)
   if(p.nkCh){
-    if(inp.sh&&p.stun<=0){p.nkCh.t+=dt/(nkTR(p)?NK.trCaT:NK.caT);return;}
+    if(inp.sh&&p.stun<=0){p.nkCh.t+=dt/nkDrawT(p);return;}
     const k=Math.min(1,p.nkCh.t);p.nkCh=null;
-    if(k>=.08){nkShoot(p,k>=1,k);p.nkCaCd=NK.caCd;setCd('basic',.2);}
+    if(NK.ease){if(nkStage(k)>0){nkShoot(p,k>=1,k);p.nkCaCd=NK.caCd;setCd('basic',.2);}else if(!(p.cd.basic>0)){nkShoot(p,0,0);setCd('basic',NK.baCd);}}   // tapped too short = a normal arrow, never nothing
+    else if(k>=.08){nkShoot(p,k>=1,k);p.nkCaCd=NK.caCd;setCd('basic',.2);}
     return;}
-  if(inp.sh&&!prevSh&&!(p.nkCaCd>0)){p.nkCh={t:0};p.nkVD=0;emit({k:'efx',z:'nkdraw',x:NK_R(p.x),y:NK_R(p.y),h:NK_R1(p.z||0),T:nkTR(p)?NK.trCaT:NK.caT,id:p.id});return;}
+  if(inp.sh&&!prevSh&&!(p.nkCaCd>0)){const b=NK.ease&&p.nkBank>0&&p.nkBankT>G.time?p.nkBank:0;p.nkBank=0;p.nkCh={t:b};p.nkVD=0;emit({k:'efx',z:'nkdraw',x:NK_R(p.x),y:NK_R(p.y),h:NK_R1(p.z||0),T:+(nkDrawT(p)*(1-b)).toFixed(2),id:p.id});return;}
   if(!inp.fire||p.cd.basic>0)return;
   if(p.nkVD>0){p.nkVD=0;nkShoot(p,1,1);setCd('basic',NK.baCd);return;}   // Verdant Draw: this click is a full shot
   nkShoot(p,0,0);setCd('basic',NK.baCd/(nkTR(p)?NK.trRate:1));}
@@ -89,7 +101,7 @@ function nkTick(p,dt){
   if(p.nkTL)nkTLTick(p,dt);
   if(p.stun>0||p.frz>0){if(p.nkCh)p.nkCh=null;}
 }
-function nkReset(p){p.nkCh=null;p.nkVD=0;p.nkTR=0;p.nkLV=0;p.nkLVhit=null;p.nkTL=null;p.nkCaCd=0;}
+function nkReset(p){p.nkBank=0;p.nkCh=null;p.nkVD=0;p.nkTR=0;p.nkLV=0;p.nkLVhit=null;p.nkTL=null;p.nkCaCd=0;}
 function nkMove(t){return (t.nkCh?NK.caWalk:1)*(t.nkLV>0?NK.lvSpd:1)*(t.nkTL&&t.nkTL.ph===2?0:1);}   // called from moveMul (js/03)
 // ---------- skills ----------
 // 1. Verdant Draw: next left click = full draw shot (3 s window, lost if not used)
