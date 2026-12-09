@@ -1,5 +1,5 @@
 {
- "next": 257,
+ "next": 258,
  "items": [
   {
    "id": 247,
@@ -5279,6 +5279,20 @@
    "links": [],
    "feedback": "",
    "reply": "คลิป review-vids/2026-12-10/earth_rise.mp4, earth_sink.mp4, earth_shove_side.mp4, earth_shove_game.mp4 • ในเกม: เลือก Earth"
+  },
+  {
+   "id": 257,
+   "title": "Frost: คลื่น BA แนวนอน / ชาร์จจังหวะ 3 นานขึ้น / Lunge หมุน 10 ม. วงหายเมื่อหยุด / Permafrost ช้าลง",
+   "text": "• คลื่นจังหวะ 1–2: เส้นแนวนอนตรง ----- หนาขึ้น มีออร่า เล็กลง พุ่งตรงที่ความสูงดาบ • จังหวะ 3: ชาร์จค้างนาน ฟันลงเร็ว ตีโดนที่ 0.65 วิ คลื่นใหญ่ออกตอนดาบลงกลางตัว • Frost Lunge: หมุนกว้าง r200 (10 ม.) คูลดาวน์ 12 วิ วงหมุนหายทันทีเมื่อดาบหมุนครบ/หยุด ไม่มีแสงค้างบนดาบ • Permafrost: เร็ว 1.6 เท่า คูลดาวน์ 16 วิ",
+   "kind": "Skill",
+   "who": "Frost",
+   "status": "wait",
+   "created": "2026-12-09T23:59:00",
+   "updated": "2026-12-09T23:59:00",
+   "imgs": [],
+   "links": [],
+   "feedback": "",
+   "reply": "คลิป review-vids/2026-12-09/frost_v6_waveside.mp4, frost_v6_wave.mp4, frost_v5_spint.mp4 (มุมบน), frost_v5_spin.mp4"
   }
  ]
 }

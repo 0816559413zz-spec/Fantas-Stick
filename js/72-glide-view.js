@@ -292,13 +292,13 @@ function flgPose(o,p,F,dt,now){const P=FLP,t=now/1000;
   o.b.rotation.x=lerp(o.b.rotation.x,lx,w);o.b.rotation.y=lerp(o.b.rotation.y,tw,w);o.b.position.y-=cy*w;
   if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,thR,w);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,thL,w);o.legs[0].rotation.z*=1-w;o.legs[1].rotation.z*=1-w;}
   o.glP={kr:knR*w,kl:knL*w,el:el*w,er:0.2*w};
-  flgThrownSword(o,p,F);flgSpinRing(o,!!F&&F[0]===3&&o.flgPT>=FLP.delay&&o.flgPT<FLP.delay+FLP.whip+0.02,dt);   // the end slash = the blade's own sweep (exactly where the sword swings, user 2026-12-08)
+  flgThrownSword(o,p,F);flgSpinRing(o,!!F&&F[0]===3&&o.flgPT>=FLP.delay&&o.flgPT<FLP.delay+FLP.whip*FLSR.on,dt);   // on = part of the whip while the blade still moves (ease-out-back stops it early); then gone in FLSR.life (user 2026-12-09: disc stayed after the spin)   // the end slash = the blade's own sweep (exactly where the sword swings, user 2026-12-08)
   if(F&&F[0]===2){o.g.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1),a=F[1]/100,gh=q.h-GY(q.x,q.y);
     for(let i=0;i<3;i++)burst(q.x-Math.cos(a)*10+rnd(-8,8),q.y-Math.sin(a)*10+rnd(-8,8),i?'#bfeaff':'#ffffff',1,180,0.35,rnd(1.6,2.6),{h:gh+rnd(0.2,1.6),a:a+Math.PI,spread:0.3,vh:[-0.3,0.3],g:0,drag:2});}}
 const FLEX={wind:0.06};
 // Spin slash ring (user 2026-12-08): ONE 360 turn; the slash follows the real sword tip round the body (measured each frame), its outer
 //  edge a bit past the tip; bright edge, a few thin lines inside, the rest just a faint wind sheet; fades out after the turn
-const FLSR={n:72,life:0.35,trail:5.2,tailSp:26,au:1.0,reach:0.95,lift:0.35,mat:null};   // reach = outer edge at this x the hit radius (FLUNGE.v.endR) • lift = inner edge raised (m): a shallow cone that faces the game camera (user 2026-12-09: spin not visible)   // au = ice aura past the sword tip (m)   // trail = longest visible arc behind the tip (rad) • tailSp = how fast the tail catches up after the turn (rad/s)
+const FLSR={n:72,life:0.12,trail:4.2,tailSp:70,on:0.7,stopW:5,au:1.0,reach:0.95,lift:0.35,mat:null};   // reach = outer edge at this x the hit radius (FLUNGE.v.endR) • lift = inner edge raised (m): a shallow cone that faces the game camera (user 2026-12-09: spin not visible)   // au = ice aura past the sword tip (m)   // trail = longest visible arc behind the tip (rad) • tailSp = how fast the tail catches up after the turn (rad/s)
 function flgSpinMesh(o){const n=FLSR.n,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array((n+1)*6),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array((n+1)*4),2));
   const I=[];for(let i=0;i<n;i++){const q=i*2;I.push(q,q+1,q+2,q+1,q+3,q+2);}g.setIndex(I);
   FLSR.mat||=new THREE.ShaderMaterial({uniforms:{uF:{value:1}},transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,
@@ -307,11 +307,11 @@ function flgSpinMesh(o){const n=FLSR.n,g=new THREE.BufferGeometry();g.setAttribu
       'float ln=pow(abs(sin(v*26.0+u*5.0)),24.0)*0.8*smoothstep(0.2,0.6,v)*(1.0-smoothstep(0.8,0.88,v));float wind=0.45*pow(v,1.4);float a=(edge+ln+wind)*smoothstep(0.0,0.45,u)*uF;if(a<0.01)discard;'+
       'vec3 c=mix(vec3(0.02,0.22,0.75),vec3(0.25,0.7,1.0),v);c=mix(c,vec3(0.95,1.0,1.0),smoothstep(0.86,0.94,v)*(1.0-smoothstep(0.975,1.0,v)));gl_FragColor=vec4(c,clamp(a,0.0,0.95));}'});   // 2026-12-09: deep blue body, thick white rim at the hit range
   FLSR.mat.userData.keep=true;const m=new THREE.Mesh(g,FLSR.mat);m.frustumCulled=false;m.renderOrder=6;scene.add(m);return {m,g,done:1};}
-function flgSpinRing(o,on,dt){let R=o.flgSR;const W=o.sword;flgSwordAura(o,W,on,dt);
+function flgSpinRing(o,on,dt){let R=o.flgSR;const W=o.sword;if(!on)o.flgSO=0;else if(o.flgSO)on=false;flgSwordAura(o,W,on,dt);   // flgSO: blade stopped -> the disc goes now, even inside the spin window
   if(on&&W){W.updateWorldMatrix(true,false);const tip=_flA.set(0,-2.05-FLSR.au,0).applyMatrix4(W.matrixWorld),c=o.g.position,dx=tip.x-c.x,dz=tip.z-c.z,th=Math.atan2(dz,dx),r=Math.hypot(dx,dz);
     if(!R)R=o.flgSR=flgSpinMesh(o);
     if(R.done){Object.assign(R,{th0:th,prev:th,sw:0,r:Math.max(0.8,r),y:tip.y,done:0});R.m.visible=true;}
-    else{let d=th-R.prev;d=Math.atan2(Math.sin(d),Math.cos(d));R.sw=clamp(R.sw+d,-Math.PI*2*FLP.turns,Math.PI*2*FLP.turns);R.prev=th;R.r=Math.max(0.8,R.r*0.7+r*0.3);R.y=lerp(R.y,tip.y,0.3);}
+    else{let d=th-R.prev;d=Math.atan2(Math.sin(d),Math.cos(d));R.sw=clamp(R.sw+d,-Math.PI*2*FLP.turns,Math.PI*2*FLP.turns);R.prev=th;R.slow=Math.abs(R.sw)>3&&Math.abs(d)/Math.max(dt,1e-3)<FLSR.stopW?(R.slow||0)+dt:0;if(R.slow>0.05||Math.abs(R.sw)>=Math.PI*2*FLP.turns-0.01)o.flgSO=1;/* 2 turns drawn or blade stopped = spin over */R.r=Math.max(0.8,R.r*0.7+r*0.3);R.y=lerp(R.y,tip.y,0.3);}
     R.cx=c.x;R.cz=c.z;R.age=0;R.tl=0;
     {const q=simOf(c),gh=q.h-GY(q.x,q.y),sg=Math.sign(R.sw)||-1,rr=Math.max(R.r,FLUNGE.v.endR*S3*FLSR.reach)/S3*0.95;for(let i=0;i<4;i++){const a=th+rnd(-0.6,0.6)-sg*rnd(0,1.2),rs=rr*rnd(0.55,1.05),sp=rnd(700,1100);   // whirl streaks running round the body with the spin (user 2026-12-09)
       PARTS.push({x:q.x+Math.cos(a)*rs,y:q.y+Math.sin(a)*rs,h:gh+rnd(0.3,2.0),vx:-Math.sin(a)*sg*sp,vy:Math.cos(a)*sg*sp,vh:rnd(-0.5,0.8),life:rnd(0.1,0.16),max:0.16,col:i%2?'#5fc8ff':'#a8f0ff',size:rnd(3,4.2),g:0,drag:1,sh:2});}}}   // fewer + bluer (white mass washed the spin out, 2026-12-09)
