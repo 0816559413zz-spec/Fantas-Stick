@@ -574,6 +574,11 @@
    "file": "maps/sunken-ring.glb",
    "data": "maps/sunken-ring.json",
    "v": 5
+  },
+  "twin-bridges": {
+   "file": "maps/twin-bridges.glb",
+   "data": "maps/twin-bridges.json",
+   "v": 4
   }
  },
  "ptex": {}
