@@ -100,10 +100,7 @@ for (const [x, z, k, s, r] of [[CX - 12, CZ - 9, 'lake/lake_chunk_0', 1, 0.4], [
 both((x, z) => obj({ t: 'jpad', x: X(x), z: Z(z), y: 0, up: 10.6 }), RIDGE.x1 - 3, RIDGE.z1 + 2.6);
 both((x, z) => obj({ t: 'hpc', x: X(x), z: Z(z), y: 0 }), RIDGE.x0 + 6, (RIDGE.z0 + RIDGE.z1) / 2);
 // ridge cover: rocks on top (crouch behind) — north side look: pines; south side look: ruined stones
-both((x, z) => kit('lake/lake_rock', x, z, 0.9, 0.8), RIDGE.x0 + 14, RIDGE.z1 - 2);
-both((x, z) => kit('lake/lake_rock.006', x, z, 0.8, 2.6), RIDGE.x1 - 7, RIDGE.z0 + 3);
 for (let i = 0; i < 7; i++) kit(['lake/lake_tree', 'lake/lake_tree.013', 'lake/lake_tree.026'][i % 3], RIDGE.x0 + 2 + i * 4.3, RIDGE.z0 - 0.5 + rnd(), 0.9 + rnd() * 0.3, rnd() * 6);
-for (let i = 0; i < 5; i++) { const [x, z] = mir(RIDGE.x0 + 3 + i * 6, RIDGE.z0 + 0.3); kit(['lake/lake_rock', 'lake/lake_rock.006', 'lake/lake_rock.012'][i % 3], x, z, 0.8 + rnd() * 0.4, rnd() * 6); }   // round 3: rocks instead of grey boxes
 
 // ---------- flanks (between spawn and lake) ----------
 // near-spawn: stalls + lamps (red side = market, blue side = same pieces turned) — block the spawn-to-lake straight line
@@ -114,8 +111,6 @@ both((x, z) => kit('hogsmeade/hog_lamp_4', x, z, 1, 0), 9, CZ + 11);
 both((x, z) => kit('hogsmeade/hog_snowman', x, z, 1, 1.2), 19, CZ + 2.5);
 both((x, z) => kit('hogsmeade/hog_fence', x, z, 1, 0), 6, CZ - 14);
 // mid flank: rocks (hard cover) + breakable pines
-both((x, z) => kit('lake/lake_rock.012', x, z, 1.1, 0.3), 24, CZ - 4);
-both((x, z) => kit('lake/lake_rock', x, z, 1.0, 1.9), 25, CZ + 9);
 both((x, z) => obj({ t: 'ppine', x: X(x), z: Z(z), rot: 0 }), 20, 20);
 both((x, z) => obj({ t: 'ppine', x: X(x), z: Z(z), rot: 0 }), 22, 46);
 both((x, z) => obj({ t: 'ppine', x: X(x), z: Z(z), rot: 0 }), 34, 50);
@@ -123,11 +118,7 @@ both((x, z) => obj({ t: 'ppine', x: X(x), z: Z(z), rot: 0 }), 34, 50);
 for (const [x, z] of [[4, 4], [8, 18], [3, 56], [12, 60], [62, 2], [70, 6], [86, 2], [92, 20], [90, 60], [76, 58], [40, 62], [28, 60]]) kit(['hogsmeade/hog_tree', 'hogsmeade/hog_tree.013', 'hogsmeade/hog_tree.025'][(x + z) % 3], x, z, 0.9 + rnd() * 0.4, rnd() * 6);
 for (const [x, z] of [[16, 26], [30, 40], [66, 24], [80, 38], [10, 50], [86, 14], [44, 18], [52, 46]]) kit(['hogsmeade/hog_drift', 'lake/lake_drift.025', 'hogsmeade/hog_drift.039'][(x * 3 + z) % 3], x, z, 1.2, rnd() * 6);
 // more cover rhythm: ice chunk clusters + a broken stone wall on each flank (breakable)
-both((x, z) => kit('lake/lake_chunk_4', x, z, 1.3, 0.7), 30, 13);
-both((x, z) => kit('lake/lake_chunk_6', x, z, 1.2, 2.3), 33, 15.5);
 // ridge front: boulders at the cliff foot (look + small cover)
-both((x, z) => kit('lake/lake_rock.012', x, z, 1.5, 1.1), RIDGE.x0 + 3, RIDGE.z1 + 1.8);
-both((x, z) => kit('lake/lake_rock', x, z, 1.3, 2.9), RIDGE.x0 + 20, RIDGE.z1 + 1.6);
 // mountain-side pines (look only, outside the play area)
 for (let i = 0; i < 46; i++) { const side = i % 4, t = rnd(), d = 3 + rnd() * 9;
   const [x, z] = side === 0 ? [t * PW, -d] : side === 1 ? [t * PW, PH + d] : side === 2 ? [-d, t * PH] : [PW + d, t * PH];
@@ -135,17 +126,27 @@ for (let i = 0; i < 46; i++) { const side = i % 4, t = rnd(), d = 3 + rnd() * 9;
 // extra cover (user 2026-12-09: "more cover thing"): ruined stone huts, low walls, logs, rock + ice clusters, pines
 const stoneW = (pts, h = 2.6) => wall(pts, { m: 'stone', c: '#8d939c', h, th: 0.8 });
 both((x, z) => stoneW([[x, z], [x + 6, z], [x + 6, z + 4]], 3.4), 17, 9);            // ruin L (north-west of spawn) — the one stone ruin kept (round 3), taller
-both((x, z) => kit('lake/lake_rock.006', x, z, 1.2, 0.9), 40, 17);
-both((x, z) => kit('lake/lake_rock.012', x, z, 1.0, 2.2), 23, 30);
-both((x, z) => kit('lake/lake_chunk_0', x, z, 1.2, 1.4), 38, 48);
-both((x, z) => kit('lake/lake_chunk_6', x, z, 1.1, 0.2), 41, 51);
 both((x, z) => obj({ t: 'ppine', x: X(x), z: Z(z), rot: 0 }), 9, 44);
 both((x, z) => obj({ t: 'ppine', x: X(x), z: Z(z), rot: 0 }), 31, 6);
 both((x, z) => obj({ t: 'pbarrel', x: X(x), z: Z(z), rot: 0 }), 21, 11.5);
 // round 3: big boulders where the box covers were (natural shapes, tall cover)
-both((x, z) => kit('lake/lake_rock', x, z, 1.6, 0.5), 27, 37);
-both((x, z) => kit('lake/lake_rock.006', x, z, 1.5, 2.0), 15, 50);
-both((x, z) => kit('lake/lake_rock.012', x, z, 1.6, 1.3), 36, 47);
+// ---------- ice formations (round 7, user: placement looked random) ----------
+// Each formation = one big chunk + two small ones leaning on it. They sit where a fight needs cover, in readable lines:
+//  • the two approach lanes spawn → lake (north z≈19, south z≈45): two formations each, staggered so you hop from one to the next
+//  • the middle trail: one big formation breaks the straight spawn → lake sight line
+//  • the foot of each ridge cliff: a row of three, like ice fallen from the cliff
+//  • on top of each ridge: two, so the high ground has something to hide behind
+const ICE = ['lake/lake_chunk_0', 'lake/lake_chunk_4', 'lake/lake_chunk_6'];
+const ice = (x, z, s = 1, a = 0) => {   // a = facing (rad); small pieces sit on the lake-facing side
+  kit(ICE[0], x, z, 1.25 * s, a, -0.3);
+  kit(ICE[1], x + Math.cos(a) * 2.2 * s, z + Math.sin(a) * 2.2 * s, 0.75 * s, a + 1.1, -0.3);
+  kit(ICE[2], x + Math.cos(a + 2.2) * 2 * s, z + Math.sin(a + 2.2) * 2 * s, 0.6 * s, a + 2.4, -0.3);
+};
+both((x, z) => ice(x, z, 1, 0.3), 17, 19); both((x, z) => ice(x, z, 1, -0.4), 27, 16.5);   // north lane
+both((x, z) => ice(x, z, 1, -0.3), 18, 45); both((x, z) => ice(x, z, 1, 0.5), 28, 47.5);   // south lane
+both((x, z) => ice(x, z, 1.3, 0), 23, 32);                                                // middle trail
+for (const x of [30, 39, 48]) both((x, z) => ice(x, z, 0.85, Math.PI / 2), x, RIDGE.z1 + 2.2);   // ridge foot row
+for (const x of [RIDGE.x0 + 8, RIDGE.x0 + 22]) both((x, z) => ice(x, z, 0.8, 1.3), x, (RIDGE.z0 + RIDGE.z1) / 2 + 1);   // ridge top
 // on the ice: two more breakable slabs (north + south of the island)
 both((x, z) => wall([[x, z], [x + 4, z]]), CX - 2, CZ - 8.5);
 // avalanche lanes (user 2026-12-09 "more gimmicks"): a strip each side of the lake, every 20 s a 1.5 s wall of snow sweeps it
