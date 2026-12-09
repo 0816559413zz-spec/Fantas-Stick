@@ -182,7 +182,8 @@ const _slQ=new THREE.Quaternion();
 function frostSlideHead(o){
   if(!o.fileModel)return;const a=o.slHead||0;
   const H=o.slHB||(o.slHB=['neck','head'].map(n=>{const b=o.fileModel.getObjectByName(n);return b?{b,base:new THREE.Quaternion(),ap:new THREE.Quaternion(),on:false}:null;}).filter(Boolean));
-  for(const h of H){const q=h.b.quaternion;if(h.on&&q.equals(h.ap))q.copy(h.base);h.on=Math.abs(a)>0.01;if(!h.on)continue;
+  for(const h of H){const q=h.b.quaternion;if(h.on&&q.angleTo(h.ap)<0.02)q.copy(h.base);   // tolerance: exact equals missed float noise and the turn stacked every frame (head ended facing backward, user 2026-12-09)
+   h.on=Math.abs(a)>0.01;if(!h.on)continue;
     h.base.copy(q);q.multiply(_slQ.setFromAxisAngle(_slAx,a*0.5));h.ap.copy(q);}
 }
 const _slAx=new THREE.Vector3(0,1,0);

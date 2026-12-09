@@ -9,7 +9,8 @@ function localVel(o,x,z,dt,rotY){
   return {lvx:o.svx*c-o.svz*s,lvz:o.svx*s+o.svz*c,sp:Math.hypot(o.svx,o.svz)};
 }
 // ---------- ภาพของสายไฟ: ชาร์จลูกไฟ / ย่อตัวชาร์จพุ่ง / วงเวทพ่นไฟ / ดีดนิ้ว / กลายร่าง / ร่างยักษ์ไฟ ----------
-const _pw=new THREE.Vector3(),PYTEX=['tex/fire_red_ribbon','tex/fire_red_wisp','tex/fire_red_core'];   // fan-kit textures (tools/fire-red-tex.py)
+const _pw=new THREE.Vector3();
+function pyHandBall(o){if(!o.fball){o.fball=new THREE.Group();const fb=makeFireBall({flow:[0,1,0]});fb.scale.setScalar(0.17);o.fball.add(fb);o.fball.userData.fb=fb;const gw=new THREE.Sprite(glowMat('#ff8a2a',0.7));gw.scale.setScalar(1.2);o.fball.add(gw);scene.add(o.fball);(o.g.userData.extra||(o.g.userData.extra=[])).push(o.fball);}return o.fball;}   // shader fireball held in the fire hand
 function pyChargePos(o,p){return pyFire(o);}
 function simOf(v){return {x:v.x*20+MW/2,y:v.z*20+MH/2,h:v.y};}
 function makeColossus(){
@@ -102,13 +103,36 @@ function fireShieldFX(o,p,on,dt,detail=true){
   u.outer.rotation.y+=dt*0.5;u.inner.rotation.y-=dt*0.8;u.m1.uniforms.uHeat.value=-0.08+(u.age<0.3?0.2*(1-u.age/0.3):0);
   if(detail&&Math.random()<0.5){const an=rnd(0,6.283);PARTS.push({x:p.x+Math.cos(an)*26,y:p.y+Math.sin(an)*26,h:(o.zs||0)+rnd(1.6,2.6),vx:Math.cos(an)*rnd(5,20),vy:Math.sin(an)*rnd(5,20),vh:rnd(1.5,3),life:0.5,max:0.5,col:'#ffc04a',size:1.3,g:-0.6});}
 }
-const KINDLE_AIM={yaw:-1.38,lx:-1.32,lz:1.2,rx:.6,rz:-.55,l0:-.62,l1:.22,kr:.95,kl:.45,head:1.1,zR:-.5,zL:.22,el:.04,er:.85,lean:-.16,bob:.06};   // user 2026-12-02: more side-on, fire hand reaching far, bent knees/elbow, gentle float sway (tune: WD.KINDLE_AIM)   // Kindle hover aim with the fire hand (tune: WD.KINDLE_AIM)
+// hide / show the wand (group, tip, file-model wand_* meshes on hand_R) for Flame Fist form
+function pyFistWand(o,on){o.pfWH=!on;if(o.wandG)o.wandG.visible=on;if(o.tip)o.tip.visible=on;
+  const h=o.fileModel&&(o.pfHR!==undefined?o.pfHR:(o.pfHR=o.fileModel.getObjectByName('hand_R')||null));if(h)for(const c of h.children)if(/^wand_/.test(c.name))c.visible=on;}
+// Flame Fist punch marker (own player only, user 2026-12-09 "ไม่รู้ต้องต่อยตรงไหน"): a flat fire fan on the floor = punch reach + arc,
+//  brighter when a foe is inside; a ring under the foe the next punch will hit
+const PFAIM={P:[],E:[],v:null,g:null};
+function pyFistAimMake(){const g=new THREE.Group(),V=FISTF.v,R=(V.reach+PR)/20,m=(op,c)=>new THREE.MeshBasicMaterial({color:c||'#ff3c0a',transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});   // normal blend: additive vanished on snow
+  const fan=new THREE.Group(),fill=new THREE.Mesh(new THREE.RingGeometry(0.35,R,28,1,-V.arc,2*V.arc),m(0.16)),edge=new THREE.Mesh(new THREE.RingGeometry(R-0.13,R,28,1,-V.arc,2*V.arc),m(0.7));
+  for(const x of [fill,edge]){x.rotation.x=-Math.PI/2;x.renderOrder=4;fan.add(x);}
+  const ring=new THREE.Mesh(new THREE.RingGeometry(0.42,0.56,32),m(0.85));ring.rotation.x=-Math.PI/2;ring.renderOrder=4;
+  const chev=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.42,4),m(0.95,'#ffb020'));chev.rotation.x=Math.PI;chev.renderOrder=4;
+  g.add(fan,ring,chev);g.userData={fan,fill,edge,ring,chev};scene.add(g);return g;}
+function pyFistAim(p,pz,now){const g=PFAIM.g||(PFAIM.g=pyFistAimMake()),U=g.userData,V=FISTF.v,a=p.a||0,z=p.z||0;g.visible=true;PFAIM.t=performance.now();
+  U.fan.position.set(tx(p.x),pz+0.06,tz(p.y));U.fan.rotation.y=-a;
+  let best=null,bd=1e9,bh=0;const team=PFAIM.v&&teamOn(PFAIM.v);
+  const look=(x,y,h,r)=>{if(Math.abs(h-z)>2.2)return;const dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);
+    if(d>V.reach+r||(d>r&&Math.abs(angDiff(Math.atan2(dy,dx),a))>V.arc))return;if(d<bd){bd=d;best={x,y};bh=h;}};
+  for(const q of PFAIM.P)if(q.id!==p.id&&q.al&&!q.gh&&!q.dn&&!(team&&q.tm===p.tm))look(q.x,q.y,q.z||0,PR);
+  for(const e of PFAIM.E){if(e.dead||(e.tm!=null&&e.tm===p.tm))continue;const o=EM3.get(e.id);look(e.x,e.y,o?(o.hs||0):0,e.r||PR);}
+  const pulse=0.5+0.5*Math.sin(now/90);
+  U.fill.material.opacity=best?0.3+0.1*pulse:0.16;U.edge.material.opacity=best?1:0.7;
+  U.ring.visible=U.chev.visible=!!best;
+  if(best){U.ring.position.set(tx(best.x),bh+0.07,tz(best.y));U.ring.scale.setScalar(1+0.12*pulse);U.chev.position.set(tx(best.x),bh+2.35+0.08*pulse,tz(best.y));}}
+function pyFistAimHide(){if(PFAIM.g)PFAIM.g.visible=false;}
+const KINDLE_AIM={yaw:-1.38,lx:-1.32,lz:1.2,rx:.6,rz:-.55,l0:-.62,l1:.22,kr:.95,kl:.45,head:-1.1,zR:-.5,zL:.22,el:.04,er:.85,lean:-.16,bob:.06};   // user 2026-12-02: more side-on, fire hand reaching far, bent knees/elbow, gentle float sway (tune: WD.KINDLE_AIM)   // Kindle hover aim with the fire hand (tune: WD.KINDLE_AIM)
 function pyroFX(o,p,pz,now,dt){
   const a=p.a||0,ca=Math.cos(a),sa=Math.sin(a);
   o.pyroOn=getKit(p.id).path===0;
   o.pyHand=o.pyroOn&&typeof stanceOf==='function'&&stanceOf(o)?.fx==='fireArm';
   if(o.pyroOn&&!FSEQ.fire_column){fireSeqLoad('fire_column');fireSeqLoad('df_impact');fireSeqLoad('df_dive');}
-  if(o.pyroOn&&!o.pmPre&&FXR.ready){o.pmPre=1;for(const n of ['fan_wave','fan_amp','fan_fly','fan_hit'])fxData('fire/'+n);for(const t of PYTEX)fxTexNeed(t);}   // red fan-kit files + textures ready before the first shot   // เสาไฟ bake (2.8 MB) โหลดเมื่อมีสาย Pyro ในเกมเท่านั้น
   dragonfallFX(o,p,pz,now,dt);
   // ชาร์จลูกไฟ (กดค้าง): อนุภาคไฟถูกดูดเข้ามารวมเป็นลูกไฟที่ปลายไม้ / Kindle พร้อม: ไฟลุกที่ปลายไม้
   // ชาร์จเต็ม: แฟลชครั้งเดียว + วงไฟ บอกว่าเต็มแล้ว
@@ -135,7 +159,7 @@ function pyroFX(o,p,pz,now,dt){
       PARTS.push({x:s.x+Math.cos(an)*r,y:s.y+Math.sin(an)*r,h:s.h+hv,vx:-Math.cos(an)*r/0.28,vy:-Math.sin(an)*r/0.28,vh:-hv/0.28,life:0.28,max:0.28,col:i%2?'#ffd27a':'#fff0b0',size:rnd(1.2,2),g:0,drag:0});}
     // เปลวส้มแดงวนรอบแกน
     if(!met)for(let i=0;i<3;i++){const an=now/70+i*2.094,rr=10+8*(1-k);flame(s.x+Math.cos(an)*rr,s.y+Math.sin(an)*rr,s.h-0.15+Math.sin(an*1.7)*0.15,{vx:-Math.sin(an)*rr*8,vy:Math.cos(an)*rr*8,vh:0.6,life:0.16,size:3+k*3,g:0,col:'#ffd0b0'});}
-    if(!o.fball){o.fball=new THREE.Group();const fb=makeFireBall({flow:[0,1,0]});fb.scale.setScalar(0.17);o.fball.add(fb);o.fball.userData.fb=fb;const gw=new THREE.Sprite(glowMat('#ff8a2a',0.7));gw.scale.setScalar(1.2);o.fball.add(gw);scene.add(o.fball);(o.g.userData.extra||(o.g.userData.extra=[])).push(o.fball);}
+    pyHandBall(o);
     o.fball.userData.fb.userData.mats.forEach(m=>m.uniforms.uHeat.value=-0.08+0.2*k+(full?0.08*Math.sin(now/60):0));o.fball.userData.fb.userData.shell.rotation.y+=dt*3;
     {o.fball.visible=true;o.fball.position.copy(_pw);o.fball.scale.setScalar(met?(full?3.6*(1+0.06*Math.sin(now/70)):(0.5+k*2.9)*(1+0.05*Math.sin(now/40))):full?1.55*(1+0.22*Math.sin(now/70)):(0.25+k*0.9)*(1+0.1*Math.sin(now/40)));}
     if(full&&!met){
@@ -145,9 +169,17 @@ function pyroFX(o,p,pz,now,dt){
     if(full&&!met)for(let i=0;i<3;i++){const an=now/90+i*2.094;PARTS.push({x:s.x+Math.cos(an)*14,y:s.y+Math.sin(an)*14,h:s.h+Math.sin(an*1.3)*0.5,vx:0,vy:0,vh:rnd(0.5,1.5),life:0.3,max:0.3,col:i?'#ffd27a':'#fff4c8',size:2.8,g:-1});}
     LREQ.push({abs:1,x:_pw.x,y:_pw.y,z:_pw.z,col:'#ff8a3a',int:met?0.5+k*1.2:0.8+k*2,dist:8});
   }else{if(o.fball)o.fball.visible=false;}
-  if(o.pfSw>0&&o.pyroOn){o.pfSw-=dt;const f=1-Math.max(0,o.pfSw)/0.38,a=_cs(Math.min(1,f*2.6)),b=Math.sin(Math.PI*Math.min(1,f));   // fire wave: backhand sweep, wand arm from across the chest out to the right, body unwinds
-    o.armR.rotation.x=lerp(-1.25,-1.5,a);o.armR.rotation.z=lerp(0.95,-1.25,a);o.armL.rotation.x=lerp(-0.5,-0.2,a);o.armL.rotation.z=lerp(0.25,0.55,a);
-    o.b.rotation.y+=lerp(0.5,-0.4,a)*b;o.b.position.y-=0.05*b;o.armR.updateMatrixWorld(true);}
+  if(o.slW>0&&o.pyroOn){o.slW-=dt;const e=_cs(Math.min(1,(0.4-Math.max(0,o.slW))/0.28));   // Searing Lance wind-up: burning LEFT hand cocked high and back, wand hand points ahead, shoulders turned
+    o.armL.rotation.x=lerp(o.armL.rotation.x,-2.7,e);o.armL.rotation.z=lerp(o.armL.rotation.z,0.25,e);o.armR.rotation.x=lerp(o.armR.rotation.x,-1.35,e);o.armR.rotation.z=lerp(o.armR.rotation.z,-0.15,e);
+    o.b.rotation.y+=0.5*e;o.b.rotation.x-=0.08*e;o.armL.updateMatrixWorld(true);
+    pyFire(o);const s=simOf(_pw);if(!o.slSp){o.slSp=makeFireSpear(2.1);scene.add(o.slSp);(o.g.userData.extra||(o.g.userData.extra=[])).push(o.slSp);}   // the fire spear forms in the burning hand, point forward
+    const G0=o.g.position;o.slSp.visible=true;o.slSp.position.set(G0.x+sa*0.32-ca*0.15,G0.y+1.95,G0.z-ca*0.32-sa*0.15);o.slSp.rotation.set(0,0,0);o.slSp.lookAt(o.slSp.position.x+ca,o.slSp.position.y+0.1,o.slSp.position.z+sa);   // held like a javelin above the left shouldero.slSp.scale.set(0.6+0.4*e,0.6+0.4*e,0.15+0.85*e);
+    for(let i=0;i<2;i++){const an=rnd(0,6.283),r=rnd(25,50),hv=rnd(-0.8,0.8);PARTS.push({x:s.x+Math.cos(an)*r,y:s.y+Math.sin(an)*r,h:s.h+hv,vx:-Math.cos(an)*r/0.25,vy:-Math.sin(an)*r/0.25,vh:-hv/0.25,life:0.25,max:0.25,col:i%2?'#ffd27a':'#ff8a2a',size:rnd(1.4,2.2),g:0,drag:0});}
+    flame(s.x+rnd(-4,4),s.y+rnd(-4,4),s.h,{vh:rnd(1,2.5),life:0.2,size:4+4*e,g:-1});LREQ.push({abs:1,x:_pw.x,y:_pw.y,z:_pw.z,col:'#ff8a3a',int:0.8+2*e,dist:7});}
+  else if(o.slThr>0&&o.pyroOn){o.slThr-=dt;if(o.slSp)o.slSp.visible=false;const f=1-Math.max(0,o.slThr)/0.3,a=_cs(Math.min(1,f*3)),b=1-_cs(Math.max(0,(f-0.5)/0.5));   // throw: left arm whips over to the front, body unwinds and leans in, then eases back
+    o.armL.rotation.x=lerp(o.armL.rotation.x,lerp(-2.7,-1.0,a),b);o.armL.rotation.z=lerp(o.armL.rotation.z,0.15,b);o.armR.rotation.x=lerp(o.armR.rotation.x,lerp(-1.35,-0.4,a),b);
+    o.b.rotation.y+=lerp(0.5,-0.35,a)*b;o.b.rotation.x+=0.18*a*b;o.armL.updateMatrixWorld(true);}
+  else if(o.slSp&&o.slSp.visible)o.slSp.visible=false;   // wind-up cancelled
   // พุ่ง: ตัวเอนไปข้างหน้า หางไฟหนา เศษถ่าน/ประกายแตกออกสองข้าง • จบด้วยไฟปะทุเล็ก ๆ ที่จุดลง
   // หางไฟหนา (กรวย shader) ตามหลังตอนพุ่ง + ระเบิดดันข้างหลังตอนออกตัว
   const cds=p.ds&&!p.d2;   // class dash only: the shared Dash (snapshot d2) has no fire (user 2026-12-07)
@@ -214,7 +246,7 @@ function pyroFX(o,p,pz,now,dt){
         if(Math.random()<0.5)PARTS.push({x:q.x+rnd(-4,4),y:q.y+rnd(-4,4),h:q.h,vx:rnd(-20,20),vy:rnd(-20,20),vh:rnd(0.5,2),life:0.3,max:0.3,col:Math.random()<0.5?'#ffd27a':'#ff7a2a',size:1.4,g:-1});});}}
   }
   // Kindle ลอยเล็ง: ขาหน้าพับยกเข่าขึ้น (ชายผ้าหน้าเปิดตาม) ขาหลังเหยียดลง ยื่นไม้ไปข้างหน้า มือซ้ายประคอง (แบบ Freja) — ค่อยๆ เข้า/ออกท่า
-  {const on=p.hv&&p.kd>0;o.kAimK=(o.kAimK||0)+((on?1:0)-(o.kAimK||0))*Math.min(1,dt*12);const k=o.kAimK;
+  {const on=p.hv&&p.kd>0&&!((p.pff|0)>0);o.kAimK=(o.kAimK||0)+((on?1:0)-(o.kAimK||0))*Math.min(1,dt*12);const k=o.kAimK;
     if(o.cloak)o.cloak.kick=k>0.01?k:0;
     if(k>0.01){const K=KINDLE_AIM,fh=o.pyHand;   // fire-hand aim: legs hang loose (front knee a little up, back leg trailing) - the folded kick leg looked broken side-on (user 2026-11-25)
       const sw=Math.sin(now/420),sw2=Math.sin(now/330+1.3);   // slow float sway so the hover never looks frozen
@@ -274,6 +306,21 @@ function pyroFX(o,p,pz,now,dt){
     const lp=o.blzLast||[p.x,p.y];if(Math.hypot(p.x-lp[0],p.y-lp[1])>14){for(let i=0;i<3;i++)PARTS.push({x:p.x+rnd(-8,8),y:p.y+rnd(-8,8),h:pz+0.04,vx:0,vy:0,vh:0,life:rnd(0.8,1.3),max:1.3,col:i?'#ff5a14':'#ffb347',size:rnd(1.4,2.2),g:0});o.blzLast=[p.x,p.y];}else if(!o.blzLast)o.blzLast=[p.x,p.y];
     if(Math.random()<0.5)LREQ.push({x:tx(p.x),y:pz+1.2,z:tz(p.y),col:'#ff7a2a',int:1.8,dist:9});
   }else{o.blzLast=null;if(o.blzF)o.blzF.forEach(t=>t.visible=false);if(o.blzH)o.blzH.visible=false;}
+  // Flame Fist form (snapshot pff: -1 summoning, >0 = tenths of a second left, js/06): glowing outline (blazeLinks) + both fists burning
+  //  (flame cones up off the hands), embers off the body, a warm light that is easy to spot from far (user: "ร่างหมัดเรืองไฟเห็นชัด")
+  if((p.pff|0)>0&&o.pyroOn){
+    if(p.id===NET.myId)pyFistAim(p,pz,now);
+    pyFistWand(o,false);   // fists only: the wand goes away in fist form (user 2026-12-09: punches looked like wand hits)
+    if(!o.pfF){o.pfF=[0,1].map(()=>{const t=makeFireTail({speed:4.4,heat:0.16});t.rotation.x=Math.PI/2;o.g.add(t);return t;});}
+    [o.armL,o.armR].forEach((P,i)=>{const t=o.pfF[i];_ev.set(0,-0.6,0);P.localToWorld(_ev);o.g.worldToLocal(_ev);t.position.copy(_ev);t.visible=true;t.scale.set(0.2,0.2,0.8*(1+0.18*Math.sin(now/65+i*2)));
+      _ev.set(0,-0.66,0);P.localToWorld(_ev);const q=simOf(_ev);flame(q.x+rnd(-3,3),q.y+rnd(-3,3),q.h-0.1,{vx:-(o.svx||0)*0.3,vy:-(o.svz||0)*0.3,vh:rnd(1.5,2.8),life:rnd(0.2,0.3),size:rnd(5,7),g:-1.5});
+      if(Math.random()<0.4)PARTS.push({x:q.x,y:q.y,h:q.h,vx:rnd(-30,30),vy:rnd(-30,30),vh:rnd(0.5,2),life:0.35,max:0.35,col:'#ffd27a',size:1.4,g:-0.5});});
+    if(Math.random()<0.6){const sd=[1,-1,0][Math.random()*3|0];_ev.set(sd*rnd(0.15,0.28),rnd(0.8,1.7),rnd(-0.15,0.2));o.b.localToWorld(_ev);const q=simOf(_ev);
+      flame(q.x,q.y,q.h-0.1,{vx:-(o.svx||0)*0.3,vy:-(o.svz||0)*0.3,vh:rnd(1.2,2.4),life:rnd(0.18,0.26),size:rnd(3.5,5),g:-1.2,col:'#ffb070'});}
+    if(!o.pfGw){o.pfGw=new THREE.Sprite(glowMat('#ff6a1a',0.42));o.pfGw.material.userData.keep=true;o.pfGw.position.y=1.15;o.g.add(o.pfGw);}   // soft body glow (seen from far)
+    o.pfGw.visible=true;{const k=1+0.06*Math.sin(now/110);o.pfGw.scale.set(2.1*k,3*k,1);}
+    LREQ.push({x:tx(p.x),y:pz+1.3,z:tz(p.y),col:'#ff7a2a',int:2.6,dist:11});}
+  else{if(o.pfF)o.pfF.forEach(t=>t.visible=false);if(o.pfGw)o.pfGw.visible=false;if(o.pfWH)pyFistWand(o,true);if(p.id===NET.myId)pyFistAimHide();}
   // Inferno Colossus
   // ร่างจากไฟล์เอฟเฟกต์ (สตอรี่บอร์ด #14 แบบ B): bind.json "loop:colossus" เล่นตามตัวตลอดร่าง → ซ่อนเกราะ+หน้าไม้จากโค้ด
   const coN=p.co?fxLoopName('colossus'):null;
@@ -371,7 +418,7 @@ function blzOutline(o,on){
   for(const {m,c} of o.blzOut||[]){c.visible=on&&m.visible;c.position.copy(m.position);c.quaternion.copy(m.quaternion);c.scale.copy(m.scale);}
   if(on)blzOutlineMat.color.setRGB(1,.42+.12*Math.sin(performance.now()/90),.1);}
 function blazeLinks(o,p,pz,now,dt){
-  const on=!!((p.fm|0)&131072)&&p.al!==false;blzOutline(o,on);if(!on)return;
+  const on=!!((p.fm|0)&131072)&&p.al!==false;blzOutline(o,on||(p.pff|0)>0&&p.al!==false);if(!on)return;   // Flame Fist form glows the same way
   const V=VIEW.cur,R=(BLAZEF&&BLAZEF.v.r)||130,team=V&&MODES[V.mode]&&MODES[V.mode].team;
   const foes=V?[...(V.P||[]).filter(q=>q.id!==p.id&&q.al&&(!team||q.tm!==p.tm)),...(V.E||[])]:[];
   o.blzLT=(o.blzLT||0)-dt;const draw=o.blzLT<=0;if(draw)o.blzLT=.05;

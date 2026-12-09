@@ -27,7 +27,7 @@ const FLUNGE=defSpell(1,{id:'frostlunge',v:{dist:550,throwSp:1600,reach:0.3,slid
     h=Math.max(h,groundH(x,y,h)+0.35);const a=Math.atan2(y-p.y,x-p.x),d3=Math.hypot(x-p.x,y-p.y,(h-h0)*20);
     p.flg={ph:1,t:d3/V.throwSp+V.reach,a,tx:x,ty:y,th:h,hit:new Set(),vic,vT:d3/V.throwSp,el:0};p.d2on=0;p.d2f=0;p.ang=a;p.shieldOn=false;p.slideT=0;
     emit({k:'efx',z:'flgwind',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(a*100)/100,id:p.id});}});
-PATHS[0].def=['kindle','dragonfall','firedash','ignitionsnap'];if(SPELLS.blazeform)SPELLS.blazeform.retired=1;   // Blazeform out (user 2026-12-08, notes/pyro-tdm.md)
+PATHS[0].def=['kindle','flamefist','firedash','searinglance'];for(const id of ['blazeform','dragonfall','ignitionsnap'])if(SPELLS[id])SPELLS[id].retired=1;   // Blazeform out (user 2026-12-08) • Dragonfall out, Searing Lance in (2026-12-09) • Snap out, Flame Fist in (2026-12-09 round 2: mid + close range)
 PATHS[1].def=['frostforge','frostlunge','permafrost','glacierwall'];if(SPELLS.glacierrend)SPELLS.glacierrend.retired=1;if(SPELLS.cryoshell)SPELLS.cryoshell.retired=1;   // Cryo Shell out: Frost = 4 skills (user 2026-12-08)   // Glacier Wall replaces Glacier Rend (user 2026-12-08)
 function glDir(p,maxP){const i=p.inp||{},dx=(i.ax??p.x)-p.x,dy=(i.ay??p.y)-p.y,dist=Math.hypot(dx,dy);
   const a=!p.bot&&dist>0.01?Math.atan2(dy,dx):p.ang,pt=maxP&&!p.bot&&dist>0.01&&Number.isFinite(i.ah)?clamp(Math.atan2((i.ah-(p.z+1.2))*20,dist),-maxP,maxP):0;
@@ -37,11 +37,11 @@ function glStart(p,k){const d=glDir(p,k===2?PERMA.v.pitch:0);
   emit({k:'efx',z:'glon',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n:k,id:p.id});}
 function glEnd(p,why){const S=p.gl;if(!S)return;p.gl=null;p.dash=0;p.dashSp=0;p.d2h=0;if(S.k===1)p.fdLast=G.time;
   emit({k:'efx',z:'gloff',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n:S.k,id:p.id});}
-// Fire Dash fire trail (user 2026-12-08, notes/pyro-tdm.md): short segments on the floor for FDTR.t s; enemies crossing get +1 Burning
-//  (no damage, max once per FDTR.cd s per enemy across all segments) • host G.fpaths (js/06 updateFirePaths) • view efx fdtr (js/36 PFTR)
+// Fire Dash fire trail (user 2026-12-08, notes/pyro-tdm.md): short segments on the floor for FDTR.t s • look only since 2026-12-09
+//  (no damage, no burning: user round 2) • view efx fdtr (js/36 PFTR)
 const FDTR={every:0.12,t:2,w:30,cd:1};
 function fdTrail(p,dt){const S=p.gl;S.tr=(S.tr||0)-dt;if(S.tr>0&&S.tx!=null)return;S.tr=FDTR.every;
-  if(S.tx!=null&&Math.hypot(p.x-S.tx,p.y-S.ty)>4){const ph=groundH(p.x,p.y,p.z);(G.fpaths||(G.fpaths=[])).push({h:ph,x0:S.tx,y0:S.ty,x1:p.x,y1:p.y,t:FDTR.t,tt:0.5,owner:p.id,team:p.team,on:new Map(),w:FDTR.w,nd:1});
+  if(S.tx!=null&&Math.hypot(p.x-S.tx,p.y-S.ty)>4){const ph=groundH(p.x,p.y,p.z);
     emit({k:'efx',z:'fdtr',x:Math.round(S.tx),y:Math.round(S.ty),x2:Math.round(p.x),y2:Math.round(p.y),h:Math.round(ph*10)/10,t:FDTR.t});}
   S.tx=p.x;S.ty=p.y;}
 // every tick, before the move (js/11 hostStep)

@@ -333,7 +333,9 @@ function slotKey(s){const m={Q:'q',E:'e',R:'r',F:'f',Shift:'dash',X:'ult',B:'bro
 function mySlots(me){
   const k=getKit(me.id),sp=k.ids.map(i=>SPELL_LIST[i]),P=PATHS[k.path],ult=SPELL_LIST[k.ult],nb=VIEW.cur&&NOBROOM.has(VIEW.cur.mode)&&!devBroomOk();
   const L=SLOTS.filter(s=>!(nb&&s[3]===-3)).map(s0=>{const s=[slotKey(s0[0]),...s0.slice(1)];return (s[3]>=1&&s[3]<=4?[s[0],{id:sp[s[3]-1].id,c:P.col},sp[s[3]-1].n,s[3]]:s[3]===-2?[s[0],{id:ult.id,c:P.col},ult.n,-2]:s[3]===0?[s[0],{id:'b_'+P.id+(P.id==='frost'&&me.fr&&me.fr[0]===0?'_m':''),c:P.col},PBASIC[k.path].n,0]:s[3]===-1&&hasIco('sh_'+P.id)?[s[0],{id:'sh_'+P.id,c:P.col},s[2],-1]:s[3]===5&&hasIco('dsh_'+P.id)?[s[0],{id:'dsh_'+P.id,c:P.col},s[2],5]:s);});
-  if(P.id==='pyro')for(let i=0;i<L.length;i++)if(L[i][3]===-1)L[i]=[L[i][0],'🔥','คลื่นไฟ',-1];   // right click = fire wave (js/06 pyroWave)
+  if(P.id==='pyro'){for(let i=L.length-1;i>=0;i--)if(L[i][3]===-1)L.splice(i,1);   // right click = nothing (fire fan removed 2026-12-09)
+    if((me.pff|0)>0)for(const s of L){const id=s[1]&&s[1].id;   // Flame Fist form (js/06): punch / punched Kindle / back to normal / dash punch
+      if(s[3]===0)s[2]='ต่อย';else if(id==='kindle')s[2]='Kindle หมัด';else if(id==='flamefist')s[2]='กลับร่าง';else if(id==='searinglance'){s[1]={id:'ignitionsnap',c:P.col};s[2]='พุ่งต่อย';}}}
   // สายดิน: ช่อง BA ชาร์จ (กดค้างคลิกซ้าย) ต่อจากช่องยิง • Tectonic รอบหนีบได้ = ไอคอนบีบกำแพง
   if(P.id==='earth'){   // hold-to-slam hint removed (Stand gone)
     if(me.ea&&me.ea[8])for(const s of L)if(s[1]&&s[1].id==='tectoniccrush')s[1]={id:'tectoniccrush_sq',c:'#ffc27a'};
@@ -350,7 +352,6 @@ function slotState(me,v,ci){
   const st={ratio:0,txt:'',ready:true,hl:false,dim:false};
   const locked=v&&v.mode==='br'&&BR_LOCK[ci]&&!(me.ul||'').split(',').includes(BR_LOCK[ci]);
   if(ci>=0){st.ratio=me.cd[ci]/me.cm[ci];if(me.cd[ci]>0){st.ready=false;st.txt=me.cd[ci]<1?me.cd[ci].toFixed(1):String(Math.ceil(me.cd[ci]));}}
-  else if(ci===-1&&getKit(me.id).path===0){const c=me.pf||0;if(c>0){st.ready=false;st.ratio=c/PYV.waveCd;st.txt=c<1?c.toFixed(1):String(Math.ceil(c));}}   // Pyro fire wave cooldown (snapshot pf)
   else if(ci===-1){st.ready=me.se>5;const U=me.lt?.[14];if(U&&U[0]>1&&U[12]){st.ready=false;st.dim=true;}}   // Radiance X guard used up: icon dark
   else if(ci===-3){st.ready=true;st.hl=!!me.fl;}
   else if(ci===-4){const A=me.ea||[],c=eSmooth('cb',A[10]|0);   // BA ชาร์จสายดิน: ชาร์จอยู่ = เรือง • คูลดาวน์ 6 วิ (ค่าปัดขึ้นจาก snapshot → นับถอยเองให้ลื่น)
@@ -359,6 +360,8 @@ function slotState(me,v,ci){
   const flyOk=v&&(v.mode==='quid'||v.mode==='race');
   if(me.fl&&ci!==-3&&!flyOk){st.dim=true;st.txt=st.txt||'🚫';}
   if(ci>=1&&ci<=4&&me.fr&&me.fr[0]===1){const S=SPELL_LIST[getKit(me.id).ids[ci-1]];if(S&&S.melee){st.ratio=1;st.txt='🔒';st.ready=false;st.hl=false;}}
+  // Flame Fist form (js/06): skill 2 = back to normal (ready, glowing) • number = fist form time left
+  if(ci>=1&&ci<=4&&(me.pff|0)>0){const S=SPELL_LIST[getKit(me.id).ids[ci-1]];if(S&&S.id==='flamefist'){st.ready=true;st.hl=true;st.ratio=0;st.txt=String(Math.ceil(me.pff/10));}}
   // Tectonic Crush: กำแพงตั้งอยู่ กดซ้ำหนีบได้ → ช่องใช้ได้ + ไอคอนส้ม + เส้นบางรอบขอบ = เวลาที่ยังหนีบได้ (= คูลดาวน์ที่เหลือ)
   if(ci>=1&&ci<=4&&me.ea&&me.ea[8]&&!st.dim){const S=SPELL_LIST[getKit(me.id).ids[ci-1]];if(S&&S.id==='tectoniccrush'){st.ready=true;st.hl=false;st.ratio=0;st.txt='';st.bar=me.cd[ci]/me.cm[ci];}}
   // สายดิน Stand แตก: สกิลที่ต้องมี Stand (Stonebreaker / Tectonic Crush) ล็อคจนกว่า Stand กลับ

@@ -16,7 +16,7 @@ const shieldAllowed=p=>!SHIELD_OFF||p.pathIdx===1;   // shields are off except F
 // ไอคอนคาถา: จาก game-icons.net (CC BY 3.0, เครดิตใน "คู่มือ" และ icons/CREDITS.md) ไฟล์อยู่ที่ icons/<id>.svg (Service Worker เก็บไว้เล่นออฟไลน์)
 // เพิ่มไอคอนใหม่ = วางไฟล์ icons/<id>.svg (สีขาวล้วน) แล้วเพิ่ม id ใน ICONS • ICOALIAS = ใช้ไอคอนเดิมซ้ำ
 const ICONS=new Set(['frostlunge','glacierwall','dsh_nature','orbshot','overload','stormaura','lshield','aimmode','verdantdraw','thornrush','leafveil','timberlance','stonemark','stonebarrage','rocksurf','rampart','prismlance','radiantsovereign','thunderflash','healingtide','p_light','b_light','sh_light','dsh_light','crystalbond','crystalguard','shardvolley','empowerlight','sanctumcrystal','sunsiphon','veiledshard','p_darkness','b_darkness','sh_darkness','dsh_darkness','dk_mark','dk_chase','dk_waltz','dk_drain','dk_veil','dk_ult','w_featherwing','w_downburst','w_plume','w_sonic','w_tailwind','w_slipstream','p_water','b_water','sh_water','dsh_water','riptide','tidecaller','aquacage','abyssalbeam','moonwater','dragondeep','p_wind','b_wind','sh_wind','dsh_wind','aegisgale','windrift','vortexbind','voidspheres','featherwing','eyeofheaven','p_earth','b_earth','sh_earth','dsh_earth','cb_earth','tectoniccrush_sq','stonebreaker','mudswamp','tectoniccrush','dustburst','terraauger','wrath','b_frost','b_frost_m','b_hex','b_nature','b_pyro','b_storm','b_summon','blazeform','blinddust','bloom','colossus','cryoshell','darkness','dragonbreath','dsh_frost','dsh_pyro','dsh_storm','firesprite','frostaura','frostforge','glacierrend','godlightning','hexmark','ignitionsnap','kindle','legion','mirrorlegion','p_frost','p_hex','p_nature','p_pyro','p_storm','p_summon','permafrost','poisondart','railgun','ringofembers','sh_frost','sh_pyro','sh_storm','silencecurse','soulburst','soulsiphon','speedsiphon','spiritwolf','sporecloud','staticfield','stonegolem','stormorbs','terror','thornburst','thunderline','triplestrike','vinelash','wispheal','worldtree']);
-const ICOALIAS={frostforge:'glacierrend',darkmark:'dk_mark',darkchase:'dk_chase',darkwaltz:'dk_waltz',darkward:'dk_drain',darkveil:'dk_veil',darkrift:'dk_ult',featherwing:'w_featherwing',aegisgale:'w_downburst',windrift:'w_plume',eyeofheaven:'w_sonic',voidspheres:'w_tailwind',vortexbind:'w_slipstream',dragonfall:'dragonbreath',stormdome:'staticfield'};   // Dragonfall ใช้ไอคอนมังกรเดิม • ลูกสายฟ้าโดมใช้ไอคอนโดมสายฟ้า
+const ICOALIAS={flamefist:'blazeform',frostforge:'glacierrend',darkmark:'dk_mark',darkchase:'dk_chase',darkwaltz:'dk_waltz',darkward:'dk_drain',darkveil:'dk_veil',darkrift:'dk_ult',featherwing:'w_featherwing',aegisgale:'w_downburst',windrift:'w_plume',eyeofheaven:'w_sonic',voidspheres:'w_tailwind',vortexbind:'w_slipstream',dragonfall:'dragonbreath',searinglance:'prismlance',stormdome:'staticfield'};   // Dragonfall ใช้ไอคอนมังกรเดิม • ลูกสายฟ้าโดมใช้ไอคอนโดมสายฟ้า
 const hasIco=id=>ICONS.has(ICOALIAS[id]||id);
 // URL เต็ม: ค่านี้ไปอยู่ใน CSS var(--u) ซึ่งเบราว์เซอร์จะอ่าน url() เทียบกับไฟล์ css/game.css ถ้าเป็นที่อยู่แบบสั้น
 const ICOBASE=new URL('icons/',location.href).href;
@@ -33,7 +33,7 @@ function icoTint(id,col,size){
 }
 function icoHTML(id,col,sz){return `<span class="ico" style="--u:url('${icoURL(id)}');--c:${col};width:${sz}px;height:${sz}px"></span>`;}
 const PATHS=[
-  {id:'pyro',n:'สายไฟ',ic:'🔥',col:'#ff6a2a',d:'สะสม Burning (สูงสุด 6 ชั้น) แล้วดีดนิ้วระเบิด — ไม่ว่องไว เน้นระเบิดดาเมจ',combo:'ประกายไฟ/ลูกไฟ/Kindle/Dragonfall/Blazeform ใส่ Burning (สูงสุด 6 ชั้น เผา 0.3/วิ/ชั้น นาน 6 วิ) → Ignition Snap ระเบิดทุกคนที่ติดไฟ ชั้นละ 15 • ทำดาเมจ = ได้ Heat (ดาเมจ/เดินเร็วขึ้น) • Blazeform +15% ทุกดาเมจ'},
+  {id:'pyro',n:'สายไฟ',ic:'🔥',col:'#ff6a2a',d:'สู้ได้ 2 ระยะ: ร่างปกติยิงไฟระยะกลาง แล้วเข้าร่างหมัดไฟไปบู๊ระยะใกล้ — เสี่ยงกว่าแต่แลกกับคิลและตำแหน่ง',combo:'ร่างปกติ: ลูกไฟ / Kindle / หอกเพลิง โดนแล้วติดไฟ 3 วิ วิละ 2 (ไม่มีชั้น โดนซ้ำ = นับเวลาใหม่) • Flame Fist → ร่างหมัดไฟ 10 วิ โดนตีเบาลง 25%: ต่อย 8 / 8 / ต่อยลงพื้น 16 • พุ่งต่อย 20 + ไฟพัดข้างหลัง 12 • ฆ่าได้ = คูลดาวน์ร่างลด 5 วิ'},
   {id:'frost',n:'สายน้ำแข็ง',ic:'❄️',col:'#8fe0ff',d:'นักดาบน้ำแข็ง สลับประชิด/ไกลด้วย V — ดาเมจหลักจากดาบ ไกลไว้ติดสลอว์ เน้นคลุกวงใน ทนทาน ดาเมจต่อเนื่อง',combo:'ยิงปกติสะสมสลอว์ (สูงสุด 30%) → Permafrost/Frostbite Aura ซ้อนสลอว์ได้ถึง 80% → ฟันคอมโบจังหวะ 3 ฮีลตัวเอง • Frostforge อัปเกรดอาวุธ • Glacier Rend สร้างทางน้ำแข็ง/ภูเขาน้ำแข็งแล้วกระโดดฟาดลงมา'},
   {id:'storm',n:'สายสายฟ้า',ic:'⚡',col:'#ffe27a',d:'นักสู้ว่องไวแบบ Tracer — ลำสายฟ้าระยะประชิด Dash 3 ชาร์จทะลุศัตรู เก็บ Lightning stack (สูงสุด 5) ไปจ่ายสกิล',combo:'Dash ทะลุศัตรูเก็บสแต็กและเปิด BA เสริม • เส้นสายฟ้าเก็บสแต็ก • ใช้สแต็กยิงคลื่น วางโดม หรือเข้าใกล้เพื่อระเบิด Thunderbomb • ส่ง Lightning Mark ให้เพื่อนที่กำลังเข้าปะทะ'},
   // off:1 = ซ่อนไว้ก่อน (ผู้ใช้ 2026-10-21 "remove nature curse and summon for now") — โค้ดยังอยู่ เอากลับได้โดยลบ off:1
@@ -125,10 +125,11 @@ function frostSlow(t){
   if(t.fslUltT>0)s=MIRROR.v.slow;
   return Math.min(Math.max(80,MIRROR.v.slow),s);
 }
-function moveMul(t){if(t.mlCast>0)return 0;let m=1;const fs=frostSlow(t);if(fs>0)m*=1-fs/100;if(t.chl>0)m*=1-0.1*t.chl;if(t.slowT>0)m*=t.slowF;if(t.soAim)m*=stormOrbMove(t);if(t.soAura)m*=SAURA.v.run;if(t.nkCh||t.nkLV>0||t.nkTL)m*=nkMove(t);if(t.haste>0)m*=t.hasteF;if(t.blaze>0)m*=BLAZEF.v.spdUp;if(t.fheat>0)m*=pyroHeatSpd(t);if(t.wtlT>0)m*=W_VO.tlUp;if(t.lgFiring&&t.pathIdx===LIGHTP)m*=LTV.baMove;if(t.lgEmp>G.time&&t.pathIdx===LIGHTP)m*=LT_EM.spd;if(t.lgSip)m*=LT_SC.move;return Math.max(t.wbsT>0?0.08:0.25,m)*(t.natureSlow>G.time?2/3:1)*(t.devSpd||1);}
-// Burning (สายไฟ): สูงสุด BRN_MAX ชั้น • เผา 0.3/วิ/ชั้น (แค่ดาเมจเสริม) • ไม่โดนเพิ่ม 6 วิ แล้วลดทีละ 1 ชั้นทุก 1 วิ (เนิร์ฟ 2026-10-27: เดิม 2/วิ, 10 วิ)
-const BRN_MAX=6;
-function addBurn(t,n,src){if(t.dead)return;const was=t.brn|0;t.brn=Math.min(BRN_MAX,was+n);t.brnT=6;t.brnSrc=src;if(!(t.brnTick>0))t.brnTick=0.5;if(t.brn>was)emit({k:'efx',z:'brn',x:t.x,y:t.y,h:cH(t)+0.8,n:t.brn});}
+function moveMul(t){if(t.mlCast>0||t.pfW>0)return 0;let m=1;const fs=frostSlow(t);if(fs>0)m*=1-fs/100;if(t.chl>0)m*=1-0.1*t.chl;if(t.slowT>0)m*=t.slowF;if(t.soAim)m*=stormOrbMove(t);if(t.soAura)m*=SAURA.v.run;if(t.nkCh||t.nkLV>0||t.nkTL)m*=nkMove(t);if(t.haste>0)m*=t.hasteF;if(t.blaze>0)m*=BLAZEF.v.spdUp;if(t.fheat>0)m*=pyroHeatSpd(t);if(t.wtlT>0)m*=W_VO.tlUp;if(t.lgFiring&&t.pathIdx===LIGHTP)m*=LTV.baMove;if(t.lgEmp>G.time&&t.pathIdx===LIGHTP)m*=LT_EM.spd;if(t.lgSip)m*=LT_SC.move;return Math.max(t.wbsT>0?0.08:0.25,m)*(t.natureSlow>G.time?2/3:1)*(t.devSpd||1);}
+// Burning (user 2026-12-09, no stacks): a hit sets the foe burning for BRN.t s at BRN.dps/s (ticks every 0.5 s);
+//  another hit restarts the time but never makes it stronger. t.brn = 1 while burning (kept as a number for old readers)
+const BRN={t:3,dps:2},BRN_MAX=1;
+function addBurn(t,n,src){if(t.dead||!(n>0))return;const was=t.brn|0;t.brn=1;t.brnN=Math.round(BRN.t/0.5);t.brnSrc=src;if(!(t.brnTick>0))t.brnTick=0.5;if(!was)emit({k:'efx',z:'brn',x:t.x,y:t.y,h:cH(t)+0.8,n:1});}
 // Extreme Burning (อัลติสายไฟ): เผา 8/วิ นาน 5 วิ (รวม 40)
 function addOnFire(t,d,ev,src){if(t.dead)return;t.onF=Math.max(t.onF||0,d);t.onFEv=ev;t.onFTk=ev;t.onFSrc=src;addBurn(t,1,src);}
 function addXBurn(t,src){t.xb=5;t.xbTick=0.5;t.xbSrc=src;}
@@ -145,7 +146,7 @@ function healT(t,amt,src){
 }
 function tickStatus(t,dt){
   if(t.naturePoison||t.natureWrap)natureStatus(t);
-  if(t.brn>0){t.brnTick-=dt;if(t.brnTick<=0){t.brnTick=0.5;damage(t,0.15*t.brn*(t.brnX>G.time?PYV.ampX:1),t.brnSrc,'burn');}t.brnT-=dt;if(t.brnT<=0&&t.brn>0){t.brn--;t.brnT=1;}}
+  if(t.brn>0){t.brnTick-=dt;if(t.brnTick<=0){t.brnTick+=0.5;damage(t,BRN.dps*0.5,t.brnSrc,'burn');if(--t.brnN<=0){t.brn=0;t.brnN=0;}}}   // a refresh never resets the tick clock (fast re-hits still burn)
   if(t.onF>0){t.onF-=dt;t.onFTk-=dt;if(t.onFTk<=0&&t.onF>0){t.onFTk=t.onFEv||1.5;addBurn(t,1,t.onFSrc);}}   // On Fire (อัลติไฟ): ดับไม่ได้
   if(t.xb>0){t.xb-=dt;t.xbTick-=dt;if(t.xbTick<=0){t.xbTick=0.5;damage(t,4,t.xbSrc,'burn');}}
   if(t.blaze>0)t.blaze-=dt;
@@ -166,7 +167,7 @@ function tickStatus(t,dt){
   if((t.isE||t.isM)&&t.root>0)t.root-=dt;
   if(t.ward){t.ward.t-=dt;if(t.ward.t<=0)t.ward=null;}
 }
-function clearStatus(t){for(const k of ['wbsT','slowT','shk','frz','sil','chl','chlT','frzImm','chlImm','rootImm','ccT','ccN','haste','ovc','burn','psn','psnT','fear','bld','mrk','heat','heatT','flare','frostA','wallCd','brn','brnT','brnX','xb','onF','novaT','mlCast','blaze','kindle','kindleT','hover','fsl','fslT','fslBigT','fslR','fslA','fslP','fslUltT','slip','ripT','ffT','cryo','auraT','mirror','xhp','slideT','grT','breath','dfall','snapT','colos','dchg','mudT','sbk'])t[k]=0;t.dchgOn=false;t.ward=null;t.dr=null;}
+function clearStatus(t){for(const k of ['wbsT','slowT','shk','frz','sil','chl','chlT','frzImm','chlImm','rootImm','ccT','ccN','haste','ovc','burn','psn','psnT','fear','bld','mrk','heat','heatT','flare','frostA','wallCd','brn','brnT','brnN','brnX','xb','onF','novaT','mlCast','blaze','kindle','kindleT','hover','fsl','fslT','fslBigT','fslR','fslA','fslP','fslUltT','slip','ripT','ffT','cryo','auraT','mirror','xhp','slideT','grT','breath','dfall','snapT','colos','dchg','mudT','sbk'])t[k]=0;t.dchgOn=false;t.ward=null;t.dr=null;}
 function fxMask(t){return (t.stun>0?1:0)|(t.burn>0?2:0)|((t.chl>0||t.slowT>0||frostSlow(t)>0)?4:0)|(t.frz>0?8:0)|(t.shk>0?(16|(t.shkGod?FX_SHOCK_CYAN:0)):0)|(t.root>0?32:0)|(t.sil>0?64:0)|(t.ward?128:0)|(t.haste>0?256:0)|(t.ovc>0?512:0)|(t.psn>0||t.naturePoison?1024:0)|(t.fear>0?2048:0)|(t.bld>0?4096:0)|(t.mrk>0?8192:0)|(t.dr?16384:0)|((t.heat>0||t.brn>0)?32768:0)|((t.flare>0||t.kindle>0)?65536:0)|(t.blaze>0?131072:0)|(t.xb>0?262144:0)|(t.mudT>0||t.mudD>0?524288:0)|(t.onF>0?FX_ONFIRE:0);}
 
 // ---------- วัตถุในสนามที่คาถาสร้าง: โซน / ฟ้าผ่าหน่วงเวลา / กำแพง / ช่องร่ายต่อเนื่อง ----------
@@ -263,9 +264,9 @@ function takePoison(t){const n=t.psn|0;t.psn=0;t.psnT=0;return n;}
 
 // ---------- ความสามารถพื้นฐาน (คลิกซ้าย) ของแต่ละสาย: สะสมสถานะตั้งต้นให้เองทุกๆ N ครั้งที่ยิงโดน ----------
 const PBASIC=[
-  {id:'b_pyro',type:'spark',n:'ยิงพัด / คลื่นไฟ',d:'คลิกซ้าย = ยิงไฟ 3 ลูกเป็นรูปพัด ลูกละ 4 ดาเมจ (โดนครบ 12) ทุก 0.45 วิ ระยะ ~15 ม. (กดค้าง = ยิงรัว) โดนรวม 3 ลูก = +1 Burning (ลูกไฟเลี้ยวเข้าหาศัตรูนิดหน่อยถ้าเล็งใกล้ตัว) • คลิกขวา = โบกคลื่นไฟเป็นพัดตรงหน้า ~6 ม. 10 ดาเมจ +1 Burning คนที่โดนไฟลุกแรง (เผา x2) 3 วิ คูลดาวน์ 5 วิ',
+  {id:'b_pyro',type:'spark',n:'ลูกไฟ',d:'คลิกซ้าย = ยิงลูกไฟ 8 ดาเมจ ทุก 0.3 วิ ระยะ ~20 ม. (กดค้าง = ยิงรัว) โดนแล้วติดไฟ 3 วิ (วิละ 2) (เล็งใกล้ตัวศัตรู ~2.5 ม. ลูกไฟเลี้ยวเข้าหา • ศัตรูเดินอยู่: เล็งดักหน้าคร่าว ๆ ก็โดน เล็งที่ตัว = เดินหลบได้) • ร่างหมัดไฟ (Flame Fist): คลิกซ้าย = ต่อย 8 / 8 แล้วหมัดที่ 3 ต่อยลงพื้น วง 3 ม. 16 ดาเมจ • คลิกขวา = ไม่มี',
     dsd:'พุ่ง (Shift): กดค้างชาร์จ (สูงสุด 4 วิ ห้ามขยับ ยิ่งชาร์จยิ่งย่อตัวต่ำ) ปล่อย = ระเบิดดันตัวพุ่ง 150-1100 อมตะระหว่างพุ่ง คูลดาวน์ 3 วิ',
-    hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');if((t.spkN=(t.spkN|0)+1)>=PYV.sparkN){t.spkN=0;addBurn(t,1,pr.owner);}},
+    hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');addBurn(t,1,pr.owner);},   // every hit burns (user 2026-12-09)
     tick:pyroBasic,dash:pyroDash,noShield:()=>true},   // no shield (user 2026-11-30)
   {id:'b_frost',type:'icicle',n:'ดาบน้ำแข็ง / แท่งน้ำแข็ง',d:'กด V สลับโหมด • ประชิด: ดาบน้ำแข็งคอมโบ 15/15/20 ระยะ ~120 จังหวะ 3 ฮีล 20 ต่อศัตรูที่โดน • คลิกขวาค้าง = ยกดาบกัน 70% ด้านหน้า กันได้ 33 ดาเมจ (1/3 การ์ด) = ดาบเรืองแสง ตีครั้งถัดไปเป็นจังหวะ 3 ทันที (คลื่นดาบใหญ่ + ฮีล) เดินได้ระหว่างฟัน • ไกล: แท่งน้ำแข็ง 7 ดาเมจ ทุก 0.3 วิ ระยะ ~700 ช้าลง +10% (สูงสุด 30%) • อยู่สูงกว่า ~4 เมตร + ฟัน = กระโดดฟาดลงพื้น 30',
     shd:'การ์ดดาบ (คลิกขวาค้าง): ยกดาบขวางหน้า กันครึ่งวงหน้า ลดดาเมจ 60% เข้าการ์ด (รับได้ 100) เดินช้า ฟันได้ • เดิม: โล่อัศวินน้ำแข็ง: กันเฉพาะด้านหน้า 120° ยกได้นานกว่าปกติ 2 เท่า ฟันดาบระหว่างยกโล่ได้ (ช้าลง) • Parry = ฟันครั้งต่อไปใน 1.5 วิ เป็นจังหวะ 3 ทันที',dsd:'ไถลน้ำแข็ง (Shift) 5 วิ เร็ว +80% (ลื่น หยุดทันทีไม่ได้) ทิ้งทางน้ำแข็ง 4 วิ: ศัตรูเดินทับช้า +10% และลื่น เราเดินทับเร็ว +20% • คูลดาวน์ 6 วิหลังไถลจบ',
