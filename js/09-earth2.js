@@ -82,11 +82,33 @@ function rspBoom(pr){if(pr.life>0){damageEnv(pr.x,pr.y,50,6*ERV.env,pr.owner,'ro
   emit({k:'efx',z:'rshit',x:Math.round(pr.x),y:Math.round(pr.y),h:Math.round(pr.h*10)/10,a:Math.round(Math.atan2(pr.vy,pr.vx)*100)/100,n:pr.hitP?1:0,id:pr.owner});}}
 function rspSnap(p){const R=p.rsp;return R?[R.ph,Math.round(R.t*100),Math.round(R.ax),Math.round(R.ay),Math.round(R.ah*10),Math.round(R.ox),Math.round(R.oy),Math.round(R.a*100),rspMask(R),Math.round(R.oz*10),R.fi|0,R.pq.map(q=>q<0?q:Math.round(q*100))]:undefined;}
 // every tick (js/09-glide glTick)
-function earth2Tick(p,dt){rrRegen(p,dt);if(p.rsp)rspTick(p,dt);}
+function earth2Tick(p,dt){rrRegen(p,dt);if(p.rsp)rspTick(p,dt);if(p.ebs)ebsTick(p,dt);}
 
-// ---------- kit: Stone Barrage • Rock Ride • Rock Surf + 1 empty slot ----------
-// Stone Mark + Rock Spikes out (user 2026-12-10: Earth damage = steady BA, no burst; both to be redesigned). Code kept dormant.
-SPELLS.mudswamp.retired=1;SPELLS.rampart.retired=1;SPELLS.stonemark.retired=1;SPELLS.rockspikes.retired=1;
-// placeholder for the 4th slot until the new skills are designed: does nothing (appended last so other SPELL_LIST indexes stay)
-defSpell(EARTH,{id:'eslot',v:{},role:'utility',n:'(ว่าง)',ic:'·',cd:1,d:'ช่องว่าง: สกิลใหม่ของสายดินกำลังออกแบบ',cast(){return false;}});
-PATHS[EARTH].def=['stonebarrage','rockride','rocksurf','eslot'];
+// ---------- kit (user 2026-12-10): Stone Barrage (BA buff) • Terra Isle • Rock Ride • Boulder Shove ----------
+// Earth = steady BA damage, no burst. Stone Mark + Rock Spikes + Rock Surf out (code kept dormant).
+SPELLS.mudswamp.retired=1;SPELLS.rampart.retired=1;SPELLS.stonemark.retired=1;SPELLS.rockspikes.retired=1;SPELLS.rocksurf.retired=1;
+// old placeholder slot (kept so SPELL_LIST indexes stay; new spells are appended after it)
+defSpell(EARTH,{id:'eslot',v:{},role:'utility',n:'(ว่าง)',ic:'·',cd:1,d:'ช่องว่าง',cast(){return false;},retired:1});
+// Terra Isle back as it was (js/09-earth.js ISLE, dormant since 2026-12-04): floating stone isle, rises while stood on
+defSpell(EARTH,ISLE);
+// Boulder Shove (user 2026-12-10): 3 rocks leave the ring, fly into the right hand and fuse into one big rock (`gather` s), then a
+// one-hand push throws it (`rel` s). First enemy hit: `dmg` + push back (no ragdoll). Needs `need` rocks (not during reload);
+// costs them during the Stone Barrage buff too. Range `range` px (40 m).
+const EBS=defSpell(EARTH,{id:'bouldershove',v:{need:3,gather:0.42,rel:0.62,end:1.05,spd:1500,range:800,r:30,dmg:20,push:450},
+  vn:{need:'ใช้หิน (ก้อน)',gather:'หินรวมเป็นก้อน (วิ)',rel:'ปล่อยหิน (วิ)',spd:'ความเร็วหิน',range:'ระยะ',r:'ขนาดชน',dmg:'ดาเมจ',push:'แรงผลัก'},
+  role:'control',n:'Boulder Shove',ic:'🪨',cd:10,d:'ใช้หิน 3 ก้อนจากวง รวมเป็นก้อนใหญ่ในมือ แล้วผลักออกไปด้วยมือเดียว ระยะ 40 ม. • โดนคนแรก 20 ดาเมจ + ผลักถอย (ไม่ปลิว) • หินไม่ถึง 3 ก้อน = ใช้ไม่ได้',
+  cast(p,S){if(p.ebs||p.esurf||p.erRl>0||p.erRlAt||p.erSeq||(p.erk||0)<S.v.need)return false;
+    p.erk-=S.v.need;p.erkShot=G.time;p.ebs={t:0,fired:0};
+    emit({k:'efx',z:'ebgather',x:Math.round(p.x),y:Math.round(p.y),h:p.z,n:S.v.need,d:S.v.gather,id:p.id});}});
+Object.assign(PDEF,{eboulder:{spd:EBS.v.spd,r:EBS.v.r,dmg:EBS.v.dmg,life:EBS.v.range/EBS.v.spd,col:'#c9a36a'}});
+function ebsTick(p,dt){const B=p.ebs,V=EBS.v;if(!p.alive||p.downed||p.stun>0||p.frz>0||p.rgT>0){p.ebs=null;if(p.erk<1)earthRockUsed(p,0);return;}
+  B.t+=dt;
+  if(!B.fired&&B.t>=V.rel){B.fired=1;const pr=shoot(p,'eboulder',{sp:'eboulderb',hand:1,quiet:1,noImpact:1});
+    if(pr)emit({k:'efx',z:'ebthrow',x:Math.round(pr.x),y:Math.round(pr.y),h:Math.round(pr.h*10)/10,a:Math.round(Math.atan2(pr.vy,pr.vx)*100)/100,id:p.id});}
+  if(B.t>=V.end){p.ebs=null;if(p.erk<1)earthRockUsed(p,0);}}
+SPELLS.eboulderb={hit(pr,t){if(pr.ebHit)return;pr.ebHit=1;damage(t,pr.dmg,pr.owner,'proj',true);const sp=Math.hypot(pr.vx,pr.vy)||1;
+  knock(t,t.x-pr.vx/sp*40,t.y-pr.vy/sp*40,EBS.v.push);}};   // push along the flight line
+// projectile ended (hit / wall / ground / range): rock bursts
+function ebsBoom(pr){emit({k:'efx',z:'ebhit',x:Math.round(pr.x),y:Math.round(pr.y),h:Math.round(pr.h*10)/10,a:Math.round(Math.atan2(pr.vy,pr.vx)*100)/100,n:pr.ebHit?1:0,id:pr.owner});
+  if(pr.life>0)damageEnv(pr.x,pr.y,40,4*ERV.env,pr.owner,'rock',Math.max(0.3,pr.h));}
+PATHS[EARTH].def=['stonebarrage','terraisle','rockride','bouldershove'];

@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — Earth new kit: no right click, reload takes 4.5 s; Stone Barrage is now a 6 s basic-attack buff (ring refills at once, never runs out, spins faster, each click throws 3 rocks quickly); Terra Isle is back; new Boulder Shove (3 rocks fuse into a big rock pushed out with one hand, 20 damage and a push back); Rock Surf removed.
 - 2026-12-09 (test branch) — Storm: Lightning Shield is gone; Storm Aura cast with the orb held now spins the orb fast around you, hits 15 per pulse (was 10) and gives 35% damage reduction for the aura plus 1.5 s. Storm has 4 skills (Orb Shot, Overload, Storm Aura, Aim Mode), no ult.
 - 2026-12-09 (test branch) — Frostfang: ice cover now placed in clear groups along the lanes, the ridge feet and the ridge tops instead of scattered pieces.
 - 2026-12-09 (test branch) — Frostfang: dark rocks replaced by ice crystal clusters.

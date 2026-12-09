@@ -62,7 +62,7 @@ function earth2Efx(ev){const x=ev.x,y=ev.y,H=ev.h||0,mine=ev.id===NET.myId,me=my
     default:return false;}
   return true;}
 // ---------- per-player view ----------
-function earth2View(o,p,dt,now){rrPose(o,p,p.gl&&p.gl[0]===3?p.gl:null,dt,now);rspView(o,p,dt,now);}
+function earth2View(o,p,dt,now){rrPose(o,p,p.gl&&p.gl[0]===3?p.gl:null,dt,now);rspView(o,p,dt,now);ebHandView(o,p,dt);ebBuffView(o,p);}
 // ----- Rock Ride -----
 const RRV={yaw:0.5,gap:11};
 function rrBoard(S){if(S.board)return S.board;if(!ETEX.surfM){ETEX.surfM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.9,metalness:0});ETEX.surfM.userData.keep=true;}
@@ -168,3 +168,54 @@ function rspView(o,p,dt,now){const R=p.rk&&p.al?p.rk:null;let V=o.rsV;if(!R){if(
 // flying spike (type erspike): same rock spike as the standing one, tip toward +Z (the projectile group looks along its velocity)
 function rspProjMesh(o){const m=new THREE.Mesh(rspGeo(2),rspMat());m.rotation.x=Math.PI/2;m.scale.set(E2S.rad,E2S.len,E2S.rad);m.position.z=-E2S.len/2;m.castShadow=true;
   const g=new THREE.Group();g.add(m);o.g.add(g);o.fileModel=g;o.halo.material=glowMat(ECOL.dust,0.4);}
+
+// =====================================================================
+//  Earth kit v3 views (user 2026-12-10): Stone Barrage buff • Boulder Shove (host js/09-earth2 EBS)
+// =====================================================================
+// boulder = 3 ring rocks fused into one lumpy rock (same look as the ring rocks), fs 0 = apart .. 1 = fused
+const EBV={geo:null,mat:null,off:[[0.16,0.05,0.02,0.36],[-0.13,0.1,-0.06,0.31],[0.0,-0.15,0.07,0.33]],hand:0.28,sc:0.9,st:new Map()};
+function ebMats(){if(!EBV.geo){EBV.geo=new THREE.IcosahedronGeometry(1,0);EBV.mat=new THREE.MeshStandardMaterial({color:'#b89a72',roughness:0.95,flatShading:true,emissive:'#3a2a16',emissiveIntensity:0.3});EBV.mat.userData.keep=true;}}
+function ebBoulder(){ebMats();const g=new THREE.Group();g.userData.parts=EBV.off.map(([x,y,z,r],i)=>{const m=new THREE.Mesh(EBV.geo,EBV.mat);m.castShadow=true;m.scale.setScalar(r);m.rotation.set(i*1.3,i*0.7,i*2.1);g.add(m);return m;});return g;}
+function ebFuse(g,fs){EBV.off.forEach(([x,y,z],i)=>{const k=1+2.6*(1-fs);g.userData.parts[i].position.set(x*k,y*k,z*k);});}
+// flying boulder (type eboulder): fused, spins forward
+function ebProjMesh(o){const b=ebBoulder();ebFuse(b,1);b.scale.setScalar(EBV.sc);const g=new THREE.Group();g.add(b);o.g.add(g);o.fileModel=g;o.ebB=b;o.halo.material=glowMat(ECOL.dust,0.35);}
+function ebProjTick(o){o.halo.visible=o.core.visible=o.inner.visible=o.tail.visible=false;   // default glow parts read as a white block at this size
+  if(o.ebB)o.ebB.rotation.x=performance.now()*0.014;}
+// buff cast: arms cross at the chest while crouching, then flare out and down (power up) — rocks refill at once
+CANIM.ebuff={d:0.75,st:0,nc:1,k:[[0.25,-1.2,0.7,0.05,0.06,-1.2,-0.7,0,-0.12,'s'],[0.5,-0.35,-0.85,0,-0.08,-0.35,0.85,0,-0.03,'o'],[0.75,-0.38,-0.8,0,-0.06,-0.38,0.8,0,-0.03,'s'],[1,-0.45,-0.3,0,0.02,-0.45,0.3,0,0,'s']],
+  j:[[0.25,0.55,0.55,0.6,-0.35,-0.35,0.16,-0.16],[0.5,0.2,0.2,0.4,0,0,0.2,-0.2],[0.75,0.2,0.2,0.4,0,0,0.2,-0.2],[1,0.1,0.1,0.4,0,0,0.08,-0.08]]};
+SKANIM.stonebarrage='ebuff';
+// Boulder Shove (d = host EBS.v.end 1.05 s): gather (0-.4) right palm out front, left hand reaches back to call the ring rocks ->
+// rocks fuse in the right hand, arm draws it in -> cock back to the shoulder, shoulders turned away, crouch (.5) -> at host rel .62 s
+// (u .59) the right palm drives it straight out, front leg steps and braces, body unwinds, left arm swings back -> overshoot -> hold -> settle
+CANIM.bouldershove={d:1.05,st:0,nc:1,k:[[0.12,-1.1,-0.25,0.2,0,-2.1,0.6,0.02,-0.06,'s'],[0.36,-1.2,0.1,0.25,0.02,-1.5,0.5,0.02,-0.08,'s'],[0.5,-1.3,-0.45,0.6,-0.08,-1.3,0.3,0.04,-0.12,'o'],
+  [0.59,-1.65,0.06,-0.4,0.16,-0.3,0.8,-0.03,-0.16,'i'],[0.66,-1.7,0.09,-0.48,0.19,-0.28,0.82,-0.04,-0.17,'o'],[0.82,-1.63,0.06,-0.4,0.16,-0.32,0.78,-0.03,-0.16,'s'],[1,-0.45,-0.3,0,0.02,-0.45,0.3,0,0,'s']],
+  j:[[0.12,0.25,0.25,0.6,0,0,0.12,-0.12],[0.36,0.3,0.3,0.7,0.05,-0.05,0.12,-0.12],[0.5,0.4,0.3,1.0,0.15,-0.1,0.1,-0.1],[0.59,0.75,0.3,0.6,-0.85,0.35,0.12,-0.12],[0.82,0.78,0.3,0.6,-0.88,0.36,0.12,-0.12],[1,0.1,0.1,0.4,0,0,0.08,-0.08]]};
+SKANIM.bouldershove='bouldershove';
+// boulder in the hand: appears as the 3 rocks arrive (gather .3 s), fuses, rumbles, leaves on ebthrow
+const _ebv=new THREE.Vector3();
+function ebHandView(o,p,dt){const S=EBV.st.get(p.id);if(!S)return;S.t+=dt;
+  if(!S.g){S.g=ebBoulder();S.g.visible=false;scene.add(S.g);}
+  const hb=o.fileModel&&stBone(o,'hand_R'),done=S.thrown||S.t>EBS.v.end||!p.al;
+  if(done||!hb){scene.remove(S.g);EBV.st.delete(p.id);return;}
+  hb.getWorldPosition(_ebv);const u=clamp((S.t-0.22)/(EBS.v.gather-0.22),0,1),fs=u*u*(3-2*u),j=S.t<EBS.v.rel&&u>=1?0.012:0;
+  S.g.visible=S.t>0.2;ebFuse(S.g,fs);S.g.scale.setScalar(EBV.sc*(0.55+0.45*fs));S.g.position.set(_ebv.x+rnd(-j,j),_ebv.y+EBV.hand*0.2+rnd(-j,j),_ebv.z+rnd(-j,j));
+  S.g.rotation.set(S.t*(6-5*fs),S.t*(4-3*fs),0);
+  if(S.t>0.2&&Math.random()<0.5){const P=simOf(_ebv);burst(P.x,P.y,Math.random()<0.4?'#ffd27a':ECOL.dust,1,40,0.3,1.4,{h:P.h-GY(P.x,P.y),vh:[-0.3,0.6],g:0});}
+  if(!S.fx&&fs>=1){S.fx=1;const P=simOf(_ebv),h=P.h-GY(P.x,P.y);burst(P.x,P.y,'#ffe2a0',8,120,0.25,1.6,{h,vh:[-1,1.5],g:0});burst(P.x,P.y,ECOL.dust,6,90,0.4,2.2,{h,vh:[-0.5,1],g:1,smoke:true});}}
+// Stone Barrage buff: ring spins harder + gold sparks off the ring while it lasts (ring speed in js/47-earth-view earthRockRing)
+function ebBuffView(o,p){if(!p.eb||!o.eRing||Math.random()>0.35)return;o.eRing.g.getWorldPosition(_ebv);const P=simOf(_ebv),a=rnd(0,6.283);
+  burst(P.x+Math.cos(a)*14,P.y+Math.sin(a)*14,Math.random()<0.5?'#ffd27a':'#e8c98a',1,50,0.3,1.3,{h:P.h-GY(P.x,P.y)+rnd(-0.6,0.6),vh:[-0.3,0.8],g:0});}
+function ebEfx(ev){const x=ev.x,y=ev.y,H=ev.h||0,mine=ev.id===NET.myId,me=myPos(),d=me?Math.hypot(x-me.x,y-me.y):0,near=d<1000;
+  switch(ev.z){
+    case 'ebufon':ring(x,y,'#b8925e',38,0.3,H+0.1);burst(x,y,ECOL.dust,8,150,0.45,2,{h:H+0.2,vh:[1,3],g:4});eChunks(x,y,H+0.3,8,160,7,0.14);   // no big bright rings (white-out)
+      for(let i=0;i<8;i++){const a=i/8*6.283;burst(x+Math.cos(a)*16,y+Math.sin(a)*16,'#ffd27a',1,60,0.35,1.1,{h:H+1.5,vh:[0.5,1.5],g:0});}
+      dfCracks(x,y,0.06,45,'#a98a62',0.5);if(near)snd('buff',{x,y,vol:0.6});if(mine)shake(0.15);break;
+    case 'ebgather':eRockToHand(ev,'hand_R',ev.n||3,0.3);EBV.st.set(ev.id,{t:0});if(near)snd('whoosh',{x,y,vol:0.45});break;
+    case 'ebthrow':{const S=EBV.st.get(ev.id);if(S)S.thrown=1;const a=ev.a||0;burst(x,y,ECOL.dust,6,200,0.3,1.3,{h:H,vh:[-0.5,1.2],g:1});burst(x+Math.cos(a)*10,y+Math.sin(a)*10,'#ffe2a0',5,240,0.15,0.8,{h:H,vh:[-0.5,0.5],g:0});
+      if(near){snd('whoosh',{x,y,vol:0.7});snd('break',{x,y,vol:0.35});}if(mine){shake(0.18);screenKick(0.4);}break;}
+    case 'ebhit':{const body=!!ev.n;burst(x,y,ECOL.dust,22,260,0.6,3.4,{h:H,vh:[0.5,3],g:5,smoke:true});eChunks(x,y,H,12,260,7,0.22);ring(x,y,'#d9bf8a',60,0.3,Math.max(0.1,H-0.8));
+      if(body){ring(x,y,'#ffffff',80,0.14,Math.max(0.1,H));burst(x,y,'#ffe9b8',10,420,0.22,1.4,{h:H,vh:[1,3],g:3,hit:1});hitStop(mine?0.06:0.03);}
+      if(near)snd('boom',{x,y,vol:body?0.7:0.5});if(d<500)shake(body?0.28:0.18);break;}
+    default:return false;}
+  return true;}

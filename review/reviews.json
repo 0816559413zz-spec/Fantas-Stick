@@ -1,5 +1,5 @@
 {
- "next": 253,
+ "next": 254,
  "items": [
   {
    "id": 247,
@@ -5221,6 +5221,20 @@
    "status": "wait",
    "updated": "2026-12-09T21:00:00",
    "cat": "skill"
+  },
+  {
+   "id": 253,
+   "title": "Earth ชุดใหม่: บัฟ Stone Barrage / Terra Isle กลับมา / Boulder Shove / รีโหลด 4.5 วิ",
+   "text": "สายดิน = ดาเมจ BA ต่อเนื่อง ไม่มี burst ไม่ถึก • BA: ตัดคลิกขวา หินหมดวงรีโหลด 4.5 วิ หินค่อยๆ ลอยขึ้น • Stone Barrage = บัฟ 6 วิ คูลดาวน์ 12: หินเต็มวงทันที ไม่หมด วงหมุนแรงขึ้น คลิก/ค้าง = ปาหิน 3 ก้อนทีละก้อนเร็ว กระจายนิด ทุก 1.2 วิ • Terra Isle กลับมาแบบเดิม • Boulder Shove: ใช้หิน 3 ก้อน (ไม่ถึง 3 = ล็อก, ช่วงบัฟก็เสีย) รวมเป็นก้อนใหญ่ในมือ ผลักออกมือเดียว 40 ม. 20 ดาเมจ + ผลักถอย ~3.9 ม. ไม่ปลิว คูลดาวน์ 10 (ผมตั้งเอง) • Rock Surf ตัดออก",
+   "kind": "Skill",
+   "who": "Earth",
+   "status": "wait",
+   "created": "2026-12-10T23:00:00",
+   "updated": "2026-12-10T23:00:00",
+   "imgs": [],
+   "links": [],
+   "feedback": "",
+   "reply": "คลิป review-vids/2026-12-10/ek3_shove_side.mp4, ek3_shove_q34.mp4, ek3_shove_game.mp4, ek3_buff_game.mp4, ek3_reload_side.mp4, ek3_isle_game.mp4 (ความเร็วจริง) • ในเกม: เลือก Earth"
   }
  ]
 }
