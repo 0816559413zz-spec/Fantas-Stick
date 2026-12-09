@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — Storm: Aim Mode laser helps aim onto your parked orb; the orb marker on screen is now small and plain (thin corners, seconds and distance only).
 - 2026-12-10 (test branch) — Storm: Orb Shot no longer gets stuck when its cooldown is ready; from high ground the orb can be shot down to the floor below; Aim Mode is now hold to aim, release to fire; the orb you shot shows a light beam and a screen marker (arrow on the edge when off screen) with seconds left and distance.
 - 2026-12-10 (test branch) — Earth new kit: no right click, reload takes 4.5 s; Stone Barrage is now a 6 s basic-attack buff (ring refills at once, never runs out, spins faster, each click throws 3 rocks quickly); Terra Isle is back; new Boulder Shove (3 rocks fuse into a big rock pushed out with one hand, 20 damage and a push back); Rock Surf removed.
 - 2026-12-09 (test branch) — Storm: Lightning Shield is gone; Storm Aura cast with the orb held now spins the orb fast around you, hits 15 per pulse (was 10) and gives 35% damage reduction for the aura plus 1.5 s. Storm has 4 skills (Orb Shot, Overload, Storm Aura, Aim Mode), no ult.

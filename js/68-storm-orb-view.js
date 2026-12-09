@@ -597,16 +597,21 @@ function soBeaconView(V,S,mine,dt,t){const out=S[0]===2||S[0]===3;if(!V.bc){if(!
   C.B.position.set(V.pos.x,gy+hgt/2,V.pos.z);for(const b of C.beam){b.scale.y=hgt;b.material.opacity=.42*k;}
   const r=1.3+.12*Math.sin(t*5);C.ring.position.set(V.pos.x,gy,V.pos.z);C.ring.scale.set(r,r,1);C.ring.material.opacity=.75*k;
   C.xr.position.copy(V.pos);C.xr.material.opacity=.38*k;}
-// HUD: where my orb is (on screen: ring + seconds + metres; off screen: arrow on the edge)
+// HUD: where my orb is, minimal (user 2026-12-10: no emoji, little text). On screen = 4 thin corner ticks + "8  22m"; off screen = small edge chevron + distance.
+// While aiming (Aim Mode) and the assist would lock onto the orb, the ticks close in and turn bright.
 const _soHv=new THREE.Vector3();
 function soHudMarker(me){const S=me&&me.al&&!me.dn&&me.so;if(!S||(S[0]!==2&&S[0]!==3))return;
   const V=SO_ALL.get(me.id)?.o?.soV,P=V&&V.has?V.pos:soW(S[1],S[2],S[3]);_soHv.copy(P).project(cam);
   let sx=_soHv.x,sy=_soHv.y;const behind=_soHv.z>1;if(behind){sx=-sx;sy=-sy;}
-  const X=(sx+1)/2*SW,Y=(1-sy)/2*SH,M=46,inside=!behind&&X>M&&X<SW-M&&Y>M&&Y<SH-M,d=Math.round(Math.hypot(S[1]-me.x,S[2]-me.y)/20),sec=S[0]===3?Math.ceil(S[4]/10):0,now=performance.now();
-  const col='#5fe6ff',lbl='⚡ '+(sec?sec+' วิ • ':'')+d+' ม.',pill=(x,y)=>{cx.font='700 15px Kanit,sans-serif';const w=cx.measureText(lbl).width+16;cx.shadowBlur=0;cx.fillStyle='rgba(6,16,30,.78)';cx.beginPath();cx.roundRect(x-w/2,y-14,w,22,11);cx.fill();cx.strokeStyle='rgba(95,230,255,.7)';cx.lineWidth=1.5;cx.stroke();cx.fillStyle='#bff6ff';cx.textAlign='center';cx.fillText(lbl,x,y+3);};
-  cx.save();cx.lineWidth=2.5;cx.strokeStyle=col;cx.fillStyle=col;cx.shadowColor='rgba(40,200,255,.9)';cx.shadowBlur=10;
-  if(inside){const r=20+3*Math.sin(now/160);cx.lineWidth=3.5;cx.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;cx.moveTo(X+Math.cos(a-.42)*r,Y+Math.sin(a-.42)*r);cx.arc(X,Y,r,a-.42,a+.42);}cx.stroke();pill(X,Y-r-16);}
-  else{const cx0=SW/2,cy0=SH/2,dx=X-cx0,dy=Y-cy0,k=Math.min((SW/2-M)/Math.abs(dx||1e-6),(SH/2-M)/Math.abs(dy||1e-6)),ex=cx0+dx*k,ey=cy0+dy*k,a=Math.atan2(dy,dx);
-    const pu=1+.12*Math.sin(now/140);cx.translate(ex,ey);cx.rotate(a);cx.scale(pu,pu);cx.beginPath();cx.moveTo(26,0);cx.lineTo(-12,-18);cx.lineTo(-4,0);cx.lineTo(-12,18);cx.closePath();cx.fill();cx.scale(1/pu,1/pu);cx.rotate(-a);
-    pill(-Math.cos(a)*62,-Math.sin(a)*34+2);}
+  const X=(sx+1)/2*SW,Y=(1-sy)/2*SH,M=40,inside=!behind&&X>M&&X<SW-M&&Y>M&&Y<SH-M,D=Math.hypot(S[1]-me.x,S[2]-me.y),d=Math.round(D/20),sec=S[0]===3?Math.ceil(S[4]/10):0;
+  let lock=0;if(S[0]===3&&S[5]>0&&S[5]<1000&&Number.isFinite(INPUT.ax)){const ai=Math.atan2(INPUT.ay-me.y,INPUT.ax-me.x),an=Math.atan2(S[2]-me.y,S[1]-me.x),da=Math.abs(Math.atan2(Math.sin(an-ai),Math.cos(an-ai)));
+    lock=D<=AIMM.v.range&&da<=Math.max(AIMM.v.assist,Math.atan2(AIMM.v.assistW,D))?1:0;}
+  const txt=(sec?sec+'   ':'')+d+'m';
+  cx.save();cx.lineCap='round';cx.shadowColor='rgba(0,0,0,.6)';cx.shadowBlur=3;cx.font='500 12px Kanit,sans-serif';cx.textAlign='center';
+  if(inside){const r=lock?11:16,k=5;cx.strokeStyle=lock?'#ffffff':'rgba(150,235,255,.85)';cx.lineWidth=lock?2:1.5;cx.beginPath();
+    for(const [ux,uy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){cx.moveTo(X+ux*r,Y+uy*(r-k));cx.lineTo(X+ux*r,Y+uy*r);cx.lineTo(X+ux*(r-k),Y+uy*r);}cx.stroke();
+    cx.fillStyle='rgba(225,245,255,.9)';cx.fillText(txt,X,Y+r+15);}
+  else{const c0=SW/2,c1=SH/2,dx=X-c0,dy=Y-c1,k=Math.min((SW/2-M)/Math.abs(dx||1e-6),(SH/2-M)/Math.abs(dy||1e-6)),ex=c0+dx*k,ey=c1+dy*k,a=Math.atan2(dy,dx);
+    cx.strokeStyle='rgba(150,235,255,.9)';cx.lineWidth=2;cx.beginPath();cx.moveTo(ex-Math.cos(a-.6)*9,ey-Math.sin(a-.6)*9);cx.lineTo(ex,ey);cx.lineTo(ex-Math.cos(a+.6)*9,ey-Math.sin(a+.6)*9);cx.stroke();
+    cx.fillStyle='rgba(225,245,255,.9)';cx.fillText(d+'m',ex-Math.cos(a)*24,ey-Math.sin(a)*24+4);}
   cx.restore();}

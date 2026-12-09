@@ -155,16 +155,21 @@ const LSHLD=defSpell(2,{id:'lshield',v:{time:3,dr:.4,r:200},vn:{time:'นาน 
 function soShieldIn(p){const S=p.soSh;if(!S||S.t<=0)return false;if(!S.z)return true;const so=p.so;return !!so&&Math.hypot(p.x-so.x,p.y-so.y)<=LSHLD.v.r;}
 function stormOrbDR(t){return t.soSh&&soShieldIn(t)?1-(t.soSh.dr??LSHLD.v.dr):1;}   // called from damage() (js/12)
 // 5. Aim Mode: 3 s window, zoom, orb behind the right shoulder, walk 30% slower, ONE special laser (right click) — normal BA still works
-const AIMM=defSpell(2,{id:'aimmode',v:{time:3,slow:.7,range:1200,dmg:25,w:26,splashR:120,splash:15,relayWait:.3,relayR:200,relayDmg:40,orbHit:46},
-  vn:{time:'นาน (วิ)',slow:'ความเร็วเดิน (เท่า)',range:'ระยะเลเซอร์',dmg:'ดาเมจเลเซอร์',w:'ความกว้างเลเซอร์',splashR:'รัศมีกระจาย',splash:'ดาเมจกระจาย',relayWait:'Relay • รอ (วิ)',relayR:'Relay • รัศมี',relayDmg:'Relay • ดาเมจ',orbHit:'Relay • ระยะโดนออร์บ'},
+const AIMM=defSpell(2,{id:'aimmode',v:{time:3,slow:.7,range:1200,dmg:25,w:26,splashR:120,splash:15,relayWait:.3,relayR:200,relayDmg:40,orbHit:46,assist:.16,assistW:60},
+  vn:{time:'นาน (วิ)',slow:'ความเร็วเดิน (เท่า)',range:'ระยะเลเซอร์',dmg:'ดาเมจเลเซอร์',w:'ความกว้างเลเซอร์',splashR:'รัศมีกระจาย',splash:'ดาเมจกระจาย',relayWait:'Relay • รอ (วิ)',relayR:'Relay • รัศมี',relayDmg:'Relay • ดาเมจ',orbHit:'Relay • ระยะโดนออร์บ',assist:'ช่วยเล็งออร์บ (เรเดียน)',assistW:'ช่วยเล็งออร์บ (ระยะข้าง)'},
   role:'damage',n:'Aim Mode',ic:'🎯',cd:10,
   d:'กดค้าง = เล็ง (ซูม ออร์บไปอยู่หลังไหล่ขวา เดินช้า 30% นานสุด 3 วิ) • ปล่อยปุ่ม (หรือคลิกซ้าย) = เลเซอร์ยาว 1200 ครั้งเดียว 25 ดาเมจ + กระจายรอบจุดโดน r120 15 • ยิงโดนออร์บที่อยู่ข้างนอก = Relay Shot ระเบิด 40 r200 (ออร์บอยู่ที่เดิม) ',fx:'ค้างครบ 3 วิ = ยิงเอง',
   toggle(p){if(SORB_ON&&p.soAim&&!p.soAim.shot){soLaser(p);return true;}return false;},
   cast(p,S){const i=p.kitIds.indexOf('aimmode');p.soAim={t:S.v.time,shot:0,k:i>=0?'qerf'[i]:null,age:0};emit({k:'efx',z:'soaim',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),T:S.v.time,id:p.id});}});
 function stormOrbMove(t){return t.soAim&&t.soAim.t>0?AIMM.v.slow:1;}   // called from moveMul (js/03)
+// Aim Mode assist: the parked orb close to the aim line (angle ≤ assist, or ≤ assistW sideways; height within 3.5 m) = laser locks onto it
+function soAimLock(p,h,dh){const so=p.so,V=AIMM.v;if(!so||so.m!==3)return null;const dx=so.x-p.x,dy=so.y-p.y,D=Math.hypot(dx,dy);if(D<20||D>V.range)return null;
+  const an=Math.atan2(dy,dx),da=Math.abs(Math.atan2(Math.sin(an-p.ang),Math.cos(an-p.ang)));if(da>Math.max(V.assist,Math.atan2(V.assistW,D)))return null;
+  if(Math.abs(h+dh*D-so.h)>3.5)return null;if(bldRay(p.x,p.y,h,so.x,so.y,so.h))return null;return {a:an,dh:(so.h-h)/D};}
 function soLaser(p){const V=AIMM.v,A=p.soAim;if(!A||A.shot)return;A.shot=1;A.t=Math.min(A.t,.25);
-  const h=(p.z||0)+1.55,a=p.ang,c=Math.cos(a),sn=Math.sin(a),ax=p.inp&&Number.isFinite(p.inp.ax)?p.inp.ax:p.x+c*300,ay=p.inp&&Number.isFinite(p.inp.ay)?p.inp.ay:p.y+sn*300;
-  const dh=(soAimH(p,h)-h)/Math.max(60,Math.hypot(ax-p.x,ay-p.y));
+  const h=(p.z||0)+1.55;let a=p.ang,c=Math.cos(a),sn=Math.sin(a);const ax=p.inp&&Number.isFinite(p.inp.ax)?p.inp.ax:p.x+c*300,ay=p.inp&&Number.isFinite(p.inp.ay)?p.inp.ay:p.y+sn*300;
+  let dh=(soAimH(p,h,40)-h)/Math.max(60,Math.hypot(ax-p.x,ay-p.y));
+  {const L=soAimLock(p,h,dh);if(L){a=L.a;c=Math.cos(a);sn=Math.sin(a);dh=L.dh;}}   // aim assist onto the parked orb (user 2026-12-10)
   let len=windBlockLen(p.team,p.x,p.y,a,V.range,h);const w=bldRay(p.x,p.y,h,p.x+c*len,p.y+sn*len,h+dh*len);if(w)len*=w.t;
   for(let d=20;d<=len;d+=20){const gh=groundH(p.x+c*d,p.y+sn*d,h+dh*d);if(h+dh*d<gh){len=d;break;}}
   // the parked orb on the line (before anything else) = Relay Shot
