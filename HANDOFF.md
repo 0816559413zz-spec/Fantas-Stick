@@ -20,6 +20,7 @@
 
 ## Latest notes (newest first)
 
+- 2026-12-10 **Rock Spikes round 3 (branch only).** Thicker (view rad 1.25, side spikes .5, wall r 24: bases touch). Throw `CANIM.rockspikes_2` v2: one-hand thrust, front leg braces, lean ≤ .18 (user rule: no near-falling lean, one hand unless asked).
 - 2026-12-10 **Rock Spikes bigger (branch only).** User: looked lower than the player. Measured: player 2.1 m, spikes were 3.3 m but read small 5 m ahead. Now len 4.5, rad .85, gap 2 m, fwd 5.5 m, wall r 17, proj r 18.
 - 2026-12-10 **Earth Rock Spikes v2 (branch only, protocol change: bump PREFIX at merge).** 3 m spikes fixed at the cast spot (`p.rsp.ox/oy/a/oz`), solid `G.eso` kind `rspk` (r 13, 80 HP, blocks enemy shots + walking, filtered out of `earthSnapW`), made after `RSP_UP` .44 s; a shot-down spike is not thrown. Snapshot `rk` +[baseX, baseY, a*100, mask, baseZ*10]. View: crack race (small `eSpike`s), big burst, new `rspGeo`/`rspMat` (vertex-colour bands, faceted) + 2 side spikes per base.
 - 2026-12-10 **Frost swing gaps (branch only).** 1->2 `swingCd` .52, 2->3 new `swing2Cd` .58, after 3rd `swing3Cd` 1.2.

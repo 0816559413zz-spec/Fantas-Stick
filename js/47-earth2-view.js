@@ -8,16 +8,17 @@
 Object.assign(PCOL,{erspike:'#c9a36a'});
 const _ob=x=>{x=clamp(x,0,1);return 1+2.70158*Math.pow(x-1,3)+1.70158*Math.pow(x-1,2);};   // ease out back
 const E2={a:new THREE.Vector3(),b:new THREE.Vector3(),c:new THREE.Vector3(),q:new THREE.Quaternion(),up:new THREE.Vector3(0,1,0)};
-const E2S={len:4.5,rad:0.85,turn:0.32,delay:0.24,race:0.2,pop:0.16};   // spike size (m) • turn = RSP.v.turn • delay = stomp contact in the cast animation • race = crack runs out to the spot (RSP.v.race) • pop = burst-up time   // spike size (m) • turn time must match RSP.v.turn • delay = stomp contact in the cast animation
+const E2S={len:4.5,rad:1.25,turn:0.32,delay:0.24,race:0.2,pop:0.16};   // spike size (m) • turn = RSP.v.turn • delay = stomp contact in the cast animation • race = crack runs out to the spot (RSP.v.race) • pop = burst-up time   // spike size (m) • turn time must match RSP.v.turn • delay = stomp contact in the cast animation
 // ---------- animations ----------
 // Rock Spikes cast: knee lifts (arms swing down-back), stomp (arms drive down, crouch) at u 0.32 = spikes erupt, then both hands lift high as the spikes stand, hold, settle
 CANIM.rockspikes={d:1.05,st:0,nc:1,k:[[0.14,0.5,-0.4,0.1,0.1,0.5,0.4,0,-0.04,'s'],[0.26,0.62,-0.45,0.14,-0.06,0.62,0.45,0,-0.02,'s'],[0.33,-0.45,-0.2,-0.05,0.3,-0.45,0.2,0,-0.2,'i'],[0.4,-0.4,-0.2,0,0.28,-0.4,0.2,0,-0.2,'s'],[0.62,-2.75,-0.5,0,-0.12,-2.75,0.5,0,0.03,'o'],[0.8,-2.6,-0.45,0,-0.1,-2.6,0.45,0,0.02,'s'],[1,-0.45,-0.3,0,0.02,-0.45,0.3,0,0,'s']],
   j:[[0.14,1.2,0.35,0.5,-0.9,0.05,0.12,-0.12],[0.26,2.0,0.4,0.5,-1.6,0.08,0.1,-0.1],[0.33,0.7,1.1,0.5,-0.3,-0.35,0.16,-0.16],[0.42,0.7,1.1,0.5,-0.3,-0.35,0.16,-0.16],[0.62,0.3,0.3,0.4,0,0,0.12,-0.12],[1,0.1,0.1,0.4,0,0,0.08,-0.08]]};
 SKANIM.rockspikes='rockspikes';
-// Rock Spikes throw (2nd press): both hands pulled back to the right shoulder, body twisted away and crouched, then a whole-body push
-// at u 0.34 (= host turn 0.32 s / d 0.95): twist unwinds, lunge forward, arms thrust out and a little past, hold (hit-stop), slow settle
-CANIM.rockspikes_2={d:0.95,st:0,nc:1,k:[[0.1,-1.6,-0.1,0.5,-0.14,-1.5,0.7,0.05,-0.1,'o'],[0.24,-1.7,-0.15,0.62,-0.18,-1.6,0.75,0.07,-0.13,'s'],[0.34,-1.5,0.2,-0.5,0.5,-1.5,-0.2,-0.07,-0.2,'i'],[0.42,-1.7,0.22,-0.58,0.58,-1.7,-0.22,-0.08,-0.22,'o'],[0.6,-1.62,0.2,-0.54,0.52,-1.62,-0.2,-0.07,-0.2,'s'],[1,-0.45,-0.3,0,0.02,-0.45,0.3,0,0,'s']],
-  j:[[0.1,0.9,0.7,1.1,-0.3,0.2,0.2,-0.2],[0.24,1.1,0.8,1.2,-0.4,0.25,0.25,-0.25],[0.34,0.5,1.0,0.5,-1.0,0.2,0.2,-0.12],[0.6,0.55,1.0,0.5,-0.95,0.2,0.2,-0.12],[1,0.1,0.1,0.4,0,0,0.08,-0.08]]};
+// Rock Spikes throw v2 (user 2026-12-10: no near-falling lean, brace one leg forward, ONE hand thrusts): right hand cocks back to the
+// shoulder, body turned away, small crouch -> at u 0.34 (= host turn .32 s / d .95) the front leg steps out and braces (knee bent), the
+// right palm drives straight out, body unwinds with only a slight lean, left arm swings back for balance -> hold -> settle
+CANIM.rockspikes_2={d:0.95,st:0,nc:1,k:[[0.12,-1.25,-0.35,0.45,-0.06,-0.7,0.45,0.03,-0.05,'o'],[0.26,-1.35,-0.4,0.55,-0.08,-0.75,0.5,0.04,-0.08,'s'],[0.34,-1.62,0.05,-0.35,0.14,-0.35,0.75,-0.03,-0.16,'i'],[0.42,-1.68,0.08,-0.42,0.18,-0.3,0.8,-0.04,-0.17,'o'],[0.62,-1.62,0.06,-0.38,0.16,-0.32,0.78,-0.03,-0.16,'s'],[1,-0.45,-0.3,0,0.02,-0.45,0.3,0,0,'s']],
+  j:[[0.12,0.3,0.25,0.9,0.1,-0.05,0.1,-0.1],[0.26,0.4,0.3,1.0,0.15,-0.1,0.1,-0.1],[0.34,0.75,0.3,0.6,-0.85,0.35,0.12,-0.12],[0.42,0.8,0.3,0.6,-0.9,0.38,0.12,-0.12],[0.62,0.78,0.3,0.6,-0.88,0.36,0.12,-0.12],[1,0.1,0.1,0.4,0,0,0.08,-0.08]]};
 SKANIM.rockspikes_2='rockspikes_2';
 // ---------- events ----------
 function earth2Efx(ev){const x=ev.x,y=ev.y,H=ev.h||0,mine=ev.id===NET.myId,me=myPos(),near=!me||Math.hypot(x-me.x,y-me.y)<1000;
@@ -140,7 +141,7 @@ function rspView(o,p,dt,now){const R=p.rk&&p.al?p.rk:null;let V=o.rsV;if(!R){if(
     else S.g.rotation.set(sway+0.05*(i-1)*Math.sin(a),i*1.7,sway*0.7-0.05*(i-1)*Math.cos(a));   // outer spikes lean out a touch
     // 2 smaller spikes leaning out of the foot (stay in the ground when the big one lifts off)
     for(let k=0;k<2;k++){const q=S.side[k],sa=a+(k?1:-1)*(1.2+0.3*i)+Math.PI*(k?0.15:-0.15),sr=0.55,ua=clamp((age-0.05)/E2S.pop,0,1),dn=V.ph===1?1-_sm(u1/0.6):1,hh=(k?1.25:1.6)*_ob(ua)*dn;
-      q.visible=vis&&hh>0.01;q.scale.set(0.34,Math.max(0.001,hh),0.34);q.position.copy(eW(bx+Math.cos(sa)*sr*20,by+Math.sin(sa)*sr*20,gh-0.1));q.rotation.set(Math.cos(sa+1.57)*0.45,k*2,Math.sin(sa+1.57)*0.45);}
+      q.visible=vis&&hh>0.01;q.scale.set(0.5,Math.max(0.001,hh),0.34);q.position.copy(eW(bx+Math.cos(sa)*sr*20,by+Math.sin(sa)*sr*20,gh-0.1));q.rotation.set(Math.cos(sa+1.57)*0.45,k*2,Math.sin(sa+1.57)*0.45);}
     // rubble ring around the foot (crumbles when the spike lifts off)
     for(let k=0;k<3;k++){const m=V.shards[i*3+k],sa=a+k*2.1+i,sr=0.7+0.1*k,dn=V.ph===1?1-_sm(u1/0.5):1,ua=clamp((age-0.03)/0.12,0,1),hh=(0.35+0.1*k)*_ob(ua)*dn;
       m.visible=vis&&hh>0.01;m.scale.set(0.2,Math.max(0.001,hh),0.2);m.position.copy(eW(bx+Math.cos(sa)*sr*20,by+Math.sin(sa)*sr*20,gh-0.04));m.rotation.set(Math.cos(sa)*0.6,0,Math.sin(sa)*0.6);}}

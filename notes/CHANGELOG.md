@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — Earth: Rock Spikes thicker with no gaps; the throw is a one-hand push with a braced front leg.
 - 2026-12-10 (test branch) — Earth: Rock Spikes are now 4.5 m tall, about twice the player.
 - 2026-12-10 (test branch) — Earth: Rock Spikes are now 3 m stone spikes that work as a wall (block enemy shots, 80 HP each), with a crack racing out before they burst up and a new lighter rock look.
 - 2026-12-10 (test branch) — Frost: swing gaps retuned (0.52 s, 0.58 s before the 3rd, 1.2 s pause after it).
