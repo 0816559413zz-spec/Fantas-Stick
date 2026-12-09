@@ -20,6 +20,7 @@
 
 ## Latest notes (newest first)
 
+- 2026-12-10 **Rock Spikes round 9 WIP (branch only, NOT tested).** 5 spikes on a front arc (`RSP.v.n` 5, `arc` .5 rad, `rspBase` returns radial angle q, RSP_ORD [2,1,3,0,4], RSP_HK 5 values), dmg 20 each. `rshit`: impactFrame removed, replaced by floor speed lines + dust column + flashLight (+ white ring/sparks on body hit). Next: test probe with 5 presses (scratchpad rsp.js already set to 5), film, review entry, then ask user.
 - 2026-12-10 **Rock Spikes round 8 (branch only).** Bigger hit: `rshit` v2 (shards, double ring, ground spikes, shake); body hit (`pr.hitP` -> ev.n 1) adds hitStop .04-.07, impactFrame .3, screenKick, camDip for the thrower.
 - 2026-12-10 **Rock Spikes round 7 (branch only).** Wider: rad 1.45, gap 2.6 m, wall r 29. Turn to aim .5 s (`RSP.v.turn` = `E2S.turn`), throw anims d 1.2 (push at u .4).
 - 2026-12-10 **Rock Spikes round 6 (branch only).** Bigger: len 6.5, rad 1.15, gap 2.2 m, fwd 6 m, wall r 23. Throw anim per click `RSP_ANIM`: rockspikes_2 right palm / _3 left palm (left leg braces) / _4 right underhand scoop-fling.
