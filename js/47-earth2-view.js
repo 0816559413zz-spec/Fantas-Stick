@@ -8,7 +8,7 @@
 Object.assign(PCOL,{erspike:'#c9a36a'});
 const _ob=x=>{x=clamp(x,0,1);return 1+2.70158*Math.pow(x-1,3)+1.70158*Math.pow(x-1,2);};   // ease out back
 const E2={a:new THREE.Vector3(),b:new THREE.Vector3(),c:new THREE.Vector3(),q:new THREE.Quaternion(),up:new THREE.Vector3(0,1,0)};
-const E2S={len:3,rad:0.62,turn:0.32,delay:0.24,race:0.2,pop:0.16};   // spike size (m) • turn = RSP.v.turn • delay = stomp contact in the cast animation • race = crack runs out to the spot (RSP.v.race) • pop = burst-up time   // spike size (m) • turn time must match RSP.v.turn • delay = stomp contact in the cast animation
+const E2S={len:4.5,rad:0.85,turn:0.32,delay:0.24,race:0.2,pop:0.16};   // spike size (m) • turn = RSP.v.turn • delay = stomp contact in the cast animation • race = crack runs out to the spot (RSP.v.race) • pop = burst-up time   // spike size (m) • turn time must match RSP.v.turn • delay = stomp contact in the cast animation
 // ---------- animations ----------
 // Rock Spikes cast: knee lifts (arms swing down-back), stomp (arms drive down, crouch) at u 0.32 = spikes erupt, then both hands lift high as the spikes stand, hold, settle
 CANIM.rockspikes={d:1.05,st:0,nc:1,k:[[0.14,0.5,-0.4,0.1,0.1,0.5,0.4,0,-0.04,'s'],[0.26,0.62,-0.45,0.14,-0.06,0.62,0.45,0,-0.02,'s'],[0.33,-0.45,-0.2,-0.05,0.3,-0.45,0.2,0,-0.2,'i'],[0.4,-0.4,-0.2,0,0.28,-0.4,0.2,0,-0.2,'s'],[0.62,-2.75,-0.5,0,-0.12,-2.75,0.5,0,0.03,'o'],[0.8,-2.6,-0.45,0,-0.1,-2.6,0.45,0,0.02,'s'],[1,-0.45,-0.3,0,0.02,-0.45,0.3,0,0,'s']],

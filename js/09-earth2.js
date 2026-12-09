@@ -32,7 +32,7 @@ function rrRegen(p,dt){}   // (gauge removed 2026-12-08)
 function rrSnap(p){if(p.gl&&p.gl.k===3)return [3,0,Math.round(p.gl.t*10)];return undefined;}
 
 // ---------- Rock Spikes ----------
-const RSP=defSpell(EARTH,{id:'rockspikes',v:{n:3,gap:1.6,fwd:5,len:3,lift:0.9,turn:0.32,auto:4,spd:2200,r:16,dmg:30,life:0.55,hp:80,wr:13,race:0.2},
+const RSP=defSpell(EARTH,{id:'rockspikes',v:{n:3,gap:2,fwd:5.5,len:4.5,lift:0.9,turn:0.32,auto:4,spd:2200,r:18,dmg:30,life:0.55,hp:80,wr:17,race:0.2},
   vn:{n:'จำนวนหนาม',gap:'ห่างกัน (ม.)',fwd:'โผล่ห่างตัว (ม.)',len:'ความสูงหนาม (ม.)',lift:'ลอยขึ้นก่อนยิง (ม.)',turn:'หมุนเข้าหาเป้า (วิ)',auto:'ไม่กดซ้ำ ยิงเอง (วิ)',spd:'ความเร็วหนามพุ่ง',r:'ขนาดชน',dmg:'ดาเมจต่อดอก',life:'บินนาน (วิ)'},
   role:'damage',n:'Rock Spikes',ic:'🔺',cd:8,
   d:'กระทืบพื้น หนามหิน 3 ดอกโผล่ตรงหน้า ชี้ขึ้นฟ้า เรียงข้างกัน ตามทิศที่เล็ง • กดซ้ำ = หนามลอยขึ้น หมุนชี้ไปที่เป้าแล้วพุ่งเร็วมาก ดอกละ 30 ไม่ทำให้ปลิว/กระเด็น • ไม่กดซ้ำใน 4 วิ ยิงออกไปเอง',fx:'ดาเมจ 30 ต่อดอก • ไม่มี ragdoll',
