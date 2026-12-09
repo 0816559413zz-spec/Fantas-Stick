@@ -19,18 +19,13 @@ const f0=foes[1],aimAt=(x,y,h)=>{LK.ax=x;LK.ay=y;LK.ah=h;LK.gx=x;LK.gy=y;};
 const reset=()=>{for(const f of foes){f.hp=f.maxHp;f.brn=0;f.brnT=0;}for(const k in me.cd)me.cd[k]=0;me.pmCd=0;I.fire=0;I.sh=0;};
 const burns=()=>foes.map(f=>f.brn|0).join('/');
 const res={},PART=new URLSearchParams(location.search).get('part')||'123456',on=n=>PART.includes(String(n));
-// 1) spark aim help: 4 shots at a still foe with the crosshair ~2.2 m beside it (bends in), then 4 at a walking foe aimed ~1.5 m ahead
+// 1) tap spark x4
 if(on(1)){
-for(const f of foes)if(f!==f0){f.x+=(-s)*(f===foes[0]?-500:500);f.y+=c*(f===foes[0]?-500:500);}HL.step(2);   // others out of the way
-aimAt(f0.x+(-s)*44,f0.y+c*44,(f0.z||0)+1.2);
+aimAt(f0.x+(-s)*28,f0.y+c*28,(f0.z||0)+1.2);   // aim ~1.4 m beside the foe: the spark bends in (aim help)
 reset();HL.step(5);
-for(let k=0;k<4;k++){I.fire=1;HL.step(2);shot();I.fire=0;for(let i=0;i<9;i++){HL.step(2);shot();}}
-const hs=f0.hp,x0=f0.x,y0=f0.y,wv=195/60;let wd=1;
-for(let k=0;k<4;k++){for(let i=0;i<18;i++){f0.x+=(-s)*wv*wd;f0.y+=c*wv*wd;HL.step(1);if(i%3==0)shot();}
-  aimAt(f0.x+(-s)*30*wd,f0.y+c*30*wd,(f0.z||0)+1.2);I.fire=1;
-  for(let i=0;i<16;i++){f0.x+=(-s)*wv*wd;f0.y+=c*wv*wd;HL.step(1);I.fire=0;if(i%2)shot();}wd=-wd;}
+for(let k=0;k<4;k++){I.fire=1;HL.step(2);shot();I.fire=0;for(let i=0;i<5;i++){HL.step(2);shot();}}
 for(let i=0;i<8;i++){HL.step(2);shot();}
-res.spark={burn:burns(),hpStill:Math.round(hs),hp:Math.round(f0.hp)};
+res.spark={burn:burns(),hp:Math.round(f0.hp)};
 }
 // 2) (flame breath removed 2026-12-08)
 if(on(2)){

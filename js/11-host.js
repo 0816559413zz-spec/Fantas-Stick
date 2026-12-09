@@ -141,7 +141,7 @@ function hostStart(){
   SGPH=1;SGTR=0;SGLT=0;setMapVars(G.map);AREA=mapArea(G.map,G.mode);   // SGPH = เฟสบุกปราสาท (js/02-fcs) — เริ่มเฟส 1 ก่อนวางจุดเกิด
   PROPON=!PROP_OFF_MODES.includes(G.mode);BLDON=PROPON;
   Object.assign(G,{ph:'count',cdT:3,time:0,proj:[],en:[],feed:[],pid:0,eid:0,wave:0,round:1,rw:{},teamScore:[0,0],
-    timer:(G.mode==='ffa'||G.mode==='tdm')?480:G.mode==='quid'?360:0,result:null,banner:null,queue:[],slines:[],sorbs:[],fpaths:[],tcells:[],sballs:[],sdomes:[],waveMarks:new Map(),impWin:null,snitchBy:null,raceEnd:undefined});
+    timer:(G.mode==='ffa'||G.mode==='tdm')?480:G.mode==='quid'?360:0,result:null,banner:null,queue:[],slines:[],sorbs:[],fpaths:[],tcells:[],sballs:[],sdomes:[],pmets:[],waveMarks:new Map(),impWin:null,snitchBy:null,raceEnd:undefined});
   plist().forEach((p,i)=>{
     matchReset(p);Object.assign(p,freshStats());
     p.team=(G.mode==='coop'||G.mode==='train')?0:MD.team?p.lteam:10+i;
@@ -264,7 +264,6 @@ function cH(t){return t.natKind?natureHead(t):t.isE?(t.h||0)+EDEF[t.type].ch:t.i
 function vR(t){return t.isE?EDEF[t.type].vr:t.isM?1:1.15;}
 
 function updatePlayer(p,dt,acting){
-  if(dt>0){const ex=p.x-(p.epx??p.x),ey=p.y-(p.epy??p.y),ok=ex*ex+ey*ey<dt*dt*700*700;p.evx=ok?ex/dt:0;p.evy=ok?ey/dt:0;p.epx=p.x;p.epy=p.y;}   // ground velocity seen last tick (Pyro spark aim help, js/06); teleports read as 0
   p.airPose=0;
   const inp=p.inp||emptyInput();
   const pr={};

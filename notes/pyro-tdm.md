@@ -32,7 +32,6 @@ Status: answers below are the user's; lines marked *(proposal)* are Claude's sug
 - Dragonfall dive time by distance: near = quick, far = slower (0.22–0.65 s).
 
 - Spark aim help (user): bends slowly toward the spot a foe stood at the shot (walking away = miss, standing still = hit) only if the crosshair is close to it (~1.5 m at 10 m), in range and in sight; aim away = no help. Meteor: straight, faster (1400 u/s), +1 Burning (user).
-- Spark aim help round 2 (user: less aiming, not hard, not easy): catch zone ~2.5 m (was ~1 m at 10 m); a rough lead on a walking foe now hits (the spark bends to where it walks into); aiming at the body of a walker still misses at 10 m+; hitbox a bit bigger.
 - Meteor look (user, anime cel-fire reference; the molten-rock model was rejected): flat-colour fireball + flame bands, charge-in effect = fire lines / flecks / bands pulled in (like an electric charge-up, but fire). Files `fire/meteor_charge`, `fire/meteor_fly`, textures `tex/fire_toon_*` (`tools/fire-toon-tex.py`).
 
 ## Built (2026-12-08)
