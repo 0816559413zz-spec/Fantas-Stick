@@ -10,10 +10,10 @@
 //     where they rose, solid G.eso 'rspk' (block enemy shots + walking, 80 HP each, a broken one is not thrown); a crack races out first. Hooks: glTick/glSnap (js/09-glide), snapshot (js/15-modes), killProj (js/12).
 //  Appended after the other 09-* files so SPELL_LIST indexes of saved kits stay valid.
 // =====================================================================
-const RIDE=defSpell(EARTH,{id:'rockride',v:{t:3,spd:1.6,turn:10,start:0.1,ramp:0.3},
+const RIDE=defSpell(EARTH,{id:'rockride',v:{t:3,spd:1.9,turn:10,start:0.1,ramp:0.3},
   vn:{t:'ขี่นาน (วิ)',spd:'ความเร็ว (เท่าของเดิน)',turn:'เลี้ยวไว',start:'ท่าเตรียมก่อนออกตัว (วิ)',ramp:'เร่งจนสุดความเร็ว (วิ)'},
   role:'mobility',n:'Rock Ride',ic:'🏄',cd:8,
-  d:'กดขี่คลื่นหินไปบนพื้น 3 วิ (กดอีกทีลงก่อนได้) เร็ว 1.6 เท่า หนามหินโผล่ใต้เท้าและข้างหลังตลอดทาง เลี้ยวตามกล้องได้ • คูลดาวน์ 8 วิ (นับจากตอนกด)',fx:'ระหว่างขี่ตีธรรมดาไม่ได้ • ไม่มีดาเมจ',
+  d:'กดขี่คลื่นหินไปบนพื้น 3 วิ (กดอีกทีลงก่อนได้) เร็ว 1.9 เท่า หนามหินโผล่ใต้เท้าและข้างหลังตลอดทาง เลี้ยวตามกล้องได้ • คูลดาวน์ 8 วิ (นับจากตอนกด)',fx:'ระหว่างขี่ตีธรรมดาไม่ได้ • ไม่มีดาเมจ',
   toggle(p){if(p.gl&&p.gl.k===3){rrEnd(p,1);return true;}return false;},
   cast(p,S){if(p.gl||p.flg||p.esurf||p.dfall||p.rgT>0)return false;
     const d=glDir(p,0);p.d2on=0;p.d2f=0;p.gl={k:3,dx:d.x,dy:d.y,dz:0,t:S.v.t,it:0,age:0};p.shieldOn=false;p.slideT=0;p.d2h=0;
@@ -94,7 +94,7 @@ defSpell(EARTH,ISLE);
 // Boulder Shove (user 2026-12-10): 3 rocks leave the ring, fly into the right hand and fuse into one big rock (`gather` s), then a
 // one-hand push throws it (`rel` s). First enemy hit: `dmg` + push back (no ragdoll). Needs `need` rocks (not during reload);
 // costs them during the Stone Barrage buff too. Range `range` px (40 m).
-const EBS=defSpell(EARTH,{id:'bouldershove',v:{need:3,gather:0.42,rel:0.62,end:1.05,spd:1500,range:800,r:30,dmg:20,push:450},
+const EBS=defSpell(EARTH,{id:'bouldershove',v:{need:3,gather:0.42,rel:0.62,end:1.05,spd:1500,range:800,r:38,dmg:20,push:450},
   vn:{need:'ใช้หิน (ก้อน)',gather:'หินรวมเป็นก้อน (วิ)',rel:'ปล่อยหิน (วิ)',spd:'ความเร็วหิน',range:'ระยะ',r:'ขนาดชน',dmg:'ดาเมจ',push:'แรงผลัก'},
   role:'control',n:'Boulder Shove',ic:'🪨',cd:10,d:'ใช้หิน 3 ก้อนจากวง รวมเป็นก้อนใหญ่ในมือ แล้วผลักออกไปด้วยมือเดียว ระยะ 40 ม. • โดนคนแรก 20 ดาเมจ + ผลักถอย (ไม่ปลิว) • หินไม่ถึง 3 ก้อน = ใช้ไม่ได้',
   cast(p,S){if(p.ebs||p.esurf||p.erRl>0||p.erRlAt||p.erSeq||(p.erk||0)<S.v.need)return false;
