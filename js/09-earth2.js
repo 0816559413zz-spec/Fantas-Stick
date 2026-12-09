@@ -94,7 +94,7 @@ defSpell(EARTH,ISLE);
 // Boulder Shove (user 2026-12-10): 3 rocks leave the ring, fly into the right hand and fuse into one big rock (`gather` s), then a
 // one-hand push throws it (`rel` s). First enemy hit: `dmg` + push back (no ragdoll). Needs `need` rocks (not during reload);
 // costs them during the Stone Barrage buff too. Range `range` px (40 m).
-const EBS=defSpell(EARTH,{id:'bouldershove',v:{need:3,gather:0.42,rel:0.62,end:1.05,spd:1500,range:800,r:38,dmg:20,push:450},
+const EBS=defSpell(EARTH,{id:'bouldershove',v:{need:3,gather:0.42,rel:0.62,end:1.05,spd:1500,range:800,r:48,dmg:20,push:450},
   vn:{need:'ใช้หิน (ก้อน)',gather:'หินรวมเป็นก้อน (วิ)',rel:'ปล่อยหิน (วิ)',spd:'ความเร็วหิน',range:'ระยะ',r:'ขนาดชน',dmg:'ดาเมจ',push:'แรงผลัก'},
   role:'control',n:'Boulder Shove',ic:'🪨',cd:10,d:'ใช้หิน 3 ก้อนจากวง รวมเป็นก้อนใหญ่ในมือ แล้วผลักออกไปด้วยมือเดียว ระยะ 40 ม. • โดนคนแรก 20 ดาเมจ + ผลักถอย (ไม่ปลิว) • หินไม่ถึง 3 ก้อน = ใช้ไม่ได้',
   cast(p,S){if(p.ebs||p.esurf||p.erRl>0||p.erRlAt||p.erSeq||(p.erk||0)<S.v.need)return false;

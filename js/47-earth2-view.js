@@ -173,7 +173,7 @@ function rspProjMesh(o){const m=new THREE.Mesh(rspGeo(2),rspMat());m.rotation.x=
 //  Earth kit v3 views (user 2026-12-10): Stone Barrage buff • Boulder Shove (host js/09-earth2 EBS)
 // =====================================================================
 // boulder = 3 ring rocks fused into one lumpy rock (same look as the ring rocks), fs 0 = apart .. 1 = fused
-const EBV={geo:null,mat:null,off:[[0.16,0.05,0.02,0.36],[-0.13,0.1,-0.06,0.31],[0.0,-0.15,0.07,0.33]],hand:0.28,sc:1.4,st:new Map()};
+const EBV={geo:null,mat:null,off:[[0.16,0.05,0.02,0.36],[-0.13,0.1,-0.06,0.31],[0.0,-0.15,0.07,0.33]],hand:0.28,sc:2.0,st:new Map()};
 function ebMats(){if(!EBV.geo){EBV.geo=new THREE.IcosahedronGeometry(1,0);EBV.mat=new THREE.MeshStandardMaterial({color:'#b89a72',roughness:0.95,flatShading:true,emissive:'#3a2a16',emissiveIntensity:0.3});EBV.mat.userData.keep=true;}}
 function ebBoulder(){ebMats();const g=new THREE.Group();g.userData.parts=EBV.off.map(([x,y,z,r],i)=>{const m=new THREE.Mesh(EBV.geo,EBV.mat);m.castShadow=true;m.scale.setScalar(r);m.rotation.set(i*1.3,i*0.7,i*2.1);g.add(m);return m;});return g;}
 function ebFuse(g,fs){EBV.off.forEach(([x,y,z],i)=>{const k=1+2.6*(1-fs);g.userData.parts[i].position.set(x*k,y*k,z*k);});}
