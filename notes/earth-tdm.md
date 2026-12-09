@@ -4,6 +4,10 @@ Context: the team is moving the old game to a 5v5 Team Deathmatch (later port to
 
 Target time to kill (200 HP, no ult): keep ~5.6 s, same as before.
 
+## Core concept (user 2026-12-10)
+- Damage comes from BA: steady, non-stop, higher DPS than other classes, no burst. Other skills should not deal much damage (Stone Barrage already plays with BA).
+- Stone Mark and Rock Spikes removed (out of concept); 2 new skills to be designed by the user. Rock Ride + Rock Surf stay as they are for now.
+
 ## Unchanged
 - BA (stone ring, 9 stones), right-click spread
 

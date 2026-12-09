@@ -129,11 +129,11 @@ WRATH_READY_T:411 WRATH_THROW_SWING_T:412 WRATH_DRAW_T:413 WRATH_HEAD:414 WRATH:
 §477 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
 updateEarth:478 earthSnapP:492 earthSnapW:508
 
-## js/09-earth2.js (89) — 
+## js/09-earth2.js (92) — 
 RIDE:13 rrEnd:21 rrTick:23 rrRegen:31 rrSnap:32
 §34 Rock Spikes
 RSP:35 RSP_UP:46 RSP_HK:47 rspWall:49 rspWallOff:51 rspMask:52 rspBase:54 rspAimUpd:56 rspTick:61 RSP_ORD:69 RSP_ANIM:69 rspPress:70 rspFireOne:73 rspBoom:81 rspSnap:83 earth2Tick:85
-§87 kit: Stone Mark • Rock Spikes • Stone Barrage • Rock Ride • Rock Surf
+§87 kit: Stone Barrage • Rock Ride • Rock Surf + 1 empty slot
 
 ## js/09-glide.js (91) — 
 FDASH:12 FLUNGE:16 glDir:32 glStart:35 glEnd:38 FDTR:42 fdTrail:43 glTick:48 flgTick:65 flgHit:82 flgEnd:87 glSnap:88 flgSnap:90 glReset:91
@@ -1159,4 +1159,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44894 lines)
+(141 files, 44897 lines)

@@ -84,6 +84,9 @@ function rspSnap(p){const R=p.rsp;return R?[R.ph,Math.round(R.t*100),Math.round(
 // every tick (js/09-glide glTick)
 function earth2Tick(p,dt){rrRegen(p,dt);if(p.rsp)rspTick(p,dt);}
 
-// ---------- kit: Stone Mark • Rock Spikes • Stone Barrage • Rock Ride • Rock Surf ----------
-SPELLS.mudswamp.retired=1;SPELLS.rampart.retired=1;
-PATHS[EARTH].def=['stonemark','rockspikes','stonebarrage','rockride','rocksurf'];
+// ---------- kit: Stone Barrage • Rock Ride • Rock Surf + 1 empty slot ----------
+// Stone Mark + Rock Spikes out (user 2026-12-10: Earth damage = steady BA, no burst; both to be redesigned). Code kept dormant.
+SPELLS.mudswamp.retired=1;SPELLS.rampart.retired=1;SPELLS.stonemark.retired=1;SPELLS.rockspikes.retired=1;
+// placeholder for the 4th slot until the new skills are designed: does nothing (appended last so other SPELL_LIST indexes stay)
+defSpell(EARTH,{id:'eslot',v:{},role:'utility',n:'(ว่าง)',ic:'·',cd:1,d:'ช่องว่าง: สกิลใหม่ของสายดินกำลังออกแบบ',cast(){return false;}});
+PATHS[EARTH].def=['stonebarrage','rockride','rocksurf','eslot'];
