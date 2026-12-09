@@ -134,7 +134,7 @@ updateEarth:478 earthSnapP:492 earthSnapW:508
 ## js/09-earth2.js (88) — 
 RIDE:13 rrEnd:21 rrTick:23 rrRegen:31 rrSnap:32
 §34 Rock Spikes
-RSP:35 RSP_UP:46 RSP_HK:47 rspWall:49 rspWallOff:51 rspMask:52 rspBase:53 rspAimUpd:55 rspTick:60 RSP_ORD:68 rspPress:69 rspFireOne:72 rspBoom:80 rspSnap:82 earth2Tick:84
+RSP:35 RSP_UP:46 RSP_HK:47 rspWall:49 rspWallOff:51 rspMask:52 rspBase:53 rspAimUpd:55 rspTick:60 RSP_ORD:68 RSP_ANIM:68 rspPress:69 rspFireOne:72 rspBoom:80 rspSnap:82 earth2Tick:84
 §86 kit: Stone Mark • Rock Spikes • Stone Barrage • Rock Ride • Rock Surf
 
 ## js/09-glide.js (91) — 
@@ -729,17 +729,17 @@ ESURF_MUDB:1344 _eMudCG:1348 _eMudCM:1348 eMudCrest:1349 earthMudCone:1357 _sm:1
 §1458 Stone Mark v2 VFX (user 2026-12-07): spike line along the ground + bi…
 ESPK:1462 eSpikeGeo:1463 eSpikeMat:1466 eSpike:1467 eSpikeLineStart:1471 eSpikeLineEnd:1472 eSpikeBig:1473 _eWarmed:1480 eSpikeLines:1481
 
-## js/47-earth2-view.js (152) — 
+## js/47-earth2-view.js (160) — 
 _ob:9 E2:10 E2S:11
 §12 animations
-§23 events
-earth2Efx:24
-§46 per-player view
-earth2View:47
-§48 Rock Ride
-RRV:49 rrBoard:50 rrPose:52 drawRrHud:96 k:97 on:97
-§99 Rock Spikes (standing spikes before the launch)
-RSPK:102 RSPK_TIP:104 rspGeo:105 rspMat:113 rspMesh:116 rspShard:119 rspClear:120 rspView:121 rspProjMesh:151
+§31 events
+earth2Efx:32
+§54 per-player view
+earth2View:55
+§56 Rock Ride
+RRV:57 rrBoard:58 rrPose:60 drawRrHud:104 k:105 on:105
+§107 Rock Spikes (standing spikes before the launch)
+RSPK:110 RSPK_TIP:112 rspGeo:113 rspMat:121 rspMesh:124 rspShard:127 rspClear:128 rspView:129 rspProjMesh:159
 
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
@@ -1156,4 +1156,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44608 lines)
+(141 files, 44616 lines)

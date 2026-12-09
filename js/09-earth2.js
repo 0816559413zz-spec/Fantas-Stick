@@ -32,7 +32,7 @@ function rrRegen(p,dt){}   // (gauge removed 2026-12-08)
 function rrSnap(p){if(p.gl&&p.gl.k===3)return [3,0,Math.round(p.gl.t*10)];return undefined;}
 
 // ---------- Rock Spikes ----------
-const RSP=defSpell(EARTH,{id:'rockspikes',v:{n:3,gap:2,fwd:5.5,len:5.5,lift:0.9,turn:0.32,auto:4,spd:2200,r:18,dmg:30,life:0.55,hp:80,wr:19,race:0.2,seq:0.16},
+const RSP=defSpell(EARTH,{id:'rockspikes',v:{n:3,gap:2.2,fwd:6,len:6.5,lift:0.9,turn:0.32,auto:4,spd:2200,r:18,dmg:30,life:0.55,hp:80,wr:23,race:0.2,seq:0.16},
   vn:{n:'จำนวนหนาม',gap:'ห่างกัน (ม.)',fwd:'โผล่ห่างตัว (ม.)',len:'ความสูงหนาม (ม.)',lift:'ลอยขึ้นก่อนยิง (ม.)',turn:'หมุนเข้าหาเป้า (วิ)',auto:'ไม่กดซ้ำ ยิงเอง (วิ)',spd:'ความเร็วหนามพุ่ง',r:'ขนาดชน',dmg:'ดาเมจต่อดอก',life:'บินนาน (วิ)'},
   role:'damage',n:'Rock Spikes',ic:'🔺',cd:8,
   d:'กระทืบพื้น หนามหิน 3 ดอกโผล่ตรงหน้า ชี้ขึ้นฟ้า เรียงข้างกัน ตามทิศที่เล็ง • กดซ้ำ = หนามลอยขึ้น หมุนชี้ไปที่เป้าแล้วพุ่งเร็วมาก ดอกละ 30 ไม่ทำให้ปลิว/กระเด็น • ไม่กดซ้ำใน 4 วิ ยิงออกไปเอง',fx:'ดาเมจ 30 ต่อดอก • ไม่มี ragdoll',
@@ -65,9 +65,9 @@ function rspTick(p,dt){const R=p.rsp;if(!R)return;
   if(p.rsp===R&&R.pq.every(q=>q===-2))p.rsp=null;}
 // 1 click = 1 spike (user 2026-12-10): each press picks the next standing spike (RSP_ORD, skips shot-down ones), it lifts + turns to the
 //  aim for `turn` s, then flies; the others keep standing as a wall. Returns false when none is left to throw.
-const RSP_ORD=[1,0,2];
+const RSP_ORD=[1,0,2],RSP_ANIM=['rockspikes_2','rockspikes_3','rockspikes_4'];   // a different throw each click (user 2026-12-10)
 function rspPress(p,R){for(const i of RSP_ORD){if(R.pq[i]!==-1)continue;const w=R.w&&R.w[i];if(w&&w.dead){R.pq[i]=-2;continue;}
-    R.pq[i]=0;R.fi++;R.ph=1;R.t=0;emit({k:'sk',id:p.id,s:'rockspikes_2'});return true;}
+    R.pq[i]=0;R.fi++;R.ph=1;R.t=0;emit({k:'sk',id:p.id,s:RSP_ANIM[(R.fi-1)%3]});return true;}
   return false;}
 function rspFireOne(p,R,i){const V=RSP.v,N=V.n,w=R.w&&R.w[i],up=!w||!w.dead,a=R.a;R.pq[i]=-2;if(w&&!w.dead)eKill(w,1);
   if(!up)return;
