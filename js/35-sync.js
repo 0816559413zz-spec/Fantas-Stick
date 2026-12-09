@@ -106,6 +106,15 @@ const SKANIM={ringofembers:'sweep',blazeform:'fireflare',colossus:'novaup',kindl
   stonebreaker:'punchcmd',mudswamp:'ground',tectoniccrush:'dome',tectoniccrush_2:'clap',dustburst:'burst',terraauger:'pullback',rampart:'rampcast',wrath:'ultraise',
   riptide:'wavecast',tidecaller:'tidecall',aquacage:'cagecast',abyssalbeam:'pullback',moonwater:'moonarts',dragondeep:'dragoncall',dragondeep_dive:'dragoncommand',voidspheres:'windvoid',aegisgale_push:'wallpush',aegisgale_place:'ground',featherwing_2:'wingflick',eyeofheaven:'heavenslam'};
 Object.assign(SKANIM,{poisondart:'natthrow',bloom:'natthrow',sporecloud:'natspell',vinelash:'natraise',thornburst:'natraise',worldtree:'natsummon',radiantsovereign:'novaup',lgrecall:'pullback'});
+// Pyro Flame Fist (js/06, user 2026-12-09 round 2): wand up to summon the spirit, left/right jabs, overhead ground punch, long dash punch.
+//  Kindle punches in the air reuse the jabs. Fire hand = LEFT. Columns as CANIM above
+Object.assign(CANIM,{
+  pf_summon:{d:.62,st:0,nc:1,k:[[.28,-3.05,-.1,.1,-.16,-.95,.75,0,.04,'s'],[.72,-3.12,-.05,.05,-.2,-1.05,.85,0,.06,'s'],[1,-1.3,.1,0,0,-.45,.35,0,0,'s']]},
+  pf_jab1:{d:.32,st:0,nc:1,k:[[.22,-.75,-.2,.28,.05,-.85,.4,0,-.06,'s'],[.42,-.8,-.25,-.5,.2,-1.62,-.12,.03,-.09,'o'],[.66,-.8,-.25,-.45,.18,-1.58,-.1,.03,-.09,'s'],[1,-.75,-.2,-.05,.08,-.9,.3,0,-.05,'s']]},
+  pf_jab2:{d:.32,st:0,nc:1,k:[[.22,-.85,-.35,-.28,.05,-.8,.3,0,-.06,'s'],[.42,-1.62,.12,.5,.2,-.75,.35,-.03,-.09,'o'],[.66,-1.58,.1,.45,.18,-.75,.35,-.03,-.09,'s'],[1,-.85,-.2,.05,.08,-.85,.3,0,-.05,'s']]},
+  pf_slam:{d:.5,st:0,nc:1,k:[[.2,-.6,-.25,.25,-.18,-2.95,.1,0,.06,'s'],[.3,-.55,-.25,-.25,.6,-.55,-.1,0,-.32,'o'],[.7,-.55,-.25,-.22,.55,-.6,-.1,0,-.3,'s'],[1,-.75,-.2,0,.1,-.85,.3,0,-.05,'s']]},
+  pf_dash:{d:.42,st:0,nc:1,k:[[.12,-.55,-.3,.35,.3,-.7,.45,0,-.1,'s'],[.36,-.45,-.3,-.55,.45,-1.66,-.1,0,-.14,'o'],[.75,-.45,-.3,-.5,.42,-1.62,-.1,0,-.13,'s'],[1,-.75,-.2,0,.1,-.85,.3,0,-.05,'s']]}});
+Object.assign(SKANIM,{flamefist:'pf_summon',pf_jab1:'pf_jab1',pf_jab2:'pf_jab2',pf_slam:'pf_slam',pf_dash:'pf_dash',pf_kp1:'pf_jab1',pf_kp2:'pf_jab2'});
 // Storm orb kit (js/09-storm-orb, 2026-12-05): BA flick / lightning line, overhand Orb Shot, both arms up for Overload, Aim Mode raise + laser recoil
 Object.assign(CANIM,{
   // Storm orb kit (2026-12-05 STANDARD): anticipation → hang → accelerate ('i') → overshoot ('o', inertia) → brake back → hold → settle; legs via j
@@ -972,7 +981,7 @@ function syncPlayers(P,mode,now,dt){
     o.posePath=posePath;o.poseStunned=!!p.st;
     const g=o.g;
     deathVisualSync(o,p,g.visible);
-    g.visible=p.al&&!(CAMSELF.hide&&p.id===NET.myId)&&!(p.iv&&!(p.nk&&p.nk[3]>0)&&!p.ds&&!p.d2&&!o.tfl&&!(p.d2&&p.d2[1]===3)&&!(p.fr&&(p.fr[3]&2))&&Math.floor(now/80)%2===0);
+    g.visible=p.al&&!(CAMSELF.hide&&p.id===NET.myId)&&!(p.iv&&!(p.nk&&p.nk[3]>0)&&!p.ds&&!p.d2&&!o.tfl&&!(p.d2&&p.d2[1]===3)&&!(p.fr&&(p.fr[3]&2))&&p.pff!==-1&&Math.floor(now/80)%2===0);   // pff -1 = Flame Fist summon: can't be hurt, no blink
     if(p.nk||o.nkVeil)nkVeilView(o,p,myP);   // Nature Leafveil (js/68-nature-kit-view)
     // ผี (หาลอร์ดโวลเดอมอร์): คนเป็นมองไม่เห็นผี / ผีเห็นกันเป็นเงาจางๆ
     if(p.gh&&!meGhost){g.visible=false;const l=LGV.st.get(p.id);if(l)lgClear(l);continue;}

@@ -44,16 +44,16 @@ SGPH:197 SGTR:197 SGLT:197 SG_SPR:198 sgFD:200 _sgAreaC:201 sgArea:202 _sgAreaT:
 ## js/02-room-greathall.js (105) — 
 
 
-## js/03-spells-core.js (284) — 
+## js/03-spells-core.js (285) — 
 SHIELD_OFF:2 REGEN:4 FROST_GUARD:7 FROST_SWAP_T:8 shieldAllowed:9 ICONS:17 ICOALIAS:18 hasIco:19 ICOBASE:21 icoURL:22 ICO:23 icoTint:24 icoHTML:33 PATHS:34 SPELL_LIST:43 SPELLS:43 defSpell:44 SLOTK:45 BRMAP:45 KITP:46 parseKit:47 cardOk:70 cardFor:71 hasPath:73 cardList:74 arcKit:76 cleanKit:77 setKit:78 pathReset:82
 §84 สถานะ (ใช้ได้ทั้งผู้เล่นและศัตรู)
-isBig:85 ccScale:87 ccTouch:88 addStun:89 addRoot:90 addFreeze:91 addSlow:96 addChill:97 ignite:102 FX_SHOCK_CYAN:110 FX_ONFIRE:110 shock:111 knock:116 addWard:117 addFrostSlow:119 frostSlow:120 moveMul:127 BRN_MAX:129 addBurn:130 addOnFire:132 addXBurn:133 addPoison:134 addSil:135 addFear:136 addBlind:137 addMark:138 healT:140 tickStatus:145 clearStatus:168 fxMask:169
-§171 วัตถุในสนามที่คาถาสร้าง: โซน / ฟ้าผ่าหน่วงเวลา / กำแพง / ช่องร่ายต่อเ…
-foesIn:172 SHIELD_BREAK_LOCK:180 shieldFaces:182 frostGuardFaces:183 shieldFacesRaw:184 aoeHit:194 addZone:201 updateZones:206 addStrike:217 updateStrikes:218 addWall:219 updateWalls:220 updateChan:231 updateSpells:235 surfH:240 aimPoint:244 aimWall:256
-§258 ตัวช่วยคอมโบ (ทุกสายใช้หลักเดียวกัน: ตั้งต้น → ต่อยอด → ปิดจบ)
-ROLE_N:260 takePoison:261
-§263 ความสามารถพื้นฐาน (คลิกซ้าย) ของแต่ละสาย: สะสมสถานะตั้งต้นให้เองทุกๆ …
-PBASIC:264
+isBig:85 ccScale:87 ccTouch:88 addStun:89 addRoot:90 addFreeze:91 addSlow:96 addChill:97 ignite:102 FX_SHOCK_CYAN:110 FX_ONFIRE:110 shock:111 knock:116 addWard:117 addFrostSlow:119 frostSlow:120 moveMul:127 BRN:130 BRN_MAX:130 addBurn:131 addOnFire:133 addXBurn:134 addPoison:135 addSil:136 addFear:137 addBlind:138 addMark:139 healT:141 tickStatus:146 clearStatus:169 fxMask:170
+§172 วัตถุในสนามที่คาถาสร้าง: โซน / ฟ้าผ่าหน่วงเวลา / กำแพง / ช่องร่ายต่อเ…
+foesIn:173 SHIELD_BREAK_LOCK:181 shieldFaces:183 frostGuardFaces:184 shieldFacesRaw:185 aoeHit:195 addZone:202 updateZones:207 addStrike:218 updateStrikes:219 addWall:220 updateWalls:221 updateChan:232 updateSpells:236 surfH:241 aimPoint:245 aimWall:257
+§259 ตัวช่วยคอมโบ (ทุกสายใช้หลักเดียวกัน: ตั้งต้น → ต่อยอด → ปิดจบ)
+ROLE_N:261 takePoison:262
+§264 ความสามารถพื้นฐาน (คลิกซ้าย) ของแต่ละสาย: สะสมสถานะตั้งต้นให้เองทุกๆ …
+PBASIC:265
 
 ## js/04-frost-mech.js (168) — สายน้ำแข็ง: ประชิด/ไกล (V) • ฟันดาบ/ขวาน • ไถลน้ำแข็ง • พื้นน้ำแข็ง/ภ…
 FROSTV:3 FROST_SWING3_HIT:9 frostContactTime:10 frostShieldPitch:11 frostBoom:16 meleeHit:23 mirrorPos:34 frostGuardGain:36 frostBasic:38 frostCutTick:63 frostSlam3:73 frostSlam:81 frostDash:87 addIce:92 pfIceProj:96 updateIces:100 frostWavePitch:117 frostWaveSolid:120 updateWaves:126 _stN:144 OBS_STEP:144 groundH:145 frostSlashWave:164
@@ -61,10 +61,15 @@ FROSTV:3 FROST_SWING3_HIT:9 frostContactTime:10 frostShieldPitch:11 frostBoom:16
 ## js/05-terrain.js (45) — พื้นสูงต่ำ (แผนที่จากไฟล์ Blender — กติกาฝั่งคนปั้นใน guides/MAP-DESI…
 TERR:5 TSTEP:6 TSLOPE:6 terrT:7 floorAt:12 terrSolid:14 terrMove:21 updateGlaciers:30
 
-## js/06-pyro.js (278) — สายไฟ: ยิงปกติ 2 โหมด / พุ่งชาร์จ (ไม่มีโล่)
-PYV:3 pyroBigBoom:12 pyroBall:18
-§19 Pyro mid-range kit (user 2026-12-09, notes/pyro-tdm.md)
-SPKA:28 sparkPick:29 sparkHome:43 pyroSpark:47 pyroTdmReset:48 pyroWaveCd:49 pyroWave:51 pyroWaveTick:54 pyroBasic:64 PHEAT:85 PHEAT_ON:86 pyroHeatLv:87 pyroHeatGain:88 pyroHeatTick:89 pyroHeatDmg:90 pyroHeatSpd:91 pyroDash:94 pyroPathEnd:114 updateFirePaths:119 pyroKindleVolley:143 pyroKindleCurve:146 KINDLE:148 DRAGONF:150 dragonfallDiveT:159 dragonfallDive:160 dragonfallTick:161 dragonfallBoom:177 LANCE:185 pyroLance:187 pyroLanceTick:195 RINGE:205 BLAZEF:212 SNAP:214 COLOS:221 pyroNova:224 pyroSnap:229 colossusTick:242 updateERings:261
+## js/06-pyro.js (340) — สายไฟ: ร่างปกติ (ระยะกลาง) / ร่างหมัดไฟ (ระยะใกล้, Flame Fist)
+§1 สายไฟ: ร่างปกติ (ระยะกลาง) / ร่างหมัดไฟ (ระยะใกล้, Flame Fist) • ไม่ม…
+PYV:3 pyroBigBoom:11 pyroBall:17
+§18 Pyro two forms (user 2026-12-09 round 2, notes/pyro-tdm.md "Two forms…
+SPKA:27 sparkPick:28 sparkHome:42 pyroSpark:46 pyroTdmReset:47 pyroBasic:48 PHEAT:68 PHEAT_ON:69 pyroHeatLv:70 pyroHeatGain:71 pyroHeatTick:72 pyroHeatDmg:73 pyroHeatSpd:74 pyroDash:77 pyroPathEnd:97 updateFirePaths:102
+§123 Kindle volley (user 2026-11-14): one click = 3 fireballs. The big mid…
+pyroKindlePunch:128 pyroKindleVolley:130 pyroKindleCurve:133 KINDLE:135 DRAGONF:137 dragonfallDiveT:146 dragonfallDive:147 dragonfallTick:148 dragonfallBoom:164 LANCE:173 pyroLance:175 pyroLanceTick:183
+§194 Flame Fist (user 2026-12-09 round 2, notes/pyro-tdm.md "Two forms"): …
+FISTF:203 pyroFistReset:213 pyroFistEnd:214 pyroFistTick:218 pyroFistBasic:228 pyroFistFoe:233 pyroFistPunch:234 pyroFistSlam:240 pyroFistDash:245 pyroFistDashTick:249 pyroFistDashHit:255 RINGE:267 BLAZEF:274 SNAP:276 COLOS:283 pyroNova:286 pyroSnap:291 colossusTick:304 updateERings:323
 
 ## js/07-frost-spells.js (64) — 
 FROSTF:4 GREND:6 frostGlacier:11 FWALL:21 fwallTick:27 fwallH:30 fwallR:32 fwallPt:33 fwallLen:34 fwallBuild:35 PERMA:45 CRYO:48 FAURA:55 MIRROR:57 mirrorStart:60
@@ -258,24 +263,24 @@ windUltCast:505 windUltTick:508 windUltSweep:533 windFloatZ:541 windShieldPitch:
 §552 สกิล (ผู้ใช้ 2026-11-08: รีดีไซน์ทั้งชุด — id เดิมไว้ให้ชุดสกิล/tune/…
 W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 
-## js/10-net.js (211) — 
+## js/10-net.js (211) — เครือข่าย (PeerJS / WebRTC)
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
-## js/11-host.js (586) — 
+## js/11-host.js (587) — 
 G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 freshStats:11 newPlayer:18 djOk:22 emptyInput:23 frameOk:25 addPlayer:26 initHostLobby:35 lobbyMsg:42 lobbyTeam:44 broadcastLobby:45 INPN:47 hostOnData:48 hostDrop:81 hostRemove:90 validate:106 hostMapNext:122 hostStart:133 PSTAMP:160 matchReset:162 hostToLobby:163 MIDJOIN:170 modeCap:171 midJoin:172 CHATT:188 chatRelay:189 emoHost:197 resetBody:199 fmap:206 spawnPts:207 teamPts:209 spSpread:211 placeAll:212 respawn:224
 §243 ลูปหลักฝั่งโฮสต์
-hostTick:244 angDiff:261 cH:263 vR:264 updatePlayer:266 hitProp:517 damagePropsIn:524 nearUseProp:525 useProp:526
-§532 Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md)
-SQ_NAMES:536 sqSize:537 sqCount:538 sqMembers:539 sqLeader:540 sqPut:541 sqFix:543 sqToast:557 sqCmd:559
-§580 Arcade loadout (Castle Strike, notes/arcade-strike.md)
-arcMode:582 kitFor:583 kitModeFix:586
+hostTick:244 angDiff:261 cH:263 vR:264 updatePlayer:266 hitProp:518 damagePropsIn:525 nearUseProp:526 useProp:527
+§533 Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md)
+SQ_NAMES:537 sqSize:538 sqCount:539 sqMembers:540 sqLeader:541 sqPut:542 sqFix:544 sqToast:558 sqCmd:560
+§581 Arcade loadout (Castle Strike, notes/arcade-strike.md)
+arcMode:583 kitFor:584 kitModeFix:587
 
-## js/12-buildings.js (474) — environment damage / rays / collision shared by breakable things
+## js/12-buildings.js (475) — environment damage / rays / collision shared by breakable things
 BLDON:4 bldMoundH:5 damageEnv:7 bldRay:16 aimClip:21 aimLineH:29 aimRay3:30 projEl:57 bldPush:62 updateBldg:68
 §69 ของบังในแผนที่ไฟล์ที่พังได้ (หิน เสา รูปปั้น ต้นไม้ โคมไฟ ลัง ...) — …
 BRKDEF:73 BRK_M:73 BRK_MCOL:73 BRK:74 genBrk:75 brkApply:82 brkStage:87 hitBrk:88 damageBrkIn:96 brkSnap:102 brkParse:103
 §104 ตารางช่อง (spatial grid) สำหรับแมพใหญ่: หาเฉพาะของใกล้ ๆ แทนวนทุกชิ้น…
-SG:107 OCX:110 OCY:110 obsD2:112 obsLo:113 obsRR:114 obsOut:116 obsEach:118 obsBox:119 sgObs:120 sgProps:120 sgGrid:121 sgNear:128 _sgCR:133 _sgCW:133 _sgCB:133 _sgCO:133 _sgPO:133 _sgPB:133 _sgPP:133 _sgM:133 _sgE:133 _sgA:133 _cwLast:135 collideWorld:136 shoot:177 eShoot:205 foesOf:212 breakShield:220 ULT_RATE:227 ultActive:228 NO_ULT:231 ULT_COST:232 ULTG:233 ULT_CHG:234 ultMax:235 ultPts:236 lifesteal:237 impactProjectile:239 damage:240 playerDown:319 killProj:345 explode:361 hitTarget:373 hitProjectileTarget:377 updateProjectiles:395 projStep:403
+SG:107 OCX:110 OCY:110 obsD2:112 obsLo:113 obsRR:114 obsOut:116 obsEach:118 obsBox:119 sgObs:120 sgProps:120 sgGrid:121 sgNear:128 _sgCR:133 _sgCW:133 _sgCB:133 _sgCO:133 _sgPO:133 _sgPB:133 _sgPP:133 _sgM:133 _sgE:133 _sgA:133 _cwLast:135 collideWorld:136 shoot:177 eShoot:205 foesOf:212 breakShield:220 ULT_RATE:227 ultActive:228 NO_ULT:231 ULT_COST:232 ULTG:233 ULT_CHG:234 ultMax:235 ultPts:236 lifesteal:237 impactProjectile:239 damage:240 playerDown:320 killProj:346 explode:362 hitTarget:374 hitProjectileTarget:378 updateProjectiles:396 projStep:404
 
 ## js/12-city-dmg.js (270) — เมืองพังได้ (designs/city-bot-battle.md ขั้น 4) — ข้อมูลที่ทุกเครื่อง…
 CITY_FL:8 CITY_PW:8 CDMG:9 CITYD:16 cityOn:17 cityLayout:19 cityReset:29 cityApplyBox:45 cityApplyItem:46 cityHex:47 cityMark:48 cityRampSync:49 cityPanelAt:51 cityHitPanel:56 cityTowerStart:70 cityTowerStrip:76 cityTowerFall:80 cityHitItem:91 cityHitObs:100 _sgCD:105 cityDamageIn:107 cityTick:118 _sgCM:129 cityMoundH:130 cityMounds:140
@@ -305,18 +310,18 @@ hostPick:2 clearField:10 modeLogic:11 endMatch:81 matchOver:108
 ## js/15-arena.js (71) — 
 AR_SIDE:7 AR_TEAM:7 AR_MAX:7 arPads:8 arOn:9 arState:10 arBusy:11 arReady:13 arNames:21 arenaTick:22 arStart:43 arEnd:51 arReset:57 arAddBots:64
 
-## js/15-bot.js (389) — 
+## js/15-bot.js (391) — 
 BOT_LV:8 BOT_SKIP:16 botKit:17 botPersona:24 BOT_TEAM:25 BOT_MAX:25 bots:26 humans:27 botInZone:29 spawnBot:36 OWNED_K:50 clearOwned:51 removeBots:52 TDML_V:57 TDML:58 tdmLanes:59 tdmLaneTick:70 tdmLat:77 tdmAlong:77 tdmLaneGoal:79 botPickTarget:86 BOT_PB:109 botPlay:110
-§232 บอทยืนนิ่ง (ห้องฝึก): หุ่นผู้เล่น = ไม่ทำอะไร • บอทโชว์สกิล (ai.show)…
-showName:233 showBot:234 stillBot:235 trShowCmd:250 aiBot:274 trBotCmd:353
-§362 บอทในห้องรอ (ผู้ใช้ 2026-10-31 "สร้างห้องเล่นกับบอทได้")
-BOT_MODES:366 lobbyBots:367 lobbyBotAdd:368 lobbyBotFill:377 lobbyBotCmd:382 lobbyBotsStart:387 botDebug:389
+§235 บอทยืนนิ่ง (ห้องฝึก): หุ่นผู้เล่น = ไม่ทำอะไร • บอทโชว์สกิล (ai.show)…
+showName:236 showBot:237 stillBot:238 trShowCmd:253 aiBot:277 trBotCmd:355
+§364 บอทในห้องรอ (ผู้ใช้ 2026-10-31 "สร้างห้องเล่นกับบอทได้")
+BOT_MODES:368 lobbyBots:369 lobbyBotAdd:370 lobbyBotFill:379 lobbyBotCmd:384 lobbyBotsStart:389 botDebug:391
 
 ## js/15-botnav.js (174) — บอทหาทาง (designs/city-bot-battle.md ขั้น 5) — ฝั่งโฮสต์ • เปิดเฉพาะแมพที่มีของขวางเยอะ (…
 NAV_MAPS:14 NAV_EYE:14 NAV:15 navOn:17 navSig:18 navEnsure:27 navBuild:33 navCell:56 navWalk:57 navRay:59 navFree:64 NAV_BRK:71 navBrkPen:72 navPath:80 _navFoe:98 botThink:101 BOT_ARC:108 botArcade:109 botThink0:118 botNav:128
 
-## js/15-botplay.js (318) — วิธีเล่นของบอทแต่ละสาย (ผู้ใช้ 2026-10-31 "บอทไม่รู้วิธีเล่นสายของตัวเอง")
-BOT_RANGE:7 botMem:10 botWallBehind:12 _bspd:22 botSave:24 botFireCanNova:25 botFireCanSnap:29 botWant:42 botLightSupport:91 botClassPlanFor:115 botClassAim:116 botClassGround:121 botClassTarget:122 botClassLane:128 botClassPlan:131 botWindPlan:147 botNaturePlan:222 botCombo:292
+## js/15-botplay.js (319) — วิธีเล่นของบอทแต่ละสาย (ผู้ใช้ 2026-10-31 "บอทไม่รู้วิธีเล่นสายของตัวเอง")
+BOT_RANGE:7 botMem:10 botWallBehind:12 _bspd:22 botSave:24 botFireCanNova:25 botFireCanSnap:29 botWant:42 botLightSupport:92 botClassPlanFor:116 botClassAim:117 botClassGround:122 botClassTarget:123 botClassLane:129 botClassPlan:132 botWindPlan:148 botNaturePlan:223 botCombo:293
 
 ## js/15-modes.js (441) — 
 sendPriv:5 TASKF:9 taskPts:10 raceRings:11 modeInit:17 spawnDummy:66 trainTick:71 TR_KEYS:90 trTeams:92 trCmd:106 hostEndTraining:139
@@ -407,7 +412,7 @@ BRKV:221 BRK_COL:221 brkSetup:222 BRK_CM:241 brkCrackMat:242 brkClip:258 brkYc:2
 ## js/24-minions-view.js (68) — สัตว์เวท: โมเดลโปร่งแสง + ซิงก์จาก snapshot (MN)
 MM3:2 makeMinion:3 syncMins:36 drawMinBars:58
 
-## js/25-efx.js (451) — efxFX: ภาพของ event "efx" ทุกคาถา (หนึ่ง case ต่อหนึ่งเอฟเฟกต์)
+## js/25-efx.js (457) — efxFX: ภาพของ event "efx" ทุกคาถา (หนึ่ง case ต่อหนึ่งเอฟเฟกต์)
 efxState:4 efxFX:21 an:46 rr:46
 
 ## js/26-fx-events.js (286) — fx(ev): เอฟเฟกต์+เสียงของทุก event จากโฮสต์ • statusFX (สถานะบนตัว) •…
@@ -518,11 +523,11 @@ stageMenuFx:135 _sv:146
 §147 ฉากประจำบ้าน (โผล่ตอนเลือกบ้านในหน้าสร้างตัวละคร)
 CRESTTEX:148 crestTex:149 crestBanner:157 buildHouseEnvs:165 TONE0:213 _tc:214 stageTone:215 stageScreen:228 renderStage:229 drawStageLabels:290
 
-## js/33-pyro-view.js (409) — ภาพของสายไฟ (pyroFX: ชาร์จ/พุ่ง/ดีดนิ้ว/กลายร่าง/Dragonfall/Colossus)…
+## js/33-pyro-view.js (419) — ภาพของสายไฟ (pyroFX: ชาร์จ/พุ่ง/ดีดนิ้ว/กลายร่าง/Dragonfall/Colossus)…
 §2 sync ตัวละคร/ศัตรู/ลูกเวท กับ snapshot
 localVel:3
 §11 ภาพของสายไฟ: ชาร์จลูกไฟ / ย่อตัวชาร์จพุ่ง / วงเวทพ่นไฟ / ดีดนิ้ว / กล…
-_pw:12 pyHandBall:13 pyChargePos:14 simOf:15 makeColossus:16 makeMagicCircle:69 _fsGeo:79 fireShieldFX:81 KINDLE_AIM:106 pyroFX:107 NOVAD:326 _novaGeo:326 novaDome:327 updateNovaDomes:332 frostMlCast:336 pyroNovaCharge:356 pyFire:372 pyTip:373 BLZV:376 blzOutlineMat:377 blzOutline:379 blazeLinks:384 blazeVignette:393 _kdS:400 _kdH:400 _kdD:400 _kdQ:400 _kdP:400 _kdW:400 kindleAimLate:401
+_pw:12 pyHandBall:13 pyChargePos:14 simOf:15 makeColossus:16 makeMagicCircle:69 _fsGeo:79 fireShieldFX:81 KINDLE_AIM:106 pyroFX:107 NOVAD:336 _novaGeo:336 novaDome:337 updateNovaDomes:342 frostMlCast:346 pyroNovaCharge:366 pyFire:382 pyTip:383 BLZV:386 blzOutlineMat:387 blzOutline:389 blazeLinks:394 blazeVignette:403 _kdS:410 _kdH:410 _kdD:410 _kdQ:410 _kdP:410 _kdW:410 kindleAimLate:411
 
 ## js/34-frost-view.js (422) — 
 frGuardMat:2
@@ -531,23 +536,23 @@ iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
 makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 fwChopF:144 FW3:144 fwSwing:145 FWL_N:161 fwLink:162 fwMat:165 SLIDE_POSE:168 SLIDE_LEAN:168 _slQ:170 frostSlideHead:171 _slAx:177 frostWandLink:178 frostFX:186 frostChopImpact:417
 
-## js/35-sync.js (1546) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
+## js/35-sync.js (1555) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
 CPOSE_T:7 _ce:7 _cs:7 _cb:7 _caJ:9 _caJ0:9 CTWIST:12 counterArm:13 FARM:17 freeArmSpring:18 freeElbow:21 AMP_B:22 AMP_S:22 CP_BEND:23 CPOSE:25 _cpT:34 _cpR:34 CP_STEP:35 CPCOL:36 castStyle:37 castStart:38
 §40 ท่าร่ายสกิล / อัลติ / โล่ (ผู้ใช้ 2026-10-22: "เกือบทุกสกิลควรมีการเห…
-CANIM:45 SKFEET:101 SKANIM:103 skAnim:130
-§131 Storm skill animations, 3 to pick per skill (user 2026-11-25): bigger…
-STORM_ANIM_V:149 STORM_ANIM_PICK:180 _caT:181 _caR:181 skillPose:182 _g2:225 wandTwoHand:226 characterPoseMix:233 characterStance:234 JUMP_LEGS:241 jumpLegPose:250 jumpCloakTurn:286 jumpCloakEuler:286 jumpCloakPose:287 readyBaseR:306 readyBaseL:306 castBaseR:307 castBaseL:307 jumpElbowPivot:308 clearJumpArms:309 jumpArmPose:315 _caEQ:324 _caEX:324 caElbowL:325 _caRQ:330 caElbowR:331 HEAD_DOWN:341 readyHeadTurn:342 readyHeadParent:342 readyHeadEuler:342
-§343 Pose smoother (user 2026-12-07: every class, every move smoother, no …
-PSM:348 poseSmoothBegin:349 poseSmoothEnd:352 readyHeadPose:366 readyAllowed:382
-§387 Class stances (designs/class-stances.md, user 2026-11-24)
-STANCE_STYLE:394 STANCES:395 STANCE_PICK:424 stanceOf:425 _stQ:426 _stX:426 _stZ:426 stanceSpine:428 stanceSpineOff:432 STANCE_WAND:434 stanceWand:435 _swA:447 _swB:447 _swD:447 _swQ:447 _swQ2:447 _swP:447 _swE:450 _swH:450 stanceWandTip:451 _stV:467 _stV2:467 _stV3:467
-§468 Class look (always-on small VFX that tell the class, STANCES[..].fx)
-stBone:470 stLoc:471 stArmPt:472 ST_TEX:475 stTex:476 ST_MAT:484 stMat:485 stMatNew:489 stRibbon:503 stRibbonSet:505 FIRE_TONGUES:506 ST_ARC:509 _stArG:512 stArcBatch:514 stArcWrite:535 stArcFinish:545
-§553 Storm gold hands (user 2026-11-25)
-ST_GOLD:555 _stGT:556 stGoldMat:560 _sgGA:562 _sgGB:562 _sgGC:562 _sgY:562 stTube:563 stormGold:564 _stArA:590 _stArB:590 _stArC:590 _stArD:590 _stArE:590 ST_GEO:591 FCOAT:596 fireCoatMat:597 fireCoatMesh:616 _fcA:621 _fcB:621 _fcD:621 _fcN:621 _fcM:621 _fcUp:621 fireCoatBend:622 stBuild:631 _stF:669 _stH:669 stCyc:670 stanceFX:671 classStance:799 natureReadyEuler:821 natureReadyArm:821 readyStance:822 jumpShoulders:865 CBLOCK:881 CBLOCK_PATH:882 blockPose:883 poseMirror:891 CAIM:899 _caA:899 _caB:899 _caP:899 _caQ:899 _caU:899 armYawAim:900 castPose:906 lateSkillPose:912 castPose0:913 clearCharacterCast:944 hitRecoilPose:949 syncPlayers:958 syncEnemies:1169 projGeo:1209 tailGeo:1210 _t1:1211 makeProj:1212 _a:1237 _b:1237 PJFX:1239 syncProj:1240 _awT:1350 animateWorld:1351
-§1392 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
-_v:1393 toScreen:1394 BURNC:1402 burnNum:1403 NAMETAG:1417 nameTag:1418 _hsO:1424 _hsQ:1424 _hsLo:1424 _hsHi:1424 hudSight:1425 SIGHT:1439 sightA:1440 drawLabels:1444 TEXTAG:1481 textTag:1482 drawTexts:1486 HITM:1498 DIRI:1498 drawXh:1500 drawCrosshair:1510
+CANIM:45 SKFEET:101 SKANIM:103 skAnim:139
+§140 Storm skill animations, 3 to pick per skill (user 2026-11-25): bigger…
+STORM_ANIM_V:158 STORM_ANIM_PICK:189 _caT:190 _caR:190 skillPose:191 _g2:234 wandTwoHand:235 characterPoseMix:242 characterStance:243 JUMP_LEGS:250 jumpLegPose:259 jumpCloakTurn:295 jumpCloakEuler:295 jumpCloakPose:296 readyBaseR:315 readyBaseL:315 castBaseR:316 castBaseL:316 jumpElbowPivot:317 clearJumpArms:318 jumpArmPose:324 _caEQ:333 _caEX:333 caElbowL:334 _caRQ:339 caElbowR:340 HEAD_DOWN:350 readyHeadTurn:351 readyHeadParent:351 readyHeadEuler:351
+§352 Pose smoother (user 2026-12-07: every class, every move smoother, no …
+PSM:357 poseSmoothBegin:358 poseSmoothEnd:361 readyHeadPose:375 readyAllowed:391
+§396 Class stances (designs/class-stances.md, user 2026-11-24)
+STANCE_STYLE:403 STANCES:404 STANCE_PICK:433 stanceOf:434 _stQ:435 _stX:435 _stZ:435 stanceSpine:437 stanceSpineOff:441 STANCE_WAND:443 stanceWand:444 _swA:456 _swB:456 _swD:456 _swQ:456 _swQ2:456 _swP:456 _swE:459 _swH:459 stanceWandTip:460 _stV:476 _stV2:476 _stV3:476
+§477 Class look (always-on small VFX that tell the class, STANCES[..].fx)
+stBone:479 stLoc:480 stArmPt:481 ST_TEX:484 stTex:485 ST_MAT:493 stMat:494 stMatNew:498 stRibbon:512 stRibbonSet:514 FIRE_TONGUES:515 ST_ARC:518 _stArG:521 stArcBatch:523 stArcWrite:544 stArcFinish:554
+§562 Storm gold hands (user 2026-11-25)
+ST_GOLD:564 _stGT:565 stGoldMat:569 _sgGA:571 _sgGB:571 _sgGC:571 _sgY:571 stTube:572 stormGold:573 _stArA:599 _stArB:599 _stArC:599 _stArD:599 _stArE:599 ST_GEO:600 FCOAT:605 fireCoatMat:606 fireCoatMesh:625 _fcA:630 _fcB:630 _fcD:630 _fcN:630 _fcM:630 _fcUp:630 fireCoatBend:631 stBuild:640 _stF:678 _stH:678 stCyc:679 stanceFX:680 classStance:808 natureReadyEuler:830 natureReadyArm:830 readyStance:831 jumpShoulders:874 CBLOCK:890 CBLOCK_PATH:891 blockPose:892 poseMirror:900 CAIM:908 _caA:908 _caB:908 _caP:908 _caQ:908 _caU:908 armYawAim:909 castPose:915 lateSkillPose:921 castPose0:922 clearCharacterCast:953 hitRecoilPose:958 syncPlayers:967 syncEnemies:1178 projGeo:1218 tailGeo:1219 _t1:1220 makeProj:1221 _a:1246 _b:1246 PJFX:1248 syncProj:1249 _awT:1359 animateWorld:1360
+§1401 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
+_v:1402 toScreen:1403 BURNC:1411 burnNum:1412 NAMETAG:1426 nameTag:1427 _hsO:1433 _hsQ:1433 _hsLo:1433 _hsHi:1433 hudSight:1434 SIGHT:1448 sightA:1449 drawLabels:1453 TEXTAG:1490 textTag:1491 drawTexts:1495 HITM:1507 DIRI:1507 drawXh:1509 drawCrosshair:1519
 
 ## js/36-modes-view.js (174) — 
 ROLE:4 KC:4 roleShowT:4 onPriv:5 MO:10 BREATHS:11 PFTR:11 clearModeObjs:12 ITEMC:21 healTex:22 makeItem:23 syncModeObjs:39
@@ -559,12 +564,12 @@ lastFrame:2 HSTOP:5 hitStop:6 FXSTUDIO:8
 §9 เก็บ shader ที่ compile แล้วไว้ตลอดเกม (ผู้ใช้ 2026-11-02 "เล่นกับบอท…
 PINMAX:13 PINNED:13 KEEPSRC:16 pinPrograms:22 frame:25 _fpsAcc:42 _fpsN:42 _fpsLast:42 render:43 detailCull:90 viewDetailAt:93 renderGame:100
 
-## js/38-hud.js (521) — 
+## js/38-hud.js (524) — 
 hudPips:2 hudArc:6 drawReticleTimer:8
 §17 HUD
 rr:18 SLOTS:19 fmtTime:20
 §21 ชิ้นส่วน HUD ธีมทอง-น้ำเงิน
-HG:22 HG2:22 HUDF:24 hudTick:26 readyPulse:28 diaPath:30 plate:32 frameBox:38 bossTrail:46 drawBossBar:47 spellDia:67 thinBar:96 HUDAUTO:104 hudAutoStill:105 drawHUD:115 raceRankClient:209 drawModeHUD:213 MM:251 MMB:252 _mmO:252 drawMinimap:253 slotKey:332 mySlots:333 STATUS_ICO:343 SLOTS_IMP:344 BR_LOCK:345 CLUSTER:347 E_NEEDSTAND:348 slotState:349 drawBottom:374 drawBoard:389 FHUD:414 FHTEX:415 fhFrame:416 FH_EDGE:419 FH_CORE:419 fhMix:420 FHC:422 fhLayer:423 drawFireHeat:426 SNAPB:510 snapBanner:511 drawSnapBanner:512
+HG:22 HG2:22 HUDF:24 hudTick:26 readyPulse:28 diaPath:30 plate:32 frameBox:38 bossTrail:46 drawBossBar:47 spellDia:67 thinBar:96 HUDAUTO:104 hudAutoStill:105 drawHUD:115 raceRankClient:209 drawModeHUD:213 MM:251 MMB:252 _mmO:252 drawMinimap:253 slotKey:332 mySlots:333 STATUS_ICO:345 SLOTS_IMP:346 BR_LOCK:347 CLUSTER:349 E_NEEDSTAND:350 slotState:351 drawBottom:377 drawBoard:392 FHUD:417 FHTEX:418 fhFrame:419 FH_EDGE:422 FH_CORE:422 fhMix:423 FHC:425 fhLayer:426 drawFireHeat:429 SNAPB:513 snapBanner:514 drawSnapBanner:515
 
 ## js/39-menu.js (355) — 
 myLook:5 myColor:5 myKit:5 myLd:5 myName:6 renderMyHouse:9
@@ -591,7 +596,7 @@ SWK:176 swSetup:177
 §196 เช็คการ์ดจอตอนเปิดเกม
 GPUC:199 gpuCheck:200
 
-## js/42-fire-vfx.js (407) — ไฟแบบใหม่ (2026-10-19): shader ไฟเคลื่อนไหวจริง (noise ไหล) ใช้กับลูก…
+## js/42-fire-vfx.js (454) — ไฟแบบใหม่ (2026-10-19): shader ไฟเคลื่อนไหวจริง (noise ไหล) ใช้กับลูก…
 FIRE_U:4 FIRE_GLSL:5 fireMat:27
 §62 ชิ้นงานสำเร็จรูป
 _fbGeo:63 _fbGeo2:63 makeFireBall:65 _ftGeo:73 makeFireTail:74 makeFireWall:77 FIREV:85 fireBlast:86 fireTemp:91 updateFireV:92
@@ -600,13 +605,15 @@ makeFireWings:100 poseFireWings:107
 §108 ชิ้นงานพื้น/กระแทก (รอบ Pyro 2026-10-19): พื้นแตกเป็นใย (ดำ + ไฟลุกตา…
 _crackPaths:111 _crackGeo:120 _decM:124 _crackRibbon:126 fireCrackWeb:134 _charTex:156 charTex:157 _discGeo:160 scorch:161 _fruneTex:165 fruneTex:166 fireRune:174 _rockGeo:180 _rockM:181 _rockRestProx:182 rockChunks:183 fireGeyser:192 _mv1:200 _mv2:200 fireMeteor:201
 §213 Pyro mid-range kit = code-built shader fire, orange (user 2026-12-09:…
-pyroWaveFX:217 _spShaft:233 _spHead:233 makeFireSpear:234 pyroLanceFX:244 pyroLanceHit:251 PAMPV:257 pyroAmpFX:258
-§264 อากาศร้อนบิดเบี้ยว (heat haze) — Blazeform "ออร่าความร้อน" (ผู้เล่น 2…
-HZM:267 hazeMat:268 _hzPlane:278 _hzRing:279 hazeOf:281 fireBurn:286
-§295 ไฟ 3 มิติจริง (volumetric) — ผู้เล่น 2026-10-19: "ไฟดูเป็นภาพ 2D เกิน…
-NOISE3D:300 FIRE3D:309 _fvIdx:314 fireVol:315 fireVolTemp:360
-§361 ไฟ 3 มิติที่ bake จาก Blender ทั้งก้อน (วิธี 1 — ผู้เล่นเลือก 2026-10…
-FSEQ:365 fireSeqLoad:366 fireSeqReady:370 fireSeqVol:371 fireSeqAt:393 _sqA:400 _sqB:400 _sqX:400 _sqY:400 _sqZ:400 _sqM:400 fireSeqLine:401
+pyroWaveFX:217 _spShaft:233 _spHead:233 makeFireSpear:234 pyroLanceFX:244 pyroLanceHit:251
+§256 Flame Fist (user 2026-12-09 round 2): fire spirit summon, punches, gr…
+makeFireSpirit:259 pyroSpiritFX:270 pyroFistInFX:280 pyroFistOffFX:285 pyroPunchFX:289 pyroSlamFX:298 pyroFistHitFX:307
+§311 อากาศร้อนบิดเบี้ยว (heat haze) — Blazeform "ออร่าความร้อน" (ผู้เล่น 2…
+HZM:314 hazeMat:315 _hzPlane:325 _hzRing:326 hazeOf:328 fireBurn:333
+§342 ไฟ 3 มิติจริง (volumetric) — ผู้เล่น 2026-10-19: "ไฟดูเป็นภาพ 2D เกิน…
+NOISE3D:347 FIRE3D:356 _fvIdx:361 fireVol:362 fireVolTemp:407
+§408 ไฟ 3 มิติที่ bake จาก Blender ทั้งก้อน (วิธี 1 — ผู้เล่นเลือก 2026-10…
+FSEQ:412 fireSeqLoad:413 fireSeqReady:417 fireSeqVol:418 fireSeqAt:440 _sqA:447 _sqB:447 _sqX:447 _sqY:447 _sqZ:447 _sqM:447 fireSeqLine:448
 
 ## js/43-frost-vfx.js (145) — 
 FROST_U:6
@@ -1155,4 +1162,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44494 lines)
+(141 files, 44637 lines)

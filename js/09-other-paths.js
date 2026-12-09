@@ -166,7 +166,7 @@ function castSlot(p,i){
   if(p.cryo>0&&S.id!=='frostaura')return false;
   if(p.stMarkAim&&S.id==='railgun'){p.stMarkAim=null;emit({k:'efx',z:'stmkx',x:p.x,y:p.y,h:p.z+1.3,id:p.id});return false;}   // Lightning Mark: press again = cancel (no cooldown)
   if(p.nkLV>0)return false;   // Nature Leafveil: no skills (Dash is separate)
-  if(p.grT>0||p.dfall||p.sdome||p.stMarkAim||p.slnT>0||p.stPulse>0||p.sdW>0)return false;
+  if(p.grT>0||p.dfall||p.sdome||p.stMarkAim||p.slnT>0||p.stPulse>0||p.sdW>0||p.pfW>0||p.pfD)return false;
   if(p.cd[k]>0||p.sil>0)return false;
   if(p.shieldOn&&p.pathIdx===LIGHTP)return false;   // Crystal Aegis: ระหว่างกางโล่ใช้สกิลไม่ได้
   if(G.mode==='br'&&!(p.unl&&p.unl[BRMAP[k]]))return false;

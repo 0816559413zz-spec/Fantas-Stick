@@ -145,9 +145,6 @@ function pyroFX(o,p,pz,now,dt){
     if(full&&!met)for(let i=0;i<3;i++){const an=now/90+i*2.094;PARTS.push({x:s.x+Math.cos(an)*14,y:s.y+Math.sin(an)*14,h:s.h+Math.sin(an*1.3)*0.5,vx:0,vy:0,vh:rnd(0.5,1.5),life:0.3,max:0.3,col:i?'#ffd27a':'#fff4c8',size:2.8,g:-1});}
     LREQ.push({abs:1,x:_pw.x,y:_pw.y,z:_pw.z,col:'#ff8a3a',int:met?0.5+k*1.2:0.8+k*2,dist:8});
   }else{if(o.fball)o.fball.visible=false;}
-  if(o.pfSw>0&&o.pyroOn){o.pfSw-=dt;const f=1-Math.max(0,o.pfSw)/0.45,a=_cs(Math.min(1,f*2.6)),b=Math.sin(Math.PI*Math.min(1,f));   // fire fan: the burning left hand sweeps from across the chest out to the left, body unwinds
-    o.armL.rotation.x=lerp(-1.25,-1.5,a);o.armL.rotation.z=lerp(-0.95,1.25,a);o.armR.rotation.x=lerp(-0.5,0.2,a);o.armR.rotation.z=lerp(-0.25,-0.5,a);
-    o.b.rotation.y+=lerp(-0.5,0.4,a)*b;o.b.position.y-=0.05*b;o.armL.updateMatrixWorld(true);}
   if(o.slW>0&&o.pyroOn){o.slW-=dt;const e=_cs(Math.min(1,(0.4-Math.max(0,o.slW))/0.28));   // Searing Lance wind-up: burning LEFT hand cocked high and back, wand hand points ahead, shoulders turned
     o.armL.rotation.x=lerp(o.armL.rotation.x,-2.7,e);o.armL.rotation.z=lerp(o.armL.rotation.z,0.25,e);o.armR.rotation.x=lerp(o.armR.rotation.x,-1.35,e);o.armR.rotation.z=lerp(o.armR.rotation.z,-0.15,e);
     o.b.rotation.y+=0.5*e;o.b.rotation.x-=0.08*e;o.armL.updateMatrixWorld(true);
@@ -225,7 +222,7 @@ function pyroFX(o,p,pz,now,dt){
         if(Math.random()<0.5)PARTS.push({x:q.x+rnd(-4,4),y:q.y+rnd(-4,4),h:q.h,vx:rnd(-20,20),vy:rnd(-20,20),vh:rnd(0.5,2),life:0.3,max:0.3,col:Math.random()<0.5?'#ffd27a':'#ff7a2a',size:1.4,g:-1});});}}
   }
   // Kindle ลอยเล็ง: ขาหน้าพับยกเข่าขึ้น (ชายผ้าหน้าเปิดตาม) ขาหลังเหยียดลง ยื่นไม้ไปข้างหน้า มือซ้ายประคอง (แบบ Freja) — ค่อยๆ เข้า/ออกท่า
-  {const on=p.hv&&p.kd>0;o.kAimK=(o.kAimK||0)+((on?1:0)-(o.kAimK||0))*Math.min(1,dt*12);const k=o.kAimK;
+  {const on=p.hv&&p.kd>0&&!((p.pff|0)>0);o.kAimK=(o.kAimK||0)+((on?1:0)-(o.kAimK||0))*Math.min(1,dt*12);const k=o.kAimK;
     if(o.cloak)o.cloak.kick=k>0.01?k:0;
     if(k>0.01){const K=KINDLE_AIM,fh=o.pyHand;   // fire-hand aim: legs hang loose (front knee a little up, back leg trailing) - the folded kick leg looked broken side-on (user 2026-11-25)
       const sw=Math.sin(now/420),sw2=Math.sin(now/330+1.3);   // slow float sway so the hover never looks frozen
@@ -285,6 +282,19 @@ function pyroFX(o,p,pz,now,dt){
     const lp=o.blzLast||[p.x,p.y];if(Math.hypot(p.x-lp[0],p.y-lp[1])>14){for(let i=0;i<3;i++)PARTS.push({x:p.x+rnd(-8,8),y:p.y+rnd(-8,8),h:pz+0.04,vx:0,vy:0,vh:0,life:rnd(0.8,1.3),max:1.3,col:i?'#ff5a14':'#ffb347',size:rnd(1.4,2.2),g:0});o.blzLast=[p.x,p.y];}else if(!o.blzLast)o.blzLast=[p.x,p.y];
     if(Math.random()<0.5)LREQ.push({x:tx(p.x),y:pz+1.2,z:tz(p.y),col:'#ff7a2a',int:1.8,dist:9});
   }else{o.blzLast=null;if(o.blzF)o.blzF.forEach(t=>t.visible=false);if(o.blzH)o.blzH.visible=false;}
+  // Flame Fist form (snapshot pff: -1 summoning, >0 = tenths of a second left, js/06): glowing outline (blazeLinks) + both fists burning
+  //  (flame cones up off the hands), embers off the body, a warm light that is easy to spot from far (user: "ร่างหมัดเรืองไฟเห็นชัด")
+  if((p.pff|0)>0&&o.pyroOn){
+    if(!o.pfF){o.pfF=[0,1].map(()=>{const t=makeFireTail({speed:4.4,heat:0.16});t.rotation.x=Math.PI/2;o.g.add(t);return t;});}
+    [o.armL,o.armR].forEach((P,i)=>{const t=o.pfF[i];_ev.set(0,-0.6,0);P.localToWorld(_ev);o.g.worldToLocal(_ev);t.position.copy(_ev);t.visible=true;t.scale.set(0.2,0.2,0.8*(1+0.18*Math.sin(now/65+i*2)));
+      _ev.set(0,-0.66,0);P.localToWorld(_ev);const q=simOf(_ev);flame(q.x+rnd(-3,3),q.y+rnd(-3,3),q.h-0.1,{vx:-(o.svx||0)*0.3,vy:-(o.svz||0)*0.3,vh:rnd(1.5,2.8),life:rnd(0.2,0.3),size:rnd(5,7),g:-1.5});
+      if(Math.random()<0.4)PARTS.push({x:q.x,y:q.y,h:q.h,vx:rnd(-30,30),vy:rnd(-30,30),vh:rnd(0.5,2),life:0.35,max:0.35,col:'#ffd27a',size:1.4,g:-0.5});});
+    if(Math.random()<0.6){const sd=[1,-1,0][Math.random()*3|0];_ev.set(sd*rnd(0.15,0.28),rnd(0.8,1.7),rnd(-0.15,0.2));o.b.localToWorld(_ev);const q=simOf(_ev);
+      flame(q.x,q.y,q.h-0.1,{vx:-(o.svx||0)*0.3,vy:-(o.svz||0)*0.3,vh:rnd(1.2,2.4),life:rnd(0.18,0.26),size:rnd(3.5,5),g:-1.2,col:'#ffb070'});}
+    if(!o.pfGw){o.pfGw=new THREE.Sprite(glowMat('#ff6a1a',0.42));o.pfGw.material.userData.keep=true;o.pfGw.position.y=1.15;o.g.add(o.pfGw);}   // soft body glow (seen from far)
+    o.pfGw.visible=true;{const k=1+0.06*Math.sin(now/110);o.pfGw.scale.set(2.1*k,3*k,1);}
+    LREQ.push({x:tx(p.x),y:pz+1.3,z:tz(p.y),col:'#ff7a2a',int:2.6,dist:11});}
+  else{if(o.pfF)o.pfF.forEach(t=>t.visible=false);if(o.pfGw)o.pfGw.visible=false;}
   // Inferno Colossus
   // ร่างจากไฟล์เอฟเฟกต์ (สตอรี่บอร์ด #14 แบบ B): bind.json "loop:colossus" เล่นตามตัวตลอดร่าง → ซ่อนเกราะ+หน้าไม้จากโค้ด
   const coN=p.co?fxLoopName('colossus'):null;
@@ -382,7 +392,7 @@ function blzOutline(o,on){
   for(const {m,c} of o.blzOut||[]){c.visible=on&&m.visible;c.position.copy(m.position);c.quaternion.copy(m.quaternion);c.scale.copy(m.scale);}
   if(on)blzOutlineMat.color.setRGB(1,.42+.12*Math.sin(performance.now()/90),.1);}
 function blazeLinks(o,p,pz,now,dt){
-  const on=!!((p.fm|0)&131072)&&p.al!==false;blzOutline(o,on);if(!on)return;
+  const on=!!((p.fm|0)&131072)&&p.al!==false;blzOutline(o,on||(p.pff|0)>0&&p.al!==false);if(!on)return;   // Flame Fist form glows the same way
   const V=VIEW.cur,R=(BLAZEF&&BLAZEF.v.r)||130,team=V&&MODES[V.mode]&&MODES[V.mode].team;
   const foes=V?[...(V.P||[]).filter(q=>q.id!==p.id&&q.al&&(!team||q.tm!==p.tm)),...(V.E||[])]:[];
   o.blzLT=(o.blzLT||0)-dt;const draw=o.blzLT<=0;if(draw)o.blzLT=.05;

@@ -12,12 +12,12 @@ function botBrain(p,dt,tg0){
   const dx=tg.x-p.x,dy=tg.y-p.y,d=Math.hypot(dx,dy),t=G.time;
   const fvx=tg._px===undefined?0:(tg.x-tg._px)/Math.max(dt,0.001),fvy=tg._py===undefined?0:(tg.y-tg._py)/Math.max(dt,0.001);tg._px=tg.x;tg._py=tg.y;
   const lead=p.wt===1?0.03:p.wt===2?d/1600:arcElemBA(p)?d/1100:p.pathIdx===LIGHTP?0.06:d/950;inp.ax=tg.x+fvx*lead;inp.ay=tg.y+fvy*lead;   // Light ลำแสงตรงถึงทันที: ดักนิดเดียว
-  const mel=p.pathIdx===1&&p.fmode!==1&&!p.wt;
+  const fist=p.pathIdx===0&&(p.pfist>0||p.pfW>0),mel=p.pathIdx===1&&p.fmode!==1&&!p.wt||fist;   // Pyro Flame Fist form = melee
   const P=p.ai&&p.ai.ps,R=P?P.rng:1;   // บอทห้องฝึก: นิสัยสุ่มต่อตัว (botPersona js/15-bot)
   const BR=p.wt?WEAP[p.wt].br:arcElemBA(p)?EBA.br:(p.fmode===1?null:BOT_RANGE[p.pathIdx])||[260,430];   // ระยะที่ชอบยืนต่อสาย (js/15-botplay)
   const ang=Math.atan2(dy,dx),want=mel?(d>95?1:0):d>BR[1]*R?1:d<BR[0]*R?-1:0,st=P?P.sd*Math.sin(t*P.sp+P.ph):Math.sin(t*1.7+p.id.length);
   inp.mx=Math.cos(ang)*want+Math.cos(ang+Math.PI/2)*st*0.8;inp.my=Math.sin(ang)*want+Math.sin(ang+Math.PI/2)*st*0.8;
-  inp.fire=mel?(d<150?1:0):p.pathIdx===LIGHTP?((p.lc|0)===0?(d<LTV.baRange-30&&!p.lgTapH?1:0):d<(LTV.baRange-30)?1:(p.lgBeam!==0&&d<LTV.baRange+80?1:0)):d<900?1:0;   // Light: กดค้างในระยะลำ (ปล่อย = ชาร์จใหม่ 1.4 วิ) • ยิงอยู่แล้วเผื่อหลุดระยะนิดหน่อย
+  inp.fire=mel?(d<(fist?FISTF.v.reach+30:150)?1:0):p.pathIdx===LIGHTP?((p.lc|0)===0?(d<LTV.baRange-30&&!p.lgTapH?1:0):d<(LTV.baRange-30)?1:(p.lgBeam!==0&&d<LTV.baRange+80?1:0)):d<900?1:0;   // Light: กดค้างในระยะลำ (ปล่อย = ชาร์จใหม่ 1.4 วิ) • ยิงอยู่แล้วเผื่อหลุดระยะนิดหน่อย
   if(p.wt){   // arcade weapon (js/09-weapons): Laser = hold in range • Rapid = hold, let go near overheat, resume when cool
     if(p.wt===1)inp.fire=d<WEAP[1].rng-30?1:0;
     else{if((p.wh||0)>=85)p.bHot=1;else if((p.wh||0)<25)p.bHot=0;inp.fire=d<720&&!p.bHot&&!(p.whL>0)?1:0;}}

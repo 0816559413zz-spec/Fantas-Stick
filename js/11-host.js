@@ -281,6 +281,7 @@ function updatePlayer(p,dt,acting){
   if(p.regen)p.hp=Math.min(p.maxHp,p.hp+REGEN.rate*dt);
   if(p.snapT>0&&p.alive&&!p.downed){p.snapT-=dt;if(p.snapT<=0)pyroSnap(p);}
   if(p.slW>0){if(!p.alive||p.downed||p.stun>0||p.frz>0)p.slW=0;else{p.slW-=dt;if(p.slW<=0)pyroLance(p);}}   // Searing Lance wind-up (js/06)
+  pyroFistTick(p,dt);   // Flame Fist: summon / fist form / ground punch / dash punch (js/06)
   if(p.mlCast>0){if(!p.alive||p.downed)p.mlCast=0;else{p.mlCast-=dt;if(p.mlCast<=0)mirrorStart(p);}}   // Mirror Legion ร่าย 1 วิ
   if(p.novaT>0){if(!p.alive||p.downed)p.novaT=0;else{p.novaT-=dt;if(p.novaT<=0)pyroNova(p);}}
   if(p.colos>0){p.colos-=dt;if(p.colos<=0||!p.alive||p.downed){p.colos=0;emit({k:'efx',z:'colend',x:p.x,y:p.y,h:p.z+2,id:p.id});}}

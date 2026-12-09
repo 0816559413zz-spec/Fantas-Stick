@@ -124,12 +124,15 @@ function botPlay(p,dt,tg,c0){
     if(p.dfall){if(p.dfall.ph===2)pulse();return;}                    // Dragonfall: ถึงจุดบินแล้วคลิก = ดิ่งใส่
     if(p.colos>0){if(p.colN>0)pulse();return;}                        // ร่างยักษ์: ยิงหน้าไม้ทีละนัด
     if(p.kindle>0&&d<1000)pulse();                                    // Kindle: ลอยอยู่ ยิงลูกไฟใหญ่
-    if(p.novaT>0||p.snapT>0)return;
+    if(p.novaT>0||p.snapT>0||p.pfW>0)return;
     if(botFireCanNova(p)){inp.c.x=(inp.c.x|0)+1;return;}
-    const burn=tg.brn|0;
-    if(rdy('ignitionsnap')&&botFireCanSnap(p))go('ignitionsnap');
-    else if(rdy('firedash')&&d>650&&!p.gl)go('firedash');                              // ขังก่อน แล้วลูกไฟชาร์จ
-    else if(rdy('blazeform')&&d<300&&hpR>0.5&&(burn>=1||roll(0.4)))go('blazeform');
+    if(p.pfist>0){   // Flame Fist form: walk in, hold punches, dash punch when close (js/06)
+      if(!p.gl&&!p.pfD){inp.mx=Math.cos(ang);inp.my=Math.sin(ang);}if(!(p.kindle>0))inp.fire=d<FISTF.v.reach+30?1:0;   // Kindle shots still need clicks (pulse above)
+      if(rdy('searinglance')&&d>40&&d<FISTF.v.dash)go('searinglance');
+      else if(rdy('kindle')&&d<260&&!(p.kindle>0)&&roll(0.02))go('kindle');
+      return;}
+    if(rdy('flamefist')&&d<320&&hpR>0.35)go('flamefist');                                  // close enough: go fist form
+    else if(rdy('firedash')&&d>650&&!p.gl)go('firedash');
     else if(rdy('searinglance')&&d>120&&d<340)go('searinglance');
     else if(rdy('kindle')&&d>200&&d<650&&!(p.kindle>0))go('kindle');
     return;
@@ -316,7 +319,6 @@ function aiBot(p,dt){
   // Block: ยกโล่ค้างไว้ หันหน้าหากระสุน (ระดับยาก = ยกตอนใกล้โดน → Perfect Parry)
   const canSh=shieldAllowed(p)&&p.pathIdx!==2&&!p.aug&&!p.wwAim&&p.shieldBroken<=0;
   if(p.pathIdx!==2&&!classPlan)inp.sh=0;
-  if(p.pathIdx===0&&!(p.pfCd>0)&&!tg.dead&&Math.hypot(tg.x-p.x,tg.y-p.y)<220&&Math.abs(angDiff(Math.atan2(tg.y-p.y,tg.x-p.x),p.ang))<0.5)inp.sh=1;   // Pyro: fire wave when a foe is ~5 m in front
   if(!SHIELD_OFF&&p.pathIdx===WATERP&&!used&&!waterCageBusy(p)&&!p.wab&&p.hp<p.maxHp*.7&&dist2(p,tg)>260*260&&p.whg>0&&p.shieldE>20&&p.shieldBroken<=0)inp.sh=1;
   if(A.blk){const B=A.blk;B.t-=dt;
     if(B.t<=0||!canSh)A.blk=null;

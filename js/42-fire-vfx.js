@@ -253,14 +253,61 @@ function pyroLanceHit(ev,big){const x=ev.x,y=ev.y,H=ev.h||0,a=ev.a||0,s=big?1.3:
   for(let i=0;i<8;i++){const an=a+rnd(-1.2,1.2),sp=rnd(250,480);PARTS.push({x,y,h:H+1,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(1,4),life:rnd(0.25,0.4),max:0.4,col:i%2?'#ffd27a':'#ff8a2a',size:2,g:3,drag:1.5});}
   if(big){scorch(x,y,(ev.h||0)+0.02,1.2,2);PARTS.push({x,y,h:H+0.8,vx:0,vy:0,vh:1,life:1,max:1,col:'#2a2222',size:12,g:-0.5,smoke:true,grow:1.4,drag:1.5});}
   FX.flashLight(x,y,H+1,'#ff8a3a',2.5,9,0.25);}
-// amplified burning (fire fan hit, burn x2 for ev.t s): thick orange flames licking up the body, follows the player (dummies: the hit spot)
-const PAMPV=new Map();
-function pyroAmpFX(ev){const old=PAMPV.get(ev.id);if(old)old.age=old.life;const pl=!ev.e&&PM3.has(ev.id),x0=ev.x,y0=ev.y,h0=ev.h||0,T=ev.t||3;
-  fireTemp(new THREE.Group(),[],T,(v,k,dt)=>{let x=x0,y=y0,h=h0;const o=pl&&PM3.get(ev.id);if(pl){if(!o||!o.g.visible){v.age=v.life;return;}const q=simOf(o.g.position);x=q.x;y=q.y;h=q.h;}
-    const f=1-Math.max(0,(k-0.85)/0.15);for(let i=0;i<3;i++){const an=rnd(0,6.283),rr=rnd(4,13);flame(x+Math.cos(an)*rr,y+Math.sin(an)*rr,h+rnd(0.1,1.6),{vh:rnd(2.5,4.5),life:rnd(0.25,0.4),size:rnd(6,10)*f,g:-1.5});}
-    if(Math.random()<0.25)PARTS.push({x:x+rnd(-8,8),y:y+rnd(-8,8),h:h+2,vx:0,vy:0,vh:1.2,life:0.8,max:0.8,col:'#2a2222',size:7,g:-0.5,smoke:true,grow:1.3,drag:1.5});
-    LREQ.push({x:tx(x),y:GY(x,y)+h+1,z:tz(y),col:'#ff7a2a',int:1.6*f,dist:6});});
-  const V=FIREV[FIREV.length-1];PAMPV.set(ev.id,V);later(T+0.1,()=>{if(PAMPV.get(ev.id)===V)PAMPV.delete(ev.id);});}
+// ---------- Flame Fist (user 2026-12-09 round 2): fire spirit summon, punches, ground punch, dash-punch fire fan ----------
+// fire spirit: an orange figure made of fire (head, chest, arms with fists, body tapering into a wisp), a bit bigger than a player.
+// Faces local +z. mats = own materials (disposed by fireTemp); glow sprites use the shared glowMat (never faded by opacity)
+function makeFireSpirit(){const g=new THREE.Group(),mats=[],V=new THREE.Vector3();
+  const ball=(s,x,y,z)=>{const b=makeFireBall({flow:[0,1,0]});b.scale.set(...s);b.position.set(x,y,z);g.add(b);mats.push(...b.userData.mats);return b;};
+  const tail=(w,l,x,y,z,dx,dy,dz,o)=>{const t=makeFireTail(Object.assign({speed:4.2,heat:0.04},o));t.position.set(x,y,z);t.lookAt(V.set(x-dx,y-dy,z-dz));t.scale.set(w,w,l);g.add(t);mats.push(t.userData.mat);return t;};   // tip toward (dx,dy,dz)
+  ball([0.44,0.52,0.32],0,1.55,0);ball([0.21,0.23,0.21],0,2.2,0.02);
+  tail(0.38,1.3,0,1.3,0,0,-1,0.12,{heat:-0.04});                      // body tapers down into a wisp
+  tail(0.4,0.8,0,1.95,-0.05,0,1,-0.15,{heat:-0.14,speed:5.5});          // flames licking up off the head and shoulders
+  for(const sd of [-1,1]){tail(0.14,0.9,sd*0.44,1.92,0.02,sd*0.35,-1,0.2,{heat:0.02});ball([0.15,0.15,0.15],sd*0.66,1.08,0.2);}   // arms + fists
+  const gw=new THREE.Sprite(glowMat('#ff7a2a',0.55));gw.scale.set(2.4,3.2,1);gw.position.y=1.5;g.add(gw);
+  for(const sd of [-1,1]){const e=new THREE.Sprite(glowMat('#fff2b0',1));e.scale.setScalar(0.11);e.position.set(sd*0.075,2.24,0.19);g.add(e);}
+  g.userData.mats=mats;g.userData.gw=gw;return g;}
+// summon (efx pfon): the spirit floats up behind the caster (0-60%), then rushes forward into the body and shrinks away (60-100%)
+function pyroSpiritFX(ev){const a=ev.a||0,ca=Math.cos(a),sa=Math.sin(a),T=Math.max(0.2,ev.t||0.5),x=ev.x,y=ev.y,base=GY(x,y)+(ev.h||0),bx=x-ca*20,by=y-sa*20;
+  const g=makeFireSpirit(),mats=g.userData.mats;g.rotation.y=Math.atan2(ca,sa);g.position.set(tx(bx),base-0.6,tz(by));g.scale.setScalar(0.6);
+  fireTemp(g,mats,T+0.04,(v,k,dt)=>{const u=Math.min(1,v.age/T);
+    if(u<0.6){const e=1-Math.pow(1-u/0.6,3);g.position.set(tx(bx),base-0.6+0.75*e,tz(by));g.scale.setScalar(0.6+0.55*e);for(const m of mats)m.uniforms.uOp.value=Math.min(1,u/0.25);}
+    else{const f=(u-0.6)/0.4,e=f*f;g.position.set(tx(lerp(bx,x,e)),base+0.15+0.1*e,tz(lerp(by,y,e)));g.scale.setScalar(1.15-0.6*e);for(const m of mats){m.uniforms.uOp.value=1-e*0.85;m.uniforms.uDis.value=e*0.6;}g.userData.gw.scale.set(2.4*(1-e),3.2*(1-e),1);}
+    const q=simOf(g.position),S=g.scale.x;for(let i=0;i<3;i++)flame(q.x+rnd(-12,12)*S,q.y+rnd(-12,12)*S,q.h+rnd(0.6,2.2)*S,{vh:rnd(2,4),life:rnd(0.2,0.32),size:rnd(6,9)*S,g:-1.5});
+    if(Math.random()<0.6)PARTS.push({x:q.x+rnd(-20,20),y:q.y+rnd(-20,20),h:q.h+rnd(0.3,2.4),vx:rnd(-30,30),vy:rnd(-30,30),vh:rnd(1,3),life:0.45,max:0.45,col:Math.random()<0.5?'#ffd27a':'#ff7a2a',size:1.6,g:-0.8});
+    LREQ.push({x:g.position.x,y:g.position.y+1.6*S,z:g.position.z,col:'#ff7a2a',int:3,dist:10});});
+  for(let i=0;i<14;i++){const an=i/14*6.283;flame(bx+Math.cos(an)*14,by+Math.sin(an)*14,(ev.h||0)+0.05,{vx:Math.cos(an)*60,vy:Math.sin(an)*60,vh:rnd(2,4),life:0.35,size:rnd(7,10),g:-1.5,drag:2});}}
+// the spirit is in (efx pfin): burst of fire out of the body + ring on the floor
+function pyroFistInFX(ev){const x=ev.x,y=ev.y,H=ev.h||0;fireBlast(x,y,H+1.1,1.5,0.4);ring(x,y,'#ffb347',55,0.35,H+0.1);
+  for(let i=0;i<16;i++){const an=i/16*6.283;flame(x+Math.cos(an)*10,y+Math.sin(an)*10,H+rnd(0.3,1.8),{vx:Math.cos(an)*rnd(160,240),vy:Math.sin(an)*rnd(160,240),vh:rnd(1,3),life:0.32,size:rnd(8,11),drag:4});}
+  for(let i=0;i<10;i++){const an=rnd(0,6.283),sp=rnd(200,380);PARTS.push({x,y,h:H+1.2,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(1,4),life:0.4,max:0.4,col:i%2?'#ffd27a':'#ff8a2a',size:2,g:3,drag:1.5});}
+  FX.flashLight(x,y,H+1.2,'#ff8a3a',4,12,0.3);}
+// back to normal (efx pfoff): the glow puffs off as smoke and embers
+function pyroFistOffFX(ev){const x=ev.x,y=ev.y,H=ev.h||0;
+  for(let i=0;i<10;i++){const an=rnd(0,6.283),rr=rnd(4,14);PARTS.push({x:x+Math.cos(an)*rr,y:y+Math.sin(an)*rr,h:H+rnd(0.3,1.8),vx:Math.cos(an)*30,vy:Math.sin(an)*30,vh:rnd(1,2),life:0.9,max:0.9,col:'#2a2222',size:rnd(7,10),g:-0.5,smoke:true,grow:1.3,drag:1.5});}
+  for(let i=0;i<10;i++){const an=rnd(0,6.283);PARTS.push({x,y,h:H+rnd(0.4,1.8),vx:Math.cos(an)*rnd(40,120),vy:Math.sin(an)*rnd(40,120),vh:rnd(0.5,2),life:0.5,max:0.5,col:i%2?'#ffd27a':'#ff7a2a',size:1.5,g:-0.5});}}
+// punch (efx pfpunch, at the fist): a short jet of fire shoots forward off the fist (hot at the fist), small blast; a hit = bigger + sparks
+function pyroPunchFX(ev){const a=ev.a||0,ca=Math.cos(a),sa=Math.sin(a),x=ev.x,y=ev.y,H=ev.h||0,gy=GY(x,y),hit=!!ev.f,L=hit?1.1:0.9,d=new THREE.Vector3(ca,0,sa);
+  const t=makeFireTail({speed:8,heat:0.18,int:1.3,flip:1}),g=new THREE.Group();g.position.set(tx(x),gy+H,tz(y));g.add(t);
+  fireTemp(g,[t.userData.mat],0.22,(v,k)=>{const e=1-Math.pow(1-Math.min(1,k/0.4),2),l=Math.max(0.05,L*e);t.position.copy(d).multiplyScalar(l-0.25);t.lookAt(g.position.clone().add(t.position).add(d));
+    t.scale.set(0.16+0.12*e,0.16+0.12*e,l);t.userData.mat.uniforms.uDis.value=Math.max(0,(k-0.45)/0.55)*0.9;});
+  fireBlast(x,y,H,hit?0.7:0.45,hit?0.3:0.2);
+  for(let i=0;i<(hit?8:5);i++){const an=a+rnd(-0.5,0.5),sp=rnd(140,260);flame(x,y,H+rnd(-0.1,0.1),{vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0,1.5),life:rnd(0.18,0.28),size:rnd(6,9),drag:5});}
+  if(hit)for(let i=0;i<8;i++){const an=a+rnd(-1.2,1.2),sp=rnd(220,420);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0.5,3),life:rnd(0.2,0.35),max:0.35,col:i%2?'#ffd27a':'#fff0b0',size:1.8,g:4,drag:1.5});}
+  FX.flashLight(x,y,H,'#ff8a3a',hit?2.2:1.4,7,0.15);}
+// ground punch (efx pfslam): fire bursts out in a ring on the floor round the fist (r), cracks + scorch, a low fire ring runs out to r
+function pyroSlamFX(ev){const x=ev.x,y=ev.y,H=ev.h||0,R=ev.r||60,gy=GY(x,y);
+  fireBlast(x,y,H+0.25,1.1,0.35,{up:0.2});fireCrackWeb(x,y,H+0.02,R*0.9,1.6,{n:10});scorch(x,y,H+0.015,R*0.75,2.4);ring(x,y,'#ffb347',R,0.3,H+0.1);
+  const w=makeFireWall(R*S3,0.55,{});w.position.set(tx(x),gy+H,tz(y));
+  fireTemp(w,w.userData.mats,0.42,(v,k)=>{const e=1-Math.pow(1-Math.min(1,k/0.55),3);w.scale.set(0.15+0.85*e,1-0.6*k,0.15+0.85*e);for(const m of w.userData.mats){m.uniforms.uDis.value=Math.max(0,(k-0.35)/0.65)*0.95;}});
+  for(let i=0;i<22;i++){const an=i/22*6.283+rnd(-0.1,0.1),sp=rnd(R*3.5,R*5);flame(x+Math.cos(an)*8,y+Math.sin(an)*8,H+0.1,{vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(1,3),life:rnd(0.28,0.4),size:rnd(9,13),g:-1,drag:3});}
+  for(let i=0;i<10;i++){const an=rnd(0,6.283),sp=rnd(150,320);PARTS.push({x,y,h:H+0.2,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(2,5),life:rnd(0.3,0.5),max:0.5,col:i%2?'#ffd27a':'#ff8a2a',size:2,g:6,drag:1.2});}
+  PARTS.push({x,y,h:H+0.6,vx:0,vy:0,vh:1,life:1,max:1,col:'#2a2222',size:14,g:-0.5,smoke:true,grow:1.5,drag:1.5});
+  FX.flashLight(x,y,H+0.6,'#ff8a3a',4,12,0.25);}
+// dash punch hit (efx pfdhit, at the fist): big blast + fire fan out of the fist forward (r, half-angle w), same fan look as before
+function pyroFistHitFX(ev){const a=ev.a||0,ca=Math.cos(a),sa=Math.sin(a),x=ev.x,y=ev.y,H=ev.h||0;
+  fireBlast(x,y,H,ev.f?1.1:0.8,0.35);pyroWaveFX({x:x-ca*8,y:y-sa*8,h:H-1.15,a,r:ev.r||120,w:ev.w||0.6,t:0.18});
+  if(ev.f)for(let i=0;i<12;i++){const an=a+rnd(-1.3,1.3),sp=rnd(250,480);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0.5,3.5),life:rnd(0.25,0.4),max:0.4,col:i%2?'#ffd27a':'#fff0b0',size:2,g:4,drag:1.5});}
+  FX.flashLight(x,y,H,'#ff8a3a',3.5,12,0.25);}
 // ---------- อากาศร้อนบิดเบี้ยว (heat haze) — Blazeform "ออร่าความร้อน" (ผู้เล่น 2026-10-19 รอบ 2) ----------
 // วาดในชั้นเอฟเฟกต์ (fxScene): อ่านภาพฉาก (HAZE_U.uScene ตั้งใน FXPass) แล้วเลื่อนพิกเซลตาม noise ที่ไหลขึ้น → อากาศสั่นไหวเหมือนเหนือเปลวไฟ + อมส้มจาง ๆ
 // ring=0 แผ่นหันหากล้อง (uv กลางแผ่น = ตัว) • ring=1 ผนังทรงกระบอก (uv.y 0 ฐาน → 1 ยอด) • ใช้ได้เฉพาะตอนเปิด soft (กราฟิกกลาง/สูง) — ปิดอยู่ = ซ่อน
