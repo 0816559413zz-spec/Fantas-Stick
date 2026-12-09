@@ -422,7 +422,10 @@
 #h4Guard .bg{stroke:rgba(110,116,122,.55);stroke-width:4.5}
 #h4Guard .fl{stroke:#fff;stroke-width:4.5;transition:stroke-dasharray .12s}
 #h4Guard .cr{fill:#e4f8ff;stroke:rgba(255,255,255,.9);stroke-width:.6;filter:drop-shadow(0 0 2px rgba(160,230,255,.9));transition:fill .25s,filter .25s}
-#h4Guard .cr.off{fill:rgba(110,116,122,.75);stroke:rgba(60,64,68,.5);filter:none}
+#h4Guard.cd .cr{filter:none}
+#h4Guard.rdy .cr:not(.off){animation:h4GRdy .4s ease-out}
+@keyframes h4GRdy{0%{fill:#fff;filter:drop-shadow(0 0 6px #fff)}100%{filter:drop-shadow(0 0 2px rgba(160,230,255,.9))}}
+#h4Guard .cr.off{fill:rgba(110,116,122,.75)!important;stroke:rgba(60,64,68,.5);filter:none}
 #h4Guard.enh .fl{animation:h4GEnh .6s ease-in-out infinite alternate}
 @keyframes h4GEnh{from{filter:drop-shadow(0 0 1px #fff)}to{filter:drop-shadow(0 0 4px #fff)}}
 #h4Guard.brk .bg{animation:h4GBrk .35s ease-out}

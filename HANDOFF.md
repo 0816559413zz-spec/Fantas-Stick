@@ -20,6 +20,7 @@
 
 ## Latest notes (newest first)
 
+- 2026-12-10 **Guard enhance cooldown (branch only).** `FROST_GUARD.cd` 6 s shared: `p.fgReady`; phase emptied while cooling = no enhance. Snapshot `fr[5]` = tenths left (protocol change: bump PREFIX to v169 at merge). HUD: crystals grey then fill back to icy, `rdy` flash.
 - 2026-12-10 **Frost beats 1-2 v2 (branch only).** User: too soft. `FW12` (js/34) phases: wind-up (blend from last pose via `o.b3F`/`P.blend`, now stored for every beat) -> held beat -> strike pow(u,1.6) with body yaw/lean/crouch/step + left arm swing -> overshoot hold -> ease in-out return. `P.snap` on all beats (psmSnap for all beats). Host timing unchanged.
 - 2026-12-10 **Gauge round 8 + beat-3 lift blend (branch only).** Gauge gaps 15 px wide (mask lines), crystals 11 px sit in the gaps. Beat 3 lift: one smootherstep over 0..FW3.r (dip removed); at beat-3 start `o.b3F` stores the sword pos/quat + arm `fa`, and while `P.blend>=0` they are lerped/slerped from there to the target (no exponential chase = no jump then slow-down).
 - 2026-12-10 **Guard gauge round 7 + beat-3 raise (branch only).** Gauge: no outline, 4.5 px, r 140, slanted gaps (mask `h4GM`) with ice crystals `.cr` (data-k = the part whose emptying greys it; one under the bottom end), `.off` grey. Beat 3: `FW3.r` .215, raise eased in-out (~.17 s), dip+raise `P.soft` = sword rate 8-16 and arm smoothing dt*12 so it glides out of beat 2.

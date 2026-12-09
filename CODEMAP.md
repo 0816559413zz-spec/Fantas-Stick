@@ -44,16 +44,16 @@ SGPH:197 SGTR:197 SGLT:197 SG_SPR:198 sgFD:200 _sgAreaC:201 sgArea:202 _sgAreaT:
 ## js/02-room-greathall.js (105) — 
 
 
-## js/03-spells-core.js (284) — 
-SHIELD_OFF:2 REGEN:4 FROST_GUARD:7 FROST_SWAP_T:8 shieldAllowed:9 ICONS:17 ICOALIAS:18 hasIco:19 ICOBASE:21 icoURL:22 ICO:23 icoTint:24 icoHTML:33 PATHS:34 SPELL_LIST:43 SPELLS:43 defSpell:44 SLOTK:45 BRMAP:45 KITP:46 parseKit:47 cardOk:70 cardFor:71 hasPath:73 cardList:74 arcKit:76 cleanKit:77 setKit:78 pathReset:82
-§84 สถานะ (ใช้ได้ทั้งผู้เล่นและศัตรู)
-isBig:85 ccScale:87 ccTouch:88 addStun:89 addRoot:90 addFreeze:91 addSlow:96 addChill:97 ignite:102 FX_SHOCK_CYAN:110 FX_ONFIRE:110 shock:111 knock:116 addWard:117 addFrostSlow:119 frostSlow:120 moveMul:127 BRN_MAX:129 addBurn:130 addOnFire:132 addXBurn:133 addPoison:134 addSil:135 addFear:136 addBlind:137 addMark:138 healT:140 tickStatus:145 clearStatus:168 fxMask:169
-§171 วัตถุในสนามที่คาถาสร้าง: โซน / ฟ้าผ่าหน่วงเวลา / กำแพง / ช่องร่ายต่อเ…
-foesIn:172 SHIELD_BREAK_LOCK:180 shieldFaces:182 frostGuardFaces:183 shieldFacesRaw:184 aoeHit:194 addZone:201 updateZones:206 addStrike:217 updateStrikes:218 addWall:219 updateWalls:220 updateChan:231 updateSpells:235 surfH:240 aimPoint:244 aimWall:256
-§258 ตัวช่วยคอมโบ (ทุกสายใช้หลักเดียวกัน: ตั้งต้น → ต่อยอด → ปิดจบ)
-ROLE_N:260 takePoison:261
-§263 ความสามารถพื้นฐาน (คลิกซ้าย) ของแต่ละสาย: สะสมสถานะตั้งต้นให้เองทุกๆ …
-PBASIC:264
+## js/03-spells-core.js (285) — 
+SHIELD_OFF:2 REGEN:4 FROST_GUARD:7 FROST_SWAP_T:9 shieldAllowed:10 ICONS:18 ICOALIAS:19 hasIco:20 ICOBASE:22 icoURL:23 ICO:24 icoTint:25 icoHTML:34 PATHS:35 SPELL_LIST:44 SPELLS:44 defSpell:45 SLOTK:46 BRMAP:46 KITP:47 parseKit:48 cardOk:71 cardFor:72 hasPath:74 cardList:75 arcKit:77 cleanKit:78 setKit:79 pathReset:83
+§85 สถานะ (ใช้ได้ทั้งผู้เล่นและศัตรู)
+isBig:86 ccScale:88 ccTouch:89 addStun:90 addRoot:91 addFreeze:92 addSlow:97 addChill:98 ignite:103 FX_SHOCK_CYAN:111 FX_ONFIRE:111 shock:112 knock:117 addWard:118 addFrostSlow:120 frostSlow:121 moveMul:128 BRN_MAX:130 addBurn:131 addOnFire:133 addXBurn:134 addPoison:135 addSil:136 addFear:137 addBlind:138 addMark:139 healT:141 tickStatus:146 clearStatus:169 fxMask:170
+§172 วัตถุในสนามที่คาถาสร้าง: โซน / ฟ้าผ่าหน่วงเวลา / กำแพง / ช่องร่ายต่อเ…
+foesIn:173 SHIELD_BREAK_LOCK:181 shieldFaces:183 frostGuardFaces:184 shieldFacesRaw:185 aoeHit:195 addZone:202 updateZones:207 addStrike:218 updateStrikes:219 addWall:220 updateWalls:221 updateChan:232 updateSpells:236 surfH:241 aimPoint:245 aimWall:257
+§259 ตัวช่วยคอมโบ (ทุกสายใช้หลักเดียวกัน: ตั้งต้น → ต่อยอด → ปิดจบ)
+ROLE_N:261 takePoison:262
+§264 ความสามารถพื้นฐาน (คลิกซ้าย) ของแต่ละสาย: สะสมสถานะตั้งต้นให้เองทุกๆ …
+PBASIC:265
 
 ## js/04-frost-mech.js (173) — สายน้ำแข็ง: ประชิด/ไกล (V) • ฟันดาบ/ขวาน • ไถลน้ำแข็ง • พื้นน้ำแข็ง/ภ…
 FROSTV:3 FROST_SWING3_HIT:9 frostContactTime:11 frostShieldPitch:12 frostBoom:17 meleeHit:24 mirrorPos:35 frostGuardGain:39 frostBasic:41 frostCutTick:67 frostSlam3:77 frostSlam:86 frostDash:92 addIce:97 pfIceProj:101 updateIces:105 frostWavePitch:122 frostWaveSolid:125 updateWaves:131 _stN:149 OBS_STEP:149 groundH:150 frostSlashWave:169
@@ -903,16 +903,16 @@ BKICO:376 buffShow:380
 §399 จอมืดตอนเริ่มแมตช์ (ผู้ใช้ 2026-10-23: กระตุกตอนเริ่มแมตช์แรก)
 BRIEF_PIC:403 gameCover:404
 
-## js/66-hud4.js (254) — HUD รอบ 4 (ผู้ใช้ 2026-10-23, designs/hud-full-mock.html)
-H4E:5 H4:15 h4God:16 h4Pal:17 hud4Col:19 h4Parts:21 h4AuBits:26 h4Key:41 h4Ico:42 h4Build:43 h4Set:73 hud4Draw:74 h4Heat:133 H4G:139 h4Guard:140 h4Ammo:147 h4Shield:151
-§156 ไพ่สกิล: นาฬิกาทราย / ท่าใช้ / สลับตำแหน่ง
-h4Glass:158 h4Bits:164 h4Re:168 h4Fx:169 h4CardUse:171 h4GlassOut:175 h4Place:179 h4OrdKey:182 h4OrdLoad:183 h4Swap:186 h4Pick:189 h4AltKey:191 h4CardWire:195
-§206 ไพ่อัลติ
-H4SH:208 h4UltCard:210 h4UltUse:215 hud4Frame:217 hud4Hide:218
-§219 ไพ่อัลติกลางจอ (ผู้ใช้ 2026-11-01)
-h4UltX:222
-§229 รูปตัวละครเรา (FFA / TDM แทนแผนที่ย่อ)
-H4PF:231 h4PfMode:232 h4PfAvatar:234 h4Portrait:236 h4PfRead:247 h4MapBox:254
+## js/66-hud4.js (257) — HUD รอบ 4 (ผู้ใช้ 2026-10-23, designs/hud-full-mock.html)
+H4E:5 H4:15 h4God:16 h4Pal:17 hud4Col:19 h4Parts:21 h4AuBits:26 h4Key:41 h4Ico:42 h4Build:43 h4Set:73 hud4Draw:74 h4Heat:133 H4G:140 h4Guard:141 h4Ammo:150 h4Shield:154
+§159 ไพ่สกิล: นาฬิกาทราย / ท่าใช้ / สลับตำแหน่ง
+h4Glass:161 h4Bits:167 h4Re:171 h4Fx:172 h4CardUse:174 h4GlassOut:178 h4Place:182 h4OrdKey:185 h4OrdLoad:186 h4Swap:189 h4Pick:192 h4AltKey:194 h4CardWire:198
+§209 ไพ่อัลติ
+H4SH:211 h4UltCard:213 h4UltUse:218 hud4Frame:220 hud4Hide:221
+§222 ไพ่อัลติกลางจอ (ผู้ใช้ 2026-11-01)
+h4UltX:225
+§232 รูปตัวละครเรา (FFA / TDM แทนแผนที่ย่อ)
+H4PF:234 h4PfMode:235 h4PfAvatar:237 h4Portrait:239 h4PfRead:250 h4MapBox:257
 
 ## js/66-hudlay.js (35) — HUD layout (HUD Editor, user 2026-11-24)
 HUDL_DEF:5 HUDL:11 HL0:12 hlGet:13 hudHs:14 hlSet:16 hlJson:20 hlApplyDom:22 hlBegin:26 hlEnd:28 hlBox:30 HL_DEMO_FEED:31
@@ -1154,4 +1154,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44558 lines)
+(141 files, 44562 lines)

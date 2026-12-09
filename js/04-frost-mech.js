@@ -37,7 +37,7 @@ function mirrorPos(p,s){const c=Math.cos(p.ang),sn=Math.sin(p.ang);return {x:p.x
 //  FROST_GUARD.phases parts; each time a hit empties one part the next swing is enhanced (p.frEnh, snapshot flag 64) • checked after
 //  every guard hit and every tick (projectile blocks go through js/12 without calling here)
 function frostGuardGain(p){if(p.pathIdx!==1)return;const seg=Math.ceil(p.shieldE/(100/FROST_GUARD.phases)-1e-3);
-  if(p.fgSeg!==undefined&&seg<p.fgSeg&&!p.frEnh){p.frEnh=1;emit({k:'efx',z:'fgenh',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});}p.fgSeg=seg;}
+  if(p.fgSeg!==undefined&&seg<p.fgSeg&&!p.frEnh&&!(p.fgReady>G.time)){p.frEnh=1;p.fgReady=G.time+FROST_GUARD.cd;emit({k:'efx',z:'fgenh',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});}p.fgSeg=seg;}
 function frostBasic(p,inp,dt,setCd){
   frostGuardGain(p);
   if(p.cryo>0||p.grT>0||p.slam)return;
