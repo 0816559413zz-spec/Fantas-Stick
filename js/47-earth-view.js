@@ -383,7 +383,7 @@ function earthFistForearm(o){
 function earthFX(o,p,pz,now,dt){
   o.eFistBend=null;
   if(o.caN==='ekick'){o.vsp=0;o.wsl=1;o.ekickL=1;}else if(o.ekickL){o.wsl=0;o.ekickL=0;}earthRockRing(o,p,now,dt);eReloadFx(o,p,dt);
-  {const side=o.caN==='islecast'||o.caN==='rampcast',u=o.caN==='erreload'?o.caT/CANIM.erreload.d:-1,hw=u>=0&&u<0.66?1.1:0;   // reload: head turns to look at the open left hand (user 2026-12-02)
+  {const side=o.caN==='islecast'||o.caN==='rampcast',u=o.caN==='erreload'?o.caT/CANIM.erreload.d:-1,hw=u>=0&&u<ERL_PULL+0.01?1.1:0;   // reload: head turns to look at the open left hand (user 2026-12-02)
     o.erHd=(o.erHd||0)+(hw-(o.erHd||0))*Math.min(1,dt*(hw?8:16));const on=side||o.erHd>0.01;
     if(on||o.isleHd){o.slHead=side?-(o.cpb?o.cpb[2]:0)*0.9:on?o.erHd:0;o.isleHd=on;frostSlideHead(o);}}   // side-on cast: head stays on the target
   const A=p.ea;if(!A){if(EV.st.has(p.id)){const s=EV.st.get(p.id);eStonePrep(s,null);eFistCharge(s,null,null,0);s.sbFollow=null;for(const k of ['stand','giant','cgiant'])if(s[k])standOp(s[k],0);for(const k of ['drill','augW','pil','wrWarn','wrRock'])if(s[k])s[k].visible=false;}return;}
@@ -797,13 +797,13 @@ SKANIM.erockthrow='erockthrow';
 // Earth right click (user 2026-12-08): 3 rocks ONE BY ONE, alternating overhand throws (right, left, right) matching host EROCK.fan (lead 0.2 s, gap 0.17 s).
 // Each throw = cock the arm overhead with the shoulders turned away + knees bent → whip across (twist flips to the other side, 'o' overshoot, front foot steps) → next throw cocks while this one releases.
 // The twist swings side to side through all throws; after the last one: follow-through overshoot, then settle. [R.x,R.z,twist,lean,L.x,L.z,tilt,dip] + legs [kneeR,kneeL,elbowL,thighR,thighL,spR,spL]
-(function(){const F=EROCK.fan,cR=[-2.5,-0.3,0.45,-0.06,-0.45,0.55,0.05,-0.03],rR=[-1.0,-0.1,-0.35,0.12,-0.45,0.55,-0.06,-0.08],cL=[-0.45,-0.35,-0.45,-0.06,-2.5,0.3,-0.05,-0.03],rL=[-0.45,-0.35,0.35,0.12,-1.0,0.1,0.06,-0.08],
+(function(){const cR=[-2.5,-0.3,0.45,-0.06,-0.45,0.55,0.05,-0.03],rR=[-1.0,-0.1,-0.35,0.12,-0.45,0.55,-0.06,-0.08],cL=[-0.45,-0.35,-0.45,-0.06,-2.5,0.3,-0.05,-0.03],rL=[-0.45,-0.35,0.35,0.12,-1.0,0.1,0.06,-0.08],
     jcR=[0.45,0.4,0.9,-0.15,0.1,0.2,-0.2],jrR=[0.35,0.5,0.6,0.2,-0.5,0.22,-0.22],jcL=[0.4,0.45,0.5,-0.1,0.15,0.2,-0.2],jrL=[0.5,0.35,0.4,-0.5,0.2,0.22,-0.22],jRest=[0.15,0.12,0.5,-0.05,0.05,0.12,-0.12];
-  for(let n=1;n<=F.n;n++){const T=i=>F.lead+i*F.gap,d=T(n-1)+0.5,k=[],j=[],add=(t,P,J,e)=>{k.push([t/d,...P,e]);j.push([t/d,...J]);};
+  for(const [F,nm] of [[EROCK.fan,'erfan'],[EROCK.bfan,'erfanB']])for(let n=1;n<=F.n;n++){const T=i=>F.lead+i*F.gap,d=T(n-1)+0.5,k=[],j=[],add=(t,P,J,e)=>{k.push([t/d,...P,e]);j.push([t/d,...J]);};   // erfanB = Stone Barrage buff volley (EROCK.bfan)
     for(let i=0;i<n;i++){const L=i%2;add(i?T(i-1)+0.075:0.1,L?cL:cR,L?jcL:jcR,'s');add(T(i),L?rL:rR,L?jrL:jrR,'o');}
     const L=(n-1)%2,ft=L?[-0.45,-0.35,0.5,0.18,-0.75,0.0,0.08,-0.11]:[-0.75,0.0,-0.5,0.18,-0.45,0.55,-0.08,-0.11];
     add(T(n-1)+0.12,ft,L?jrL:jrR,'o');add(d,[-0.55,-0.35,0.05,0.02,-0.45,0.35,0,-0.02],jRest,'s');
-    CANIM['erfan'+n]={d,st:0,tr:[0.1/d,(T(n-1)+0.1)/d],k,j};SKANIM['erfan'+n]='erfan'+n;}})();
+    CANIM[nm+n]={d,st:0,tr:[0.1/d,(T(n-1)+0.1)/d],k,j};SKANIM[nm+n]=nm+n;}})();
 // Earth right click (user 2026-12-02): the free (left) hand pushes forward — 3 different pushes, used in turn. Each: cock the
 // arm back with the elbow bent and the left shoulder turned away → accelerating push, arm straightens, left shoulder leads →
 // short hold → settle. Legs: staggered stance, left foot lunges forward on the push (user: not both knees dipping
@@ -821,6 +821,9 @@ SKANIM.erpush0='erpush0';SKANIM.erpush1='erpush1';SKANIM.erpush2='erpush2';
 CANIM.erreload={nc:1,d:2.3,st:0,tr:null,tm:[0.06,0.65],tmA:0.07,tmL:1,k:[[0.08,-0.5,-0.35,0.08,0.04,0.3,0.75,0,-0.05,'s'],[0.65,-0.5,-0.35,0.08,0.05,0.32,0.77,0,-0.05,'s'],[0.7,-0.5,-0.3,-0.1,0.04,-1.14,-0.3,0,-0.02,'o'],[0.8,-0.5,-0.3,-0.09,0.03,-1.12,-0.28,0,-0.02,'s'],[1,-0.4,-0.25,0,0,-0.4,0.25,0,0,'s']],
   j:[[0.08,0.35,0.55,0.25,-0.45,0.25,0.22,-0.22],[0.65,0.35,0.55,0.25,-0.45,0.25,0.22,-0.22],[0.7,0.3,0.45,1.85,-0.4,0.2,0.2,-0.2],[0.8,0.3,0.45,1.85,-0.4,0.2,0.2,-0.2],[1,0.12,0.1,0.5,0,0,0.1,-0.1]]};
 SKANIM.erreload='erreload';
+// reload 4.5 s (user 2026-12-10): stretch the pull part (u 0..0.65 of the 1.5 s version) to EROCK.reload, keep the snap/settle lengths
+const ERL_PULL=(()=>{const A=CANIM.erreload,d0=A.d,p0=0.65,pull=EROCK.reload+0.0,rest=(1-p0)*d0,d=pull/p0*p0+rest,P=pull/d,m=u=>u<=p0?u/p0*P:P+(u-p0)/(1-p0)*(1-P);
+  for(const K of [A.k,A.j])for(const q of K)q[0]=m(q[0]);A.tm=A.tm.map(m);A.d=d;return P;})();
 // reload VFX: gold magic sparks round the open hand, pebbles + dust rise off the ground and fly into the ring behind the back;
 // at full a stone shell snaps round the fist (gold flash) and crumbles away
 const _erv=new THREE.Vector3(),_erv2=new THREE.Vector3();
@@ -926,7 +929,7 @@ function earthRockRing(o,p,now,dt){const ek=p.ek;if(ek===undefined||!p.al||p.ea&
   if(!o.eRing){const g=new THREE.Group();g.position.set(0,1.5,-0.45);o.g.add(g);const pool=[];
     for(let i=0;i<EROCK.max;i++){const m=new THREE.Mesh(ERING.geo,ERING.mat);m.castShadow=true;m.visible=false;g.add(m);pool.push({m,s:0.85+0.3*((i*37)%10)/10,ph:i*1.7});}
     o.eRing={g,pool,slot:new Array(EROCK.max).fill(null),rot:0,first:1};}
-  const R=o.eRing,S=R.slot,n=Math.min(EROCK.max,Math.floor(ek+0.02));R.g.visible=true;R.rot+=dt*ERIN.spin;   // constant spin
+  const R=o.eRing,S=R.slot,n=Math.min(EROCK.max,Math.floor(ek+0.02));R.g.visible=true;R.rot+=dt*ERIN.spin*(p.eb?3.5:1);   // constant spin • Stone Barrage buff: much faster (user 2026-12-10)
   let c=0;for(const r of S)if(r)c++;
   while(c>n){let k=S.length-1;while(k>0&&!S[k])k--;const r=S[k];S[k]=null;c--;const q=o.eRkQ&&o.eRkQ.shift();   // thrown: the highest-slot rock flies from the ring into the throwing hand (user 2026-12-07)
     if(o.fileModel){const Q=q||{hand:'hand_R',d:EROCK.pull,un:1};r.fly={t:0,d:Q.d,hand:Q.hand,un:Q.un,x:r.m.position.x,y:r.m.position.y,z:r.m.position.z};(R.fly||(R.fly=[])).push(r);}else{r.m.visible=false;R.pool.push(r);}}   // un = event not seen yet (eRockToHand fills it in)

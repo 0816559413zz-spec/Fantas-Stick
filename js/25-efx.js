@@ -21,6 +21,7 @@ function efxState(ev){
 function efxFX(ev){
   if(ev.z?.startsWith('nature_')&&natureEvent(ev))return;
   if(ev.z&&ev.z[0]==='e'&&earthEfx(ev))return;
+  if(ev.z&&ev.z[0]==='e'&&ev.z[1]==='b'&&ebEfx(ev))return;   // Earth buff / Boulder Shove (js/47-earth2-view)
   if(ev.z&&ev.z[0]==='r'&&(ev.z[1]==='r'||ev.z[1]==='s')&&earth2Efx(ev))return;   // Rock Ride / Rock Spikes (js/47-earth2-view)
   if(ev.z&&ev.z[0]==='w'&&ev.z[1]==='n'&&windEfx(ev))return;
   if(ev.z&&ev.z[0]==='w'&&ev.z[1]==='t'&&waterEfx(ev))return;

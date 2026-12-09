@@ -189,7 +189,7 @@ function botPlay(p,dt,tg,c0){
     if(p.wr){if(p.wr.ph==='aim')pulse();return;}   // Wrath: เลือกพื้นที่แล้วคลิกให้ Stand ทุ่มเสา
     if(p.aug){const T=A.augT||2.1;inp['h'+p.aug.k]=p.aug.t<T?1:0;inp.mx=inp.my=0;return;}     // Auger: กดค้างจนครบระดับที่ตั้งใจ แล้วปล่อย
     if(p.ramp||p.ecb)return;
-    if(p.rsp&&p.rsp.ph===0&&p.rsp.t>0.7+(A.rspW||0)){const k=key('rockspikes');if(k)inp.c[k]=(inp.c[k]|0)+1;A.rspW=rnd(0,1.2);}   // throw the standing spikes
+    if(p.rsp&&p.rsp.pq&&p.rsp.pq.includes(-1)&&p.rsp.t>0.7+(A.rspW||0)){const k=key('rockspikes');if(k)inp.c[k]=(inp.c[k]|0)+1;A.rspW=rnd(0,1.2);}   // throw the standing spikes
     if(p.gl&&p.gl.k===3&&d<300){const k=key('rockride');if(k)inp.c[k]=(inp.c[k]|0)+1;}   // ride ends when close
     inp.fire=(t%0.8<0.15)?1:0;                                        // Stand ต่อยเป็นจังหวะ (ไม่กดค้างชาร์จ เดินช้า)
     // Tectonic Crush ซ้ำ: ศัตรูเข้าไปอยู่ระหว่างกำแพงสองแนว → กดอีกครั้ง = หนีบ
