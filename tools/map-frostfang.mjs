@@ -12,9 +12,9 @@
 // Play: index.html?nosw&playmap=frostfang
 import fs from 'fs';
 import * as MD from '../mapbuild/model.js';
-const K = 1.375, PW = 96, PH = 64, MG = 18, W = PW * K + 2 * MG, H = PH * K + 2 * MG, CX = PW / 2, CZ = PH / 2;   // plan 96×64 drawn ×K (user 2026-12-09: bigger) → 132×88 m, props keep their size
+const K = 2.6, PW = 96, PH = 64, MG = 18, W = PW * K + 2 * MG, H = PH * K + 2 * MG, CX = PW / 2, CZ = PH / 2;   // plan 96×64 drawn ×K (user round 3 2026-12-09: a lot bigger, fewer box covers, higher ridges) → 250×166 m (user: still bigger), props a bit bigger (KS)
 const M = MD.newMap({ id: 'frostfang', name: 'Frostfang Pass (ช่องเขาเขี้ยวน้ำแข็ง)', W, H, surf: 9 });
-M.desc = 'ช่องเขาหิมะ 132×88 ม. • ทะเลสาบน้ำแข็งกลาง (ลื่น) + เกาะหินกล่องเลือดใหญ่ • ลมกระโชกเหนือ/ใต้สลับกันทุก 5 วิ • ผนังน้ำแข็งพังได้ • สันเขา 3.6 ม. 2 ฝั่ง (ทางลาด + booster)';
+M.desc = 'ช่องเขาหิมะ 250×166 ม. • ทะเลสาบน้ำแข็งกลาง (ลื่น) + เกาะหินกล่องเลือดใหญ่ • ลมกระโชกเหนือ/ใต้สลับกันทุก 5 วิ • ผนังน้ำแข็งพังได้ • สันเขา 3.6 ม. 2 ฝั่ง (ทางลาด + booster)';
 M.modes = ['tdm', 'ffa', 'duel']; M.random = 0; M.autoProps = 0; M.sky = 'day'; M.skirt = 0;
 M.fx = ['snow']; M.music = 'lake';
 M.lt = { hemi: ['#e8f2ff', '#8a96a8', 0.8], sun: ['#fff4e6', 1.25, [-50, 70, 40]], exp: 0.86 };
@@ -27,10 +27,13 @@ const S = { snow: 9, ice: 14, rock: 5, dark: 7, path: 4, gravel: 18 };
 let seed = 11;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const obj = o => M.objs.push(Object.assign({ id: nid(), y: 0, rot: 0 }, o));
-const kit = (k, x, z, s = 1, rot = 0, y = 0) => obj({ t: 'kit:' + k, x: X(x), z: Z(z), s, rot, y });
+const KS = 1.6;   // props/cover grow a bit with the map (user: cover bigger/higher)
+// round 6 (user: the dark lake rocks looked like floating black gems): every lake rock becomes an ice chunk, sunk a little into the snow
+const ROCK2ICE = { 'lake/lake_rock': 'lake/lake_chunk_0', 'lake/lake_rock.006': 'lake/lake_chunk_4', 'lake/lake_rock.012': 'lake/lake_chunk_6' };
+const kit = (k, x, z, s = 1, rot = 0, y = 0) => { const r = ROCK2ICE[k]; return obj({ t: 'kit:' + (r || k), x: X(x), z: Z(z), s: s * KS, rot, y: r ? Math.min(y, -0.3) : y }); };
 const box = (x, z, sx, sz, sy, c, o = {}) => obj(Object.assign({ t: 'box', x: X(x), z: Z(z), sx, sz, sy, c, col: 1 }, o));
 const deco = (t, x, z, sx, sz, sy, y, c, o = {}) => obj(Object.assign({ t, x: X(x), z: Z(z), sx, sz, sy, y, c, col: 0, nosink: 1 }, o));
-const wall = (pts, o = {}) => M.walls.push(Object.assign({ id: nid(), pts: pts.map(([x, z]) => [X(x), Z(z)]), th: 0.6, h: 2.2, c: '#bfe6ff', m: 'ice', closed: 0, curve: 0, brk: 1 }, o));
+const wall = (pts, o = {}) => M.walls.push(Object.assign({ id: nid(), pts: pts.map(([x, z]) => [X(x), Z(z)]), th: 0.6, h: 3.5, c: '#bfe6ff', m: 'ice', closed: 0, curve: 0, brk: 1 }, o));
 const mir = (x, z) => [PW - x, PH - z];
 const both = (fn, x, z, ...a) => { fn(x, z, ...a); const [mx, mz] = mir(x, z); fn(mx, mz, ...a); };
 
@@ -40,7 +43,7 @@ const noise = (x, z) => Math.sin(x * 0.21 + z * 0.13) * 0.5 + Math.sin(x * 0.07 
 const LAKE = { x: CX, z: CZ, rx: 17, rz: 11 };
 const lakeD = (x, z) => Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz);   // < 1 inside
 // ridge: plateau top 3.6, outer end ramp (walkable), other sides steep
-const RIDGE = { x0: 24, x1: 54, z0: 3, z1: 13, top: 3.6, ramp: 9 };   // north ridge (west of centre); south = point mirror
+const RIDGE = { x0: 24, x1: 54, z0: 3, z1: 13, top: 9, ramp: 12 };   // north ridge (west of centre); south = point mirror
 function ridgeH(x, z) {
   const r = RIDGE; if (z < r.z0 - 1 || z > r.z1 + 1) return 0;
   const inZ = sm(r.z1 + 0.9, r.z1 - 0.1, z) * (z < r.z0 ? sm(r.z0 - 1, r.z0, z) : 1);
@@ -86,9 +89,7 @@ for (const [x, z] of [[CX - 14, 18], [CX + 14, PH - 18], [10, 14], [PW - 10, PH 
 obj({ t: 'hpc', x: X(CX), z: Z(CZ), y: 0, big: 1 });
 kit('lake/lake_glow_0', CX + 2.2, CZ - 1.4, 0.8, 0.6); kit('lake/lake_glow_3', CX - 2.1, CZ + 1.6, 0.8, 2.2);
 // breakable ice walls (point-symmetric pairs)
-both((x, z) => wall([[x, z], [x, z + 5]]), CX - 9, CZ - 6);      // west-north slab
 both((x, z) => wall([[x, z], [x + 5, z - 1]]), CX - 5, CZ + 6.5);  // south-west slab
-both((x, z) => wall([[x, z], [x + 2.5, z + 2.5]]), CX - 14, CZ + 1); // shore slab angled
 // gusts: two zones over the lake taking turns (north wind pushes south, then south wind pushes north)
 const LZ = { x: X(CX), z: Z(CZ), sx: (2 * LAKE.rx + 2) * K, sz: (2 * LAKE.rz + 2) * K };
 obj({ t: 'wind', ...LZ, dir: 0, str: 5.5, gon: 3, goff: 7, gph: 0 });
@@ -96,13 +97,10 @@ obj({ t: 'wind', ...LZ, dir: 180, str: 5.5, gon: 3, goff: 7, gph: 5 });
 for (const [x, z, k, s, r] of [[CX - 12, CZ - 9, 'lake/lake_chunk_0', 1, 0.4], [CX + 13, CZ + 8, 'lake/lake_chunk_4', 1, 2.1], [CX + 15, CZ - 7, 'lake/lake_chunk_6', 0.9, 1.2], [CX - 15, CZ + 7.5, 'lake/lake_chunk_0', 0.9, 3.4]]) kit(k, x, z, s, r, -0.3);
 
 // ---------- ridges: booster at the lake-side foot (east end), small cube on top ----------
-both((x, z) => obj({ t: 'jpad', x: X(x), z: Z(z), y: 0, up: 5.2 }), RIDGE.x1 - 3, RIDGE.z1 + 2.6);
+both((x, z) => obj({ t: 'jpad', x: X(x), z: Z(z), y: 0, up: 10.6 }), RIDGE.x1 - 3, RIDGE.z1 + 2.6);
 both((x, z) => obj({ t: 'hpc', x: X(x), z: Z(z), y: 0 }), RIDGE.x0 + 6, (RIDGE.z0 + RIDGE.z1) / 2);
 // ridge cover: rocks on top (crouch behind) — north side look: pines; south side look: ruined stones
-both((x, z) => kit('lake/lake_rock', x, z, 0.9, 0.8), RIDGE.x0 + 14, RIDGE.z1 - 2);
-both((x, z) => kit('lake/lake_rock.006', x, z, 0.8, 2.6), RIDGE.x1 - 7, RIDGE.z0 + 3);
 for (let i = 0; i < 7; i++) kit(['lake/lake_tree', 'lake/lake_tree.013', 'lake/lake_tree.026'][i % 3], RIDGE.x0 + 2 + i * 4.3, RIDGE.z0 - 0.5 + rnd(), 0.9 + rnd() * 0.3, rnd() * 6);
-for (let i = 0; i < 5; i++) { const [x, z] = mir(RIDGE.x0 + 3 + i * 6, RIDGE.z0 + 0.3); box(x, z, 1.4 + rnd(), 1.2, 1.2 + rnd() * 1.6, '#7c838e', { y: -0.3 }); }
 
 // ---------- flanks (between spawn and lake) ----------
 // near-spawn: stalls + lamps (red side = market, blue side = same pieces turned) — block the spawn-to-lake straight line
@@ -113,43 +111,42 @@ both((x, z) => kit('hogsmeade/hog_lamp_4', x, z, 1, 0), 9, CZ + 11);
 both((x, z) => kit('hogsmeade/hog_snowman', x, z, 1, 1.2), 19, CZ + 2.5);
 both((x, z) => kit('hogsmeade/hog_fence', x, z, 1, 0), 6, CZ - 14);
 // mid flank: rocks (hard cover) + breakable pines
-both((x, z) => kit('lake/lake_rock.012', x, z, 1.1, 0.3), 24, CZ - 4);
-both((x, z) => kit('lake/lake_rock', x, z, 1.0, 1.9), 25, CZ + 9);
 both((x, z) => obj({ t: 'ppine', x: X(x), z: Z(z), rot: 0 }), 20, 20);
 both((x, z) => obj({ t: 'ppine', x: X(x), z: Z(z), rot: 0 }), 22, 46);
 both((x, z) => obj({ t: 'ppine', x: X(x), z: Z(z), rot: 0 }), 34, 50);
-both((x, z) => obj({ t: 'pcrate', x: X(x), z: Z(z), rot: 0.3 }), 18, CZ - 1);
 // corners: extra pines + drifts (look; a few block long sight lines)
 for (const [x, z] of [[4, 4], [8, 18], [3, 56], [12, 60], [62, 2], [70, 6], [86, 2], [92, 20], [90, 60], [76, 58], [40, 62], [28, 60]]) kit(['hogsmeade/hog_tree', 'hogsmeade/hog_tree.013', 'hogsmeade/hog_tree.025'][(x + z) % 3], x, z, 0.9 + rnd() * 0.4, rnd() * 6);
 for (const [x, z] of [[16, 26], [30, 40], [66, 24], [80, 38], [10, 50], [86, 14], [44, 18], [52, 46]]) kit(['hogsmeade/hog_drift', 'lake/lake_drift.025', 'hogsmeade/hog_drift.039'][(x * 3 + z) % 3], x, z, 1.2, rnd() * 6);
 // more cover rhythm: ice chunk clusters + a broken stone wall on each flank (breakable)
-both((x, z) => kit('lake/lake_chunk_4', x, z, 1.3, 0.7), 30, 13);
-both((x, z) => kit('lake/lake_chunk_6', x, z, 1.2, 2.3), 33, 15.5);
-both((x, z) => wall([[x, z], [x + 4.5, z]], { m: 'stone', c: '#8d939c', h: 2.0, th: 0.7 }), 36, 46);
-both((x, z) => wall([[x, z], [x, z + 3.5]], { m: 'stone', c: '#8d939c', h: 1.4, th: 0.7 }), 28, 26);
 // ridge front: boulders at the cliff foot (look + small cover)
-both((x, z) => kit('lake/lake_rock.012', x, z, 1.5, 1.1), RIDGE.x0 + 3, RIDGE.z1 + 1.8);
-both((x, z) => kit('lake/lake_rock', x, z, 1.3, 2.9), RIDGE.x0 + 20, RIDGE.z1 + 1.6);
 // mountain-side pines (look only, outside the play area)
 for (let i = 0; i < 46; i++) { const side = i % 4, t = rnd(), d = 3 + rnd() * 9;
   const [x, z] = side === 0 ? [t * PW, -d] : side === 1 ? [t * PW, PH + d] : side === 2 ? [-d, t * PH] : [PW + d, t * PH];
   kit(['lake/lake_tree', 'lake/lake_tree.013', 'hogsmeade/hog_tree.025'][i % 3], x, z, 1 + rnd() * 0.5, rnd() * 6); }
 // extra cover (user 2026-12-09: "more cover thing"): ruined stone huts, low walls, logs, rock + ice clusters, pines
 const stoneW = (pts, h = 2.6) => wall(pts, { m: 'stone', c: '#8d939c', h, th: 0.8 });
-both((x, z) => stoneW([[x, z], [x + 6, z], [x + 6, z + 4]]), 17, 9);                 // ruin L (north-west of spawn)
-both((x, z) => stoneW([[x, z + 4], [x, z], [x + 3, z]], 2.2), 15, 49);                // ruin corner (south-west)
-both((x, z) => stoneW([[x, z], [x, z + 3]], 1.4), 11, 22);                           // low wall in front of spawn (hop over)
-both((x, z) => stoneW([[x, z], [x, z + 3]], 1.4), 11, 39);
-both((x, z) => box(x, z, 5.5, 1, 0.9, '#6a4a30', { rot: 0.5 }), 27, 36);             // fallen logs
-both((x, z) => box(x, z, 4.5, 0.9, 0.9, '#6a4a30', { rot: -0.3 }), 37, 56);
-both((x, z) => kit('lake/lake_rock.006', x, z, 1.2, 0.9), 40, 17);
-both((x, z) => kit('lake/lake_rock.012', x, z, 1.0, 2.2), 23, 30);
-both((x, z) => kit('lake/lake_chunk_0', x, z, 1.2, 1.4), 38, 48);
-both((x, z) => kit('lake/lake_chunk_6', x, z, 1.1, 0.2), 41, 51);
+both((x, z) => stoneW([[x, z], [x + 6, z], [x + 6, z + 4]], 3.4), 17, 9);            // ruin L (north-west of spawn) — the one stone ruin kept (round 3), taller
 both((x, z) => obj({ t: 'ppine', x: X(x), z: Z(z), rot: 0 }), 9, 44);
 both((x, z) => obj({ t: 'ppine', x: X(x), z: Z(z), rot: 0 }), 31, 6);
 both((x, z) => obj({ t: 'pbarrel', x: X(x), z: Z(z), rot: 0 }), 21, 11.5);
-both((x, z) => obj({ t: 'pcrate', x: X(x), z: Z(z), rot: 0.8 }), 17.5, 47);
+// round 3: big boulders where the box covers were (natural shapes, tall cover)
+// ---------- ice formations (round 7, user: placement looked random) ----------
+// Each formation = one big chunk + two small ones leaning on it. They sit where a fight needs cover, in readable lines:
+//  • the two approach lanes spawn → lake (north z≈19, south z≈45): two formations each, staggered so you hop from one to the next
+//  • the middle trail: one big formation breaks the straight spawn → lake sight line
+//  • the foot of each ridge cliff: a row of three, like ice fallen from the cliff
+//  • on top of each ridge: two, so the high ground has something to hide behind
+const ICE = ['lake/lake_chunk_0', 'lake/lake_chunk_4', 'lake/lake_chunk_6'];
+const ice = (x, z, s = 1, a = 0) => {   // a = facing (rad); small pieces sit on the lake-facing side
+  kit(ICE[0], x, z, 1.25 * s, a, -0.3);
+  kit(ICE[1], x + Math.cos(a) * 2.2 * s, z + Math.sin(a) * 2.2 * s, 0.75 * s, a + 1.1, -0.3);
+  kit(ICE[2], x + Math.cos(a + 2.2) * 2 * s, z + Math.sin(a + 2.2) * 2 * s, 0.6 * s, a + 2.4, -0.3);
+};
+both((x, z) => ice(x, z, 1, 0.3), 17, 19); both((x, z) => ice(x, z, 1, -0.4), 27, 16.5);   // north lane
+both((x, z) => ice(x, z, 1, -0.3), 18, 45); both((x, z) => ice(x, z, 1, 0.5), 28, 47.5);   // south lane
+both((x, z) => ice(x, z, 1.3, 0), 23, 32);                                                // middle trail
+for (const x of [30, 39, 48]) both((x, z) => ice(x, z, 0.85, Math.PI / 2), x, RIDGE.z1 + 2.2);   // ridge foot row
+for (const x of [RIDGE.x0 + 8, RIDGE.x0 + 22]) both((x, z) => ice(x, z, 0.8, 1.3), x, (RIDGE.z0 + RIDGE.z1) / 2 + 1);   // ridge top
 // on the ice: two more breakable slabs (north + south of the island)
 both((x, z) => wall([[x, z], [x + 4, z]]), CX - 2, CZ - 8.5);
 // avalanche lanes (user 2026-12-09 "more gimmicks"): a strip each side of the lake, every 20 s a 1.5 s wall of snow sweeps it

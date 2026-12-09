@@ -101,44 +101,45 @@ DARKP:2 DARK_V:6 DARK_BA:7 DARK_LONG_DASH:8 DARK_CHASE_FLOW:9 DARK_MAW:10 DARK_V
 ## js/09-dash2.js (63) — 
 DASH2:11 dash2:16 dash2End:51 dash2Reset:53 rollProf:56 ROLL_F:59 rollSp:59 ROLL_MEAN:60 dash2Sp:61 dash2Snap:63
 
-## js/09-earth.js (516) — 
+## js/09-earth.js (520) — 
 EARTH:9 ERV:12
 §24 ตัวช่วย
 eOn:25 eStand:26 eNoStand:27 eSegD:29 eAdd:30 eCollide:32 eProjHit:53 eKill:56
 §58 ทุกเฟรมของผู้เล่นสายดิน (เรียกจาก updatePlayer หลังส่วนโล่)
 earthTick:59 earthSpd:86 earthShHit:88 earthBreak:89 earthReset:91
 §93 ท่าพื้นฐาน (คลิกซ้าย)
-EROCK:98 earthRockTick:99 earthRockUsed:104 earthRockAim:106 earthRockFan:110 earthRockSeq:113 earthRockRelease:122 earthRockSplash:124 earthBasic:129 earthFistStart:145 earthCBStart:146 earthFistAim:147 earthFistFire:148 earthFistBreak:155
-§167 Dash: Stand Rampage / Rock Boost Escape
-EKICK:168 earthDash:170 earthRampEnd:205
-§210 สกิล 1: Stonebreaker
-earthStoneAim:211 STONEB:221
-§222 สกิล 1: Stone Mark — ชาร์จไม้สั้น ๆ แล้วยิงเส้นสเปลหัก ๆ ถึงทันที (ไม…
-SMARK:227 earthMarkFire:233 earthSpikeLineTick:237 earthStoneHit:246 earthStoneSnap:251
-§253 สกิล 2: Mud Swamp
-MUDS:255 earthInCone:261
-§264 สกิล 3: Tectonic Crush
-TECT:267
-§268 สกิล 3: Stone Barrage — ปาหินทั้งวงหลังตัวออกไปรัว ๆ รวมเข้าจุดเล็ง (…
-BARRAGE:270 earthBarrageTick:275 earthCrush:282
-§293 สกิล 4: Dust Burst
-DUSTB:295 ISLE:298
-§307 สกิล 4: Rock Surf (TDM rework, user 2026-12-04) — replaces Terra Isle…
-ESURF:310 earthSurfDir:319 earthSurfTick:323 earthSurfThrow:341 earthFlipTick:347 earthSurfEnd:350 earthIsleTick:354
-§364 สกิล 5: Terra Auger
-AUGER:367
-§368 สกิล 5: Rampart (ผู้ใช้ 2026-11-23 v2) — เลือกจุด (โฮโลแกรม) แล้วคลิก…
-RAMPART:370 earthRampAimUpd:375 earthRampAimTick:377 earthRampPlace:383 eAugAim:395 earthAugFire:396 earthMound:407
-§410 อัลติ: Wrath — ชาร์จบนพื้น หินดันผู้เล่นขึ้นฟ้า Stand ปาเสาลงจุดเล็ง
-WRATH_READY_T:411 WRATH_THROW_SWING_T:412 WRATH_DRAW_T:413 WRATH_HEAD:414 WRATH:415 earthWrathAim:421 earthWrathFlightAngles:422 earthPillarThrow:428 earthPillarImpact:434 earthWrathTick:442 earthWrathEnd:466 E_WRS:470 earthSpikeTick:471
-§477 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
-updateEarth:478 earthSnapP:492 earthSnapW:508
+EROCK:98 earthRockTick:100 earthRockUsed:105 earthRockAim:107 earthRockFan:111 earthRockSeq:114 earthRockRelease:123 earthRockSplash:125 earthBasic:130 earthFistStart:147 earthCBStart:148 earthFistAim:149 earthFistFire:150 earthFistBreak:157
+§169 Dash: Stand Rampage / Rock Boost Escape
+EKICK:170 earthDash:172 earthRampEnd:207
+§212 สกิล 1: Stonebreaker
+earthStoneAim:213 STONEB:223
+§224 สกิล 1: Stone Mark — ชาร์จไม้สั้น ๆ แล้วยิงเส้นสเปลหัก ๆ ถึงทันที (ไม…
+SMARK:229 earthMarkFire:235 earthSpikeLineTick:239 earthStoneHit:248 earthStoneSnap:253
+§255 สกิล 2: Mud Swamp
+MUDS:257 earthInCone:263
+§266 สกิล 3: Tectonic Crush
+TECT:269
+§270 สกิล 3: Stone Barrage — ปาหินทั้งวงหลังตัวออกไปรัว ๆ รวมเข้าจุดเล็ง (…
+BARRAGE:274 earthBarrageTick:279 earthCrush:286
+§297 สกิล 4: Dust Burst
+DUSTB:299 ISLE:302
+§311 สกิล 4: Rock Surf (TDM rework, user 2026-12-04) — replaces Terra Isle…
+ESURF:314 earthSurfDir:323 earthSurfTick:327 earthSurfThrow:345 earthFlipTick:351 earthSurfEnd:354 earthIsleTick:358
+§368 สกิล 5: Terra Auger
+AUGER:371
+§372 สกิล 5: Rampart (ผู้ใช้ 2026-11-23 v2) — เลือกจุด (โฮโลแกรม) แล้วคลิก…
+RAMPART:374 earthRampAimUpd:379 earthRampAimTick:381 earthRampPlace:387 eAugAim:399 earthAugFire:400 earthMound:411
+§414 อัลติ: Wrath — ชาร์จบนพื้น หินดันผู้เล่นขึ้นฟ้า Stand ปาเสาลงจุดเล็ง
+WRATH_READY_T:415 WRATH_THROW_SWING_T:416 WRATH_DRAW_T:417 WRATH_HEAD:418 WRATH:419 earthWrathAim:425 earthWrathFlightAngles:426 earthPillarThrow:432 earthPillarImpact:438 earthWrathTick:446 earthWrathEnd:470 E_WRS:474 earthSpikeTick:475
+§481 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
+updateEarth:482 earthSnapP:496 earthSnapW:512
 
-## js/09-earth2.js (71) — 
-RIDE:12 rrEnd:20 rrTick:22 rrRegen:30 rrSnap:31
-§33 Rock Spikes
-RSP:34 rspBase:44 rspAimUpd:46 rspTick:51 rspFire:56 rspBoom:63 rspSnap:65 earth2Tick:67
-§69 kit: Stone Mark • Rock Spikes • Stone Barrage • Rock Ride • Rock Surf
+## js/09-earth2.js (114) — 
+RIDE:13 rrEnd:21 rrTick:23 rrRegen:31 rrSnap:32
+§34 Rock Spikes
+RSP:35 RSP_UP:46 RSP_HK:47 rspWall:49 rspWallOff:51 rspMask:52 rspBase:54 rspAimUpd:56 rspTick:61 RSP_ORD:69 RSP_ANIM:69 rspPress:70 rspFireOne:73 rspBoom:81 rspSnap:83 earth2Tick:85
+§87 kit (user 2026-12-10): Stone Barrage (BA buff) • Terra Isle • Rock Ri…
+EBS:97 ebsTick:104 ebsBoom:112
 
 ## js/09-glide.js (91) — 
 FDASH:12 FLUNGE:16 glDir:32 glStart:35 glEnd:38 FDTR:42 fdTrail:43 glTick:48 flgTick:65 flgHit:82 flgEnd:87 glSnap:88 flgSnap:90 glReset:91
@@ -186,16 +187,16 @@ castSlot:160 castUlt:179
 ## js/09-storm-flash.js (28) — 
 TFLASH:8 tfTime:13 tfSlamAt:13 tfStart:14 tfTick:19
 
-## js/09-storm-orb.js (179) — 
+## js/09-storm-orb.js (183) — 
 SORB_ON:8 SOV:9 SO_R:18 SO_R1:18 soState:19 soHeld:20 soOut:21 soShoulder:22 soAimH:23 soAimPt:24 soSegFoes:28 soBurst:33 soFly:35 soAim3:40 soHome:41
 §44 per tick (from stormTick, js/08)
 stormOrbTick:45
 §74 basic attack
 soThrow:75 stormOrbBasic:81 soLine:92
 §105 skills
-OSHOT:107 soShotFire:111 OVLD:115 soTpTick:121 soOverloadTick:127 soOverloadBoom:130 SAURA:134 soAuraTick:137 LSHLD:143 soShieldIn:146 stormOrbDR:147 AIMM:149 stormOrbMove:155 soLaser:156
-§173 snapshot p.so = [mode, x, y, h, parked s×10, aim s×10 (+1000 = laser …
-stormOrbSnap:174 stormOrbReset:177
+OSHOT:107 soShotFire:111 OVLD:115 soTpTick:121 soOverloadTick:127 soOverloadBoom:130 SAURA:135 soAuraTick:140 LSHLD:147 soShieldIn:150 stormOrbDR:151 AIMM:153 stormOrbMove:159 soLaser:160
+§177 snapshot p.so = [mode, x, y, h, parked s×10, aim s×10 (+1000 = laser …
+stormOrbSnap:178 stormOrbReset:181
 
 ## js/09-water.js (267) — 
 WATERP:7 WAV:11 wtOn:17 WT_BEAM_H:18 waterBeamPitch:19 waterBeamTarget:25 waterBeamWindLimit:32
@@ -275,12 +276,12 @@ SQ_NAMES:538 sqSize:539 sqCount:540 sqMembers:541 sqLeader:542 sqPut:543 sqFix:5
 §582 Arcade loadout (Castle Strike, notes/arcade-strike.md)
 arcMode:584 kitFor:585 kitModeFix:588
 
-## js/12-buildings.js (475) — environment damage / rays / collision shared by breakable things
+## js/12-buildings.js (476) — environment damage / rays / collision shared by breakable things
 BLDON:4 bldMoundH:5 damageEnv:7 bldRay:16 aimClip:21 aimLineH:29 aimRay3:30 projEl:57 bldPush:62 updateBldg:68
 §69 ของบังในแผนที่ไฟล์ที่พังได้ (หิน เสา รูปปั้น ต้นไม้ โคมไฟ ลัง ...) — …
 BRKDEF:73 BRK_M:73 BRK_MCOL:73 BRK:74 genBrk:75 brkApply:82 brkStage:87 hitBrk:88 damageBrkIn:96 brkSnap:102 brkParse:103
 §104 ตารางช่อง (spatial grid) สำหรับแมพใหญ่: หาเฉพาะของใกล้ ๆ แทนวนทุกชิ้น…
-SG:107 OCX:110 OCY:110 obsD2:112 obsLo:113 obsRR:114 obsOut:116 obsEach:118 obsBox:119 sgObs:120 sgProps:120 sgGrid:121 sgNear:128 _sgCR:133 _sgCW:133 _sgCB:133 _sgCO:133 _sgPO:133 _sgPB:133 _sgPP:133 _sgM:133 _sgE:133 _sgA:133 _cwLast:135 collideWorld:136 shoot:177 eShoot:205 foesOf:212 breakShield:220 ULT_RATE:227 ultActive:228 NO_ULT:231 ULT_COST:232 ULTG:233 ULT_CHG:234 ultMax:235 ultPts:236 lifesteal:237 impactProjectile:239 damage:240 playerDown:320 killProj:346 explode:362 hitTarget:374 hitProjectileTarget:378 updateProjectiles:396 projStep:404
+SG:107 OCX:110 OCY:110 obsD2:112 obsLo:113 obsRR:114 obsOut:116 obsEach:118 obsBox:119 sgObs:120 sgProps:120 sgGrid:121 sgNear:128 _sgCR:133 _sgCW:133 _sgCB:133 _sgCO:133 _sgPO:133 _sgPB:133 _sgPP:133 _sgM:133 _sgE:133 _sgA:133 _cwLast:135 collideWorld:136 shoot:177 eShoot:205 foesOf:212 breakShield:220 ULT_RATE:227 ultActive:228 NO_ULT:231 ULT_COST:232 ULTG:233 ULT_CHG:234 ultMax:235 ultPts:236 lifesteal:237 impactProjectile:239 damage:240 playerDown:320 killProj:346 explode:363 hitTarget:375 hitProjectileTarget:379 updateProjectiles:397 projStep:405
 
 ## js/12-city-dmg.js (270) — เมืองพังได้ (designs/city-bot-battle.md ขั้น 4) — ข้อมูลที่ทุกเครื่อง…
 CITY_FL:8 CITY_PW:8 CDMG:9 CITYD:16 cityOn:17 cityLayout:19 cityReset:29 cityApplyBox:45 cityApplyItem:46 cityHex:47 cityMark:48 cityRampSync:49 cityPanelAt:51 cityHitPanel:56 cityTowerStart:70 cityTowerStrip:76 cityTowerFall:80 cityHitItem:91 cityHitObs:100 _sgCD:105 cityDamageIn:107 cityTick:118 _sgCM:129 cityMoundH:130 cityMounds:140
@@ -412,8 +413,8 @@ BRKV:221 BRK_COL:221 brkSetup:222 BRK_CM:241 brkCrackMat:242 brkClip:258 brkYc:2
 ## js/24-minions-view.js (68) — สัตว์เวท: โมเดลโปร่งแสง + ซิงก์จาก snapshot (MN)
 MM3:2 makeMinion:3 syncMins:36 drawMinBars:58
 
-## js/25-efx.js (465) — efxFX: ภาพของ event "efx" ทุกคาถา (หนึ่ง case ต่อหนึ่งเอฟเฟกต์)
-efxState:4 efxFX:21 an:46 rr:46
+## js/25-efx.js (466) — efxFX: ภาพของ event "efx" ทุกคาถา (หนึ่ง case ต่อหนึ่งเอฟเฟกต์)
+efxState:4 efxFX:21 an:47 rr:47
 
 ## js/26-fx-events.js (286) — fx(ev): เอฟเฟกต์+เสียงของทุก event จากโฮสต์ • statusFX (สถานะบนตัว) •…
 onfOutlineMat:4 onFireFX:6 statusFX:17 fx:44
@@ -538,7 +539,7 @@ iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
 makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 FW12:146 FW3R:147 FW3:148 _io3:150 fwSwing:151 FWL_N:172 fwLink:173 fwMat:176 SLIDE_POSE:179 SLIDE_LEAN:179 _slQ:181 frostSlideHead:182 _slAx:189 frostWandLink:190 frostFX:198 frostChopImpact:435
 
-## js/35-sync.js (1555) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
+## js/35-sync.js (1558) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
 CPOSE_T:7 _ce:7 _cs:7 _cb:7 _caJ:9 _caJ0:9 CTWIST:12 counterArm:13 FARM:17 freeArmSpring:18 freeElbow:21 AMP_B:22 AMP_S:22 CP_BEND:23 CPOSE:25 _cpT:34 _cpR:34 CP_STEP:35 CPCOL:36 castStyle:37 castStart:38
 §40 ท่าร่ายสกิล / อัลติ / โล่ (ผู้ใช้ 2026-10-22: "เกือบทุกสกิลควรมีการเห…
@@ -552,9 +553,9 @@ STANCE_STYLE:403 STANCES:404 STANCE_PICK:433 stanceOf:434 _stQ:435 _stX:435 _stZ
 §477 Class look (always-on small VFX that tell the class, STANCES[..].fx)
 stBone:479 stLoc:480 stArmPt:481 ST_TEX:484 stTex:485 ST_MAT:493 stMat:494 stMatNew:498 stRibbon:512 stRibbonSet:514 FIRE_TONGUES:515 ST_ARC:518 _stArG:521 stArcBatch:523 stArcWrite:544 stArcFinish:554
 §562 Storm gold hands (user 2026-11-25)
-ST_GOLD:564 _stGT:565 stGoldMat:569 _sgGA:571 _sgGB:571 _sgGC:571 _sgY:571 stTube:572 stormGold:573 _stArA:599 _stArB:599 _stArC:599 _stArD:599 _stArE:599 ST_GEO:600 FCOAT:605 fireCoatMat:606 fireCoatMesh:625 _fcA:630 _fcB:630 _fcD:630 _fcN:630 _fcM:630 _fcUp:630 fireCoatBend:631 stBuild:640 _stF:678 _stH:678 stCyc:679 stanceFX:680 classStance:808 natureReadyEuler:830 natureReadyArm:830 readyStance:831 jumpShoulders:874 CBLOCK:890 CBLOCK_PATH:891 blockPose:892 poseMirror:900 CAIM:908 _caA:908 _caB:908 _caP:908 _caQ:908 _caU:908 armYawAim:909 castPose:915 lateSkillPose:921 castPose0:922 clearCharacterCast:953 hitRecoilPose:958 syncPlayers:967 syncEnemies:1178 projGeo:1218 tailGeo:1219 _t1:1220 makeProj:1221 _a:1246 _b:1246 PJFX:1248 syncProj:1249 _awT:1359 animateWorld:1360
-§1401 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
-_v:1402 toScreen:1403 BURNC:1411 burnNum:1412 NAMETAG:1426 nameTag:1427 _hsO:1433 _hsQ:1433 _hsLo:1433 _hsHi:1433 hudSight:1434 SIGHT:1448 sightA:1449 drawLabels:1453 TEXTAG:1490 textTag:1491 drawTexts:1495 HITM:1507 DIRI:1507 drawXh:1509 drawCrosshair:1519
+ST_GOLD:564 _stGT:565 stGoldMat:569 _sgGA:571 _sgGB:571 _sgGC:571 _sgY:571 stTube:572 stormGold:573 _stArA:599 _stArB:599 _stArC:599 _stArD:599 _stArE:599 ST_GEO:600 FCOAT:605 fireCoatMat:606 fireCoatMesh:625 _fcA:630 _fcB:630 _fcD:630 _fcN:630 _fcM:630 _fcUp:630 fireCoatBend:631 stBuild:640 _stF:678 _stH:678 stCyc:679 stanceFX:680 classStance:808 natureReadyEuler:830 natureReadyArm:830 readyStance:831 jumpShoulders:874 CBLOCK:890 CBLOCK_PATH:891 blockPose:892 poseMirror:900 CAIM:908 _caA:908 _caB:908 _caP:908 _caQ:908 _caU:908 armYawAim:909 castPose:915 lateSkillPose:921 castPose0:922 clearCharacterCast:953 hitRecoilPose:958 syncPlayers:967 syncEnemies:1178 projGeo:1218 tailGeo:1219 _t1:1220 makeProj:1221 _a:1247 _b:1247 PJFX:1249 syncProj:1250 _awT:1362 animateWorld:1363
+§1404 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
+_v:1405 toScreen:1406 BURNC:1414 burnNum:1415 NAMETAG:1429 nameTag:1430 _hsO:1436 _hsQ:1436 _hsLo:1436 _hsHi:1436 hudSight:1437 SIGHT:1451 sightA:1452 drawLabels:1456 TEXTAG:1493 textTag:1494 drawTexts:1498 HITM:1510 DIRI:1510 drawXh:1512 drawCrosshair:1522
 
 ## js/36-modes-view.js (174) — 
 ROLE:4 KC:4 roleShowT:4 onPriv:5 MO:10 BREATHS:11 PFTR:11 clearModeObjs:12 ITEMC:21 healTex:22 makeItem:23 syncModeObjs:39
@@ -566,12 +567,12 @@ lastFrame:2 HSTOP:5 hitStop:6 FXSTUDIO:8
 §9 เก็บ shader ที่ compile แล้วไว้ตลอดเกม (ผู้ใช้ 2026-11-02 "เล่นกับบอท…
 PINMAX:13 PINNED:13 KEEPSRC:16 pinPrograms:22 frame:25 _fpsAcc:42 _fpsN:42 _fpsLast:42 render:43 detailCull:91 viewDetailAt:94 renderGame:101
 
-## js/38-hud.js (524) — 
+## js/38-hud.js (526) — 
 hudPips:2 hudArc:6 drawReticleTimer:8
 §17 HUD
 rr:18 SLOTS:19 fmtTime:20
 §21 ชิ้นส่วน HUD ธีมทอง-น้ำเงิน
-HG:22 HG2:22 HUDF:24 hudTick:26 readyPulse:28 diaPath:30 plate:32 frameBox:38 bossTrail:46 drawBossBar:47 spellDia:67 thinBar:96 HUDAUTO:104 hudAutoStill:105 drawHUD:115 raceRankClient:209 drawModeHUD:213 MM:251 MMB:252 _mmO:252 drawMinimap:253 slotKey:332 mySlots:333 STATUS_ICO:345 SLOTS_IMP:346 BR_LOCK:347 CLUSTER:349 E_NEEDSTAND:350 slotState:351 drawBottom:377 drawBoard:392 FHUD:417 FHTEX:418 fhFrame:419 FH_EDGE:422 FH_CORE:422 fhMix:423 FHC:425 fhLayer:426 drawFireHeat:429 SNAPB:513 snapBanner:514 drawSnapBanner:515
+HG:22 HG2:22 HUDF:24 hudTick:26 readyPulse:28 diaPath:30 plate:32 frameBox:38 bossTrail:46 drawBossBar:47 spellDia:67 thinBar:96 HUDAUTO:104 hudAutoStill:105 drawHUD:115 raceRankClient:209 drawModeHUD:213 MM:251 MMB:252 _mmO:252 drawMinimap:253 slotKey:332 mySlots:333 STATUS_ICO:345 SLOTS_IMP:346 BR_LOCK:347 CLUSTER:349 E_NEEDSTAND:350 slotState:351 drawBottom:379 drawBoard:394 FHUD:419 FHTEX:420 fhFrame:421 FH_EDGE:424 FH_CORE:424 fhMix:425 FHC:427 fhLayer:428 drawFireHeat:431 SNAPB:515 snapBanner:516 drawSnapBanner:517
 
 ## js/39-menu.js (355) — 
 myLook:5 myColor:5 myKit:5 myLd:5 myName:6 renderMyHouse:9
@@ -702,7 +703,7 @@ WB:298 wbInit:299 wbBegin:309 wbEnd:310 fxWarpMake:311 fxWarpTick:324
 §332 ไฟ 3 มิติจากการจำลอง (ชั้น vol) — ไฟล์รูปแบบเดียวกับที่เพื่อน bake จา…
 FXVOL:335 fxVolLoad:336 fxVolTex:340 fxVolSet:343 fxVolReady:344 fxVolMake:345 fxVolTick:348 fxPreAssets:353 fxAssetsWait:355
 
-## js/47-earth-view.js (1490) — 
+## js/47-earth-view.js (1493) — 
 ECOL:9 EGUARD_BIG:14 EGUARD:14 EV:15 eW:16 EARTH_FIST_SCALE:17 eYaw:18
 §19 ลายผิว (วาดเองบน canvas: หิน/ทราย + รอยร้าว + ขอบบล็อกแบบ Roblox)
 ETEX:20 eTex:21 eFadeTex:35 eMat:37 eTMat:38 rockGeo:39 ROCKU:45 rockMesh:46 coneMesh:48 _eChunkM:50 eChunks:51
@@ -725,29 +726,29 @@ earthClear:668 eMergePartial:676 eMergeKids:681 eMakeSO:689
 §708 Rampart wall (user 2026-11-23 v2): fused rounded boulders, uneven top…
 ERAMP:709 eRng:710 _eBlkCol:714 eBlock:715 eRampGeo:732 eRampMats:749 eRampMesh:760 eRampHolo:764 eRampPlace:765 eRampTick:767
 §785 Terra Isle (user 2026-11-24, ref: floating island chunk): earthy top …
-_erv:826 _erv2:826 eReloadFx:827 ESTN:868 eCoatMat:869 eCoatMake:880 earthStoneVis:887 eStoneUpd:888 eStoneCrust:904 ERING:912 _erk:913 _erk2:913 eRockToHand:915 ERIN:922 eRingSlot:923 earthRockRing:924 EISLE:959 eIsleGeo:960 eIsleTint:980 eIsleMesh:982 eIsleTick:986 syncEarth:994 earthFog:1049 eMudScreen:1052 _eOlMat:1059 eOutlines:1061 _eCamT:1066 eAnim:1067 eDebris:1068 eWave:1070 eAirWave:1072 esbImpact:1075
-§1082 event "efx" ของสายดิน (เรียกจากต้น efxFX) — คืน true = จัดการแล้ว
-earthEfx:1083 eWindOut:1251 eAirCone:1257 eDrillFly:1259
-§1263 บึงโคลน (Mud Swamp + บึงจากเสาอัลติ): คลื่นกระเพื่อมจากกลางไปขอบ แล้ว…
-earthMudZone:1264 earthMudSink:1271
-§1272 HUD ใต้เป้าเล็ง
-ESM:1274 eSmooth:1275 ESF:1278 eShieldFx:1279 eChips:1284 eShieldSegs:1287 eShieldNum:1301 eShieldArc:1305 drawEarthHud:1318
-§1339 TDM rework (user 2026-12-04): Mud Cone + Rock Surf visuals
-ESURF_MUDB:1344 _eMudCG:1348 _eMudCM:1348 eMudCrest:1349 earthMudCone:1357 _sm:1399 eSurfFlip:1400 eSurfLand:1412 ESURFV:1421 eSurfRockGeo:1423 eSurfBoard:1433 eSurfView:1435
-§1458 Stone Mark v2 VFX (user 2026-12-07): spike line along the ground + bi…
-ESPK:1462 eSpikeGeo:1463 eSpikeMat:1466 eSpike:1467 eSpikeLineStart:1471 eSpikeLineEnd:1472 eSpikeBig:1473 _eWarmed:1480 eSpikeLines:1481
+ERL_PULL:825 _erv:829 _erv2:829 eReloadFx:830 ESTN:871 eCoatMat:872 eCoatMake:883 earthStoneVis:890 eStoneUpd:891 eStoneCrust:907 ERING:915 _erk:916 _erk2:916 eRockToHand:918 ERIN:925 eRingSlot:926 earthRockRing:927 EISLE:962 eIsleGeo:963 eIsleTint:983 eIsleMesh:985 eIsleTick:989 syncEarth:997 earthFog:1052 eMudScreen:1055 _eOlMat:1062 eOutlines:1064 _eCamT:1069 eAnim:1070 eDebris:1071 eWave:1073 eAirWave:1075 esbImpact:1078
+§1085 event "efx" ของสายดิน (เรียกจากต้น efxFX) — คืน true = จัดการแล้ว
+earthEfx:1086 eWindOut:1254 eAirCone:1260 eDrillFly:1262
+§1266 บึงโคลน (Mud Swamp + บึงจากเสาอัลติ): คลื่นกระเพื่อมจากกลางไปขอบ แล้ว…
+earthMudZone:1267 earthMudSink:1274
+§1275 HUD ใต้เป้าเล็ง
+ESM:1277 eSmooth:1278 ESF:1281 eShieldFx:1282 eChips:1287 eShieldSegs:1290 eShieldNum:1304 eShieldArc:1308 drawEarthHud:1321
+§1342 TDM rework (user 2026-12-04): Mud Cone + Rock Surf visuals
+ESURF_MUDB:1347 _eMudCG:1351 _eMudCM:1351 eMudCrest:1352 earthMudCone:1360 _sm:1402 eSurfFlip:1403 eSurfLand:1415 ESURFV:1424 eSurfRockGeo:1426 eSurfBoard:1436 eSurfView:1438
+§1461 Stone Mark v2 VFX (user 2026-12-07): spike line along the ground + bi…
+ESPK:1465 eSpikeGeo:1466 eSpikeMat:1469 eSpike:1470 eSpikeLineStart:1474 eSpikeLineEnd:1475 eSpikeBig:1476 _eWarmed:1483 eSpikeLines:1484
 
-## js/47-earth2-view.js (123) — 
+## js/47-earth2-view.js (221) — 
 _ob:9 E2:10 E2S:11
 §12 animations
-§22 events
-earth2Efx:23
-§39 per-player view
-earth2View:40
-§41 Rock Ride
-RRV:42 rrBoard:43 rrPose:45 drawRrHud:89 k:90 on:90
-§92 Rock Spikes (standing spikes before the launch)
-rspMesh:93 rspShard:94 rspClear:95 rspView:96 rspProjMesh:122
+§31 events
+earth2Efx:32
+§64 per-player view
+earth2View:65
+§66 Rock Ride
+RRV:67 rrBoard:68 rrPose:70 drawRrHud:114 k:115 on:115
+§117 Rock Spikes (standing spikes before the launch)
+RSPK:120 RSPK_TIP:122 rspGeo:123 rspMat:131 rspMesh:134 rspShard:137 rspClear:138 rspView:139 rspProjMesh:169 EBV:176 ebMats:177 ebBoulder:178 ebFuse:179 ebProjMesh:181 ebProjTick:182 _ebv:196 ebHandView:197 ebBuffView:207 ebEfx:209
 
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
@@ -997,28 +998,28 @@ NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 nat
 ## js/68-storm-bow.js (282) — 
 SB_FULL:2 _sbShard:3 sbShard:4 sbMat:5 sbJag:6 SB_TIP:8 _sbBlade:9 sbBlade:10 sbMake:11 SB_START:33 SB_ANCHOR:33 SB_POLE:33 stormBowView:34 _ikS:90 _ikE:90 _ikH:90 _ikT:90 _ikP:90 _ikD:90 _ikA:90 _ikQ:90 _ikQ2:90 sbAim:91 stormBowForearm:94 stormBowFx:106 sbStaffAxis:122 sbStaffMake:123 stormStaffView:140 stormStaffCast:152 stormStaffSwing:155 _sbWaveG:157 sbWaveGeo:158 SB_WAVE_F:159 stormWaveMake:169 stormWaveTick:173 SMK:181 SWAVE_BURSTS:182 WAVE_BURST_CYAN:183 stormWaveBurst:184 stormWaveBurstTick:209 _smkEye:239 _smkRot:239 SMK_ATLAS:244 smkCell:245 SMK_S:249 SMK_SLOT:249 smkSprite:250 stormMarkSet:251 stormMarkClear:260 stormMarkTick:264
 
-## js/68-storm-orb-view.js (548) — 
+## js/68-storm-orb-view.js (576) — 
 SO_C:10 SO_ALL:11 _soTex:12 _soShardG:12 _soRockG:12 _soRockM:12 _soDomeG:12 _soBeamG:12 _soOrbG:12 soEase:13 soEO:13 soEO3:13 soW:14 soGlowTex:15 soSprite:17 soAdd:18 soDrop:19 soFlash:20 soLight:21 soBoltP:23 soJag:25 soBranch:27 soGroundPath:31 soGroundBranches:33 _soQ:35 soNear:36 soBig:37
 §39 the orb (ref 1: deep blue ball, bright angular lightning on and out o…
-SO_ORB_FS:40 SO_ORB_VS:54 soOrbMake:55 soOrbShock:67 soOrbBurstFx:76 SO_HELD:78 SO_AIMP:78 soLocal:79 soActLocal:81 stormOrbView:92 soPose:148 SO_RUN:177 _soRq:178 _soRx:178 _soRv:178 _soRb:178 soRunPose:179 SO_AIMBY:228 SO_AIMRZ:228 SO_AIMF:230 SO_AIMU:230 stormAimFrame:231 stormOrbGlobalTick:234
-§239 terrain-hugging disc (aura / shield rings / strike cracks)
-SO_DISC_VS:240 soDiscMesh:241 soDiscSet:246 soShape:253 soStrokeS:255 soStroke:261 soArcNew:265 soArcDraw:272 soArcs:283
-§287 aura (ref 1: soft light-blue disc, bright rim, lightning inside + alo…
-SO_AURA_FS:288 soAuraOne:296 soAuraView:301 soAuraPulse:307
-§309 Overload dome (crisp: few distinct jagged lines, brighter than the do…
-SO_DOME_FS:310 soDomeGeo:327 soShardGeo:328 soRocks:331 soDebris:332 soShards:336 soShardsTick:341 soDome:342
-§362 Orb Shot impact (ref 2): sky strike + crown + dark petals + side claw…
-SO_CRACK_FS:363 soStrike:375
-§395 Relay Shot (no dome): very bright branches shocking out all round the…
-soRelayFx:396
-§405 Lightning Shield: 2 spinning deep-blue panels with crisp lightning + …
-SO_SH_FS:406 soShMat:426 SO_SHARC:428 SO_SHP:428 soShR:429 soShieldMake:430 soShPt:433 soShieldView:434 soShieldHit:458
-§460 Aim laser (soft-edged, mostly blue)
-SO_BEAM_FS:461 soBeamGeo:465 soLaserFx:469 soMuzzleFx:476
-§485 Lightning Line (BA, orb outside): forked line, muzzle flash at the ha…
-soLineFx:486
-§494 events
-SO_EV:495 soGlitchAt:496 soParkPulse:499 soAct:500 stormOrbEfx:501
+SO_ORB_FS:40 SO_ORB_VS:54 soOrbMake:55 soOrbShock:67 SO_AUO:76 soOrbAuraShock:77 soOrbBurstFx:82 SO_HELD:84 SO_AIMP:84 soLocal:85 soActLocal:87 stormOrbView:98 soPose:160 SO_RUN:189 _soRq:190 _soRx:190 _soRv:190 _soRb:190 soRunPose:191 SO_AIMBY:240 SO_AIMRZ:240 SO_AIMF:242 SO_AIMU:242 stormAimFrame:243 stormOrbGlobalTick:246
+§251 terrain-hugging disc (aura / shield rings / strike cracks)
+SO_DISC_VS:252 soDiscMesh:253 soDiscSet:258 soShape:265 soStrokeS:267 soStroke:273 soArcNew:277 soArcDraw:284 soArcPw:295 soArcs:296
+§301 aura (ref 1: soft light-blue disc, bright rim, lightning inside + alo…
+SO_AURA_FS:303 soAuraOne:312 soAuraView:317 soAuraPulse:323 soAuraPulsePw:325
+§332 Overload dome (crisp: few distinct jagged lines, brighter than the do…
+SO_DOME_FS:333 soDomeGeo:350 soShardGeo:351 soRocks:354 soDebris:355 soShards:359 soShardsTick:364 soDome:365
+§385 Orb Shot impact (ref 2): sky strike + crown + dark petals + side claw…
+SO_CRACK_FS:386 soStrike:398
+§418 Relay Shot (no dome): very bright branches shocking out all round the…
+soRelayFx:419
+§428 Lightning Shield: 2 spinning deep-blue panels with crisp lightning + …
+SO_SH_FS:429 soShMat:449 SO_SHARC:451 SO_SHP:451 soShR:452 soShieldMake:453 soShPt:456 soShieldView:457 soShieldHit:482
+§484 Aim laser (soft-edged, mostly blue)
+SO_BEAM_FS:485 soBeamGeo:489 soLaserFx:493 soMuzzleFx:500
+§509 Lightning Line (BA, orb outside): forked line, muzzle flash at the ha…
+soLineFx:510
+§518 events
+SO_EV:519 soGlitchAt:520 soParkPulse:523 soAct:524 stormOrbEfx:525
 
 ## js/68-water-view.js (321) — 
 WTV:5 WTC:6 WT_BODY:8 WMB_POSE:14 waterMoonPose:15 waterCharacterPose:19 wtState:49 wtStop:50 wtMesh:51 _wtV:53 _wtP:53 wtBakeClone:54 wtLineMat:65 _wtOlMat:72 wtOutline:74 WT_SINKD:80 wtSinkOffset:81 wtAlive:88 wtLoop:90 WT_FR:93 WT_COIL:95 wtFrCoil:96 _wtFc:97 wtFrPathB:98 wtFrPath:99 _wtFa:101 _wtFb:101 _wtFs:101 _wtFn:101 wtFamRiseMesh:102 WT_POOL:107 wtFamRise:108 wtFamRiseOff:116 _wtTube:118 WT_BEAM_V:119 WT_BEAM_F:122 WT_BEAM_O:126 wtBeamMesh:129 wtBeamSync:133 wtBeamOff:143
@@ -1165,4 +1166,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44829 lines)
+(141 files, 45016 lines)

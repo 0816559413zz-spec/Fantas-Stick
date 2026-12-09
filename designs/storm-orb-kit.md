@@ -51,6 +51,12 @@ Status: **built 2026-12-05 on branch `storm-orb`** (js/09-storm-orb.js host, js/
   - Aim laser: core **not too white**, mostly blue; edges must **fade out softly**, no hard faceted cut.
   - Relay Shot: the orb **shrinks then swells within a split second**, then a dome explosion like the reference but **clearly different from Overload** (e.g. other shape/timing/colour weight).
 
+## Update 3 (user, 2026-12-09) — overrides the lines above
+- **Lightning Shield removed.** Storm = 4 skills: Orb Shot, Overload, Storm Aura, Aim Mode. No ult.
+- **Storm Aura with the orb held:** the orb spins fast around you half way out inside the aura ring (user round 3) and looks fiercer (more/thicker shocks); pulses deal **15** (was 10); you get a **35% damage reduction** shield (the old Lightning Shield panels) for the aura and **1.5 s after** it ends (6.5 s in all).
+- **Storm Aura with the orb outside:** unchanged (around you and the orb, 10 per pulse, no shield).
+- No ragdoll. Aim Mode may change later (user undecided).
+
 ## Build order (next sessions)
 1. Orb object (view + host state: with you / outside / 8 s return) + BA both modes. Still → GIF → user approval per skill (memory: vfx-pic-gif-approve).
 2. Orb Shot, Overload (ref dome), Aura, Shield, Aim Mode/Relay.

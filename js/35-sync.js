@@ -1231,7 +1231,8 @@ function makeProj(col,t,left=false){
   if(t==='erock'||t==='eslab'||t==='ekr'||t==='esrock'||t==='flak'||t.startsWith('efist')){earthProjMesh(o,t,left);if(t==='flak')o.fileModel.scale.setScalar(1.9);}
   if(t==='lglance')lgLanceProj(o);
   if(t[0]==='n'&&t[1]==='k')nkArrowMesh(o,t);
-  if(t==='erspike')rspProjMesh(o);   // Rock Spikes (js/47-earth2-view)
+  if(t==='erspike')rspProjMesh(o);
+  if(t==='eboulder')ebProjMesh(o);   // Boulder Shove (js/47-earth2-view)   // Rock Spikes (js/47-earth2-view)
    // Nature arrows (js/68-nature-kit-view) • Frostforge slash wave: fswaveMesh in syncProj (needs the swing side)
   if(t==='pfire'||t==='pfireb'){o.fb=makeFireBall({flow:[0,0,-1]});g.add(o.fb);o.ft=makeFireTail({speed:3.6});g.add(o.ft);}
   if(t==='stun'||t==='zap')for(let i=0;i<2;i++){
@@ -1258,7 +1259,8 @@ function syncProj(v,now){
       if(PJFX[j.t])o.fx=fxPlay(PJFX[j.t][0],{x:j.x,y:j.y,h:j.h!==undefined?j.h:1.35,a:Math.atan2(j.vy,j.vx)});
       {const bp=pjPal(j.t);if(BF.on&&(bp==='fire'||bp==='ice')&&j.t!=='icicle'&&j.t!=='iceboulder')o.bt=fxPlay('env/bf_'+bp+'_trail',{x:j.x,y:j.y,h:j.h!==undefined?j.h:1.35,s:(j.t==='iceboulder'||j.t==='pfireb')?1.8:1});}   // สนามรบ: หางควัน/ไอเย็น (js/44 BF)
       if(j.t==='wcage')o.tr=trailNew({col:'#dff6ff',col2:'#2a8ad8',w:0.3,life:0.4,k:1.4});   // ลูกขังน้ำ: หางน้ำตามหลัง (ผู้ใช้ 2026-11-15)
-      else if(j.t==='erspike')o.tr=trailNew({col:'#ffe6b0',col2:'#8a6440',w:.22,life:.26,k:1.25});   // Rock Spikes (js/09-earth2)
+      else if(j.t==='erspike')o.tr=trailNew({col:'#ffe6b0',col2:'#8a6440',w:.22,life:.26,k:1.25});
+      else if(j.t==='eboulder')o.tr=trailNew({col:'#a8875f',col2:'#4a3826',w:.28,life:.22,k:1.2});   // Boulder Shove: thin dusty tail (a bright wide one whited out the side view)   // Rock Spikes (js/09-earth2)
       else if(j.t==='erock'){o.tr=trailNew({col:'#fff2c8',col2:'#c98a44',w:j.br?.62:.5,life:j.br?.52:.42,k:2.1});o.tr2=trailNew({col:'#d9c3a0',col2:'#6b4f32',w:j.br?1.05:.85,life:j.br?.7:.55,k:.85});}   // Earth rock: clear dusty-gold tail (user 2026-12-07)
       else if(fist)o.tr=trailNew({col:'#bb9569',col2:'#76573b',w:j.t==='efistc'?.13:.065,life:.11,k:.65});
       else if(!o.fx&&j.t!=='swave'&&j.t!=='fswave'&&j.t!=='iceboulder'&&j.t!=='icicle'){const P=palOf(pjPal(j.t),col),big=j.t==='iceboulder'||j.t==='pfireb';o.tr=trailNew({col:P.hi,col2:P.deep,w:big?0.32:vt==='fire'?0.2:0.11,life:big?0.28:0.17,k:1.7});}}   // หางแสงทุกกระสุน (สีตามธาตุ)
@@ -1283,6 +1285,7 @@ function syncProj(v,now){
     switch(vt){
       case 'efist':case 'efistc':case 'efistshard':o.halo.visible=false;break;
       case 'erock':earthRockFly(o,j,x,y,H);break;   // js/47-earth-view.js
+      case 'eboulder':ebProjTick(o);break;   // js/47-earth2-view.js
       case 'nkarr':case 'nkcp':case 'nkca':nkArrowTick(o,j,x,y,H);break;
       case 'lglance':o.core.visible=o.inner.visible=o.tail.visible=o.halo.visible=false;o.lp=[x,y,H];
         if(Math.random()<0.8)PARTS.push({x:x+rnd(-4,4),y:y+rnd(-4,4),h:H+rnd(-0.1,0.1),vx:-j.vx*0.04+rnd(-25,25),vy:-j.vy*0.04+rnd(-25,25),vh:rnd(-0.3,0.4),life:0.28,max:0.28,col:Math.random()<0.5?'#fff6d0':'#ffc85a',size:1.3,g:0.5});break;   // Light Prism Lance (js/68-light-view lgLanceProj)

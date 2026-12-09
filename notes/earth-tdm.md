@@ -4,6 +4,11 @@ Context: the team is moving the old game to a 5v5 Team Deathmatch (later port to
 
 Target time to kill (200 HP, no ult): keep ~5.6 s, same as before.
 
+## Core concept (user 2026-12-10)
+- Damage comes from BA: steady, non-stop, higher DPS than other classes, no burst. Other skills should not deal much damage (Stone Barrage already plays with BA).
+- Strong when placed well, easy to punish when placed badly, not tanky.
+- Kit v3 (user 2026-12-10): Stone Barrage (BA buff 6 s, cd 12: ring full at once, unlimited rocks, ring spins harder, each click/hold = 3 rocks one by one fast with a little spread every 1.2 s) • Terra Isle (old skill back unchanged) • Rock Ride • Boulder Shove (3 ring rocks fuse in the hand, one-hand push, 40 m, 20 dmg + push back 450 (~3.9 m), cd 10 (user OK), no ragdoll, needs 3 rocks, costs them during the buff too). BA: right click removed, reload 4.5 s. Stone Mark, Rock Spikes, Rock Surf removed.
+
 ## Unchanged
 - BA (stone ring, 9 stones), right-click spread
 
