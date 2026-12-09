@@ -117,6 +117,7 @@ const CAM_FRAMES={
   base:{dist:5.6,h:2.4,side:0.25},flight:{dist:7,h:2.4,side:0.28},   // base 4.7/2.05 -> 5.6/2.4 (user 2026-12-07: too close, zoom out + higher) • base: แบบเกม hero shooter มุมบุคคลที่ 3 (ผู้ใช้ 2026-11-06) ใกล้ขึ้น ตัวอยู่ ~37% จากซ้าย (เดิม 6.2/2.25/0.30)
   colossus:{dist:14.5,h:4.4,side:0.34},stormBomb:{dist:8.8,h:3.3,side:0.18},   // Thunderbomb charge + burst: pull back to see the whole radius (user 2026-11-28)
 airAim:{dist:6.6,h:2.5,side:0.29},permafrost:{dist:8.4,h:2.9,side:0.25},   // base x1.5 (user 2026-12-08: camera too close while sliding)
+  pyroFist:{dist:8.2,h:4.1,side:0.12},   // Flame Fist form: base 5.6/2.4 -> pulled back + up, we sit nearer the middle
   kindle:{dist:4.2,h:2.2,side:0.6},   // zoom in close, caster pushed further left so the aim stays clear (user 2026-12-02, was 6.4/.31)
   rail:{dist:5.4,h:2.2,side:0.3},
   earthBase:{dist:7,h:2.25,side:0,lift:2.4},earthRampage:{dist:9,h:4.1,side:0,lift:3},
@@ -168,6 +169,7 @@ function cameraFrame(me){
     if(me.wn&&!me.fl)return CAM_FRAMES.windBase;
     if(me.sm&&(me.sm[3]&16))return CAM_FRAMES.rail;
     if(me.kd>0&&me.hv)return CAM_FRAMES.kindle;
+    if((me.pff|0)>0)return CAM_FRAMES.pyroFist;   // Flame Fist form: further back + higher so the foe in front is not hidden behind us (user 2026-12-10)
   }
   return me.fl?CAM_FRAMES.flight:CAM_FRAMES.base;
 }

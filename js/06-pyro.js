@@ -125,8 +125,15 @@ function updateFirePaths(dt){
 SPELLS.kindleside={id:'kindleside',hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');addBurn(t,1,pr.owner);}};
 // Kindle in fist form (user 2026-12-09): same jump + hover, each click punches one big fireball (same size as the normal Kindle middle ball, no explosion: nb) out of the fist (left / right in turn), no burning
 SPELLS.kindlefist={id:'kindlefist',hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');}};
-function pyroKindlePunch(p){const V=FISTF.v,n=p.kindleN=(p.kindleN|0)+1,L=n%2===1;shoot(p,'pfireb',{sp:'kindlefist',dmg:V.kDmg,nb:1,...(L?{hand:1}:null)});
+function pyroKindlePunch(p){const V=FISTF.v,n=p.kindleN=(p.kindleN|0)+1,L=n%2===1,pr=shoot(p,'pfireb',{sp:'kindlefist',dmg:V.kDmg,nb:1,hand:1});
+  if(!L){const a=p.ang;pr.x+=Math.sin(a)*18;pr.y-=Math.cos(a)*18;}   // other fist: mirror the spawn to the left side
+  pyroAimAt(p,pr);
   emit({k:'sk',id:p.id,s:L?'pf_kp1':'pf_kp2'});}
+// steer a projectile from where it spawned to the crosshair point (user 2026-12-10: fist-form Kindle balls missed the crosshair:
+// the 2nd ball flew along the body facing, not the camera's aim line)
+function pyroAimAt(p,pr){const i=p.inp;if(!i||p.bot||!Number.isFinite(i.ax)||!Number.isFinite(i.ah))return;const SP=Math.hypot(pr.vx,pr.vy)||1;
+  const A=Math.atan2(i.ay-pr.y,i.ax-pr.x),dd=Math.max(60,Math.hypot(i.ax-pr.x,i.ay-pr.y));pr.vx=Math.cos(A)*SP;pr.vy=Math.sin(A)*SP;
+  pr.vh=clamp((i.ah-pr.h)/(dd/SP),-Math.max(30,SP/5),Math.max(30,SP/5));}
 function pyroKindleVolley(p){const V=KINDLE.v,m=shoot(p,'pfireb',{sp:'pyrobig',dmg:V.dmg,hand:1}),SP=Math.hypot(m.vx,m.vy)||1,ca=m.vx/SP,sa=m.vy/SP;
   for(const side of [-1,1]){const q=shoot(p,'pfire',{sp:'kindleside',dmg:V.sideDmg,quiet:1});Object.assign(q,{x:m.x,y:m.y,h:m.h,vh:m.vh*V.sideSpd,vx:m.vx*V.sideSpd,vy:m.vy*V.sideSpd,life:m.life/V.sideSpd,
     kc:{x0:m.x,y0:m.y,ca,sa,side,A:V.bow,L:V.meet,s:0,SP:SP*V.sideSpd}});}}
@@ -240,7 +247,7 @@ function pyroFistBasic(p,inp,setCd){const V=FISTF.v;
 function pyroFistFoe(p,t,z){return !(t.dead||t.alive===false||t.downed||t.gh)&&Math.abs((t.isE?(t.h||0):(t.z||0))-z)<2.2;}
 function pyroFistPunch(p,n){const V=FISTF.v,a=p.ang,ca=Math.cos(a),sa=Math.sin(a),z=p.z||0;let hit=0;
   for(const t of foesOf(p.team)){if(!pyroFistFoe(p,t,z))continue;const dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy),r=t.r||PR;
-    if(d>V.reach+r||(d>r&&Math.abs(angDiff(Math.atan2(dy,dx),a))>V.arc))continue;if(!aimLineH(p,z+1,t,2.8))continue;aoeHit(p,t,V.p1);hit=1;}   // reach = Frost sword (6 m), same aim-height check as the sword
+    if(d>V.reach+r||(d>r&&Math.abs(angDiff(Math.atan2(dy,dx),a))>V.arc))continue;aoeHit(p,t,V.p1);hit=1;}   // reach = Frost sword (6 m); no aim-height check (user 2026-12-10: in the red fan = hit, wherever the camera looks)
   emit({k:'sk',id:p.id,s:n===1?'pf_jab1':'pf_jab2'});
   emit({k:'efx',z:'pfpunch',x:Math.round(p.x+ca*28),y:Math.round(p.y+sa*28),h:Math.round((z+1.35)*10)/10,a:Math.round(a*100)/100,n,f:hit,id:p.id});
   damageEnv(p.x+ca*28,p.y+sa*28,26,V.env*0.5,p.id,'fireblast',z+1);}
