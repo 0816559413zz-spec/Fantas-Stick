@@ -414,7 +414,7 @@
 #h4 .h4Cd:not(.cd) .fc .hg svg,#h4 .h4Cd:not(.cd) .fc .hg .fl{animation-play-state:paused}
 .h4Cd:not(.cd) .fc .hg{visibility:hidden;transition:opacity .2s,visibility 0s .2s}
 
-/* Frost Sword Guard gauge (js/66 h4Guard, user 2026-12-10: minimal white/grey, gentle curve right of the crosshair, diamond phase pips) */
+/* Frost Sword Guard gauge (js/66 h4Guard, user 2026-12-10: minimal white/grey, gentle curve right of the crosshair, black phase cuts) */
 #h4Guard{position:fixed;left:50%;top:50%;width:300px;height:200px;transform:translate(-50%,-50%);pointer-events:none;z-index:5;opacity:0;transition:opacity .18s}
 #h4Guard.on{opacity:1}
 #h4Guard svg{width:100%;height:100%;overflow:visible}
@@ -422,8 +422,7 @@
 #h4Guard .ol{stroke:rgba(0,0,0,.3);stroke-width:4}
 #h4Guard .bg{stroke:rgba(120,126,132,.5);stroke-width:2.5}
 #h4Guard .fl{stroke:#fff;stroke-width:2.5;transition:stroke-dasharray .12s}
-#h4Guard .pm{fill:#fff;stroke:rgba(0,0,0,.55);stroke-width:1;transition:fill .2s,opacity .2s}
-#h4Guard .pm.off{fill:rgba(70,75,80,.55);stroke:rgba(0,0,0,.25)}
+#h4Guard .pm{stroke:#000;stroke-width:1.4;stroke-linecap:butt}
 #h4Guard.enh .fl{animation:h4GEnh .6s ease-in-out infinite alternate}
 @keyframes h4GEnh{from{filter:drop-shadow(0 0 1px #fff)}to{filter:drop-shadow(0 0 4px #fff)}}
 #h4Guard.brk .ol{animation:h4GBrk .35s ease-out}

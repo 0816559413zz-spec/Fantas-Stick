@@ -20,6 +20,7 @@
 
 ## Latest notes (newest first)
 
+- 2026-12-10 **Guard gauge round 6 (branch only).** Diamonds removed; phases = thin black lines across the bar (SVG mask `h4GM` cuts a small gap under each, `.pm` lines poke out both sides).
 - 2026-12-10 **Guard gauge round 5 (branch only).** `h4Guard` = gently curved bar RIGHT of the crosshair (circle centre 80 px left, r 120, ±24 deg), fills bottom-up; phases = 3 diamond pips beside it (`.pm`, `.off` dark once that part is empty).
 - 2026-12-10 **Guard gauge round 4 (branch only).** Arc now ABOVE the crosshair (195..345 deg), outline 4 px, butt caps, phase marks = thin black dividers across the bar poking out both sides.
 - 2026-12-10 **Guard gauge round 3 (branch only).** Arc r 54, 165..15 deg; white fill, dark-grey track + soft dark outline; phase marks = short notches outside the arc (`.pm`, grey `.off` once broken).
