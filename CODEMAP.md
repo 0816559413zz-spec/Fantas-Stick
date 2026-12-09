@@ -729,17 +729,17 @@ ESURF_MUDB:1344 _eMudCG:1348 _eMudCM:1348 eMudCrest:1349 earthMudCone:1357 _sm:1
 §1458 Stone Mark v2 VFX (user 2026-12-07): spike line along the ground + bi…
 ESPK:1462 eSpikeGeo:1463 eSpikeMat:1466 eSpike:1467 eSpikeLineStart:1471 eSpikeLineEnd:1472 eSpikeBig:1473 _eWarmed:1480 eSpikeLines:1481
 
-## js/47-earth2-view.js (160) — 
+## js/47-earth2-view.js (166) — Earth kit v2 views (user 2026-12-08) for js/09-earth2:
 _ob:9 E2:10 E2S:11
 §12 animations
 §31 events
 earth2Efx:32
-§54 per-player view
-earth2View:55
-§56 Rock Ride
-RRV:57 rrBoard:58 rrPose:60 drawRrHud:104 k:105 on:105
-§107 Rock Spikes (standing spikes before the launch)
-RSPK:110 RSPK_TIP:112 rspGeo:113 rspMat:121 rspMesh:124 rspShard:127 rspClear:128 rspView:129 rspProjMesh:159
+§60 per-player view
+earth2View:61
+§62 Rock Ride
+RRV:63 rrBoard:64 rrPose:66 drawRrHud:110 k:111 on:111
+§113 Rock Spikes (standing spikes before the launch)
+RSPK:116 RSPK_TIP:118 rspGeo:119 rspMat:127 rspMesh:130 rspShard:133 rspClear:134 rspView:135 rspProjMesh:165
 
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
@@ -1156,4 +1156,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44616 lines)
+(141 files, 44622 lines)

@@ -47,8 +47,14 @@ function earth2Efx(ev){const x=ev.x,y=ev.y,H=ev.h||0,mine=ev.id===NET.myId,me=my
       ring(bx,by,'#d9bf8a',46,0.28,H+0.08);burst(bx,by,ECOL.dust,10,190,0.45,2.8,{h:H+0.3,vh:[1,3.5],g:5,smoke:true});eChunks(bx,by,H+0.4,3,200,7,0.16);
       if(near)snd('whoosh',{x:bx,y:by,vol:0.7});if(mine)shake(0.16);break;}
     case 'rsend':{const a=ev.a||0;for(let i=0;i<3;i++){const bx=x+Math.cos(a)*RSP.v.fwd*20-Math.sin(a)*(i-1)*RSP.v.gap*20,by=y+Math.sin(a)*RSP.v.fwd*20+Math.cos(a)*(i-1)*RSP.v.gap*20;burst(bx,by,ECOL.dust,8,120,0.5,2.6,{h:H+0.3,vh:[0.5,2],g:4,smoke:true});eChunks(bx,by,H+0.4,4,120,4,0.14);}break;}
-    case 'rshit':{const a=ev.a||0;burst(x,y,ECOL.dust,12,230,0.5,3,{h:H,vh:[-0.5,3],g:6,smoke:true});burst(x,y,'#8f7a5c',8,260,0.4,2.2,{h:H,vh:[-1,3],g:8,hit:1});eChunks(x,y,H+0.2,7,260,7,0.18);
-      FX.flashSprite(x,y,H,'#ffe0a0',0.14,1.4,0.08,1.4);ring(x,y,'#d9bf8a',34,0.22,Math.max(0.1,H));if(near)snd('break',{x,y,vol:0.5});if(me&&Math.hypot(x-me.x,y-me.y)<400)shake(0.14);break;}
+    case 'rshit':{const a=ev.a||0,body=ev.n===1,gh=groundH(x,y,H),c=Math.cos(a),s=Math.sin(a);   // v2 (user 2026-12-10: more impact): the spike shatters
+      burst(x,y,ECOL.dust,22,300,0.6,3.4,{h:H,vh:[-0.5,4],g:6,smoke:true});burst(x,y,'#8f7a5c',14,340,0.45,2.4,{h:H,vh:[-1,4],g:9,hit:1});burst(x,y,'#efe0bf',10,420,0.3,1.6,{h:H,vh:[0,3],g:8,hit:1});
+      eChunks(x,y,H+0.2,10,340,9,0.24);eChunks(x+c*20,y+s*20,H+0.3,5,260,7,0.3);   // big shards fly on along the throw
+      FX.flashSprite(x,y,H,'#ffe0a0',0.18,2.6,0.1,1.8);ring(x,y,'#d9bf8a',70,0.3,Math.max(0.1,gh+0.08));ring(x,y,'#fff2d0',40,0.16,Math.max(0.1,gh+0.1));
+      for(let i=0;i<5;i++){const q=a+Math.PI+(i-2)*0.55+rnd(-0.2,0.2),r=rnd(10,26);eSpike(x+Math.cos(q)*r,y+Math.sin(q)*r,gh,rnd(0.5,1.1),rnd(0.16,0.26),rnd(0.3,0.6),q,0.05,0.12+i*0.02,0.3);}   // rock bursts out of the ground where it lands
+      if(near)snd('break',{x,y,vol:0.9});const d=me?Math.hypot(x-me.x,y-me.y):1e9;
+      if(body){hitStop(ev.id===NET.myId||d<60?0.07:0.04);impactFrame(0.3,x,y,H,0.08);if(d<700)screenKick(0.8);}
+      if(d<500)shake(body?0.32:0.22);else if(d<900)shake(0.12);if(body&&ev.id===NET.myId)camDip(0.35,0.25);break;}
     default:return false;}
   return true;}
 // ---------- per-player view ----------

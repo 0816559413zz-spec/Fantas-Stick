@@ -41,7 +41,7 @@ const RSP=defSpell(EARTH,{id:'rockspikes',v:{n:3,gap:2.6,fwd:6,len:6.5,lift:0.9,
     const id=p.id;G.strikes.push({x:p.x,y:p.y,t:RSP_UP,fn(){if(p.rsp===R)rspWall(p,R);}});   // solid once the spikes are up (after the crack races out)
     emit({k:'efx',z:'rsup',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(p.ang*100)/100,id:p.id});}});
 Object.assign(PDEF,{erspike:{spd:RSP.v.spd,r:RSP.v.r,dmg:RSP.v.dmg,life:RSP.v.life,col:'#c9a36a'}});
-SPELLS.erspike={hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');}};   // plain damage: no launch() / knock()
+SPELLS.erspike={hit(pr,t){pr.hitP=1;damage(t,pr.dmg,pr.owner,'proj');}};   // hitP: the impact view goes big on a body hit   // plain damage: no launch() / knock()
 // base of spike i (sim px) in front of the player
 const RSP_UP=0.24+0.2;
 const RSP_HK=[0.82,1,0.72];   // per-spike height (x len): uneven tops (user 2026-12-10) • view E2S uses the same   // stomp contact (view E2S.delay) + crack race to the spot (RSP.v.race)
@@ -78,7 +78,7 @@ function rspFireOne(p,R,i){const V=RSP.v,N=V.n,w=R.w&&R.w[i],up=!w||!w.dead,a=R.
   pr.x=b.x;pr.y=b.y;pr.h=ch;pr.vx=ux*V.spd;pr.vy=uy*V.spd;pr.vh=uh*V.spd/20;pr.ri=i;}
 // projectile ended (hit / wall / ground): dust + chunks (js/12 killProj)
 function rspBoom(pr){if(pr.life>0){damageEnv(pr.x,pr.y,50,6*ERV.env,pr.owner,'rock',Math.max(0.3,pr.h));
-  emit({k:'efx',z:'rshit',x:Math.round(pr.x),y:Math.round(pr.y),h:Math.round(pr.h*10)/10,a:Math.round(Math.atan2(pr.vy,pr.vx)*100)/100});}}
+  emit({k:'efx',z:'rshit',x:Math.round(pr.x),y:Math.round(pr.y),h:Math.round(pr.h*10)/10,a:Math.round(Math.atan2(pr.vy,pr.vx)*100)/100,n:pr.hitP?1:0,id:pr.owner});}}
 function rspSnap(p){const R=p.rsp;return R?[R.ph,Math.round(R.t*100),Math.round(R.ax),Math.round(R.ay),Math.round(R.ah*10),Math.round(R.ox),Math.round(R.oy),Math.round(R.a*100),rspMask(R),Math.round(R.oz*10),R.fi|0,R.pq.map(q=>q<0?q:Math.round(q*100))]:undefined;}
 // every tick (js/09-glide glTick)
 function earth2Tick(p,dt){rrRegen(p,dt);if(p.rsp)rspTick(p,dt);}
