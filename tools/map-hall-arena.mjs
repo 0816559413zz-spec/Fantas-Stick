@@ -137,8 +137,8 @@ crate(73.6, 22.4, 4, 4);                               // 7 blue: north walk to 
 // stone(62.0, 58.8, 3, 3); // round 10: middle cleared                           // 9 south of the circle: last cover before stepping in
 crate(71.2, 52.4, 4, 3);                             // 10 blue: from the platform foot to the circle
 // C: round the middle — fight for the big cube from behind these
-// stone(43.8, 34.8, 2.5, 7);   // round 10: circle left open                        // west of the circle
-// stone(68.2, 39.6, 2.5, 7);   // round 10: circle left open                        // east of the circle (offset south: not a mirror)
+stone(43.8, 34.8, 2.5, 7);   // round 11 (user: middle keeps some cover, just less): back                        // west of the circle
+stone(68.2, 39.6, 2.5, 7);   // round 11: back                        // east of the circle (offset south: not a mirror)
 // crate(52.0, 50.0, 4, 3); // round 10: removed                             // south walk in
 // crate(61.2, 25.2, 3, 3);   // round 9: removed                           // north walk in
 // stone(56.0, 21.6, 2, 2, 7);   // round 10: removed
