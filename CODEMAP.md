@@ -1069,8 +1069,8 @@ ARSV:10 arsReady:11 arsBuild:12 arsHzBuild:63 arsHzView:73 arsAvalView:83 ARSDOT
 ## js/72-dash-pose.js (314) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 DJS:207 _djQ:210 _djQ2:210 _djV:210 _djAx:210 djTurn:211 djOrient:212 djUnspin:215 djStyle:216 dashPose:253 _zpP:294 zapMix:295 dpApply:304
 
-## js/72-glide-view.js (433) — 
-GLVW:12 FSWB:15 _fwsV:16 FSW_GEO:17 FSW_GEOB:18 fswGeo:19 fswaveMesh:24 fswaveTick:35 _fwV:45 fswRoll:46 FWB:53 FSLM:58 fwSlamPh:62 fwSlamWeapon:63 fwSlamPose:65 FPI:82 fwPlungeIce:83 fw3ChargeView:104 _fwV3:118 _fwQ2:119 FW3S:122 fw3SmearView:123 FW3W:139 fw3Wind:140 fw3WindTick:145 FWE:151 fwEnhView:152 fwBuffView:174 PF_PITCH:192 GLP:193 _eb:195 _es:195 glideView:197 glPose:223 GLTR_N:251 glTrail:252 FLP:261 flgPose:263 FLEX:286 FLSR:289 flgSpinMesh:290 flgSpinRing:298 flgSwordAura:312 _flQ:320 _flY:320 _flD:320 _flA:320 _flS:320 flgThrownSword:321 FLGS:331 FLGS_K:331 flgEndSlash:332 flgSlashTick:334 FLGR:340 flgSwordLine:341 flgRibbon:344 flgRibbonTick:351 FDLF:358 fdLimbFx:359 flgWeapon:365 FWSL:372 fwsPose:373 FWRUN:382 FWSA:382 FWSA_K:382 fwallFx:383 fwSlashArcTick:389 fwRunTick:396 drawGlHud:404 GL_EV:407 glEfx:408 fswaveFloorMark:426 fswaveFromBlade:431
+## js/72-glide-view.js (445) — 
+GLVW:12 FSWB:15 _fwsV:16 FSWN:17 FSW_GEO:18 FSW_GEOB:19 FSW_GEON:19 fswGeoN:22 fswGeo:27 fswaveMesh:32 fswaveTick:46 _fwV:56 fswRoll:57 FWB:64 FSLM:69 fwSlamPh:73 fwSlamWeapon:74 fwSlamPose:76 FPI:93 fwPlungeIce:94 fw3ChargeView:115 _fwV3:129 _fwQ2:130 FW3S:133 fw3SmearView:134 FW3W:150 fw3Wind:151 fw3WindTick:156 FWE:162 fwEnhView:163 fwBuffView:185 PF_PITCH:204 GLP:205 _eb:207 _es:207 glideView:209 glPose:235 GLTR_N:263 glTrail:264 FLP:273 flgPose:275 FLEX:298 FLSR:301 flgSpinMesh:302 flgSpinRing:310 flgSwordAura:324 _flQ:332 _flY:332 _flD:332 _flA:332 _flS:332 flgThrownSword:333 FLGS:343 FLGS_K:343 flgEndSlash:344 flgSlashTick:346 FLGR:352 flgSwordLine:353 flgRibbon:356 flgRibbonTick:363 FDLF:370 fdLimbFx:371 flgWeapon:377 FWSL:384 fwsPose:385 FWRUN:394 FWSA:394 FWSA_K:394 fwallFx:395 fwSlashArcTick:401 fwRunTick:408 drawGlHud:416 GL_EV:419 glEfx:420 fswaveFloorMark:438 fswaveFromBlade:443
 
 ## js/72-loco.js (155) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
@@ -1161,4 +1161,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 45080 lines)
+(141 files, 45092 lines)

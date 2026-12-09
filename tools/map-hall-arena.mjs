@@ -134,20 +134,22 @@ crate(22.4, 49.2, 6, 3);                             // 2 red: south flank route
 stone(95.6, 33.2, 3, 9); stone(97.2, 38.0, 7, 3);   // 3 blue: L stone, same job as 1, different shape
 crate(40.8, 55.2, 4, 4);       // 6 red: crate pair on the south walk to the circle
 crate(73.6, 22.4, 4, 4);                               // 7 blue: north walk to the circle
-stone(62.0, 58.8, 3, 3);                           // 9 south of the circle: last cover before stepping in
+// stone(62.0, 58.8, 3, 3); // round 10: middle cleared                           // 9 south of the circle: last cover before stepping in
 crate(71.2, 52.4, 4, 3);                             // 10 blue: from the platform foot to the circle
 // C: round the middle — fight for the big cube from behind these
-stone(43.8, 34.8, 2.5, 7);                        // west of the circle
-stone(68.2, 39.6, 2.5, 7);                        // east of the circle (offset south: not a mirror)
-crate(52.0, 50.0, 4, 3);                             // south walk in
+stone(43.8, 34.8, 2.5, 7);   // round 11 (user: middle keeps some cover, just less): back                        // west of the circle
+stone(68.2, 39.6, 2.5, 7);   // round 11: back                        // east of the circle (offset south: not a mirror)
+// crate(52.0, 50.0, 4, 3); // round 10: removed                             // south walk in
 // crate(61.2, 25.2, 3, 3);   // round 9: removed                           // north walk in
-stone(56.0, 21.6, 2, 2, 7);
+// stone(56.0, 21.6, 2, 2, 7);   // round 10: removed
 // round 3: the bigger hall left empty corners — a few more pieces there (not mirrored)
-// round 9 (user: too much cover): corner pieces removed
-// stone(20, 14, 6, 2.5); crate(26, 17, 3, 3);              // north-west corner
-// crate(96, 12, 4, 3); stone(88, 26, 2.5, 6);              // north-east, near the tower walk
-// stone(14, 62, 2.5, 6); crate(30, 66, 4, 3);              // south-west corner
-// stone(92, 52, 6, 2.5); crate(72, 66, 3, 3);              // south-east, left of the platform ramp                            // tall post on the north side (blocks the tower ↔ circle line a bit)
+// round 10 (user: less in the middle, more on the sides): corner pieces back + extra side pieces
+stone(20, 14, 6, 2.5); crate(26, 17, 3, 3);              // north-west corner
+crate(96, 12, 4, 3); stone(88, 26, 2.5, 6);              // north-east, near the tower walk
+stone(14, 62, 2.5, 6); crate(30, 66, 4, 3);              // south-west corner
+stone(92, 52, 6, 2.5); crate(72, 66, 3, 3);
+stone(80, 9, 6, 2.5); crate(100, 24, 3, 3);              // north side + blue flank
+stone(56, 68, 6, 2.5); crate(12, 50, 3, 3);              // south side + red flank              // south-east, left of the platform ramp                            // tall post on the north side (blocks the tower ↔ circle line a bit)
 obj({ t: 'spawn', x: X(CX), z: Z(16 * K), rot: 0 });
 M.seq = id;
 fs.mkdirSync('maps/build', { recursive: true });

@@ -7,6 +7,8 @@
 - 2026-12-10 (test branch) — Storm: Orb Shot no longer gets stuck when its cooldown is ready; from high ground the orb can be shot down to the floor below; Aim Mode is now hold to aim, release to fire; the orb you shot shows a light beam and a screen marker (arrow on the edge when off screen) with seconds left and distance.
 - 2026-12-10 (test branch) — Earth new kit: no right click, reload takes 4.5 s; Stone Barrage is now a 6 s basic-attack buff (ring refills at once, never runs out, spins faster, each click throws 3 rocks quickly); Terra Isle is back; new Boulder Shove (3 rocks fuse into a big rock pushed out with one hand, 20 damage and a push back); Rock Surf removed.
 - 2026-12-09 (test branch) — Storm: Lightning Shield is gone; Storm Aura cast with the orb held now spins the orb fast around you, hits 15 per pulse (was 10) and gives 35% damage reduction for the aura plus 1.5 s. Storm has 4 skills (Orb Shot, Overload, Storm Aura, Aim Mode), no ult.
+- 2026-12-09 (test branch) — Hall Arena: two stones beside the circle are back (middle has a little cover).
+- 2026-12-09 (test branch) — Hall Arena: middle around the circle cleared, cover moved to the sides and corners.
 - 2026-12-09 (test branch) — Hall Arena: less cover (22 pieces down to 12).
 - 2026-12-09 (test branch) — Maps half the size again (Hall Arena 112×74 m, Frostfang 125×83 m); the Frostfang lake is no longer slippery.
 - 2026-12-09 (test branch) — Frostfang: ice cover now placed in clear groups along the lanes, the ridge feet and the ridge tops instead of scattered pieces.
