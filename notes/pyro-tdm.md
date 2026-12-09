@@ -56,7 +56,7 @@ User: "make Pyro play like Anran, normal shot + secondary shot" — our own name
 - Code: `js/06-pyro.js` (`pyroSpark`, `pyroWave`, `pyroBasic`), `js/03-spells-core.js` (burn ×`ampX` while `t.brnX > G.time`), snapshot `pf` = wave cooldown (js/15-modes), HUD right-click slot "คลื่นไฟ" (js/38-hud), bot uses the wave at ~5 m (js/15-bot), efx `pfan` / `pfamp` (js/25-efx → js/42-fire-vfx `pyroWaveFX` / `pyroAmpFX`), pose `o.pfSw` (js/33-pyro-view). VFX files `fire/fan_wave`, `fire/fan_amp`, `fire/fan_fly`, `fire/fan_hit`, textures from `tools/fire-red-tex.py`. Protocol v163.
 - Measured (headless `tools/probes/pyro-fan.js`): wave hits 3 dummies 4 m ahead for ~10 + 1 Burning + 3 s amp each, nothing behind, 3 waves in 11 s of holding; fan shot 4 taps = ~48 dmg + 4 Burning at 5 / 10 / 15 m, 0 at 20 m; hold 2 s at 8 m = 48 dmg.
 
-## Mid-range kit (user 2026-12-09, review #244 wait, protocol v166)
+## Mid-range kit (user 2026-12-09, review #248 wait)
 User: Pyro is now mid range. Right click = big wide fire fan at mid range (not close), left click = one fireball like before, Dragonfall out → a mid-range skill.
 - **Left click** (all as before the fan): `pyroSpark` one spark, 8 dmg (`PYV.sparkDmg`), every 0.3 s (`sparkCd`), hold = auto fire, 2 hits on the same foe = +1 Burning (`sparkN`), ~20 m, aim help round 2 (`SPKA`/`sparkPick`/`sparkHome`, foe velocity lead). PDEF spark life 0.4.
 - **Right click = fire fan (พัดไฟ)** (`pyroWave`/`pyroWaveTick`, host list `G.pwaves`): **no charge** — fires on press; the quick inhale is pose only. Fan ±45° (`waveA` 0.785), 12 m (`waveR` 240), the front runs out to the end in 0.3 s (`waveT`, hit when the front reaches you), LOS from the mouth, 10 dmg +1 Burning + burn ×2 for 3 s (`ampX`/`ampT`, `brnX`), no knockback. Cooldown = Dash cooldown (`pyroWaveCd()` → `DASH2.cd` 2 s, else `waveCd` 2). Pose (user: "a fan, not breathing fire"): the burning left hand sweeps from across the chest out to the left, body unwinds (`o.pfSw` 0.45 s, js/33).
@@ -65,7 +65,7 @@ User: Pyro is now mid range. Right click = big wide fire fan at mid range (not c
 - Tested headless (2026-12-09): 4 taps = 32 dmg + 2 Burning, 1 projectile; breath hits at 3/8/11.5 m (at 0.07/0.23/0.28 s), nothing at 14 m, 2 breaths in 2.5 s held; lance 15/16/15 on a line, burning foe 1→3 stacks. Capture: `tools/capture-pyro-tdm.js` (one breath look per run).
 - Visual style (user 2026-12-09): every Pyro effect = the original code fire (orange). Spark back to `fire/spark_fly`/`fire/spark_hit` (js/35 PJFX); amplified burning `pyroAmpFX` = thick orange `flame()` on the body for 3 s. The red fan files (`fire/fan_*`, `tex/fire_red_*`) are no longer used by the game.
 
-## Two forms (user 2026-12-09 round 2, review #245 wait, protocol v167)
+## Two forms (user 2026-12-09 round 2, review #249 wait, protocol v170)
 User: fire fights at 2 ranges. Normal form = mid range. Fist form = close range: risky, but trades for kills and position.
 - **Normal form**: left click fireball 8 / 0.3 s, ~20 m, every hit burns. **Right click = nothing** (fire fan removed). Kindle unchanged, cooldown 8.
   Fire Dash unchanged, trail = look only (no damage, no burn: `fdTrail` no longer pushes `G.fpaths`). Searing Lance 15, pierces, 18 m, wind-up 0.4 s, cooldown 8, burns.

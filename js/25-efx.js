@@ -4,8 +4,8 @@
 function efxState(ev){
   const x=ev.x,y=ev.y,o=ev.id!==undefined?PM3.get(ev.id):null;
   switch(ev.z){
-    case 'slamgo':if(o)o.slamT=1.5;break;
-    case 'slam':if(o)o.slamT=0;break;
+    case 'slamgo':if(o){o.slamT=1.5;o.slamA=0;o.slamP=0;}break;
+    case 'slam':if(o){o.slamT=0;o.slamP=FSLM.plant;}break;
     case 'gwave':{if(o&&!ev.cl)o.grDown=0.3;if(!(ev.len>0))break;if(o)o.grPt=ev.pt||0;WVV.push({n:ev.n,x,y,a:ev.a,len:ev.len,d:0,pt:ev.pt||0,h:ev.h!==undefined?ev.h:1,gnd:0,m:frostSlashGet()});break;}   // คลื่นดาบบางแบบใหม่ (js/21 frostSlash) แทน fx frost/rend_slash
     case 'gwend':{const w=WVV.find(q=>q.n===ev.n);if(w){w.x=x;w.y=y;w.h=ev.h??w.h;w.hitWall=1;w.d=w.len;}break;}   // คลื่นดาบชนกำแพงกลางอากาศ
     case 'glacier':if(o)o.grUp=0.5;if(ev.len>0)GLV.push(makeGlacier(x,y,ev.a,ev.len,ev.t,H));break;
@@ -53,8 +53,16 @@ const an=a+rnd(-1.05,1.05),rr=R*rnd(0.55,1.05);PARTS.push({x:px+Math.cos(an)*rr,
       ICEV.push(makeIceFloor(x,y,ev.r,1.4,1));SHAPES_Q.push({k:'ring',x,y,h:0.15,col:'#bfeaff',s1:ev.r*1.2*S3,life:0.35,op:0.5});burst(x,y,'#dff6ff',36,ev.r*3,0.7,2.8,{h:0.4,vh:[3,9],g:10,sh:4,vr:6,c2:'#4a9ef0'});burst(x,y,'#8fe0ff',10,ev.r*1.6,0.45,4,{h:0.3,vh:[0.5,2],g:1,smoke:true});SHAPES_Q.push({k:'decal',x,y,col:'#e8f6ff',s1:ev.r/24,life:3,op:0.6});FX.flashLight(x,y,1.5,'#8fe0ff',4,16,0.3);if(near){snd('slam',ev);snd('break',{x,y,vol:0.6});shake(ev.id===NET.myId?(ev.ax?7:5):2);}
       if(ev.m){const c=Math.cos(ev.a),s=Math.sin(ev.a);for(const k of [-1,1]){const mx=x-s*55*k,my=y+c*55*k;burst(mx,my,'#dff6ff',20,ev.r*2,0.5,2.4,{h:0.4,vh:[2,6],g:9});ring(mx,my,'#bfeaff',ev.r*0.8,0.3,0.15);}}break;}
     case 'slamgo':burst(x,y,'#dff6ff',16,160,0.4,2,{h:H,g:2});if(near)snd('whoosh',ev);break;
-    case 'slam':dfCracks(x,y,0.06,ev.r*(ev.ax?1.3:0.9),'#bfeaff',ev.ax?1.2:0.7);if(ev.ax){iceBurst(x,y,2.2,{life:1.1,hy:1.2,mist:12});playFx('ice_impact',x,y,0.6,{s:1.3});}mistWave(x,y,ev.r*0.4,ev.ax?20:12);iceRing(x,y,ev.r*0.55,12,0.7,0.45,{up:0.06,down:0.25});for(let i=0;i<14;i++){const an=i/14*6.283;PARTS.push({x,y,h:0.12,vx:Math.cos(an)*ev.r*3,vy:Math.sin(an)*ev.r*3,vh:0.3,life:0.35,max:0.35,col:i%2?'#ffffff':'#bfeaff',size:2,g:1,drag:3});}
-      ring(x,y,'#bfeaff',ev.r,0.45,0.2);ring(x,y,'#ffffff',ev.r*0.6,0.35,0.2);burst(x,y,'#dff6ff',60,ev.r*3,0.7,2.6,{h:0.4,vh:[2,8],g:9});SHAPES_Q.push({k:'decal',x,y,col:'#e8f6ff',s1:ev.r/30,life:3,op:0.5});FX.flashLight(x,y,1.5,'#8fe0ff',4,18,0.35);if(near){snd('slam',ev);shake(ev.id===NET.myId?(ev.ax?8:6):2);}break;
+    case 'slam':{fwPlungeIce(x,y,ev.r,ev.ri);const me=ev.id===NET.myId;   // plunge (user 2026-12-10): solid ice floor + big edge shards (js/72), and a much heavier impact
+      if(me){hitStop(0.13);shake(15);screenFlash('#e8fbff',0.4,0.16);screenKick(1.3);camDip(0.75,0.4);}else if(near)shake(5);   // user 2026-12-10: the sword hitting the floor must hit much harder
+      if(near){impactFrame(0.9,x,y,1.0,0.12,ev.id);screenRadial(x,y,0.6,0.9,0.4);}
+      FX.flashSprite(x,y,0.6,'#ffffff',0.22,12,0.07,3.4);FX.flashSprite(x,y,2.5,'#cff6ff',0.18,6,0.05,2.4);FX.flashLight(x,y,1.2,'#9fe8ff',9,32,0.45);
+      iceBurst(x,y,1.3,{life:0.6,hy:1.0,mist:0});   // ice bursting up round the sword
+      for(let i=0;i<34;i++){const an=i/34*6.283+rnd(-0.08,0.08),sp=rnd(700,1300);PARTS.push({x:x+Math.cos(an)*15,y:y+Math.sin(an)*15,h:rnd(0.1,0.5),vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0,1.5),life:rnd(0.12,0.2),max:0.2,col:i%3?'#dff8ff':'#ffffff',size:rnd(3,5),g:0,drag:5,sh:2});}   // radial speed lines along the floor
+      ring(x,y,'#ffffff',ev.r*1.15,0.28,0.25);ring(x,y,'#9ff4ff',ev.r*0.7,0.22,0.2);SHAPES_Q.push({k:'ring',x,y,h:0.2,col:'#e8fbff',s1:ev.r*1.6*S3,life:0.4,op:0.7});
+      burst(x,y,'#eef9ff',14,ev.r*4,0.45,2.6,{h:0.15,vh:[0.2,0.8],g:2,smoke:true,grow:1.1});   // snow dust shockwave along the floor
+      burst(x,y,'#bff4ff',22,ev.r*2.4,0.8,2.8,{h:0.6,vh:[5,11],g:14,sh:4,vr:8,c2:'#2a86cc'});burst(x,y,'#ffffff',18,ev.r*3,0.45,2.2,{h:0.5,vh:[3,8],g:10,hit:1});   // ice chunks + sparks thrown up
+      if(near){snd('slam',ev);snd('impact',{x,y,vol:1});}break;}
     case 'forge':playFx('ice_summon',x,y,H,{s:0.9});forgeRise(x,y);if(near)snd('parry',{x,y,vol:0.5});break;
     case 'fswap':{const o=PM3.get(ev.id);FX.flashSprite(x,y,H,'#dff6ff',0.3,2.2,0.12,2);if(o){o.tip.getWorldPosition(_pw);const t=simOf(_pw);_ev.set(0,-0.66,0);o.armR.localToWorld(_ev);const h=simOf(_ev);
       for(let i=0;i<14;i++){const sx=ev.m?h.x+rnd(-20,20):t.x,sy=ev.m?h.y+rnd(-20,20):t.y,sh=ev.m?h.h+rnd(-0.2,1):t.h,ex=ev.m?t.x:h.x+rnd(-14,14),ey=ev.m?t.y:h.y+rnd(-14,14),eh=ev.m?t.h:h.h+rnd(0,1.1);PARTS.push({x:sx,y:sy,h:sh,vx:(ex-sx)/0.25,vy:(ey-sy)/0.25,vh:(eh-sh)/0.25,life:0.25,max:0.25,col:i%2?'#ffffff':'#bfeaff',size:2,g:0,drag:0});}}

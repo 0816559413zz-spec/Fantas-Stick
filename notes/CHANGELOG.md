@@ -2,6 +2,42 @@
 
 - 2026-12-09 — Pyro now has two forms. Normal form fights at mid range: fireball, Kindle, Searing Lance, and every hit sets the enemy alight for 3 s (no more stacks). Right click does nothing now, and Fire Dash's trail is only a look. Skill 2 is the new Flame Fist: a fire spirit rises behind you and merges into your body, then for 10 s you fight up close with burning fists (punch, punch, ground punch), take 25% less damage, Kindle punches out fireballs, and skill 4 becomes a dash punch with a fire fan behind the target. A kill with the dash punch brings Flame Fist back 5 s sooner. Ignition Snap and the fire fan are gone.
 - 2026-12-09 — Pyro is now a mid-range class. Left click shoots one fireball again (8 damage, fast, hold to keep firing). Right click sweeps your burning hand and opens a wide fan of fire (12 m, no charge-up, cooldown like Dash): 10 damage, sets enemies alight and makes their burn twice as strong for 3 s; all Pyro fire is back to the original orange fire look. Dragonfall is gone: the new Searing Lance forms a spear of fire over your shoulder and throws it, piercing everyone in a line (15 damage each, extra burn on enemies already burning).
+- 2026-12-10 (test branch) — Frost: swing gaps retuned (0.52 s, 0.58 s before the 3rd, 1.2 s pause after it).
+- 2026-12-10 (test branch) — Frost: guard refills slower (4 HP/s) and sword swings are a bit slower (0.61 s, 1.4 s after the 3rd).
+- 2026-12-10 (test branch) — Frost: sword guard now absorbs up to 150 damage.
+- 2026-12-10 — Frost update live: new card icons, guard gauge with crystals, enhanced swing after guarding, stronger sword swings (v169).
+- 2026-12-10 (test branch) — Frost: guard-enhanced swing can come at most once every 6 s; crystals show the cooldown.
+- 2026-12-10 (test branch) — Frost: 1st and 2nd sword swings hit harder: quick wind-up, whip-through with body twist and step, short hold.
+- 2026-12-10 (test branch) — Frost: guard gauge phases split apart with crystals in the gaps; the lift from the 2nd to the 3rd swing is smooth.
+- 2026-12-10 (test branch) — Frost: guard gauge split by slanted gaps with ice crystals that go grey once used; the 3rd swing lifts the sword up smoothly instead of jumping.
+- 2026-12-10 (test branch) — Frost: the normal 3rd swing holds its charge a bit longer so you can see it.
+- 2026-12-10 (test branch) — Frost guard gauge: phases shown by black lines cutting the bar.
+- 2026-12-10 (test branch) — Frost guard gauge: slim curved bar right of the crosshair, with 3 small diamonds for the phases.
+- 2026-12-10 (test branch) — Frost guard gauge moved above the crosshair, thinner, black phase dividers.
+- 2026-12-10 (test branch) — Frost guard gauge: longer white arc, clearer phase marks.
+- 2026-12-10 (test branch) — Frost guard gauge: a thin curved line under the crosshair.
+- 2026-12-10 (test branch) — Frost: correct skill card icons; a 3-part guard gauge under the crosshair that only drops when you are hit; each emptied part charges the next swing (sparks pour into the sword), which then chops at once; normal 3rd swing charges a little longer.
+- 2026-12-10 — Frost plunge (jump + attack: dive and plant the sword, ice floor, 30 middle / 15 outer) is live.
+- 2026-12-10 (test branch) — Frost plunge: the ice floor is one smooth sheet, deep blue in the middle fading to pale ice at the edge.
+- 2026-12-10 (test branch) — Frost plunge: the darker middle of the ice floor now fades softly into the outer ring.
+- 2026-12-10 (test branch) — Frost plunge: 30 damage in the middle, 15 at the outer ring; the ice floor shows the two rings and the edge has clumps of spikes.
+- 2026-12-10 (test branch) — Frost plunge: the floor uses the Permafrost ice look again, taller edge spikes, and the sword hitting the floor hits much harder.
+- 2026-12-10 (test branch) — Frost plunge: smaller area (130) shown as a solid sheet of ice with a clear edge and big ice spikes around it, and a much heavier landing.
+- 2026-12-10 (test branch) — Frost plunge: the sword sinks deeper, the point cuts through the air with streaks and sparks on the way down, and the floor turns to ice (a few spikes at the edge) instead of cracking, gone quickly.
+- 2026-12-10 (test branch) — Frost plunge: attack from high up to hang for a moment, dive point-first and plant the sword (30 damage, wide area) with frost spikes around it.
+- 2026-12-09 — Frost update is live: basic attacks 10/10/20, waves 10/10/30; Frost Lunge throws farther, pauses before the pull, slides on after, pauses, then spins (body once, sword twice, to the right).
+- 2026-12-09 (test branch) — Frost Lunge: a short pause after catching the sword before the spin.
+- 2026-12-09 (test branch) — Frost Lunge spin is a quarter second slower.
+- 2026-12-09 (test branch) — Frost Lunge spin: your body turns once to the right while the sword whirls twice around you.
+- 2026-12-09 (test branch) — Frost: basic attacks 10/10/20, waves 10/10/30. Frost Lunge throws farther, pauses a moment before pulling you in, you slide on a bit after arriving, and the spin is easier to see.
+- 2026-12-09 — Frost beat 3 is live: charge with sparks rushing into the sword, a very fast deep chop with the body following, slash smear with wind streaks, camera jolt, hit-stop and a small push back.
+- 2026-12-09 (test branch) — Frost beat 3 charge: many more, bigger, faster sparks rushing into the sword.
+- 2026-12-09 (test branch) — Frost beat 3 charge: sparks now shoot into the sword instead of a shrinking ring.
+- 2026-12-09 (test branch) — Frost beat 3: the body now drops with the sword instantly (the chop takes about 2 frames).
+- 2026-12-09 (test branch) — Frost beat 3: much snappier chop with the wand hand stretched forward and the left side leading, a short low hold, then a return that starts slow and speeds up; the slash leaves wind streaks past the tip.
+- 2026-12-09 (test branch) — Frost beat 3: the chop goes almost to the floor; the shock ring is replaced by a thick slash smear, a camera jolt down and bursts of air lines with snow dust.
+- 2026-12-09 (test branch) — Frost beat 3: you raise the sword and charge it first (glow, shrinking ring, ting when full), then chop down very fast and deep with the blade tipping up near the floor; the release sends a shock ring forward with a big flash and frost spray.
+- 2026-12-09 (test branch) — Frost beat 3 hits harder: the sword glows as you raise it, the chop flashes at the blade, and a hit freezes the screen for a moment, shakes it and pushes the enemy back about 1 m.
 - 2026-12-09 — Live: the new Frost kit, Storm Aim Mode left-click laser, a smaller Hall Arena and the new snowy map Frostfang Pass (avalanches, hot springs, slippery ice, wind gusts). The castle map Iron Keep is not playable yet.
 - 2026-12-09 (test branch) — Maps round 2: Frostfang Pass and Iron Keep are bigger with more cover. Frostfang has avalanche lanes (a wall of snow sweeps through every 20 s, with a warning first) and hot springs that heal you. Iron Keep has grey stone floors, balconies above the Great Hall with boosters, spike traps, fire vents, a healing font in the chapel and secret bookcase doors.
 - 2026-12-09 (test branch) — Maps: Hall Arena is 20% smaller for faster fights. Two new maps: Frostfang Pass (snowy mountain pass with a slippery frozen lake, gusts of wind that shove you across the ice, breakable ice walls and two ridges) and Iron Keep (inside a castle: separate rooms around a Great Hall whose four iron gates open and shut in turns every 7 seconds).

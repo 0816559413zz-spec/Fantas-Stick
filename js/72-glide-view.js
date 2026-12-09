@@ -51,18 +51,121 @@ function fswRoll(j){if(!j)return null;const X=tx(j.x),Z=tz(j.y);let best=null,bd
 // sword tip motion per frame (fswRoll) + Frostforge buffed-sword look (user 2026-12-08): ice crystals grow hilt -> tip on activation,
 //  glowing core along the blade, frost sparkles, pulsing tip glow • flags bit 8 of p.fr = buff on
 const FWB={n:7,grow:0.4};
+// Frost plunge (user 2026-12-09, attack above 4 m): hang FSLM.hang s (host FROSTV.slamHang) with the sword raised point down + sparks
+//  rushing in -> fast dive, sword under the body point first, speed lines -> plant the sword in the floor (efx slam, r175) and hold FSLM.plant s
+//  Arms never mirror each other (user): wand (left after poseMirror) arm up, the other arm spread out, elbows/knees bent unevenly.
+//  Arm values are pre-mirror (armR = the wand arm), knees/elbows (glP) are final-side.
+const FSLM={hang:0.14,plant:0.45,back:0.4,
+  hang_:{hilt:[0.05,3.5,0.55],dir:[0,-1,0.12],lean:-0.25,dy:0.1,wand:[-2.9,0.15],oth:[-0.55,1.25],kr:0.95,kl:0.35,el:0.2,er:0.75},
+  dive_:{hilt:[0,1.45,0.45],dir:[0,-1,0.18],lean:0.3,dy:0,wand:[-3.0,0.25],oth:[0.35,1.4],kr:0.45,kl:1.15,el:0.12,er:0.85},
+  plant_:{hilt:[0,0.85,1.05],dir:[0,-1,0.04],lean:0.6,dy:-0.45,wand:[-2.45,0.35],oth:[-0.15,1.1],kr:1.35,kl:0.7,el:0.35,er:0.6}};
+function fwSlamPh(o){if(o.slamP>0)return [FSLM.plant_,1-o.slamP/FSLM.plant];if(!(o.slamT>0))return null;return [(o.slamA||0)<FSLM.hang?FSLM.hang_:FSLM.dive_,0];}
+function fwSlamWeapon(o,P){const q=fwSlamPh(o);if(!q)return 0;const S=q[0],u=q[1];if(u>1-FSLM.back)return 0;   // last part of the plant: the normal stance takes the sword back
+  P.x=S.hilt[0];P.y=S.hilt[1];P.z=S.hilt[2];const L=Math.hypot(...S.dir);P.bx=S.dir[0]/L;P.by=S.dir[1]/L;P.bz=S.dir[2]/L;P.nx=1;P.ny=0;P.nz=0;P.rate=S===FSLM.hang_?20:60;P.strike=S===FSLM.dive_;return 1;}
+function fwSlamPose(o,p,dt){const q=fwSlamPh(o);if(!q)return;const S=q[0],u=q[1],w=S===FSLM.plant_&&u>1-FSLM.back?1-_es((u-(1-FSLM.back))/FSLM.back):1;
+  const R=o.armR.rotation,L=o.armL.rotation;R.x=lerp(R.x,S.wand[0],w);R.z=lerp(R.z,-S.wand[1],w);L.x=lerp(L.x,S.oth[0],w);L.z=lerp(L.z,S.oth[1],w);
+  o.b.rotation.x=lerp(o.b.rotation.x,S.lean,w);o.b.position.y+=S.dy*w;
+  if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,S===FSLM.plant_?0.55:-0.35,w);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,S===FSLM.plant_?-0.6:0.5,w);}   // legs split unevenly
+  o.glP={kr:S.kr*w,kl:S.kl*w,el:S.el*w,er:S.er*w};
+  const W=o.sword;if(!W||!o.fw||!o.fw.g.visible)return;
+  if(S===FSLM.hang_){for(let i=0;i<14;i++){_fwV3.set(0,-rnd(0.3,2.1),0);W.localToWorld(_fwV3);const s=simOf(_fwV3),h0=s.h-GY(s.x,s.y),an=rnd(0,6.283),d=rnd(40,110),dh=rnd(-1.6,1.6),T=rnd(0.07,0.11);   // sparks rush into the blade
+    PARTS.push({x:s.x+Math.cos(an)*d,y:s.y+Math.sin(an)*d,h:h0+dh,vx:-Math.cos(an)*d/T,vy:-Math.sin(an)*d/T,vh:-dh/T,life:T,max:T,col:i%4?'#9ff4ff':'#ffffff',size:i%4?rnd(3,4.5):rnd(5.5,7),g:0,drag:0,sh:2});}}
+  else if(S===FSLM.dive_){W.updateWorldMatrix(true,false);_fwV3.set(0,-2.1,0).applyMatrix4(W.matrixWorld);{const s=simOf(_fwV3),h0=s.h-GY(s.x,s.y);   // tip pushing through the air: a cone of streaks peeling off the point + sparks left along the path
+    for(let i=0;i<8;i++){const an=rnd(0,6.283),sp=rnd(120,260);PARTS.push({x:s.x,y:s.y,h:h0+rnd(-0.1,0.2),vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(5,10),life:rnd(0.08,0.14),max:0.14,col:i%3?'#c8fbff':'#ffffff',size:rnd(2.6,3.6),g:0,drag:4,sh:2});}
+    for(let i=0;i<4;i++)PARTS.push({x:s.x+rnd(-12,12),y:s.y+rnd(-12,12),h:h0+rnd(0,1),vx:rnd(-60,60),vy:rnd(-60,60),vh:rnd(-1,1),life:rnd(0.3,0.55),max:0.55,col:i%2?'#9ff4ff':'#ffffff',size:rnd(1.6,2.6),g:-1,drag:2,sh:4,rot:rnd(0,6),vr:rnd(-8,8)});
+    FX.flashSprite(s.x,s.y,h0,'#e8fbff',0.05,1.2,0.02,2);}
+    o.g.getWorldPosition(GLVW.v1);const s=simOf(GLVW.v1),h0=s.h-GY(s.x,s.y);for(let i=0;i<5;i++){const an=rnd(0,6.283),r=rnd(12,30);   // speed lines streaming up past the body
+    PARTS.push({x:s.x+Math.cos(an)*r,y:s.y+Math.sin(an)*r,h:h0+rnd(-0.5,2.2),vx:0,vy:0,vh:rnd(14,22),life:0.12,max:0.12,col:i%2?'#dff8ff':'#9ff4ff',size:rnd(2.6,3.8),g:0,drag:0,sh:2});}}}
+// Plunge ice floor (user 2026-12-10: Permafrost ice look, same colours as the other frost floors), two layers like the damage:
+//  inner disc (r = ri, full damage) deeper blue + solid with a bright line on its border; outer ring (to r, half damage) paler and more see-through;
+//  clumps of 3-5 spikes round the edge instead of single points. Everything rides js/19 makeIceFloor / updateIceFloors (fade + spike scale).
+const FPI={life:1.3,inn:0.95,edge:0.85,n:8};
+function fwPlungeIce(x,y,r,ri){const v=makeIceFloor(x,y,r,FPI.life,1);ri=ri||r*0.5;
+  if(v.mats[0])v.mats[0][1]=0;if(v.mats[2])v.mats[2][1]=FPI.edge;for(const s of v.spikes){const u=s.userData;if(u){u.hh=0.0001;u.rr=0.0001;}}   // Permafrost disc + single spikes off, its edge line kept
+  const q=Math.round(ri/r*20)/20;FPI.tx||={};   // one disc, one painted texture: deep blue middle (full damage) blends smoothly to Permafrost pale ice at the edge
+  FPI.tx[q]||=(()=>{const mk=(alpha)=>texCanvas(512,512,(g,W,H)=>{const c=W/2,G=g.createRadialGradient(c,c,0,c,c,c),Q=Math.min(0.9,Math.max(0.2,q));
+      const S=alpha?[[0,'#f2f2f2'],[Q*0.75,'#e8e8e8'],[Q*1.15,'#a8a8a8'],[0.88,'#9c9c9c'],[0.97,'#d0d0d0'],[1,'#000']]:[[0,'#2c68ac'],[Q*0.75,'#3876bc'],[Q*1.25,'#68a6d8'],[0.9,'#80b8e2'],[0.98,'#b4def6'],[1,'#b4def6']];
+      for(const [o,col] of S)G.addColorStop(o,col);g.fillStyle=G;g.fillRect(0,0,W,H);
+      let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;   // same frost marks on colour + alpha
+      for(let i=0;i<70;i++){const a=rn()*6.283,d=c*Math.sqrt(rn())*0.9,px=c+Math.cos(a)*d,py=c+Math.sin(a)*d,rad=25+rn()*60,o=0.06+rn()*0.1,F=g.createRadialGradient(px,py,0,px,py,rad);   // big soft frost clouds, no hard dots
+        F.addColorStop(0,alpha?'rgba(255,255,255,'+o+')':'rgba(240,252,255,'+o*1.8+')');F.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=F;g.fillRect(px-rad,py-rad,rad*2,rad*2);}},!alpha);
+    const a=mk(0),b=mk(1);a.userData={keep:true};b.userData={keep:true};return [a,b];})();
+  const im=iceFloorMat(1);im.color.set('#ffffff');im.map=FPI.tx[q][0];im.alphaMap=FPI.tx[q][1];im.emissive.set('#2f7fb8');im.emissiveIntensity=0.05;im.roughness=0.6;
+  const disc=new THREE.Mesh(_iceDisc,im);disc.scale.setScalar(r*S3);disc.position.y=0.01;v.g.add(disc);v.mats.push([im,FPI.inn]);
+  for(const c of v.g.children)if(!c.isInstancedMesh)c.renderOrder=-3;   // floor first: drawn after the (fading) characters it washed them out
+  const sm=iceMat(0.92);v.mats.push([sm,0.92]);const R=r*S3;
+  for(let i=0;i<FPI.n;i++){const an=i/FPI.n*6.283+rnd(-0.2,0.2),k=3+((Math.random()*3)|0);   // a clump of spikes leaning out, one tall + smaller ones round it
+    for(let j=0;j<k;j++){const main=j===0,a2=an+(main?0:rnd(-0.12,0.12)),rr0=R*(main?0.97:rnd(0.9,1.06)),m=new THREE.Mesh(_iceSpk,sm),hh=main?rnd(1.2,1.7):rnd(0.45,0.95),rr=main?rnd(0.22,0.3):rnd(0.12,0.2),lo=rnd(0.15,0.45)+(main?0:0.25);
+      m.position.set(Math.cos(a2)*rr0+rnd(-0.15,0.15),0,Math.sin(a2)*rr0+rnd(-0.15,0.15));m.rotation.set(Math.sin(a2)*lo,rnd(0,6),-Math.cos(a2)*lo);m.userData={hh,rr};m.scale.set(0.001,0.001,0.001);v.g.add(m);v.spikes.push(m);}}
+  ICEV.push(v);}
+// Beat-3 charge (user 2026-12-09: charge clearly BEFORE the chop): raise = faint • charge hold (FW3.r..FW3.q) = blade core + wide aura shell
+//  brighten and pulse, tip star grows, sparks shoot into the blade (more as it fills); full charge = ting flash • chop = brightest • then fades
+//  k = swing progress 0..1, -1 = not swinging
+function fw3ChargeView(o,p,k,ff,enh){const W=ff?o.axe:o.sword;if(!W)return;let C=o.fw3C;const Z=FW3;
+  if(!C){if(k<0)return;const g=new THREE.Group(),mk=(c,i)=>new THREE.MeshBasicMaterial({color:hdr(c,i),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+    const core=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.03,2.0,8),mk('#8ff0ff',2.4));core.position.y=-1.05;g.add(core);
+    const shell=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.12,2.3,10,1,true),mk('#3fd8e8',1.4));shell.position.y=-1.1;g.add(shell);
+    const tip=new THREE.Sprite(glowMat('#dffcff',1.6));tip.position.y=-2.05;g.add(tip);
+    W.add(g);C=o.fw3C={g,core,shell,tip,a:0,full:0};}
+  let a=0;if(k>=0&&enh)a=k<Z.c?1:Math.max(0,1-(k-Z.c)/0.25);else if(k>=0){a=k<Z.r?0.15*k/Z.r:k<Z.q?0.15+0.85*_ss((k-Z.r)/(Z.q-Z.r)):k<Z.c?1:Math.max(0,1-(k-Z.c)/0.25);}else a=Math.max(0,C.a-0.1);
+  C.a=a;C.g.visible=a>0.01;if(k<0||k<Z.r)C.full=0;if(!C.g.visible)return;
+  const now=performance.now(),pl=k>=Z.r&&k<Z.q?0.75+0.25*Math.sin(now/35):1,chg=k>=Z.r&&k<Z.q?(k-Z.r)/(Z.q-Z.r):0;
+  C.core.material.opacity=0.85*a*pl;C.core.scale.set(1+0.8*a,1,1+0.8*a);C.shell.material.opacity=0.35*a*pl;C.shell.scale.set(1+0.3*Math.sin(now/50),1,1+0.3*Math.sin(now/50));
+  C.tip.material.opacity=a;C.tip.scale.setScalar(0.5+2.2*a*pl);
+  if(k>=Z.q&&!C.full){C.full=1;C.tip.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1);FX.flashSprite(q.x,q.y,q.h-GY(q.x,q.y),'#ffffff',.12,3.2,.05,2.2);if(p.id===NET.myId||Math.hypot(q.x-(myPos()?.x||q.x),q.y-(myPos()?.y||q.y))<900)snd('parry',{x:q.x,y:q.y,vol:0.6});}   // full charge: ting
+  if(!enh&&k>=Z.r*0.5&&k<Z.q){const n=k<Z.r?10:16+Math.round(22*chg);for(let i=0;i<n;i++){_fwV3.set(0,-rnd(0.4,2.1),0);C.g.localToWorld(_fwV3);const q=simOf(_fwV3),h0=q.h-GY(q.x,q.y),an=rnd(0,6.283),d=rnd(40,120),dh=rnd(-1.8,1.8),L=rnd(0.07,0.12),big=i%4===0;if(i<2&&k>=Z.r)FX.flashSprite(q.x,q.y,h0,i?'#bff8ff':'#ffffff',0.06,rnd(0.5,0.9),0.02,1.8);   // sparks shooting fast into the blade (user 2026-12-09: many, fast, powerful)
+    PARTS.push({x:q.x+Math.cos(an)*d,y:q.y+Math.sin(an)*d,h:h0+dh,vx:-Math.cos(an)*d/L,vy:-Math.sin(an)*d/L,vh:-dh/L,life:L,max:L,col:big?'#ffffff':i%2?'#7fefff':'#c8fbff',size:big?rnd(6,8):rnd(3.5,5),g:0,drag:0,sh:2});}}}
+const _fwV3=new THREE.Vector3();
+const _fwQ2=new THREE.Quaternion();
+// Beat-3 chop smear (user 2026-12-09: heavy, anime-style): a thick ribbon swept by the real blade (30% of the blade -> a bit past the tip)
+//  during the chop (FW3.q..FW3.c), white near the edge, teal inside, the older part thinner; held a moment, then fades
+const FW3S={n:24,ext:1.1,life:0.24,mat:null};   // ext: wind streaks reach past the tip (user 2026-12-09: wind slash following the sword)
+function fw3SmearView(o,k,ff){const W=ff?o.axe:o.sword;if(!W)return;let S=o.fw3S;const Z=FW3,on=k>=Z.q&&k<Z.c+0.02;
+  if(!S){if(!on)return;const n=FW3S.n,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*6),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(n*4),2));
+    const I=[];for(let i=0;i<n-1;i++){const q=i*2;I.push(q,q+1,q+2,q+1,q+3,q+2);}g.setIndex(I);
+    FW3S.mat||=new THREE.ShaderMaterial({uniforms:{uF:{value:1}},transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,blending:THREE.AdditiveBlending,
+      vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+      fragmentShader:'uniform float uF;varying vec2 vU;void main(){float u=vU.x,v=vU.y;float body=smoothstep(0.0,0.25,v)*(1.0-smoothstep(0.48,0.56,v));float edge=smoothstep(0.4,0.5,v)*(1.0-smoothstep(0.52,0.57,v));'+
+        'float ln=floor(v*26.0),h=fract(sin(ln*43.7)*4375.85),st=smoothstep(0.55,0.95,sin(v*163.4)*0.5+0.5)*step(h*0.55,u)*(1.0-smoothstep(0.62,1.0,u-h*0.3));'+   /* wind streaks: thin lines along the motion, random lengths */
+        'float a=(body*0.3*smoothstep(0.0,0.5,u)+edge*0.8*smoothstep(0.0,0.5,u)+st*0.75*smoothstep(0.4,0.6,v)*(1.0-smoothstep(0.85,1.0,v)))*uF;if(a<0.01)discard;vec3 c=mix(vec3(0.25,0.85,0.95),vec3(1.0),max(edge,st));gl_FragColor=vec4(c*1.6,a);}'});
+    FW3S.mat.userData.keep=true;const m=new THREE.Mesh(g,FW3S.mat.clone());m.frustumCulled=false;m.renderOrder=6;scene.add(m);S=o.fw3S={m,g,pts:[],age:0};}
+  if(on){if(!S.live){S.live=1;S.pts.length=0;S.age=0;}W.updateWorldMatrix(true,false);const A=_flA.set(0,-0.8,0).applyMatrix4(W.matrixWorld).clone(),B=_flA.set(0,-2.05-FW3S.ext,0).applyMatrix4(W.matrixWorld).clone();if(B.y<A.y+1.3)S.pts.push([A,B]);   /* only the lower part of the arc: no beam into the sky */if(S.pts.length>FW3S.n)S.pts.shift();}
+  else if(S.live){S.age+=1/60;if(S.age>FW3S.life){S.live=0;S.pts.length=0;}}
+  S.m.visible=S.live&&S.pts.length>1;if(!S.m.visible)return;
+  const P=S.g.attributes.position.array,U=S.g.attributes.uv.array,n=FW3S.n,L=S.pts.length;
+  for(let i=0;i<n;i++){const q=S.pts[Math.min(L-1,Math.round(i/(n-1)*(L-1)))],u=i/(n-1);P.set([q[0].x,q[0].y,q[0].z,q[1].x,q[1].y,q[1].z],i*6);U.set([u,0,u,1],i*4);}
+  S.g.attributes.position.needsUpdate=true;S.g.attributes.uv.needsUpdate=true;S.m.material.uniforms.uF.value=on?1:1-S.age/FW3S.life;}
+// Beat-3 release: short air-pressure lines bursting from where the blade stops (down + forward + along the floor) and a kick of snow dust
+const FW3W=[];
+function fw3Wind(x,y,h,a){const n=14,pos=new Float32Array(n*6),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:hdr('#e8fbff',2),transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false}));m.frustumCulled=false;scene.add(m);
+  const X=tx(x),Y=GY(x,y)+h,Z=tz(y),dirs=[];for(let i=0;i<n;i++){const an=a+rnd(-1.3,1.3),up=rnd(-0.15,0.5),c=Math.cos(an),s=Math.sin(an);dirs.push([c,up,s,rnd(0.3,0.9),rnd(1.2,2.6)]);}
+  FW3W.push({m,g,X,Y,Z,dirs,t:0});
+  for(let i=0;i<18;i++){const an=a+rnd(-1.6,1.6),sp=rnd(80,260);PARTS.push({x,y,h:0.15,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0.3,1.6),life:rnd(0.4,0.8),max:0.8,col:'#eef9ff',size:rnd(2.4,4),g:1,drag:3,smoke:true,grow:1.2});}}   // snow dust
+function fw3WindTick(dt){for(let i=FW3W.length-1;i>=0;i--){const W=FW3W[i];W.t+=dt;const u=W.t/0.22;if(u>=1){scene.remove(W.m);W.g.dispose();W.m.material.dispose();FW3W.splice(i,1);continue;}
+  const e=1-Math.pow(1-u,2),P=W.g.attributes.position.array;
+  W.dirs.forEach((d,j)=>{const r0=d[3]+d[4]*e,r1=r0+d[4]*0.55*(1-u);P.set([W.X+d[0]*r0,W.Y+d[1]*r0,W.Z+d[2]*r0,W.X+d[0]*r1,W.Y+d[1]*r1,W.Z+d[2]*r1],j*6);});
+  W.g.attributes.position.needsUpdate=true;W.m.material.opacity=1-u;}}
 // Enhanced next swing (flags 64: Sword Guard charge / Lunge spin, user 2026-12-08): blue-white glow along the blade,
 //  a white glint runs hilt -> tip every FWE.gap s and winks at the tip, flash when it first charges
-const FWE={gap:0.8,run:0.22,y0:-0.15,y1:-2.05};
+const FWE={gap:0.8,run:0.22,y0:-0.15,y1:-2.05,ch:0.45};   // ch = charge-in time when it turns on (user 2026-12-10: same sparks-into-the-blade + aura as the beat-3 charge, for guard phase + Lunge)
 function fwEnhView(o,p,dt,now){const W=o.sword;if(!W)return;const on=!!(p.fr&&(p.fr[3]&64));let E=o.fwEnh;
   if(!E){if(!on)return;const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:hdr('#a8e4ff',2.0),transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false});
     const core=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.025,2.0,8),mat);core.position.y=-1.05;g.add(core);
     const tip=new THREE.Sprite(glowMat('#cdf2ff',1));tip.position.y=FWE.y1;g.add(tip);
-    const gl=new THREE.Sprite(glowMat('#ffffff',1));g.add(gl);W.add(g);E=o.fwEnh={g,core,tip,gl,k:0,t:0,on:false};}
-  if(on&&!E.on){W.updateWorldMatrix(true,false);_fwV.set(0,FWE.y1,0).applyMatrix4(W.matrixWorld);const q=simOf(_fwV);   // just charged: flash on the blade
-    FX.flashSprite(q.x,q.y,q.h-GY(q.x,q.y),'#e6f8ff',0.35,2.0,0.1,1.4);burst(q.x,q.y,'#bfeaff',10,120,0.4,1.8,{h:q.h-GY(q.x,q.y),vh:[0,1.2],g:0});E.t=FWE.gap-0.15;}
-  E.on=on;E.t=on?E.t+dt:0;
-  E.k=clamp(E.k+(on?dt*6:-dt*5),0,1);E.g.visible=E.k>0.01;if(!E.g.visible)return;const pl=0.75+0.25*Math.sin(now/110);
+    const gl=new THREE.Sprite(glowMat('#ffffff',1));g.add(gl);
+    const shell=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.12,2.3,10,1,true),new THREE.MeshBasicMaterial({color:hdr('#3fd8e8',1.4),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));shell.position.y=-1.1;g.add(shell);
+    W.add(g);E=o.fwEnh={g,core,tip,gl,shell,k:0,t:0,on:false,ch:0};}
+  if(on&&!E.on){E.ch=FWE.ch;E.t=FWE.gap-0.15;}   // just charged: sparks pour into the blade, then a flash + ting
+  if(E.ch>0){E.ch-=dt;const u=1-Math.max(0,E.ch)/FWE.ch,n=8+Math.round(18*u);
+    for(let i=0;i<n;i++){_fwV3.set(0,-rnd(0.4,2.1),0);E.g.localToWorld(_fwV3);const q=simOf(_fwV3),h0=q.h-GY(q.x,q.y),an=rnd(0,6.283),d=rnd(40,120),dh=rnd(-1.8,1.8),L=rnd(0.07,0.12),big=i%4===0;
+      PARTS.push({x:q.x+Math.cos(an)*d,y:q.y+Math.sin(an)*d,h:h0+dh,vx:-Math.cos(an)*d/L,vy:-Math.sin(an)*d/L,vh:-dh/L,life:L,max:L,col:big?'#ffffff':i%2?'#7fefff':'#c8fbff',size:big?rnd(6,8):rnd(3.5,5),g:0,drag:0,sh:2});}
+    const pl=0.75+0.25*Math.sin(now/35);E.shell.material.opacity=0.4*pl*Math.sin(Math.PI*Math.min(1,u*1.2));E.shell.scale.set(1+0.3*Math.sin(now/50),1,1+0.3*Math.sin(now/50));
+    if(E.ch<=0){E.shell.material.opacity=0;W.updateWorldMatrix(true,false);_fwV.set(0,FWE.y1,0).applyMatrix4(W.matrixWorld);const q=simOf(_fwV),h0=q.h-GY(q.x,q.y);
+      FX.flashSprite(q.x,q.y,h0,'#ffffff',0.12,3.2,0.05,2.2);burst(q.x,q.y,'#bfeaff',12,140,0.4,1.8,{h:h0,vh:[0,1.2],g:0});if(p.id===NET.myId||Math.hypot(q.x-(myPos()?.x||q.x),q.y-(myPos()?.y||q.y))<900)snd('parry',{x:q.x,y:q.y,vol:0.6});}}
+  else if(E.shell.material.opacity)E.shell.material.opacity=0;
+  E.on=on;E.t=on?E.t+dt:0;if(!on)E.ch=0;
+  E.k=clamp(E.k+(on?dt*6:-dt*5),0,1);E.g.visible=E.k>0.01||E.ch>0;if(!E.g.visible)return;const pl=0.75+0.25*Math.sin(now/110);
   E.core.material.opacity=0.5*E.k*pl;E.core.scale.set(1+0.2*pl,1,1+0.2*pl);
   const c=E.t%FWE.gap,u=c/FWE.run,w=c>=FWE.run&&c<FWE.run+0.16?Math.sin(Math.PI*(c-FWE.run)/0.16):0;   // glint run, then wink at the tip
   E.gl.visible=on&&u<1;if(E.gl.visible){E.gl.position.y=lerp(FWE.y0,FWE.y1,_eo(u));E.gl.scale.setScalar(0.35+0.25*Math.sin(Math.PI*u));}
@@ -102,6 +205,7 @@ function glideView(o,p,dt,now){
   if((G2||o.glOut>0)&&o.glFire)glPose(o,p,G2,dt,now);else if(o.glOut>0)o.glOut=0;   // Permafrost: old Frost slide stance (js/34 frostFX), user 2026-12-08
   fdLimbFx(o,p,!!G2&&o.glFire,dt);
   if(G2||o.glTr)glTrail(o,!!G2,G2?G2[0]===1:o.glFire,dt);
+  if(o.slamT>0||o.slamP>0)fwSlamPose(o,p,dt);
   if(F||o.flgT>0)flgPose(o,p,F,dt,now);else{o.flgPh=0;if(o.fwsT!==undefined)fwsPose(o,dt);}   // Glacier Wall slash (efx fwslash)
   o.glB=!!o.glP||!!o.rrB||!!(G2&&!o.glFire);
   if(G2&&G2[0]===2&&!o.glFire){   // Permafrost: the whole body pitches with the flight (camera up = body up, user 2026-12-08) + banks into turns
@@ -154,13 +258,13 @@ function glTrail(o,on,fire,dt){let T=o.glTr;
   for(let i=0;i<GLTR_N;i++){const s=T.s[i],q=T.h[i*2];s.visible=!!q&&T.k>0;if(!s.visible)continue;const u=i/(GLTR_N-1),fl=fire?1+Math.sin(performance.now()/40+i*1.7)*0.18:1;
     s.position.copy(q);s.scale.setScalar((fire?1.0:0.8)*(1-u*0.7)*fl);s.material.opacity=T.k*(1-u)*(fire?0.6:0.5);}}
 // Frost Lunge body pose (sword: flgWeapon from frostFX js/34) • timeline per phase: wind-up gather -> lunge hold -> end slash whip, hit-stop, settle
-const FLP={tw:0.45,lean:0.6,crouch:0.32,endT:0.85,whip:0.55,stop:0.08,turns:2};   // whip = the spin, `turns` full turns (user 2026-12-08: 2 turns, slower)
+const FLP={tw:0.45,lean:0.6,crouch:0.32,delay:0.15,endT:1.25,whip:0.8,stop:0.08,turns:2,bodyTurns:1,sw0:0.5};   // user 2026-12-09: the body spins 1 turn to the right, the sword 2 turns (faster) • sw0 = sword start angle (fwSweep, + = left)   // whip = the spin, `turns` full turns (user 2026-12-08: 2 turns, slower)
 globalThis.FLP=FLP;
 function flgPose(o,p,F,dt,now){const P=FLP,t=now/1000;
   const ph=F?F[0]:3;if(ph!==o.flgPh){o.flgPh=ph;o.flgPT=0;}else o.flgPT=(o.flgPT||0)+dt;
   if(ph===3&&!(o.flgT>0)&&o.flgPT<0.01)o.flgT=P.endT;
   if(ph===3){o.flgT=Math.max(0,P.endT-o.flgPT);if(!F&&o.flgPT>=P.endT){o.flgT=0;return;}}else o.flgT=P.endT;
-  const T=o.flgPT,tr=Math.sin(t*41)*0.025;
+  const T=ph===3?Math.max(0,o.flgPT-P.delay):o.flgPT,tr=Math.sin(t*41)*0.025;   // ph 3: hold the catch pose for P.delay, then spin
   let lx,cy,tw,ax,az,lx2,lz,thL,knL,thR,knR,el,w=1;
   if(ph===1){const e=_eb(T/0.06),r=_es((T-0.08)/0.1);w=Math.min(1,T/0.03);   // throw (user 2026-12-08): arm snaps forward, then both hands reach for the sword, body leans down
     lx=0.25*e+0.3*r;cy=0.12*e+0.14*r;tw=-0.25*e;ax=-1.55*e;az=0.1;lx2=-1.3*r;lz=-0.1;thL=-0.4*e-0.35*r;knL=0.6*e+0.45*r;thR=0.3*e+0.3*r;knR=0.25;el=0.15;}
@@ -168,7 +272,7 @@ function flgPose(o,p,F,dt,now){const P=FLP,t=now/1000;
     lx=lerp(0.55,P.lean+0.35,e)+tr;cy=0.22;tw=0;ax=-1.6+tr;az=0.12;lx2=-1.5;lz=-0.12;thL=-0.2;knL=0.5;thR=0.95;knR=0.15;el=0.15;}
   else{const u1=clamp(T/P.whip,0,1),e=_eb(u1),hold=T<P.whip+P.stop,s=_es((T-P.whip-P.stop)/(P.endT-P.whip-P.stop));   // whip round, hit-stop, settle
     w=1-_es((T-P.whip-P.stop)/(P.endT-P.whip-P.stop)*1.1-0.1);
-    tw=lerp(0,-Math.PI*2*P.turns,e);ax=lerp(-1.6,-0.2,e);az=lerp(0.1,1.35,e);lx=lerp(P.lean,0.25,e);cy=lerp(0.22,0.25,e);lx2=lerp(-1.5,0.4,e);lz=lerp(-0.12,0.9,e);   // spin slash: one full turn, sword arm out to the side
+    tw=-((Math.PI*2*P.bodyTurns*e)%(Math.PI*2));ax=lerp(-1.6,-0.2,e);az=lerp(0.1,1.35,e);lx=lerp(P.lean,0.25,e);cy=lerp(0.22,0.25,e);lx2=lerp(-1.5,0.4,e);lz=lerp(-0.12,0.9,e);   // spin slash: one full turn, sword arm out to the side
     thL=-0.65;knL=0.95;thR=0.5;knR=0.25;el=lerp(1.8,0.3,e);
     if(!hold){tw=lerp(tw,0,s);ax=lerp(ax,0,s);lx=lerp(lx,0,s);cy=lerp(cy,0,s);lx2=lerp(lx2,0,s);thL=lerp(thL,0,s);knL=lerp(knL,0.2,s);thR=lerp(thR,0,s);}}
   const R=o.armR.rotation,L=o.armL.rotation;
@@ -176,7 +280,7 @@ function flgPose(o,p,F,dt,now){const P=FLP,t=now/1000;
   o.b.rotation.x=lerp(o.b.rotation.x,lx,w);o.b.rotation.y=lerp(o.b.rotation.y,tw,w);o.b.position.y-=cy*w;
   if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,thR,w);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,thL,w);o.legs[0].rotation.z*=1-w;o.legs[1].rotation.z*=1-w;}
   o.glP={kr:knR*w,kl:knL*w,el:el*w,er:0.2*w};
-  flgThrownSword(o,p,F);flgSpinRing(o,!!F&&F[0]===3&&o.flgPT<FLP.whip+0.02,dt);   // the end slash = the blade's own sweep (exactly where the sword swings, user 2026-12-08)
+  flgThrownSword(o,p,F);flgSpinRing(o,!!F&&F[0]===3&&o.flgPT>=FLP.delay&&o.flgPT<FLP.delay+FLP.whip+0.02,dt);   // the end slash = the blade's own sweep (exactly where the sword swings, user 2026-12-08)
   if(F&&F[0]===2){o.g.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1),a=F[1]/100,gh=q.h-GY(q.x,q.y);
     for(let i=0;i<3;i++)burst(q.x-Math.cos(a)*10+rnd(-8,8),q.y-Math.sin(a)*10+rnd(-8,8),i?'#bfeaff':'#ffffff',1,180,0.35,rnd(1.6,2.6),{h:gh+rnd(0.2,1.6),a:a+Math.PI,spread:0.3,vh:[-0.3,0.3],g:0,drag:2});}}
 const FLEX={wind:0.06};
@@ -188,7 +292,7 @@ function flgSpinMesh(o){const n=FLSR.n,g=new THREE.BufferGeometry();g.setAttribu
   FLSR.mat||=new THREE.ShaderMaterial({uniforms:{uF:{value:1}},transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,
     vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
     fragmentShader:'uniform float uF;varying vec2 vU;void main(){float u=vU.x,v=vU.y;float edge=smoothstep(0.78,0.93,v)*(1.0-smoothstep(0.97,1.0,v))*1.4;'+
-      'float ln=pow(abs(sin(v*40.0+u*3.0)),50.0)*0.6*smoothstep(0.35,0.8,v)*(1.0-smoothstep(0.85,0.9,v));float wind=0.07*v*v;float a=(edge+ln+wind)*smoothstep(0.0,0.6,u)*uF;if(a<0.01)discard;'+
+      'float ln=pow(abs(sin(v*40.0+u*3.0)),50.0)*0.95*smoothstep(0.35,0.8,v)*(1.0-smoothstep(0.85,0.9,v));float wind=0.2*v*v;float a=(edge+ln+wind)*smoothstep(0.0,0.6,u)*uF;if(a<0.01)discard;'+
       'vec3 c=mix(vec3(0.1,0.45,1.0),vec3(1.0),smoothstep(0.8,0.95,v)*(1.0-smoothstep(0.97,1.0,v)));gl_FragColor=vec4(c,clamp(a,0.0,1.0));}'});
   FLSR.mat.userData.keep=true;const m=new THREE.Mesh(g,FLSR.mat);m.frustumCulled=false;m.renderOrder=6;scene.add(m);return {m,g,done:1};}
 function flgSpinRing(o,on,dt){let R=o.flgSR;const W=o.sword;flgSwordAura(o,W,on,dt);
@@ -196,7 +300,9 @@ function flgSpinRing(o,on,dt){let R=o.flgSR;const W=o.sword;flgSwordAura(o,W,on,
     if(!R)R=o.flgSR=flgSpinMesh(o);
     if(R.done){Object.assign(R,{th0:th,prev:th,sw:0,r:Math.max(0.8,r),y:tip.y,done:0});R.m.visible=true;}
     else{let d=th-R.prev;d=Math.atan2(Math.sin(d),Math.cos(d));R.sw=clamp(R.sw+d,-Math.PI*2*FLP.turns,Math.PI*2*FLP.turns);R.prev=th;R.r=Math.max(0.8,R.r*0.7+r*0.3);R.y=lerp(R.y,tip.y,0.3);}
-    R.cx=c.x;R.cz=c.z;R.age=0;R.tl=0;}
+    R.cx=c.x;R.cz=c.z;R.age=0;R.tl=0;
+    {const q=simOf(c),gh=q.h-GY(q.x,q.y),sg=Math.sign(R.sw)||-1,rr=R.r/S3*0.95;for(let i=0;i<7;i++){const a=th+rnd(-0.6,0.6)-sg*rnd(0,1.2),rs=rr*rnd(0.55,1.05),sp=rnd(700,1100);   // whirl streaks running round the body with the spin (user 2026-12-09)
+      PARTS.push({x:q.x+Math.cos(a)*rs,y:q.y+Math.sin(a)*rs,h:gh+rnd(0.3,2.0),vx:-Math.sin(a)*sg*sp,vy:Math.cos(a)*sg*sp,vh:rnd(-0.5,0.8),life:rnd(0.1,0.16),max:0.16,col:i%3?'#a8f0ff':'#ffffff',size:rnd(3,4.6),g:0,drag:1,sh:2});}}}
   else if(R&&!R.done){R.age+=dt;R.tl+=FLSR.tailSp*dt;if(R.age>FLSR.life||R.tl>=Math.abs(R.sw)){R.done=1;R.m.visible=false;}}
   if(!R||R.done)return;const P=R.g.attributes.position.array,U=R.g.attributes.uv.array,n=FLSR.n,ro=R.r+0.3,ri=R.r*0.3;
   const sg=Math.sign(R.sw)||1,aw=Math.abs(R.sw),t0=Math.max(aw-FLSR.trail,R.tl||0,0);
@@ -260,8 +366,8 @@ function flgWeapon(o,p,P){const F=p.flg;
   if(!F&&o.fwsT!==undefined){const S=FWSL,e=_eb(clamp((o.fwsT-S.wind)/S.hit,0,1)),bk=_es(o.fwsT/S.wind);fwSweep(P,o.fwsT<S.wind?lerp(-0.6,-1.9,bk):lerp(-1.9,1.9,e),1.2,0);P.rate=45;P.strike=o.fwsT>S.wind-0.02&&o.fwsT<S.wind+S.hit+0.04;return 1;}   // Glacier Wall: sword back to the right, then one big sweep right -> left
   if(!F&&!(o.flgT>0))return null;
   if(F&&F[0]!==3){P.x=-0.7;P.y=1.25;P.z=-1.3;P.bx=-0.1;P.by=0.08;P.bz=-1;P.nx=0;P.ny=1;P.nz=0;P.rate=F[0]===1?18:30;P.strike=F[0]===2;return 1;}   // trailing behind, tip pointing back • lunge: the sword ribbon (js/34 o.wtr) = glowing line following the sword (user 2026-12-08)
-  const T=o.flgPT||0,e=_eb(clamp(T/FLP.whip,0,1));
-  fwSweep(P,lerp(-2.6,1.5,e),1.25,0);P.rate=40;P.strike=T<FLP.whip+0.04;return 1;}
+  const T=Math.max(0,(o.flgPT||0)-FLP.delay),e=_eb(clamp(T/FLP.whip,0,1));
+  fwSweep(P,FLP.sw0-Math.PI*2*FLP.turns*e,1.25,0);P.rate=40;P.strike=T<FLP.whip+0.04;return 1;}
 // Glacier Wall slash pose (user 2026-12-08: show the slash): sword back to the right (wind), one fast wide sweep right -> left, hold, settle
 const FWSL={wind:0.2,hit:0.1,hold:0.14,T:0.62};
 function fwsPose(o,dt){const S=FWSL,T=o.fwsT=(o.fwsT||0)+dt;if(T>S.T){o.fwsT=undefined;return;}
@@ -287,7 +393,7 @@ function fwSlashArcTick(dt){const V=FWALL.v,K=FWSA_K;for(let i=FWSA.length-1;i>=
     const e=1-Math.pow(1-Math.min(1,S.t/K.draw),3),t0=S.t>K.draw?Math.min(1,(S.t-K.draw)/K.life*1.2):0,P=S.m.geometry.attributes.position.array,U=S.m.geometry.attributes.uv.array,X=tx(S.x),Z=tz(S.y),Y=GY(S.x,S.y)+S.H+K.h;
     for(let j=0;j<=S.n;j++){const u=j/S.n,b=S.a+lerp(V.a0,V.a1,lerp(t0*e,e,u));const c=Math.cos(b),s=Math.sin(b);P.set([X+c*K.ri,Y,Z+s*K.ri,X+c*K.ro,Y-0.25,Z+s*K.ro],j*6);U.set([u,0,u,1],j*4);}
     S.m.geometry.attributes.position.needsUpdate=true;S.m.geometry.attributes.uv.needsUpdate=true;S.m.material.uniforms.uF.value=S.t>K.draw?1-(S.t-K.draw)/K.life:1;}}
-function fwRunTick(dt){fwSlashArcTick(dt);const V=FWALL.v;for(let i=FWRUN.length-1;i>=0;i--){const R=FWRUN[i];R.t+=dt;const s=Math.min(1,R.t/V.rise);
+function fwRunTick(dt){fwSlashArcTick(dt);fw3WindTick(dt);const V=FWALL.v;for(let i=FWRUN.length-1;i>=0;i--){const R=FWRUN[i];R.t+=dt;const s=Math.min(1,R.t/V.rise);
   if(R.t<=V.rise+dt){const q=fwallPt(R.x,R.y,R.a,s),hh=fwallH(s);FX.flashSprite(q.x,q.y,R.H+hh*0.6,'#dff8ff',.12,1.6+hh*0.35,.05,1.2);
     burst(q.x,q.y,'#ffffff',2,160,0.3,2.2,{h:R.H+0.4,vh:[2,4+hh],g:8});burst(q.x,q.y,'#36c8d4',2,140,0.45,2.4,{h:R.H+0.6,vh:[1,3+hh],g:8,sh:4,vr:6,c2:'#1a3fa8'});}
   if(s>=V.peak&&!R.pk){R.pk=1;const q=fwallPt(R.x,R.y,R.a,V.peak);FX.flashSprite(q.x,q.y,R.H+V.hMax*0.6,'#f0fdff',.3,6,.12,1.8);burst(q.x,q.y,'#ffffff',22,380,0.6,3,{h:R.H+V.hMax*0.5,vh:[3,9],g:9,sh:4,vr:6,c2:'#2f7fd0'});FX.flashLight(q.x,q.y,V.hMax*0.6,'#9fe8ff',6,26,0.35);ring(q.x,q.y,'#cdeeff',140,0.4,R.H+0.1);if(nearMe(q.x,q.y,900))shake(0.9);}   // tallest spikes: second, bigger hit (user 2026-12-09)
@@ -298,7 +404,7 @@ function fwRunTick(dt){fwSlashArcTick(dt);const V=FWALL.v;for(let i=FWRUN.length
 function drawGlHud(x,y,A){if(A&&(A[0]===3||A[0]===-1))return drawRrHud(x,y,A);if(!A||A[0]===2)return;const k=clamp((A[2]||0)/10/FDASH.v.g,0,1),on=A[0]===1;
   cx.save();cx.globalAlpha=on?1:0.75;hudArc(x,y,k,k<FDASH.v.min/FDASH.v.g?'#ff5a4a':on?'#ffb347':'#ffd8a0');cx.restore();}
 // events (js/25 efxFX)
-const GL_EV=new Set(['glon','gloff','flgwind','flggo','flghit','flgend','fgenh','fwslash','fwall']);
+const GL_EV=new Set(['fw3hit','glon','gloff','flgwind','flggo','flghit','flgend','fgenh','fwslash','fwall']);
 function glEfx(ev){if(!GL_EV.has(ev.z))return false;const x=ev.x,y=ev.y,H=ev.h||0,me=myPos(),near=!me||Math.hypot(x-me.x,y-me.y)<1000,mine=ev.id===NET.myId;
   switch(ev.z){
     case 'glon':if(ev.n===1){burst(x,y,'#ff8a2a',14,220,0.4,2.6,{h:H+0.3,vh:[1,4],g:3});if(near)snd('whoosh',{x,y,vol:0.7});}
@@ -307,9 +413,11 @@ function glEfx(ev){if(!GL_EV.has(ev.z))return false;const x=ev.x,y=ev.y,H=ev.h||
     case 'flgwind':burst(x,y,'#bfeaff',6,60,0.3,1.6,{h:H+1,vh:[0,1],g:0});if(near)snd('parry',{x,y,vol:0.35});break;
     case 'flggo':burst(x,y,'#ffffff',10,180,0.3,2,{h:H+0.6,vh:[0.5,2],g:2});ring(x,y,'#9fe0ff',30,0.25,H+0.1);if(near)snd('whoosh',{x,y,vol:0.8});if(mine)shake(0.25);break;
     case 'flghit':burst(x,y,'#dff4ff',12,220,0.35,2.4,{h:H,vh:[-1,3],g:4,hit:1});FX.flashSprite(x,y,H,'#cfefff',.16,1.6,.07,1.4);if(near)snd('impact',{x,y,vol:0.55});if(mine)shake(0.35);break;
-    case 'fgenh':burst(x,y,'#7fd0ff',16,180,0.45,2.4,{h:H+1.2,vh:[0.5,2.5],g:1});FX.flashSprite(x,y,H+1.2,'#9fdcff',.2,1.8,.08,1.2);if(near)snd('parry',{x,y,vol:0.6});break;   // Sword Guard charged: next swing = big wave
+    case 'fgenh':burst(x,y,'#7fd0ff',16,180,0.45,2.4,{h:H+1.2,vh:[0.5,2.5],g:1});break;   // Sword Guard charged (the charge-in + ting play on the blade, fwEnhView): next swing = big wave
     case 'fwslash':{const o=PM3.get(ev.id);if(o)o.fwsT=0;FWSA.push({x,y,H,a:ev.a,t:-FWSL.wind+0.02,m:null});if(near)setTimeout(()=>snd('swing',{x,y,vol:0.9}),FWSL.wind*1000-30);break;}   // big flat crescent as the sword sweeps
     case 'fwall':fwallFx(ev,near,mine);break;
+    case 'fw3hit':burst(x,y,'#ffffff',12,260,0.3,2.6,{h:H,vh:[-1,3],g:4,hit:1});burst(x,y,'#7ff0e0',8,200,0.5,2.4,{h:H,vh:[0,3],g:3,sh:5,vr:4});FX.flashSprite(x,y,H,'#e8fbff',.14,3.2,.06,2);
+      if(mine){hitStop(0.07);shake(7);screenFlash('#bff4ff',0.18,0.12);screenKick(0.6);}else if(near)shake(2);if(near)snd('impact',{x,y,vol:0.8});break;   // beat 3 connected: heavier
     case 'flgend':burst(x,y,'#bfeaff',16,260,0.35,2.2,{h:H+1,vh:[0,2],g:2});if(near)snd('swing',{x,y,vol:0.8});if(mine)shake(0.3);   // spin slash: 3 crescents sweeping one turn round us
       break;}
   return true;}

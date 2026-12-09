@@ -68,14 +68,6 @@
     "fx": "frost/slamgo",
     "mode": "replace"
   },
-  "efx:slam": {
-    "fx": "frost/slam",
-    "mode": "replace",
-    "p": {
-      "r": "ev.r/20"
-    },
-    "s": "1+ev.ax*0.25"
-  },
   "efx:slide": {
     "fx": "frost/slide",
     "mode": "replace"

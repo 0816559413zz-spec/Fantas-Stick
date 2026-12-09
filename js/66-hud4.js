@@ -133,7 +133,21 @@ function hud4Draw(me,v){
 function h4Heat(me){const on=me.wh!==undefined&&me.al;let A=document.getElementById('h4Heat');
   if(on&&!A){A=document.body.appendChild(Object.assign(document.createElement('div'),{id:'h4Heat'}));A.innerHTML='<b></b>';}
   if(A){A.style.display=on?'':'none';if(on&&A._v!==me.wh){A._v=me.wh;const lk=me.wh>=1000,h=lk?100:me.wh;A.classList.toggle('lk',lk);A.firstChild.style.width=h+'%';A.classList.toggle('hot',h>70);}}}
-function h4Ammo(me){h4Heat(me);const ek=me.ek,on=ek!==undefined&&me.al;let A=document.getElementById('h4Ammo');
+// Frost Sword Guard gauge (user 2026-12-10: minimal white/grey, a gently curved bar RIGHT of the crosshair, no outline): fills from the bottom,
+//  only hits lower it • cut in FROST_GUARD.phases parts by slanted gaps; an ice crystal sits in each gap (+ one under the bottom end):
+//  lit = that phase's enhance still to come, grey = used (its part emptied) • part emptied = flash • enhanced ready = soft white glow
+//  shared cooldown (FROST_GUARD.cd, fr[5] tenths): unused crystals go grey and fill back to icy as it runs, flash when ready
+const H4G={hold:1.2};
+function h4Guard(me){const fr=me.fr,frost=!!fr&&me.al&&getKit(me.id).path===1,on=frost&&me.sh;let A=document.getElementById('h4Guard');
+  if(!A){if(!frost)return;A=document.body.appendChild(Object.assign(document.createElement('div'),{id:'h4Guard'}));
+    A.innerHTML='<svg viewBox="0 0 300 200"><defs><mask id="h4GM" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="200"><rect width="300" height="200" fill="#fff"/><line x1="182.2" y1="121.7" x2="195.4" y2="113.6" stroke="#000" stroke-width="15"/><line x1="183.4" y1="87.5" x2="194.1" y2="76.3" stroke="#000" stroke-width="15"/></mask></defs><g mask="url(#h4GM)"><path class="bg" d="M179.8 152.4 A140 140 0 0 0 179.8 47.6" pathLength="100"/><path class="fl" d="M179.8 152.4 A140 140 0 0 0 179.8 47.6" pathLength="100"/></g><path class="cr" data-k="2" d="M0 -5.5 L2.6 0 L0 5.5 L-2.6 0Z" transform="translate(188.9 117.9) rotate(-54.7)"/><path class="cr" data-k="3" d="M0 -5.5 L2.6 0 L0 5.5 L-2.6 0Z" transform="translate(188.9 82.1) rotate(-69.3)"/><path class="cr" data-k="1" d="M0 -5.5 L2.6 0 L0 5.5 L-2.6 0Z" transform="translate(176.7 159.6) rotate(-36.8)"/></svg>';A._t=0;A._se=-1;A._seg=FROST_GUARD.phases;A._fl=A.querySelector('.fl');A._cr=[...A.querySelectorAll('.cr')];}
+  const now=performance.now();if(on)A._t=now;const show=frost&&(on||now-A._t<H4G.hold*1000);A.classList.toggle('on',show);if(!frost)return;
+  const se=Math.max(0,Math.min(100,me.se||0)),per=100/FROST_GUARD.phases;A.classList.toggle('enh',!!(fr[3]&64));
+  if(A._se!==se){A._se=se;A._fl.style.strokeDasharray=se.toFixed(1)+' 100';A._cr.forEach(m=>m.classList.toggle('off',se<=(+m.dataset.k-1)*per+0.5));const seg=Math.ceil(se/per-1e-3);
+    if(seg<A._seg)h4Re(A,'brk');A._seg=seg;}
+  const cd=fr[5]|0;if(A._cd!==cd){if(cd===0&&A._cd>0)h4Re(A,'rdy');A._cd=cd;const f=cd>0?1-cd/(FROST_GUARD.cd*10):1;A.classList.toggle('cd',cd>0);
+    A._cr.forEach(m=>m.style.fill=cd>0?'rgb('+[110+118*f,116+132*f,122+133*f].map(Math.round)+')':'');}}
+function h4Ammo(me){h4Heat(me);h4Guard(me);const ek=me.ek,on=ek!==undefined&&me.al;let A=document.getElementById('h4Ammo');
   if(on&&!A){A=document.body.appendChild(Object.assign(document.createElement('div'),{id:'h4Ammo'}));A.innerHTML='<i></i>'.repeat(EROCK.max);}
   if(A){A.style.display=on?'':'none';if(on&&A._ek!==ek){A._ek=ek;const k=A.children;for(let i=0;i<k.length;i++){const f=clamp(ek-i,0,1);k[i].style.opacity=f>=1?'0.95':(0.15+0.35*f).toFixed(2);k[i].style.transform=f>=1?'':'scale('+(0.6+0.4*f).toFixed(2)+')';}}}}
 // Secondary bar: shield HP, Darkness guard time, or Stand HP → [fill 0..1, text, Stand broken, hidden]
