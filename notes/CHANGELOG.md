@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — Frost guard gauge: a thin curved line under the crosshair.
 - 2026-12-10 (test branch) — Frost: correct skill card icons; a 3-part guard gauge under the crosshair that only drops when you are hit; each emptied part charges the next swing (sparks pour into the sword), which then chops at once; normal 3rd swing charges a little longer.
 - 2026-12-10 — Frost plunge (jump + attack: dive and plant the sword, ice floor, 30 middle / 15 outer) is live.
 - 2026-12-10 (test branch) — Frost plunge: the ice floor is one smooth sheet, deep blue in the middle fading to pale ice at the edge.

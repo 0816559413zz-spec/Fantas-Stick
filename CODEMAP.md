@@ -904,7 +904,7 @@ BKICO:376 buffShow:380
 BRIEF_PIC:403 gameCover:404
 
 ## js/66-hud4.js (253) — HUD รอบ 4 (ผู้ใช้ 2026-10-23, designs/hud-full-mock.html)
-H4E:5 H4:15 h4God:16 h4Pal:17 hud4Col:19 h4Parts:21 h4AuBits:26 h4Key:41 h4Ico:42 h4Build:43 h4Set:73 hud4Draw:74 h4Heat:133 H4G:138 h4Guard:139 h4Ammo:146 h4Shield:150
+H4E:5 H4:15 h4God:16 h4Pal:17 hud4Col:19 h4Parts:21 h4AuBits:26 h4Key:41 h4Ico:42 h4Build:43 h4Set:73 hud4Draw:74 h4Heat:133 H4G:139 h4Guard:140 h4Ammo:146 h4Shield:150
 §155 ไพ่สกิล: นาฬิกาทราย / ท่าใช้ / สลับตำแหน่ง
 h4Glass:157 h4Bits:163 h4Re:167 h4Fx:168 h4CardUse:170 h4GlassOut:174 h4Place:178 h4OrdKey:181 h4OrdLoad:182 h4Swap:185 h4Pick:188 h4AltKey:190 h4CardWire:194
 §205 ไพ่อัลติ
