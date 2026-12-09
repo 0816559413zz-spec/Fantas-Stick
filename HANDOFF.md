@@ -20,6 +20,7 @@
 
 ## Latest notes (newest first)
 
+- 2026-12-10 **Frost guard absorbs 150 (branch only).** `FROST_GUARD.hp` 100 -> 150 (still 70% of each hit; refill stays 4.05%/s = ~6 hp/s).
 - 2026-12-10 **Merged to main, PREFIX v169.** Frost cards/icons, guard gauge (split phases + crystals + 6 s cooldown, fr[5]), enhanced swing (fr[2]+4), beat 1-2 v2, smooth beat-3 lift.
 - 2026-12-10 **Guard enhance cooldown (branch only).** `FROST_GUARD.cd` 6 s shared: `p.fgReady`; phase emptied while cooling = no enhance. Snapshot `fr[5]` = tenths left (protocol change: bump PREFIX to v169 at merge). HUD: crystals grey then fill back to icy, `rdy` flash.
 - 2026-12-10 **Frost beats 1-2 v2 (branch only).** User: too soft. `FW12` (js/34) phases: wind-up (blend from last pose via `o.b3F`/`P.blend`, now stored for every beat) -> held beat -> strike pow(u,1.6) with body yaw/lean/crouch/step + left arm swing -> overshoot hold -> ease in-out return. `P.snap` on all beats (psmSnap for all beats). Host timing unchanged.
