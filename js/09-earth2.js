@@ -32,25 +32,26 @@ function rrRegen(p,dt){}   // (gauge removed 2026-12-08)
 function rrSnap(p){if(p.gl&&p.gl.k===3)return [3,0,Math.round(p.gl.t*10)];return undefined;}
 
 // ---------- Rock Spikes ----------
-const RSP=defSpell(EARTH,{id:'rockspikes',v:{n:3,gap:2.6,fwd:6,len:6.5,lift:0.9,turn:0.5,auto:4,spd:2200,r:18,dmg:30,life:0.55,hp:80,wr:29,race:0.2,seq:0.16},
+const RSP=defSpell(EARTH,{id:'rockspikes',v:{n:5,gap:2.6,arc:0.5,fwd:6,len:6.5,lift:0.9,turn:0.5,auto:4,spd:2200,r:18,dmg:20,life:0.55,hp:80,wr:29,race:0.2,seq:0.16},
   vn:{n:'จำนวนหนาม',gap:'ห่างกัน (ม.)',fwd:'โผล่ห่างตัว (ม.)',len:'ความสูงหนาม (ม.)',lift:'ลอยขึ้นก่อนยิง (ม.)',turn:'หมุนเข้าหาเป้า (วิ)',auto:'ไม่กดซ้ำ ยิงเอง (วิ)',spd:'ความเร็วหนามพุ่ง',r:'ขนาดชน',dmg:'ดาเมจต่อดอก',life:'บินนาน (วิ)'},
   role:'damage',n:'Rock Spikes',ic:'🔺',cd:8,
   d:'กระทืบพื้น หนามหิน 3 ดอกโผล่ตรงหน้า ชี้ขึ้นฟ้า เรียงข้างกัน ตามทิศที่เล็ง • กดซ้ำ = หนามลอยขึ้น หมุนชี้ไปที่เป้าแล้วพุ่งเร็วมาก ดอกละ 30 ไม่ทำให้ปลิว/กระเด็น • ไม่กดซ้ำใน 4 วิ ยิงออกไปเอง',fx:'ดาเมจ 30 ต่อดอก • ไม่มี ragdoll',
   toggle(p){const R=p.rsp;if(!R||!rspPress(p,R))return false;rspAimUpd(p);return true;},
-  cast(p,S){if(p.rsp||p.esurf)return false;const R=p.rsp={ph:0,t:0,ax:p.x,ay:p.y,ah:p.z+1,ox:p.x,oy:p.y,a:p.ang,oz:p.z,w:[],pq:[-1,-1,-1],fi:0};rspAimUpd(p);
+  cast(p,S){if(p.rsp||p.esurf)return false;const R=p.rsp={ph:0,t:0,ax:p.x,ay:p.y,ah:p.z+1,ox:p.x,oy:p.y,a:p.ang,oz:p.z,w:[],pq:Array(RSP.v.n).fill(-1),fi:0};rspAimUpd(p);
     const id=p.id;G.strikes.push({x:p.x,y:p.y,t:RSP_UP,fn(){if(p.rsp===R)rspWall(p,R);}});   // solid once the spikes are up (after the crack races out)
     emit({k:'efx',z:'rsup',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(p.ang*100)/100,id:p.id});}});
 Object.assign(PDEF,{erspike:{spd:RSP.v.spd,r:RSP.v.r,dmg:RSP.v.dmg,life:RSP.v.life,col:'#c9a36a'}});
 SPELLS.erspike={hit(pr,t){pr.hitP=1;damage(t,pr.dmg,pr.owner,'proj');}};   // hitP: the impact view goes big on a body hit   // plain damage: no launch() / knock()
 // base of spike i (sim px) in front of the player
 const RSP_UP=0.24+0.2;
-const RSP_HK=[0.82,1,0.72];   // per-spike height (x len): uneven tops (user 2026-12-10) • view E2S uses the same   // stomp contact (view E2S.delay) + crack race to the spot (RSP.v.race)
+const RSP_HK=[0.72,0.88,1,0.82,0.7];   // per-spike height (x len): uneven tops (user 2026-12-10) • view E2S uses the same   // stomp contact (view E2S.delay) + crack race to the spot (RSP.v.race)
 // spikes stand fixed where they rose (user 2026-12-10: 3 m tall wall, blocks enemy shots + walking, 80 HP each)
 function rspWall(p,R){const V=RSP.v;for(let i=0;i<V.n;i++){const b=rspBase(R.ox,R.oy,R.a,i,V.n),gh=groundH(b.x,b.y,R.oz);
     R.w[i]=eAdd({k:'rspk',x1:b.x,y1:b.y,x2:b.x,y2:b.y,r:V.wr,hgt:gh+V.len*RSP_HK[i],bz:gh,hp:V.hp,maxHp:V.hp,team:p.team,owner:p.id,life:V.auto+V.n*V.seq*2+V.turn+20});}}
 function rspWallOff(R){for(const w of R.w||[])if(w&&!w.dead)eKill(w,1);}
 function rspMask(R){let m=0;for(let i=0;i<RSP.v.n;i++){const w=R.w&&R.w[i];if(!w||!w.dead)m|=1<<i;}return m;}   // spike i still standing (not shot down)
-function rspBase(x,y,a,i,n){const o=(i-(n-1)/2)*RSP.v.gap*20,f=RSP.v.fwd*20;return {x:x+Math.cos(a)*f-Math.sin(a)*o,y:y+Math.sin(a)*f+Math.cos(a)*o};}
+// 5 spikes on a front arc round the caster (user 2026-12-10), RSP.v.arc rad apart, fwd m out
+function rspBase(x,y,a,i,n){const q=a+(i-(n-1)/2)*RSP.v.arc,f=RSP.v.fwd*20;return {x:x+Math.cos(q)*f,y:y+Math.sin(q)*f,q};}
 // where the crosshair points (bots: nearest foe in front)
 function rspAimUpd(p){const R=p.rsp;if(!R)return;const i=p.inp||{};let ax=i.ax,ay=i.ay,ah=i.ah;
   if(p.bot){let b=null,bd=1500;for(const t of foesOf(p.team)){if(t.dead||t.alive===false||t.downed)continue;const d=Math.hypot(t.x-p.x,t.y-p.y);if(d<bd){bd=d;b=t;}}
@@ -65,7 +66,7 @@ function rspTick(p,dt){const R=p.rsp;if(!R)return;
   if(p.rsp===R&&R.pq.every(q=>q===-2))p.rsp=null;}
 // 1 click = 1 spike (user 2026-12-10): each press picks the next standing spike (RSP_ORD, skips shot-down ones), it lifts + turns to the
 //  aim for `turn` s, then flies; the others keep standing as a wall. Returns false when none is left to throw.
-const RSP_ORD=[1,0,2],RSP_ANIM=['rockspikes_2','rockspikes_3','rockspikes_4'];   // a different throw each click (user 2026-12-10)
+const RSP_ORD=[2,1,3,0,4],RSP_ANIM=['rockspikes_2','rockspikes_3','rockspikes_4'];   // a different throw each click (user 2026-12-10)
 function rspPress(p,R){for(const i of RSP_ORD){if(R.pq[i]!==-1)continue;const w=R.w&&R.w[i];if(w&&w.dead){R.pq[i]=-2;continue;}
     R.pq[i]=0;R.fi++;R.ph=1;R.t=0;emit({k:'sk',id:p.id,s:RSP_ANIM[(R.fi-1)%3]});return true;}
   return false;}

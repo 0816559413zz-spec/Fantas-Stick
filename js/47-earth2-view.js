@@ -38,22 +38,26 @@ function earth2Efx(ev){const x=ev.x,y=ev.y,H=ev.h||0,mine=ev.id===NET.myId,me=my
       eChunks(x,y,H+0.4,6,160,5,0.15);burst(x,y,ECOL.dust,10,170,0.5,3,{h:H+0.2,vh:[0.5,2.5],g:4,smoke:true});ring(x,y,'#d9bf8a',36,0.25,H+0.08);if(near)snd('break',{x,y,vol:0.3});break;}
     case 'rsup':{const a=ev.a||0,c=Math.cos(a),s=Math.sin(a),F=RSP.v.fwd*20;
       later(E2S.delay,()=>{ring(x,y,'#d9bf8a',50,0.25,H+0.08);burst(x,y,ECOL.dust,10,150,0.45,3,{h:H+0.2,vh:[0.5,2.5],g:4,smoke:true});if(near)snd('break',{x,y,vol:0.4});if(mine)shake(0.12);
-        const n=6;for(let i=1;i<=n;i++){const f=i/(n+1),d=F*f,j=rnd(-6,6),px=x+c*d-s*j,py=y+s*d+c*j,gh=groundH(px,py,H);   // crack races out: little spikes stab up one after another, then sink
-          later(E2S.race*f,()=>{eSpike(px,py,gh,0.35+0.55*f,0.13+0.08*f,rnd(0.15,0.35),a+rnd(-0.6,0.6),0.06,0.05+(1-f)*0.12,0.25);burst(px,py,ECOL.dust,4,110,0.35,2.4,{h:gh+0.1,vh:[0.6,2.2],g:5,smoke:true});});}});
-      later(E2S.delay+E2S.race,()=>{const bx=x+c*F,by=y+s*F,gh=groundH(bx,by,H);ring(bx,by,'#d9bf8a',90,0.35,gh+0.08);ring(bx,by,'#fff2d0',50,0.18,gh+0.1);
+        const n=4;for(let L=0;L<RSP.v.n;L++){const la=a+(L-(RSP.v.n-1)/2)*RSP.v.arc,lc=Math.cos(la),ls=Math.sin(la);for(let i=1;i<=n;i++){const f=i/(n+1),d=F*f,j=rnd(-5,5),px=x+lc*d-ls*j,py=y+ls*d+lc*j,gh=groundH(px,py,H);   // cracks fan out to each spike: little spikes stab up one after another, then sink
+          later(E2S.race*f,()=>{eSpike(px,py,gh,0.35+0.55*f,0.13+0.08*f,rnd(0.15,0.35),a+rnd(-0.6,0.6),0.06,0.05+(1-f)*0.12,0.25);burst(px,py,ECOL.dust,3,110,0.35,2.4,{h:gh+0.1,vh:[0.6,2.2],g:5,smoke:true});});}}});
+      later(E2S.delay+E2S.race,()=>{const bx=x+c*F,by=y+s*F,gh=groundH(bx,by,H);ring(x,y,'#d9bf8a',F*1.3,0.4,H+0.08);ring(bx,by,'#fff2d0',60,0.18,gh+0.1);
         burst(bx,by,ECOL.dust,22,260,0.6,3.4,{h:gh+0.2,vh:[1.5,5],g:5,smoke:true});eChunks(bx,by,gh+0.4,7,300,8,0.2);FX.flashSprite(bx,by,gh+1,'#ffe0a0',0.16,2.4,0.1,1.6);
         if(near)snd('break',{x:bx,y:by,vol:0.8});if(mine)shake(0.35);else if(me&&Math.hypot(bx-me.x,by-me.y)<600)shake(0.2);});break;}
-    case 'rsgo':{const a=ev.a||0,i=ev.n|0,f=RSP.v.fwd*20,o=(i-1)*RSP.v.gap*20,bx=x+Math.cos(a)*f-Math.sin(a)*o,by=y+Math.sin(a)*f+Math.cos(a)*o;   // one spike thrown
+    case 'rsgo':{const a=ev.a||0,i=ev.n|0,B=rspBase(x,y,a,i,RSP.v.n),bx=B.x,by=B.y;   // one spike thrown
       ring(bx,by,'#d9bf8a',46,0.28,H+0.08);burst(bx,by,ECOL.dust,10,190,0.45,2.8,{h:H+0.3,vh:[1,3.5],g:5,smoke:true});eChunks(bx,by,H+0.4,3,200,7,0.16);
       if(near)snd('whoosh',{x:bx,y:by,vol:0.7});if(mine)shake(0.16);break;}
-    case 'rsend':{const a=ev.a||0;for(let i=0;i<3;i++){const bx=x+Math.cos(a)*RSP.v.fwd*20-Math.sin(a)*(i-1)*RSP.v.gap*20,by=y+Math.sin(a)*RSP.v.fwd*20+Math.cos(a)*(i-1)*RSP.v.gap*20;burst(bx,by,ECOL.dust,8,120,0.5,2.6,{h:H+0.3,vh:[0.5,2],g:4,smoke:true});eChunks(bx,by,H+0.4,4,120,4,0.14);}break;}
+    case 'rsend':{const a=ev.a||0;for(let i=0;i<RSP.v.n;i++){const B=rspBase(x,y,a,i,RSP.v.n),bx=B.x,by=B.y;burst(bx,by,ECOL.dust,8,120,0.5,2.6,{h:H+0.3,vh:[0.5,2],g:4,smoke:true});eChunks(bx,by,H+0.4,4,120,4,0.14);}break;}
     case 'rshit':{const a=ev.a||0,body=ev.n===1,gh=groundH(x,y,H),c=Math.cos(a),s=Math.sin(a);   // v2 (user 2026-12-10: more impact): the spike shatters
       burst(x,y,ECOL.dust,22,300,0.6,3.4,{h:H,vh:[-0.5,4],g:6,smoke:true});burst(x,y,'#8f7a5c',14,340,0.45,2.4,{h:H,vh:[-1,4],g:9,hit:1});burst(x,y,'#efe0bf',10,420,0.3,1.6,{h:H,vh:[0,3],g:8,hit:1});
       eChunks(x,y,H+0.2,10,340,9,0.24);eChunks(x+c*20,y+s*20,H+0.3,5,260,7,0.3);   // big shards fly on along the throw
       FX.flashSprite(x,y,H,'#ffe0a0',0.18,2.6,0.1,1.8);ring(x,y,'#d9bf8a',70,0.3,Math.max(0.1,gh+0.08));ring(x,y,'#fff2d0',40,0.16,Math.max(0.1,gh+0.1));
       for(let i=0;i<5;i++){const q=a+Math.PI+(i-2)*0.55+rnd(-0.2,0.2),r=rnd(10,26);eSpike(x+Math.cos(q)*r,y+Math.sin(q)*r,gh,rnd(0.5,1.1),rnd(0.16,0.26),rnd(0.3,0.6),q,0.05,0.12+i*0.02,0.3);}   // rock bursts out of the ground where it lands
       if(near)snd('break',{x,y,vol:0.9});const d=me?Math.hypot(x-me.x,y-me.y):1e9;
-      if(body){hitStop(ev.id===NET.myId||d<60?0.07:0.04);impactFrame(0.3,x,y,H,0.08);if(d<700)screenKick(0.8);}
+      {const n=body?26:16;for(let i=0;i<n;i++){const an=i/n*6.283+rnd(-0.1,0.1),sp=rnd(600,1100)*(body?1.2:1);   // radial speed lines along the floor (no screen impact frame, user 2026-12-10)
+        PARTS.push({x:x+Math.cos(an)*12,y:y+Math.sin(an)*12,h:Math.max(0.15,gh+0.2),vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0,1.2),life:rnd(0.12,0.2),max:0.2,col:i%3?'#f3e2bd':'#fff6e0',size:rnd(3,5),g:0,drag:5,sh:2});}}
+      burst(x,y,'#c9a878',body?14:8,90,0.7,4.5,{h:gh+0.3,vh:[3,7],g:2,smoke:true});   // dust column kicks up
+      FX.flashLight(x,y,H+0.5,'#ffd79a',body?6:4,body?26:18,0.3);
+      if(body){hitStop(ev.id===NET.myId||d<60?0.07:0.04);ring(x,y,'#ffffff',body?95:0,0.14,Math.max(0.1,H));burst(x,y,'#ffe9b8',10,500,0.22,1.4,{h:H,vh:[1,4],g:4,hit:1});if(d<700)screenKick(0.8);}
       if(d<500)shake(body?0.32:0.22);else if(d<900)shake(0.12);if(body&&ev.id===NET.myId)camDip(0.35,0.25);break;}
     default:return false;}
   return true;}
@@ -134,18 +138,18 @@ function rspShard(V,i){const m=new THREE.Mesh(eSpikeGeo((i+3)%6),eSpikeMat());m.
 function rspClear(o){const V=o.rsV;if(!V)return;for(const S of V.sp){scene.remove(S.g);for(const q of S.side)scene.remove(q);}for(const m of V.shards)scene.remove(m);o.rsV=null;}
 function rspView(o,p,dt,now){const R=p.rk&&p.al?p.rk:null;let V=o.rsV;if(!R){if(V)rspClear(o);return;}
   const t=now/1000;
-  if(!V){V=o.rsV={sp:[0,1,2].map(rspMesh),shards:[],t0:t,shot:[0,0,0]};
-    for(let i=0;i<3;i++)for(let k=0;k<3;k++)rspShard(V,i*3+k);}
-  const a=(R[7]??Math.round(p.a*100))/100,ox=R[5]??p.x,oy=R[6]??p.y,oz=(R[9]??0)/10,mask=R[8]??7,PQ=R[11]||[-1,-1,-1],AIM=eW(R[2],R[3],R[4]/10),ant=0.3,G2=RSP.v.gap*20;
-  for(let i=0;i<3;i++){const S=V.sp[i],bx=ox+Math.cos(a)*RSP.v.fwd*20-Math.sin(a)*(i-1)*G2,by=oy+Math.sin(a)*RSP.v.fwd*20+Math.cos(a)*(i-1)*G2,gh=groundH(bx,by,oz);
+  if(!V){const N=RSP.v.n;V=o.rsV={sp:Array.from({length:N},(_,i)=>rspMesh(i)),shards:[],t0:t,shot:Array(N).fill(0)};
+    for(let i=0;i<N;i++)for(let k=0;k<3;k++)rspShard(V,i*3+k);}
+  const a=(R[7]??Math.round(p.a*100))/100,ox=R[5]??p.x,oy=R[6]??p.y,oz=(R[9]??0)/10,mask=R[8]??31,PQ=R[11]||[],AIM=eW(R[2],R[3],R[4]/10),ant=0.3,N=RSP.v.n,mid=(N-1)/2;
+  for(let i=0;i<N;i++){const S=V.sp[i],B=rspBase(ox,oy,a,i,N),bx=B.x,by=B.y,ra=B.q,gh=groundH(bx,by,oz);
     // 1 click = 1 spike: each spike has its own throw clock (PQ: -1 standing, t*100 since its click, -2 thrown)
-    const q=PQ[i],thrown=q===-2,act=q>=0||thrown;if(q>=0){if(!S.pr){S.pr=1;S.t1=q/100;}else S.t1+=dt;}
+    const q=PQ[i]??-1,thrown=q===-2,act=q>=0||thrown;if(q>=0){if(!S.pr){S.pr=1;S.t1=q/100;}else S.t1+=dt;}
     const u1=act?clamp((S.t1||0)/E2S.turn,0,1):0;
     // throw timing: 0..0.3 anticipation (dip + pull back from the target), 0.3..1 snap round (eased, small overshoot), lift all the way
     const f=clamp((u1-ant)/(1-ant),0,1),w=!act?0:u1<ant?-0.22*_sm(u1/ant):-0.22+1.22*_sm(f)+0.12*Math.sin(Math.PI*f)*f,lift=!act?0:0.9*_sm(clamp(u1/0.85,0,1)),sq=act&&u1<ant?1-0.08*Math.sin(Math.PI*u1/ant):1;
     const up=mask>>i&1;
     if(!up&&!thrown&&!S.gone){S.gone=1;eChunks(bx,by,gh+1.2,10,260,8,0.22);burst(bx,by,ECOL.dust,14,200,0.55,3,{h:gh+1,vh:[0,3],g:6,smoke:true});}   // shot down: crumbles
-    const age=t-V.t0-E2S.delay-E2S.race-(i===1?0:0.04),u=clamp(age/E2S.pop,0,1),sy=u<=0?0.0001:_ob(u)*sq,L=E2S.len*RSP_HK[i]*sy,rd=E2S.rad*(0.75+0.25*Math.min(1,u*1.5));
+    const age=t-V.t0-E2S.delay-E2S.race-Math.abs(i-mid)*0.04,u=clamp(age/E2S.pop,0,1),sy=u<=0?0.0001:_ob(u)*sq,L=E2S.len*RSP_HK[i]*sy,rd=E2S.rad*(0.75+0.25*Math.min(1,u*1.5));
     if(age>0&&!V.shot[i]){V.shot[i]=1;eChunks(bx,by,gh+0.3,3,200,6,0.16);burst(bx,by,ECOL.dust,10,190,0.5,3,{h:gh+0.15,vh:[1.5,4],g:5,smoke:true});}
     if(act&&u1>=ant&&!S.dust){S.dust=1;burst(bx,by,ECOL.dust,8,140,0.45,2.6,{h:gh+0.2,vh:[0.5,2.5],g:3,smoke:true});eChunks(bx,by,gh+0.3,3,150,5,0.14);}
     const vis=age>0&&!S.gone&&!thrown;S.g.visible=vis;S.m.scale.set(rd,Math.max(0.001,L),rd);S.m.position.y=-L/2;
@@ -154,12 +158,12 @@ function rspView(o,p,dt,now){const R=p.rk&&p.al?p.rk:null;let V=o.rsV;if(!R){if(
     const sway=!act?Math.sin(t*2.2+i*2)*0.012:0;
     if(act){E2.b.copy(AIM).sub(E2.a).normalize();const ang=Math.acos(clamp(E2.b.y,-1,1));E2.c.crossVectors(E2.up,E2.b);
       if(E2.c.lengthSq()<1e-6)E2.c.set(1,0,0);E2.c.normalize();S.g.quaternion.setFromAxisAngle(E2.c,ang*w);}
-    else S.g.rotation.set(sway+0.05*(i-1)*Math.sin(a),i*1.7,sway*0.7-0.05*(i-1)*Math.cos(a));   // outer spikes lean out a touch
+    else S.g.rotation.set(sway+0.06*Math.cos(ra),i*1.7,sway*0.7-0.06*Math.sin(ra)*0);   // leans out from the caster a touch
     // 2 smaller spikes leaning out of the foot (stay in the ground when the big one lifts off)
-    for(let k=0;k<2;k++){const m=S.side[k],sa=a+(k?1:-1)*(1.2+0.3*i)+Math.PI*(k?0.15:-0.15),sr=0.5,ua=clamp((age-0.05)/E2S.pop,0,1),dn=act?1-_sm(u1/0.6):1,hh=(k?1.4:1.8)*_ob(ua)*dn;
+    for(let k=0;k<2;k++){const m=S.side[k],sa=ra+(k?1:-1)*(1.2+0.3*i)+Math.PI*(k?0.15:-0.15),sr=0.5,ua=clamp((age-0.05)/E2S.pop,0,1),dn=act?1-_sm(u1/0.6):1,hh=(k?1.4:1.8)*_ob(ua)*dn;
       m.visible=age>0&&!S.gone&&hh>0.01;m.scale.set(0.42,Math.max(0.001,hh),0.42);m.position.copy(eW(bx+Math.cos(sa)*sr*20,by+Math.sin(sa)*sr*20,gh-0.1));m.rotation.set(Math.cos(sa+1.57)*0.4,k*2,Math.sin(sa+1.57)*0.4);}
     // rubble ring around the foot (crumbles when the spike lifts off)
-    for(let k=0;k<3;k++){const m=V.shards[i*3+k],sa=a+k*2.1+i,sr=0.6+0.1*k,dn=act?1-_sm(u1/0.5):1,ua=clamp((age-0.03)/0.12,0,1),hh=(0.35+0.1*k)*_ob(ua)*dn;
+    for(let k=0;k<3;k++){const m=V.shards[i*3+k],sa=ra+k*2.1+i,sr=0.6+0.1*k,dn=act?1-_sm(u1/0.5):1,ua=clamp((age-0.03)/0.12,0,1),hh=(0.35+0.1*k)*_ob(ua)*dn;
       m.visible=age>0&&!S.gone&&hh>0.01;m.scale.set(0.2,Math.max(0.001,hh),0.2);m.position.copy(eW(bx+Math.cos(sa)*sr*20,by+Math.sin(sa)*sr*20,gh-0.04));m.rotation.set(Math.cos(sa)*0.6,0,Math.sin(sa)*0.6);}}}
 // flying spike (type erspike): same rock spike as the standing one, tip toward +Z (the projectile group looks along its velocity)
 function rspProjMesh(o){const m=new THREE.Mesh(rspGeo(2),rspMat());m.rotation.x=Math.PI/2;m.scale.set(E2S.rad,E2S.len,E2S.rad);m.position.z=-E2S.len/2;m.castShadow=true;

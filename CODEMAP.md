@@ -131,11 +131,11 @@ WRATH_READY_T:411 WRATH_THROW_SWING_T:412 WRATH_DRAW_T:413 WRATH_HEAD:414 WRATH:
 §477 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
 updateEarth:478 earthSnapP:492 earthSnapW:508
 
-## js/09-earth2.js (88) — 
+## js/09-earth2.js (89) — 
 RIDE:13 rrEnd:21 rrTick:23 rrRegen:31 rrSnap:32
 §34 Rock Spikes
-RSP:35 RSP_UP:46 RSP_HK:47 rspWall:49 rspWallOff:51 rspMask:52 rspBase:53 rspAimUpd:55 rspTick:60 RSP_ORD:68 RSP_ANIM:68 rspPress:69 rspFireOne:72 rspBoom:80 rspSnap:82 earth2Tick:84
-§86 kit: Stone Mark • Rock Spikes • Stone Barrage • Rock Ride • Rock Surf
+RSP:35 RSP_UP:46 RSP_HK:47 rspWall:49 rspWallOff:51 rspMask:52 rspBase:54 rspAimUpd:56 rspTick:61 RSP_ORD:69 RSP_ANIM:69 rspPress:70 rspFireOne:73 rspBoom:81 rspSnap:83 earth2Tick:85
+§87 kit: Stone Mark • Rock Spikes • Stone Barrage • Rock Ride • Rock Surf
 
 ## js/09-glide.js (91) — 
 FDASH:12 FLUNGE:16 glDir:32 glStart:35 glEnd:38 FDTR:42 fdTrail:43 glTick:48 flgTick:65 flgHit:82 flgEnd:87 glSnap:88 flgSnap:90 glReset:91
@@ -729,17 +729,17 @@ ESURF_MUDB:1344 _eMudCG:1348 _eMudCM:1348 eMudCrest:1349 earthMudCone:1357 _sm:1
 §1458 Stone Mark v2 VFX (user 2026-12-07): spike line along the ground + bi…
 ESPK:1462 eSpikeGeo:1463 eSpikeMat:1466 eSpike:1467 eSpikeLineStart:1471 eSpikeLineEnd:1472 eSpikeBig:1473 _eWarmed:1480 eSpikeLines:1481
 
-## js/47-earth2-view.js (166) — Earth kit v2 views (user 2026-12-08) for js/09-earth2:
+## js/47-earth2-view.js (170) — 
 _ob:9 E2:10 E2S:11
 §12 animations
 §31 events
 earth2Efx:32
-§60 per-player view
-earth2View:61
-§62 Rock Ride
-RRV:63 rrBoard:64 rrPose:66 drawRrHud:110 k:111 on:111
-§113 Rock Spikes (standing spikes before the launch)
-RSPK:116 RSPK_TIP:118 rspGeo:119 rspMat:127 rspMesh:130 rspShard:133 rspClear:134 rspView:135 rspProjMesh:165
+§64 per-player view
+earth2View:65
+§66 Rock Ride
+RRV:67 rrBoard:68 rrPose:70 drawRrHud:114 k:115 on:115
+§117 Rock Spikes (standing spikes before the launch)
+RSPK:120 RSPK_TIP:122 rspGeo:123 rspMat:131 rspMesh:134 rspShard:137 rspClear:138 rspView:139 rspProjMesh:169
 
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
@@ -1156,4 +1156,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44622 lines)
+(141 files, 44627 lines)
