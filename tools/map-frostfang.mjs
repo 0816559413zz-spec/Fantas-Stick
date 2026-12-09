@@ -28,7 +28,9 @@ let seed = 11;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const obj = o => M.objs.push(Object.assign({ id: nid(), y: 0, rot: 0 }, o));
 const KS = 1.6;   // props/cover grow a bit with the map (user: cover bigger/higher)
-const kit = (k, x, z, s = 1, rot = 0, y = 0) => obj({ t: 'kit:' + k, x: X(x), z: Z(z), s: s * KS, rot, y });
+// round 6 (user: the dark lake rocks looked like floating black gems): every lake rock becomes an ice chunk, sunk a little into the snow
+const ROCK2ICE = { 'lake/lake_rock': 'lake/lake_chunk_0', 'lake/lake_rock.006': 'lake/lake_chunk_4', 'lake/lake_rock.012': 'lake/lake_chunk_6' };
+const kit = (k, x, z, s = 1, rot = 0, y = 0) => { const r = ROCK2ICE[k]; return obj({ t: 'kit:' + (r || k), x: X(x), z: Z(z), s: s * KS, rot, y: r ? Math.min(y, -0.3) : y }); };
 const box = (x, z, sx, sz, sy, c, o = {}) => obj(Object.assign({ t: 'box', x: X(x), z: Z(z), sx, sz, sy, c, col: 1 }, o));
 const deco = (t, x, z, sx, sz, sy, y, c, o = {}) => obj(Object.assign({ t, x: X(x), z: Z(z), sx, sz, sy, y, c, col: 0, nosink: 1 }, o));
 const wall = (pts, o = {}) => M.walls.push(Object.assign({ id: nid(), pts: pts.map(([x, z]) => [X(x), Z(z)]), th: 0.6, h: 3.5, c: '#bfe6ff', m: 'ice', closed: 0, curve: 0, brk: 1 }, o));
