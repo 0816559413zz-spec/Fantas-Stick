@@ -200,11 +200,11 @@ function pyroLanceTick(dt){if(!G.plances||!G.plances.length)return;const V=LANCE
 //   behind it (fanR, half-angle fanA, fanDmg) • no ragdoll, no knockdown, no stun
 //   state: p.pfW wind-up • p.pfist time left • p.pfN/pfLast combo • p.pfSl ground punch wind-up • p.pfD dash punch • p.pfCut kill cut
 // =====================================================================
-const FISTF=defSpell(0,{id:'flamefist',v:{time:10,wind:0.5,taken:0.75,killCut:5,p1:8,p3:16,reach:120,arc:0.75,slamR:60,slamWind:0.14,gap:0.3,slamRec:0.5,reset:1,kDmg:15,kShots:2,dash:140,dashT:0.2,dashDmg:20,fanR:120,fanA:0.6,fanDmg:12,env:20},
+const FISTF=defSpell(0,{id:'flamefist',v:{time:10,wind:0.5,taken:0.75,killCut:5,p1:8,p3:16,reach:120,arc:0.75,slamR:60,slamWind:0.14,gap:0.3,slamRec:0.5,reset:1,kDmg:15,kShots:2,dash:200,dashT:0.28,dashDmg:20,fanR:210,fanA:1.4,fanDmg:12,env:20},
   vn:{time:'ร่างหมัด • อยู่ได้ (วิ)',wind:'ท่าเข้าร่าง (วิ, โดนตีไม่ได้)',taken:'ร่างหมัด • รับดาเมจ (เท่า)',killCut:'พุ่งต่อยฆ่าได้ • ลดคูลดาวน์ (วิ)',p1:'ต่อยหมัด 1-2 • ดาเมจ',p3:'หมัด 3 ลงพื้น • ดาเมจ',reach:'ต่อย • ระยะ',arc:'ต่อย • ครึ่งมุม (rad)',slamR:'หมัด 3 • รัศมีวง',slamWind:'หมัด 3 • ง้าง (วิ)',gap:'ต่อย • เว้น (วิ)',slamRec:'หมัด 3 • ฟื้นตัว (วิ)',reset:'คอมโบหายถ้าไม่ต่อย (วิ)',
     kDmg:'Kindle หมัด • ดาเมจ/ลูก',kShots:'Kindle หมัด • จำนวนลูก',dash:'พุ่งต่อย • ระยะ',dashT:'พุ่งต่อย • เวลาพุ่ง (วิ)',dashDmg:'พุ่งต่อย • ดาเมจ',fanR:'พุ่งต่อย • ไฟพัดไกล',fanA:'พุ่งต่อย • ไฟพัดครึ่งมุม (rad)',fanDmg:'พุ่งต่อย • ไฟพัดดาเมจ',env:'ดาเมจใส่บ้าน/ของ'},
   role:'engage',n:'Flame Fist',ic:'👊',cd:15,cdLater:1,
-  d:'ยกไม้คาถาเรียกร่างวิญญาณไฟขึ้นข้างหลังแล้วรวมเข้าตัว (0.5 วิ โดนตีไม่ได้) → ร่างหมัดไฟ 10 วิ: ตัวเรืองไฟ โดนตีเบาลง 25% • คลิกซ้าย = ต่อย 8 / 8 / หมัด 3 ต่อยลงพื้น วง 3 ม. 16 • Kindle = ต่อยลูกไฟ 2 ลูก ลูกละ 15 • ช่องหอกเพลิง = พุ่งต่อย 7 ม. 20 ดาเมจ แล้วไฟพัดออกจากหมัดใส่คนข้างหลัง 6 ม. 12 ดาเมจ • กดอีกครั้ง = กลับร่างปกติ',
+  d:'ยกไม้คาถาเรียกร่างวิญญาณไฟขึ้นข้างหลังแล้วรวมเข้าตัว (0.5 วิ โดนตีไม่ได้) → ร่างหมัดไฟ 10 วิ: ตัวเรืองไฟ โดนตีเบาลง 25% • คลิกซ้าย = ต่อย 8 / 8 / หมัด 3 ต่อยลงพื้น วง 3 ม. 16 • Kindle = ต่อยลูกไฟ 2 ลูก ลูกละ 15 • ช่องหอกเพลิง = พุ่งต่อย 10 ม. 20 ดาเมจ แล้วไฟพัดกว้างออกจากหมัดใส่คนข้างหลัง 10 ม. 12 ดาเมจ • กดอีกครั้ง = กลับร่างปกติ',
   fx:'คูลดาวน์ 15 วิ เริ่มนับตอนกลับร่าง (กลับก่อนเวลา = เวลาที่เหลือไปลดคูลดาวน์) • พุ่งต่อยฆ่าได้ = คูลดาวน์ลด 5 วิ • ร่างหมัดไม่ทำให้ติดไฟ ไม่ปลิว ไม่ล้ม',
   toggle(p){if(p.pfist>0&&!(p.pfW>0)){pyroFistEnd(p,1);return true;}return false;},
   cast(p,S){if(p.pfist>0||p.pfW>0||p.dfall||p.slW>0||p.colos>0)return false;if(p.gl)glEnd(p,0);
