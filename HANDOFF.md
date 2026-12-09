@@ -20,6 +20,7 @@
 
 ## Latest notes (newest first)
 
+- 2026-12-09 **Frost beat 3 (v1-v8) merged to main** (user approved). Protocol v166 (new efx `fw3hit`, beat-3 hit time .31 s and push back on the host).
 - 2026-12-09 **Frost beat 3 v8 (branch only).** Charge sparks: 10/frame from mid-raise, 16 -> 38/frame through the hold, life .07-.12 s (fast), sizes 3.5-5 (every 4th white 6-8), plus 2 small flash sprites per frame on the blade.
 - 2026-12-09 **Frost beat 3 v7 (branch only).** Charge: the shrinking ring is gone (user); `fw3ChargeView` now shoots streak sparks (`sh:2`) into random points along the blade, 4 -> 12 per frame as the charge fills.
 - 2026-12-09 **Frost beat 3 v6 (branch only).** The body lagged the sword because of the global pose smoother (js/35 `poseSmoothEnd`, ~.15 s blend on big jumps). New `o.psmSnap` (set by js/34 during beat-3 chop/hold/return) uses `PSM.snap` 400 so the pose passes straight through. Chop now ~2 frames (`FW3.c` .4), arm/body locked to the sword (`fa=e/0.7`). Note: older review clips were encoded at 30 fps from 60 fps frames = 2x slow; clips are now 60 fps (real speed) + a `_slow4x` copy.

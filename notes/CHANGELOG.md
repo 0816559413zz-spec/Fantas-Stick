@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-09 — Frost beat 3 is live: charge with sparks rushing into the sword, a very fast deep chop with the body following, slash smear with wind streaks, camera jolt, hit-stop and a small push back.
 - 2026-12-09 (test branch) — Frost beat 3 charge: many more, bigger, faster sparks rushing into the sword.
 - 2026-12-09 (test branch) — Frost beat 3 charge: sparks now shoot into the sword instead of a shrinking ring.
 - 2026-12-09 (test branch) — Frost beat 3: the body now drops with the sword instantly (the chop takes about 2 frames).
