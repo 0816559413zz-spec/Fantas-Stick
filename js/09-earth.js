@@ -505,7 +505,7 @@ function earthSnapP(p){if(!eOn(p))return undefined;const W=p.wr;
   }
   if(W)ea[13]=[W.t,W.target.x,W.target.y,W.ox??p.x,W.oy??p.y,W.oh??p.z,W.a??p.ang,W.baseZ];
   return ea;}
-function earthSnapW(){return {ES:(G.eso||[]).map(w=>[w.id,{tec:0,pil:1,mound:2,dom:3,ramp:4,isle:5}[w.k],w.k==='pil'?w.x1:Math.round(w.x1),w.k==='pil'?w.y1:Math.round(w.y1),Math.round(w.x2),Math.round(w.y2),w.r,w.maxHp>1e8?100:Math.max(1,Math.round(w.hp/w.maxHp*100)),w.team,w.owner,...(w.flight?[w.flight,Math.round((w.bz||0)*100)]:w.k==='ramp'?[w.seed,Math.round((w.bz||0)*100)]:w.k==='isle'?[w.seed,Math.round(w.h*100)]:[])]),
+function earthSnapW(){return {ES:(G.eso||[]).filter(w=>w.k!=='rspk').map(w=>[w.id,{tec:0,pil:1,mound:2,dom:3,ramp:4,isle:5}[w.k],w.k==='pil'?w.x1:Math.round(w.x1),w.k==='pil'?w.y1:Math.round(w.y1),Math.round(w.x2),Math.round(w.y2),w.r,w.maxHp>1e8?100:Math.max(1,Math.round(w.hp/w.maxHp*100)),w.team,w.owner,...(w.flight?[w.flight,Math.round((w.bz||0)*100)]:w.k==='ramp'?[w.seed,Math.round((w.bz||0)*100)]:w.k==='isle'?[w.seed,Math.round(w.h*100)]:[])]),
   ED:(G.edust||[]).map(d=>[d.id,Math.round(d.x),Math.round(d.y),d.r,Math.round(d.t*10)/10,d.team,d.boom?1:0,d.boom?d.ids:0])};}
 
 // ท่าพื้นฐาน + โล่ + Dash ของสาย (PBASIC ต้องอยู่ช่องที่ 6 = ลำดับใน PATHS)
