@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — Frost guard gauge moved above the crosshair, thinner, black phase dividers.
 - 2026-12-10 (test branch) — Frost guard gauge: longer white arc, clearer phase marks.
 - 2026-12-10 (test branch) — Frost guard gauge: a thin curved line under the crosshair.
 - 2026-12-10 (test branch) — Frost: correct skill card icons; a 3-part guard gauge under the crosshair that only drops when you are hit; each emptied part charges the next swing (sparks pour into the sword), which then chops at once; normal 3rd swing charges a little longer.

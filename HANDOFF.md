@@ -20,6 +20,7 @@
 
 ## Latest notes (newest first)
 
+- 2026-12-10 **Guard gauge round 4 (branch only).** Arc now ABOVE the crosshair (195..345 deg), outline 4 px, butt caps, phase marks = thin black dividers across the bar poking out both sides.
 - 2026-12-10 **Guard gauge round 3 (branch only).** Arc r 54, 165..15 deg; white fill, dark-grey track + soft dark outline; phase marks = short notches outside the arc (`.pm`, grey `.off` once broken).
 - 2026-12-10 **Guard gauge minimal (branch only).** `h4Guard` is now one SVG arc (r 46 round the crosshair, 140..40 deg, pathLength 100, fill = stroke-dasharray) with 2 phase ticks; no label / segments; `.brk` flash, `.enh` glow (css/hud4.css).
 - 2026-12-10 **Frost cards + Sword Guard phases (branch only, needs PREFIX bump at merge: snapshot fr[2] +4 = enhanced swing).** Icons: ICOALIAS frostforge->glacierrend; new self-made icons/frostlunge.svg, glacierwall.svg, permafrost.svg (CREDITS). Guard: `FROST_GUARD.phases` 3; `frostGuardGain(p)` (js/04, called every frostBasic tick + after guard hits) gives `p.frEnh` when a hit empties a part (`p.fgSeg`); `fgAbs` gone. Bug fix js/11: `shDrain??1` (Frost shDrain 0 was read as 1 = guard drained 12/s). HUD `h4Guard` (js/66 + css/hud4.css) under the crosshair. Enhanced swing: host `FROSTV.enhHit` .1, cd minus skipped charge; view `o.swE`, `FW3R.enhRate` 4.5, full glow. Normal beat 3: `FROST_SWING3_HIT` .43, FW3 len .92 (r .135 q .44 c .478 h .652), swing3Cd 1.05. `fwEnhView` charge-in (`FWE.ch` .45: sparks into blade + aura shell, then flash + ting) when frEnh turns on (guard or Lunge).

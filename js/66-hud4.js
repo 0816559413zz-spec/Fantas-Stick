@@ -133,13 +133,13 @@ function hud4Draw(me,v){
 function h4Heat(me){const on=me.wh!==undefined&&me.al;let A=document.getElementById('h4Heat');
   if(on&&!A){A=document.body.appendChild(Object.assign(document.createElement('div'),{id:'h4Heat'}));A.innerHTML='<b></b>';}
   if(A){A.style.display=on?'':'none';if(on&&A._v!==me.wh){A._v=me.wh;const lk=me.wh>=1000,h=lk?100:me.wh;A.classList.toggle('lk',lk);A.firstChild.style.width=h+'%';A.classList.toggle('hot',h>70);}}}
-// Frost Sword Guard gauge (user 2026-12-10: minimal, one joined bar, curved, longer, white/grey): an arc under the crosshair while
-//  guarding (stays H4G.hold s after) • white fill = guard left (only hits lower it), grey track • phase marks = short notches just
-//  outside the arc, white while that phase is still full, grey once broken • a phase emptied = the arc flashes • enhanced swing ready = soft white glow
+// Frost Sword Guard gauge (user 2026-12-10: minimal, one joined bar, curved, longer, white/grey, ABOVE the crosshair): an arc while
+//  guarding (stays H4G.hold s after) • white fill = guard left (only hits lower it), grey track • phase marks = thin black dividers across
+//  the bar, poking out a little on both sides • a phase emptied = the arc flashes • enhanced swing ready = soft white glow
 const H4G={hold:1.2};
 function h4Guard(me){const fr=me.fr,frost=!!fr&&me.al&&getKit(me.id).path===1,on=frost&&me.sh;let A=document.getElementById('h4Guard');
   if(!A){if(!frost)return;A=document.body.appendChild(Object.assign(document.createElement('div'),{id:'h4Guard'}));
-    A.innerHTML='<svg viewBox="0 0 140 140"><path class="ol" d="M17.8 84.0 A54 54 0 0 0 122.2 84.0"/><path class="bg" d="M17.8 84.0 A54 54 0 0 0 122.2 84.0" pathLength="100"/><path class="fl" d="M17.8 84.0 A54 54 0 0 0 122.2 84.0" pathLength="100"/><line class="pm" data-k="1" x1="45.5" y1="122.6" x2="43.4" y2="127.1"/><line class="pm" data-k="2" x1="94.5" y1="122.6" x2="96.6" y2="127.1"/></svg>';A._t=0;A._se=-1;A._seg=FROST_GUARD.phases;A._fl=A.querySelector('.fl');A._pm=[...A.querySelectorAll('.pm')];}
+    A.innerHTML='<svg viewBox="0 0 140 140"><path class="ol" d="M17.8 56.0 A54 54 0 0 1 122.2 56.0"/><path class="bg" d="M17.8 56.0 A54 54 0 0 1 122.2 56.0" pathLength="100"/><path class="fl" d="M17.8 56.0 A54 54 0 0 1 122.2 56.0" pathLength="100"/><line class="pm" data-k="1" x1="49.1" y1="25.1" x2="45.3" y2="17.0"/><line class="pm" data-k="2" x1="90.9" y1="25.1" x2="94.7" y2="17.0"/></svg>';A._t=0;A._se=-1;A._seg=FROST_GUARD.phases;A._fl=A.querySelector('.fl');A._pm=[...A.querySelectorAll('.pm')];}
   const now=performance.now();if(on)A._t=now;const show=frost&&(on||now-A._t<H4G.hold*1000);A.classList.toggle('on',show);if(!frost)return;
   const se=Math.max(0,Math.min(100,me.se||0)),per=100/FROST_GUARD.phases;A.classList.toggle('enh',!!(fr[3]&64));
   if(A._se!==se){A._se=se;A._fl.style.strokeDasharray=se.toFixed(1)+' 100';const seg=Math.ceil(se/per-1e-3);
