@@ -131,11 +131,11 @@ WRATH_READY_T:411 WRATH_THROW_SWING_T:412 WRATH_DRAW_T:413 WRATH_HEAD:414 WRATH:
 §477 ทั้งสนาม: สิ่งก่อสร้างพัง / ฝุ่นหมดเวลา / Stonebreaker ชนกำแพง
 updateEarth:478 earthSnapP:492 earthSnapW:508
 
-## js/09-earth2.js (85) — 
+## js/09-earth2.js (88) — 
 RIDE:13 rrEnd:21 rrTick:23 rrRegen:31 rrSnap:32
 §34 Rock Spikes
-RSP:35 RSP_UP:46 RSP_HK:47 rspWall:49 rspWallOff:51 rspMask:52 rspBase:53 rspAimUpd:55 rspTick:60 RSP_ORD:67 rspFireOne:68 rspBoom:77 rspSnap:79 earth2Tick:81
-§83 kit: Stone Mark • Rock Spikes • Stone Barrage • Rock Ride • Rock Surf
+RSP:35 RSP_UP:46 RSP_HK:47 rspWall:49 rspWallOff:51 rspMask:52 rspBase:53 rspAimUpd:55 rspTick:60 RSP_ORD:68 rspPress:69 rspFireOne:72 rspBoom:80 rspSnap:82 earth2Tick:84
+§86 kit: Stone Mark • Rock Spikes • Stone Barrage • Rock Ride • Rock Surf
 
 ## js/09-glide.js (91) — 
 FDASH:12 FLUNGE:16 glDir:32 glStart:35 glEnd:38 FDTR:42 fdTrail:43 glTick:48 flgTick:65 flgHit:82 flgEnd:87 glSnap:88 flgSnap:90 glReset:91
@@ -729,17 +729,17 @@ ESURF_MUDB:1344 _eMudCG:1348 _eMudCM:1348 eMudCrest:1349 earthMudCone:1357 _sm:1
 §1458 Stone Mark v2 VFX (user 2026-12-07): spike line along the ground + bi…
 ESPK:1462 eSpikeGeo:1463 eSpikeMat:1466 eSpike:1467 eSpikeLineStart:1471 eSpikeLineEnd:1472 eSpikeBig:1473 _eWarmed:1480 eSpikeLines:1481
 
-## js/47-earth2-view.js (155) — 
+## js/47-earth2-view.js (152) — 
 _ob:9 E2:10 E2S:11
 §12 animations
-§25 events
-earth2Efx:26
-§48 per-player view
-earth2View:49
-§50 Rock Ride
-RRV:51 rrBoard:52 rrPose:54 drawRrHud:98 k:99 on:99
-§101 Rock Spikes (standing spikes before the launch)
-RSPK:104 RSPK_TIP:106 rspGeo:107 rspMat:115 rspMesh:118 rspShard:121 rspClear:122 rspView:123 rspProjMesh:154
+§23 events
+earth2Efx:24
+§46 per-player view
+earth2View:47
+§48 Rock Ride
+RRV:49 rrBoard:50 rrPose:52 drawRrHud:96 k:97 on:97
+§99 Rock Spikes (standing spikes before the launch)
+RSPK:102 RSPK_TIP:104 rspGeo:105 rspMat:113 rspMesh:116 rspShard:119 rspClear:120 rspView:121 rspProjMesh:151
 
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405

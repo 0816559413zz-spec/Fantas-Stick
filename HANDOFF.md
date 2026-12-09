@@ -20,6 +20,7 @@
 
 ## Latest notes (newest first)
 
+- 2026-12-10 **Rock Spikes round 5 (branch only).** Thinner + taller (len 5.5, rad .95, wall r 19). 1 click = 1 spike: `rspPress` (RSP_ORD, skips shot-down), per-spike clock `R.pq` [-1 standing / t / -2 thrown] -> rk[11]; idle `auto` 4 s throws the rest .16 s apart; one jab `CANIM.rockspikes_2` per click; bot presses while `pq` has -1.
 - 2026-12-10 **Rock Spikes round 4 (branch only).** Tips vary (`RSPK_TIP`: blunt slant / leaning point / flat chunky, cylinder top + slant), heights `RSP_HK` [.82,1,.72]. Thrown one at a time: ph 2, `RSP_ORD` [1,0,2], `seq` .16 s, `rspFireOne`; rk[10] = thrown count; `rsgo` per spike (n). Throw anim = 3 one-hand jabs.
 - 2026-12-10 **Rock Spikes round 3 (branch only).** Thicker (view rad 1.25, side spikes .5, wall r 24: bases touch). Throw `CANIM.rockspikes_2` v2: one-hand thrust, front leg braces, lean ≤ .18 (user rule: no near-falling lean, one hand unless asked).
 - 2026-12-10 **Rock Spikes bigger (branch only).** User: looked lower than the player. Measured: player 2.1 m, spikes were 3.3 m but read small 5 m ahead. Now len 4.5, rad .85, gap 2 m, fwd 5.5 m, wall r 17, proj r 18.
