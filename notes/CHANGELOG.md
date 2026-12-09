@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — Earth Rock Spikes: 5 spikes in an arc in front of you; each click throws one (20 damage each, 100 in all); if you stop clicking, the rest fly on their own after 4 s. Hits show speed lines, dust and a flash instead of a freeze frame.
 - 2026-12-10 (test branch) — Earth: Rock Spikes hit with much more impact (shatter, ground spikes, hit-stop on a body hit).
 - 2026-12-10 (test branch) — Earth: Rock Spikes wider, and each spike turns toward the target a bit slower before flying.
 - 2026-12-10 (test branch) — Earth: Rock Spikes bigger, and each of the 3 throws has its own move.
