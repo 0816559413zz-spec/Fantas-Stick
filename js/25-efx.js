@@ -326,10 +326,10 @@ const an=a+rnd(-1.05,1.05),rr=R*rnd(0.55,1.05);PARTS.push({x:px+Math.cos(an)*rr,
     case 'orbhit':burst(x,y,'#ffb347',10+ev.n*4,180,0.4,2.4,{h:H,vh:[0,3],g:1});FX.flashLight(x,y,H,'#ff8a3a',3+ev.n*0.5,10,0.2);if(near)snd('boom',{x,y,vol:0.35});break;
     case 'fdtr':PFTR.push({x,y,x2:ev.x2,y2:ev.y2,h:H,t:ev.t||2});scorch((x+ev.x2)/2,(y+ev.y2)/2,H+0.02,Math.max(0.6,Math.hypot(ev.x2-x,ev.y2-y)*S3*0.6),(ev.t||2)+0.6);break;
     case 'pfan':{const o=PM3.get(ev.id);if(o)o.pfSw=0.55;}pyroWaveFX(ev);if(near){snd('whoosh',ev);snd('cast_fire',ev);}break;   // fire breath (js/06 pyroWave)
-    case 'plancew':{const o=PM3.get(ev.id);if(o){o.slW=ev.t||0.4;o.slThr=0;}fxPlay('fire/lance_wind',{x,y,h:H,follow:ev.id,aim:false});if(near)snd('cast_fire',ev);break;}   // Searing Lance wind-up
+    case 'plancew':{const o=PM3.get(ev.id);if(o){o.slW=ev.t||0.4;o.slThr=0;}if(near)snd('cast_fire',ev);break;}   // Searing Lance wind-up
     case 'plance':{const o=PM3.get(ev.id);if(o){o.slW=0;o.slThr=0.3;}pyroLanceFX(ev);if(near)snd('whoosh',ev);break;}
-    case 'plancex':fxPlay('fire/lance_hit',{x,y,h:H,a:ev.a||0,aim:false});if(near)snd('boom',{x,y,vol:0.3});break;
-    case 'plancee':fxPlay('fire/lance_hit',{x,y,h:H,a:ev.a||0,aim:false,s:1.25});break;
+    case 'plancex':pyroLanceHit(ev,false);if(near)snd('boom',{x,y,vol:0.3});break;
+    case 'plancee':pyroLanceHit(ev,true);break;
     case 'pfamp':pyroAmpFX(ev);break;   // amplified burning on a hit foe
     case 'bigboom':explosionFX(x,y,Math.max(0.3,H),0.6);ring(x,y,'#ffb347',ev.r*0.7,0.35,0.15);   // Kindle ระเบิดเล็กลง (ผู้ใช้ 2026-11-11)
       for(let i=0;i<24;i++){const an=i/24*6.283;flame(x+Math.cos(an)*12,y+Math.sin(an)*12,0.15,{vx:Math.cos(an)*ev.r*3,vy:Math.sin(an)*ev.r*3,vh:rnd(1.5,4),life:0.38,size:rnd(9,13),drag:5});}

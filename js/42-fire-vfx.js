@@ -210,20 +210,43 @@ function fireMeteor(x,y,T,fromX,fromY){const gy=GY(x,y),E=new THREE.Vector3(tx(x
     if(Math.random()<0.6)PARTS.push({x:q.x,y:q.y,h:q.h+0.3,vx:rnd(-20,20),vy:rnd(-20,20),vh:rnd(0.5,1.5),life:0.8,max:0.8,col:'#2e2420',size:8,g:-0.3,smoke:true,grow:1.2,drag:2});
     LREQ.push({abs:1,x:g.position.x,y:g.position.y,z:g.position.z,col:'#ff8a3a',int:4,dist:14});});
   later(T+0.1,()=>scene.remove(sh));}
-// Pyro fire breath (right click, user 2026-12-09: 12 m, ninja-style fire release from the mouth, no charge). ev.lk = PYV.waveLook, 3 looks
-//  for the user to pick: 1 = thick rolling fire (fire/breath_a) • 2 = rolling fire + the red brush ribbons • 3 = red brush ribbons (fire/fan_wave scaled to the range)
-function pyroWaveFX(ev){const lk=ev.lk||1,o={x:ev.x,y:ev.y,h:ev.h||0,a:ev.a||0,aim:false},S=(ev.r||240)/120;
-  if(lk!==3)fxPlay('fire/breath_a',o);
-  if(lk!==1)fxPlay('fire/fan_wave',Object.assign({},o,{s:S*(lk===2?0.85:1)}));
-  const a=ev.a||0,r=(ev.r||240)*0.5;FX.flashLight(ev.x+Math.cos(a)*r,ev.y+Math.sin(a)*r,(ev.h||0)+1.2,'#ff3a1a',3.5,16,0.4);}
-// Searing Lance flight: fire/lance_fly moved along the straight path over ev.t s
-function pyroLanceFX(ev){const T=Math.max(0.05,ev.t||0.2),a=Math.atan2(ev.y2-ev.y,ev.x2-ev.x),I=fxPlay('fire/lance_fly',{x:ev.x,y:ev.y,h:ev.h||0,a,aim:false});if(!I||I===1)return;
-  fireTemp(new THREE.Group(),[],T+0.02,v=>{const e=Math.min(1,v.age/T);I.x=lerp(ev.x,ev.x2,e);I.y=lerp(ev.y,ev.y2,e);I.h=lerp(ev.h||0,ev.h2||0,e);});later(T+0.02,()=>fxStop(I));}   // game-time driven (frame steps)
-// amplified burning (fire wave hit): fire/fan_amp follows the player (training dummies: stays at the hit spot), stopped after ev.t s; a new hit restarts it
+// ---------- Pyro mid-range kit = code-built shader fire, orange (user 2026-12-09: keep the original code fire look, not the painted red files) ----------
+// fire breath: 5 fire-tail sheets fanned across ±w from the mouth (narrow hot end at the mouth), shooting out to ev.r in ev.t s like the host
+// wave front, then they lift and burn out • flames thrown across the fan, smoke at the far end, light moving out
+function pyroWaveFX(ev){const a=ev.a||0,R=(ev.r||240)*S3,W=ev.w||0.785,T=Math.max(0.1,ev.t||0.3),N=5,mx=ev.x+Math.cos(a)*10,my=ev.y+Math.sin(a)*10,mh=(ev.h||0)+1.45,gy=GY(mx,my);
+  const g=new THREE.Group(),mats=[],tails=[];g.position.set(tx(mx),gy+mh,tz(my));
+  for(let i=0;i<N;i++){const c=i===(N>>1),ai=a+(i/(N-1)*2-1)*W*0.78,t=makeFireTail({speed:c?8:6.5,heat:c?0.22:0.04,int:c?1.3:1.15,flip:1});
+    t.userData.d=new THREE.Vector3(Math.cos(ai),0,Math.sin(ai));t.userData.k=c?1:0.85+0.1*Math.random();g.add(t);mats.push(t.userData.mat);tails.push(t);}
+  const life=T+0.42,v0=new THREE.Vector3();
+  fireTemp(g,mats,life,(v,k,dt)=>{const e=Math.min(1,v.age/T),grow=1-Math.pow(1-e,2.2),out=Math.max(0,(v.age-T)/(life-T));
+    for(const t of tails){const L=Math.max(0.05,R*grow*t.userData.k),d=t.userData.d;t.position.copy(d).multiplyScalar(L);t.position.y=out*0.6;
+      v0.copy(g.position).add(t.position).add(d);t.lookAt(v0);t.scale.set((0.35+L*0.24)*(1+0.12*out),0.3+L*0.07+out*0.4,L);
+      t.userData.mat.uniforms.uDis.value=out*0.9;t.userData.mat.uniforms.uOp.value=1-out*out;}
+    if(e<1){const n=6;for(let i=0;i<n;i++){const an=a+rnd(-W,W)*0.85,sp=R*20/T*rnd(0.55,0.95);flame(mx,my,mh+rnd(-0.15,0.15),{vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-0.4,1),life:rnd(0.3,0.42),size:rnd(9,14),g:-0.8,drag:2.6});}}
+    else if(out<0.6&&Math.random()<0.6){const an=a+rnd(-W,W)*0.8,rr=R*20*rnd(0.5,1);PARTS.push({x:mx+Math.cos(an)*rr,y:my+Math.sin(an)*rr,h:mh+rnd(-0.3,0.5),vx:Math.cos(an)*40,vy:Math.sin(an)*40,vh:rnd(0.6,1.5),life:1,max:1,col:'#2a2222',size:rnd(10,15),g:-0.5,smoke:true,grow:1.4,drag:1.5});}
+    const lr=R*20*grow*0.55;LREQ.push({x:tx(mx+Math.cos(a)*lr),y:gy+mh,z:tz(my+Math.sin(a)*lr),col:'#ff7a2a',int:3.5*(1-out),dist:14});});
+  for(let i=0;i<10;i++){const an=a+rnd(-W,W),sp=rnd(300,520);PARTS.push({x:mx,y:my,h:mh,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0,3),life:rnd(0.3,0.5),max:0.5,col:i%2?'#ffd27a':'#ff8a2a',size:2.2,g:2,drag:1.2});}}
+// Searing Lance flight: a stretched shader fireball + long fire tail moving from (x,y,h) to (x2,y2,h2) over ev.t s, flames shed along the path
+function pyroLanceFX(ev){const T=Math.max(0.05,ev.t||0.2),S=new THREE.Vector3(tx(ev.x),GY(ev.x,ev.y)+(ev.h||0),tz(ev.y)),E=new THREE.Vector3(tx(ev.x2),GY(ev.x2,ev.y2)+(ev.h2||0),tz(ev.y2));
+  const g=new THREE.Group(),mg=new THREE.Group(),ball=makeFireBall({flow:[0,0,-1]}),tail=makeFireTail({speed:7,heat:0.12,int:1.25}),tail2=makeFireTail({speed:9,heat:0.35,int:1.35});
+  ball.scale.set(0.3,0.3,0.75);tail.scale.set(0.3,0.3,2.6);tail2.scale.set(0.14,0.14,1.5);mg.add(ball,tail,tail2);mg.position.copy(S);g.add(mg);mg.lookAt(E);
+  fireTemp(g,[...ball.userData.mats,tail.userData.mat,tail2.userData.mat],T+0.02,(v,k,dt)=>{const e=Math.min(1,v.age/T);mg.position.lerpVectors(S,E,e);ball.userData.shell.rotation.z+=dt*9;
+    const q=simOf(mg.position);for(let i=0;i<3;i++)flame(q.x+rnd(-4,4),q.y+rnd(-4,4),q.h+rnd(-0.15,0.15),{vh:rnd(0.4,1.5),life:rnd(0.18,0.3),size:rnd(6,9),g:0,drag:3});
+    LREQ.push({abs:1,x:mg.position.x,y:mg.position.y,z:mg.position.z,col:'#ff8a3a',int:3,dist:10});});}
+// lance hit on a foe (big=false) / at the end of the path (big=true)
+function pyroLanceHit(ev,big){const x=ev.x,y=ev.y,H=ev.h||0,a=ev.a||0,s=big?1.3:1;fireBlast(x,y,H+(big?0.6:1.1),1.3*s,0.4);
+  for(let i=0;i<(big?16:10);i++){const an=a+rnd(-1,1),sp=rnd(150,300)*s;flame(x,y,H+(big?0.6:1.1),{vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0.5,3),life:rnd(0.25,0.38),size:rnd(7,11),drag:4});}
+  for(let i=0;i<8;i++){const an=a+rnd(-1.2,1.2),sp=rnd(250,480);PARTS.push({x,y,h:H+1,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(1,4),life:rnd(0.25,0.4),max:0.4,col:i%2?'#ffd27a':'#ff8a2a',size:2,g:3,drag:1.5});}
+  if(big){scorch(x,y,(ev.h||0)+0.02,1.2,2);PARTS.push({x,y,h:H+0.8,vx:0,vy:0,vh:1,life:1,max:1,col:'#2a2222',size:12,g:-0.5,smoke:true,grow:1.4,drag:1.5});}
+  FX.flashLight(x,y,H+1,'#ff8a3a',2.5,9,0.25);}
+// amplified burning (fire breath hit, burn x2 for ev.t s): thick orange flames licking up the body, follows the player (dummies: the hit spot)
 const PAMPV=new Map();
-function pyroAmpFX(ev){const old=PAMPV.get(ev.id);if(old)fxStop(old);const pl=!ev.e&&PM3.has(ev.id);
-  const I=fxPlay('fire/fan_amp',{x:ev.x,y:ev.y,h:ev.h||0,follow:pl?ev.id:undefined,aim:false});if(!I){PAMPV.delete(ev.id);return;}PAMPV.set(ev.id,I);
-  later(ev.t||3,()=>{if(PAMPV.get(ev.id)===I){fxStop(I);PAMPV.delete(ev.id);}});}
+function pyroAmpFX(ev){const old=PAMPV.get(ev.id);if(old)old.age=old.life;const pl=!ev.e&&PM3.has(ev.id),x0=ev.x,y0=ev.y,h0=ev.h||0,T=ev.t||3;
+  fireTemp(new THREE.Group(),[],T,(v,k,dt)=>{let x=x0,y=y0,h=h0;const o=pl&&PM3.get(ev.id);if(pl){if(!o||!o.g.visible){v.age=v.life;return;}const q=simOf(o.g.position);x=q.x;y=q.y;h=q.h;}
+    const f=1-Math.max(0,(k-0.85)/0.15);for(let i=0;i<3;i++){const an=rnd(0,6.283),rr=rnd(4,13);flame(x+Math.cos(an)*rr,y+Math.sin(an)*rr,h+rnd(0.1,1.6),{vh:rnd(2.5,4.5),life:rnd(0.25,0.4),size:rnd(6,10)*f,g:-1.5});}
+    if(Math.random()<0.25)PARTS.push({x:x+rnd(-8,8),y:y+rnd(-8,8),h:h+2,vx:0,vy:0,vh:1.2,life:0.8,max:0.8,col:'#2a2222',size:7,g:-0.5,smoke:true,grow:1.3,drag:1.5});
+    LREQ.push({x:tx(x),y:GY(x,y)+h+1,z:tz(y),col:'#ff7a2a',int:1.6*f,dist:6});});
+  const V=FIREV[FIREV.length-1];PAMPV.set(ev.id,V);later(T+0.1,()=>{if(PAMPV.get(ev.id)===V)PAMPV.delete(ev.id);});}
 // ---------- อากาศร้อนบิดเบี้ยว (heat haze) — Blazeform "ออร่าความร้อน" (ผู้เล่น 2026-10-19 รอบ 2) ----------
 // วาดในชั้นเอฟเฟกต์ (fxScene): อ่านภาพฉาก (HAZE_U.uScene ตั้งใน FXPass) แล้วเลื่อนพิกเซลตาม noise ที่ไหลขึ้น → อากาศสั่นไหวเหมือนเหนือเปลวไฟ + อมส้มจาง ๆ
 // ring=0 แผ่นหันหากล้อง (uv กลางแผ่น = ตัว) • ring=1 ผนังทรงกระบอก (uv.y 0 ฐาน → 1 ยอด) • ใช้ได้เฉพาะตอนเปิด soft (กราฟิกกลาง/สูง) — ปิดอยู่ = ซ่อน

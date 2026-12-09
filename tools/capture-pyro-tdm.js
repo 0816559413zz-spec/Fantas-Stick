@@ -1,8 +1,8 @@
-// Pyro capture (headless, notes/pyro-tdm.md • mid-range kit user 2026-12-09): single fireball (left click), fire breath (right click) in
-// all 3 looks (PYV.waveLook 1/2/3) + amplified burning, Searing Lance, Fire Dash trail, Ignition Snap. Run: python tools/serve.py 8765, then
+// Pyro capture (headless, notes/pyro-tdm.md • mid-range kit user 2026-12-09): single fireball (left click), fire breath (right click,
+// red brush-ribbon fan) + amplified burning, Searing Lance, Fire Dash trail, Ignition Snap. Run: python tools/serve.py 8765, then
 //   node tools/headless.js --game --url "index.html?nosw&part=14" --js tools/capture-pyro-tdm.js --timeout 400 --quiet
-//   (breath one look per run, big image payloads stall: part=2&lk=1, part=2&lk=2, part=2&lk=3)
-//   python tools/pack-motion-gif.py pspark pwave1 pwave2 pwave3 plance pfdash psnap --fps 20
+//   (big image payloads stall: run part=2 on its own)
+//   python tools/pack-motion-gif.py pspark pwave plance pfdash psnap --fps 20
 WD.SHR.on=false;
 const P=WD.PATHS.findIndex(x=>x.id==='pyro');await HL.solo({kit:String(P)});HL.step(30);const G=WD.G,me=HL.me(),I=WD.INPUT;if(G.tr)G.tr.god=0;
 me.kitIds=['kindle','searinglance','firedash','ignitionsnap'];
@@ -28,13 +28,13 @@ for(let k=0;k<4;k++){I.fire=1;HL.step(2);shot();I.fire=0;for(let i=0;i<9;i++){HL
 for(let i=0;i<8;i++){HL.step(2);shot();}
 res.spark={burn:burns(),hp:Math.round(f0.hp)};
 }
-// 2) fire breath: foes at 4 / 8 / 11 m in front, one right click per look (1 rolling fire, 2 rolling + ribbons, 3 ribbons), watch the amplified burning
+// 2) fire breath: foes at 4 / 8 / 11 m in front, one right click, watch the amplified burning
 if(on(2)){
-const PV=WD.PATHS[P].v,lk0=PV.waveLook;camK=1.5;res.wave=[];
-for(const lk of (new URLSearchParams(location.search).get('lk')||'123').split('').map(Number)){tag='pwave'+lk;PV.waveLook=lk;reset();for(const [i,f] of foes.entries()){const d=[80,160,220][i],l=[0,-50,40][i];f.x=me.x+c*d+(-s)*l;f.y=me.y+s*d+c*l;}HL.step(6);aimAt(me.x+c*200,me.y+s*200,(me.z||0)+1.2);
+camK=1.5;
+{tag='pwave';reset();for(const [i,f] of foes.entries()){const d=[80,160,220][i],l=[0,-50,40][i];f.x=me.x+c*d+(-s)*l;f.y=me.y+s*d+c*l;}HL.step(6);aimAt(me.x+c*200,me.y+s*200,(me.z||0)+1.2);
 for(let i=0;i<4;i++){HL.step(2);shot();}I.sh=1;HL.step(2);shot();I.sh=0;for(let i=0;i<40;i++){HL.step(2);shot();}for(let i=0;i<10;i++){HL.step(4);shot();}
-res.wave.push({lk,burn:burns(),hp:foes.map(f=>Math.round(f.hp)).join('/')});}
-PV.waveLook=lk0;camK=1;
+res.wave={burn:burns(),hp:foes.map(f=>Math.round(f.hp)).join('/'),cd:+(me.pfCd||0).toFixed(1)};}
+camK=1;
 }
 // 4) Searing Lance: 3 foes in a line at 5 / 10 / 15 m (middle one already burning)
 if(on(4)){

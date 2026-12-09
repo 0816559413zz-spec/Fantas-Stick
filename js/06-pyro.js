@@ -1,9 +1,9 @@
 // ---------- สายไฟ: ยิงปกติ 2 โหมด / พุ่งชาร์จ (ไม่มีโล่) ----------
 // ตัวเลขทั้งหมดของสายไฟอยู่ใน PYV (ยิงปกติ/พุ่ง) และ v:{...} ของแต่ละสกิล — ปรับได้ในเครื่องมือ tune.html / F8 (js/73-tune.js)
-const PYV=PATHS[0].v={sparkDmg:8,sparkCd:0.3,sparkN:2,waveR:240,waveA:0.785,waveT:0.3,waveDmg:10,waveCd:2,ampT:3,ampX:2,waveLook:1,chargeT:1.6,ballDmg:20,ballCd:0.5,
+const PYV=PATHS[0].v={sparkDmg:8,sparkCd:0.3,sparkN:2,waveR:240,waveA:0.785,waveT:0.3,waveDmg:10,waveCd:2,ampT:3,ampX:2,chargeT:1.6,ballDmg:20,ballCd:0.5,
   dashT:4,dashD0:150,dashD1:950,dashSp:2000,dashCd:3,pathT:3,pathW:15,pathDps:8};
 PATHS[0].vn={sparkDmg:'ลูกไฟ • ดาเมจ',sparkN:'ลูกไฟ • โดนกี่ลูกได้ Burning',sparkCd:'ลูกไฟ • เว้นยิง (วิ)',
-  waveR:'พ่นไฟ • ระยะ',waveA:'พ่นไฟ • ครึ่งมุมพัด (rad)',waveT:'พ่นไฟ • ไฟวิ่งถึงปลาย (วิ)',waveDmg:'พ่นไฟ • ดาเมจ',waveCd:'พ่นไฟ • คูลดาวน์ (วิ, ใช้เมื่อปิด Dash กลาง)',ampT:'ไฟแรง • นาน (วิ)',ampX:'ไฟแรง • เผาแรง (เท่า)',waveLook:'พ่นไฟ • หน้าตาไฟ (1 ไฟม้วน / 2 ไฟม้วน+ริบบิ้น / 3 ริบบิ้น)',
+  waveR:'พ่นไฟ • ระยะ',waveA:'พ่นไฟ • ครึ่งมุมพัด (rad)',waveT:'พ่นไฟ • ไฟวิ่งถึงปลาย (วิ)',waveDmg:'พ่นไฟ • ดาเมจ',waveCd:'พ่นไฟ • คูลดาวน์ (วิ, ใช้เมื่อปิด Dash กลาง)',ampT:'ไฟแรง • นาน (วิ)',ampX:'ไฟแรง • เผาแรง (เท่า)',
   chargeT:'ลูกไฟชาร์จ • เวลาชาร์จ (วิ)',ballDmg:'ลูกไฟชาร์จ • ดาเมจ',ballCd:'ลูกไฟชาร์จ • เว้นยิง (วิ)',
   dashT:'พุ่ง • ชาร์จนานสุด (วิ)',dashD0:'พุ่ง • ระยะต่ำสุด',dashD1:'พุ่ง • ระยะเพิ่มเมื่อชาร์จเต็ม',dashSp:'พุ่ง • ความเร็ว',dashCd:'พุ่ง • คูลดาวน์ (วิ)',pathT:'ทางไฟ • อยู่นาน (วิ)',pathW:'ทางไฟ • ความกว้าง',pathDps:'ทางไฟ • ดาเมจ/วิ'};
 SPELLS.pyroball={id:'pyroball',hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');addBurn(t,1,pr.owner);}};
@@ -50,7 +50,7 @@ function pyroWaveCd(){return typeof DASH2!=='undefined'&&DASH2.on?DASH2.cd:PYV.w
 // fire breath: starts at once (no charge); the fire front runs out to waveR in waveT s (G.pwaves, ticked in updateFirePaths)
 function pyroWave(p){const V=PYV,z=p.z||0,a=p.ang;p.pfCd=pyroWaveCd();
   (G.pwaves||(G.pwaves=[])).push({owner:p.id,team:p.team,x:p.x,y:p.y,z,a,t:0,hit:new Set()});
-  emit({k:'efx',z:'pfan',x:Math.round(p.x),y:Math.round(p.y),h:Math.round(z*10)/10,a:Math.round(a*100)/100,r:V.waveR,w:V.waveA,t:V.waveT,lk:V.waveLook|0,id:p.id});}
+  emit({k:'efx',z:'pfan',x:Math.round(p.x),y:Math.round(p.y),h:Math.round(z*10)/10,a:Math.round(a*100)/100,r:V.waveR,w:V.waveA,t:V.waveT,id:p.id});}
 function pyroWaveTick(dt){if(!G.pwaves||!G.pwaves.length)return;const V=PYV;
   for(const w of G.pwaves){w.t+=dt;const R=Math.min(1,w.t/V.waveT)*V.waveR,p=G.players[w.owner];if(!p)continue;
     for(const t of foesIn(w.team,w.x,w.y,R,w.z+3.5,w.z-2)){if(w.hit.has(t)||t.dead||t.alive===false||t.downed||t.gh)continue;
