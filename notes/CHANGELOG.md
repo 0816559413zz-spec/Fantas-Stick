@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — Frost: the normal 3rd swing holds its charge a bit longer so you can see it.
 - 2026-12-10 (test branch) — Frost guard gauge: phases shown by black lines cutting the bar.
 - 2026-12-10 (test branch) — Frost guard gauge: slim curved bar right of the crosshair, with 3 small diamonds for the phases.
 - 2026-12-10 (test branch) — Frost guard gauge moved above the crosshair, thinner, black phase dividers.
