@@ -345,7 +345,7 @@ const readyHeadTurn=new THREE.Quaternion(),readyHeadParent=new THREE.Quaternion(
 // Small per-frame changes pass almost straight through (stiff), big jumps (a pose ending, a skill snapping in/out) blend over
 // ~0.1-0.2 s. Next frame poseSmoothBegin puts back the exact target each system wrote, so lerp-from-current code and
 // equality checks (ready head, elbows, arms-free) behave exactly as before. Ragdoll / no file model = off.
-const PSM={kArm:0,kq:[70,11],kp:[60,12],big:.55,bigP:.25,ky:[60,14],bigY:1};
+const PSM={snap:400,kArm:0,kq:[70,11],kp:[60,12],big:.55,bigP:.25,ky:[60,14],bigY:1};
 function poseSmoothBegin(o){const S=o.psm;if(!S)return;
   if(S.yaw!=null&&o.g.rotation.y===S.yaw)o.g.rotation.y=S.yawT;   // facing: hand back last frame's target too
   for(const e of S.l){const n=e.n;if(n.quaternion.equals(e.d))n.quaternion.copy(e.t);if(e.pos&&n.position.equals(e.dp))n.position.copy(e.tp);}}
@@ -359,10 +359,10 @@ function poseSmoothEnd(o,dt){const m=o.fileModel,t=performance.now();
     if(S.yaw==null||o.d2s||o.djs||Math.abs(dy)<.02)S.yaw=y;else{const u=clamp(Math.abs(dy)/PSM.bigY,0,1),k=lerp(PSM.ky[0],PSM.ky[1],u*u*(3-2*u));S.yaw+=dy*(1-Math.exp(-k*d));o.g.rotation.y=S.yaw;}}
   const cast=o.cpT>0&&!o.caN;   // casting: the arms reach the aim fast (user 2026-12-07: shots left while the arm still pointed out to the side)
   for(const e of S.l){const n=e.n;e.t.copy(n.quaternion);
-    const ang=e.d.angleTo(e.t),u=clamp(ang/PSM.big,0,1),k=Math.max(lerp(PSM.kq[0],PSM.kq[1],u*u*(3-2*u)),cast&&e.arm?PSM.kArm:0);
+    const ang=e.d.angleTo(e.t),u=clamp(ang/PSM.big,0,1),k=o.psmSnap?PSM.snap:Math.max(lerp(PSM.kq[0],PSM.kq[1],u*u*(3-2*u)),cast&&e.arm?PSM.kArm:0);
     e.d.slerp(e.t,1-Math.exp(-k*d));n.quaternion.copy(e.d);
     if(e.pos){e.tp.copy(n.position);const dist=e.dp.distanceTo(e.tp),v=clamp(dist/PSM.bigP,0,1),kp=lerp(PSM.kp[0],PSM.kp[1],v*v*(3-2*v));
-      e.dp.lerp(e.tp,1-Math.exp(-kp*d));n.position.copy(e.dp);}}}
+      e.dp.lerp(e.tp,1-Math.exp(-(o.psmSnap?PSM.snap:kp)*d));n.position.copy(e.dp);}}}
 function readyHeadPose(o,weight,isMe,whip){
   if(!o.readyHeadRest||!weight)return;
   const head=o.lgHead??(o.lgHead=o.fileModel.getObjectByName('head'));
