@@ -44,10 +44,8 @@ SGPH:197 SGTR:197 SGLT:197 SG_SPR:198 sgFD:200 _sgAreaC:201 sgArea:202 _sgAreaT:
 ## js/02-room-greathall.js (105) — 
 
 
-## js/03-spells-core.js (286) — ระบบคาถาใหม่: สาย (path) × คาถา (spell) + สถานะ (status effects)
-SHIELD_OFF:2 REGEN:4 FROST_GUARD:7 FROST_SWAP_T:9 shieldAllowed:10
-§16 ไอคอนคาถา: จาก game-icons.net (CC BY 3.0, เครดิตใน "คู่มือ" และ icons…
-ICONS:18 ICOALIAS:19 hasIco:20 ICOBASE:22 icoURL:23 ICO:24 icoTint:25 icoHTML:34 PATHS:35 SPELL_LIST:44 SPELLS:44 defSpell:45 SLOTK:46 BRMAP:46 KITP:47 parseKit:48 cardOk:71 cardFor:72 hasPath:74 cardList:75 arcKit:77 cleanKit:78 setKit:79 pathReset:83
+## js/03-spells-core.js (286) — 
+SHIELD_OFF:2 REGEN:4 FROST_GUARD:7 FROST_SWAP_T:9 shieldAllowed:10 ICONS:18 ICOALIAS:19 hasIco:20 ICOBASE:22 icoURL:23 ICO:24 icoTint:25 icoHTML:34 PATHS:35 SPELL_LIST:44 SPELLS:44 defSpell:45 SLOTK:46 BRMAP:46 KITP:47 parseKit:48 cardOk:71 cardFor:72 hasPath:74 cardList:75 arcKit:77 cleanKit:78 setKit:79 pathReset:83
 §85 สถานะ (ใช้ได้ทั้งผู้เล่นและศัตรู)
 isBig:86 ccScale:88 ccTouch:89 addStun:90 addRoot:91 addFreeze:92 addSlow:97 addChill:98 ignite:103 FX_SHOCK_CYAN:111 FX_ONFIRE:111 shock:112 knock:117 addWard:118 addFrostSlow:120 frostSlow:121 moveMul:128 BRN:131 BRN_MAX:131 addBurn:132 addOnFire:134 addXBurn:135 addPoison:136 addSil:137 addFear:138 addBlind:139 addMark:140 healT:142 tickStatus:147 clearStatus:170 fxMask:171
 §173 วัตถุในสนามที่คาถาสร้าง: โซน / ฟ้าผ่าหน่วงเวลา / กำแพง / ช่องร่ายต่อเ…
@@ -63,15 +61,10 @@ FROSTV:3 FROST_SWING3_HIT:9 frostContactTime:11 frostShieldPitch:12 frostBoom:17
 ## js/05-terrain.js (45) — พื้นสูงต่ำ (แผนที่จากไฟล์ Blender — กติกาฝั่งคนปั้นใน guides/MAP-DESI…
 TERR:5 TSTEP:6 TSLOPE:6 terrT:7 floorAt:12 terrSolid:14 terrMove:21 updateGlaciers:30
 
-## js/06-pyro.js (340) — สายไฟ: ร่างปกติ (ระยะกลาง) / ร่างหมัดไฟ (ระยะใกล้, Flame Fist)
-§1 สายไฟ: ร่างปกติ (ระยะกลาง) / ร่างหมัดไฟ (ระยะใกล้, Flame Fist) • ไม่ม…
+## js/06-pyro.js (340) — สายไฟ: ร่างปกติ (ระยะกลาง) / ร่างหมัดไฟ (ระยะใกล้, Flame Fist) • ไม่ม…
 PYV:3 pyroBigBoom:11 pyroBall:17
 §18 Pyro two forms (user 2026-12-09 round 2, notes/pyro-tdm.md "Two forms…
-SPKA:27 sparkPick:28 sparkHome:42 pyroSpark:46 pyroTdmReset:47 pyroBasic:48 PHEAT:68 PHEAT_ON:69 pyroHeatLv:70 pyroHeatGain:71 pyroHeatTick:72 pyroHeatDmg:73 pyroHeatSpd:74 pyroDash:77 pyroPathEnd:97 updateFirePaths:102
-§123 Kindle volley (user 2026-11-14): one click = 3 fireballs. The big mid…
-pyroKindlePunch:128 pyroKindleVolley:130 pyroKindleCurve:133 KINDLE:135 DRAGONF:137 dragonfallDiveT:146 dragonfallDive:147 dragonfallTick:148 dragonfallBoom:164 LANCE:173 pyroLance:175 pyroLanceTick:183
-§194 Flame Fist (user 2026-12-09 round 2, notes/pyro-tdm.md "Two forms"): …
-FISTF:203 pyroFistReset:213 pyroFistEnd:214 pyroFistTick:218 pyroFistBasic:228 pyroFistFoe:233 pyroFistPunch:234 pyroFistSlam:240 pyroFistDash:245 pyroFistDashTick:249 pyroFistDashHit:255 RINGE:267 BLAZEF:274 SNAP:276 COLOS:283 pyroNova:286 pyroSnap:291 colossusTick:304 updateERings:323
+SPKA:27 sparkPick:28 sparkHome:42 pyroSpark:46 pyroTdmReset:47 pyroBasic:48 PHEAT:68 PHEAT_ON:69 pyroHeatLv:70 pyroHeatGain:71 pyroHeatTick:72 pyroHeatDmg:73 pyroHeatSpd:74 pyroDash:77 pyroPathEnd:97 updateFirePaths:102 pyroKindlePunch:128 pyroKindleVolley:130 pyroKindleCurve:133 KINDLE:135 DRAGONF:137 dragonfallDiveT:146 dragonfallDive:147 dragonfallTick:148 dragonfallBoom:164 LANCE:173 pyroLance:175 pyroLanceTick:183 FISTF:203 pyroFistReset:213 pyroFistEnd:214 pyroFistTick:218 pyroFistBasic:228 pyroFistFoe:233 pyroFistPunch:234 pyroFistSlam:240 pyroFistDash:245 pyroFistDashTick:249 pyroFistDashHit:255 RINGE:267 BLAZEF:274 SNAP:276 COLOS:283 pyroNova:286 pyroSnap:291 colossusTick:304 updateERings:323
 
 ## js/07-frost-spells.js (64) — 
 FROSTF:4 GREND:6 frostGlacier:11 FWALL:21 fwallTick:27 fwallH:30 fwallR:32 fwallPt:33 fwallLen:34 fwallBuild:35 PERMA:45 CRYO:48 FAURA:55 MIRROR:57 mirrorStart:60
@@ -188,7 +181,7 @@ castSlot:160 castUlt:179
 ## js/09-storm-flash.js (28) — 
 TFLASH:8 tfTime:13 tfSlamAt:13 tfStart:14 tfTick:19
 
-## js/09-storm-orb.js (179) — Storm — Orb kit (user design 2026-12-05, designs/storm-orb-kit.md; Update 2 there overrid…
+## js/09-storm-orb.js (179) — 
 SORB_ON:8 SOV:9 SO_R:18 SO_R1:18 soState:19 soHeld:20 soOut:21 soShoulder:22 soAimH:23 soAimPt:24 soSegFoes:28 soBurst:33 soFly:35 soAim3:40 soHome:41
 §44 per tick (from stormTick, js/08)
 stormOrbTick:45
@@ -265,10 +258,10 @@ windUltCast:505 windUltTick:508 windUltSweep:533 windFloatZ:541 windShieldPitch:
 §552 สกิล (ผู้ใช้ 2026-11-08: รีดีไซน์ทั้งชุด — id เดิมไว้ให้ชุดสกิล/tune/…
 W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 
-## js/10-net.js (211) — เครือข่าย (PeerJS / WebRTC)
+## js/10-net.js (211) — 
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
-## js/11-host.js (588) — ฝั่งโฮสต์: สถานะเกมทั้งหมดคำนวณที่นี่ (server-authoritative)
+## js/11-host.js (588) — 
 G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 freshStats:11 newPlayer:18 djOk:22 emptyInput:23 frameOk:25 addPlayer:26 initHostLobby:35 lobbyMsg:42 lobbyTeam:44 broadcastLobby:45 INPN:47 hostOnData:48 hostDrop:81 hostRemove:90 validate:106 hostMapNext:122 hostStart:133 PSTAMP:160 matchReset:162 hostToLobby:163 MIDJOIN:170 modeCap:171 midJoin:172 CHATT:188 chatRelay:189 emoHost:197 resetBody:199 fmap:206 spawnPts:207 teamPts:209 spSpread:211 placeAll:212 respawn:224
 §243 ลูปหลักฝั่งโฮสต์
 hostTick:244 angDiff:261 cH:263 vR:264 updatePlayer:266 hitProp:519 damagePropsIn:526 nearUseProp:527 useProp:528
@@ -325,8 +318,7 @@ NAV_MAPS:14 NAV_EYE:14 NAV:15 navOn:17 navSig:18 navEnsure:27 navBuild:33 navCel
 ## js/15-botplay.js (319) — 
 BOT_RANGE:7 botMem:10 botWallBehind:12 _bspd:22 botSave:24 botFireCanNova:25 botFireCanSnap:29 botWant:42 botLightSupport:92 botClassPlanFor:116 botClassAim:117 botClassGround:122 botClassTarget:123 botClassLane:129 botClassPlan:132 botWindPlan:148 botNaturePlan:223 botCombo:293
 
-## js/15-modes.js (441) — โหมดพิเศษ: ควิดดิช / แข่งไม้กวาด / แบทเทิลรอยัล / หาลอร์ดโวลเดอมอร์ / ห้องฝึก
-§4 ส่งข้อความลับถึงผู้เล่นคนเดียว (เช่น บทบาทในโหมดหาลอร์ดโวลเดอมอร์)
+## js/15-modes.js (441) — 
 sendPriv:5 TASKF:9 taskPts:10 raceRings:11 modeInit:17 spawnDummy:66 trainTick:71 TR_KEYS:90 trTeams:92 trCmd:106 hostEndTraining:139
 §141 ควิดดิช
 quidThrow:142 quidDrop:148 quidArea:154 quidTick:155 snitchTick:191
@@ -350,7 +342,7 @@ sgLootR:149 sgHasLoot:150 sgLootGo:151 sgLootEnd:159 sgItemsTick:164 sgEnd:176 s
 §207 team plan (user 2026-11-22: don't trickle in one by one)
 SGT:210 sgTeamPlan:211 sgBotMode:232 sgBreachAim:246 sgBotGoal:253 sgBotIn:272 sgBotLoot:281 sgUnstick:293 sgBotThink:306
 
-## js/16-voice.js (89) — ไมค์ (WebRTC audio แบบ mesh: ทุกคนโทรหากันตรงๆ)
+## js/16-voice.js (89) — 
 VOICE:4 rosterIds:5 toggleMic:6 voiceSync:20 teamOn:37 teamOf:38 applyVoiceGates:39 VAC:49 onIncomingCall:50 voiceLevels:62 speakingIds:70 updateVoiceUI:76
 
 ## js/17-input.js (66) — 
@@ -528,18 +520,18 @@ stageMenuFx:135 _sv:146
 §147 ฉากประจำบ้าน (โผล่ตอนเลือกบ้านในหน้าสร้างตัวละคร)
 CRESTTEX:148 crestTex:149 crestBanner:157 buildHouseEnvs:165 TONE0:213 _tc:214 stageTone:215 stageScreen:228 renderStage:229 drawStageLabels:290
 
-## js/33-pyro-view.js (419) — ภาพของสายไฟ (pyroFX: ชาร์จ/พุ่ง/ดีดนิ้ว/กลายร่าง/Dragonfall/Colossus)…
+## js/33-pyro-view.js (445) — ภาพของสายไฟ (pyroFX: ชาร์จ/พุ่ง/ดีดนิ้ว/กลายร่าง/Dragonfall/Colossus)…
 §2 sync ตัวละคร/ศัตรู/ลูกเวท กับ snapshot
 localVel:3
 §11 ภาพของสายไฟ: ชาร์จลูกไฟ / ย่อตัวชาร์จพุ่ง / วงเวทพ่นไฟ / ดีดนิ้ว / กล…
-_pw:12 pyHandBall:13 pyChargePos:14 simOf:15 makeColossus:16 makeMagicCircle:69 _fsGeo:79 fireShieldFX:81 KINDLE_AIM:106 pyroFX:107 NOVAD:336 _novaGeo:336 novaDome:337 updateNovaDomes:342 frostMlCast:346 pyroNovaCharge:366 pyFire:382 pyTip:383 BLZV:386 blzOutlineMat:387 blzOutline:389 blazeLinks:394 blazeVignette:403 _kdS:410 _kdH:410 _kdD:410 _kdQ:410 _kdP:410 _kdW:410 kindleAimLate:411
+_pw:12 pyHandBall:13 pyChargePos:14 simOf:15 makeColossus:16 makeMagicCircle:69 _fsGeo:79 fireShieldFX:81 pyFistWand:107 PFAIM:111 pyFistAimMake:112 pyFistAim:118 pyFistAimHide:129 KINDLE_AIM:130 pyroFX:131 NOVAD:362 _novaGeo:362 novaDome:363 updateNovaDomes:368 frostMlCast:372 pyroNovaCharge:392 pyFire:408 pyTip:409 BLZV:412 blzOutlineMat:413 blzOutline:415 blazeLinks:420 blazeVignette:429 _kdS:436 _kdH:436 _kdD:436 _kdQ:436 _kdP:436 _kdW:436 kindleAimLate:437
 
-## js/34-frost-view.js (443) — 
+## js/34-frost-view.js (444) — 
 frGuardMat:2
 §9 ภาพของสายน้ำแข็ง: ดาบ/ขวานน้ำแข็งที่ปลายไม้ ท่าฟัน โล่อัศวิน ไถล แช่แ…
 iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
-makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 FW12:146 FW3R:147 FW3:148 _io3:150 fwSwing:151 FWL_N:172 fwLink:173 fwMat:176 SLIDE_POSE:179 SLIDE_LEAN:179 _slQ:181 frostSlideHead:182 _slAx:188 frostWandLink:189 frostFX:197 frostChopImpact:434
+makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 FW12:146 FW3R:147 FW3:148 _io3:150 fwSwing:151 FWL_N:172 fwLink:173 fwMat:176 SLIDE_POSE:179 SLIDE_LEAN:179 _slQ:181 frostSlideHead:182 _slAx:189 frostWandLink:190 frostFX:198 frostChopImpact:435
 
 ## js/35-sync.js (1555) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
@@ -564,10 +556,10 @@ ROLE:4 KC:4 roleShowT:4 onPriv:5 MO:10 BREATHS:11 PFTR:11 clearModeObjs:12 ITEMC
 §143 หน้าประชุมโหวต (หาลอร์ดโวลเดอมอร์)
 meetKey:144 myVoted:144 castVote:145 syncMeeting:151
 
-## js/37-render-loop.js (134) — ลูปเรนเดอร์
+## js/37-render-loop.js (135) — ลูปเรนเดอร์
 lastFrame:2 HSTOP:5 hitStop:6 FXSTUDIO:8
 §9 เก็บ shader ที่ compile แล้วไว้ตลอดเกม (ผู้ใช้ 2026-11-02 "เล่นกับบอท…
-PINMAX:13 PINNED:13 KEEPSRC:16 pinPrograms:22 frame:25 _fpsAcc:42 _fpsN:42 _fpsLast:42 render:43 detailCull:90 viewDetailAt:93 renderGame:100
+PINMAX:13 PINNED:13 KEEPSRC:16 pinPrograms:22 frame:25 _fpsAcc:42 _fpsN:42 _fpsLast:42 render:43 detailCull:91 viewDetailAt:94 renderGame:101
 
 ## js/38-hud.js (524) — 
 hudPips:2 hudArc:6 drawReticleTimer:8
@@ -594,7 +586,8 @@ bpOpen:53 bpOn:53 bpKey:53 bpShow:55 bpSync:57 hovEl:127
 §128 หน้าตั้งค่า
 setRow:129 setTog:130 setTab:131 XHC:132 XHN:132 setOpts:133 SET_ICO:135 SET_EN:138 gfxPanel:141 renderSettings:148 drawXhPrev:171 openSettings:172 closeSettings:174 lobbyJoinTeam:198 lobbySquad:203 modeIcon:236 modeTitle:237 renderLobby:238
 
-## js/41-debug.js (228) — 
+## js/41-debug.js (228) — เครื่องมือทดสอบสมดุล (ใช้ผ่านคอนโซล WD.bal / WD.dmgTest เท่านั้น ผู้เล่นปกติไม่เห็น)
+§5 บอทต่อสู้แบบง่ายๆ: เล็งนำเป้า เดินรักษาระยะ+ส่ายไปมา ร่ายคาถาทุกครั้ง…
 botBrain:6 _obsKeep:54 balArena:55 _balStash:58 balIsolate:59 balReset:62 balDuel:68 balTour:84 balTeamReset:99 balTeam:108 balCoop:136 balSpellTest:152
 §175 Service Worker (sw.js): เก็บไฟล์เกมไว้ในเครื่อง เปิดครั้งต่อไปเร็วขึ้…
 SWK:176 swSetup:177
@@ -633,7 +626,7 @@ _wpM:108 fileWeapon:109
 §117 Ice circle (Permafrost): ริบบิ้นแสงวนเป็นก้นหอยบนพื้น + ผลึกลอยหมุนรอ…
 SWIRL_FS:118 ICIRC:122 iceCircle:123 updateIceCircles:134
 
-## js/44-vfx-kit.js (443) — ชุดเครื่องมือ VFX กลาง (ขั้น 2 ของแผนอัปเกรด VFX)
+## js/44-vfx-kit.js (443) — 
 §8 1) หางแสง
 TRMAX:11 TRPTS:11 TRAILS:11 _trL:12 trailLayer:13 trailNew:22 trailPoint:25 trailStop:28 _tv1:29 _tv2:29 _tv3:29 updateTrails:30
 §53 2) สูตรเอฟเฟกต์ = จานสี (ธาตุ) × แม่แบบ (ขนาด/ชนิด)
@@ -898,7 +891,8 @@ skwBurst:259 skwFxStart:263 skwFxTick:268
 §288 เปิด/ปิด
 skwOpen:289 skwClose:299
 
-## js/64-mappick.js (157) — 
+## js/64-mappick.js (157) — หน้าเลือกแผนที่แบบการ์ดกระจกเรียงโค้ง 3D (ผู้ใช้ 2026-10-22, designs/ui-menu.md) • หน้าตา…
+§6 ชื่ออังกฤษ + ภูมิประเทศสั้นๆ (≤40 ตัว) • sky = ช่วงเวลา • h = สีพื้นส…
 MPK_TXT:7 MPK_SKY:19 MPK_I:21 MPK_DICE:31 MPK:36 mpkE:37 mpkC:37 mpkSnd:38 mpkCut:39 mpkName:40 mpkCardHTML:41 mpkBuild:51 mpkUp:89 mpkMeasure:101 mpkIdx:102 mpkStep:103 mpkTo:104 mpkPick:105 mpkOpen:111 mpkClose:127 mpkLoop:131 mpkTick:133
 
 ## js/65-ui3.js (427) — 
@@ -1071,11 +1065,10 @@ PERF:9 perfNetSample:11 perfNetSend:14 perfNetReceive:20 perfNetFrame:25 FRZ:40 
 ## js/72-arena-view.js (146) — 
 ARSV:10 arsReady:11 arsBuild:12 arsHzBuild:63 arsHzView:73 arsAvalView:83 ARSDOT:95 ARSSTR:95 arsStreak:96 arsDot:100 arsGateView:103 arsWindView:116 arsView:128 arsFx:137
 
-## js/72-dash-pose.js (314) — ท่าพุ่ง 3D (ผู้ใช้ 2026-11-05: "บางท่า เช่น Windrift เป็นแบบพุ่งตัว … ตอนนี้ไม่เป็น Anima…
-§10 ช่อง: 0 โน้มตัว(+หน้า) 1 ยกตัว y 2 แขนขวา x(+หลัง) 3 แขนขวา z 4 แขนซ้…
+## js/72-dash-pose.js (314) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 DJS:207 _djQ:210 _djQ2:210 _djV:210 _djAx:210 djTurn:211 djOrient:212 djUnspin:215 djStyle:216 dashPose:253 _zpP:294 zapMix:295 dpApply:304
 
-## js/72-glide-view.js (433) — Views for js/09-glide (user 2026-12-07): Fire Dash + Permafrost flight pose and trails, F…
+## js/72-glide-view.js (433) — 
 GLVW:12 FSWB:15 _fwsV:16 FSW_GEO:17 FSW_GEOB:18 fswGeo:19 fswaveMesh:24 fswaveTick:35 _fwV:45 fswRoll:46 FWB:53 FSLM:58 fwSlamPh:62 fwSlamWeapon:63 fwSlamPose:65 FPI:82 fwPlungeIce:83 fw3ChargeView:104 _fwV3:118 _fwQ2:119 FW3S:122 fw3SmearView:123 FW3W:139 fw3Wind:140 fw3WindTick:145 FWE:151 fwEnhView:152 fwBuffView:174 PF_PITCH:192 GLP:193 _eb:195 _es:195 glideView:197 glPose:223 GLTR_N:251 glTrail:252 FLP:261 flgPose:263 FLEX:286 FLSR:289 flgSpinMesh:290 flgSpinRing:298 flgSwordAura:312 _flQ:320 _flY:320 _flD:320 _flA:320 _flS:320 flgThrownSword:321 FLGS:331 FLGS_K:331 flgEndSlash:332 flgSlashTick:334 FLGR:340 flgSwordLine:341 flgRibbon:344 flgRibbonTick:351 FDLF:358 fdLimbFx:359 flgWeapon:365 FWSL:372 fwsPose:373 FWRUN:382 FWSA:382 FWSA_K:382 fwallFx:383 fwSlashArcTick:389 fwRunTick:396 drawGlHud:404 GL_EV:407 glEfx:408 fswaveFloorMark:426 fswaveFromBlade:431
 
 ## js/72-loco.js (155) — 
@@ -1167,4 +1160,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44801 lines)
+(141 files, 44829 lines)

@@ -64,6 +64,7 @@ function render(dt,now){
   if(SB){for(const p of SB.P)pm[p.id]=p;for(const e of SB.E)em[e.id]=e;}
   const P=SA.P.map(p=>{const q=pm[p.id];if(!q||Math.abs(q.x-p.x)+Math.abs(q.y-p.y)>200)return p;return Object.assign({},p,{x:lerp(q.x,p.x,a),y:lerp(q.y,p.y,a),z:lerp(q.z||0,p.z||0,a),a:lerpAng(q.a,p.a,a)});});   // z ด้วย: เดิมความสูงกระโดดขยับเป็นขั้น 30 ครั้ง/วิ → กล้องสั่นตอนกระโดด (ผู้ใช้ 2026-10-26)
   const E=SA.E.map(e=>{const q=em[e.id];if(!q)return e;return Object.assign({},e,{x:lerp(q.x,e.x,a),y:lerp(q.y,e.y,a)});});
+  PFAIM.P=P;PFAIM.E=E;PFAIM.v=v;if(PFAIM.g&&performance.now()-(PFAIM.t||0)>250)PFAIM.g.visible=false;   // Flame Fist punch marker picks its target from these (js/33 pyFistAim)
   predictMe(P,dt,now);
   const me=P.find(p=>p.id===NET.myId);
   // เริ่มรอบ: หันกล้องตามทิศเกิด เฉพาะตอนถูกย้ายไปจุดเกิดจริง (เริ่มเกม / รอบใหม่ PvP) — ไม่ใช่ทุกเวฟ Co-op (เดิมกล้องหันเองทุกเวฟ เพราะทิศจากเน็ตช้ากว่าเมาส์)

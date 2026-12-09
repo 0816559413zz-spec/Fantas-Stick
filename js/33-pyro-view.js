@@ -103,7 +103,31 @@ function fireShieldFX(o,p,on,dt,detail=true){
   u.outer.rotation.y+=dt*0.5;u.inner.rotation.y-=dt*0.8;u.m1.uniforms.uHeat.value=-0.08+(u.age<0.3?0.2*(1-u.age/0.3):0);
   if(detail&&Math.random()<0.5){const an=rnd(0,6.283);PARTS.push({x:p.x+Math.cos(an)*26,y:p.y+Math.sin(an)*26,h:(o.zs||0)+rnd(1.6,2.6),vx:Math.cos(an)*rnd(5,20),vy:Math.sin(an)*rnd(5,20),vh:rnd(1.5,3),life:0.5,max:0.5,col:'#ffc04a',size:1.3,g:-0.6});}
 }
-const KINDLE_AIM={yaw:-1.38,lx:-1.32,lz:1.2,rx:.6,rz:-.55,l0:-.62,l1:.22,kr:.95,kl:.45,head:1.1,zR:-.5,zL:.22,el:.04,er:.85,lean:-.16,bob:.06};   // user 2026-12-02: more side-on, fire hand reaching far, bent knees/elbow, gentle float sway (tune: WD.KINDLE_AIM)   // Kindle hover aim with the fire hand (tune: WD.KINDLE_AIM)
+// hide / show the wand (group, tip, file-model wand_* meshes on hand_R) for Flame Fist form
+function pyFistWand(o,on){o.pfWH=!on;if(o.wandG)o.wandG.visible=on;if(o.tip)o.tip.visible=on;
+  const h=o.fileModel&&(o.pfHR!==undefined?o.pfHR:(o.pfHR=o.fileModel.getObjectByName('hand_R')||null));if(h)for(const c of h.children)if(/^wand_/.test(c.name))c.visible=on;}
+// Flame Fist punch marker (own player only, user 2026-12-09 "ไม่รู้ต้องต่อยตรงไหน"): a flat fire fan on the floor = punch reach + arc,
+//  brighter when a foe is inside; a ring under the foe the next punch will hit
+const PFAIM={P:[],E:[],v:null,g:null};
+function pyFistAimMake(){const g=new THREE.Group(),V=FISTF.v,R=(V.reach+PR)/20,m=(op,c)=>new THREE.MeshBasicMaterial({color:c||'#ff3c0a',transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});   // normal blend: additive vanished on snow
+  const fan=new THREE.Group(),fill=new THREE.Mesh(new THREE.RingGeometry(0.35,R,28,1,-V.arc,2*V.arc),m(0.16)),edge=new THREE.Mesh(new THREE.RingGeometry(R-0.13,R,28,1,-V.arc,2*V.arc),m(0.7));
+  for(const x of [fill,edge]){x.rotation.x=-Math.PI/2;x.renderOrder=4;fan.add(x);}
+  const ring=new THREE.Mesh(new THREE.RingGeometry(0.42,0.56,32),m(0.85));ring.rotation.x=-Math.PI/2;ring.renderOrder=4;
+  const chev=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.42,4),m(0.95,'#ffb020'));chev.rotation.x=Math.PI;chev.renderOrder=4;
+  g.add(fan,ring,chev);g.userData={fan,fill,edge,ring,chev};scene.add(g);return g;}
+function pyFistAim(p,pz,now){const g=PFAIM.g||(PFAIM.g=pyFistAimMake()),U=g.userData,V=FISTF.v,a=p.a||0,z=p.z||0;g.visible=true;PFAIM.t=performance.now();
+  U.fan.position.set(tx(p.x),pz+0.06,tz(p.y));U.fan.rotation.y=-a;
+  let best=null,bd=1e9,bh=0;const team=PFAIM.v&&teamOn(PFAIM.v);
+  const look=(x,y,h,r)=>{if(Math.abs(h-z)>2.2)return;const dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);
+    if(d>V.reach+r||(d>r&&Math.abs(angDiff(Math.atan2(dy,dx),a))>V.arc))return;if(d<bd){bd=d;best={x,y};bh=h;}};
+  for(const q of PFAIM.P)if(q.id!==p.id&&q.al&&!q.gh&&!q.dn&&!(team&&q.tm===p.tm))look(q.x,q.y,q.z||0,PR);
+  for(const e of PFAIM.E){if(e.dead||(e.tm!=null&&e.tm===p.tm))continue;const o=EM3.get(e.id);look(e.x,e.y,o?(o.hs||0):0,e.r||PR);}
+  const pulse=0.5+0.5*Math.sin(now/90);
+  U.fill.material.opacity=best?0.3+0.1*pulse:0.16;U.edge.material.opacity=best?1:0.7;
+  U.ring.visible=U.chev.visible=!!best;
+  if(best){U.ring.position.set(tx(best.x),bh+0.07,tz(best.y));U.ring.scale.setScalar(1+0.12*pulse);U.chev.position.set(tx(best.x),bh+2.35+0.08*pulse,tz(best.y));}}
+function pyFistAimHide(){if(PFAIM.g)PFAIM.g.visible=false;}
+const KINDLE_AIM={yaw:-1.38,lx:-1.32,lz:1.2,rx:.6,rz:-.55,l0:-.62,l1:.22,kr:.95,kl:.45,head:-1.1,zR:-.5,zL:.22,el:.04,er:.85,lean:-.16,bob:.06};   // user 2026-12-02: more side-on, fire hand reaching far, bent knees/elbow, gentle float sway (tune: WD.KINDLE_AIM)   // Kindle hover aim with the fire hand (tune: WD.KINDLE_AIM)
 function pyroFX(o,p,pz,now,dt){
   const a=p.a||0,ca=Math.cos(a),sa=Math.sin(a);
   o.pyroOn=getKit(p.id).path===0;
@@ -285,6 +309,8 @@ function pyroFX(o,p,pz,now,dt){
   // Flame Fist form (snapshot pff: -1 summoning, >0 = tenths of a second left, js/06): glowing outline (blazeLinks) + both fists burning
   //  (flame cones up off the hands), embers off the body, a warm light that is easy to spot from far (user: "ร่างหมัดเรืองไฟเห็นชัด")
   if((p.pff|0)>0&&o.pyroOn){
+    if(p.id===NET.myId)pyFistAim(p,pz,now);
+    pyFistWand(o,false);   // fists only: the wand goes away in fist form (user 2026-12-09: punches looked like wand hits)
     if(!o.pfF){o.pfF=[0,1].map(()=>{const t=makeFireTail({speed:4.4,heat:0.16});t.rotation.x=Math.PI/2;o.g.add(t);return t;});}
     [o.armL,o.armR].forEach((P,i)=>{const t=o.pfF[i];_ev.set(0,-0.6,0);P.localToWorld(_ev);o.g.worldToLocal(_ev);t.position.copy(_ev);t.visible=true;t.scale.set(0.2,0.2,0.8*(1+0.18*Math.sin(now/65+i*2)));
       _ev.set(0,-0.66,0);P.localToWorld(_ev);const q=simOf(_ev);flame(q.x+rnd(-3,3),q.y+rnd(-3,3),q.h-0.1,{vx:-(o.svx||0)*0.3,vy:-(o.svz||0)*0.3,vh:rnd(1.5,2.8),life:rnd(0.2,0.3),size:rnd(5,7),g:-1.5});
@@ -294,7 +320,7 @@ function pyroFX(o,p,pz,now,dt){
     if(!o.pfGw){o.pfGw=new THREE.Sprite(glowMat('#ff6a1a',0.42));o.pfGw.material.userData.keep=true;o.pfGw.position.y=1.15;o.g.add(o.pfGw);}   // soft body glow (seen from far)
     o.pfGw.visible=true;{const k=1+0.06*Math.sin(now/110);o.pfGw.scale.set(2.1*k,3*k,1);}
     LREQ.push({x:tx(p.x),y:pz+1.3,z:tz(p.y),col:'#ff7a2a',int:2.6,dist:11});}
-  else{if(o.pfF)o.pfF.forEach(t=>t.visible=false);if(o.pfGw)o.pfGw.visible=false;}
+  else{if(o.pfF)o.pfF.forEach(t=>t.visible=false);if(o.pfGw)o.pfGw.visible=false;if(o.pfWH)pyFistWand(o,true);if(p.id===NET.myId)pyFistAimHide();}
   // Inferno Colossus
   // ร่างจากไฟล์เอฟเฟกต์ (สตอรี่บอร์ด #14 แบบ B): bind.json "loop:colossus" เล่นตามตัวตลอดร่าง → ซ่อนเกราะ+หน้าไม้จากโค้ด
   const coN=p.co?fxLoopName('colossus'):null;
