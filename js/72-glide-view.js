@@ -70,12 +70,34 @@ function fw3ChargeView(o,p,k,ff){const W=ff?o.axe:o.sword;if(!W)return;let C=o.f
   if(k>=Z.r&&k<Z.q){C.tip.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1);for(let i=0;i<3;i++){const an=rnd(0,6.283),d=rnd(40,80),dh=rnd(-1.5,1.5);   // motes pulled into the tip
     PARTS.push({x:q.x+Math.cos(an)*d,y:q.y+Math.sin(an)*d,h:q.h+dh,vx:-Math.cos(an)*d*5,vy:-Math.sin(an)*d*5,vh:-dh*5,life:0.2,max:0.2,col:i?'#8ff0ff':'#ffffff',size:rnd(1.6,2.6),g:0,drag:0});}}}
 const _fwQ2=new THREE.Quaternion();
-// Beat-3 release (js/34 frostChopImpact, user 2026-12-09: the impact must read clearly, unlike beats 1-2): a shock ring that flies forward and widens
-const FWSHK=[];
-function fw3Shock(x,y,h,a){const m=new THREE.Mesh(new THREE.RingGeometry(0.7,1,48),new THREE.MeshBasicMaterial({color:hdr('#c8faff',2.2),transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
-  m.position.set(tx(x),GY(x,y)+h,tz(y));m.lookAt(tx(x+Math.cos(a)*100),GY(x,y)+h,tz(y+Math.sin(a)*100));m.scale.setScalar(0.3);scene.add(m);FWSHK.push({m,t:0,a,x0:m.position.x,z0:m.position.z});}
-function fw3ShockTick(dt){for(let i=FWSHK.length-1;i>=0;i--){const S=FWSHK[i];S.t+=dt;const u=S.t/0.3;if(u>=1){scene.remove(S.m);S.m.geometry.dispose();S.m.material.dispose();FWSHK.splice(i,1);continue;}
-  const e=1-Math.pow(1-u,3);S.m.scale.setScalar(0.3+2.4*e);S.m.position.x=S.x0+Math.cos(S.a)*3*e;S.m.position.z=S.z0+Math.sin(S.a)*3*e;S.m.material.opacity=0.9*(1-u);}}
+// Beat-3 chop smear (user 2026-12-09: heavy, anime-style): a thick ribbon swept by the real blade (30% of the blade -> a bit past the tip)
+//  during the chop (FW3.q..FW3.c), white near the edge, teal inside, the older part thinner; held a moment, then fades
+const FW3S={n:24,ext:0.5,life:0.16,mat:null};
+function fw3SmearView(o,k,ff){const W=ff?o.axe:o.sword;if(!W)return;let S=o.fw3S;const Z=FW3,on=k>=Z.q&&k<Z.c+0.02;
+  if(!S){if(!on)return;const n=FW3S.n,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*6),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(n*4),2));
+    const I=[];for(let i=0;i<n-1;i++){const q=i*2;I.push(q,q+1,q+2,q+1,q+3,q+2);}g.setIndex(I);
+    FW3S.mat||=new THREE.ShaderMaterial({uniforms:{uF:{value:1}},transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,blending:THREE.AdditiveBlending,
+      vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+      fragmentShader:'uniform float uF;varying vec2 vU;void main(){float u=vU.x,v=vU.y;float body=smoothstep(0.0,0.35,v)*(1.0-smoothstep(0.96,1.0,v));float edge=smoothstep(0.75,0.92,v)*(1.0-smoothstep(0.97,1.0,v));'+
+        'float a=(body*0.4+edge*0.85)*smoothstep(0.0,0.5,u)*uF;if(a<0.01)discard;vec3 c=mix(vec3(0.25,0.85,0.95),vec3(1.0),edge);gl_FragColor=vec4(c*1.6,a);}'});
+    FW3S.mat.userData.keep=true;const m=new THREE.Mesh(g,FW3S.mat.clone());m.frustumCulled=false;m.renderOrder=6;scene.add(m);S=o.fw3S={m,g,pts:[],age:0};}
+  if(on){if(!S.live){S.live=1;S.pts.length=0;S.age=0;}W.updateWorldMatrix(true,false);const A=_flA.set(0,-0.8,0).applyMatrix4(W.matrixWorld).clone(),B=_flA.set(0,-2.05-FW3S.ext,0).applyMatrix4(W.matrixWorld).clone();if(B.y<A.y+1.3)S.pts.push([A,B]);   /* only the lower part of the arc: no beam into the sky */if(S.pts.length>FW3S.n)S.pts.shift();}
+  else if(S.live){S.age+=1/60;if(S.age>FW3S.life){S.live=0;S.pts.length=0;}}
+  S.m.visible=S.live&&S.pts.length>1;if(!S.m.visible)return;
+  const P=S.g.attributes.position.array,U=S.g.attributes.uv.array,n=FW3S.n,L=S.pts.length;
+  for(let i=0;i<n;i++){const q=S.pts[Math.min(L-1,Math.round(i/(n-1)*(L-1)))],u=i/(n-1);P.set([q[0].x,q[0].y,q[0].z,q[1].x,q[1].y,q[1].z],i*6);U.set([u,0,u,1],i*4);}
+  S.g.attributes.position.needsUpdate=true;S.g.attributes.uv.needsUpdate=true;S.m.material.uniforms.uF.value=on?1:1-S.age/FW3S.life;}
+// Beat-3 release: short air-pressure lines bursting from where the blade stops (down + forward + along the floor) and a kick of snow dust
+const FW3W=[];
+function fw3Wind(x,y,h,a){const n=14,pos=new Float32Array(n*6),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:hdr('#e8fbff',2),transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false}));m.frustumCulled=false;scene.add(m);
+  const X=tx(x),Y=GY(x,y)+h,Z=tz(y),dirs=[];for(let i=0;i<n;i++){const an=a+rnd(-1.3,1.3),up=rnd(-0.15,0.5),c=Math.cos(an),s=Math.sin(an);dirs.push([c,up,s,rnd(0.3,0.9),rnd(1.2,2.6)]);}
+  FW3W.push({m,g,X,Y,Z,dirs,t:0});
+  for(let i=0;i<18;i++){const an=a+rnd(-1.6,1.6),sp=rnd(80,260);PARTS.push({x,y,h:0.15,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0.3,1.6),life:rnd(0.4,0.8),max:0.8,col:'#eef9ff',size:rnd(2.4,4),g:1,drag:3,smoke:true,grow:1.2});}}   // snow dust
+function fw3WindTick(dt){for(let i=FW3W.length-1;i>=0;i--){const W=FW3W[i];W.t+=dt;const u=W.t/0.22;if(u>=1){scene.remove(W.m);W.g.dispose();W.m.material.dispose();FW3W.splice(i,1);continue;}
+  const e=1-Math.pow(1-u,2),P=W.g.attributes.position.array;
+  W.dirs.forEach((d,j)=>{const r0=d[3]+d[4]*e,r1=r0+d[4]*0.55*(1-u);P.set([W.X+d[0]*r0,W.Y+d[1]*r0,W.Z+d[2]*r0,W.X+d[0]*r1,W.Y+d[1]*r1,W.Z+d[2]*r1],j*6);});
+  W.g.attributes.position.needsUpdate=true;W.m.material.opacity=1-u;}}
 // Enhanced next swing (flags 64: Sword Guard charge / Lunge spin, user 2026-12-08): blue-white glow along the blade,
 //  a white glint runs hilt -> tip every FWE.gap s and winks at the tip, flash when it first charges
 const FWE={gap:0.8,run:0.22,y0:-0.15,y1:-2.05};
@@ -312,7 +334,7 @@ function fwSlashArcTick(dt){const V=FWALL.v,K=FWSA_K;for(let i=FWSA.length-1;i>=
     const e=1-Math.pow(1-Math.min(1,S.t/K.draw),3),t0=S.t>K.draw?Math.min(1,(S.t-K.draw)/K.life*1.2):0,P=S.m.geometry.attributes.position.array,U=S.m.geometry.attributes.uv.array,X=tx(S.x),Z=tz(S.y),Y=GY(S.x,S.y)+S.H+K.h;
     for(let j=0;j<=S.n;j++){const u=j/S.n,b=S.a+lerp(V.a0,V.a1,lerp(t0*e,e,u));const c=Math.cos(b),s=Math.sin(b);P.set([X+c*K.ri,Y,Z+s*K.ri,X+c*K.ro,Y-0.25,Z+s*K.ro],j*6);U.set([u,0,u,1],j*4);}
     S.m.geometry.attributes.position.needsUpdate=true;S.m.geometry.attributes.uv.needsUpdate=true;S.m.material.uniforms.uF.value=S.t>K.draw?1-(S.t-K.draw)/K.life:1;}}
-function fwRunTick(dt){fwSlashArcTick(dt);fw3ShockTick(dt);const V=FWALL.v;for(let i=FWRUN.length-1;i>=0;i--){const R=FWRUN[i];R.t+=dt;const s=Math.min(1,R.t/V.rise);
+function fwRunTick(dt){fwSlashArcTick(dt);fw3WindTick(dt);const V=FWALL.v;for(let i=FWRUN.length-1;i>=0;i--){const R=FWRUN[i];R.t+=dt;const s=Math.min(1,R.t/V.rise);
   if(R.t<=V.rise+dt){const q=fwallPt(R.x,R.y,R.a,s),hh=fwallH(s);FX.flashSprite(q.x,q.y,R.H+hh*0.6,'#dff8ff',.12,1.6+hh*0.35,.05,1.2);
     burst(q.x,q.y,'#ffffff',2,160,0.3,2.2,{h:R.H+0.4,vh:[2,4+hh],g:8});burst(q.x,q.y,'#36c8d4',2,140,0.45,2.4,{h:R.H+0.6,vh:[1,3+hh],g:8,sh:4,vr:6,c2:'#1a3fa8'});}
   if(s>=V.peak&&!R.pk){R.pk=1;const q=fwallPt(R.x,R.y,R.a,V.peak);FX.flashSprite(q.x,q.y,R.H+V.hMax*0.6,'#f0fdff',.3,6,.12,1.8);burst(q.x,q.y,'#ffffff',22,380,0.6,3,{h:R.H+V.hMax*0.5,vh:[3,9],g:9,sh:4,vr:6,c2:'#2f7fd0'});FX.flashLight(q.x,q.y,V.hMax*0.6,'#9fe8ff',6,26,0.35);ring(q.x,q.y,'#cdeeff',140,0.4,R.H+0.1);if(nearMe(q.x,q.y,900))shake(0.9);}   // tallest spikes: second, bigger hit (user 2026-12-09)

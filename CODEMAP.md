@@ -508,8 +508,10 @@ PBLOB:75 PCEL:76 FLAME_STYLE:77 PTIME:78 NOISETEX:80 FLAMETEX_V1:86 FLAMETEX_V2:
 §250 เอฟเฟกต์รูปทรง: แฟลช / วงแหวน / โดม / รอยไหม้ / สายฟ้า / แสงชั่วคราว
 SHAPES_Q:251 SHAPES:251 FLASHL:251 LINES:251 LREQ:252 ringGeo:253 ringVGeo:254 arcGeo:255 domeGeo:256 fullGeo:257 discGeo:258 decalTex:259 FX:260 jag:280 SHB:294 _sbM:294 _sbQ:294 _sbE:294 _sbS:294 _sbC:294 SHB_GEO:295 _sbDecalMat:296 shbMat:297 shbMake:308 spawnShape:320 updateShapes:330 _cp:360 updateLights:361
 
-## js/31-camera.js (328) — กล้องมุมหลังไหล่ (แบบ Hogwarts Legacy)
-yaw:2 pitch:2 lastPh:2 locked:2 CAMRS:3 SENS:4 saveSet:5 applySettings:6 camPos:15 camLook:15 overlayOpen:18 showPause:19 hidePause:20 MAPCAM:21 PLACE:23 placeKey:24 PLN:33 PLR:33 placeGeos:34 updatePlaceGhost:42 _aimD:66 rayTerr:68 CAMAIM:74 aimFromCrosshair:75 AIMZ:109 WBY:109 CAM_FRAMES:113 CAM_FRAME:133 CAM_TRACK:133 _camFocus:134 _camAnchor:134 _camWant:134 cameraFrame:135 camRoomK:172 _camOB:185 CAMSELF:186 camObsK:187 combatCam:200 combatCameraImpact:201 combatCameraCharge:205 combatCameraFrame:217 CAMFX:232 _cfx:233 camFxTick:234 updateCamera:239 _tfC:314 _tfL:314 _tfD:314 _tfQ:314 _tfM:314 _tfUp:314 TF_CAMP:315 tfCamBlend:316 menuCamera:324
+## js/31-camera.js (332) — 
+CAMDIP:2 _ssC:2 camDip:3
+§4 กล้องมุมหลังไหล่ (แบบ Hogwarts Legacy)
+yaw:5 pitch:5 lastPh:5 locked:5 CAMRS:6 SENS:7 saveSet:8 applySettings:9 camPos:18 camLook:18 overlayOpen:21 showPause:22 hidePause:23 MAPCAM:24 PLACE:26 placeKey:27 PLN:36 PLR:36 placeGeos:37 updatePlaceGhost:45 _aimD:69 rayTerr:71 CAMAIM:77 aimFromCrosshair:78 AIMZ:112 WBY:112 CAM_FRAMES:116 CAM_FRAME:136 CAM_TRACK:136 _camFocus:137 _camAnchor:137 _camWant:137 cameraFrame:138 camRoomK:175 _camOB:188 CAMSELF:189 camObsK:190 combatCam:203 combatCameraImpact:204 combatCameraCharge:208 combatCameraFrame:220 CAMFX:235 _cfx:236 camFxTick:237 updateCamera:242 _tfC:318 _tfL:318 _tfD:318 _tfQ:318 _tfM:318 _tfUp:318 TF_CAMP:319 tfCamBlend:320 menuCamera:328
 
 ## js/32-stage.js (319) — เวทีเมนู/ล็อบบี้: ห้องโถงมืด แท่นวงเวททอง เทียนลอย (ฉากแยกจากแผนที่)
 stage:2 STAGE:5 STAGE_Y:6 stageSpots:58 stageChar:74 POSES:81 stageIdle:87
@@ -1060,8 +1062,8 @@ ARSV:10 arsReady:11 arsBuild:12 arsHzBuild:63 arsHzView:73 arsAvalView:83 ARSDOT
 ## js/72-dash-pose.js (314) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 DJS:207 _djQ:210 _djQ2:210 _djV:210 _djAx:210 djTurn:211 djOrient:212 djUnspin:215 djStyle:216 dashPose:253 _zpP:294 zapMix:295 dpApply:304
 
-## js/72-glide-view.js (352) — 
-GLVW:12 FSWB:15 _fwsV:16 FSW_GEO:17 FSW_GEOB:18 fswGeo:19 fswaveMesh:24 fswaveTick:35 _fwV:45 fswRoll:46 FWB:53 fw3ChargeView:57 _fwQ2:72 FWSHK:74 fw3Shock:75 fw3ShockTick:77 FWE:81 fwEnhView:82 fwBuffView:96 PF_PITCH:114 GLP:115 _eb:117 _es:117 glideView:119 glPose:144 GLTR_N:172 glTrail:173 FLP:182 flgPose:184 FLEX:207 FLSR:210 flgSpinMesh:211 flgSpinRing:219 flgSwordAura:231 _flQ:239 _flY:239 _flD:239 _flA:239 _flS:239 flgThrownSword:240 FLGS:250 FLGS_K:250 flgEndSlash:251 flgSlashTick:253 FLGR:259 flgSwordLine:260 flgRibbon:263 flgRibbonTick:270 FDLF:277 fdLimbFx:278 flgWeapon:284 FWSL:291 fwsPose:292 FWRUN:301 FWSA:301 FWSA_K:301 fwallFx:302 fwSlashArcTick:308 fwRunTick:315 drawGlHud:323 GL_EV:326 glEfx:327 fswaveFloorMark:345 fswaveFromBlade:350
+## js/72-glide-view.js (374) — 
+GLVW:12 FSWB:15 _fwsV:16 FSW_GEO:17 FSW_GEOB:18 fswGeo:19 fswaveMesh:24 fswaveTick:35 _fwV:45 fswRoll:46 FWB:53 fw3ChargeView:57 _fwQ2:72 FW3S:75 fw3SmearView:76 FW3W:91 fw3Wind:92 fw3WindTick:97 FWE:103 fwEnhView:104 fwBuffView:118 PF_PITCH:136 GLP:137 _eb:139 _es:139 glideView:141 glPose:166 GLTR_N:194 glTrail:195 FLP:204 flgPose:206 FLEX:229 FLSR:232 flgSpinMesh:233 flgSpinRing:241 flgSwordAura:253 _flQ:261 _flY:261 _flD:261 _flA:261 _flS:261 flgThrownSword:262 FLGS:272 FLGS_K:272 flgEndSlash:273 flgSlashTick:275 FLGR:281 flgSwordLine:282 flgRibbon:285 flgRibbonTick:292 FDLF:299 fdLimbFx:300 flgWeapon:306 FWSL:313 fwsPose:314 FWRUN:323 FWSA:323 FWSA_K:323 fwallFx:324 fwSlashArcTick:330 fwRunTick:337 drawGlHud:345 GL_EV:348 glEfx:349 fswaveFloorMark:367 fswaveFromBlade:372
 
 ## js/72-loco.js (155) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
@@ -1152,4 +1154,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44431 lines)
+(141 files, 44457 lines)

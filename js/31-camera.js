@@ -1,3 +1,6 @@
+// Camera dip (user 2026-12-09, Frost beat 3: the camera jolts down with a heavy chop, then eases back) • a = metres, d = seconds
+const CAMDIP={t0:-1e9,a:0,d:0.3},_ssC=u=>{u=Math.min(1,Math.max(0,u));return u*u*(3-2*u);};let camDipLook=0;
+function camDip(a,d){if(!SET.shake)return;CAMDIP.t0=performance.now();CAMDIP.a=a;CAMDIP.d=d||0.3;}
 // ---------- กล้องมุมหลังไหล่ (แบบ Hogwarts Legacy) ----------
 let yaw=0,pitch=0.3,lastPh='',locked=false;
 const CAMRS={has:false,x:0,y:0};   // ตำแหน่งตัวเราเฟรมก่อน (ดูว่าเริ่มรอบแล้วถูกย้ายจุดเกิดไหม)
@@ -301,8 +304,9 @@ function updateCamera(me,dt){
     camPos.x+=dx;camPos.z+=dz;camPos.y-=CAMFX.dip*(LOCO.cam.dip||0)+(CAMFX.pull==='drop'?CAMFX.pullDrop*_cfx.pull:0);
   }
   cam.position.copy(camPos);
+  {const u=(performance.now()-CAMDIP.t0)/1000/CAMDIP.d;if(u>=0&&u<1){const k=u<0.2?_ssC(u/0.2):1-_ssC((u-0.2)/0.8);cam.position.y-=CAMDIP.a*k;camDipLook=CAMDIP.a*k*0.6;}else camDipLook=0;}   // camera dip (camDip)
   if(shakeA>0)cam.position.add(new THREE.Vector3(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(shakeA*0.02));
-  camLook.set(focus.x+fx*8*cp,focus.y+gyo-8*sp+1.2*sp,focus.z+fz*8*cp);
+  camLook.set(focus.x+fx*8*cp,focus.y+gyo-8*sp+1.2*sp-camDipLook,focus.z+fz*8*cp);
   cam.lookAt(camLook);
   if(CAMFX.on&&CAMFX.roll&&LOCO.cam.roll)cam.rotateZ(LOCO.cam.roll*CAMFX.roll);   // small tilt with the run lean
   if(TF_CAM.w>0)tfCamBlend(cam,TF_CAM.w);   // Storm ult Thunder Flash: lift to watch the rise + slam (js/20)
