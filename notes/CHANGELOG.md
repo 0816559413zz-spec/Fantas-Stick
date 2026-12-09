@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — Earth Boulder Shove: much bigger rock that floats in front of the hand, stronger wind-up and push animation.
 - 2026-12-09 (test branch) — Frost: sword waves from the 1st and 2nd swings are now a clear flat line flying straight ahead; the 3rd swing charges longer then chops very fast; Frost Lunge spins over 10 m (cooldown 12 s) and its spin circle vanishes as soon as the spin ends; Permafrost is slower (1.6x) with a 16 s cooldown.
 - 2026-12-10 (test branch) — Earth: 12 rocks in the ring and a 3 s reload; Rock Ride faster (1.9x); Terra Isle rises much higher (14 m), sinks back down when nobody stands on it, has a small health bar and a sharper rock look; Boulder Shove rock is bigger and hits harder on launch.
 - 2026-12-09 — Fixed again: a character's head could slowly turn round to face the camera (seen on Pyro); the head turn no longer builds up frame after frame.
