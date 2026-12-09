@@ -19,6 +19,7 @@
 > Older notes: `notes/HANDOFF-LOG.md` (session log), `notes/CHANGELOG.md` (changelog), `notes/HANDOFF-CHANGELOG-OLD.md`. After a task: add the new note at the top of "Latest notes" below; when it passes ~25 lines move the oldest entries to the top of `notes/HANDOFF-LOG.md`.
 
 ## Latest notes (newest first)
+- 2026-12-10 **Hall Arena round 12 (live).** User: too small and too much cover. `K` 1.5 (168×111 m play area), cover `CB` 1.4, blue ramp 17 m, one piece per corner (~15 pieces). Bot run 90 s: 5 kills.
 - 2026-12-10 **Branch `wip-review-fixes-1208` merged into main again (user: "ok push").** Live now: Storm fixes (Orb Shot stuck cast, aim down, Aim Mode hold/release + orb assist, minimal orb marker; review #255, renumbered from 254 which Pyro took on main), maps round 8 (half size, Frostfang lake not slippery), Hall Arena round 9 (12 cover pieces). No protocol change (v174). Uncommitted Frost/glide edits in the shared checkout were not part of this.
 - 2026-12-09 **Branch `wip-review-fixes-1208` merged into main (user: push the whole branch, protocol v174).** Live now: Storm Aura + orb shield (Lightning Shield retired), Earth kit v3 (Stone Mark/Rock Spikes/Rock Surf retired), maps rounds 3-6. Merge conflicts were only HANDOFF/CHANGELOG notes (kept both sides).
 - 2026-12-09 **Hall Arena round 11 (branch).** User: the middle should keep some cover, just less. The 2 stones flanking the circle are back; the south-of-circle stone, south crate and north post stay removed. 19 pieces. Bot run 90 s: 6 kills.
