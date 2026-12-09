@@ -184,8 +184,12 @@ function frostSlideHead(o){
   const H=o.slHB||(o.slHB=['neck','head'].map(n=>{const b=o.fileModel.getObjectByName(n);return b?{b,base:new THREE.Quaternion(),ap:new THREE.Quaternion(),on:false}:null;}).filter(Boolean));
   for(const h of H){const q=h.b.quaternion;if(h.on&&q.angleTo(h.ap)<0.02)q.copy(h.base);   // tolerance: exact equals missed float noise and the turn stacked every frame (head ended facing backward, user 2026-12-09)
    h.on=Math.abs(a)>0.01;if(!h.on)continue;
-    h.base.copy(q);q.multiply(_slQ.setFromAxisAngle(_slAx,a*0.5));h.ap.copy(q);}
+    h.base.copy(q);q.multiply(_slQ.setFromAxisAngle(_slAx,a*0.5));h.ap.copy(q);SLHL.add(o);}
 }
+// start of every render frame (js/37): put turned neck/head back to their pre-turn pose. The pose smoothing (js/35 PSM) slerps
+// bones a little, so "was it overwritten?" checks failed and the turn stacked until the head faced backward (user 2026-12-09, again)
+const SLHL=new Set();
+function slHeadRestore(){for(const o of SLHL){for(const h of (o.slHB||[]))if(h.on){h.b.quaternion.copy(h.base);h.on=false;}}SLHL.clear();}
 const _slAx=new THREE.Vector3(0,1,0);
 function frostWandLink(o,now){
   // เส้นด้ายเวท ปลายไม้ → ด้ามอาวุธ (+ ประกายไหลไปตามเส้น)

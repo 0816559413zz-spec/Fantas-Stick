@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-09 — Fixed again: a character's head could slowly turn round to face the camera (seen on Pyro); the head turn no longer builds up frame after frame.
 - 2026-12-09 — Pyro: Searing Lance now throws 3 spears in a small fan; if all 3 hit an enemy, its cooldown drops by 4 s. Flame Fist's 3rd punch (ground punch) now covers a 5 m circle.
 - 2026-12-09 — Pyro Flame Fist: punches now reach as far as Frost's normal sword swing (6 m), and Kindle in fist form punches out big fireballs the same size as the normal-form Kindle ball. No broom in Team PvP anymore, even with the dev broom setting on. Skill 4 dash punch now rushes 10 m and its fire fan spreads wide and far like Frost's Glacier Wall.
 - 2026-12-10 (test branch) — Earth new kit: no right click, reload takes 4.5 s; Stone Barrage is now a 6 s basic-attack buff (ring refills at once, never runs out, spins faster, each click throws 3 rocks quickly); Terra Isle is back; new Boulder Shove (3 rocks fuse into a big rock pushed out with one hand, 20 damage and a push back); Rock Surf removed.
