@@ -286,7 +286,7 @@ function pyroFistOffFX(ev){const x=ev.x,y=ev.y,H=ev.h||0;
   for(let i=0;i<10;i++){const an=rnd(0,6.283),rr=rnd(4,14);PARTS.push({x:x+Math.cos(an)*rr,y:y+Math.sin(an)*rr,h:H+rnd(0.3,1.8),vx:Math.cos(an)*30,vy:Math.sin(an)*30,vh:rnd(1,2),life:0.9,max:0.9,col:'#2a2222',size:rnd(7,10),g:-0.5,smoke:true,grow:1.3,drag:1.5});}
   for(let i=0;i<10;i++){const an=rnd(0,6.283);PARTS.push({x,y,h:H+rnd(0.4,1.8),vx:Math.cos(an)*rnd(40,120),vy:Math.sin(an)*rnd(40,120),vh:rnd(0.5,2),life:0.5,max:0.5,col:i%2?'#ffd27a':'#ff7a2a',size:1.5,g:-0.5});}}
 // punch (efx pfpunch, at the fist): a short jet of fire shoots forward off the fist (hot at the fist), small blast; a hit = bigger + sparks
-function pyroPunchFX(ev){const a=ev.a||0,ca=Math.cos(a),sa=Math.sin(a),x=ev.x,y=ev.y,H=ev.h||0,gy=GY(x,y),hit=!!ev.f,L=hit?1.1:0.9,d=new THREE.Vector3(ca,0,sa);
+function pyroPunchFX(ev){const a=ev.a||0,ca=Math.cos(a),sa=Math.sin(a),x=ev.x,y=ev.y,H=ev.h||0,gy=GY(x,y),hit=!!ev.f,L=Math.max(0.9,(FISTF.v.reach-28)/20)*(hit?1:0.9),d=new THREE.Vector3(ca,0,sa);
   const t=makeFireTail({speed:8,heat:0.18,int:1.3,flip:1}),g=new THREE.Group();g.position.set(tx(x),gy+H,tz(y));g.add(t);
   fireTemp(g,[t.userData.mat],0.22,(v,k)=>{const e=1-Math.pow(1-Math.min(1,k/0.4),2),l=Math.max(0.05,L*e);t.position.copy(d).multiplyScalar(l-0.25);t.lookAt(g.position.clone().add(t.position).add(d));
     t.scale.set(0.16+0.12*e,0.16+0.12*e,l);t.userData.mat.uniforms.uDis.value=Math.max(0,(k-0.45)/0.55)*0.9;});

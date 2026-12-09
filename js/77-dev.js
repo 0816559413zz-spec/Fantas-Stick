@@ -11,7 +11,7 @@ const devOn=()=>DEV.on&&NET.isHost&&!NET.online&&screen==='game'&&!!G&&G.ph!=='l
 const devOff=()=>DEV.on&&NET.isHost&&!NET.online;   // dev + offline host (also true in lobby)
 const devSoloOk=()=>devOff()&&!!DEV.solo;   // set only while devStartMode runs
 const devHold=()=>devOff()&&!!DEV.cfg.noend&&!DEV.endNow&&G&&G.ph!=='lobby';   // block auto match end
-const devBroomOk=()=>devOff()&&!!DEV.cfg.broom;   // B works in every mode
+const devBroomOk=()=>devOff()&&!!DEV.cfg.broom&&!(G&&G.mode==='tdm');   // B works in every mode but team PvP (user 2026-12-09: no broom in tdm, even dev)
 const dvMe=()=>G&&G.players&&G.players[NET.myId];
 const devSave=()=>store('wd_devcfg',JSON.stringify(DEV.cfg));
 // ---- hook จากโฮสต์: เรียกต้น hostTick (คืน dt ที่ปรับแล้ว • -1 = หยุดโลก) ----

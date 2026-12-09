@@ -355,7 +355,7 @@ function killProj(pr){if(pr.type==='wshp'&&!pr.dead){pr.dead=true;if(pr.life>0)w
   if(pr.sp==='erockb'){earthRockSplash(pr);return;}   // Earth rock (BA / Stone Barrage) bursts on the ground too
   if(pr.type==='fire')explode(pr);
   else if(pr.type==='iceboulder')frostBoom(pr);
-  else if(pr.type==='pfireb')pyroBigBoom(pr);
+  else if(pr.type==='pfireb'&&!pr.nb)pyroBigBoom(pr);   // nb = fist-form Kindle ball: big look, no blast
   if(pr.type==='eslab')damageEnv(pr.x,pr.y,80,STONEB.v.env*ERV.env,pr.owner,'rock',pr.h);   // แผ่นหิน Stonebreaker แตก = พังบ้าน/ของ
   else if(!pr.noImpact)emit({k:'pop',x:pr.x,y:pr.y,h:pr.h,t:pr.type});
 }

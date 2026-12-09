@@ -123,9 +123,9 @@ function updateFirePaths(dt){
 // Kindle volley (user 2026-11-14): one click = 3 fireballs. The big middle one flies straight (20 + explosion);
 // the two side ones (10 each) bow out left/right, swing back into the middle line, then keep flying forward. Each ball that hits = +1 Burning.
 SPELLS.kindleside={id:'kindleside',hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');addBurn(t,1,pr.owner);}};
-// Kindle in fist form (user 2026-12-09): same jump + hover, each click punches one mid-size fireball out of the fist (left / right in turn), no burning
+// Kindle in fist form (user 2026-12-09): same jump + hover, each click punches one big fireball (same size as the normal Kindle middle ball, no explosion: nb) out of the fist (left / right in turn), no burning
 SPELLS.kindlefist={id:'kindlefist',hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');}};
-function pyroKindlePunch(p){const V=FISTF.v,n=p.kindleN=(p.kindleN|0)+1,L=n%2===1;shoot(p,'pfire',{sp:'kindlefist',dmg:V.kDmg,...(L?{hand:1}:null)});
+function pyroKindlePunch(p){const V=FISTF.v,n=p.kindleN=(p.kindleN|0)+1,L=n%2===1;shoot(p,'pfireb',{sp:'kindlefist',dmg:V.kDmg,nb:1,...(L?{hand:1}:null)});
   emit({k:'sk',id:p.id,s:L?'pf_kp1':'pf_kp2'});}
 function pyroKindleVolley(p){const V=KINDLE.v,m=shoot(p,'pfireb',{sp:'pyrobig',dmg:V.dmg,hand:1}),SP=Math.hypot(m.vx,m.vy)||1,ca=m.vx/SP,sa=m.vy/SP;
   for(const side of [-1,1]){const q=shoot(p,'pfire',{sp:'kindleside',dmg:V.sideDmg,quiet:1});Object.assign(q,{x:m.x,y:m.y,h:m.h,vh:m.vh*V.sideSpd,vx:m.vx*V.sideSpd,vy:m.vy*V.sideSpd,life:m.life/V.sideSpd,
@@ -200,7 +200,7 @@ function pyroLanceTick(dt){if(!G.plances||!G.plances.length)return;const V=LANCE
 //   behind it (fanR, half-angle fanA, fanDmg) • no ragdoll, no knockdown, no stun
 //   state: p.pfW wind-up • p.pfist time left • p.pfN/pfLast combo • p.pfSl ground punch wind-up • p.pfD dash punch • p.pfCut kill cut
 // =====================================================================
-const FISTF=defSpell(0,{id:'flamefist',v:{time:10,wind:0.5,taken:0.75,killCut:5,p1:8,p3:16,reach:50,arc:0.75,slamR:60,slamWind:0.14,gap:0.3,slamRec:0.5,reset:1,kDmg:15,kShots:2,dash:140,dashT:0.2,dashDmg:20,fanR:120,fanA:0.6,fanDmg:12,env:20},
+const FISTF=defSpell(0,{id:'flamefist',v:{time:10,wind:0.5,taken:0.75,killCut:5,p1:8,p3:16,reach:120,arc:0.75,slamR:60,slamWind:0.14,gap:0.3,slamRec:0.5,reset:1,kDmg:15,kShots:2,dash:140,dashT:0.2,dashDmg:20,fanR:120,fanA:0.6,fanDmg:12,env:20},
   vn:{time:'ร่างหมัด • อยู่ได้ (วิ)',wind:'ท่าเข้าร่าง (วิ, โดนตีไม่ได้)',taken:'ร่างหมัด • รับดาเมจ (เท่า)',killCut:'พุ่งต่อยฆ่าได้ • ลดคูลดาวน์ (วิ)',p1:'ต่อยหมัด 1-2 • ดาเมจ',p3:'หมัด 3 ลงพื้น • ดาเมจ',reach:'ต่อย • ระยะ',arc:'ต่อย • ครึ่งมุม (rad)',slamR:'หมัด 3 • รัศมีวง',slamWind:'หมัด 3 • ง้าง (วิ)',gap:'ต่อย • เว้น (วิ)',slamRec:'หมัด 3 • ฟื้นตัว (วิ)',reset:'คอมโบหายถ้าไม่ต่อย (วิ)',
     kDmg:'Kindle หมัด • ดาเมจ/ลูก',kShots:'Kindle หมัด • จำนวนลูก',dash:'พุ่งต่อย • ระยะ',dashT:'พุ่งต่อย • เวลาพุ่ง (วิ)',dashDmg:'พุ่งต่อย • ดาเมจ',fanR:'พุ่งต่อย • ไฟพัดไกล',fanA:'พุ่งต่อย • ไฟพัดครึ่งมุม (rad)',fanDmg:'พุ่งต่อย • ไฟพัดดาเมจ',env:'ดาเมจใส่บ้าน/ของ'},
   role:'engage',n:'Flame Fist',ic:'👊',cd:15,cdLater:1,
@@ -233,7 +233,7 @@ function pyroFistBasic(p,inp,setCd){const V=FISTF.v;
 function pyroFistFoe(p,t,z){return !(t.dead||t.alive===false||t.downed||t.gh)&&Math.abs((t.isE?(t.h||0):(t.z||0))-z)<2.2;}
 function pyroFistPunch(p,n){const V=FISTF.v,a=p.ang,ca=Math.cos(a),sa=Math.sin(a),z=p.z||0;let hit=0;
   for(const t of foesOf(p.team)){if(!pyroFistFoe(p,t,z))continue;const dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy),r=t.r||PR;
-    if(d>V.reach+r||(d>r&&Math.abs(angDiff(Math.atan2(dy,dx),a))>V.arc))continue;aoeHit(p,t,V.p1);hit=1;}
+    if(d>V.reach+r||(d>r&&Math.abs(angDiff(Math.atan2(dy,dx),a))>V.arc))continue;if(!aimLineH(p,z+1,t,2.8))continue;aoeHit(p,t,V.p1);hit=1;}   // reach = Frost sword (6 m), same aim-height check as the sword
   emit({k:'sk',id:p.id,s:n===1?'pf_jab1':'pf_jab2'});
   emit({k:'efx',z:'pfpunch',x:Math.round(p.x+ca*28),y:Math.round(p.y+sa*28),h:Math.round((z+1.35)*10)/10,a:Math.round(a*100)/100,n,f:hit,id:p.id});
   damageEnv(p.x+ca*28,p.y+sa*28,26,V.env*0.5,p.id,'fireblast',z+1);}
