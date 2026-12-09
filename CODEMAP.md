@@ -181,16 +181,16 @@ castSlot:160 castUlt:179
 ## js/09-storm-flash.js (28) — 
 TFLASH:8 tfTime:13 tfSlamAt:13 tfStart:14 tfTick:19
 
-## js/09-storm-orb.js (179) — 
+## js/09-storm-orb.js (183) — 
 SORB_ON:8 SOV:9 SO_R:18 SO_R1:18 soState:19 soHeld:20 soOut:21 soShoulder:22 soAimH:23 soAimPt:24 soSegFoes:28 soBurst:33 soFly:35 soAim3:40 soHome:41
 §44 per tick (from stormTick, js/08)
 stormOrbTick:45
 §74 basic attack
 soThrow:75 stormOrbBasic:81 soLine:92
 §105 skills
-OSHOT:107 soShotFire:111 OVLD:115 soTpTick:121 soOverloadTick:127 soOverloadBoom:130 SAURA:134 soAuraTick:137 LSHLD:143 soShieldIn:146 stormOrbDR:147 AIMM:149 stormOrbMove:155 soLaser:156
-§173 snapshot p.so = [mode, x, y, h, parked s×10, aim s×10 (+1000 = laser …
-stormOrbSnap:174 stormOrbReset:177
+OSHOT:107 soShotFire:111 OVLD:115 soTpTick:121 soOverloadTick:127 soOverloadBoom:130 SAURA:135 soAuraTick:140 LSHLD:147 soShieldIn:150 stormOrbDR:151 AIMM:153 stormOrbMove:159 soLaser:160
+§177 snapshot p.so = [mode, x, y, h, parked s×10, aim s×10 (+1000 = laser …
+stormOrbSnap:178 stormOrbReset:181
 
 ## js/09-water.js (267) — 
 WATERP:7 WAV:11 wtOn:17 WT_BEAM_H:18 waterBeamPitch:19 waterBeamTarget:25 waterBeamWindLimit:32
@@ -258,7 +258,7 @@ windUltCast:505 windUltTick:508 windUltSweep:533 windFloatZ:541 windShieldPitch:
 §552 สกิล (ผู้ใช้ 2026-11-08: รีดีไซน์ทั้งชุด — id เดิมไว้ให้ชุดสกิล/tune/…
 W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 
-## js/10-net.js (211) — 
+## js/10-net.js (211) — เครือข่าย (PeerJS / WebRTC)
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
 ## js/11-host.js (588) — 
@@ -991,28 +991,28 @@ NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 nat
 ## js/68-storm-bow.js (282) — 
 SB_FULL:2 _sbShard:3 sbShard:4 sbMat:5 sbJag:6 SB_TIP:8 _sbBlade:9 sbBlade:10 sbMake:11 SB_START:33 SB_ANCHOR:33 SB_POLE:33 stormBowView:34 _ikS:90 _ikE:90 _ikH:90 _ikT:90 _ikP:90 _ikD:90 _ikA:90 _ikQ:90 _ikQ2:90 sbAim:91 stormBowForearm:94 stormBowFx:106 sbStaffAxis:122 sbStaffMake:123 stormStaffView:140 stormStaffCast:152 stormStaffSwing:155 _sbWaveG:157 sbWaveGeo:158 SB_WAVE_F:159 stormWaveMake:169 stormWaveTick:173 SMK:181 SWAVE_BURSTS:182 WAVE_BURST_CYAN:183 stormWaveBurst:184 stormWaveBurstTick:209 _smkEye:239 _smkRot:239 SMK_ATLAS:244 smkCell:245 SMK_S:249 SMK_SLOT:249 smkSprite:250 stormMarkSet:251 stormMarkClear:260 stormMarkTick:264
 
-## js/68-storm-orb-view.js (548) — 
+## js/68-storm-orb-view.js (576) — Storm — Orb kit, client view (host: js/09-storm-orb.js, design: designs/storm-orb-kit.md)
 SO_C:10 SO_ALL:11 _soTex:12 _soShardG:12 _soRockG:12 _soRockM:12 _soDomeG:12 _soBeamG:12 _soOrbG:12 soEase:13 soEO:13 soEO3:13 soW:14 soGlowTex:15 soSprite:17 soAdd:18 soDrop:19 soFlash:20 soLight:21 soBoltP:23 soJag:25 soBranch:27 soGroundPath:31 soGroundBranches:33 _soQ:35 soNear:36 soBig:37
 §39 the orb (ref 1: deep blue ball, bright angular lightning on and out o…
-SO_ORB_FS:40 SO_ORB_VS:54 soOrbMake:55 soOrbShock:67 soOrbBurstFx:76 SO_HELD:78 SO_AIMP:78 soLocal:79 soActLocal:81 stormOrbView:92 soPose:148 SO_RUN:177 _soRq:178 _soRx:178 _soRv:178 _soRb:178 soRunPose:179 SO_AIMBY:228 SO_AIMRZ:228 SO_AIMF:230 SO_AIMU:230 stormAimFrame:231 stormOrbGlobalTick:234
-§239 terrain-hugging disc (aura / shield rings / strike cracks)
-SO_DISC_VS:240 soDiscMesh:241 soDiscSet:246 soShape:253 soStrokeS:255 soStroke:261 soArcNew:265 soArcDraw:272 soArcs:283
-§287 aura (ref 1: soft light-blue disc, bright rim, lightning inside + alo…
-SO_AURA_FS:288 soAuraOne:296 soAuraView:301 soAuraPulse:307
-§309 Overload dome (crisp: few distinct jagged lines, brighter than the do…
-SO_DOME_FS:310 soDomeGeo:327 soShardGeo:328 soRocks:331 soDebris:332 soShards:336 soShardsTick:341 soDome:342
-§362 Orb Shot impact (ref 2): sky strike + crown + dark petals + side claw…
-SO_CRACK_FS:363 soStrike:375
-§395 Relay Shot (no dome): very bright branches shocking out all round the…
-soRelayFx:396
-§405 Lightning Shield: 2 spinning deep-blue panels with crisp lightning + …
-SO_SH_FS:406 soShMat:426 SO_SHARC:428 SO_SHP:428 soShR:429 soShieldMake:430 soShPt:433 soShieldView:434 soShieldHit:458
-§460 Aim laser (soft-edged, mostly blue)
-SO_BEAM_FS:461 soBeamGeo:465 soLaserFx:469 soMuzzleFx:476
-§485 Lightning Line (BA, orb outside): forked line, muzzle flash at the ha…
-soLineFx:486
-§494 events
-SO_EV:495 soGlitchAt:496 soParkPulse:499 soAct:500 stormOrbEfx:501
+SO_ORB_FS:40 SO_ORB_VS:54 soOrbMake:55 soOrbShock:67 SO_AUO:76 soOrbAuraShock:77 soOrbBurstFx:82 SO_HELD:84 SO_AIMP:84 soLocal:85 soActLocal:87 stormOrbView:98 soPose:160 SO_RUN:189 _soRq:190 _soRx:190 _soRv:190 _soRb:190 soRunPose:191 SO_AIMBY:240 SO_AIMRZ:240 SO_AIMF:242 SO_AIMU:242 stormAimFrame:243 stormOrbGlobalTick:246
+§251 terrain-hugging disc (aura / shield rings / strike cracks)
+SO_DISC_VS:252 soDiscMesh:253 soDiscSet:258 soShape:265 soStrokeS:267 soStroke:273 soArcNew:277 soArcDraw:284 soArcPw:295 soArcs:296
+§301 aura (ref 1: soft light-blue disc, bright rim, lightning inside + alo…
+SO_AURA_FS:303 soAuraOne:312 soAuraView:317 soAuraPulse:323 soAuraPulsePw:325
+§332 Overload dome (crisp: few distinct jagged lines, brighter than the do…
+SO_DOME_FS:333 soDomeGeo:350 soShardGeo:351 soRocks:354 soDebris:355 soShards:359 soShardsTick:364 soDome:365
+§385 Orb Shot impact (ref 2): sky strike + crown + dark petals + side claw…
+SO_CRACK_FS:386 soStrike:398
+§418 Relay Shot (no dome): very bright branches shocking out all round the…
+soRelayFx:419
+§428 Lightning Shield: 2 spinning deep-blue panels with crisp lightning + …
+SO_SH_FS:429 soShMat:449 SO_SHARC:451 SO_SHP:451 soShR:452 soShieldMake:453 soShPt:456 soShieldView:457 soShieldHit:482
+§484 Aim laser (soft-edged, mostly blue)
+SO_BEAM_FS:485 soBeamGeo:489 soLaserFx:493 soMuzzleFx:500
+§509 Lightning Line (BA, orb outside): forked line, muzzle flash at the ha…
+soLineFx:510
+§518 events
+SO_EV:519 soGlitchAt:520 soParkPulse:523 soAct:524 stormOrbEfx:525
 
 ## js/68-water-view.js (321) — 
 WTV:5 WTC:6 WT_BODY:8 WMB_POSE:14 waterMoonPose:15 waterCharacterPose:19 wtState:49 wtStop:50 wtMesh:51 _wtV:53 _wtP:53 wtBakeClone:54 wtLineMat:65 _wtOlMat:72 wtOutline:74 WT_SINKD:80 wtSinkOffset:81 wtAlive:88 wtLoop:90 WT_FR:93 WT_COIL:95 wtFrCoil:96 _wtFc:97 wtFrPathB:98 wtFrPath:99 _wtFa:101 _wtFb:101 _wtFs:101 _wtFn:101 wtFamRiseMesh:102 WT_POOL:107 wtFamRise:108 wtFamRiseOff:116 _wtTube:118 WT_BEAM_V:119 WT_BEAM_F:122 WT_BEAM_O:126 wtBeamMesh:129 wtBeamSync:133 wtBeamOff:143
@@ -1159,4 +1159,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44897 lines)
+(141 files, 44929 lines)

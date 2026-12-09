@@ -14,7 +14,7 @@ const SOV=PATHS[2].sov={
 };
 PATHS[2].n='สายสายฟ้า';PATHS[2].d='ลูกออร์บสายฟ้าลูกเดียว — ทุกสกิลมี 2 แบบ: ออร์บอยู่กับตัว / ออร์บอยู่ข้างนอก • ดาเมจวงกว้าง ช็อตให้ช้า มีแต่ Overload ที่ทำให้ชะงัก';
 PATHS[2].combo='ขว้างออร์บ (BA) • Orb Shot ส่งออร์บไปค้าง แล้ว BA กลายเป็นเส้นสายฟ้า • Overload ที่ออร์บ = วาร์ปไปหาออร์บแล้วระเบิด • Aim Mode ยิงเลเซอร์โดนออร์บ = Relay Shot 40';
-PATHS[2].def=['orbshot','overload','stormaura','lshield'];
+PATHS[2].def=['orbshot','overload','stormaura','aimmode'];   // 4 skills, no pick (user 2026-12-09: Lightning Shield folded into Aura)
 const SO_R=x=>Math.round(x),SO_R1=x=>Math.round(x*10)/10;
 function soState(p){if(!p.so)p.so={m:0,x:p.x,y:p.y,h:(p.z||0)+SOV.h0,vx:0,vy:0,vh:0,d:0,t:0,hit:null};return p.so;}
 function soHeld(p){return !p.so||p.so.m===0;}
@@ -130,21 +130,25 @@ function soOverloadTick(p,dt){const O=p.soOv,so=soState(p);O.t-=dt;so.x+=(O.x-so
 function soOverloadBoom(p,x,y,h,tp){const V=OVLD.v,gh=groundH(x,y,h);
   soBurst(p,x,y,gh,V.r,V.dmg,t=>addStun(t,V.stag));
   emit({k:'efx',z:'sovboom',x:SO_R(x),y:SO_R(y),h:SO_R1(gh),oh:SO_R1(h),r:V.r,tp:tp?1:0,id:p.id});}
-// 3. Aura: 6 s, r 280, pulse every 1 s 5 dmg (no slow) • outside = around you AND around the orb
-const SAURA=defSpell(2,{id:'stormaura',v:{time:5,r:150,dmg:10,tick:1,run:1.8},vn:{time:'นาน (วิ)',r:'รัศมี',dmg:'ดาเมจต่อครั้ง',tick:'ทุก (วิ)',run:'ความเร็วเดิน (เท่า)'},role:'damage',n:'Storm Aura',ic:'🌀',cd:14,
-  d:'ออร่าสายฟ้า 5 วิ รัศมี 150 ช็อตทุก 1 วิ 10 ดาเมจ (ไม่ slow) • ระหว่างใช้วิ่งท่านินจา (วิ่งเร็วขึ้น 80%) แต่ตีธรรมดาและใช้สกิลอื่นไม่ได้ (Dash ใช้ได้) • ออร์บอยู่กับตัว: รอบตัวเรา • ออร์บอยู่ข้างนอก: รอบตัวเราและรอบออร์บ',fx:'สายฟ้าวิ่งตามพื้น มีวงบอกระยะ',
-  cast(p,S){p.soThW=null;p.soLnW=null;p.soAim=null;p.soAura={t:S.v.time,tk:.25,orb:soOut(p)?1:0};emit({k:'efx',z:'soaura',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),r:S.v.r,T:S.v.time,o:p.soAura.orb,id:p.id});}});
+// 3. Aura: 5 s, pulse every 1 s (no slow) • orb with you (user 2026-12-09) = powered: 15 per pulse + shield 35% for the aura + 1.5 s,
+//    orb spins fast round the body • orb outside = around you AND around the orb, 10 per pulse, no shield
+const SAURA=defSpell(2,{id:'stormaura',v:{time:5,r:150,dmg:10,dmgOrb:15,shDr:.35,shPlus:1.5,tick:1,run:1.8},vn:{time:'นาน (วิ)',r:'รัศมี',dmg:'ดาเมจต่อครั้ง',dmgOrb:'ดาเมจต่อครั้ง (ออร์บอยู่กับตัว)',shDr:'โล่ลดดาเมจ (0-1)',shPlus:'โล่อยู่ต่อหลังออร่าหมด (วิ)',tick:'ทุก (วิ)',run:'ความเร็วเดิน (เท่า)'},role:'damage',n:'Storm Aura',ic:'🌀',cd:14,
+  d:'ออร่าสายฟ้า 5 วิ รัศมี 150 ช็อตทุก 1 วิ (ไม่ slow) • ระหว่างใช้วิ่งเร็วขึ้น 80% แต่ตีธรรมดาและใช้สกิลอื่นไม่ได้ (Dash ใช้ได้) • ออร์บอยู่กับตัว: ออร์บหมุนรอบตัว ช็อตแรงขึ้น 15 + โล่ลดดาเมจ 35% (อยู่ต่ออีก 1.5 วิหลังออร่าหมด) • ออร์บอยู่ข้างนอก: รอบตัวเราและรอบออร์บ 10 ไม่มีโล่',fx:'สายฟ้าวิ่งตามพื้น มีวงบอกระยะ',
+  cast(p,S){p.soThW=null;p.soLnW=null;p.soAim=null;const pw=soHeld(p)?1:0;p.soAura={t:S.v.time,tk:.25,orb:soOut(p)?1:0,pw};
+    if(pw)p.soSh={t:S.v.time+S.v.shPlus,z:0,dr:S.v.shDr};
+    emit({k:'efx',z:'soaura',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),r:S.v.r,T:S.v.time,o:p.soAura.orb,pw,id:p.id});}});
 function soAuraTick(p,dt){const A=p.soAura,V=SAURA.v;A.t-=dt;A.tk-=dt;if(A.orb&&!soOut(p))A.orb=0;
-  if(A.tk<=0&&A.t>0){A.tk=V.tick;const hitN=new Set(),pulse=(x,y,h)=>{for(const t of foesIn(p.team,x,y,V.r,h+3.5,h-3)){if(hitN.has(t)||(!t.isE&&t.inv>0))continue;hitN.add(t);aoeHit(p,t,V.dmg);}};
+  if(A.tk<=0&&A.t>0){A.tk=V.tick;const dmg=A.pw?V.dmgOrb:V.dmg,hitN=new Set(),pulse=(x,y,h)=>{for(const t of foesIn(p.team,x,y,V.r,h+3.5,h-3)){if(hitN.has(t)||(!t.isE&&t.inv>0))continue;hitN.add(t);aoeHit(p,t,dmg);}};
     pulse(p.x,p.y,p.z||0);const so=p.so;if(A.orb&&so)pulse(so.x,so.y,groundH(so.x,so.y,so.h));
-    emit({k:'efx',z:'sopulse',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),r:V.r,o:A.orb&&so?[SO_R(so.x),SO_R(so.y),SO_R1(groundH(so.x,so.y,so.h))]:undefined,id:p.id});}
+    emit({k:'efx',z:'sopulse',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),r:V.r,o:A.orb&&so?[SO_R(so.x),SO_R(so.y),SO_R1(groundH(so.x,so.y,so.h))]:undefined,pw:A.pw,id:p.id});}
   if(A.t<=0)p.soAura=null;}
-// 4. Lightning Shield: 40% damage reduction 3 s, self only • outside = zone r 200 around the orb, reduction only while inside
+// 4. Lightning Shield (retired 2026-12-09: its shield now comes from Aura with the orb; p.soSh / stormOrbDR / view reused):
+//    40% damage reduction 3 s, self only • outside = zone r 200 around the orb, reduction only while inside
 const LSHLD=defSpell(2,{id:'lshield',v:{time:3,dr:.4,r:200},vn:{time:'นาน (วิ)',dr:'ลดดาเมจ (0-1)',r:'รัศมีโซน (ออร์บอยู่ข้างนอก)'},role:'defense',n:'Lightning Shield',ic:'🛡️',cd:12,
   d:'ลดดาเมจที่รับ 40% นาน 3 วิ (เฉพาะตัวเอง) • ออร์บอยู่ข้างนอก: เป็นโซน r200 รอบออร์บ ได้ลดดาเมจเฉพาะตอนอยู่ในโซน',fx:'แผงสายฟ้า 2 แผ่นหมุนรอบตัว',
   cast(p,S){p.soSh={t:S.v.time,z:soOut(p)?1:0};emit({k:'efx',z:'soshon',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(p.z||0),T:S.v.time,o:p.soSh.z?[SO_R(p.so.x),SO_R(p.so.y),SO_R1(groundH(p.so.x,p.so.y,p.so.h))]:undefined,r:S.v.r,id:p.id});}});
 function soShieldIn(p){const S=p.soSh;if(!S||S.t<=0)return false;if(!S.z)return true;const so=p.so;return !!so&&Math.hypot(p.x-so.x,p.y-so.y)<=LSHLD.v.r;}
-function stormOrbDR(t){return t.soSh&&soShieldIn(t)?1-LSHLD.v.dr:1;}   // called from damage() (js/12)
+function stormOrbDR(t){return t.soSh&&soShieldIn(t)?1-(t.soSh.dr??LSHLD.v.dr):1;}   // called from damage() (js/12)
 // 5. Aim Mode: 3 s window, zoom, orb behind the right shoulder, walk 30% slower, ONE special laser (right click) — normal BA still works
 const AIMM=defSpell(2,{id:'aimmode',v:{time:3,slow:.7,range:1200,dmg:25,w:26,splashR:120,splash:15,relayWait:.3,relayR:200,relayDmg:40,orbHit:46},
   vn:{time:'นาน (วิ)',slow:'ความเร็วเดิน (เท่า)',range:'ระยะเลเซอร์',dmg:'ดาเมจเลเซอร์',w:'ความกว้างเลเซอร์',splashR:'รัศมีกระจาย',splash:'ดาเมจกระจาย',relayWait:'Relay • รอ (วิ)',relayR:'Relay • รัศมี',relayDmg:'Relay • ดาเมจ',orbHit:'Relay • ระยะโดนออร์บ'},
@@ -170,10 +174,10 @@ function soLaser(p){const V=AIMM.v,A=p.soAim;if(!A||A.shot)return;A.shot=1;A.t=M
     for(const t of foesIn(p.team,ex,ey,V.splashR,eh+3,eh-3)){if(hit&&t===hit.t)continue;if(!t.isE&&t.inv>0)continue;aoeHit(p,t,V.splash);}
     damagePropsIn(ex,ey,V.splashR,V.splash,p.id);}
   emit({k:'efx',z:'solaser',x:SO_R(p.x),y:SO_R(p.y),h:SO_R1(h),x2:SO_R(ex),y2:SO_R(ey),h2:SO_R1(eh),r:relay&&!hit?0:V.splashR,rl:relay&&!hit?1:0,T:V.relayWait,id:p.id});}
-// ---------- snapshot p.so = [mode, x, y, h, parked s×10, aim s×10 (+1000 = laser fired), aura s×10 (+1000 = orb aura), shield s×10 (+1000 = zone), overload wind-up 0..100]
+// ---------- snapshot p.so = [mode, x, y, h, parked s×10, aim s×10 (+1000 = laser fired), aura s×10 (+1000 = orb aura, +2000 = powered by the held orb), shield s×10 (+1000 = zone), overload wind-up 0..100]
 function stormOrbSnap(p){if(!SORB_ON||p.pathIdx!==2||!p.so)return undefined;const so=p.so;
   return [so.m,SO_R(so.x),SO_R(so.y),SO_R1(so.h),so.m===3?Math.ceil(so.t*10):0,p.soAim?Math.ceil(p.soAim.t*10)+(p.soAim.shot?1000:0):0,
-    p.soAura?Math.ceil(p.soAura.t*10)+(p.soAura.orb?1000:0):0,p.soSh?Math.ceil(p.soSh.t*10)+(p.soSh.z?1000:0):0,p.soOv?Math.round((1-p.soOv.t/OVLD.v.windup)*100):0];}
+    p.soAura?Math.ceil(p.soAura.t*10)+(p.soAura.pw?2000:p.soAura.orb?1000:0):0,p.soSh?Math.ceil(p.soSh.t*10)+(p.soSh.z?1000:0):0,p.soOv?Math.round((1-p.soOv.t/OVLD.v.windup)*100):0];}
 function stormOrbReset(p){p.soThW=null;p.soShW=null;p.soTp=null;p.so=null;p.soAim=null;p.soOv=null;p.soAura=null;p.soSh=null;p.soRel=null;}
 // old Storm spells leave the class picker (code kept): keep Thunder Flash as the ult
-for(const S of SPELL_LIST)if(S.path===2&&!S.ult&&!['orbshot','overload','stormaura','lshield','aimmode'].includes(S.id))S.retired=1;
+for(const S of SPELL_LIST)if(S.path===2&&!S.ult&&!['orbshot','overload','stormaura','aimmode'].includes(S.id))S.retired=1;
