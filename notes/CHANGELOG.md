@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-09 (test branch) — Frost beat 3 charge: sparks now shoot into the sword instead of a shrinking ring.
 - 2026-12-09 (test branch) — Frost beat 3: the body now drops with the sword instantly (the chop takes about 2 frames).
 - 2026-12-09 (test branch) — Frost beat 3: much snappier chop with the wand hand stretched forward and the left side leading, a short low hold, then a return that starts slow and speeds up; the slash leaves wind streaks past the tip.
 - 2026-12-09 (test branch) — Frost beat 3: the chop goes almost to the floor; the shock ring is replaced by a thick slash smear, a camera jolt down and bursts of air lines with snow dust.

@@ -52,23 +52,23 @@ function fswRoll(j){if(!j)return null;const X=tx(j.x),Z=tz(j.y);let best=null,bd
 //  glowing core along the blade, frost sparkles, pulsing tip glow • flags bit 8 of p.fr = buff on
 const FWB={n:7,grow:0.4};
 // Beat-3 charge (user 2026-12-09: charge clearly BEFORE the chop): raise = faint • charge hold (FW3.r..FW3.q) = blade core + wide aura shell
-//  brighten and pulse, tip star grows, a ring shrinks onto the tip, many motes pulled in; full charge = ting flash • chop = brightest • then fades
+//  brighten and pulse, tip star grows, sparks shoot into the blade (more as it fills); full charge = ting flash • chop = brightest • then fades
 //  k = swing progress 0..1, -1 = not swinging
 function fw3ChargeView(o,p,k,ff){const W=ff?o.axe:o.sword;if(!W)return;let C=o.fw3C;const Z=FW3;
   if(!C){if(k<0)return;const g=new THREE.Group(),mk=(c,i)=>new THREE.MeshBasicMaterial({color:hdr(c,i),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
     const core=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.03,2.0,8),mk('#8ff0ff',2.4));core.position.y=-1.05;g.add(core);
     const shell=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.12,2.3,10,1,true),mk('#3fd8e8',1.4));shell.position.y=-1.1;g.add(shell);
     const tip=new THREE.Sprite(glowMat('#dffcff',1.6));tip.position.y=-2.05;g.add(tip);
-    const ring=new THREE.Mesh(new THREE.RingGeometry(0.85,1,40),mk('#bff8ff',2));ring.position.y=-2.05;g.add(ring);W.add(g);C=o.fw3C={g,core,shell,tip,ring,a:0,full:0};}
+    W.add(g);C=o.fw3C={g,core,shell,tip,a:0,full:0};}
   let a=0;if(k>=0){a=k<Z.r?0.15*k/Z.r:k<Z.q?0.15+0.85*_ss((k-Z.r)/(Z.q-Z.r)):k<Z.c?1:Math.max(0,1-(k-Z.c)/0.25);}else a=Math.max(0,C.a-0.1);
   C.a=a;C.g.visible=a>0.01;if(k<0||k<Z.r)C.full=0;if(!C.g.visible)return;
   const now=performance.now(),pl=k>=Z.r&&k<Z.q?0.75+0.25*Math.sin(now/35):1,chg=k>=Z.r&&k<Z.q?(k-Z.r)/(Z.q-Z.r):0;
   C.core.material.opacity=0.85*a*pl;C.core.scale.set(1+0.8*a,1,1+0.8*a);C.shell.material.opacity=0.35*a*pl;C.shell.scale.set(1+0.3*Math.sin(now/50),1,1+0.3*Math.sin(now/50));
   C.tip.material.opacity=a;C.tip.scale.setScalar(0.5+2.2*a*pl);
-  C.ring.visible=chg>0;if(chg>0){const rs=lerp(2.6,0.3,chg);C.ring.scale.set(rs,rs,rs);C.ring.material.opacity=0.8*chg;C.ring.quaternion.copy(cam.quaternion);W.getWorldQuaternion(_fwQ2).invert();C.ring.quaternion.premultiply(_fwQ2);}
   if(k>=Z.q&&!C.full){C.full=1;C.tip.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1);FX.flashSprite(q.x,q.y,q.h-GY(q.x,q.y),'#ffffff',.12,3.2,.05,2.2);if(p.id===NET.myId||Math.hypot(q.x-(myPos()?.x||q.x),q.y-(myPos()?.y||q.y))<900)snd('parry',{x:q.x,y:q.y,vol:0.6});}   // full charge: ting
-  if(k>=Z.r&&k<Z.q){C.tip.getWorldPosition(GLVW.v1);const q=simOf(GLVW.v1);for(let i=0;i<3;i++){const an=rnd(0,6.283),d=rnd(40,80),dh=rnd(-1.5,1.5);   // motes pulled into the tip
-    PARTS.push({x:q.x+Math.cos(an)*d,y:q.y+Math.sin(an)*d,h:q.h+dh,vx:-Math.cos(an)*d*5,vy:-Math.sin(an)*d*5,vh:-dh*5,life:0.2,max:0.2,col:i?'#8ff0ff':'#ffffff',size:rnd(1.6,2.6),g:0,drag:0});}}}
+  if(k>=Z.r&&k<Z.q){const n=4+Math.round(8*chg);for(let i=0;i<n;i++){_fwV3.set(0,-rnd(0.5,2.1),0);C.g.localToWorld(_fwV3);const q=simOf(_fwV3),h0=q.h-GY(q.x,q.y),an=rnd(0,6.283),d=rnd(50,110),dh=rnd(-1.6,1.6),L=rnd(0.14,0.22);   // sparks shooting into the blade (user 2026-12-09: sparks, not a ring)
+    PARTS.push({x:q.x+Math.cos(an)*d,y:q.y+Math.sin(an)*d,h:h0+dh,vx:-Math.cos(an)*d/L,vy:-Math.sin(an)*d/L,vh:-dh/L,life:L,max:L,col:i%3?'#9ff4ff':'#ffffff',size:rnd(2,3.2),g:0,drag:0,sh:2});}}}
+const _fwV3=new THREE.Vector3();
 const _fwQ2=new THREE.Quaternion();
 // Beat-3 chop smear (user 2026-12-09: heavy, anime-style): a thick ribbon swept by the real blade (30% of the blade -> a bit past the tip)
 //  during the chop (FW3.q..FW3.c), white near the edge, teal inside, the older part thinner; held a moment, then fades
