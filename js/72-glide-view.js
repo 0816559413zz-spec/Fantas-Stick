@@ -79,14 +79,19 @@ function fwSlamPose(o,p,dt){const q=fwSlamPh(o);if(!q)return;const S=q[0],u=q[1]
 // Plunge ice floor (user 2026-12-10: Permafrost ice look, same colours as the other frost floors), two layers like the damage:
 //  inner disc (r = ri, full damage) deeper blue + solid with a bright line on its border; outer ring (to r, half damage) paler and more see-through;
 //  clumps of 3-5 spikes round the edge instead of single points. Everything rides js/19 makeIceFloor / updateIceFloors (fade + spike scale).
-const FPI={life:1.3,out:0.5,inn:0.9,edge:0.85,n:8};
+const FPI={life:1.3,inn:0.95,edge:0.85,n:8};
 function fwPlungeIce(x,y,r,ri){const v=makeIceFloor(x,y,r,FPI.life,1);ri=ri||r*0.5;
-  if(v.mats[0])v.mats[0][1]=FPI.out;if(v.mats[2])v.mats[2][1]=FPI.edge;for(const s of v.spikes){const u=s.userData;if(u){u.hh=0.0001;u.rr=0.0001;}}   // Permafrost single spikes off
-  FPI.tex||=(()=>{const t=texCanvas(256,256,(g,W,H)=>{const G=g.createRadialGradient(W/2,H/2,0,W/2,H/2,W/2);G.addColorStop(0,'#fff');G.addColorStop(0.55,'#fff');G.addColorStop(0.8,'#bbb');G.addColorStop(1,'#000');g.fillStyle=G;g.fillRect(0,0,W,H);   /* soft edge: inner ice melts into the outer ring */
-    for(let i=0;i<260;i++){const a=Math.random()*6.283,d=W*0.5*Math.sqrt(Math.random())*0.9,x=W/2+Math.cos(a)*d,y=H/2+Math.sin(a)*d;g.fillStyle='rgba(0,0,0,'+(0.05+Math.random()*0.12)+')';g.beginPath();g.arc(x,y,2+Math.random()*7,0,6.283);g.fill();}},false);t.userData={keep:true};return t;})();   /* frosty mottling */
-  const im=iceFloorMat(FPI.inn);im.alphaMap=FPI.tex;im.color.set('#5f9fd4');im.emissive.set('#1d5c98');im.emissiveIntensity=0.22;im.roughness=0.55;
-  const inn=new THREE.Mesh(_iceDisc,im);inn.scale.setScalar(ri*S3*1.18);inn.position.y=0.01;v.g.add(inn);v.mats.push([im,FPI.inn]);
-  const lm=new THREE.MeshBasicMaterial({color:hdr('#bff4ff',1.2),transparent:true,opacity:0.22,blending:THREE.AdditiveBlending,depthWrite:false}),ln=new THREE.Mesh(_iceEdge,lm);ln.scale.setScalar(ri*S3);ln.position.y=0.02;v.g.add(ln);v.mats.push([lm,0.22]);
+  if(v.mats[0])v.mats[0][1]=0;if(v.mats[2])v.mats[2][1]=FPI.edge;for(const s of v.spikes){const u=s.userData;if(u){u.hh=0.0001;u.rr=0.0001;}}   // Permafrost disc + single spikes off, its edge line kept
+  const q=Math.round(ri/r*20)/20;FPI.tx||={};   // one disc, one painted texture: deep blue middle (full damage) blends smoothly to Permafrost pale ice at the edge
+  FPI.tx[q]||=(()=>{const mk=(alpha)=>texCanvas(512,512,(g,W,H)=>{const c=W/2,G=g.createRadialGradient(c,c,0,c,c,c),Q=Math.min(0.9,Math.max(0.2,q));
+      const S=alpha?[[0,'#f2f2f2'],[Q*0.75,'#e8e8e8'],[Q*1.15,'#a8a8a8'],[0.88,'#9c9c9c'],[0.97,'#d0d0d0'],[1,'#000']]:[[0,'#2c68ac'],[Q*0.75,'#3876bc'],[Q*1.25,'#68a6d8'],[0.9,'#80b8e2'],[0.98,'#b4def6'],[1,'#b4def6']];
+      for(const [o,col] of S)G.addColorStop(o,col);g.fillStyle=G;g.fillRect(0,0,W,H);
+      let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;   // same frost marks on colour + alpha
+      for(let i=0;i<70;i++){const a=rn()*6.283,d=c*Math.sqrt(rn())*0.9,px=c+Math.cos(a)*d,py=c+Math.sin(a)*d,rad=25+rn()*60,o=0.06+rn()*0.1,F=g.createRadialGradient(px,py,0,px,py,rad);   // big soft frost clouds, no hard dots
+        F.addColorStop(0,alpha?'rgba(255,255,255,'+o+')':'rgba(240,252,255,'+o*1.8+')');F.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=F;g.fillRect(px-rad,py-rad,rad*2,rad*2);}},!alpha);
+    const a=mk(0),b=mk(1);a.userData={keep:true};b.userData={keep:true};return [a,b];})();
+  const im=iceFloorMat(1);im.color.set('#ffffff');im.map=FPI.tx[q][0];im.alphaMap=FPI.tx[q][1];im.emissive.set('#2f7fb8');im.emissiveIntensity=0.05;im.roughness=0.6;
+  const disc=new THREE.Mesh(_iceDisc,im);disc.scale.setScalar(r*S3);disc.position.y=0.01;v.g.add(disc);v.mats.push([im,FPI.inn]);
   for(const c of v.g.children)if(!c.isInstancedMesh)c.renderOrder=-3;   // floor first: drawn after the (fading) characters it washed them out
   const sm=iceMat(0.92);v.mats.push([sm,0.92]);const R=r*S3;
   for(let i=0;i<FPI.n;i++){const an=i/FPI.n*6.283+rnd(-0.2,0.2),k=3+((Math.random()*3)|0);   // a clump of spikes leaning out, one tall + smaller ones round it
