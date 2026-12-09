@@ -9,7 +9,7 @@ function localVel(o,x,z,dt,rotY){
   return {lvx:o.svx*c-o.svz*s,lvz:o.svx*s+o.svz*c,sp:Math.hypot(o.svx,o.svz)};
 }
 // ---------- ภาพของสายไฟ: ชาร์จลูกไฟ / ย่อตัวชาร์จพุ่ง / วงเวทพ่นไฟ / ดีดนิ้ว / กลายร่าง / ร่างยักษ์ไฟ ----------
-const _pw=new THREE.Vector3(),PYTEX=['tex/fire_red_ribbon','tex/fire_red_wisp','tex/fire_red_core'];   // fan-kit textures (tools/fire-red-tex.py)
+const _pw=new THREE.Vector3(),PYTEX=['tex/fire_red_ribbon','tex/fire_red_wisp','tex/fire_red_core','tex/fire_red_puff'];   // fan-kit textures (tools/fire-red-tex.py)
 function pyChargePos(o,p){return pyFire(o);}
 function simOf(v){return {x:v.x*20+MW/2,y:v.z*20+MH/2,h:v.y};}
 function makeColossus(){
@@ -108,7 +108,7 @@ function pyroFX(o,p,pz,now,dt){
   o.pyroOn=getKit(p.id).path===0;
   o.pyHand=o.pyroOn&&typeof stanceOf==='function'&&stanceOf(o)?.fx==='fireArm';
   if(o.pyroOn&&!FSEQ.fire_column){fireSeqLoad('fire_column');fireSeqLoad('df_impact');fireSeqLoad('df_dive');}
-  if(o.pyroOn&&!o.pmPre&&FXR.ready){o.pmPre=1;for(const n of ['fan_wave','fan_amp','fan_fly','fan_hit'])fxData('fire/'+n);for(const t of PYTEX)fxTexNeed(t);}   // red fan-kit files + textures ready before the first shot   // เสาไฟ bake (2.8 MB) โหลดเมื่อมีสาย Pyro ในเกมเท่านั้น
+  if(o.pyroOn&&!o.pmPre&&FXR.ready){o.pmPre=1;for(const n of ['fan_wave','fan_amp','fan_fly','fan_hit','breath_a','lance_wind','lance_fly','lance_hit'])fxData('fire/'+n);for(const t of PYTEX)fxTexNeed(t);}   // red fan-kit files + textures ready before the first shot   // เสาไฟ bake (2.8 MB) โหลดเมื่อมีสาย Pyro ในเกมเท่านั้น
   dragonfallFX(o,p,pz,now,dt);
   // ชาร์จลูกไฟ (กดค้าง): อนุภาคไฟถูกดูดเข้ามารวมเป็นลูกไฟที่ปลายไม้ / Kindle พร้อม: ไฟลุกที่ปลายไม้
   // ชาร์จเต็ม: แฟลชครั้งเดียว + วงไฟ บอกว่าเต็มแล้ว
@@ -145,9 +145,15 @@ function pyroFX(o,p,pz,now,dt){
     if(full&&!met)for(let i=0;i<3;i++){const an=now/90+i*2.094;PARTS.push({x:s.x+Math.cos(an)*14,y:s.y+Math.sin(an)*14,h:s.h+Math.sin(an*1.3)*0.5,vx:0,vy:0,vh:rnd(0.5,1.5),life:0.3,max:0.3,col:i?'#ffd27a':'#fff4c8',size:2.8,g:-1});}
     LREQ.push({abs:1,x:_pw.x,y:_pw.y,z:_pw.z,col:'#ff8a3a',int:met?0.5+k*1.2:0.8+k*2,dist:8});
   }else{if(o.fball)o.fball.visible=false;}
-  if(o.pfSw>0&&o.pyroOn){o.pfSw-=dt;const f=1-Math.max(0,o.pfSw)/0.38,a=_cs(Math.min(1,f*2.6)),b=Math.sin(Math.PI*Math.min(1,f));   // fire wave: backhand sweep, wand arm from across the chest out to the right, body unwinds
-    o.armR.rotation.x=lerp(-1.25,-1.5,a);o.armR.rotation.z=lerp(0.95,-1.25,a);o.armL.rotation.x=lerp(-0.5,-0.2,a);o.armL.rotation.z=lerp(0.25,0.55,a);
-    o.b.rotation.y+=lerp(0.5,-0.4,a)*b;o.b.position.y-=0.05*b;o.armR.updateMatrixWorld(true);}
+  if(o.pfSw>0&&o.pyroOn){o.pfSw-=dt;const f=1-Math.max(0,o.pfSw)/0.55,inh=Math.min(1,f/0.12),fw=f<0.12?0:_cs(Math.min(1,(f-0.12)/0.08)),w=_cs(Math.min(1,f/0.1))*(f>0.8?_cs((1-f)/0.2):1);   // fire breath (no charge): quick inhale leaning back, then lean into it
+    o.b.rotation.x+=lerp(-0.2*inh,0.24,fw)*w;o.b.position.y-=0.04*fw*w;   // one hand raised in front of the mouth, wand arm held low behind
+    o.armL.rotation.x=lerp(o.armL.rotation.x,-1.95,w);o.armL.rotation.z=lerp(o.armL.rotation.z,-0.4,w);o.armR.rotation.x=lerp(o.armR.rotation.x,0.3,w);o.armR.rotation.z=lerp(o.armR.rotation.z,-0.35,w);o.armR.updateMatrixWorld(true);}
+  if(o.slW>0&&o.pyroOn){o.slW-=dt;const e=_cs(Math.min(1,(0.4-Math.max(0,o.slW))/0.28));   // Searing Lance wind-up: spear arm cocked high and back, front hand points ahead, shoulders turned
+    o.armR.rotation.x=lerp(o.armR.rotation.x,-2.7,e);o.armR.rotation.z=lerp(o.armR.rotation.z,-0.25,e);o.armL.rotation.x=lerp(o.armL.rotation.x,-1.35,e);o.armL.rotation.z=lerp(o.armL.rotation.z,0.15,e);
+    o.b.rotation.y-=0.5*e;o.b.rotation.x-=0.08*e;o.armR.updateMatrixWorld(true);}
+  else if(o.slThr>0&&o.pyroOn){o.slThr-=dt;const f=1-Math.max(0,o.slThr)/0.3,a=_cs(Math.min(1,f*3)),b=1-_cs(Math.max(0,(f-0.5)/0.5));   // throw: arm whips over to the front, body unwinds and leans in, then eases back
+    o.armR.rotation.x=lerp(o.armR.rotation.x,lerp(-2.7,-1.0,a),b);o.armR.rotation.z=lerp(o.armR.rotation.z,-0.15,b);o.armL.rotation.x=lerp(o.armL.rotation.x,lerp(-1.35,-0.4,a),b);
+    o.b.rotation.y+=lerp(-0.5,0.35,a)*b;o.b.rotation.x+=0.18*a*b;o.armR.updateMatrixWorld(true);}
   // พุ่ง: ตัวเอนไปข้างหน้า หางไฟหนา เศษถ่าน/ประกายแตกออกสองข้าง • จบด้วยไฟปะทุเล็ก ๆ ที่จุดลง
   // หางไฟหนา (กรวย shader) ตามหลังตอนพุ่ง + ระเบิดดันข้างหลังตอนออกตัว
   const cds=p.ds&&!p.d2;   // class dash only: the shared Dash (snapshot d2) has no fire (user 2026-12-07)

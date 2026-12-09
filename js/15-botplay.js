@@ -45,6 +45,7 @@ function botWant(p,id,tg,d){
     // ---- ไฟ: ยืนไกล สะสมไฟ แล้วระเบิด • ไม่ว่องไว = โดนประชิดแล้วกระโดดหนี ----
     case 'kindle':if(d<240||hp<0.4&&d<420){M.away=0.35;return true;}return false;
     case 'dragonfall':return d>260&&d<560&&!tg.isE&&!(tg.z>2);
+    case 'searinglance':return d>120&&d<340;
     case 'firedash':return !p.gl&&d>650;
     case 'blazeform':return d<480&&((tg.brn|0)>=2||hp<0.6);
     // ---- น้ำแข็ง: นักดาบ คลุกวงใน • ไกล = คลื่นดาบ/ภูเขาน้ำแข็ง ----

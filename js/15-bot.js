@@ -130,7 +130,7 @@ function botPlay(p,dt,tg,c0){
     if(rdy('ignitionsnap')&&botFireCanSnap(p))go('ignitionsnap');
     else if(rdy('firedash')&&d>650&&!p.gl)go('firedash');                              // ขังก่อน แล้วลูกไฟชาร์จ
     else if(rdy('blazeform')&&d<300&&hpR>0.5&&(burn>=1||roll(0.4)))go('blazeform');
-    else if(rdy('dragonfall')&&d>260&&d<560)go('dragonfall');
+    else if(rdy('searinglance')&&d>120&&d<340)go('searinglance');
     else if(rdy('kindle')&&d>200&&d<650&&!(p.kindle>0))go('kindle');
     return;
   }
@@ -316,7 +316,7 @@ function aiBot(p,dt){
   // Block: ยกโล่ค้างไว้ หันหน้าหากระสุน (ระดับยาก = ยกตอนใกล้โดน → Perfect Parry)
   const canSh=shieldAllowed(p)&&p.pathIdx!==2&&!p.aug&&!p.wwAim&&p.shieldBroken<=0;
   if(p.pathIdx!==2&&!classPlan)inp.sh=0;
-  if(p.pathIdx===0&&!(p.pfCd>0)&&!tg.dead&&Math.hypot(tg.x-p.x,tg.y-p.y)<100&&Math.abs(angDiff(Math.atan2(tg.y-p.y,tg.x-p.x),p.ang))<0.5)inp.sh=1;   // Pyro: fire wave when a foe is ~5 m in front
+  if(p.pathIdx===0&&!(p.pfCd>0)&&!tg.dead&&Math.hypot(tg.x-p.x,tg.y-p.y)<220&&Math.abs(angDiff(Math.atan2(tg.y-p.y,tg.x-p.x),p.ang))<0.5)inp.sh=1;   // Pyro: fire wave when a foe is ~5 m in front
   if(!SHIELD_OFF&&p.pathIdx===WATERP&&!used&&!waterCageBusy(p)&&!p.wab&&p.hp<p.maxHp*.7&&dist2(p,tg)>260*260&&p.whg>0&&p.shieldE>20&&p.shieldBroken<=0)inp.sh=1;
   if(A.blk){const B=A.blk;B.t-=dt;
     if(B.t<=0||!canSh)A.blk=null;

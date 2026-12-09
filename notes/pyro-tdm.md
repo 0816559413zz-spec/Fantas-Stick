@@ -1,6 +1,6 @@
 # Pyro TDM rework — design (user 2026-12-08, built 2026-12-08, waiting for review)
 
-> **Current basic attack = the fan kit (2026-12-08, section "Fan kit" at the bottom).** The breath and meteor parts below are history.
+> **Current kit = the mid-range kit (2026-12-09, section "Mid-range kit" at the bottom).** The fan kit, breath and meteor parts above it are history.
 
 Goal: Pyro for 5v5 TDM, less aiming, the loop is "light enemies (Burning stacks) → Ignition Snap".
 Status: answers below are the user's; lines marked *(proposal)* are Claude's suggestions not yet confirmed.
@@ -55,3 +55,11 @@ User: "make Pyro play like Anran, normal shot + secondary shot" — our own name
 - Numbers in `PYV` (tune / F8): `sparkDmg 4, sparkCd 0.45, sparkN 3, fanA 0.1, waveR 120, waveA 0.62, waveDmg 10, waveCd 5, ampT 3, ampX 2`.
 - Code: `js/06-pyro.js` (`pyroSpark`, `pyroWave`, `pyroBasic`), `js/03-spells-core.js` (burn ×`ampX` while `t.brnX > G.time`), snapshot `pf` = wave cooldown (js/15-modes), HUD right-click slot "คลื่นไฟ" (js/38-hud), bot uses the wave at ~5 m (js/15-bot), efx `pfan` / `pfamp` (js/25-efx → js/42-fire-vfx `pyroWaveFX` / `pyroAmpFX`), pose `o.pfSw` (js/33-pyro-view). VFX files `fire/fan_wave`, `fire/fan_amp`, `fire/fan_fly`, `fire/fan_hit`, textures from `tools/fire-red-tex.py`. Protocol v163.
 - Measured (headless `tools/probes/pyro-fan.js`): wave hits 3 dummies 4 m ahead for ~10 + 1 Burning + 3 s amp each, nothing behind, 3 waves in 11 s of holding; fan shot 4 taps = ~48 dmg + 4 Burning at 5 / 10 / 15 m, 0 at 20 m; hold 2 s at 8 m = 48 dmg.
+
+## Mid-range kit (user 2026-12-09, review #244 wait, protocol v166)
+User: Pyro is now mid range. Right click = big wide fire fan at mid range (not close), left click = one fireball like before, Dragonfall out → a mid-range skill.
+- **Left click** (all as before the fan): `pyroSpark` one spark, 8 dmg (`PYV.sparkDmg`), every 0.3 s (`sparkCd`), hold = auto fire, 2 hits on the same foe = +1 Burning (`sparkN`), ~20 m, aim help round 2 (`SPKA`/`sparkPick`/`sparkHome`, foe velocity lead). PDEF spark life 0.4.
+- **Right click = fire breath** (`pyroWave`/`pyroWaveTick`, host list `G.pwaves`): **no charge** — fires on press; the quick inhale is pose only. Fan ±45° (`waveA` 0.785), 12 m (`waveR` 240), the front runs out to the end in 0.3 s (`waveT`, hit when the front reaches you), LOS from the mouth, 10 dmg +1 Burning + burn ×2 for 3 s (`ampX`/`ampT`, `brnX`), no knockback. Cooldown = Dash cooldown (`pyroWaveCd()` → `DASH2.cd` 2 s, else `waveCd` 2). Pose: lean back inhale (0.07 s) → lean in, left hand in front of the mouth (`o.pfSw` 0.55 s, js/33).
+  - Look (user: "make all 3, I'll pick"): `PYV.waveLook` (Tuning) 1 = thick rolling fire `fire/breath_a` (texture `tex/fire_red_puff`, `tools/fire-breath-tex.py`; 5+3 yaw-split emitters so the fan stays flat) • 2 = rolling + the red brush ribbons (`fire/fan_wave` ×1.7) • 3 = ribbons only (`fire/fan_wave` ×2 = 12 m). Default 1 until the user picks.
+- **Searing Lance** (`searinglance`, replaces Dragonfall in `PATHS[0].def`; Dragonfall retired): wind-up 0.4 s (`p.slW`, arm cocked back, `fire/lance_wind` in the hand) → throws a fire spear straight along the crosshair (`aimRay3`; bots aim through the nearest foe in front), ~18 m (`range` 360) at 75 m/s (`sp` 1500), pierces everyone on the line: 15 dmg +1 Burning each (+2 if already burning), stops at walls/ground (`aimClip`, env damage 30). Cooldown 8 s, no knockback. Host list `G.plances` (`pyroLance`/`pyroLanceTick`), efx `plancew`/`plance`/`plancex`/`plancee`, view `pyroLanceFX` (moves `fire/lance_fly`), hit `fire/lance_hit`. Bots: lance at 6-17 m, breath under 11 m.
+- Tested headless (2026-12-09): 4 taps = 32 dmg + 2 Burning, 1 projectile; breath hits at 3/8/11.5 m (at 0.07/0.23/0.28 s), nothing at 14 m, 2 breaths in 2.5 s held; lance 15/16/15 on a line, burning foe 1→3 stacks. Capture: `tools/capture-pyro-tdm.js` (one breath look per run).

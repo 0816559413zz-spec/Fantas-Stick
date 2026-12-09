@@ -1,0 +1,170 @@
+{
+ "v": 1,
+ "desc": "Searing Lance ตอนบิน (ผู้ใช้ 2026-12-09): หอกเพลิงแดงเรือง + เปลวไฟลุกรอบ + หางไฟเหลือง→แดง + ไฟพู่กันหลุดตามทาง • js/42 pyroLanceFX ขยับตามทุกเฟรม",
+ "tags": [
+  "fire",
+  "pyro",
+  "lance",
+  "projectile",
+  "red"
+ ],
+ "pal": "fire",
+ "dur": 1,
+ "seed": 9,
+ "layers": [
+  {
+   "id": "spear",
+   "t": "mesh",
+   "at": 0,
+   "life": 1,
+   "loop": true,
+   "shape": "model",
+   "model": "energy_spear",
+   "mat": "energy",
+   "col": "#ff4a2a",
+   "col2": "#7a0806",
+   "rim": 2.6,
+   "scroll": 3,
+   "pos": [
+    0,
+    -3.6,
+    -0.5
+   ],
+   "scale": [
+    3,
+    3,
+    2.2
+   ],
+   "op": 1,
+   "fade": 0
+  },
+  {
+   "id": "sheath",
+   "t": "mesh",
+   "at": 0,
+   "life": 1,
+   "loop": true,
+   "shape": "model",
+   "model": "energy_spear",
+   "mat": "energy",
+   "pos": [
+    0,
+    -5.3,
+    -0.6
+   ],
+   "scale": [
+    4.4,
+    4.4,
+    2.6
+   ],
+   "fade": 0,
+   "col": "#ff2a10",
+   "col2": "#3c0303",
+   "rim": 1.4,
+   "scroll": -4,
+   "op": 0.55
+  },
+  {
+   "id": "tip",
+   "t": "halo",
+   "at": 0,
+   "life": 1,
+   "loop": true,
+   "pos": [
+    0,
+    0,
+    1.1
+   ],
+   "col": "#ffd040",
+   "size": 1.8,
+   "size0": 1.8,
+   "k": 1.2
+  },
+  {
+   "id": "tail",
+   "t": "trail",
+   "at": 0,
+   "life": 1,
+   "loop": true,
+   "of": "spear",
+   "col": "#ffd040",
+   "col2": "#c4140a",
+   "w": 1.1,
+   "tlife": 0.22,
+   "k": 1.6
+  },
+  {
+   "id": "wisps",
+   "t": "emit",
+   "at": 0,
+   "life": 1,
+   "loop": true,
+   "rate": 160,
+   "from": "sphere",
+   "fr": 0.3,
+   "pos": [
+    0,
+    0,
+    0.2
+   ],
+   "dir": "random",
+   "speed": [
+    0.5,
+    1.6
+   ],
+   "plife": [
+    0.25,
+    0.4
+   ],
+   "look": "glow",
+   "fb": "tex/fire_red_wisp",
+   "size": [
+    6,
+    9
+   ],
+   "col": "#ffffff",
+   "c2": "#ffffff",
+   "gravity": -2,
+   "drag": 2,
+   "curl": false
+  },
+  {
+   "id": "embers",
+   "t": "emit",
+   "at": 0,
+   "life": 1,
+   "loop": true,
+   "rate": 50,
+   "from": "sphere",
+   "fr": 0.25,
+   "dir": "random",
+   "speed": [
+    1,
+    3
+   ],
+   "plife": [
+    0.3,
+    0.5
+   ],
+   "look": "ember",
+   "size": [
+    1.2,
+    1.8
+   ],
+   "col": "#ffd040",
+   "c2": "#e8201a",
+   "gravity": -0.5,
+   "drag": 1.5
+  },
+  {
+   "id": "light",
+   "t": "light",
+   "at": 0,
+   "life": 1,
+   "loop": true,
+   "col": "#ff3a1a",
+   "int": 2,
+   "dist": 8
+  }
+ ]
+}

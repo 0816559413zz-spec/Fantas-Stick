@@ -210,9 +210,15 @@ function fireMeteor(x,y,T,fromX,fromY){const gy=GY(x,y),E=new THREE.Vector3(tx(x
     if(Math.random()<0.6)PARTS.push({x:q.x,y:q.y,h:q.h+0.3,vx:rnd(-20,20),vy:rnd(-20,20),vh:rnd(0.5,1.5),life:0.8,max:0.8,col:'#2e2420',size:8,g:-0.3,smoke:true,grow:1.2,drag:2});
     LREQ.push({abs:1,x:g.position.x,y:g.position.y,z:g.position.z,col:'#ff8a3a',int:4,dist:14});});
   later(T+0.1,()=>scene.remove(sh));}
-// Pyro fire wave (right click, user 2026-12-08): VFX Studio file fire/fan_wave at the caster's feet, facing a (red spiral flame ribbons over the fan)
-function pyroWaveFX(ev){fxPlay('fire/fan_wave',{x:ev.x,y:ev.y,h:ev.h||0,a:ev.a||0,aim:false});
-  const a=ev.a||0,r=(ev.r||120)*0.55;FX.flashLight(ev.x+Math.cos(a)*r,ev.y+Math.sin(a)*r,(ev.h||0)+1,'#ff3a1a',3,12,0.25);}
+// Pyro fire breath (right click, user 2026-12-09: 12 m, ninja-style fire release from the mouth, no charge). ev.lk = PYV.waveLook, 3 looks
+//  for the user to pick: 1 = thick rolling fire (fire/breath_a) • 2 = rolling fire + the red brush ribbons • 3 = red brush ribbons (fire/fan_wave scaled to the range)
+function pyroWaveFX(ev){const lk=ev.lk||1,o={x:ev.x,y:ev.y,h:ev.h||0,a:ev.a||0,aim:false},S=(ev.r||240)/120;
+  if(lk!==3)fxPlay('fire/breath_a',o);
+  if(lk!==1)fxPlay('fire/fan_wave',Object.assign({},o,{s:S*(lk===2?0.85:1)}));
+  const a=ev.a||0,r=(ev.r||240)*0.5;FX.flashLight(ev.x+Math.cos(a)*r,ev.y+Math.sin(a)*r,(ev.h||0)+1.2,'#ff3a1a',3.5,16,0.4);}
+// Searing Lance flight: fire/lance_fly moved along the straight path over ev.t s
+function pyroLanceFX(ev){const T=Math.max(0.05,ev.t||0.2),a=Math.atan2(ev.y2-ev.y,ev.x2-ev.x),I=fxPlay('fire/lance_fly',{x:ev.x,y:ev.y,h:ev.h||0,a,aim:false});if(!I||I===1)return;
+  fireTemp(new THREE.Group(),[],T+0.02,v=>{const e=Math.min(1,v.age/T);I.x=lerp(ev.x,ev.x2,e);I.y=lerp(ev.y,ev.y2,e);I.h=lerp(ev.h||0,ev.h2||0,e);});later(T+0.02,()=>fxStop(I));}   // game-time driven (frame steps)
 // amplified burning (fire wave hit): fire/fan_amp follows the player (training dummies: stays at the hit spot), stopped after ev.t s; a new hit restarts it
 const PAMPV=new Map();
 function pyroAmpFX(ev){const old=PAMPV.get(ev.id);if(old)fxStop(old);const pl=!ev.e&&PM3.has(ev.id);

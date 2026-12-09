@@ -16,7 +16,7 @@ function raceRings(){
 }
 function modeInit(){
   const ps=plist(),m=G.mode;
-  Object.assign(G,{ball:null,snitch:null,rings:null,zone:null,items:null,bodies:[],meet:null,bombs:[],zones:[],strikes:[],walls:[],chan:[],mins:[],nature:[],erings:[],ices:[],waves:[],glac:[],eso:[],edust:[],mid:0,zid:0,fin:0,qs:[0,0],tp:null,taskDone:0,taskTotal:0});
+  Object.assign(G,{ball:null,snitch:null,rings:null,zone:null,items:null,bodies:[],meet:null,pwaves:[],plances:[],bombs:[],zones:[],strikes:[],walls:[],chan:[],mins:[],nature:[],erings:[],ices:[],waves:[],glac:[],eso:[],edust:[],mid:0,zid:0,fin:0,qs:[0,0],tp:null,taskDone:0,taskTotal:0});
   ps.forEach(p=>{p.gh=false;p.role=null;p.unl=null;p.doing=null;p.lap=0;p.cp=0;p.fin=0;p.boost=0;});
   if(m==='quid'){
     const qa=quidArea();G.ball={x:qa.cx,y:qa.cy,h:6,vx:0,vy:0,vh:0,holder:null,cool:1,thrower:null};
