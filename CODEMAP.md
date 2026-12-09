@@ -407,7 +407,7 @@ BRKV:221 BRK_COL:221 brkSetup:222 BRK_CM:241 brkCrackMat:242 brkClip:258 brkYc:2
 ## js/24-minions-view.js (68) — สัตว์เวท: โมเดลโปร่งแสง + ซิงก์จาก snapshot (MN)
 MM3:2 makeMinion:3 syncMins:36 drawMinBars:58
 
-## js/25-efx.js (448) — efxFX: ภาพของ event "efx" ทุกคาถา (หนึ่ง case ต่อหนึ่งเอฟเฟกต์)
+## js/25-efx.js (452) — efxFX: ภาพของ event "efx" ทุกคาถา (หนึ่ง case ต่อหนึ่งเอฟเฟกต์)
 efxState:4 efxFX:21 an:46 rr:46
 
 ## js/26-fx-events.js (286) — fx(ev): เอฟเฟกต์+เสียงของทุก event จากโฮสต์ • statusFX (สถานะบนตัว) •…
@@ -1062,8 +1062,8 @@ ARSV:10 arsReady:11 arsBuild:12 arsHzBuild:63 arsHzView:73 arsAvalView:83 ARSDOT
 ## js/72-dash-pose.js (314) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 DJS:207 _djQ:210 _djQ2:210 _djV:210 _djAx:210 djTurn:211 djOrient:212 djUnspin:215 djStyle:216 dashPose:253 _zpP:294 zapMix:295 dpApply:304
 
-## js/72-glide-view.js (403) — Views for js/09-glide (user 2026-12-07): Fire Dash + Permafrost flight pose and trails, F…
-GLVW:12 FSWB:15 _fwsV:16 FSW_GEO:17 FSW_GEOB:18 fswGeo:19 fswaveMesh:24 fswaveTick:35 _fwV:45 fswRoll:46 FWB:53 FSLM:58 fwSlamPh:62 fwSlamWeapon:63 fwSlamPose:65 fw3ChargeView:82 _fwV3:96 _fwQ2:97 FW3S:100 fw3SmearView:101 FW3W:117 fw3Wind:118 fw3WindTick:123 FWE:129 fwEnhView:130 fwBuffView:144 PF_PITCH:162 GLP:163 _eb:165 _es:165 glideView:167 glPose:193 GLTR_N:221 glTrail:222 FLP:231 flgPose:233 FLEX:256 FLSR:259 flgSpinMesh:260 flgSpinRing:268 flgSwordAura:282 _flQ:290 _flY:290 _flD:290 _flA:290 _flS:290 flgThrownSword:291 FLGS:301 FLGS_K:301 flgEndSlash:302 flgSlashTick:304 FLGR:310 flgSwordLine:311 flgRibbon:314 flgRibbonTick:321 FDLF:328 fdLimbFx:329 flgWeapon:335 FWSL:342 fwsPose:343 FWRUN:352 FWSA:352 FWSA_K:352 fwallFx:353 fwSlashArcTick:359 fwRunTick:366 drawGlHud:374 GL_EV:377 glEfx:378 fswaveFloorMark:396 fswaveFromBlade:401
+## js/72-glide-view.js (430) — Views for js/09-glide (user 2026-12-07): Fire Dash + Permafrost flight pose and trails, F…
+GLVW:12 FSWB:15 _fwsV:16 FSW_GEO:17 FSW_GEOB:18 fswGeo:19 fswaveMesh:24 fswaveTick:35 _fwV:45 fswRoll:46 FWB:53 FSLM:58 fwSlamPh:62 fwSlamWeapon:63 fwSlamPose:65 FPI:82 fwPlungeIce:83 fwPlungeIceTick:101 fw3ChargeView:109 _fwV3:123 _fwQ2:124 FW3S:127 fw3SmearView:128 FW3W:144 fw3Wind:145 fw3WindTick:150 FWE:156 fwEnhView:157 fwBuffView:171 PF_PITCH:189 GLP:190 _eb:192 _es:192 glideView:194 glPose:220 GLTR_N:248 glTrail:249 FLP:258 flgPose:260 FLEX:283 FLSR:286 flgSpinMesh:287 flgSpinRing:295 flgSwordAura:309 _flQ:317 _flY:317 _flD:317 _flA:317 _flS:317 flgThrownSword:318 FLGS:328 FLGS_K:328 flgEndSlash:329 flgSlashTick:331 FLGR:337 flgSwordLine:338 flgRibbon:341 flgRibbonTick:348 FDLF:355 fdLimbFx:356 flgWeapon:362 FWSL:369 fwsPose:370 FWRUN:379 FWSA:379 FWSA_K:379 fwallFx:380 fwSlashArcTick:386 fwRunTick:393 drawGlHud:401 GL_EV:404 glEfx:405 fswaveFloorMark:423 fswaveFromBlade:428
 
 ## js/72-loco.js (155) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
@@ -1154,4 +1154,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 44497 lines)
+(141 files, 44528 lines)

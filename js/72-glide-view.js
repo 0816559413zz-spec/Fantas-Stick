@@ -76,6 +76,33 @@ function fwSlamPose(o,p,dt){const q=fwSlamPh(o);if(!q)return;const S=q[0],u=q[1]
     FX.flashSprite(s.x,s.y,h0,'#e8fbff',0.05,1.2,0.02,2);}
     o.g.getWorldPosition(GLVW.v1);const s=simOf(GLVW.v1),h0=s.h-GY(s.x,s.y);for(let i=0;i<5;i++){const an=rnd(0,6.283),r=rnd(12,30);   // speed lines streaming up past the body
     PARTS.push({x:s.x+Math.cos(an)*r,y:s.y+Math.sin(an)*r,h:h0+rnd(-0.5,2.2),vx:0,vy:0,vh:rnd(14,22),life:0.12,max:0.12,col:i%2?'#dff8ff':'#9ff4ff',size:rnd(2.6,3.8),g:0,drag:0,sh:2});}}}
+// Plunge ice floor (user 2026-12-10): a solid, clearly readable sheet of ice over the whole hit area (r = host FROSTV.slamR), toon ice in the
+//  Glacier Wall palette (teal plates, pale frost, white glints), a bright rim + dark edge line marking the range, big shards round the edge
+//  (fwShardGeo / fwIceMat, js/23) leaning out; grows in fast, holds FPI.life, then fades and the shards sink
+const FPI={life:1.0,fade:0.3,grow:0.07,n:9,mat:null,L:[]};
+function fwPlungeIce(x,y,r){const R=r*S3,g=new THREE.Group();g.position.set(tx(x),GY(x,y)+0.04,tz(y));scene.add(g);
+  FPI.mat||=(()=>{const m=new THREE.ShaderMaterial({uniforms:{uA:{value:1},uR:{value:1}},transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,
+    vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader:'uniform float uA,uR;varying vec2 vP;vec2 h2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}'+
+      'void main(){float d=length(vP)/uR;if(d>1.0)discard;vec2 q=vP*0.9;vec2 i=floor(q),f=fract(q);float m1=8.0,m2=8.0;vec2 id=vec2(0.0);'+
+      'for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 b=vec2(float(x),float(y)),o=h2(i+b),r=b+o-f;float dd=dot(r,r);if(dd<m1){m2=m1;m1=dd;id=i+b;}else if(dd<m2)m2=dd;}'+
+      'float cell=h2(id).x,edge=1.0-smoothstep(0.0,0.06,sqrt(m2)-sqrt(m1));'+   /* ice plates: each plate its own tone, thin pale seams */
+      'vec3 deep=vec3(0.05,0.32,0.62),teal=vec3(0.0,0.72,0.66),pale=vec3(0.78,1.0,0.95);vec3 c=mix(teal,deep,cell*0.55);'+
+      'c=mix(c,pale,edge*0.55);float st=pow(abs(sin((vP.x*0.7+vP.y*1.3)*3.0+cell*6.0)),24.0);c=mix(c,vec3(1.0),st*0.35);'+   /* frosty glint streaks */
+      'c=mix(c,pale,(1.0-smoothstep(0.0,0.35,d))*0.35);'+   /* lighter round the sword */
+      'float rim=smoothstep(0.86,0.95,d)*(1.0-smoothstep(0.95,0.975,d));float line=smoothstep(0.975,0.985,d);c=mix(c,vec3(0.9,1.0,1.0),rim*0.9);c=mix(c,vec3(0.02,0.08,0.35),line);'+   /* bright rim + dark edge = the range */
+      'gl_FragColor=vec4(c,0.93*uA);}'});m.userData.keep=true;return m;})();
+  const mat=FPI.mat.clone();mat.uniforms.uR.value=R;const disc=new THREE.Mesh(new THREE.CircleGeometry(R,64),mat);disc.rotation.x=-Math.PI/2;disc.renderOrder=2;g.add(disc);
+  const sm=fwIceMat();FWV.geos||=Array.from({length:8},(_,i)=>fwShardGeo(i+1));const sp=[],up=new THREE.Vector3(0,1,0),qq=new THREE.Quaternion(),qy=new THREE.Quaternion();
+  for(let i=0;i<FPI.n;i++){const an=i/FPI.n*6.283+rnd(-0.18,0.18),rr=R*rnd(0.93,1.02),h=rnd(1.1,2.0),wd=rnd(0.32,0.5),m=new THREE.Mesh(FWV.geos[(Math.random()*8)|0],sm);   // big edge shards leaning out
+    m.position.set(Math.cos(an)*rr,-0.05,Math.sin(an)*rr);const lo=rnd(0.25,0.55),dv=new THREE.Vector3(Math.cos(an)*Math.sin(lo),1,Math.sin(an)*Math.sin(lo)).normalize();
+    qq.setFromUnitVectors(up,dv);qy.setFromAxisAngle(up,rnd(0,6.283));m.quaternion.copy(qq).multiply(qy);m.userData={h,wd,dl:rnd(0,0.05)};m.scale.set(0.001,0.001,0.001);g.add(m);sp.push(m);}
+  FPI.L.push({g,disc,mat,sp,t:0});}
+function fwPlungeIceTick(dt){for(let i=FPI.L.length-1;i>=0;i--){const I=FPI.L[i];I.t+=dt;const T=I.t,end=FPI.life+FPI.fade;
+  if(T>end){scene.remove(I.g);I.disc.geometry.dispose();I.mat.dispose();FPI.L.splice(i,1);continue;}
+  const gr=Math.min(1,T/FPI.grow),ge=1-Math.pow(1-gr,3);I.disc.scale.setScalar(0.25+0.75*ge);I.mat.uniforms.uA.value=T<FPI.life?1:1-(T-FPI.life)/FPI.fade;
+  for(const m of I.sp){const D=m.userData,u=clamp((T-D.dl)/0.09,0,1),e=u<1?1+2.7*(u-1)**3+1.7*(u-1)**2:1,sk=T>FPI.life?clamp(1-(T-FPI.life)/FPI.fade,0,1):1;   // shoot up past full height, settle; sink at the end
+    m.scale.set(D.wd*Math.max(0.001,e),D.h*Math.max(0.001,e*sk),D.wd*Math.max(0.001,e));}}}
 // Beat-3 charge (user 2026-12-09: charge clearly BEFORE the chop): raise = faint • charge hold (FW3.r..FW3.q) = blade core + wide aura shell
 //  brighten and pulse, tip star grows, sparks shoot into the blade (more as it fills); full charge = ting flash • chop = brightest • then fades
 //  k = swing progress 0..1, -1 = not swinging
@@ -363,7 +390,7 @@ function fwSlashArcTick(dt){const V=FWALL.v,K=FWSA_K;for(let i=FWSA.length-1;i>=
     const e=1-Math.pow(1-Math.min(1,S.t/K.draw),3),t0=S.t>K.draw?Math.min(1,(S.t-K.draw)/K.life*1.2):0,P=S.m.geometry.attributes.position.array,U=S.m.geometry.attributes.uv.array,X=tx(S.x),Z=tz(S.y),Y=GY(S.x,S.y)+S.H+K.h;
     for(let j=0;j<=S.n;j++){const u=j/S.n,b=S.a+lerp(V.a0,V.a1,lerp(t0*e,e,u));const c=Math.cos(b),s=Math.sin(b);P.set([X+c*K.ri,Y,Z+s*K.ri,X+c*K.ro,Y-0.25,Z+s*K.ro],j*6);U.set([u,0,u,1],j*4);}
     S.m.geometry.attributes.position.needsUpdate=true;S.m.geometry.attributes.uv.needsUpdate=true;S.m.material.uniforms.uF.value=S.t>K.draw?1-(S.t-K.draw)/K.life:1;}}
-function fwRunTick(dt){fwSlashArcTick(dt);fw3WindTick(dt);const V=FWALL.v;for(let i=FWRUN.length-1;i>=0;i--){const R=FWRUN[i];R.t+=dt;const s=Math.min(1,R.t/V.rise);
+function fwRunTick(dt){fwSlashArcTick(dt);fw3WindTick(dt);fwPlungeIceTick(dt);const V=FWALL.v;for(let i=FWRUN.length-1;i>=0;i--){const R=FWRUN[i];R.t+=dt;const s=Math.min(1,R.t/V.rise);
   if(R.t<=V.rise+dt){const q=fwallPt(R.x,R.y,R.a,s),hh=fwallH(s);FX.flashSprite(q.x,q.y,R.H+hh*0.6,'#dff8ff',.12,1.6+hh*0.35,.05,1.2);
     burst(q.x,q.y,'#ffffff',2,160,0.3,2.2,{h:R.H+0.4,vh:[2,4+hh],g:8});burst(q.x,q.y,'#36c8d4',2,140,0.45,2.4,{h:R.H+0.6,vh:[1,3+hh],g:8,sh:4,vr:6,c2:'#1a3fa8'});}
   if(s>=V.peak&&!R.pk){R.pk=1;const q=fwallPt(R.x,R.y,R.a,V.peak);FX.flashSprite(q.x,q.y,R.H+V.hMax*0.6,'#f0fdff',.3,6,.12,1.8);burst(q.x,q.y,'#ffffff',22,380,0.6,3,{h:R.H+V.hMax*0.5,vh:[3,9],g:9,sh:4,vr:6,c2:'#2f7fd0'});FX.flashLight(q.x,q.y,V.hMax*0.6,'#9fe8ff',6,26,0.35);ring(q.x,q.y,'#cdeeff',140,0.4,R.H+0.1);if(nearMe(q.x,q.y,900))shake(0.9);}   // tallest spikes: second, bigger hit (user 2026-12-09)

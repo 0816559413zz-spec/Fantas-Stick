@@ -53,9 +53,13 @@ const an=a+rnd(-1.05,1.05),rr=R*rnd(0.55,1.05);PARTS.push({x:px+Math.cos(an)*rr,
       ICEV.push(makeIceFloor(x,y,ev.r,1.4,1));SHAPES_Q.push({k:'ring',x,y,h:0.15,col:'#bfeaff',s1:ev.r*1.2*S3,life:0.35,op:0.5});burst(x,y,'#dff6ff',36,ev.r*3,0.7,2.8,{h:0.4,vh:[3,9],g:10,sh:4,vr:6,c2:'#4a9ef0'});burst(x,y,'#8fe0ff',10,ev.r*1.6,0.45,4,{h:0.3,vh:[0.5,2],g:1,smoke:true});SHAPES_Q.push({k:'decal',x,y,col:'#e8f6ff',s1:ev.r/24,life:3,op:0.6});FX.flashLight(x,y,1.5,'#8fe0ff',4,16,0.3);if(near){snd('slam',ev);snd('break',{x,y,vol:0.6});shake(ev.id===NET.myId?(ev.ax?7:5):2);}
       if(ev.m){const c=Math.cos(ev.a),s=Math.sin(ev.a);for(const k of [-1,1]){const mx=x-s*55*k,my=y+c*55*k;burst(mx,my,'#dff6ff',20,ev.r*2,0.5,2.4,{h:0.4,vh:[2,6],g:9});ring(mx,my,'#bfeaff',ev.r*0.8,0.3,0.15);}}break;}
     case 'slamgo':burst(x,y,'#dff6ff',16,160,0.4,2,{h:H,g:2});if(near)snd('whoosh',ev);break;
-    case 'slam':ICEV.push(makeIceFloor(x,y,ev.r,1.2,1));   // plunge (user 2026-12-09): no cracks, the whole area turns to ice with a few spikes on the edge, gone fast
-      mistWave(x,y,ev.r*0.4,ev.ax?20:14);if(ev.id===NET.myId)hitStop(0.06);for(let i=0;i<14;i++){const an=i/14*6.283;PARTS.push({x,y,h:0.12,vx:Math.cos(an)*ev.r*3,vy:Math.sin(an)*ev.r*3,vh:0.3,life:0.35,max:0.35,col:i%2?'#ffffff':'#bfeaff',size:2,g:1,drag:3});}
-      ring(x,y,'#ffffff',ev.r*0.6,0.3,0.2);burst(x,y,'#dff6ff',40,ev.r*3,0.6,2.6,{h:0.4,vh:[2,7],g:9});FX.flashLight(x,y,1.5,'#8fe0ff',4,18,0.35);if(near){snd('slam',ev);shake(ev.id===NET.myId?(ev.ax?8:6):2);}break;
+    case 'slam':{fwPlungeIce(x,y,ev.r);const me=ev.id===NET.myId;   // plunge (user 2026-12-10): solid ice floor + big edge shards (js/72), and a much heavier impact
+      if(me){hitStop(0.1);shake(12);screenFlash('#dff8ff',0.28,0.14);screenKick(0.9);camDip(0.55,0.35);}else if(near)shake(4);
+      FX.flashSprite(x,y,0.6,'#ffffff',0.2,9,0.07,3);FX.flashLight(x,y,1.2,'#9fe8ff',7,26,0.4);
+      ring(x,y,'#ffffff',ev.r*1.15,0.28,0.25);ring(x,y,'#9ff4ff',ev.r*0.7,0.22,0.2);SHAPES_Q.push({k:'ring',x,y,h:0.2,col:'#e8fbff',s1:ev.r*1.6*S3,life:0.4,op:0.7});
+      burst(x,y,'#eef9ff',36,ev.r*4,0.6,3.4,{h:0.2,vh:[0.3,1.5],g:2,smoke:true,grow:1.4});   // snow dust shockwave along the floor
+      burst(x,y,'#bff4ff',22,ev.r*2.4,0.8,2.8,{h:0.6,vh:[5,11],g:14,sh:4,vr:8,c2:'#2a86cc'});burst(x,y,'#ffffff',18,ev.r*3,0.45,2.2,{h:0.5,vh:[3,8],g:10,hit:1});   // ice chunks + sparks thrown up
+      mistWave(x,y,ev.r*0.5,16);if(near){snd('slam',ev);snd('impact',{x,y,vol:1});}break;}
     case 'forge':playFx('ice_summon',x,y,H,{s:0.9});forgeRise(x,y);if(near)snd('parry',{x,y,vol:0.5});break;
     case 'fswap':{const o=PM3.get(ev.id);FX.flashSprite(x,y,H,'#dff6ff',0.3,2.2,0.12,2);if(o){o.tip.getWorldPosition(_pw);const t=simOf(_pw);_ev.set(0,-0.66,0);o.armR.localToWorld(_ev);const h=simOf(_ev);
       for(let i=0;i<14;i++){const sx=ev.m?h.x+rnd(-20,20):t.x,sy=ev.m?h.y+rnd(-20,20):t.y,sh=ev.m?h.h+rnd(-0.2,1):t.h,ex=ev.m?t.x:h.x+rnd(-14,14),ey=ev.m?t.y:h.y+rnd(-14,14),eh=ev.m?t.h:h.h+rnd(0,1.1);PARTS.push({x:sx,y:sy,h:sh,vx:(ex-sx)/0.25,vy:(ey-sy)/0.25,vh:(eh-sh)/0.25,life:0.25,max:0.25,col:i%2?'#ffffff':'#bfeaff',size:2,g:0,drag:0});}}
