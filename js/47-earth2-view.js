@@ -8,7 +8,7 @@
 Object.assign(PCOL,{erspike:'#c9a36a'});
 const _ob=x=>{x=clamp(x,0,1);return 1+2.70158*Math.pow(x-1,3)+1.70158*Math.pow(x-1,2);};   // ease out back
 const E2={a:new THREE.Vector3(),b:new THREE.Vector3(),c:new THREE.Vector3(),q:new THREE.Quaternion(),up:new THREE.Vector3(0,1,0)};
-const E2S={len:6.5,rad:1.15,turn:0.32,delay:0.24,race:0.2,pop:0.16};   // spike size (m) • turn = RSP.v.turn • delay = stomp contact in the cast animation • race = crack runs out to the spot (RSP.v.race) • pop = burst-up time   // spike size (m) • turn time must match RSP.v.turn • delay = stomp contact in the cast animation
+const E2S={len:6.5,rad:1.45,turn:0.5,delay:0.24,race:0.2,pop:0.16};   // spike size (m) • turn = RSP.v.turn • delay = stomp contact in the cast animation • race = crack runs out to the spot (RSP.v.race) • pop = burst-up time   // spike size (m) • turn time must match RSP.v.turn • delay = stomp contact in the cast animation
 // ---------- animations ----------
 // Rock Spikes cast: knee lifts (arms swing down-back), stomp (arms drive down, crouch) at u 0.32 = spikes erupt, then both hands lift high as the spikes stand, hold, settle
 CANIM.rockspikes={d:1.05,st:0,nc:1,k:[[0.14,0.5,-0.4,0.1,0.1,0.5,0.4,0,-0.04,'s'],[0.26,0.62,-0.45,0.14,-0.06,0.62,0.45,0,-0.02,'s'],[0.33,-0.45,-0.2,-0.05,0.3,-0.45,0.2,0,-0.2,'i'],[0.4,-0.4,-0.2,0,0.28,-0.4,0.2,0,-0.2,'s'],[0.62,-2.75,-0.5,0,-0.12,-2.75,0.5,0,0.03,'o'],[0.8,-2.6,-0.45,0,-0.1,-2.6,0.45,0,0.02,'s'],[1,-0.45,-0.3,0,0.02,-0.45,0.3,0,0,'s']],
@@ -17,15 +17,15 @@ SKANIM.rockspikes='rockspikes';
 // Rock Spikes throw v2 (user 2026-12-10: no near-falling lean, brace one leg forward, ONE hand thrusts): right hand cocks back to the
 // shoulder, body turned away, small crouch -> at u 0.34 (= host turn .32 s / d .95) the front leg steps out and braces (knee bent), the
 // right palm drives straight out, body unwinds with only a slight lean, left arm swings back for balance -> hold -> settle • 1 click = 1 jab = 1 spike
-CANIM.rockspikes_2={d:0.8,st:0,nc:1,k:[[0.14,-1.25,-0.35,0.45,-0.06,-0.7,0.45,0.03,-0.05,'o'],[0.3,-1.35,-0.4,0.55,-0.08,-0.75,0.5,0.04,-0.08,'s'],[0.4,-1.62,0.05,-0.35,0.14,-0.35,0.75,-0.03,-0.16,'i'],[0.5,-1.68,0.08,-0.42,0.18,-0.3,0.8,-0.04,-0.17,'o'],[0.7,-1.62,0.06,-0.38,0.16,-0.32,0.78,-0.03,-0.16,'s'],[1,-0.45,-0.3,0,0.02,-0.45,0.3,0,0,'s']],
-  j:[[0.14,0.3,0.25,0.9,0.1,-0.05,0.1,-0.1],[0.3,0.4,0.3,1.0,0.15,-0.1,0.1,-0.1],[0.4,0.75,0.3,0.6,-0.85,0.35,0.12,-0.12],[0.7,0.78,0.3,0.6,-0.88,0.36,0.12,-0.12],[1,0.1,0.1,0.4,0,0,0.08,-0.08]]};   // one jab per click (push at u .4 = host turn .32 s)
+CANIM.rockspikes_2={d:1.2,st:0,nc:1,k:[[0.14,-1.25,-0.35,0.45,-0.06,-0.7,0.45,0.03,-0.05,'o'],[0.3,-1.35,-0.4,0.55,-0.08,-0.75,0.5,0.04,-0.08,'s'],[0.4,-1.62,0.05,-0.35,0.14,-0.35,0.75,-0.03,-0.16,'i'],[0.5,-1.68,0.08,-0.42,0.18,-0.3,0.8,-0.04,-0.17,'o'],[0.7,-1.62,0.06,-0.38,0.16,-0.32,0.78,-0.03,-0.16,'s'],[1,-0.45,-0.3,0,0.02,-0.45,0.3,0,0,'s']],
+  j:[[0.14,0.3,0.25,0.9,0.1,-0.05,0.1,-0.1],[0.3,0.4,0.3,1.0,0.15,-0.1,0.1,-0.1],[0.4,0.75,0.3,0.6,-0.85,0.35,0.12,-0.12],[0.7,0.78,0.3,0.6,-0.88,0.36,0.12,-0.12],[1,0.1,0.1,0.4,0,0,0.08,-0.08]]};   // one jab per click (push at u .4 = host turn .5 s, user 2026-12-10: turn slower)
 SKANIM.rockspikes_2='rockspikes_2';
 // click 2: LEFT palm drives out (mirror: left leg steps forward and braces, body unwinds the other way, right arm swings back)
-CANIM.rockspikes_3={d:0.8,st:0,nc:1,k:[[0.14,-0.6,-0.4,-0.4,-0.05,-1.2,0.35,-0.03,-0.05,'o'],[0.3,-0.65,-0.45,-0.5,-0.08,-1.3,0.4,-0.04,-0.08,'s'],[0.4,-0.35,-0.7,0.35,0.14,-1.65,-0.05,0.03,-0.15,'i'],[0.5,-0.3,-0.75,0.42,0.17,-1.7,-0.08,0.04,-0.16,'o'],[0.7,-0.32,-0.72,0.38,0.15,-1.62,-0.06,0.03,-0.15,'s'],[1,-0.45,-0.3,0,0.02,-0.45,0.3,0,0,'s']],
+CANIM.rockspikes_3={d:1.2,st:0,nc:1,k:[[0.14,-0.6,-0.4,-0.4,-0.05,-1.2,0.35,-0.03,-0.05,'o'],[0.3,-0.65,-0.45,-0.5,-0.08,-1.3,0.4,-0.04,-0.08,'s'],[0.4,-0.35,-0.7,0.35,0.14,-1.65,-0.05,0.03,-0.15,'i'],[0.5,-0.3,-0.75,0.42,0.17,-1.7,-0.08,0.04,-0.16,'o'],[0.7,-0.32,-0.72,0.38,0.15,-1.62,-0.06,0.03,-0.15,'s'],[1,-0.45,-0.3,0,0.02,-0.45,0.3,0,0,'s']],
   j:[[0.14,0.25,0.3,0.9,-0.05,0.1,0.1,-0.1],[0.3,0.3,0.4,1.0,-0.1,0.15,0.1,-0.1],[0.4,0.3,0.75,0.3,0.35,-0.85,0.12,-0.12],[0.7,0.3,0.78,0.3,0.36,-0.88,0.12,-0.12],[1,0.1,0.1,0.4,0,0,0.08,-0.08]]};
 SKANIM.rockspikes_3='rockspikes_3';
 // click 3: right hand scoops up from low by the hip and flings forward-up (crouch, then rise onto the braced front leg), left arm out for balance
-CANIM.rockspikes_4={d:0.85,st:0,nc:1,k:[[0.16,-0.15,-0.25,0.3,0.08,-0.8,0.6,0.02,-0.2,'o'],[0.32,-0.1,-0.3,0.35,0.1,-0.85,0.65,0.03,-0.22,'s'],[0.4,-1.9,0.1,-0.25,0.05,-0.6,0.8,-0.02,-0.04,'i'],[0.5,-2.1,0.12,-0.3,0.04,-0.55,0.85,-0.03,-0.02,'o'],[0.72,-2.0,0.1,-0.28,0.05,-0.57,0.82,-0.02,-0.03,'s'],[1,-0.45,-0.3,0,0.02,-0.45,0.3,0,0,'s']],
+CANIM.rockspikes_4={d:1.2,st:0,nc:1,k:[[0.16,-0.15,-0.25,0.3,0.08,-0.8,0.6,0.02,-0.2,'o'],[0.32,-0.1,-0.3,0.35,0.1,-0.85,0.65,0.03,-0.22,'s'],[0.4,-1.9,0.1,-0.25,0.05,-0.6,0.8,-0.02,-0.04,'i'],[0.5,-2.1,0.12,-0.3,0.04,-0.55,0.85,-0.03,-0.02,'o'],[0.72,-2.0,0.1,-0.28,0.05,-0.57,0.82,-0.02,-0.03,'s'],[1,-0.45,-0.3,0,0.02,-0.45,0.3,0,0,'s']],
   j:[[0.16,0.7,0.5,0.8,-0.3,0.2,0.12,-0.12],[0.32,0.8,0.55,0.8,-0.35,0.25,0.12,-0.12],[0.4,0.45,0.25,0.6,-0.7,0.3,0.12,-0.12],[0.72,0.48,0.25,0.6,-0.72,0.3,0.12,-0.12],[1,0.1,0.1,0.4,0,0,0.08,-0.08]]};
 SKANIM.rockspikes_4='rockspikes_4';
 // ---------- events ----------

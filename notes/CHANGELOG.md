@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — Earth: Rock Spikes wider, and each spike turns toward the target a bit slower before flying.
 - 2026-12-10 (test branch) — Earth: Rock Spikes bigger, and each of the 3 throws has its own move.
 - 2026-12-10 (test branch) — Earth: Rock Spikes thinner and taller; each click throws one spike.
 - 2026-12-10 (test branch) — Earth: Rock Spikes have uneven blunt/slanted tops and different heights, and are thrown one at a time.
