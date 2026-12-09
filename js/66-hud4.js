@@ -133,16 +133,16 @@ function hud4Draw(me,v){
 function h4Heat(me){const on=me.wh!==undefined&&me.al;let A=document.getElementById('h4Heat');
   if(on&&!A){A=document.body.appendChild(Object.assign(document.createElement('div'),{id:'h4Heat'}));A.innerHTML='<b></b>';}
   if(A){A.style.display=on?'':'none';if(on&&A._v!==me.wh){A._v=me.wh;const lk=me.wh>=1000,h=lk?100:me.wh;A.classList.toggle('lk',lk);A.firstChild.style.width=h+'%';A.classList.toggle('hot',h>70);}}}
-// Frost Sword Guard gauge (user 2026-12-10: minimal white/grey, a gently curved bar to the RIGHT of the crosshair): fills from the bottom,
-//  only hits lower it • phases = the bar is cut in FROST_GUARD.phases parts by thin black lines poking out both sides • a part emptied = flash
-//  • enhanced swing ready = soft white glow; shows while guarding and H4G.hold s after
+// Frost Sword Guard gauge (user 2026-12-10: minimal white/grey, a gently curved bar RIGHT of the crosshair, no outline): fills from the bottom,
+//  only hits lower it • cut in FROST_GUARD.phases parts by slanted gaps; an ice crystal sits in each gap (+ one under the bottom end):
+//  lit = that phase's enhance still to come, grey = used (its part emptied) • part emptied = flash • enhanced ready = soft white glow
 const H4G={hold:1.2};
 function h4Guard(me){const fr=me.fr,frost=!!fr&&me.al&&getKit(me.id).path===1,on=frost&&me.sh;let A=document.getElementById('h4Guard');
   if(!A){if(!frost)return;A=document.body.appendChild(Object.assign(document.createElement('div'),{id:'h4Guard'}));
-    A.innerHTML='<svg viewBox="0 0 300 200"><defs><mask id="h4GM" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="200"><rect width="300" height="200" fill="#fff"/><line x1="185.4" y1="116.2" x2="192.3" y2="117.2" stroke="#000" stroke-width="3.2"/><line x1="185.4" y1="83.8" x2="192.3" y2="82.8" stroke="#000" stroke-width="3.2"/></mask></defs><g mask="url(#h4GM)"><path class="ol" d="M179.6 148.8 A120 120 0 0 0 179.6 51.2"/><path class="bg" d="M179.6 148.8 A120 120 0 0 0 179.6 51.2" pathLength="100"/><path class="fl" d="M179.6 148.8 A120 120 0 0 0 179.6 51.2" pathLength="100"/></g><line class="pm" data-k="1" x1="181.9" y1="115.7" x2="195.8" y2="117.7"/><line class="pm" data-k="2" x1="181.9" y1="84.3" x2="195.8" y2="82.3"/></svg>';A._t=0;A._se=-1;A._seg=FROST_GUARD.phases;A._fl=A.querySelector('.fl');A._pm=[...A.querySelectorAll('.pm')];}
+    A.innerHTML='<svg viewBox="0 0 300 200"><defs><mask id="h4GM" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="200"><rect width="300" height="200" fill="#fff"/><line x1="182.2" y1="121.7" x2="195.4" y2="113.6" stroke="#000" stroke-width="5"/><line x1="183.4" y1="87.5" x2="194.1" y2="76.3" stroke="#000" stroke-width="5"/></mask></defs><g mask="url(#h4GM)"><path class="bg" d="M179.8 152.4 A140 140 0 0 0 179.8 47.6" pathLength="100"/><path class="fl" d="M179.8 152.4 A140 140 0 0 0 179.8 47.6" pathLength="100"/></g><path class="cr" data-k="2" d="M0 -8 L3.6 0 L0 8 L-3.6 0Z" transform="translate(188.9 117.9) rotate(-54.7)"/><path class="cr" data-k="3" d="M0 -8 L3.6 0 L0 8 L-3.6 0Z" transform="translate(188.9 82.1) rotate(-69.3)"/><path class="cr" data-k="1" d="M0 -8 L3.6 0 L0 8 L-3.6 0Z" transform="translate(176.7 159.6) rotate(-36.8)"/></svg>';A._t=0;A._se=-1;A._seg=FROST_GUARD.phases;A._fl=A.querySelector('.fl');A._cr=[...A.querySelectorAll('.cr')];}
   const now=performance.now();if(on)A._t=now;const show=frost&&(on||now-A._t<H4G.hold*1000);A.classList.toggle('on',show);if(!frost)return;
   const se=Math.max(0,Math.min(100,me.se||0)),per=100/FROST_GUARD.phases;A.classList.toggle('enh',!!(fr[3]&64));
-  if(A._se!==se){A._se=se;A._fl.style.strokeDasharray=se.toFixed(1)+' 100';const seg=Math.ceil(se/per-1e-3);
+  if(A._se!==se){A._se=se;A._fl.style.strokeDasharray=se.toFixed(1)+' 100';A._cr.forEach(m=>m.classList.toggle('off',se<=(+m.dataset.k-1)*per+0.5));const seg=Math.ceil(se/per-1e-3);
     if(seg<A._seg)h4Re(A,'brk');A._seg=seg;}}
 function h4Ammo(me){h4Heat(me);h4Guard(me);const ek=me.ek,on=ek!==undefined&&me.al;let A=document.getElementById('h4Ammo');
   if(on&&!A){A=document.body.appendChild(Object.assign(document.createElement('div'),{id:'h4Ammo'}));A.innerHTML='<i></i>'.repeat(EROCK.max);}
