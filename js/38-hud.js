@@ -115,7 +115,7 @@ function hudAutoStill(me,P,dt){
 function drawHUD(v,me,P){
   cx.textAlign='center';cx.textBaseline='alphabetic';
   if(me&&(me.fm&4096)){const g=cx.createRadialGradient(SW/2,SH/2,SH*0.12,SW/2,SH/2,SH*0.75);g.addColorStop(0,'rgba(10,4,20,0.55)');g.addColorStop(1,'rgba(4,0,10,0.96)');cx.fillStyle=g;cx.fillRect(0,0,SW,SH);}
-  const now=hudTick(),dt=HUDF.dt;hud4Col(me);cardHudSpots(me,P);   // basic card Scout Pulse marks (js/09-cards)hudAutoStill(me,P,dt);   // สีทอง → สีธาตุของเรา (js/66)
+  const now=hudTick(),dt=HUDF.dt;hud4Col(me);cardHudSpots(me,P);soHudMarker(me);   // basic card Scout Pulse marks (js/09-cards)hudAutoStill(me,P,dt);   // สีทอง → สีธาตุของเรา (js/66)
   // ขอบจอแดง: เลือดต่ำกว่า 35% = เต้นตามชีพจร (ต่ำกว่า 15% เต้นเร็ว) + แฟลชสั้นๆ ตอนโดนตี
   if(me&&me.al&&!me.dn){const hr=me.hp/me.mh;
     if(HUDF.id===me.id&&me.hp<HUDF.hp)HUDF.hit=Math.min(1,HUDF.hit+0.3+(HUDF.hp-me.hp)/me.mh*3);

@@ -153,6 +153,7 @@ function stormOrbView(o,p,dt,now){SO_NOW=now;
   V.trail.visible=H.length>2&&(fly||H.length>3);
   if(V.trail.visible){const n=H.length,P=[];for(let i=0;i<16;i++)P.push(H[Math.min(n-1,Math.floor(i/15*(n-1)))]);
     const tw=lerp(.12,SO_AUO.tw,V.pwk);V.trail.set(P,u=>tw*Math.pow(u,V.pwk>.3?.7:1.3),(u,c)=>c.copy(SO_C.deep).lerp(SO_C.cyan,u).multiplyScalar((1.5-.3*V.pwk)*u));}   // powered Aura: long thick swirl ring
+  soBeaconView(V,S,p.id===NET.myId,dt,t);
   soAuraView(o,S,dt,now);soShieldView(o,p,S,dt,now);
   soPose(o,p,S,dt,now);soRunPose(o,p,S,dt,now);
 }
@@ -574,3 +575,43 @@ function stormOrbEfx(ev){if(!SO_EV.has(ev.z))return false;
     case 'sorelayb':soRelayFx(x,y,H,ev.g??Math.max(0,H-1.2),ev.r||200,mine);if(near){snd('boom',{x,y,vol:.75});snd('zap',{x,y,vol:.8});}break;
   }
   return true;}
+
+// ---------- orb out (shot / parked): easy to find (user 2026-12-10) ----------
+// light beam ground → orb, soft ground ring, and for the owner a see-through glow; HUD marker = soHudMarker (drawHUD, js/38)
+let _soBmTex=null,_soRgTex=null;
+function soBeamTex(){if(_soBmTex)return _soBmTex;const c=document.createElement('canvas');c.width=32;c.height=128;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,32,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,32,128);
+  x.globalCompositeOperation='destination-in';const v=x.createLinearGradient(0,0,0,128);v.addColorStop(0,'rgba(0,0,0,1)');v.addColorStop(.7,'rgba(0,0,0,.55)');v.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=v;x.fillRect(0,0,32,128);
+  return _soBmTex=new THREE.CanvasTexture(c);}
+function soRingTex(){if(_soRgTex)return _soRgTex;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.62,'rgba(255,255,255,0)');g.addColorStop(.8,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
+  return _soRgTex=new THREE.CanvasTexture(c);}
+function soBeaconMake(V){const mat=(tex,op)=>new THREE.MeshBasicMaterial({map:tex,color:'#38d8ff',transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
+  const B=new THREE.Group(),beam=[0,1].map(i=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.34,1),mat(soBeamTex(),.5));m.rotation.y=i*Math.PI/2;B.add(m);return m;});
+  const ring=new THREE.Mesh(new THREE.PlaneGeometry(1,1),mat(soRingTex(),.7));ring.rotation.x=-Math.PI/2;
+  const xr=soSprite(.75,'#7feaff',.0);xr.material.depthTest=false;xr.renderOrder=30;
+  V.root.add(B,ring,xr);V.bc={B,beam,ring,xr,k:0};}   // root sits at the world origin: children use world coords, dropped/hidden with the orb
+function soBeaconView(V,S,mine,dt,t){const out=S[0]===2||S[0]===3;if(!V.bc){if(!out)return;soBeaconMake(V);}const C=V.bc;
+  C.k=clamp(C.k+(out&&V.root.visible?dt/.2:-dt/.25),0,1);const on=C.k>.01;C.B.visible=C.ring.visible=on;C.xr.visible=on&&mine;if(!on)return;
+  const q=simOf(V.pos),gy=GY(q.x,q.y)+groundH(q.x,q.y,V.pos.y-GY(q.x,q.y))+.04,hgt=Math.max(.05,V.pos.y-gy),fl=S[0]===3&&S[4]<=10?(Math.random()<.35?.3:1):1,k=C.k*fl*(mine?1:.55);
+  C.B.position.set(V.pos.x,gy+hgt/2,V.pos.z);for(const b of C.beam){b.scale.y=hgt;b.material.opacity=.42*k;}
+  const r=1.3+.12*Math.sin(t*5);C.ring.position.set(V.pos.x,gy,V.pos.z);C.ring.scale.set(r,r,1);C.ring.material.opacity=.75*k;
+  C.xr.position.copy(V.pos);C.xr.material.opacity=.38*k;}
+// HUD: where my orb is, minimal (user 2026-12-10: no emoji, little text). On screen = 4 thin corner ticks + "8  22m"; off screen = small edge chevron + distance.
+// While aiming (Aim Mode) and the assist would lock onto the orb, the ticks close in and turn bright.
+const _soHv=new THREE.Vector3();
+function soHudMarker(me){const S=me&&me.al&&!me.dn&&me.so;if(!S||(S[0]!==2&&S[0]!==3))return;
+  const V=SO_ALL.get(me.id)?.o?.soV,P=V&&V.has?V.pos:soW(S[1],S[2],S[3]);_soHv.copy(P).project(cam);
+  let sx=_soHv.x,sy=_soHv.y;const behind=_soHv.z>1;if(behind){sx=-sx;sy=-sy;}
+  const X=(sx+1)/2*SW,Y=(1-sy)/2*SH,M=40,inside=!behind&&X>M&&X<SW-M&&Y>M&&Y<SH-M,D=Math.hypot(S[1]-me.x,S[2]-me.y),d=Math.round(D/20),sec=S[0]===3?Math.ceil(S[4]/10):0;
+  let lock=0;if(S[0]===3&&S[5]>0&&S[5]<1000&&Number.isFinite(INPUT.ax)){const ai=Math.atan2(INPUT.ay-me.y,INPUT.ax-me.x),an=Math.atan2(S[2]-me.y,S[1]-me.x),da=Math.abs(Math.atan2(Math.sin(an-ai),Math.cos(an-ai)));
+    lock=D<=AIMM.v.range&&da<=Math.max(AIMM.v.assist,Math.atan2(AIMM.v.assistW,D))?1:0;}
+  const txt=(sec?sec+'   ':'')+d+'m';
+  cx.save();cx.lineCap='round';cx.shadowColor='rgba(0,0,0,.6)';cx.shadowBlur=3;cx.font='500 12px Kanit,sans-serif';cx.textAlign='center';
+  if(inside){const r=lock?11:16,k=5;cx.strokeStyle=lock?'#ffffff':'rgba(150,235,255,.85)';cx.lineWidth=lock?2:1.5;cx.beginPath();
+    for(const [ux,uy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){cx.moveTo(X+ux*r,Y+uy*(r-k));cx.lineTo(X+ux*r,Y+uy*r);cx.lineTo(X+ux*(r-k),Y+uy*r);}cx.stroke();
+    cx.fillStyle='rgba(225,245,255,.9)';cx.fillText(txt,X,Y+r+15);}
+  else{const c0=SW/2,c1=SH/2,dx=X-c0,dy=Y-c1,k=Math.min((SW/2-M)/Math.abs(dx||1e-6),(SH/2-M)/Math.abs(dy||1e-6)),ex=c0+dx*k,ey=c1+dy*k,a=Math.atan2(dy,dx);
+    cx.strokeStyle='rgba(150,235,255,.9)';cx.lineWidth=2;cx.beginPath();cx.moveTo(ex-Math.cos(a-.6)*9,ey-Math.sin(a-.6)*9);cx.lineTo(ex,ey);cx.lineTo(ex-Math.cos(a+.6)*9,ey-Math.sin(a+.6)*9);cx.stroke();
+    cx.fillStyle='rgba(225,245,255,.9)';cx.fillText(d+'m',ex-Math.cos(a)*24,ey-Math.sin(a)*24+4);}
+  cx.restore();}

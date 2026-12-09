@@ -2,11 +2,18 @@
 
 - 2026-12-10 — Opponents now have a thick red rim around their whole body (other team in team modes, everyone else in free-for-all), so you can tell friend from foe at a glance.
 - 2026-12-10 — Pyro: Fire Dash is slower (1.8x walk), lasts 3 s and refills slower. In Flame Fist form the camera sits further back and higher so you can see who you punch; a punch hits anyone inside the red fan wherever the camera looks; Kindle fireballs in fist form now fly to the crosshair.
+- 2026-12-10 — Hall Arena 1.5× bigger (168×111 m) with less cover.
 - 2026-12-09 — Fixed again: a character's head could slowly turn round to face the camera (seen on Pyro); the head turn no longer builds up frame after frame.
 - 2026-12-09 — Pyro: Searing Lance now throws 3 spears in a small fan; if all 3 hit an enemy, its cooldown drops by 4 s. Flame Fist's 3rd punch (ground punch) now covers a 5 m circle.
 - 2026-12-09 — Pyro Flame Fist: punches now reach as far as Frost's normal sword swing (6 m), and Kindle in fist form punches out big fireballs the same size as the normal-form Kindle ball. No broom in Team PvP anymore, even with the dev broom setting on. Skill 4 dash punch now rushes 10 m and its fire fan spreads wide and far like Frost's Glacier Wall.
+- 2026-12-10 (test branch) — Storm: Aim Mode laser helps aim onto your parked orb; the orb marker on screen is now small and plain (thin corners, seconds and distance only).
+- 2026-12-10 (test branch) — Storm: Orb Shot no longer gets stuck when its cooldown is ready; from high ground the orb can be shot down to the floor below; Aim Mode is now hold to aim, release to fire; the orb you shot shows a light beam and a screen marker (arrow on the edge when off screen) with seconds left and distance.
 - 2026-12-10 (test branch) — Earth new kit: no right click, reload takes 4.5 s; Stone Barrage is now a 6 s basic-attack buff (ring refills at once, never runs out, spins faster, each click throws 3 rocks quickly); Terra Isle is back; new Boulder Shove (3 rocks fuse into a big rock pushed out with one hand, 20 damage and a push back); Rock Surf removed.
 - 2026-12-09 (test branch) — Storm: Lightning Shield is gone; Storm Aura cast with the orb held now spins the orb fast around you, hits 15 per pulse (was 10) and gives 35% damage reduction for the aura plus 1.5 s. Storm has 4 skills (Orb Shot, Overload, Storm Aura, Aim Mode), no ult.
+- 2026-12-09 (test branch) — Hall Arena: two stones beside the circle are back (middle has a little cover).
+- 2026-12-09 (test branch) — Hall Arena: middle around the circle cleared, cover moved to the sides and corners.
+- 2026-12-09 (test branch) — Hall Arena: less cover (22 pieces down to 12).
+- 2026-12-09 (test branch) — Maps half the size again (Hall Arena 112×74 m, Frostfang 125×83 m); the Frostfang lake is no longer slippery.
 - 2026-12-09 (test branch) — Frostfang: ice cover now placed in clear groups along the lanes, the ridge feet and the ridge tops instead of scattered pieces.
 - 2026-12-09 (test branch) — Frostfang: dark rocks replaced by ice crystal clusters.
 - 2026-12-09 (test branch) — Maps: high ground higher (Hall Arena towers 14 m, platforms 9 m; Frostfang ridges 9 m); cover 3.5 m, climbable with a double jump.
