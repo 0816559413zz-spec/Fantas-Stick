@@ -511,7 +511,7 @@ export function gameData(M, dim) {
   sg.cores.sort((a, b) => a.n - b.n);
   // gameplay surfaces → top-down bit masks on a 1-unit grid
   const env = [], kinds = {};
-  SURF.forEach((s, i) => { if (s.env) kinds[i] = s.env; });
+  SURF.forEach((s, i) => { if (s.env && !(M.noEnv || []).includes(s.env)) kinds[i] = s.env; });   // M.noEnv: env kinds this map only paints (look, no effect), e.g. ['ice']
   for (const [si, kind] of Object.entries(kinds)) {
     let i0 = 1e9, i1 = -1, j0 = 1e9, j1 = -1;
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (M.sf[j * nx + i] === +si) { if (i < i0) i0 = i; if (i > i1) i1 = i; if (j < j0) j0 = j; if (j > j1) j1 = j; }

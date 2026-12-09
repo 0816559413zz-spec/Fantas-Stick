@@ -61,15 +61,10 @@ FROSTV:3 FROST_SWING3_HIT:9 frostContactTime:11 frostShieldPitch:12 frostBoom:17
 ## js/05-terrain.js (45) — พื้นสูงต่ำ (แผนที่จากไฟล์ Blender — กติกาฝั่งคนปั้นใน guides/MAP-DESI…
 TERR:5 TSTEP:6 TSLOPE:6 terrT:7 floorAt:12 terrSolid:14 terrMove:21 updateGlaciers:30
 
-## js/06-pyro.js (347) — สายไฟ — ความร้อน: สะสมด้วยลูกไฟ/กำแพง/พุ่งเพลิง แล้วจุดระเบิดด้วยระเบิดความร้อน/อุกกาบาต
-§1 สายไฟ: ร่างปกติ (ระยะกลาง) / ร่างหมัดไฟ (ระยะใกล้, Flame Fist) • ไม่ม…
+## js/06-pyro.js (347) — สายไฟ: ร่างปกติ (ระยะกลาง) / ร่างหมัดไฟ (ระยะใกล้, Flame Fist) • ไม่ม…
 PYV:3 pyroBigBoom:11 pyroBall:17
 §18 Pyro two forms (user 2026-12-09 round 2, notes/pyro-tdm.md "Two forms…
-SPKA:27 sparkPick:28 sparkHome:42 pyroSpark:46 pyroTdmReset:47 pyroBasic:48 PHEAT:68 PHEAT_ON:69 pyroHeatLv:70 pyroHeatGain:71 pyroHeatTick:72 pyroHeatDmg:73 pyroHeatSpd:74 pyroDash:77 pyroPathEnd:97 updateFirePaths:102
-§123 Kindle volley (user 2026-11-14): one click = 3 fireballs. The big mid…
-pyroKindlePunch:128 pyroKindleVolley:130 pyroKindleCurve:133 KINDLE:135 DRAGONF:137 dragonfallDiveT:146 dragonfallDive:147 dragonfallTick:148 dragonfallBoom:164 LANCE:173 pyroLance:175 pyroLanceGrp:187 pyroLanceTick:190
-§201 Flame Fist (user 2026-12-09 round 2, notes/pyro-tdm.md "Two forms"): …
-FISTF:210 pyroFistReset:220 pyroFistEnd:221 pyroFistTick:225 pyroFistBasic:235 pyroFistFoe:240 pyroFistPunch:241 pyroFistSlam:247 pyroFistDash:252 pyroFistDashTick:256 pyroFistDashHit:262 RINGE:274 BLAZEF:281 SNAP:283 COLOS:290 pyroNova:293 pyroSnap:298 colossusTick:311 updateERings:330
+SPKA:27 sparkPick:28 sparkHome:42 pyroSpark:46 pyroTdmReset:47 pyroBasic:48 PHEAT:68 PHEAT_ON:69 pyroHeatLv:70 pyroHeatGain:71 pyroHeatTick:72 pyroHeatDmg:73 pyroHeatSpd:74 pyroDash:77 pyroPathEnd:97 updateFirePaths:102 pyroKindlePunch:128 pyroKindleVolley:130 pyroKindleCurve:133 KINDLE:135 DRAGONF:137 dragonfallDiveT:146 dragonfallDive:147 dragonfallTick:148 dragonfallBoom:164 LANCE:173 pyroLance:175 pyroLanceGrp:187 pyroLanceTick:190 FISTF:210 pyroFistReset:220 pyroFistEnd:221 pyroFistTick:225 pyroFistBasic:235 pyroFistFoe:240 pyroFistPunch:241 pyroFistSlam:247 pyroFistDash:252 pyroFistDashTick:256 pyroFistDashHit:262 RINGE:274 BLAZEF:281 SNAP:283 COLOS:290 pyroNova:293 pyroSnap:298 colossusTick:311 updateERings:330
 
 ## js/07-frost-spells.js (64) — 
 FROSTF:4 GREND:6 frostGlacier:11 FWALL:21 fwallTick:27 fwallH:30 fwallR:32 fwallPt:33 fwallLen:34 fwallBuild:35 PERMA:45 CRYO:48 FAURA:55 MIRROR:57 mirrorStart:60
@@ -187,16 +182,16 @@ castSlot:160 castUlt:179
 ## js/09-storm-flash.js (28) — 
 TFLASH:8 tfTime:13 tfSlamAt:13 tfStart:14 tfTick:19
 
-## js/09-storm-orb.js (183) — 
+## js/09-storm-orb.js (193) — 
 SORB_ON:8 SOV:9 SO_R:18 SO_R1:18 soState:19 soHeld:20 soOut:21 soShoulder:22 soAimH:23 soAimPt:24 soSegFoes:28 soBurst:33 soFly:35 soAim3:40 soHome:41
 §44 per tick (from stormTick, js/08)
 stormOrbTick:45
-§74 basic attack
-soThrow:75 stormOrbBasic:81 soLine:92
-§105 skills
-OSHOT:107 soShotFire:111 OVLD:115 soTpTick:121 soOverloadTick:127 soOverloadBoom:130 SAURA:135 soAuraTick:140 LSHLD:147 soShieldIn:150 stormOrbDR:151 AIMM:153 stormOrbMove:159 soLaser:160
-§177 snapshot p.so = [mode, x, y, h, parked s×10, aim s×10 (+1000 = laser …
-stormOrbSnap:178 stormOrbReset:181
+§77 basic attack
+soThrow:78 stormOrbBasic:84 soLine:95
+§108 skills
+OSHOT:110 soShotFire:116 OVLD:120 soTpTick:126 soOverloadTick:132 soOverloadBoom:135 SAURA:140 soAuraTick:145 LSHLD:152 soShieldIn:155 stormOrbDR:156 AIMM:158 stormOrbMove:164 soAimLock:166 soLaser:169
+§187 snapshot p.so = [mode, x, y, h, parked s×10, aim s×10 (+1000 = laser …
+stormOrbSnap:188 stormOrbReset:191
 
 ## js/09-water.js (267) — 
 WATERP:7 WAV:11 wtOn:17 WT_BEAM_H:18 waterBeamPitch:19 waterBeamTarget:25 waterBeamWindLimit:32
@@ -267,7 +262,7 @@ W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 ## js/10-net.js (211) — 
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
-## js/11-host.js (588) — ฝั่งโฮสต์: สถานะเกมทั้งหมดคำนวณที่นี่ (server-authoritative)
+## js/11-host.js (588) — 
 G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 freshStats:11 newPlayer:18 djOk:22 emptyInput:23 frameOk:25 addPlayer:26 initHostLobby:35 lobbyMsg:42 lobbyTeam:44 broadcastLobby:45 INPN:47 hostOnData:48 hostDrop:81 hostRemove:90 validate:106 hostMapNext:122 hostStart:133 PSTAMP:160 matchReset:162 hostToLobby:163 MIDJOIN:170 modeCap:171 midJoin:172 CHATT:188 chatRelay:189 emoHost:197 resetBody:199 fmap:206 spawnPts:207 teamPts:209 spSpread:211 placeAll:212 respawn:224
 §243 ลูปหลักฝั่งโฮสต์
 hostTick:244 angDiff:261 cH:263 vR:264 updatePlayer:266 hitProp:519 damagePropsIn:526 nearUseProp:527 useProp:528
@@ -592,8 +587,7 @@ bpOpen:53 bpOn:53 bpKey:53 bpShow:55 bpSync:57 hovEl:127
 §128 หน้าตั้งค่า
 setRow:129 setTog:130 setTab:131 XHC:132 XHN:132 setOpts:133 SET_ICO:135 SET_EN:138 gfxPanel:141 renderSettings:148 drawXhPrev:171 openSettings:172 closeSettings:174 lobbyJoinTeam:198 lobbySquad:203 modeIcon:236 modeTitle:237 renderLobby:238
 
-## js/41-debug.js (228) — เครื่องมือทดสอบสมดุล (ใช้ผ่านคอนโซล WD.bal / WD.dmgTest เท่านั้น ผู้เล่นปกติไม่เห็น)
-§5 บอทต่อสู้แบบง่ายๆ: เล็งนำเป้า เดินรักษาระยะ+ส่ายไปมา ร่ายคาถาทุกครั้ง…
+## js/41-debug.js (228) — 
 botBrain:6 _obsKeep:54 balArena:55 _balStash:58 balIsolate:59 balReset:62 balDuel:68 balTour:84 balTeamReset:99 balTeam:108 balCoop:136 balSpellTest:152
 §175 Service Worker (sw.js): เก็บไฟล์เกมไว้ในเครื่อง เปิดครั้งต่อไปเร็วขึ้…
 SWK:176 swSetup:177
@@ -897,8 +891,7 @@ skwBurst:259 skwFxStart:263 skwFxTick:268
 §288 เปิด/ปิด
 skwOpen:289 skwClose:299
 
-## js/64-mappick.js (157) — หน้าเลือกแผนที่แบบการ์ดกระจกเรียงโค้ง 3D (ผู้ใช้ 2026-10-22, designs/ui-menu.md) • หน้าตา…
-§6 ชื่ออังกฤษ + ภูมิประเทศสั้นๆ (≤40 ตัว) • sky = ช่วงเวลา • h = สีพื้นส…
+## js/64-mappick.js (157) — 
 MPK_TXT:7 MPK_SKY:19 MPK_I:21 MPK_DICE:31 MPK:36 mpkE:37 mpkC:37 mpkSnd:38 mpkCut:39 mpkName:40 mpkCardHTML:41 mpkBuild:51 mpkUp:89 mpkMeasure:101 mpkIdx:102 mpkStep:103 mpkTo:104 mpkPick:105 mpkOpen:111 mpkClose:127 mpkLoop:131 mpkTick:133
 
 ## js/65-ui3.js (427) — 
@@ -998,28 +991,30 @@ NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 nat
 ## js/68-storm-bow.js (282) — 
 SB_FULL:2 _sbShard:3 sbShard:4 sbMat:5 sbJag:6 SB_TIP:8 _sbBlade:9 sbBlade:10 sbMake:11 SB_START:33 SB_ANCHOR:33 SB_POLE:33 stormBowView:34 _ikS:90 _ikE:90 _ikH:90 _ikT:90 _ikP:90 _ikD:90 _ikA:90 _ikQ:90 _ikQ2:90 sbAim:91 stormBowForearm:94 stormBowFx:106 sbStaffAxis:122 sbStaffMake:123 stormStaffView:140 stormStaffCast:152 stormStaffSwing:155 _sbWaveG:157 sbWaveGeo:158 SB_WAVE_F:159 stormWaveMake:169 stormWaveTick:173 SMK:181 SWAVE_BURSTS:182 WAVE_BURST_CYAN:183 stormWaveBurst:184 stormWaveBurstTick:209 _smkEye:239 _smkRot:239 SMK_ATLAS:244 smkCell:245 SMK_S:249 SMK_SLOT:249 smkSprite:250 stormMarkSet:251 stormMarkClear:260 stormMarkTick:264
 
-## js/68-storm-orb-view.js (576) — 
+## js/68-storm-orb-view.js (617) — 
 SO_C:10 SO_ALL:11 _soTex:12 _soShardG:12 _soRockG:12 _soRockM:12 _soDomeG:12 _soBeamG:12 _soOrbG:12 soEase:13 soEO:13 soEO3:13 soW:14 soGlowTex:15 soSprite:17 soAdd:18 soDrop:19 soFlash:20 soLight:21 soBoltP:23 soJag:25 soBranch:27 soGroundPath:31 soGroundBranches:33 _soQ:35 soNear:36 soBig:37
 §39 the orb (ref 1: deep blue ball, bright angular lightning on and out o…
-SO_ORB_FS:40 SO_ORB_VS:54 soOrbMake:55 soOrbShock:67 SO_AUO:76 soOrbAuraShock:77 soOrbBurstFx:82 SO_HELD:84 SO_AIMP:84 soLocal:85 soActLocal:87 stormOrbView:98 soPose:160 SO_RUN:189 _soRq:190 _soRx:190 _soRv:190 _soRb:190 soRunPose:191 SO_AIMBY:240 SO_AIMRZ:240 SO_AIMF:242 SO_AIMU:242 stormAimFrame:243 stormOrbGlobalTick:246
-§251 terrain-hugging disc (aura / shield rings / strike cracks)
-SO_DISC_VS:252 soDiscMesh:253 soDiscSet:258 soShape:265 soStrokeS:267 soStroke:273 soArcNew:277 soArcDraw:284 soArcPw:295 soArcs:296
-§301 aura (ref 1: soft light-blue disc, bright rim, lightning inside + alo…
-SO_AURA_FS:303 soAuraOne:312 soAuraView:317 soAuraPulse:323 soAuraPulsePw:325
-§332 Overload dome (crisp: few distinct jagged lines, brighter than the do…
-SO_DOME_FS:333 soDomeGeo:350 soShardGeo:351 soRocks:354 soDebris:355 soShards:359 soShardsTick:364 soDome:365
-§385 Orb Shot impact (ref 2): sky strike + crown + dark petals + side claw…
-SO_CRACK_FS:386 soStrike:398
-§418 Relay Shot (no dome): very bright branches shocking out all round the…
-soRelayFx:419
-§428 Lightning Shield: 2 spinning deep-blue panels with crisp lightning + …
-SO_SH_FS:429 soShMat:449 SO_SHARC:451 SO_SHP:451 soShR:452 soShieldMake:453 soShPt:456 soShieldView:457 soShieldHit:482
-§484 Aim laser (soft-edged, mostly blue)
-SO_BEAM_FS:485 soBeamGeo:489 soLaserFx:493 soMuzzleFx:500
-§509 Lightning Line (BA, orb outside): forked line, muzzle flash at the ha…
-soLineFx:510
-§518 events
-SO_EV:519 soGlitchAt:520 soParkPulse:523 soAct:524 stormOrbEfx:525
+SO_ORB_FS:40 SO_ORB_VS:54 soOrbMake:55 soOrbShock:67 SO_AUO:76 soOrbAuraShock:77 soOrbBurstFx:82 SO_HELD:84 SO_AIMP:84 soLocal:85 soActLocal:87 stormOrbView:98 soPose:161 SO_RUN:190 _soRq:191 _soRx:191 _soRv:191 _soRb:191 soRunPose:192 SO_AIMBY:241 SO_AIMRZ:241 SO_AIMF:243 SO_AIMU:243 stormAimFrame:244 stormOrbGlobalTick:247
+§252 terrain-hugging disc (aura / shield rings / strike cracks)
+SO_DISC_VS:253 soDiscMesh:254 soDiscSet:259 soShape:266 soStrokeS:268 soStroke:274 soArcNew:278 soArcDraw:285 soArcPw:296 soArcs:297
+§302 aura (ref 1: soft light-blue disc, bright rim, lightning inside + alo…
+SO_AURA_FS:304 soAuraOne:313 soAuraView:318 soAuraPulse:324 soAuraPulsePw:326
+§333 Overload dome (crisp: few distinct jagged lines, brighter than the do…
+SO_DOME_FS:334 soDomeGeo:351 soShardGeo:352 soRocks:355 soDebris:356 soShards:360 soShardsTick:365 soDome:366
+§386 Orb Shot impact (ref 2): sky strike + crown + dark petals + side claw…
+SO_CRACK_FS:387 soStrike:399
+§419 Relay Shot (no dome): very bright branches shocking out all round the…
+soRelayFx:420
+§429 Lightning Shield: 2 spinning deep-blue panels with crisp lightning + …
+SO_SH_FS:430 soShMat:450 SO_SHARC:452 SO_SHP:452 soShR:453 soShieldMake:454 soShPt:457 soShieldView:458 soShieldHit:483
+§485 Aim laser (soft-edged, mostly blue)
+SO_BEAM_FS:486 soBeamGeo:490 soLaserFx:494 soMuzzleFx:501
+§510 Lightning Line (BA, orb outside): forked line, muzzle flash at the ha…
+soLineFx:511
+§519 events
+SO_EV:520 soGlitchAt:521 soParkPulse:524 soAct:525 stormOrbEfx:526
+§579 orb out (shot / parked): easy to find (user 2026-12-10)
+_soBmTex:581 _soRgTex:581 soBeamTex:582 soRingTex:586 soBeaconMake:589 soBeaconView:594 _soHv:602 soHudMarker:603
 
 ## js/68-water-view.js (321) — 
 WTV:5 WTC:6 WT_BODY:8 WMB_POSE:14 waterMoonPose:15 waterCharacterPose:19 wtState:49 wtStop:50 wtMesh:51 _wtV:53 _wtP:53 wtBakeClone:54 wtLineMat:65 _wtOlMat:72 wtOutline:74 WT_SINKD:80 wtSinkOffset:81 wtAlive:88 wtLoop:90 WT_FR:93 WT_COIL:95 wtFrCoil:96 _wtFc:97 wtFrPathB:98 wtFrPath:99 _wtFa:101 _wtFb:101 _wtFs:101 _wtFn:101 wtFamRiseMesh:102 WT_POOL:107 wtFamRise:108 wtFamRiseOff:116 _wtTube:118 WT_BEAM_V:119 WT_BEAM_F:122 WT_BEAM_O:126 wtBeamMesh:129 wtBeamSync:133 wtBeamOff:143
@@ -1166,4 +1161,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 45029 lines)
+(141 files, 45080 lines)

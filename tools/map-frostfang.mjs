@@ -12,11 +12,11 @@
 // Play: index.html?nosw&playmap=frostfang
 import fs from 'fs';
 import * as MD from '../mapbuild/model.js';
-const K = 2.6, PW = 96, PH = 64, MG = 18, W = PW * K + 2 * MG, H = PH * K + 2 * MG, CX = PW / 2, CZ = PH / 2;   // plan 96×64 drawn ×K (user round 3 2026-12-09: a lot bigger, fewer box covers, higher ridges) → 250×166 m (user: still bigger), props a bit bigger (KS)
+const K = 1.3, PW = 96, PH = 64, MG = 18, W = PW * K + 2 * MG, H = PH * K + 2 * MG, CX = PW / 2, CZ = PH / 2;   // plan 96×64 drawn ×K (user round 3 2026-12-09: a lot bigger, fewer box covers, higher ridges) → 125×83 m (round 8, user tried it: too big, half), props a bit bigger (KS)
 const M = MD.newMap({ id: 'frostfang', name: 'Frostfang Pass (ช่องเขาเขี้ยวน้ำแข็ง)', W, H, surf: 9 });
-M.desc = 'ช่องเขาหิมะ 250×166 ม. • ทะเลสาบน้ำแข็งกลาง (ลื่น) + เกาะหินกล่องเลือดใหญ่ • ลมกระโชกเหนือ/ใต้สลับกันทุก 5 วิ • ผนังน้ำแข็งพังได้ • สันเขา 3.6 ม. 2 ฝั่ง (ทางลาด + booster)';
+M.desc = 'ช่องเขาหิมะ 125×83 ม. • ทะเลสาบน้ำแข็งกลาง (ลื่น) + เกาะหินกล่องเลือดใหญ่ • ลมกระโชกเหนือ/ใต้สลับกันทุก 5 วิ • ผนังน้ำแข็งพังได้ • สันเขา 3.6 ม. 2 ฝั่ง (ทางลาด + booster)';
 M.modes = ['tdm', 'ffa', 'duel']; M.random = 0; M.autoProps = 0; M.sky = 'day'; M.skirt = 0;
-M.fx = ['snow']; M.music = 'lake';
+M.fx = ['snow']; M.noEnv = ['ice'];   // round 8 (user): the frozen lake looks icy but is no longer slippery M.music = 'lake';
 M.lt = { hemi: ['#e8f2ff', '#8a96a8', 0.8], sun: ['#fff4e6', 1.25, [-50, 70, 40]], exp: 0.86 };
 M.fog = ['#dfe8f2', 120, 520];
 const { nx, ny } = M, C = MD.C;
@@ -27,7 +27,7 @@ const S = { snow: 9, ice: 14, rock: 5, dark: 7, path: 4, gravel: 18 };
 let seed = 11;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const obj = o => M.objs.push(Object.assign({ id: nid(), y: 0, rot: 0 }, o));
-const KS = 1.6;   // props/cover grow a bit with the map (user: cover bigger/higher)
+const KS = 1.15;   // props/cover grow a bit with the map (user: cover bigger/higher)
 // round 6 (user: the dark lake rocks looked like floating black gems): every lake rock becomes an ice chunk, sunk a little into the snow
 const ROCK2ICE = { 'lake/lake_rock': 'lake/lake_chunk_0', 'lake/lake_rock.006': 'lake/lake_chunk_4', 'lake/lake_rock.012': 'lake/lake_chunk_6' };
 const kit = (k, x, z, s = 1, rot = 0, y = 0) => { const r = ROCK2ICE[k]; return obj({ t: 'kit:' + (r || k), x: X(x), z: Z(z), s: s * KS, rot, y: r ? Math.min(y, -0.3) : y }); };
