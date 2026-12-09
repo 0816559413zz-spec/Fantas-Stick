@@ -53,7 +53,7 @@ const an=a+rnd(-1.05,1.05),rr=R*rnd(0.55,1.05);PARTS.push({x:px+Math.cos(an)*rr,
       ICEV.push(makeIceFloor(x,y,ev.r,1.4,1));SHAPES_Q.push({k:'ring',x,y,h:0.15,col:'#bfeaff',s1:ev.r*1.2*S3,life:0.35,op:0.5});burst(x,y,'#dff6ff',36,ev.r*3,0.7,2.8,{h:0.4,vh:[3,9],g:10,sh:4,vr:6,c2:'#4a9ef0'});burst(x,y,'#8fe0ff',10,ev.r*1.6,0.45,4,{h:0.3,vh:[0.5,2],g:1,smoke:true});SHAPES_Q.push({k:'decal',x,y,col:'#e8f6ff',s1:ev.r/24,life:3,op:0.6});FX.flashLight(x,y,1.5,'#8fe0ff',4,16,0.3);if(near){snd('slam',ev);snd('break',{x,y,vol:0.6});shake(ev.id===NET.myId?(ev.ax?7:5):2);}
       if(ev.m){const c=Math.cos(ev.a),s=Math.sin(ev.a);for(const k of [-1,1]){const mx=x-s*55*k,my=y+c*55*k;burst(mx,my,'#dff6ff',20,ev.r*2,0.5,2.4,{h:0.4,vh:[2,6],g:9});ring(mx,my,'#bfeaff',ev.r*0.8,0.3,0.15);}}break;}
     case 'slamgo':burst(x,y,'#dff6ff',16,160,0.4,2,{h:H,g:2});if(near)snd('whoosh',ev);break;
-    case 'slam':{fwPlungeIce(x,y,ev.r);const me=ev.id===NET.myId;   // plunge (user 2026-12-10): solid ice floor + big edge shards (js/72), and a much heavier impact
+    case 'slam':{fwPlungeIce(x,y,ev.r,ev.ri);const me=ev.id===NET.myId;   // plunge (user 2026-12-10): solid ice floor + big edge shards (js/72), and a much heavier impact
       if(me){hitStop(0.13);shake(15);screenFlash('#e8fbff',0.4,0.16);screenKick(1.3);camDip(0.75,0.4);}else if(near)shake(5);   // user 2026-12-10: the sword hitting the floor must hit much harder
       if(near){impactFrame(0.9,x,y,1.0,0.12,ev.id);screenRadial(x,y,0.6,0.9,0.4);}
       FX.flashSprite(x,y,0.6,'#ffffff',0.22,12,0.07,3.4);FX.flashSprite(x,y,2.5,'#cff6ff',0.18,6,0.05,2.4);FX.flashLight(x,y,1.2,'#9fe8ff',9,32,0.45);

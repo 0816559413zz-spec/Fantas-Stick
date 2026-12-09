@@ -76,12 +76,21 @@ function fwSlamPose(o,p,dt){const q=fwSlamPh(o);if(!q)return;const S=q[0],u=q[1]
     FX.flashSprite(s.x,s.y,h0,'#e8fbff',0.05,1.2,0.02,2);}
     o.g.getWorldPosition(GLVW.v1);const s=simOf(GLVW.v1),h0=s.h-GY(s.x,s.y);for(let i=0;i<5;i++){const an=rnd(0,6.283),r=rnd(12,30);   // speed lines streaming up past the body
     PARTS.push({x:s.x+Math.cos(an)*r,y:s.y+Math.sin(an)*r,h:h0+rnd(-0.5,2.2),vx:0,vy:0,vh:rnd(14,22),life:0.12,max:0.12,col:i%2?'#dff8ff':'#9ff4ff',size:rnd(2.6,3.8),g:0,drag:0,sh:2});}}}
-// Plunge ice floor (user 2026-12-10: use the Permafrost ice, same colours as the other frost floors): the Permafrost ring floor (js/19
-//  makeIceFloor ring) made more solid, with taller spikes round the edge
-const FPI={life:1.3,op:0.72,edge:0.85,hh:2.2,rr:1.7};
-function fwPlungeIce(x,y,r){const v=makeIceFloor(x,y,r,FPI.life,1);if(v.mats[0]){v.mats[0][1]=FPI.op;const m=v.mats[0][0];m.color.set('#8cc6e8');m.emissiveIntensity=0.06;m.roughness=0.6;}
-  for(const c of v.g.children)if(!c.isInstancedMesh)c.renderOrder=-3;   /* floor first: drawn after the (fading) characters it washed them out */   /* a bit deeper so a big solid sheet does not bloom the screen white */if(v.mats[2])v.mats[2][1]=FPI.edge;
-  for(const s of v.spikes){const u=s.userData;if(u&&u.hh!=null){u.hh*=FPI.hh;u.rr*=FPI.rr;}}ICEV.push(v);}
+// Plunge ice floor (user 2026-12-10: Permafrost ice look, same colours as the other frost floors), two layers like the damage:
+//  inner disc (r = ri, full damage) deeper blue + solid with a bright line on its border; outer ring (to r, half damage) paler and more see-through;
+//  clumps of 3-5 spikes round the edge instead of single points. Everything rides js/19 makeIceFloor / updateIceFloors (fade + spike scale).
+const FPI={life:1.3,out:0.5,inn:0.85,edge:0.85,n:8};
+function fwPlungeIce(x,y,r,ri){const v=makeIceFloor(x,y,r,FPI.life,1);ri=ri||r*0.5;
+  if(v.mats[0])v.mats[0][1]=FPI.out;if(v.mats[2])v.mats[2][1]=FPI.edge;for(const s of v.spikes){const u=s.userData;if(u){u.hh=0.0001;u.rr=0.0001;}}   // Permafrost single spikes off
+  const im=iceFloorMat(FPI.inn);im.color.set('#5f9fd4');im.emissive.set('#1d5c98');im.emissiveIntensity=0.22;im.roughness=0.55;
+  const inn=new THREE.Mesh(_iceDisc,im);inn.scale.setScalar(ri*S3);inn.position.y=0.01;v.g.add(inn);v.mats.push([im,FPI.inn]);
+  const lm=new THREE.MeshBasicMaterial({color:hdr('#bff4ff',1.2),transparent:true,opacity:0.8,blending:THREE.AdditiveBlending,depthWrite:false}),ln=new THREE.Mesh(_iceEdge,lm);ln.scale.setScalar(ri*S3);ln.position.y=0.02;v.g.add(ln);v.mats.push([lm,0.8]);
+  for(const c of v.g.children)if(!c.isInstancedMesh)c.renderOrder=-3;   // floor first: drawn after the (fading) characters it washed them out
+  const sm=iceMat(0.92);v.mats.push([sm,0.92]);const R=r*S3;
+  for(let i=0;i<FPI.n;i++){const an=i/FPI.n*6.283+rnd(-0.2,0.2),k=3+((Math.random()*3)|0);   // a clump of spikes leaning out, one tall + smaller ones round it
+    for(let j=0;j<k;j++){const main=j===0,a2=an+(main?0:rnd(-0.12,0.12)),rr0=R*(main?0.97:rnd(0.9,1.06)),m=new THREE.Mesh(_iceSpk,sm),hh=main?rnd(1.2,1.7):rnd(0.45,0.95),rr=main?rnd(0.22,0.3):rnd(0.12,0.2),lo=rnd(0.15,0.45)+(main?0:0.25);
+      m.position.set(Math.cos(a2)*rr0+rnd(-0.15,0.15),0,Math.sin(a2)*rr0+rnd(-0.15,0.15));m.rotation.set(Math.sin(a2)*lo,rnd(0,6),-Math.cos(a2)*lo);m.userData={hh,rr};m.scale.set(0.001,0.001,0.001);v.g.add(m);v.spikes.push(m);}}
+  ICEV.push(v);}
 // Beat-3 charge (user 2026-12-09: charge clearly BEFORE the chop): raise = faint • charge hold (FW3.r..FW3.q) = blade core + wide aura shell
 //  brighten and pulse, tip star grows, sparks shoot into the blade (more as it fills); full charge = ting flash • chop = brightest • then fades
 //  k = swing progress 0..1, -1 = not swinging

@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — Frost plunge: 30 damage in the middle, 15 at the outer ring; the ice floor shows the two rings and the edge has clumps of spikes.
 - 2026-12-10 (test branch) — Frost plunge: the floor uses the Permafrost ice look again, taller edge spikes, and the sword hitting the floor hits much harder.
 - 2026-12-10 (test branch) — Frost plunge: smaller area (130) shown as a solid sheet of ice with a clear edge and big ice spikes around it, and a much heavier landing.
 - 2026-12-10 (test branch) — Frost plunge: the sword sinks deeper, the point cuts through the air with streaks and sparks on the way down, and the floor turns to ice (a few spikes at the edge) instead of cracking, gone quickly.

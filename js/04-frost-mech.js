@@ -1,9 +1,9 @@
 // ---------- สายน้ำแข็ง: ประชิด/ไกล (V) • ฟันดาบ/ขวาน • ไถลน้ำแข็ง • พื้นน้ำแข็ง/ภูเขาน้ำแข็ง ----------
 // ตัวเลขพื้นฐานของสายน้ำแข็งอยู่ใน FROSTV + v:{...} ของแต่ละสกิล (js/07) — ปรับได้ใน tune.html / F8
-const FROSTV=PATHS[1].v={push3:130,icicleDmg:7,icicleCd:0.4,icicleSlow:10,c1:10,c2:10,c3:20,meleeR:120,swingCd:0.46,swing3Cd:0.93,swingShCd:0.66,heal3:20,slamDmg:30,slamR:130,slamCd:0.6,slamHang:0.14,slamVz:30,slamFwd:200,
+const FROSTV=PATHS[1].v={push3:130,icicleDmg:7,icicleCd:0.4,icicleSlow:10,c1:10,c2:10,c3:20,meleeR:120,swingCd:0.46,swing3Cd:0.93,swingShCd:0.66,heal3:20,slamDmg:30,slamR:130,slamRin:65,slamOut:0.5,slamCd:0.6,slamHang:0.14,slamVz:30,slamFwd:200,
   slideT:5,slideCd:11,slowMax:30,slowT:3,slowPath:10,ripT:1.5};
 PATHS[1].vn={icicleDmg:'แท่งน้ำแข็ง (ไกล) • ดาเมจ',icicleCd:'แท่งน้ำแข็ง • เว้นยิง (วิ)',icicleSlow:'แท่งน้ำแข็ง • สลอว์ต่อนัด (%)',c1:'ดาบ • ดาเมจจังหวะ 1',c2:'ดาบ • ดาเมจจังหวะ 2',c3:'ดาบ • ดาเมจจังหวะ 3',meleeR:'ดาบ • ระยะฟัน',
-  swingCd:'ดาบ • เว้นฟัน (วิ)',swing3Cd:'ดาบ • เว้นหลังจังหวะ 3 (วิ)',swingShCd:'ดาบ • เว้นฟันตอนยกโล่ (วิ)',heal3:'ดาบ • ฮีลจังหวะ 3',slamDmg:'กระโดดฟาดจากที่สูง • ดาเมจ',slamR:'กระโดดฟาด • รัศมี',slamHang:'กระโดดฟาด • ค้างกลางอากาศ (วิ)',slamVz:'กระโดดฟาด • ความเร็วดิ่ง',slamFwd:'กระโดดฟาด • พุ่งไปหน้าตอนดิ่ง',slamCd:'กระโดดฟาด • เว้น (วิ)',
+  swingCd:'ดาบ • เว้นฟัน (วิ)',swing3Cd:'ดาบ • เว้นหลังจังหวะ 3 (วิ)',swingShCd:'ดาบ • เว้นฟันตอนยกโล่ (วิ)',heal3:'ดาบ • ฮีลจังหวะ 3',slamDmg:'กระโดดฟาดจากที่สูง • ดาเมจ',slamR:'กระโดดฟาด • รัศมี',slamRin:'กระโดดฟาด • รัศมีวงใน (ดาเมจเต็ม)',slamOut:'กระโดดฟาด • วงนอก ดาเมจคูณ',slamHang:'กระโดดฟาด • ค้างกลางอากาศ (วิ)',slamVz:'กระโดดฟาด • ความเร็วดิ่ง',slamFwd:'กระโดดฟาด • พุ่งไปหน้าตอนดิ่ง',slamCd:'กระโดดฟาด • เว้น (วิ)',
   slideT:'ไถลน้ำแข็ง (พุ่ง) • นาน (วิ)',slideCd:'ไถลน้ำแข็ง • คูลดาวน์ (วิ)',slowMax:'สลอว์สะสมสูงสุด (%)',slowT:'สลอว์อยู่นาน (วิ)',slowPath:'ยืนบนทางน้ำแข็ง • สลอว์ (%)',ripT:'Parry • จังหวะ 3 พร้อมใช้ (วิ)'};
 SPELLS.iceboulder={id:'iceboulder',hit(pr,t){}};
 const FROST_SWING3_HIT=0.31;   // v3 2026-12-09: charge hold first, hit inside the very fast chop (view js/34 FW3) • was 0.19:   // beat-3 hit + big wave = blade 60 deg down from overhead (was 0.36: felt delayed, user 2026-12-09)
@@ -82,8 +82,8 @@ function frostSlam3(p){
 }
 function frostSlam(p){
   p.slam=false;const dm=p.ffT>0?FROSTF.v.slamDmg:FROSTV.slamDmg,R=FROSTV.slamR;
-  emit({k:'efx',z:'slam',x:p.x,y:p.y,h:p.z+0.2,r:R,id:p.id,ax:p.ffT>0?1:0});
-  for(const t of foesIn(p.team,p.x,p.y,R,p.z+3,p.z-2))aoeHit(p,t,dm);
+  emit({k:'efx',z:'slam',x:p.x,y:p.y,h:p.z+0.2,r:R,ri:FROSTV.slamRin,id:p.id,ax:p.ffT>0?1:0});
+  for(const t of foesIn(p.team,p.x,p.y,R,p.z+3,p.z-2))aoeHit(p,t,Math.hypot(t.x-p.x,t.y-p.y)<=FROSTV.slamRin+(t.r||PR)?dm:Math.round(dm*FROSTV.slamOut));   // inner 30 / outer 15
   damageEnv(p.x,p.y,R,dm,p.id,'ice',p.z);
 }
 function frostDash(p,inp,pr,dt,setCd){
