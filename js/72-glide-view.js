@@ -12,28 +12,28 @@ Object.assign(PCOL,{fswave:'#9fe0ff'});
 const GLVW={v1:new THREE.Vector3(),fire:['#ffd27a','#ff8a2a','#ff5a1a','#ffb347']};
 // Frostforge slash wave (user 2026-12-08): the Glacier Rend wave (js/21 frostSlashGet: thin crescent edge + streaky tail), smaller • sd 0 = chop (upright), +-1 = side sweeps (laid flat-ish)
 // Frostforge wave crescent (user 2026-12-08): own shape = deeper bow, short tail, so it reads curved (the shared slash squashed in z looked straight)
-const FSWB={yaw:0,ys:0.78,spark:18,k:1.37,fade0:0.45,near:[2.5,6]};   // big wave (user 2026-12-08): upright chop squashed to `ys` height so the whole curve shows above the floor at normal aim • spark = tail sparks per frame
+const FSWB={wd:0.75,tip:0.3,lw:2.8,yaw:0,ys:0.78,spark:18,k:1.37,fade0:0.45,near:[2.5,6]};   // big wave (user 2026-12-08): upright chop squashed to `ys` height so the whole curve shows above the floor at normal aim • spark = tail sparks per frame
 const _fwsV=new THREE.Vector3();
-const FSWN={flat:0.6,sz:0.56,R:19,TH:0.12,band:0.116,back:0,w:2.2,w2:1.1,aW:4.5,aFade:0.6,aSc:1.2,own:null};   // beats 1-2 wave: size x, crescent radius / half-angle / band width (x R) / ends swept back (x R), line uW, 2nd line uW, aura uW / opacity / scale   // beats 1-2 wave (user 2026-12-09: too thin, no aura, too big): size x, main line uW, 2nd line uW, aura uW / opacity / scale • own = swinger found by fswRoll
+const FSWN={flat:0.6,sz:0.56,R:19,TH:0.12,band:0.155,tip:0.38,back:0,w:2.6,w2:1.3,aW:3,aFade:0.3,aSc:1.08,own:null};   // beats 1-2 wave: size x, crescent radius / half-angle / band width (x R) / ends swept back (x R), line uW, 2nd line uW, aura uW / opacity / scale   // beats 1-2 wave (user 2026-12-09: too thin, no aura, too big): size x, main line uW, 2nd line uW, aura uW / opacity / scale • own = swinger found by fswRoll
 let FSW_GEO=null;
 let FSW_GEOB=null,FSW_GEON=null;
 // beats 1-2 crescent v2 (user 2026-12-09: 'too thin, hard to see'): the old sheet lay along the flight = edge-on from the game camera behind.
 //  Now a crescent band facing the travel (chord = local x, apex = +y): v 0 = bright outer edge -> v 1 inner edge, ends swept back a little (-z)
-function fswGeoN(){if(FSW_GEON)return FSW_GEON;const N=44,M=8,{R,TH,band,back}=FSWN,P=[],U=[],I=[],y0=R*(1+Math.cos(TH))/2;
-  for(let a=0;a<=N;a++){const u=a/N*2-1,th=u*TH,w=R*band*(0.12+0.88*(1-u*u));
+function fswGeoN(){if(FSW_GEON)return FSW_GEON;const N=44,M=8,{R,TH,band,back,tip}=FSWN,P=[],U=[],I=[],y0=R*(1+Math.cos(TH))/2;
+  for(let a=0;a<=N;a++){const u=a/N*2-1,th=u*TH,w=R*band*(tip+(1-tip)*(1-u*u));   /* tip = end thickness (user 2026-12-10: ends a bit thicker) */
     for(let b=0;b<=M;b++){const v=b/M,rr=R-w*v;P.push(rr*Math.sin(th),rr*Math.cos(th)-y0,-R*back*(1-Math.cos(th))-0.15*v);U.push(u,v);}}
   for(let a=0;a<N;a++)for(let b=0;b<M;b++){const q=a*(M+1)+b,r=q+M+1;I.push(q,r,q+1,r,r+1,q+1);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.userData.keep=true;return FSW_GEON=g;}
 function fswGeo(big){if(big?FSW_GEOB:FSW_GEO)return big?FSW_GEOB:FSW_GEO;const N=44,M=8,R=big?1.43:2.6,TL=0.45,P=[],U=[],I=[],TH=big?1.0:1.35,FZ=big?0.75:1.05,TLL=big?0.6:1.2;   // big: deeper bow + shorter (user 2026-12-08)
   for(let a=0;a<=N;a++){const u=a/N*2-1,th=u*TH,r=R*Math.sin(th),fz=R*(Math.cos(th)-1)*FZ,tl=TLL*(0.25+0.75*(1-u*u));
-    for(let b=0;b<=M;b++){const v=b/M;if(big)P.push(-0.15+v*0.5*(0.12+0.88*(1-u*u)),r,fz*0.9-0.35*v*(0.2+0.8*(1-u*u)));else P.push(Math.sin(TL)*r,Math.cos(TL)*r,fz-tl*v);U.push(u,v);}}   /* big (user 2026-12-09): ribbon across x (leading line v=0 kept straight, width tapers on one side) + a short tail back, chord straight up, curve bows only toward the travel = a straight upright thin blade from behind, ( from the side */
+    for(let b=0;b<=M;b++){const v=b/M;if(big)P.push(-0.15+v*FSWB.wd*(FSWB.tip+(1-FSWB.tip)*(1-u*u)),r,fz*0.9-0.35*v*(0.2+0.8*(1-u*u)));else P.push(Math.sin(TL)*r,Math.cos(TL)*r,fz-tl*v);U.push(u,v);}}   /* big (user 2026-12-09): ribbon across x (leading line v=0 kept straight, width tapers on one side) + a short tail back, chord straight up, curve bows only toward the travel = a straight upright thin blade from behind, ( from the side */
   for(let a=0;a<N;a++)for(let b=0;b<M;b++){const q=a*(M+1)+b,r=q+M+1;I.push(q,r,q+1,r,r+1,q+1);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.userData.keep=true;return big?FSW_GEOB=g:FSW_GEO=g;}
 function fswaveMesh(o,j){const m=frostSlashGet();scene.remove(m);m.geometry=fswGeo();m.material.uniforms.uSeed.value=Math.random()*20;m.material.uniforms.uW.value=2.6;m.material.uniforms.uFade.value=0;   // beats 1-2 a bit thicker (user 2026-12-09)
   
   const m2=frostSlashGet();scene.remove(m2);m2.geometry=fswGeo();m2.material.uniforms.uSeed.value=Math.random()*20;m2.material.uniforms.uW.value=1.5;m2.material.uniforms.uFade.value=0;m2.position.z=-0.12;m2.rotation.z=0.1;   // 2nd thin crescent, slightly rolled = a bit of depth (user 2026-12-08: thin, tapered, not flat 2D)
   const sd=j?j.sd:1,P=new THREE.Group(),big=!!(j&&j.bg);P.add(m,m2);let m3=null;
-  if(big){m.geometry=m2.geometry=fswGeo(1);for(const q of [m,m2]){q.material.uniforms.uC1.value.set(0.0,0.16,0.32);q.material.uniforms.uC2.value.set(0.02,0.42,0.55);q.material.uniforms.uCore.value=0.3;}m.material.uniforms.uW.value=2.0;   // deep teal main line, thicker (user 2026-12-09)
+  if(big){m.geometry=m2.geometry=fswGeo(1);for(const q of [m,m2]){q.material.uniforms.uC1.value.set(0.0,0.16,0.32);q.material.uniforms.uC2.value.set(0.02,0.42,0.55);q.material.uniforms.uCore.value=0.3;}m.material.uniforms.uW.value=FSWB.lw;   // deep teal main line, thickest of the 3 beats (user 2026-12-10) (user 2026-12-09)
     {const U=m2.material.uniforms;U.uW.value=3.4;U.uCore.value=0;U.uC1.value.set(0.02,0.35,0.48);U.uC2.value.set(0.15,0.75,0.78);m2.rotation.z=0;m2.position.z=-0.3;}   // m2 = soft aura hugging the line and trailing a little behind (no white core, no roll)
       // big wave (3rd hit / enhanced): one dark main line, no aura (user 2026-12-09)
     
