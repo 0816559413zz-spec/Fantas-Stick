@@ -558,7 +558,7 @@
   "hall-arena": {
    "file": "maps/hall-arena.glb",
    "data": "maps/hall-arena.json",
-   "v": 23
+   "v": 26
   },
   "frostfang": {
    "file": "maps/frostfang.glb",
