@@ -98,7 +98,7 @@ CANIM.railrelease={d:0.65,st:0.6,two:[0,0.45],k:[[0.12,-1.45,-0.08,-0.16,-0.22,-
 CANIM.rendfar={d:1.5,st:0.5,tr:[0.64,0.8],k:[[0.14,-0.7,-0.15,0,0.14,-0.3,0.4,0,-0.08,'s'],[0.64,-0.72,-0.15,0,0.16,-0.3,0.4,0,-0.09,'s'],[0.74,-2.65,0.1,0.12,-0.15,-0.6,0.6,0,0.05,'o'],[0.9,-2.5,0.1,0.1,-0.1,-0.5,0.55,0,0.02,'s'],[1,-1.8,0,0,0,-0.4,0.4,0,0,'s']]};
 CANIM.dragonland={d:0.7,st:0,k:[[0.12,-0.8,-0.1,0.12,0.34,-0.55,0.65,0.06,-0.28,'o'],[0.45,-1.1,-0.1,0.06,0.12,-0.5,0.4,0.02,-0.1,'s'],[1,-1.0,-0.1,0,0,-0.3,0.3,0,0,'s']]};
 // ขาแยก/ก้าว/ลงน้ำหนักต่างกันตามท่า (เฉพาะตอนหยุดเดิน; ไม่แย่งท่าวิ่ง)
-const SKFEET={pf_up:[-0.6,0.4,0.1,-0.08],pf_down:[0.4,-0.6,0.08,-0.1],pf_spin:[-0.55,0.45,0.2,-0.2],sweep:[0.25,-0.5,0.1,-0.12],powerup:[-0.25,-0.15,0.16,-0.16],ultraise:[0.25,-0.4,0.13,-0.12],rend:[-0.45,0.25,0.1,-0.06],slam:[-0.65,-0.35,0.18,-0.18],wrap:[-0.4,-0.25,0.08,-0.08],forge:[0.3,-0.4,0.1,-0.1],line:[-0.5,0.3,0.1,-0.08],siphon:[0.35,-0.3,0.15,-0.15],orbs:[0.25,-0.25,0.1,-0.1],upflick:[-0.45,0.3,0.1,-0.08],snap:[0.3,-0.4,0.12,-0.08],pullback:[0.35,-0.45,0.12,-0.12],summon3:[-0.2,-0.2,0.18,-0.18],punchcmd:[-0.5,0.35,0.1,-0.1],ground:[-0.6,0.25,0.15,-0.1],clap:[-0.25,-0.25,0.2,-0.2],burst:[-0.45,-0.25,0.2,-0.2],skycall:[0.3,-0.45,0.1,-0.1],wallpush:[-0.55,0.3,0.15,-0.12],vxpull:[0.5,-0.4,0.14,-0.14],dome:[-0.35,-0.25,0.2,-0.2],tidecall:[0.3,-0.25,0.1,-0.12],wavecast:[0.3,-0.6,0.14,-0.12],cagecast:[-0.5,0.3,0.1,-0.1],moonarts:[0.2,-0.3,0.12,-0.12],dragoncall:[0.25,-0.5,0.13,-0.13],dragoncommand:[-0.5,0.35,0.12,-0.1],fireflare:[-0.35,-0.2,0.2,-0.2],frostbreath:[-0.25,-0.25,0.14,-0.14],godcall:[0.25,-0.4,0.15,-0.15],windlaunch:[-0.6,0.35,0.12,-0.12],wingrise:[-0.3,-0.2,0.18,-0.18],windvoid:[-0.45,0.3,0.12,-0.12],heavenslam:[-0.6,-0.25,0.18,-0.18]};
+const SKFEET={pf_up:[-0.6,0.4,0.1,-0.08],pf_down:[0.4,-0.6,0.08,-0.1],pf_spin:[-0.9,0.7,0.06,-0.06],sweep:[0.25,-0.5,0.1,-0.12],powerup:[-0.25,-0.15,0.16,-0.16],ultraise:[0.25,-0.4,0.13,-0.12],rend:[-0.45,0.25,0.1,-0.06],slam:[-0.65,-0.35,0.18,-0.18],wrap:[-0.4,-0.25,0.08,-0.08],forge:[0.3,-0.4,0.1,-0.1],line:[-0.5,0.3,0.1,-0.08],siphon:[0.35,-0.3,0.15,-0.15],orbs:[0.25,-0.25,0.1,-0.1],upflick:[-0.45,0.3,0.1,-0.08],snap:[0.3,-0.4,0.12,-0.08],pullback:[0.35,-0.45,0.12,-0.12],summon3:[-0.2,-0.2,0.18,-0.18],punchcmd:[-0.5,0.35,0.1,-0.1],ground:[-0.6,0.25,0.15,-0.1],clap:[-0.25,-0.25,0.2,-0.2],burst:[-0.45,-0.25,0.2,-0.2],skycall:[0.3,-0.45,0.1,-0.1],wallpush:[-0.55,0.3,0.15,-0.12],vxpull:[0.5,-0.4,0.14,-0.14],dome:[-0.35,-0.25,0.2,-0.2],tidecall:[0.3,-0.25,0.1,-0.12],wavecast:[0.3,-0.6,0.14,-0.12],cagecast:[-0.5,0.3,0.1,-0.1],moonarts:[0.2,-0.3,0.12,-0.12],dragoncall:[0.25,-0.5,0.13,-0.13],dragoncommand:[-0.5,0.35,0.12,-0.1],fireflare:[-0.35,-0.2,0.2,-0.2],frostbreath:[-0.25,-0.25,0.14,-0.14],godcall:[0.25,-0.4,0.15,-0.15],windlaunch:[-0.6,0.35,0.12,-0.12],wingrise:[-0.3,-0.2,0.18,-0.18],windvoid:[-0.45,0.3,0.12,-0.12],heavenslam:[-0.6,-0.25,0.18,-0.18]};
 // รอบ 2: ใส่ให้สกิลที่เดิมมีแต่ท่าค้าง (ไม่เหวี่ยง) ด้วย — ท่านี้เล่นหลังไฟล์สาย (lateSkillPose) จึงทับท่าค้างช่วงสั้น ๆ แล้วกลับท่าเดิม
 const SKANIM={ringofembers:'sweep',blazeform:'fireflare',colossus:'novaup',kindle:'upflick',ignitionsnap:'snap',
   frostforge:'forge',glacierrend:'rend',/* permafrost: no cast pose, straight into the slide (user 2026-12-08) */cryoshell:'wrap',frostaura:'frostbreath',mirrorlegion:'mlraise',
@@ -119,7 +119,7 @@ Object.assign(CANIM,{
 Object.assign(CANIM,{
   pf_up:{d:.4,st:1,nc:1,k:[[.18,-.7,-.3,.4,.3,.45,.3,0,-.3,'s'],[.38,-.6,-.3,-.6,.32,-2.35,-.08,.05,-.12,'o'],[.66,-.6,-.3,-.55,.3,-2.3,-.08,.05,-.12,'s'],[1,-.75,-.2,-.05,.08,-.9,.3,0,-.04,'s']]},   // lunge in: low, then drive the left fist up-forward
   pf_down:{d:.4,st:1,nc:1,k:[[.18,-2.95,.05,-.35,.05,-.8,.4,0,-.05,'s'],[.38,-1.15,.12,.6,.62,-.7,.4,-.04,-.32,'o'],[.66,-1.2,.12,.55,.58,-.7,.4,-.04,-.3,'s'],[1,-.85,-.2,.05,.08,-.85,.3,0,-.05,'s']]},   // lunge in: right fist from overhead drives down-forward
-  pf_spin:{d:.9,st:1,nc:1,sp:[.06,.5,1],k:[[.1,-1.4,-.5,0,.1,-1.4,.5,0,-.22,'s'],[.3,-2.9,-.2,0,-.22,-2.9,.2,0,.06,'s'],[.5,-3.0,-.15,0,-.18,-3.0,.15,0,.04,'s'],[.57,-.55,-.25,-.25,.62,-.5,-.1,0,-.36,'o'],[.82,-.55,-.25,-.22,.55,-.55,-.1,0,-.3,'s'],[1,-.75,-.2,0,.1,-.85,.3,0,-.05,'s']]}});
+  pf_spin:{d:.9,st:1,nc:1,fl:[.08,.5,1],k:[[.08,-1.4,-.5,0,.1,-1.4,.5,0,-.22,'s'],[.18,-2.95,-.18,0,-.25,-2.95,.18,0,.04,'s'],[.5,-2.95,-.18,0,-.2,-2.95,.18,0,.04,'s'],[.57,-.55,-.25,-.25,.62,-.5,-.1,0,-.36,'o'],[.82,-.55,-.25,-.22,.55,-.55,-.1,0,-.3,'s'],[1,-.75,-.2,0,.1,-.85,.3,0,-.05,'s']]}});
 Object.assign(SKANIM,{pf_whirl:'pf_jab1',flamefist:'pf_summon',pf_up:'pf_up',pf_down:'pf_down',pf_spin:'pf_spin',pf_jab1:'pf_jab1',pf_jab2:'pf_jab2',pf_slam:'pf_slam',pf_dash:'pf_dash',pf_kp1:'pf_jab1',pf_kp2:'pf_jab2'});
 // Storm orb kit (js/09-storm-orb, 2026-12-05): BA flick / lightning line, overhand Orb Shot, both arms up for Overload, Aim Mode raise + laser recoil
 Object.assign(CANIM,{
@@ -195,8 +195,8 @@ let STORM_ANIM_V=null;   // studio arg 'anim' forces a set
 const STORM_ANIM_PICK={thunderline:'c',stormorbs:'c'};   // user's picks per skill (2026-11-25); skills not listed keep their old animation
 const _caT=[0,0,0,0,0,0,0,0],_caR=[0,0,0,0,0,0,0,0];
 // CANIM sp spin: start of every render frame (js/37) takes last frame's spin off the body so the pose smoothing never stacks it
-const CASPIN=new Set();
-function caSpinRestore(){for(const o of CASPIN){if(o.caSpin){o.b.rotation.y-=o.caSpin;o.caSpin=0;}}CASPIN.clear();}
+const CASPIN=new Set(),CAFLIP=new Set();
+function caSpinRestore(){for(const o of CASPIN){if(o.caSpin){o.b.rotation.y-=o.caSpin;o.caSpin=0;}}CASPIN.clear();for(const o of CAFLIP)djUnspin(o.g,o.caFl);CAFLIP.clear();}
 function skillPose(o,p,dt,now){
   const A=CANIM[o.caN];if(!A){o.caN=null;o.caJ=null;return false;}
   o.caT+=dt;const u=o.caT/A.d;if(u>=1){o.caN=null;o.caJ=null;o.castPoseWeight=0;o.b.rotation.z=0;return false;}
@@ -218,6 +218,7 @@ function skillPose(o,p,dt,now){
   if(freeLive){const fs=freeArmSpring(o,'faS',_caT,dt);c[4]=Math.max(-3.35,fs.x);c[5]=Math.max(FARM.zMin,fs.z);}
   R.x=c[0];R.z=c[1];o.b.rotation.y=c[2];o.b.rotation.x+=c[3];L.x=c[4];L.z=c[5];o.b.rotation.z=c[6];o.b.position.y+=c[7];
   if(A.sp&&u>A.sp[0]&&u<A.sp[1]){const s=-Math.PI*2*(A.sp[2]||1)*_cs((u-A.sp[0])/(A.sp[1]-A.sp[0]));o.b.rotation.y+=s;o.caSpin=s;CASPIN.add(o);}   // whole-body spin sp:[u0,u1,turns] (undone at the next frame start)
+  if(A.fl&&u>A.fl[0]&&u<A.fl[1]+0.03){const x=Math.min(1,(u-A.fl[0])/(A.fl[1]-A.fl[0]));djOrient(o,o.caFl||(o.caFl={}),'x',Math.PI*2*(A.fl[2]||1)*djTurn(x),0);CAFLIP.add(o);}   // whole-body front flip fl:[u0,u1,turns], same turn as the double jump front flip (js/72), undone at the next frame start
   if(A.two&&(!Array.isArray(A.two)||u>=A.two[0]&&u<=A.two[1]))wandTwoHand(o,w);   // ท่าสองมือ: ปล่อยมือได้เมื่อพ้นช่วงจับไม้
   const ks=A.k[0][0],st=A.st*w*(u<ks?0:Math.min(1,(u-ks)/0.15));
   if(st>0.01&&(o.vsp||0)<0.6){o.legs[1].rotation.x=-0.42*st;o.legs[0].rotation.x=0.3*st;}
