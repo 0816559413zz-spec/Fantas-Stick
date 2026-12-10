@@ -121,5 +121,68 @@ def bolts():
     meta('hud_storm_bolt', 'HUD ช่อง BA Storm: สายฟ้าสีเดียวแบบ 2D เส้นหนา หักมุมน้อยครั้ง ปลายเรียวแหลมเฉียง • 16 แบบสุ่ม (ใช้สลับเฟรม)', 14)
 
 
+def ribbon_w(pts, ws):
+    """Polygon along a polyline with a width per point (smooth strands)."""
+    P = [np.array(p, float) for p in pts]; left, right = [], []
+    for i, p in enumerate(P):
+        d = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]); d = d / (np.linalg.norm(d) + 1e-9)
+        n = np.array([-d[1], d[0]]) * ws[i]
+        left.append(tuple(p + n)); right.append(tuple(p - n))
+    return left + right[::-1]
+
+
+def fireball():
+    """User ref 2026-12-10 'classic fireball': round head with a bright rim + hot core, tail = many thin flowing flame strands
+    and one twisting ribbon, a few embers. Flies LEFT (head left)."""
+    W, H = FW * SS, FH * SS
+    hx, cy, R = 34 * SS, H / 2, 17 * SS
+    rnd = random.Random(5)
+    ST = [dict(L=rnd.uniform(120, 200) * SS, amp=rnd.uniform(3, 9) * SS, f=rnd.uniform(0.8, 1.6), ph=rnd.uniform(0, 6.28),
+               y0=(k - 3.5) / 3.5 * R * 0.95, w=rnd.uniform(2.6, 4.6) * SS, x0=-R * rnd.uniform(0.1, 0.7) * (abs(k - 3.5) / 3.5), col=[(255, 196, 80), (255, 130, 40), (240, 70, 50), (210, 40, 90)][k % 4],
+               a=rnd.uniform(215, 255)) for k in range(8)]
+    sheet = Image.new('RGBA', (FW * COLS, FH * ROWS), (0, 0, 0, 0))
+    for f in range(N):
+        ph = f / N * 2 * math.pi
+        im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+        # twisting ribbon (wide, dim magenta-red) behind everything
+        pts, ws = [], []
+        for i in range(40):
+            t = i / 39; x = hx + R * 0.2 + t * 205 * SS
+            pts.append((x, cy + 8 * SS * math.sin(2 * math.pi * 1.3 * t - ph) * t))
+            ws.append(max(0.3, 11 * SS * math.sin(math.pi * min(1, t * 1.3)) * (1 - t) ** 0.6 * (0.6 + 0.4 * abs(math.cos(2 * math.pi * 1.3 * t - ph)))))
+        d.polygon(ribbon_w(pts, ws), fill=(200, 40, 80, 220))
+        for k, S in enumerate(ST):
+            pts, ws = [], []
+            for i in range(36):
+                t = i / 35; x = hx + S['x0'] * (1 - t) ** 2 + t * S['L']
+                y = cy + S['y0'] * (1 - t) ** 1.6 + S['amp'] * math.sin(2 * math.pi * S['f'] * t - ph * (1 + k % 2) + S['ph']) * t ** 0.9
+                pts.append((x, y)); ws.append(max(0.25, S['w'] * (1 - t) ** 0.9 * min(1, t * 5 + 0.5)))
+            d.polygon(ribbon_w(pts, ws), fill=S['col'] + (int(S['a']),))
+        # embers drifting back
+        for e in range(4):
+            u = ((f / N) + e / 4) % 1; ex = hx + (60 + 150 * u) * SS; ey = cy + (rnd.uniform(-1, 1) * 14) * SS
+            d.polygon([(ex, ey), (ex + 6 * SS, ey - 1.2 * SS), (ex + 3 * SS, ey + 1.4 * SS)], fill=(255, 140, 60, int(220 * (1 - u))))
+        im.alpha_composite(lay.filter(ImageFilter.GaussianBlur(0.6 * SS)))
+        # head: glow, ball, hot core, bright rim
+        gl = Image.new('L', (W, H), 0); ImageDraw.Draw(gl).ellipse((hx - R * 1.5, cy - R * 1.5, hx + R * 1.5, cy + R * 1.5), fill=180)
+        glow = Image.new('RGBA', (W, H), (255, 170, 60, 0)); glow.putalpha(gl.filter(ImageFilter.GaussianBlur(9 * SS)))
+        im = Image.alpha_composite(glow, im)
+        hd = Image.new('RGBA', (W, H), (0, 0, 0, 0)); h = ImageDraw.Draw(hd)
+        h.ellipse((hx - R, cy - R, hx + R, cy + R), fill=(255, 120, 30, 255))
+        sw = ph * 0.5
+        for j in range(3):   # swirl strokes inside the ball
+            a0 = math.degrees(sw) + j * 120
+            h.arc((hx - R * 0.7, cy - R * 0.7, hx + R * 0.7, cy + R * 0.7), a0, a0 + 70, fill=(200, 50, 20, 255), width=int(2.5 * SS))
+        core = Image.new('L', (W, H), 0); ImageDraw.Draw(core).ellipse((hx - R * 0.75, cy - R * 0.55, hx + R * 0.35, cy + R * 0.55), fill=255)
+        cl = Image.new('RGBA', (W, H), (255, 236, 150, 0)); cl.putalpha(core.filter(ImageFilter.GaussianBlur(3 * SS)))
+        hd.alpha_composite(cl)
+        h = ImageDraw.Draw(hd); h.ellipse((hx - R, cy - R, hx + R, cy + R), outline=(255, 246, 200, 255), width=int(2.6 * SS))   # bright rim
+        im.alpha_composite(hd)
+        sheet.alpha_composite(im.resize((FW, FH), Image.LANCZOS), ((f % COLS) * FW, (f // COLS) * FH))
+    sheet.save(os.path.join(ROOT, 'hud_fire_comet.png'))
+    meta('hud_fire_comet', 'HUD ช่อง BA Pyro: ลูกไฟกลม ขอบสว่าง แกนร้อน หางเป็นเส้นไฟเรียวหลายเส้นพลิ้ว + ริบบิ้นบิด + ประกายไฟ (ตามรูปอ้างอิงผู้ใช้ "classic fireball") บินไปซ้าย • 4×4 วน', 20)
+
+
 if __name__ == '__main__':
-    comet(); bolts(); print('ok')
+    fireball(); bolts(); print('ok')   # comet() = older toon version, kept for reference

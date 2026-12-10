@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — HUD: new Pyro fireball picture from the user reference, faster-looking water drops.
 - 2026-12-10 (test branch) — HUD: smoother Pyro comet tail, shorter water drop tails.
 - 2026-12-10 (test branch) — HUD: spell BA pictures are grey and white like the weapon pictures.
 - 2026-12-10 (test branch) — HUD: Water buffed beam is a clean straight thin line.
