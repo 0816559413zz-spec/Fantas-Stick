@@ -82,34 +82,43 @@ def comet():
     meta('hud_fire_comet', 'HUD ช่อง BA Pyro: ลูกไฟดาวหางการ์ตูน หัวรีขาวร้อน แถบไฟแดง/ส้ม/ชมพู หางม้วนไหลไปทางขวา (บินไปซ้าย) • 4×4 วน', 20)
 
 
+BOLT_COL = (150, 215, 255, 255)   # one flat colour, 2D look (user 2026-12-10: no glow / no white core)
+
+
+def ribbon(pts, wmax, taper):
+    """Polygon of a polyline with sharp miter joints; width tapers to a point at both ends (slanted tips, not square)."""
+    P = [np.array(p, float) for p in pts]
+    L = [0.0]
+    for i in range(1, len(P)): L.append(L[-1] + np.linalg.norm(P[i] - P[i - 1]))
+    tot = L[-1]; left, right = [], []
+    for i, p in enumerate(P):
+        hw = wmax * min(1, L[i] / taper, (tot - L[i]) / taper)
+        dirs = []
+        if i > 0: dirs.append((p - P[i - 1]) / np.linalg.norm(p - P[i - 1]))
+        if i < len(P) - 1: dirs.append((P[i + 1] - p) / np.linalg.norm(P[i + 1] - p))
+        n = [np.array([-d[1], d[0]]) for d in dirs]
+        m = n[0] if len(n) == 1 else (n[0] + n[1]); m = m / np.linalg.norm(m)
+        k = hw / max(0.35, float(np.dot(m, n[0])))           # miter length, capped
+        left.append(tuple(p + m * k)); right.append(tuple(p - m * k))
+    return left + right[::-1]
+
+
 def bolts():
     random.seed(11)
     W, H = FW * SS, FH * SS
     sheet = Image.new('RGBA', (FW * COLS, FH * ROWS), (0, 0, 0, 0))
     for f in range(N):
-        pts, x, y, sg = [], 8 * SS, H / 2, 1
-        pts.append((x, y))
-        while x < W - 14 * SS:
-            x += random.uniform(40, 75) * SS   # long runs before each bend (user: not bending close together)
-            sg = -sg if random.random() < 0.85 else sg
-            y = H / 2 + sg * random.uniform(10, 30) * SS
-            pts.append((min(x, W - 8 * SS), y))
-        forks = []
-        for k in random.sample(range(1, len(pts) - 1), min(1, len(pts) - 2)):
-            fx, fy = pts[k]; d = 1 if fy < H / 2 else -1
-            forks.append([(fx, fy), (fx + 30 * SS, fy + d * 22 * SS), (fx + 56 * SS, fy + d * 12 * SS)])   # one long fork, no tiny wiggles
-        glow = Image.new('L', (W, H), 0); g = ImageDraw.Draw(glow)
-        for p in [pts] + forks: g.line(p, fill=255, width=18 * SS, joint='curve')
-        glow = glow.filter(ImageFilter.GaussianBlur(7 * SS))
-        im = Image.new('RGBA', (W, H), (60, 130, 255, 0)); im.putalpha(glow.point(lambda a: int(a * 0.6)))
-        d = ImageDraw.Draw(im)
-        for p, sc in [(pts, 1)] + [(q, 0.6) for q in forks]:
-            d.line(p, fill=(40, 110, 255, 255), width=int(9 * SS * sc))      # harsh angular edge (no curve joints)
-            d.line(p, fill=(170, 225, 255, 255), width=int(5 * SS * sc))
-            d.line(p, fill=(255, 255, 255, 255), width=max(2, int(2 * SS * sc)))
+        pts, x, sg = [(6 * SS, H / 2 + random.uniform(-6, 6) * SS)], 6 * SS, random.choice([-1, 1])
+        while x < W - 30 * SS:
+            x += random.uniform(55, 90) * SS   # long runs, few bends
+            sg = -sg
+            pts.append((min(x, W - 6 * SS), H / 2 + sg * random.uniform(10, 26) * SS))
+        # tips run on a little past the last bend so they end in a slanted point
+        im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(im).polygon(ribbon(pts, 6.5 * SS, 30 * SS), fill=BOLT_COL)
         sheet.alpha_composite(im.resize((FW, FH), Image.LANCZOS), ((f % COLS) * FW, (f // COLS) * FH))
     sheet.save(os.path.join(ROOT, 'hud_storm_bolt.png'))
-    meta('hud_storm_bolt', 'HUD ช่อง BA Storm: สายฟ้าเส้นหนา หักเป็นมุมแหลมดุดัน ขอบฟ้า แกนขาว มีกิ่ง 1-2 • 16 แบบสุ่ม (ใช้สลับเฟรม)', 14)
+    meta('hud_storm_bolt', 'HUD ช่อง BA Storm: สายฟ้าสีเดียวแบบ 2D เส้นหนา หักมุมน้อยครั้ง ปลายเรียวแหลมเฉียง • 16 แบบสุ่ม (ใช้สลับเฟรม)', 14)
 
 
 if __name__ == '__main__':

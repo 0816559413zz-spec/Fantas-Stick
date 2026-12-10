@@ -70,10 +70,9 @@ function hmBaAnim(me,P){
     HMB.parts=HMB.parts.filter(q=>q.l<q.L);
     if(u<1){const W=124,H=46;hmbDraw(g,'hud_fire_comet',t*20,x-W*0.21+W/2,y,W,H,0,1);}return;}
   if(id==='storm'){const per=1.2,u=(t%per)/0.8,x=150-175*Math.min(1,u),y=28,on=u<1,f=Math.floor(t*14);   // few, big, harsh bolts (hud_storm_bolt)
-    if(on){g.globalCompositeOperation='lighter';
-      hmbDraw(g,'hud_storm_bolt',f,x+44,y,78,30,0,0.95);                                   // trail shocking in from the right
-      hmbDraw(g,'hud_storm_bolt',f+5,x+4,y,40,20,((f*2.39)%6.28),0.9);                      // one bolt cracking across the orb
-      hmbGlow(g,'#4aa8ff',x,y,46,0.85);hmbGlow(g,'#ffffff',x,y,18,1);g.globalCompositeOperation='source-over';}
+    if(on){   // flat one-colour 2D (user): one big bolt trailing from the orb, flat disc orb, no glow
+      hmbDraw(g,'hud_storm_bolt',f,x+52,y,104,40,0,1);
+      g.fillStyle='rgb(150,215,255)';g.beginPath();g.arc(x,y,8,0,6.283);g.fill();}
     return;}
   if(id==='water'){const buff=me.wt&&me.wt[2]===1;g.globalCompositeOperation='source-over';
     if(buff){const per=1.1,u=t%per,cx=124,cy=28,L=Math.min(1,u/0.14),cut=u<0.4?0:Math.min(1,(u-0.4)/0.3),x0=cx-6-cut*120,x1=cx-6-L*130;
