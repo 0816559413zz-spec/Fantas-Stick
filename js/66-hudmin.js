@@ -65,7 +65,7 @@ function hmBaAnim(me,P){
   if(!cv)return;const id=cv.dataset.c,now=performance.now()/1000;if(HMB.id!==id){HMB.id=id;HMB.t0=now;HMB.parts.length=0;}
   const dt=Math.min(0.05,now-(HMB.last||now));HMB.last=now;const t=now-HMB.t0,g=cv.getContext('2d');
   g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,140,56);
-  if(id==='pyro'){const per=1.3,u=(t%per)/1.0,x=160-280*Math.min(1,u),y=28+Math.sin(t*7)*1;   // toon comet (hud_fire_comet, user ref 2026-12-10), head leads left
+  if(id==='pyro'){const per=1.3,u=HMB.hold??(t%per)/1.0,x=160-280*Math.min(1,u),y=28+Math.sin(t*7)*1;   // toon comet (hud_fire_comet, user ref 2026-12-10), head leads left
     if(u<1&&Math.random()<0.5)hmbPart({n:'fire_toon_fleck',x:x+20+Math.random()*50,y:y+(Math.random()-0.5)*14,vx:20+Math.random()*30,vy:-10-Math.random()*15,l:0,L:0.3,s:7,r:Math.random()*6.28});
     for(const q of HMB.parts){q.l+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const k=q.l/q.L;if(k<1)hmbDraw(g,q.n,k*16,q.x,q.y,q.s,q.s,q.r,1-k);}
     HMB.parts=HMB.parts.filter(q=>q.l<q.L);
@@ -78,14 +78,14 @@ function hmBaAnim(me,P){
       for(let i=0;i<3;i++){const a=((f+i*5)*2.39+i*2.1)%6.283;hmbDraw(g,'hud_storm_bolt',f+i*3+2,x+Math.cos(a)*9,y+Math.sin(a)*9,22,8,a,1);}}
     return;}
   if(id==='water'){const buff=me.wt&&me.wt[2]===1;g.globalCompositeOperation='source-over';
-    if(buff){const per=1.1,u=t%per,cx=124,cy=28,L=Math.min(1,u/0.14),cut=u<0.4?0:Math.min(1,(u-0.4)/0.3),x0=cx-6-cut*120,x1=cx-6-L*130;
+    if(buff){const per=1.1,u=HMB.holdB??t%per,cx=124,cy=28,L=Math.min(1,u/0.14),cut=u<0.4?0:Math.min(1,(u-0.4)/0.3),x0=cx-6-cut*120,x1=cx-6-L*130;
       g.save();g.globalAlpha=0.9;g.translate(cx,cy);g.scale(0.32,1);g.rotate(t*1.5);const mc=hmbTex('water_magic_circle');if(mc)g.drawImage(mc.im,-24,-24,48,48);g.restore();   // circle seen side-on
       if(x1<x0){const h0=2.6*(1-0.5*cut),h1=0.7;   // thin tapered beam: small but sharp (user)
         g.save();g.shadowColor='#4fc3ff';g.shadowBlur=6;hmbWaterFill(g,gg=>{gg.beginPath();gg.moveTo(x0,cy-h0);gg.lineTo(x1+2,cy-h1);gg.lineTo(x1,cy);gg.lineTo(x1+2,cy+h1);gg.lineTo(x0,cy+h0);gg.closePath();},t*320,1);g.restore();
         g.globalCompositeOperation='lighter';g.globalAlpha=0.95;g.fillStyle='#f2fdff';g.beginPath();g.moveTo(x0,cy-0.7);g.lineTo(x1+1,cy);g.lineTo(x0,cy+0.7);g.closePath();g.fill();g.globalAlpha=1;
         if(cut<=0)hmbDraw(g,'water_beam_burst',t*20,cx-7,cy,14,10,0,0.85);}
       g.globalCompositeOperation='source-over';return;}
-    const per=1.0,DR=[[0,15],[20,41],[40,28]];for(let i=0;i<3;i++){const u=(t%per)/0.42;if(u>1.4)continue;const x=150-175*u+DR[i][0],y=DR[i][1],len=46;   // 1 front+top, 2 bottom middle, 3 middle (user)
+    const per=1.0,DR=[[0,15],[20,41],[40,28]];for(let i=0;i<3;i++){const u=HMB.hold??(t%per)/0.42;if(u>1.4)continue;const x=150-175*u+DR[i][0],y=DR[i][1],len=46;   // 1 front+top, 2 bottom middle, 3 middle (user)
       hmbWaterFill(g,gg=>{gg.beginPath();gg.moveTo(x-5,y);gg.quadraticCurveTo(x-4,y-4.2,x+1,y-3.6);gg.lineTo(x+len,y-0.4);gg.lineTo(x+len,y+0.4);gg.lineTo(x+1,y+3.6);gg.quadraticCurveTo(x-4,y+4.2,x-5,y);gg.closePath();},t*300+i*40,0.95);
       g.globalCompositeOperation='lighter';g.globalAlpha=0.85;g.fillStyle='#ffffff';g.beginPath();g.ellipse(x-1,y-1.2,2,1,0,0,6.283);g.fill();g.globalAlpha=1;g.globalCompositeOperation='source-over';}
     return;}
