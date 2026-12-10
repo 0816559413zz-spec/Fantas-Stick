@@ -188,16 +188,16 @@ def fireball(mode='v1', name='hud_fire_comet'):
                     if t <= a1:
                         k = (t - a0) / (a1 - a0); return tuple(int(c0[j] + (c1[j] - c0[j]) * k) for j in range(3))
                 return GR[-1][1]
-            for k in range(11):
-                r2 = random.Random(100 + k); L = r2.uniform(130, 215) * SS; amp = r2.uniform(6, 15) * SS; fq = r2.uniform(0.7, 1.5); p0 = r2.uniform(0, 6.28)
-                y0 = (k - 5) / 5 * R * 0.95; w0 = r2.uniform(2.2, 5) * SS; pts, ws = [], []
+            for k in range(16):   # more + longer strands (user: more tail)
+                r2 = random.Random(100 + k); L = r2.uniform(170, 238) * SS; amp = r2.uniform(6, 15) * SS; fq = r2.uniform(0.7, 1.5); p0 = r2.uniform(0, 6.28)
+                y0 = (k - 7.5) / 7.5 * R * 1.0; w0 = r2.uniform(2.2, 5) * SS; pts, ws = [], []
                 for i in range(40):
-                    t = i / 39; x = hx - R * 0.3 * (1 - abs(k - 5) / 5) * (1 - t) + t * L
+                    t = i / 39; x = hx - R * 0.3 * (1 - abs(k - 7.5) / 7.5) * (1 - t) + t * L
                     pts.append((x, cy + y0 * (1 - t) ** 1.4 + amp * math.sin(2 * math.pi * fq * t - ph * (1 + k % 2) + p0) * t ** 0.9))
                     ws.append(max(0.3, w0 * (1 - t) ** 0.8 * min(1, t * 4 + 0.6)))
                 for i in range(39):
                     q = ribbon_w(pts[i:i + 2], ws[i:i + 2]); t = i / 39
-                    d.polygon(q, fill=gcol(t) + (int(235 * (1 - t) ** 0.6),))
+                    d.polygon(q, fill=gcol(t) + (int(250 * (1 - t) ** 0.45),))
             lay = Image.alpha_composite(lay.filter(ImageFilter.GaussianBlur(2 * SS)), lay); d = ImageDraw.Draw(lay)   # soft glow under crisp strands (painted look)
         for k, S in enumerate(ST if mode != 'a' else []):
             pts, ws = [], []
@@ -206,10 +206,12 @@ def fireball(mode='v1', name='hud_fire_comet'):
                 y = cy + S['y0'] * (1 - t) ** 1.6 + S['amp'] * math.sin(2 * math.pi * S['f'] * t - ph * (1 + k % 2) + S['ph']) * t ** 0.9
                 pts.append((x, y)); ws.append(max(0.25, S['w'] * (1 - t) ** 0.9 * min(1, t * 5 + 0.5)))
             d.polygon(ribbon_w(pts, ws), fill=S['col'] + (int(S['a']),))
-        # embers drifting back
-        for e in range(4):
-            u = ((f / N) + e / 4) % 1; ex = hx + (60 + 150 * u) * SS; ey = cy + (rnd.uniform(-1, 1) * 14) * SS
-            d.polygon([(ex, ey), (ex + 6 * SS, ey - 1.2 * SS), (ex + 3 * SS, ey + 1.4 * SS)], fill=(255, 140, 60, int(220 * (1 - u))))
+        # embers drifting back (mode a: many more, bigger, spread wider — user: more fire particles)
+        NE = 16 if mode == 'a' else 4; er = random.Random(9)
+        for e in range(NE):
+            u = ((f / N) + e / NE) % 1; ex = hx + (40 + 175 * u) * SS; ey = cy + (er.uniform(-1, 1) * (16 + 20 * u)) * SS + 3 * SS * math.sin(ph + e)
+            sz = (2.3 if mode == 'a' else 1) * (1 - 0.5 * u) * er.uniform(0.7, 1.3); col = [(255, 200, 90), (255, 140, 60), (255, 90, 50)][e % 3]
+            d.polygon([(ex, ey), (ex + 6 * SS * sz, ey - 1.4 * SS * sz), (ex + 3 * SS * sz, ey + 1.6 * SS * sz)], fill=col + (int(235 * (1 - u)),))
         im.alpha_composite(lay.filter(ImageFilter.GaussianBlur(0.6 * SS)))
         # head: glow, ball, hot core, bright rim
         gl = Image.new('L', (W, H), 0); ImageDraw.Draw(gl).ellipse((hx - R * 1.5, cy - R * 1.5, hx + R * 1.5, cy + R * 1.5), fill=180)
