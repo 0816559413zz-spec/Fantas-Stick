@@ -7,11 +7,12 @@ const visBox=r=>{const b=new T.Box3();r.updateMatrixWorld(true);r.traverseVisibl
 const only=(window.__wp&&window.__wp.only)||null,rot=(window.__wp&&window.__wp.rot)||{};
 for(const P of WD.PATHS){if(only&&!only.includes(P.id))continue;const i=WD.PATHS.indexOf(P);
  await HL.solo({mode:'train',kit:i+'.'+(P.def||[]).map(d=>WD.SPELL_LIST.findIndex(s=>s.id===d)).join('.')});
- const me=HL.me();me.inp.fire=true;await HL.sleep(500);
- const o=WD.PM3.get(me.id),src=(pick[P.id]||(o=>o.wandG))(o);me.inp.fire=false;
+ const me=HL.me();me.inp.fire=true;await HL.sleep(P.id==='darkness'?2500:500);   // the scythe model loads late
+ const o=WD.PM3.get(me.id),src=P.id==='light'&&window.__wp&&window.__wp.crystal?WD.scene.getObjectByName('Radiance own crystal'):(pick[P.id]||(o=>o.wandG))(o);me.inp.fire=false;
  if(!src){out[P.id]='none';continue;}
+ if(P.id==='darkness'){[o.darkBuffBlade,o.darkVeilBlade,o.darkBATrail].forEach(x=>{if(x&&x.isObject3D)x.visible=false;});}   // pure scythe: no charged-blade / veil VFX
  const c=src.clone(true);c.position.set(0,0,0);c.rotation.set(0,0,0);c.visible=true;c.updateMatrixWorld(true);
- const hide=[];c.traverse(m=>{if(m===c)return;const mt=m.material;if(m.isLine||m.isPoints||m.isSprite||(mt&&(mt.blending===T.AdditiveBlending||(mt.transparent&&mt.opacity<.35))))hide.push(m);});
+ const hide=[];c.traverse(m=>{if(m===c)return;const mt=m.material;if(m.isLine||m.isPoints||m.isSprite||(P.id==='darkness'&&mt&&mt.transparent)||(mt&&(mt.blending===T.AdditiveBlending||(mt.transparent&&mt.opacity<.35))))hide.push(m);});
  hide.forEach(m=>m.visible=false);
  const sc=new T.Scene();sc.add(c);
  let b=visBox(c);const sz=b.getSize(new T.Vector3());
@@ -31,5 +32,5 @@ for(const P of WD.PATHS){if(only&&!only.includes(P.id))continue;const i=WD.PATHS
  const buf=new Uint8Array(W*H*4);gl.readRenderTargetPixels(rt,0,0,W,H,buf);gl.setRenderTarget(was);gl.setClearColor(cc0,ca0);
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),im=x.createImageData(W,H);
  for(let y=0;y<H;y++)im.data.set(buf.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);x.putImageData(im,0,0);
- {const r=await fetch('/api/shot?name=wp_'+P.id,{method:'POST',body:cv.toDataURL('image/png')});out[P.id]=r.status;}rt.dispose();}
+ {const r=await fetch('/api/shot?name=wp_'+(src.name==='Radiance own crystal'?'crystal':P.id),{method:'POST',body:cv.toDataURL('image/png')});out[P.id]=r.status;}rt.dispose();}
 return out;

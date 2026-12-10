@@ -35,8 +35,67 @@ const HM_BA={
   wind:'<path class="a" d="M18 32C46 8 100 8 132 22 104 30 62 42 18 32z"/><path d="M18 32L132 22" stroke="#fff" stroke-width="2"/><path d="M50 26l-6-10M70 24l-6-12M90 22l-5-10M50 30l-4 7M70 29l-3 8M90 27l-3 7" stroke="rgba(255,255,255,.55)" stroke-width="1.3"/>',
   light:'<path class="a" d="M46 25l86-7v20l-86-7z" opacity=".55"/><path d="M46 28h86" stroke="#fff" stroke-width="2.2"/><path class="w" d="M14 44l17-32 17 32z"/><path d="M31 12v32M14 44l17-12 17 12" stroke="var(--ac)" stroke-width="1.3" fill="none"/>',
   darkness:'<path class="a" d="M100 28c-18-3-44-3-82-10 30 10 30 10 30 10s0 0-30 10c38-7 64-7 82-10z" opacity=".5"/><circle class="a" cx="104" cy="28" r="15"/><path class="w" d="M110 16a12 12 0 1 0 6 21 10 10 0 0 1-6-21z" opacity=".9"/>'};
-function hmBaPic(P,me){const id=P.id==='frost'&&me.fr&&me.fr[0]===1?'frostbolt':P.id;const s=HM_BA[id];
+// BA weapon panel v2 (user 2026-12-10): grey pictures rendered from the real in-game weapon models (tools/probes/hud-weapon-shot.js -> assets/hud/ba/),
+// spell classes get a small live canvas instead: ball/drops fly right -> left with a tail made of the game's own VFX Studio flipbooks (assets/fx/tex)
+const HM_BAIMG={frost:1,earth:1,nature:1,darkness:1},HM_BACV={pyro:1,storm:1,water:1,light:1};
+function hmBaPic(P,me){const id=P.id==='frost'&&me.fr&&me.fr[0]===1?'frostbolt':P.id;
+  if(HM_BAIMG[id])return `<img class="wp" src="assets/hud/ba/${id}.png" width="140" height="56" alt="">`;
+  if(HM_BACV[id])return `<canvas class="wp hmBaCv" data-c="${id}" width="280" height="112" style="width:140px;height:56px"></canvas>`;
+  const s=HM_BA[id];
   return s?`<svg class="wp" viewBox="0 0 140 56" width="140" height="56">${s}</svg>`:`<div class="ic">${icoHTML('b_'+P.id,'#fff',30)}</div>`;}
+// flipbook textures: name -> [cols, rows]
+const HMB_TX={fire_toon_ball:[4,4],fire_red_wisp:[4,4],fire_toon_fleck:[4,4],electric_arc:[4,4],storm_mark_bits:[2,1],water_toon_ball:[1,1],water_magic_circle:[1,1],water_beam_burst:[4,1],water_splash_flakes:[1,1],soft_glow:[1,1]};
+const HMB={tx:{},parts:[],cv:null,id:'',t0:0,last:0,img:null,tint:{}};
+function hmbTex(n){let t=HMB.tx[n];if(!t){const im=new Image();im.src=n==='crystal'?'assets/hud/ba/crystal.png':'assets/fx/tex/'+n+'.png';t=HMB.tx[n]={im,cr:HMB_TX[n]||[1,1]};}return t.im.complete&&t.im.naturalWidth?t:null;}
+// draw frame f of a flipbook centred at x,y (w,h), rotated r
+function hmbDraw(g,n,f,x,y,w,h,r,a){const t=hmbTex(n);if(!t)return;const [c,rw]=t.cr,fw=t.im.naturalWidth/c,fh=t.im.naturalHeight/rw,k=((f|0)%(c*rw)+c*rw)%(c*rw);
+  g.save();g.globalAlpha=a??1;g.translate(x,y);if(r)g.rotate(r);g.drawImage(t.im,(k%c)*fw,Math.floor(k/c)*fh,fw,fh,-w/2,-h/2,w,h);g.restore();}
+// a texture tinted once (soft_glow is white)
+function hmbTint(n,col){const k=n+col;if(HMB.tint[k])return HMB.tint[k];const t=hmbTex(n);if(!t)return null;const c=document.createElement('canvas');c.width=t.im.naturalWidth;c.height=t.im.naturalHeight;
+  const g=c.getContext('2d');g.drawImage(t.im,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);return HMB.tint[k]=c;}
+function hmbGlow(g,col,x,y,s,a){const c=hmbTint('soft_glow',col);if(!c)return;g.save();g.globalAlpha=a;g.drawImage(c,x-s/2,y-s/2,s,s);g.restore();}
+function hmbPart(o){HMB.parts.push(o);if(HMB.parts.length>160)HMB.parts.shift();}
+// water drop / beam body: clip a shape and fill it with the scrolling water texture
+function hmbWaterFill(g,path,scroll,a){const t=hmbTex('water_toon_ball');g.save();g.globalAlpha=a;path(g);g.clip();
+  if(t){const sc=0.22,w=t.im.naturalWidth*sc,h=t.im.naturalHeight*sc,ox=-((scroll%w)+w)%w;for(let x=ox-w;x<150;x+=w)for(let y=-h;y<70;y+=h)g.drawImage(t.im,x,y,w,h);}
+  else{g.fillStyle='#4fc3ff';g.fillRect(0,0,140,56);}g.restore();}
+function hmBaAnim(me,P){
+  let cv=HMB.cv;if(!cv||!cv.isConnected){cv=HMB.cv=HM.el&&HM.el.querySelector('canvas.hmBaCv');HMB.parts.length=0;}
+  if(!cv)return;const id=cv.dataset.c,now=performance.now()/1000;if(HMB.id!==id){HMB.id=id;HMB.t0=now;HMB.parts.length=0;}
+  const dt=Math.min(0.05,now-(HMB.last||now));HMB.last=now;const t=now-HMB.t0,g=cv.getContext('2d');
+  g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,140,56);
+  if(id==='pyro'||id==='storm'){const per=1.25,u=(t%per)/0.85,x=150-170*Math.min(1,u),y=28+Math.sin(t*9)*1.2,on=u<1;
+    if(id==='pyro'){
+      if(on)for(let i=0;i<4;i++)hmbPart({n:i%2?'fire_toon_fleck':'fire_red_wisp',x:x+6+Math.random()*8,y:y+(Math.random()-0.5)*12,vx:30+Math.random()*90,vy:-8-Math.random()*22,l:0,L:0.3+Math.random()*0.25,s:i%2?10:20,r:Math.random()*6.28});
+      g.globalCompositeOperation='lighter';
+      for(const q of HMB.parts){q.l+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const k=q.l/q.L;if(k>=1)continue;hmbDraw(g,q.n,k*16,q.x,q.y,q.s*(1-0.4*k),q.s*(1.3-0.5*k),q.n==='fire_red_wisp'?1.57:q.r,1-k*k);}
+      if(on){hmbGlow(g,'#ff7a1a',x,y,54,0.75);hmbDraw(g,'fire_toon_ball',t*24,x,y,36,36,t*3,1);}
+    }else{
+      if(on&&Math.random()<0.6)hmbPart({n:'storm_mark_bits',x:x+8+Math.random()*10,y:y+(Math.random()-0.5)*14,vx:30+Math.random()*40,vy:(Math.random()-0.5)*20,l:0,L:0.22,s:11,r:Math.random()*6.28,f:Math.random()*2});
+      g.globalCompositeOperation='lighter';
+      for(const q of HMB.parts){q.l+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const k=q.l/q.L;if(k>=1)continue;hmbDraw(g,q.n,q.f,q.x,q.y,q.s,q.s,q.r,1-k);}
+      if(on){const f=Math.floor(t*24);   // jagged arcs trail behind and keep shocking the orb
+        for(let i=0;i<3;i++)hmbDraw(g,'electric_arc',f+i*5,x+22+i*16,y+(i-1)*2,40,14+i*2,(Math.random()-0.5)*0.15,0.9-i*0.25);
+        hmbGlow(g,'#5fb8ff',x,y,44,0.8);hmbGlow(g,'#e8f6ff',x,y,20,1);
+        for(let i=0;i<2;i++)hmbDraw(g,'electric_arc',f+i*7,x,y,30,30,Math.floor(t*14+i*3)*1.3,0.95);}
+    }
+    HMB.parts=HMB.parts.filter(q=>q.l<q.L);g.globalCompositeOperation='source-over';return;}
+  if(id==='water'){const buff=me.wt&&me.wt[2]===1;g.globalCompositeOperation='source-over';
+    if(buff){const per=1.1,u=t%per,cx=124,cy=28,L=Math.min(1,u/0.14),cut=u<0.4?0:Math.min(1,(u-0.4)/0.3),x0=cx-6-cut*120,x1=cx-6-L*130;
+      g.save();g.globalAlpha=0.9;g.translate(cx,cy);g.scale(0.32,1);g.rotate(t*1.5);const mc=hmbTex('water_magic_circle');if(mc)g.drawImage(mc.im,-24,-24,48,48);g.restore();   // circle seen side-on
+      if(x1<x0){const hh=5.5*(1-0.6*cut);hmbWaterFill(g,gg=>{gg.beginPath();gg.moveTo(x0,cy-hh);gg.lineTo(x1+4,cy-hh*0.8);gg.quadraticCurveTo(x1-3,cy,x1+4,cy+hh*0.8);gg.lineTo(x0,cy+hh);gg.closePath();},t*260,0.95);
+        g.globalCompositeOperation='lighter';g.globalAlpha=0.8;g.fillStyle='#eafaff';g.fillRect(x1+3,cy-0.9,x0-x1-3,1.8);g.globalAlpha=1;
+        if(cut<=0)hmbDraw(g,'water_beam_burst',t*20,cx-8,cy,22,18,0,0.9);}
+      g.globalCompositeOperation='source-over';return;}
+    const per=1.0;for(let i=0;i<3;i++){const u=((t-i*0.08)%per)/0.42;if(u<0||u>1.25)continue;const x=150-175*u,y=18+i*10-((i===1)?0:0),len=46;
+      hmbWaterFill(g,gg=>{gg.beginPath();gg.moveTo(x-5,y);gg.quadraticCurveTo(x-4,y-4.2,x+1,y-3.6);gg.lineTo(x+len,y-0.4);gg.lineTo(x+len,y+0.4);gg.lineTo(x+1,y+3.6);gg.quadraticCurveTo(x-4,y+4.2,x-5,y);gg.closePath();},t*300+i*40,0.95);
+      g.globalCompositeOperation='lighter';g.globalAlpha=0.85;g.fillStyle='#ffffff';g.beginPath();g.ellipse(x-1,y-1.2,2,1,0,0,6.283);g.fill();g.globalAlpha=1;g.globalCompositeOperation='source-over';}
+    return;}
+  if(id==='light'){const n=Math.max(0,Math.min(3,me.lt?me.lt[0]|0:0)),L=n===3?[[70,15],[57,40],[83,40]]:n===2?[[54,28],[86,28]]:[[70,28]],h=n===3?24:n===2?36:40;
+    for(let i=0;i<L.length;i++){const [x,y]=L[i],b=Math.sin(t*2.2+i*2)*1.5,a=n?1:0.28;
+      g.globalCompositeOperation='lighter';hmbGlow(g,'#ffcf4a',x,y+b,h*1.5,0.55*a);g.globalCompositeOperation='source-over';
+      const c=hmbTex('crystal');if(c){const w=h*c.im.naturalWidth/c.im.naturalHeight;g.globalAlpha=a;g.drawImage(c.im,x-w/2,y+b-h/2,w,h);g.globalAlpha=1;}}}
+}
 // Press-again tags: what a second press does right now (from snapshot fields)
 const HM_RC_IC={
   stop:'<svg viewBox="0 0 16 16" width="13" height="13"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" fill="currentColor"/></svg>',
@@ -119,6 +178,7 @@ function hudMinDraw(me,v,lay){
   if(!HM.el||HM.lay!==lay){HM.lay=lay;hmBuild(me,v);}
   HM.drawn=true;if(HM.el.hidden)HM.el.hidden=false;
   const Q=HM.q,k=getKit(me.id);
+  {const P0=PATHS[k.path]||PATHS[0];if(HM_BACV[P0.id])hmBaAnim(me,P0);}
   hmSet('hs',hmHs().toFixed(3),s=>HM.el.style.setProperty('--hs',s));
   // HP: number + one bar (tick every 25 / 50) + trailing damage + extra HP (xh) as a cyan overlay
   const per=me.mh>300?50:25,hr=clamp(me.hp/me.mh,0,1),xh=me.xh|0;
