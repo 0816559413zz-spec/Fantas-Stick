@@ -44,8 +44,10 @@ SGPH:197 SGTR:197 SGLT:197 SG_SPR:198 sgFD:200 _sgAreaC:201 sgArea:202 _sgAreaT:
 ## js/02-room-greathall.js (105) — 
 
 
-## js/03-spells-core.js (286) — 
-SHIELD_OFF:2 REGEN:4 FROST_GUARD:7 FROST_SWAP_T:9 shieldAllowed:10 ICONS:18 ICOALIAS:19 hasIco:20 ICOBASE:22 icoURL:23 ICO:24 icoTint:25 icoHTML:34 PATHS:35 SPELL_LIST:44 SPELLS:44 defSpell:45 SLOTK:46 BRMAP:46 KITP:47 parseKit:48 cardOk:71 cardFor:72 hasPath:74 cardList:75 arcKit:77 cleanKit:78 setKit:79 pathReset:83
+## js/03-spells-core.js (286) — ระบบคาถาใหม่: สาย (path) × คาถา (spell) + สถานะ (status effects)
+SHIELD_OFF:2 REGEN:4 FROST_GUARD:7 FROST_SWAP_T:9 shieldAllowed:10
+§16 ไอคอนคาถา: จาก game-icons.net (CC BY 3.0, เครดิตใน "คู่มือ" และ icons…
+ICONS:18 ICOALIAS:19 hasIco:20 ICOBASE:22 icoURL:23 ICO:24 icoTint:25 icoHTML:34 PATHS:35 SPELL_LIST:44 SPELLS:44 defSpell:45 SLOTK:46 BRMAP:46 KITP:47 parseKit:48 cardOk:71 cardFor:72 hasPath:74 cardList:75 arcKit:77 cleanKit:78 setKit:79 pathReset:83
 §85 สถานะ (ใช้ได้ทั้งผู้เล่นและศัตรู)
 isBig:86 ccScale:88 ccTouch:89 addStun:90 addRoot:91 addFreeze:92 addSlow:97 addChill:98 ignite:103 FX_SHOCK_CYAN:111 FX_ONFIRE:111 shock:112 knock:117 addWard:118 addFrostSlow:120 frostSlow:121 moveMul:128 BRN:131 BRN_MAX:131 addBurn:132 addOnFire:134 addXBurn:135 addPoison:136 addSil:137 addFear:138 addBlind:139 addMark:140 healT:142 tickStatus:147 clearStatus:170 fxMask:171
 §173 วัตถุในสนามที่คาถาสร้าง: โซน / ฟ้าผ่าหน่วงเวลา / กำแพง / ช่องร่ายต่อเ…
@@ -61,10 +63,15 @@ FROSTV:3 FROST_SWING3_HIT:9 frostContactTime:11 frostShieldPitch:12 frostBoom:17
 ## js/05-terrain.js (45) — พื้นสูงต่ำ (แผนที่จากไฟล์ Blender — กติกาฝั่งคนปั้นใน guides/MAP-DESI…
 TERR:5 TSTEP:6 TSLOPE:6 terrT:7 floorAt:12 terrSolid:14 terrMove:21 updateGlaciers:30
 
-## js/06-pyro.js (354) — สายไฟ: ร่างปกติ (ระยะกลาง) / ร่างหมัดไฟ (ระยะใกล้, Flame Fist) • ไม่ม…
+## js/06-pyro.js (355) — สายไฟ: ร่างปกติ (ระยะกลาง) / ร่างหมัดไฟ (ระยะใกล้, Flame Fist) • ไม่ม…
+§1 สายไฟ: ร่างปกติ (ระยะกลาง) / ร่างหมัดไฟ (ระยะใกล้, Flame Fist) • ไม่ม…
 PYV:3 pyroBigBoom:11 pyroBall:17
 §18 Pyro two forms (user 2026-12-09 round 2, notes/pyro-tdm.md "Two forms…
-SPKA:27 sparkPick:28 sparkHome:42 pyroSpark:46 pyroTdmReset:47 pyroBasic:48 PHEAT:68 PHEAT_ON:69 pyroHeatLv:70 pyroHeatGain:71 pyroHeatTick:72 pyroHeatDmg:73 pyroHeatSpd:74 pyroDash:77 pyroPathEnd:97 updateFirePaths:102 pyroKindlePunch:128 pyroAimAt:134 pyroKindleVolley:137 pyroKindleCurve:140 KINDLE:142 DRAGONF:144 dragonfallDiveT:153 dragonfallDive:154 dragonfallTick:155 dragonfallBoom:171 LANCE:180 pyroLance:182 pyroLanceGrp:194 pyroLanceTick:197 FISTF:217 pyroFistReset:227 pyroFistEnd:228 pyroFistTick:232 pyroFistBasic:242 pyroFistFoe:247 pyroFistPunch:248 pyroFistSlam:254 pyroFistDash:259 pyroFistDashTick:263 pyroFistDashHit:269 RINGE:281 BLAZEF:288 SNAP:290 COLOS:297 pyroNova:300 pyroSnap:305 colossusTick:318 updateERings:337
+SPKA:27 sparkPick:28 sparkHome:42 pyroSpark:46 pyroTdmReset:47 pyroBasic:48 PHEAT:68 PHEAT_ON:69 pyroHeatLv:70 pyroHeatGain:71 pyroHeatTick:72 pyroHeatDmg:73 pyroHeatSpd:74 pyroDash:77 pyroPathEnd:97 updateFirePaths:102
+§123 Kindle volley (user 2026-11-14): one click = 3 fireballs. The big mid…
+pyroKindlePunch:128 pyroAimAt:134 pyroKindleVolley:137 pyroKindleCurve:140 KINDLE:142 DRAGONF:144 dragonfallDiveT:153 dragonfallDive:154 dragonfallTick:155 dragonfallBoom:171 LANCE:180 pyroLance:183 pyroLanceGrp:195 pyroLanceTick:198
+§209 Flame Fist (user 2026-12-09 round 2, notes/pyro-tdm.md "Two forms"): …
+FISTF:218 pyroFistReset:228 pyroFistEnd:229 pyroFistTick:233 pyroFistBasic:243 pyroFistFoe:248 pyroFistPunch:249 pyroFistSlam:255 pyroFistDash:260 pyroFistDashTick:264 pyroFistDashHit:270 RINGE:282 BLAZEF:289 SNAP:291 COLOS:298 pyroNova:301 pyroSnap:306 colossusTick:319 updateERings:338
 
 ## js/07-frost-spells.js (64) — 
 FROSTF:4 GREND:6 frostGlacier:11 FWALL:21 fwallTick:27 fwallH:30 fwallR:32 fwallPt:33 fwallLen:34 fwallBuild:35 PERMA:45 CRYO:48 FAURA:55 MIRROR:57 mirrorStart:60
@@ -173,11 +180,14 @@ nkSnap:171 nkAimPitch:174
 ## js/09-nature.js (486) — 
 NATUREP:2 NAT:3 natureDist:5 natureItems:6 natureLive:7 naturePlants:8 natureY:9 natureHead:10 natureTreeReady:11 natureEmit:12 natureWallLocal:15 natureWallContains:21 natureWallPush:28 natureBurnWall:36 natureWallDamage:43 natureWallTick:48 natureTrace:57 natureSight:75 natureGround:76 natureAimPoint:82 naturePlace:89 naturePlant:97 natureCastPlant:107 natureLotusToggle:123 natureMovePlants:131 natureAimSpot:142 natureAimStart:143 natureAimDone:144 natureAimTick:148 natureWallBuild:159 natureCastWall:160 NAT_WALLS:167 natureWallUse:168 natureWallCharges:169 naturePoison:176 natureStatus:181 natureSpore:193 natureSendSpore:200 NAT_SHIELD_HIT:210 natureShield:211 natureHookCandidates:225 NAT_DASH:230 natureDashCharge:231 natureHookPick:233 natureDash:249 natureHookMove:265 natureBall:300 natureBallTick:308 natureTree:327 natureTreeReach:332 natureGuardian:337 natureGuard:343 natureDamage:352 natureEnd:358 natureTurret:364 naturePeaSplash:397 NAT_TREE:404 natureTreeTick:405 natureUpdate:414 natureReset:448 natureSnapP:453 natureLotusCooldown:466 natureSnapW:471
 
-## js/09-other-paths.js (180) — 
+## js/09-other-paths.js (181) — สายธรรมชาติ — ป้อมพืช แส้ และการคุ้มครองทีม
+§12 สายคำสาป — ตรามรณะ: ตีตรา (ดาเมจ +25%) → คำสาปทุกชนิดแรงขึ้นกับคนมีตร…
 §44 สัตว์เวท (minion): AI ฝั่งโฮสต์
-MIND:45 summonMin:51 minTarget:60 minShoot:67 updateMins:72 aimTarget:112 SDOME:149
+MIND:45 summonMin:51 minTarget:60 minShoot:67 updateMins:72 aimTarget:112
+§122 สายอัญเชิญ — สัตว์เวท: เรียกกองทัพ → วิญญาณเสริมพลัง → ระเบิดวิญญาณปิ…
+SDOME:149
 §159 ร่ายคาถา
-castSlot:160 castUlt:179
+castSlot:160 castUlt:180
 
 ## js/09-storm-flash.js (28) — 
 TFLASH:8 tfTime:13 tfSlamAt:13 tfStart:14 tfTick:19
@@ -983,23 +993,9 @@ NKV:13 NK_TREE_MODEL:14 NK_TREE_H:14 NK_TREE_S:14 _nkV1:15 _nkV2:15 _nkV3:15 _nk
 §19 textures + leaf pool
 nkTex:20 nkLeaf:32 nkLeafTick:37 nkFx:45 nkFxTick:46 nkAddMat:48 nkGlow:49 nkDispose:50 nkPlayerObj:51
 §52 per-frame global tick (from js/20 next to stormOrbGlobalTick)
-nkGlobalTick:53
-§57 Bow pose + forms (called from natBowView every frame)
-_nkPq:59 _nkPq2:59 _nkPe:59 _nkPy:59 NKP:60 NK_TUNE:61 _nkV7:62 _nkQ5:62 _nkV4:62 _nkV5:62 _nkV6:62 _nkQ2:62 _nkQ3:62 _nkQ4:62 nkVines:64 _nkWT:74 _nkST:74 nkWindTex:75 nkStarTex:80 nkArrowWind:84 nkBowPose:97 _nkSY:216 _nkSA:216 _nkSB:216 _nkSC:216 _nkSG:216 _nkSO:216 nkStringLook:217 NK_CP:226 nkCastPose:230 nkCastStart:235 nkArrowTip:236 nkArrowFit:238 nkFullFlash:239 nkThornForm:243
-§257 Arrows
-nkArrowModel:259 nkArrowMesh:266 nkArrowTick:271 nkImpact:274 nkLand:285
-§290 Marks — the user's emblem (2026-12-07): left 3 pieces = stack 1, midd…
-NK_MARK_W:292 NK_MARK_H:292 nkMarkPaths:293 nkMarkTex:303 nkMarkSprites:307
-§311 Marks
-nkTargetPos:313 nkMarkSet:314 nkMarksTick:321 nkMarkBurst:330 nkNear:355
-§357 Leafveil (user 2026-12-08): green low-opacity sprint, Naruto-style ru…
-NKLV:360 NKTM:361 _nkTc:361 nkTintOf:362 nkTint:367 nkLvTex:372 nkRibbonMake:378 nkTrailFor:384 nkTrailFill:385 nkTrailsTick:393 nkVeilView:405 nkVeilFx:414 nkVeilPass:420
+nkGlobalTick:53 _nkPq:59 _nkPq2:59 _nkPe:59 _nkPy:59 NKP:60 NK_TUNE:61 _nkV7:62 _nkQ5:62 _nkV4:62 _nkV5:62 _nkV6:62 _nkQ2:62 _nkQ3:62 _nkQ4:62 nkVines:64 _nkWT:74 _nkST:74 nkWindTex:75 nkStarTex:80 nkArrowWind:84 nkBowPose:97 _nkSY:216 _nkSA:216 _nkSB:216 _nkSC:216 _nkSG:216 _nkSO:216 nkStringLook:217 NK_CP:226 nkCastPose:230 nkCastStart:235 nkArrowTip:236 nkArrowFit:238 nkFullFlash:239 nkThornForm:243 nkArrowModel:259 nkArrowMesh:266 nkArrowTick:271 nkImpact:274 nkLand:285 NK_MARK_W:292 NK_MARK_H:292 nkMarkPaths:293 nkMarkTex:303 nkMarkSprites:307 nkTargetPos:313 nkMarkSet:314 nkMarksTick:321 nkMarkBurst:330 nkNear:355 NKLV:360 NKTM:361 _nkTc:361 nkTintOf:362 nkTint:367 nkLvTex:372 nkRibbonMake:378 nkTrailFor:384 nkTrailFill:385 nkTrailsTick:393 nkVeilView:405 nkVeilFx:414 nkVeilPass:420
 §423 run pose: springs give anticipation (crouch, arm cocked forward), whi…
-nkSpring:424 NKRUN:425 _nkRq:426 _nkRe:426 nkRunPose:427
-§456 Timber Lance: tree model + float + flight + burst
-_nkTreeMat:458 nkPlaneCut:463 nkCutSet:468 nkTreeMat:469 _nkTreeGeo:476 nkTreeGeo:477 nkTreeMake:482 NK_TREE_R:507 nkTreeReveal:508 nkTreeDispose:514 nkTreeAnchor:517 nkTreeStart:519 nkTreeWind:526 nkTreeGo:527 nkTreeBoomView:534 _nkCrack:566 nkCrackTex:567 nkRingWave:574 nkTreeCancel:576 nkTreesView:579 nkTreePose:604
-§618 Skill cast looks
-nkVDFx:620 nkTRFx:623 nkShotFx:629 NK_EV:645 nkEfx:646 NKHUD:670 drawNkCharge:671
+nkSpring:424 NKRUN:425 _nkRq:426 _nkRe:426 nkRunPose:427 _nkTreeMat:458 nkPlaneCut:463 nkCutSet:468 nkTreeMat:469 _nkTreeGeo:476 nkTreeGeo:477 nkTreeMake:482 NK_TREE_R:507 nkTreeReveal:508 nkTreeDispose:514 nkTreeAnchor:517 nkTreeStart:519 nkTreeWind:526 nkTreeGo:527 nkTreeBoomView:534 _nkCrack:566 nkCrackTex:567 nkRingWave:574 nkTreeCancel:576 nkTreesView:579 nkTreePose:604 nkVDFx:620 nkTRFx:623 nkShotFx:629 NK_EV:645 nkEfx:646 NKHUD:670 drawNkCharge:671
 
 ## js/68-nature-view.js (1104) — 
 NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 natEase:7 natOut:8 natStd:9 natAdd:10 natMesh:11 natRing:12 natLeaf:16 natPlantM:19 natGlow:26 natArt:29 natureProjectileModel:31 natSet:37 natAnimate:38 natTube:39 natTrail:50 natSeed:68 natLotus:77 natBall:93 natPlantView:103 natStartStudy:113 natWearWall:131 natTreeGlow:154 natModelTick:174 natMarker:257 natMarks:268 natThorn:288 NAT_SHIELD_K:293 natShieldMake:294 natHandLight:367 natBarkWrap:369 natWrapProfile:371 natWrapShapes:372 NAT_WRAP:374 natSleeveRestore:387 natSleeveFit:393 natBarkStrips:425 natHandGearMake:490 natPlantHand:525 natHandGearTick:529 natureCharacter:555 natOutlineMat:585 natOutline:589 natLinks:601 syncNature:616 natureClear:635 natDome:644 natMuzzle:666 natSlam:676 natHook:693 natCoil:750 _nfQ:771 _nfT:771 _nfX:771 natWandTip:773 HOOK_HIT:776 natPullQ:776 natPullE:776 _nwQ:777 natForearmR:779 natEmpPose:783 natBigSlam:791 natRootWarn:798 natRootUp:802 natThornLine:823 natRest:839 natHookFoePose:844 natHookPose:860 natHookArm:876 natShock:878 natSprout:879 natHealRims:880 natWhipHit:882 natBallRange:883 natSummon:885 NAT_TREE_GREEN:893 NAT_TREE_RED:893 _natGlowRed:894 natFoe:895 natTreeTint:896 natTreeAura:897 natAuraDrop:907 NAT_HOLO:909 natHoloMake:910 natHolo:921 natHoloClear:924 natDirOf:925 natMoment:926 natureEvent:955 NTHUD:1023 drawNatureHud:1024 NPH:1043 NPH_IC:1044 natPortraitObj:1050 natPortrait:1051 natPlantHud:1063
@@ -1082,7 +1078,8 @@ PERF:9 perfNetSample:11 perfNetSend:14 perfNetReceive:20 perfNetFrame:25 FRZ:40 
 ## js/72-arena-view.js (146) — 
 ARSV:10 arsReady:11 arsBuild:12 arsHzBuild:63 arsHzView:73 arsAvalView:83 ARSDOT:95 ARSSTR:95 arsStreak:96 arsDot:100 arsGateView:103 arsWindView:116 arsView:128 arsFx:137
 
-## js/72-dash-pose.js (314) — 
+## js/72-dash-pose.js (314) — ท่าพุ่ง 3D (ผู้ใช้ 2026-11-05: "บางท่า เช่น Windrift เป็นแบบพุ่งตัว … ตอนนี้ไม่เป็น Anima…
+§10 ช่อง: 0 โน้มตัว(+หน้า) 1 ยกตัว y 2 แขนขวา x(+หลัง) 3 แขนขวา z 4 แขนซ้…
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 DJS:207 _djQ:210 _djQ2:210 _djV:210 _djAx:210 djTurn:211 djOrient:212 djUnspin:215 djStyle:216 dashPose:253 _zpP:294 zapMix:295 dpApply:304
 
 ## js/72-glide-view.js (445) — 
@@ -1177,4 +1174,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 45252 lines)
+(141 files, 45254 lines)

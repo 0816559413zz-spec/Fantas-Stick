@@ -76,3 +76,10 @@ User: fire fights at 2 ranges. Normal form = mid range. Fist form = close range:
 - Look (user: "ภาพตามที่เสนอ", orange code fire): js/42 `makeFireSpirit`/`pyroSpiritFX` (efx `pfon`), `pyroFistInFX` (`pfin`), `pyroFistOffFX` (`pfoff`), `pyroPunchFX` (`pfpunch`, fire jet off the fist), `pyroSlamFX` (`pfslam`, fire ring + cracks + scorch), `pyroFistHitFX` (`pfdhit`, blast + `pyroWaveFX` fan). Dash body tail = class dash look (`ds`). Fist form look in js/33 (`pfF` hand flames, `pfGw` glow sprite, outline via `blazeLinks`). Poses js/35 `pf_summon`, `pf_jab1`, `pf_jab2`, `pf_slam`, `pf_dash`. Snapshot `pff` (-1 summoning, >0 tenths left). HUD: fist form relabels slots (ต่อย / Kindle หมัด / กลับร่าง / พุ่งต่อย).
 - Tested headless (2026-12-09): fireball 8 + burn 6 over 3 s; 4 shots = 32 + 8 burn; right click 0; summon 0.5 s invulnerable then 10 s form; punches 8/8/16 repeat; ground punch hits 2.5 m to the side, not 5 m; dash punch 20 / 12 at 3 m behind / 0 at 10 m, no burn; kill → cut 5; back with 4 s left → cooldown 11; natural end → 15; Kindle punch 2 × 15, no burn; lance 15 + burn. 0 page errors.
 - Capture: `tools/capture-pyro-tdm.js` parts 1-7 (pspark, pfon, ppunch, plance, pdpunch, pkfist, pfdash).
+
+### Fist form buff (user 2026-12-10 after play-testing: "fist form can't do anything, only the fireball works")
+- Diagnosis: punches 8/8/16 ≈ fireball damage but at melee range, nothing kept foes close, Frost melee does 10/10/20 + waves 10/10/30 with a 150 guard.
+- User picked: punches **12 / 12 / ground punch 25**; **ground punch slows** foes hit to 75% speed for 1 s (`addSlow`, `slowF`/`slowT`); fist form walks **20% faster** (`spd` 1.2 in js/03 `moveMul`); **dash punch cooldown 5 s** (`dashCd`, own cooldown via `LANCE.cdOf` + generic `S.cdOf(p)` in js/09 `castSlot`; normal lance stays 8). Lifesteal was offered and not picked.
+- Tested headless: punches 12/12/25, slow 0.75 for ~1 s then gone, walk 186 → 224 in 1 s (×1.2), dash punch cooldown 5, lance 8, 0 errors.
+- Next (asked, not built): fist-form Kindle → a new skill like the ultimate of Zill (RoV) (own name/look), and the normal-form Searing Lance may be swapped for another skill.
+

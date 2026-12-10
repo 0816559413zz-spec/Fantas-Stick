@@ -33,7 +33,7 @@ function icoTint(id,col,size){
 }
 function icoHTML(id,col,sz){return `<span class="ico" style="--u:url('${icoURL(id)}');--c:${col};width:${sz}px;height:${sz}px"></span>`;}
 const PATHS=[
-  {id:'pyro',n:'สายไฟ',ic:'🔥',col:'#ff6a2a',d:'สู้ได้ 2 ระยะ: ร่างปกติยิงไฟระยะกลาง แล้วเข้าร่างหมัดไฟไปบู๊ระยะใกล้ — เสี่ยงกว่าแต่แลกกับคิลและตำแหน่ง',combo:'ร่างปกติ: ลูกไฟ / Kindle / หอกเพลิง โดนแล้วติดไฟ 3 วิ วิละ 2 (ไม่มีชั้น โดนซ้ำ = นับเวลาใหม่) • Flame Fist → ร่างหมัดไฟ 10 วิ โดนตีเบาลง 25%: ต่อย 8 / 8 / ต่อยลงพื้น 16 • พุ่งต่อย 20 + ไฟพัดข้างหลัง 12 • ฆ่าได้ = คูลดาวน์ร่างลด 5 วิ'},
+  {id:'pyro',n:'สายไฟ',ic:'🔥',col:'#ff6a2a',d:'สู้ได้ 2 ระยะ: ร่างปกติยิงไฟระยะกลาง แล้วเข้าร่างหมัดไฟไปบู๊ระยะใกล้ — เสี่ยงกว่าแต่แลกกับคิลและตำแหน่ง',combo:'ร่างปกติ: ลูกไฟ / Kindle / หอกเพลิง โดนแล้วติดไฟ 3 วิ วิละ 2 (ไม่มีชั้น โดนซ้ำ = นับเวลาใหม่) • Flame Fist → ร่างหมัดไฟ 10 วิ โดนตีเบาลง 25% เดินเร็วขึ้น 20%: ต่อย 12 / 12 / ต่อยลงพื้น 25 (ศัตรูช้าลง) • พุ่งต่อย 20 + ไฟพัดข้างหลัง 12 • ฆ่าได้ = คูลดาวน์ร่างลด 5 วิ'},
   {id:'frost',n:'สายน้ำแข็ง',ic:'❄️',col:'#8fe0ff',d:'นักดาบน้ำแข็ง สลับประชิด/ไกลด้วย V — ดาเมจหลักจากดาบ ไกลไว้ติดสลอว์ เน้นคลุกวงใน ทนทาน ดาเมจต่อเนื่อง',combo:'ยิงปกติสะสมสลอว์ (สูงสุด 30%) → Permafrost/Frostbite Aura ซ้อนสลอว์ได้ถึง 80% → ฟันคอมโบจังหวะ 3 ฮีลตัวเอง • Frostforge อัปเกรดอาวุธ • Glacier Rend สร้างทางน้ำแข็ง/ภูเขาน้ำแข็งแล้วกระโดดฟาดลงมา'},
   {id:'storm',n:'สายสายฟ้า',ic:'⚡',col:'#ffe27a',d:'นักสู้ว่องไวแบบ Tracer — ลำสายฟ้าระยะประชิด Dash 3 ชาร์จทะลุศัตรู เก็บ Lightning stack (สูงสุด 5) ไปจ่ายสกิล',combo:'Dash ทะลุศัตรูเก็บสแต็กและเปิด BA เสริม • เส้นสายฟ้าเก็บสแต็ก • ใช้สแต็กยิงคลื่น วางโดม หรือเข้าใกล้เพื่อระเบิด Thunderbomb • ส่ง Lightning Mark ให้เพื่อนที่กำลังเข้าปะทะ'},
   // off:1 = ซ่อนไว้ก่อน (ผู้ใช้ 2026-10-21 "remove nature curse and summon for now") — โค้ดยังอยู่ เอากลับได้โดยลบ off:1
@@ -125,7 +125,7 @@ function frostSlow(t){
   if(t.fslUltT>0)s=MIRROR.v.slow;
   return Math.min(Math.max(80,MIRROR.v.slow),s);
 }
-function moveMul(t){if(t.mlCast>0||t.pfW>0)return 0;let m=1;const fs=frostSlow(t);if(fs>0)m*=1-fs/100;if(t.chl>0)m*=1-0.1*t.chl;if(t.slowT>0)m*=t.slowF;if(t.soAim)m*=stormOrbMove(t);if(t.soAura)m*=SAURA.v.run;if(t.nkCh||t.nkLV>0||t.nkTL)m*=nkMove(t);if(t.haste>0)m*=t.hasteF;if(t.blaze>0)m*=BLAZEF.v.spdUp;if(t.fheat>0)m*=pyroHeatSpd(t);if(t.wtlT>0)m*=W_VO.tlUp;if(t.lgFiring&&t.pathIdx===LIGHTP)m*=LTV.baMove;if(t.lgEmp>G.time&&t.pathIdx===LIGHTP)m*=LT_EM.spd;if(t.lgSip)m*=LT_SC.move;return Math.max(t.wbsT>0?0.08:0.25,m)*(t.natureSlow>G.time?2/3:1)*(t.devSpd||1);}
+function moveMul(t){if(t.mlCast>0||t.pfW>0)return 0;let m=1;const fs=frostSlow(t);if(fs>0)m*=1-fs/100;if(t.chl>0)m*=1-0.1*t.chl;if(t.slowT>0)m*=t.slowF;if(t.soAim)m*=stormOrbMove(t);if(t.soAura)m*=SAURA.v.run;if(t.nkCh||t.nkLV>0||t.nkTL)m*=nkMove(t);if(t.haste>0)m*=t.hasteF;if(t.blaze>0)m*=BLAZEF.v.spdUp;if(t.pfist>0)m*=FISTF.v.spd;if(t.fheat>0)m*=pyroHeatSpd(t);if(t.wtlT>0)m*=W_VO.tlUp;if(t.lgFiring&&t.pathIdx===LIGHTP)m*=LTV.baMove;if(t.lgEmp>G.time&&t.pathIdx===LIGHTP)m*=LT_EM.spd;if(t.lgSip)m*=LT_SC.move;return Math.max(t.wbsT>0?0.08:0.25,m)*(t.natureSlow>G.time?2/3:1)*(t.devSpd||1);}
 // Burning (user 2026-12-09, no stacks): a hit sets the foe burning for BRN.t s at BRN.dps/s (ticks every 0.5 s);
 //  another hit restarts the time but never makes it stronger. t.brn = 1 while burning (kept as a number for old readers)
 const BRN={t:3,dps:2},BRN_MAX=1;
@@ -264,7 +264,7 @@ function takePoison(t){const n=t.psn|0;t.psn=0;t.psnT=0;return n;}
 
 // ---------- ความสามารถพื้นฐาน (คลิกซ้าย) ของแต่ละสาย: สะสมสถานะตั้งต้นให้เองทุกๆ N ครั้งที่ยิงโดน ----------
 const PBASIC=[
-  {id:'b_pyro',type:'spark',n:'ลูกไฟ',d:'คลิกซ้าย = ยิงลูกไฟ 8 ดาเมจ ทุก 0.3 วิ ระยะ ~20 ม. (กดค้าง = ยิงรัว) โดนแล้วติดไฟ 3 วิ (วิละ 2) (เล็งใกล้ตัวศัตรู ~2.5 ม. ลูกไฟเลี้ยวเข้าหา • ศัตรูเดินอยู่: เล็งดักหน้าคร่าว ๆ ก็โดน เล็งที่ตัว = เดินหลบได้) • ร่างหมัดไฟ (Flame Fist): คลิกซ้าย = ต่อย 8 / 8 แล้วหมัดที่ 3 ต่อยลงพื้น วง 3 ม. 16 ดาเมจ • คลิกขวา = ไม่มี',
+  {id:'b_pyro',type:'spark',n:'ลูกไฟ',d:'คลิกซ้าย = ยิงลูกไฟ 8 ดาเมจ ทุก 0.3 วิ ระยะ ~20 ม. (กดค้าง = ยิงรัว) โดนแล้วติดไฟ 3 วิ (วิละ 2) (เล็งใกล้ตัวศัตรู ~2.5 ม. ลูกไฟเลี้ยวเข้าหา • ศัตรูเดินอยู่: เล็งดักหน้าคร่าว ๆ ก็โดน เล็งที่ตัว = เดินหลบได้) • ร่างหมัดไฟ (Flame Fist): คลิกซ้าย = ต่อย 12 / 12 แล้วหมัดที่ 3 ต่อยลงพื้น วง 5 ม. 25 ดาเมจ + ศัตรูช้าลง 25% 1 วิ • คลิกขวา = ไม่มี',
     dsd:'พุ่ง (Shift): กดค้างชาร์จ (สูงสุด 4 วิ ห้ามขยับ ยิ่งชาร์จยิ่งย่อตัวต่ำ) ปล่อย = ระเบิดดันตัวพุ่ง 150-1100 อมตะระหว่างพุ่ง คูลดาวน์ 3 วิ',
     hit(pr,t){damage(t,pr.dmg,pr.owner,'proj');addBurn(t,1,pr.owner);},   // every hit burns (user 2026-12-09)
     tick:pyroBasic,dash:pyroDash,noShield:()=>true},   // no shield (user 2026-11-30)

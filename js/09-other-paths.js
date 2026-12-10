@@ -171,7 +171,8 @@ function castSlot(p,i){
   if(p.shieldOn&&p.pathIdx===LIGHTP)return false;   // Crystal Aegis: ระหว่างกางโล่ใช้สกิลไม่ได้
   if(G.mode==='br'&&!(p.unl&&p.unl[BRMAP[k]]))return false;
   if(S.cast(p,S,i)===false){if(S.id!=='crystalbond'){p.cd[k]=0.5;p.cdMax[k]=0.5;}return false;}
-  if(!S.cdLater){const cd=S.cd*p.buffs.cdr;p.cd[k]=cd;p.cdMax[k]=cd;}   // cdLater: the spell starts its own cooldown later (Lightning Mark: on apply)
+  if(!S.cdLater){const cd=(S.cdOf?S.cdOf(p):S.cd)*p.buffs.cdr;   // cdOf: cooldown that depends on the caster state (Pyro dash punch)
+   p.cd[k]=cd;p.cdMax[k]=cd;}   // cdLater: the spell starts its own cooldown later (Lightning Mark: on apply)
   if(S.role!=='support')darkReveal(p);
   emit({k:'sk',id:p.id,s:S.id,...(S.id==='stormdome'&&p.sdome?.god?{g:1}:null)});   // ภาพ: ท่าร่ายสกิล (js/35 skAnim)
   return true;
