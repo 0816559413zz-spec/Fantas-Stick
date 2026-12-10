@@ -19,6 +19,7 @@
 > Older notes: `notes/HANDOFF-LOG.md` (session log), `notes/CHANGELOG.md` (changelog), `notes/HANDOFF-CHANGELOG-OLD.md`. After a task: add the new note at the top of "Latest notes" below; when it passes ~25 lines move the oldest entries to the top of `notes/HANDOFF-LOG.md`.
 
 ## Latest notes (newest first)
+- 2026-12-10 **HUD BA panel round 10 (branch, review #262).** `hud_fire_comet` regenerated with a smooth tapering tail (noise .1+.35s, no tendril holes, small wave); flecks behind the comet removed; water drop tail `len` 46 → 22.
 - 2026-12-10 **HUD BA panel round 8 (branch, review #262).** User: grey + white like the weapon pictures → `#hm .hmW canvas.wp{filter:grayscale(1) contrast(.4) brightness(1.75)}` (light grey + white only, no black — user) (css/hudmin.css); textures keep their colours. Still shots of the real HUD: probe with `--shot` and remove `#gpuTip` first (it covers the bottom right).
 - 2026-12-10 **HUD BA panel round 7 (branch, review #262 — user: all pass).** Moonwater beam = clean straight slender line (blue 2.2 px + white core .9 px, light shadow glow, no water texture).
 - 2026-12-10 **HUD BA panel round 6 (branch, review #262).** Moonwater beam same thickness all along (h 1.9, flat white core 1.2) — user. Storm approved.

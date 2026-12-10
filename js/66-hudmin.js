@@ -66,7 +66,7 @@ function hmBaAnim(me,P){
   const dt=Math.min(0.05,now-(HMB.last||now));HMB.last=now;const t=now-HMB.t0,g=cv.getContext('2d');
   g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,140,56);
   if(id==='pyro'){const per=1.3,u=HMB.hold??(t%per)/1.0,x=160-280*Math.min(1,u),y=28+Math.sin(t*7)*1;   // toon comet (hud_fire_comet, user ref 2026-12-10), head leads left
-    if(u<1&&Math.random()<0.5)hmbPart({n:'fire_toon_fleck',x:x+20+Math.random()*50,y:y+(Math.random()-0.5)*14,vx:20+Math.random()*30,vy:-10-Math.random()*15,l:0,L:0.3,s:7,r:Math.random()*6.28});
+    // (flecks behind the comet removed: looked like dirt in grey)
     for(const q of HMB.parts){q.l+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const k=q.l/q.L;if(k<1)hmbDraw(g,q.n,k*16,q.x,q.y,q.s,q.s,q.r,1-k);}
     HMB.parts=HMB.parts.filter(q=>q.l<q.L);
     if(u<1){const W=124,H=46;hmbDraw(g,'hud_fire_comet',t*20,x-W*0.21+W/2,y,W,H,0,1);}return;}
@@ -85,7 +85,7 @@ function hmBaAnim(me,P){
         g.fillStyle='#f2fdff';g.fillRect(x1,cy-0.45,x0-x1,0.9);
         if(cut<=0)hmbDraw(g,'water_beam_burst',t*20,cx-7,cy,14,10,0,0.85);}
       g.globalCompositeOperation='source-over';return;}
-    const per=1.0,DR=[[0,15],[20,41],[40,28]];for(let i=0;i<3;i++){const u=HMB.hold??(t%per)/0.42;if(u>1.4)continue;const x=150-175*u+DR[i][0],y=DR[i][1],len=46;   // 1 front+top, 2 bottom middle, 3 middle (user)
+    const per=1.0,DR=[[0,15],[20,41],[40,28]];for(let i=0;i<3;i++){const u=HMB.hold??(t%per)/0.42;if(u>1.4)continue;const x=150-175*u+DR[i][0],y=DR[i][1],len=22;   // short tail (user)   // 1 front+top, 2 bottom middle, 3 middle (user)
       hmbWaterFill(g,gg=>{gg.beginPath();gg.moveTo(x-5,y);gg.quadraticCurveTo(x-4,y-4.2,x+1,y-3.6);gg.lineTo(x+len,y-0.4);gg.lineTo(x+len,y+0.4);gg.lineTo(x+1,y+3.6);gg.quadraticCurveTo(x-4,y+4.2,x-5,y);gg.closePath();},t*300+i*40,0.95);
       g.globalCompositeOperation='lighter';g.globalAlpha=0.85;g.fillStyle='#ffffff';g.beginPath();g.ellipse(x-1,y-1.2,2,1,0,0,6.283);g.fill();g.globalAlpha=1;g.globalCompositeOperation='source-over';}
     return;}

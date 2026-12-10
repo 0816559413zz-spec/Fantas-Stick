@@ -52,16 +52,16 @@ def comet():
     for f in range(N):
         ph = f / N
         s = np.clip((u - hx) / (1 - hx), 0, 1)
-        c = 0.05 * np.sin(2 * math.pi * (1.2 * s - ph)) * s + 0.02 * np.sin(2 * math.pi * (3 * s - 2 * ph)) * s
-        w = ry * (1.05 + 0.9 * np.sin(math.pi * s * 0.7)) * (1 - s) ** 0.9
+        c = 0.03 * np.sin(2 * math.pi * (1.2 * s - ph)) * s + 0.008 * np.sin(2 * math.pi * (3 * s - 2 * ph)) * s
+        w = ry * (1.0 + 0.25 * np.sin(math.pi * s * 0.6)) * (1 - s) ** 1.1
         d = np.abs(yy - c) / np.maximum(w, 1e-4)
         ft = (1 - d) * (1 - s) ** 0.45 - 2.5 * np.clip(hx - u, 0, 1) / rx   # fades into the head, no seam
         fh = 1 - np.sqrt(((u - hx) / rx) ** 2 + (yy / ry) ** 2)
         n = fbm(u * 6 - ph * 4, yy * 6 + 3, 4)               # flows back along the tail, loops after 4 cells
         n2 = fbm(u * 9 - ph * 8 + 1.7, yy * 9 + 7, 8)
         A, B = fh * 1.25 + 0.05, ft
-        F = np.logaddexp(A * 9, B * 9) / 9 + (n - 0.5) * (0.15 + 1.1 * s)
-        F = np.where(n2 < 0.44, F - 0.6 * s * np.clip((s - 0.08) / 0.2, 0, 1), F)  # tendril gaps in the tail
+        F = np.logaddexp(A * 9, B * 9) / 9 + (n - 0.5) * (0.1 + 0.35 * s)
+        # no tendril holes: user found the broken tail weird in grey (2026-12-10)
         F = np.where(u < hx - rx - 0.01, -1, F)
         img = np.zeros((H, W, 4))
         for e, col in reversed(stops):
