@@ -19,6 +19,7 @@
 > Older notes: `notes/HANDOFF-LOG.md` (session log), `notes/CHANGELOG.md` (changelog), `notes/HANDOFF-CHANGELOG-OLD.md`. After a task: add the new note at the top of "Latest notes" below; when it passes ~25 lines move the oldest entries to the top of `notes/HANDOFF-LOG.md`.
 
 ## Latest notes (newest first)
+- 2026-12-10 **HUD Pyro panel: user switched to fireball A.** `HMB.fire` default is now `hud_fire_a` (v1, B kept unused).
 - 2026-12-10 **HUD spacing pass 2 (user: more).** `.hmL`/`.hmR` edge 44, bottom 46, group gaps 30/36, skill slots 16, gadget slots 12, `.hmU` bottom 46; `hmMapBox` (44, 46). Pyro panel confirmed on fireball B.
 - 2026-12-10 **HUD spacing pass (branch, review #262).** css/hudmin.css: `.hmL`/`.hmR` left/right 32, bottom 34 (was 26/24), groups gap 22/24, skill slots gap 12, gadget slots gap 8, `.hmU` bottom 34; `hmMapBox` matches (32, 34).
 - 2026-12-10 **HUD BA panel: user picked fireball B.** `HMB.fire` default is now `hud_fire_b`; `hud_fire_v1` and `hud_fire_a` stay as unused alternatives (review #262).

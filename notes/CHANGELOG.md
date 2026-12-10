@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — HUD: Pyro panel uses fireball version A.
 - 2026-12-10 (test branch) — HUD: even more space in the bottom HUD.
 - 2026-12-10 (test branch) — HUD: more space between the bottom HUD pieces and the screen edge.
 - 2026-12-10 (test branch) — HUD: Pyro panel uses fireball version B.

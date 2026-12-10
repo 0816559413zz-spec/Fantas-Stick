@@ -69,7 +69,7 @@ function hmBaAnim(me,P){
     // (flecks behind the comet removed: looked like dirt in grey)
     for(const q of HMB.parts){q.l+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const k=q.l/q.L;if(k<1)hmbDraw(g,q.n,k*16,q.x,q.y,q.s,q.s,q.r,1-k);}
     HMB.parts=HMB.parts.filter(q=>q.l<q.L);
-    if(u<1){const W=124,H=46;hmbDraw(g,HMB.fire||'hud_fire_b',t*20,x-W*0.133+W/2,y,W,H,0,1);}return;}
+    if(u<1){const W=124,H=46;hmbDraw(g,HMB.fire||'hud_fire_a',t*20,x-W*0.133+W/2,y,W,H,0,1);}return;}
   if(id==='storm'){const per=1.2,u=HMB.hold??(t%per)/0.8,x=150-175*Math.min(1,u),y=28,on=u<1,f=Math.floor(t*14);   // few, big, harsh bolts (hud_storm_bolt)
     if(on){   // flat one-colour 2D (user): 1 big bolt trailing + 2 small ones, little bolts shocking around the orb
       hmbDraw(g,'hud_storm_bolt',f,x+36,y,66,30,0,1);   // sizes keep the tails inside the 140 px panel when the orb is mid-way
