@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — HUD: Pyro panel uses fireball version B.
 - 2026-12-10 (test branch) — HUD: 3 fireball versions to choose from, water drops with water texture and longer tails.
 - 2026-12-10 (test branch) — HUD: thicker flame tail with fire tongues, crisp water drops.
 - 2026-12-10 (test branch) — HUD: new Pyro fireball picture from the user reference, faster-looking water drops.
