@@ -332,6 +332,8 @@ function pyroPunchFX(ev){const a=ev.a||0,ca=Math.cos(a),sa=Math.sin(a),bx=ev.x-c
 //  top of the hop (like the reference), embers; the slam itself is pyroSlamFX
 function pyroSpinFX(ev){const o=PM3.get(ev.id),T=Math.max(0.15,ev.t||0.5),g=new THREE.Group(),mats=[],ts=[];let xf=false;
   for(let i=0;i<3;i++){const t=makeFireTail({speed:7,heat:0.12,int:1.3});t.scale.set(0.26,0.26,1.3);g.add(t);mats.push(t.userData.mat);ts.push(t);}
+  // take-off: a puff of dust + fire kicked off the floor so the hop reads
+  {const x=ev.x,y=ev.y,H=ev.h||0;fireBlast(x,y,H+0.2,0.7,0.25,{up:0.1});for(let i=0;i<10;i++){const an=i/10*6.283+rnd(-0.2,0.2),sp=rnd(90,150);PARTS.push({x:x+Math.cos(an)*8,y:y+Math.sin(an)*8,h:H+0.15,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0.2,0.6),life:rnd(0.5,0.7),max:0.7,col:'#a89684',size:rnd(8,11),g:-0.2,smoke:true,grow:1.8,drag:2.8});}}
   const P=()=>o?o.g.position:new THREE.Vector3(tx(ev.x),GY(ev.x,ev.y)+(ev.h||0),tz(ev.y));g.position.copy(P());
   fireTemp(g,mats,T+0.12,(v,k)=>{g.position.copy(P());const u=Math.min(1,v.age/T),an=-Math.PI*3*(u*u*(3-2*u)),R=1.05;
     ts.forEach((t,i)=>{const q=an+i*2.094,x=Math.sin(q)*R,z=Math.cos(q)*R,yy=1.2+0.35*Math.sin(q*1.5+i);t.position.set(x,yy,z);t.lookAt(g.position.x+x-Math.cos(q),g.position.y+yy,g.position.z+z+Math.sin(q));

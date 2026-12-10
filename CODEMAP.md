@@ -548,25 +548,25 @@ iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
 makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 FW12:146 FW3R:147 FW3:148 _io3:150 fwSwing:151 FWL_N:172 fwLink:173 fwMat:176 SLIDE_POSE:179 SLIDE_LEAN:179 _slQ:181 frostSlideHead:182 SLHL:191 slHeadRestore:192 _slAx:193 frostWandLink:194 frostFX:202 frostChopImpact:439
 
-## js/35-sync.js (1596) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
+## js/35-sync.js (1597) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
 CPOSE_T:7 _ce:7 _cs:7 _cb:7 _caJ:9 _caJ0:9 CTWIST:12 counterArm:13 FARM:17 freeArmSpring:18 freeElbow:21 AMP_B:22 AMP_S:22 CP_BEND:23 CPOSE:25 _cpT:34 _cpR:34 CP_STEP:35 CPCOL:36 castStyle:37 castStart:38
 §40 ท่าร่ายสกิล / อัลติ / โล่ (ผู้ใช้ 2026-10-22: "เกือบทุกสกิลควรมีการเห…
 CANIM:45 SKFEET:101 SKANIM:103 skAnim:145
 §146 Storm skill animations, 3 to pick per skill (user 2026-11-25): bigger…
-STORM_ANIM_V:164 STORM_ANIM_PICK:195 _caT:196 _caR:196 CASPIN:198 CAFLIP:198 caSpinRestore:199 skillPose:200 _g2:245 wandTwoHand:246 characterPoseMix:253 characterStance:254 JUMP_LEGS:261 jumpLegPose:270 jumpCloakTurn:306 jumpCloakEuler:306 jumpCloakPose:307 readyBaseR:326 readyBaseL:326 castBaseR:327 castBaseL:327 jumpElbowPivot:328 clearJumpArms:329 jumpArmPose:335 _caEQ:344 _caEX:344 caElbowL:345 _caRQ:350 caElbowR:351 HEAD_DOWN:361 readyHeadTurn:362 readyHeadParent:362 readyHeadEuler:362
-§363 Pose smoother (user 2026-12-07: every class, every move smoother, no …
-PSM:368 poseSmoothBegin:369 poseSmoothEnd:372 readyHeadPose:386 readyAllowed:402
-§407 Class stances (designs/class-stances.md, user 2026-11-24)
-STANCE_STYLE:414 STANCES:415 STANCE_PICK:444 stanceOf:445 _stQ:446 _stX:446 _stZ:446 stanceSpine:448 stanceSpineOff:452 STANCE_WAND:454 stanceWand:455 _swA:467 _swB:467 _swD:467 _swQ:467 _swQ2:467 _swP:467 _swE:470 _swH:470 stanceWandTip:471 _stV:487 _stV2:487 _stV3:487
-§488 Class look (always-on small VFX that tell the class, STANCES[..].fx)
-stBone:490 stLoc:491 stArmPt:492 ST_TEX:495 stTex:496 ST_MAT:504 stMat:505 stMatNew:509 stRibbon:523 stRibbonSet:525 FIRE_TONGUES:526 ST_ARC:529 _stArG:532 stArcBatch:534 stArcWrite:555 stArcFinish:565
-§573 Storm gold hands (user 2026-11-25)
-ST_GOLD:575 _stGT:576 stGoldMat:580 _sgGA:582 _sgGB:582 _sgGC:582 _sgY:582 stTube:583 stormGold:584 _stArA:610 _stArB:610 _stArC:610 _stArD:610 _stArE:610 ST_GEO:611 FCOAT:616 fireCoatMat:617 fireCoatMesh:636 _fcA:641 _fcB:641 _fcD:641 _fcN:641 _fcM:641 _fcUp:641 fireCoatBend:642 stBuild:651 _stF:689 _stH:689 stCyc:690 stanceFX:691 classStance:819 natureReadyEuler:841 natureReadyArm:841 readyStance:842 jumpShoulders:885 CBLOCK:901 CBLOCK_PATH:902 blockPose:903 poseMirror:911 CAIM:919 _caA:919 _caB:919 _caP:919 _caQ:919 _caU:919 armYawAim:920 castPose:926 lateSkillPose:932 castPose0:933 clearCharacterCast:964 hitRecoilPose:969 syncPlayers:978 syncEnemies:1190 projGeo:1230 tailGeo:1231 _t1:1232 makeProj:1233 _a:1259 _b:1259 PJFX:1261 syncProj:1262 _awT:1374 animateWorld:1375
-§1416 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
-_v:1417 toScreen:1418 BURNC:1426 burnNum:1427 NAMETAG:1441 nameTag:1442 _hsO:1448 _hsQ:1448 _hsLo:1448 _hsHi:1448 hudSight:1449 SIGHT:1463 sightA:1464 drawLabels:1468 TEXTAG:1505 textTag:1506 drawTexts:1510 HITM:1522 DIRI:1522 drawXh:1524 drawCrosshair:1534
-§1572 red rim on opponents (user 2026-12-09: hard to tell who is on the oth…
-FOE_ALL:1574 foeOlMat:1575 foeOlPatch:1579 foeOlMake:1583 foeOutline:1585
+STORM_ANIM_V:164 STORM_ANIM_PICK:195 _caT:196 _caR:196 CASPIN:198 CAFLIP:198 caSpinRestore:199 skillPose:200 _g2:246 wandTwoHand:247 characterPoseMix:254 characterStance:255 JUMP_LEGS:262 jumpLegPose:271 jumpCloakTurn:307 jumpCloakEuler:307 jumpCloakPose:308 readyBaseR:327 readyBaseL:327 castBaseR:328 castBaseL:328 jumpElbowPivot:329 clearJumpArms:330 jumpArmPose:336 _caEQ:345 _caEX:345 caElbowL:346 _caRQ:351 caElbowR:352 HEAD_DOWN:362 readyHeadTurn:363 readyHeadParent:363 readyHeadEuler:363
+§364 Pose smoother (user 2026-12-07: every class, every move smoother, no …
+PSM:369 poseSmoothBegin:370 poseSmoothEnd:373 readyHeadPose:387 readyAllowed:403
+§408 Class stances (designs/class-stances.md, user 2026-11-24)
+STANCE_STYLE:415 STANCES:416 STANCE_PICK:445 stanceOf:446 _stQ:447 _stX:447 _stZ:447 stanceSpine:449 stanceSpineOff:453 STANCE_WAND:455 stanceWand:456 _swA:468 _swB:468 _swD:468 _swQ:468 _swQ2:468 _swP:468 _swE:471 _swH:471 stanceWandTip:472 _stV:488 _stV2:488 _stV3:488
+§489 Class look (always-on small VFX that tell the class, STANCES[..].fx)
+stBone:491 stLoc:492 stArmPt:493 ST_TEX:496 stTex:497 ST_MAT:505 stMat:506 stMatNew:510 stRibbon:524 stRibbonSet:526 FIRE_TONGUES:527 ST_ARC:530 _stArG:533 stArcBatch:535 stArcWrite:556 stArcFinish:566
+§574 Storm gold hands (user 2026-11-25)
+ST_GOLD:576 _stGT:577 stGoldMat:581 _sgGA:583 _sgGB:583 _sgGC:583 _sgY:583 stTube:584 stormGold:585 _stArA:611 _stArB:611 _stArC:611 _stArD:611 _stArE:611 ST_GEO:612 FCOAT:617 fireCoatMat:618 fireCoatMesh:637 _fcA:642 _fcB:642 _fcD:642 _fcN:642 _fcM:642 _fcUp:642 fireCoatBend:643 stBuild:652 _stF:690 _stH:690 stCyc:691 stanceFX:692 classStance:820 natureReadyEuler:842 natureReadyArm:842 readyStance:843 jumpShoulders:886 CBLOCK:902 CBLOCK_PATH:903 blockPose:904 poseMirror:912 CAIM:920 _caA:920 _caB:920 _caP:920 _caQ:920 _caU:920 armYawAim:921 castPose:927 lateSkillPose:933 castPose0:934 clearCharacterCast:965 hitRecoilPose:970 syncPlayers:979 syncEnemies:1191 projGeo:1231 tailGeo:1232 _t1:1233 makeProj:1234 _a:1260 _b:1260 PJFX:1262 syncProj:1263 _awT:1375 animateWorld:1376
+§1417 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
+_v:1418 toScreen:1419 BURNC:1427 burnNum:1428 NAMETAG:1442 nameTag:1443 _hsO:1449 _hsQ:1449 _hsLo:1449 _hsHi:1449 hudSight:1450 SIGHT:1464 sightA:1465 drawLabels:1469 TEXTAG:1506 textTag:1507 drawTexts:1511 HITM:1523 DIRI:1523 drawXh:1525 drawCrosshair:1535
+§1573 red rim on opponents (user 2026-12-09: hard to tell who is on the oth…
+FOE_ALL:1575 foeOlMat:1576 foeOlPatch:1580 foeOlMake:1584 foeOutline:1586
 
 ## js/36-modes-view.js (174) — 
 ROLE:4 KC:4 roleShowT:4 onPriv:5 MO:10 BREATHS:11 PFTR:11 clearModeObjs:12 ITEMC:21 healTex:22 makeItem:23 syncModeObjs:39
@@ -610,7 +610,7 @@ SWK:176 swSetup:177
 §196 เช็คการ์ดจอตอนเปิดเกม
 GPUC:199 gpuCheck:200
 
-## js/42-fire-vfx.js (535) — ไฟแบบใหม่ (2026-10-19): shader ไฟเคลื่อนไหวจริง (noise ไหล) ใช้กับลูก…
+## js/42-fire-vfx.js (537) — ไฟแบบใหม่ (2026-10-19): shader ไฟเคลื่อนไหวจริง (noise ไหล) ใช้กับลูก…
 FIRE_U:4 FIRE_GLSL:5 fireMat:27
 §62 ชิ้นงานสำเร็จรูป
 _fbGeo:63 _fbGeo2:63 makeFireBall:65 _ftGeo:73 makeFireTail:74 makeFireWall:77 FIREV:85 fireBlast:86 fireTemp:91 updateFireV:92
@@ -623,13 +623,13 @@ pyroWaveFX:217 _spShaft:233 _spHead:233 makeFireSpear:234 pyroLanceFX:244 pyroLa
 §256 Flame Fist (user 2026-12-09 round 2): fire spirit summon, punches, gr…
 makeFireSpirit:259 pyroSpiritFX:270 pyroFistInFX:280 pyroFistOffFX:285
 §288 Flame Fist combo look (user 2026-12-10: like a reference clip of a st…
-fcGeo:291 fcMat:294 fireCrescent:302 fcPoint:307 fcSparks:309 _spkGeo:312 fireSpike:313 pyroPunchFX:321 pyroSpinFX:333 _wzZ:346 _wzD:346 pyroWhirlFX:347 wzLine:357 pyroWhirlHitFX:363 pyroSlamFX:374 pyroFistHitFX:388
-§392 อากาศร้อนบิดเบี้ยว (heat haze) — Blazeform "ออร่าความร้อน" (ผู้เล่น 2…
-HZM:395 hazeMat:396 _hzPlane:406 _hzRing:407 hazeOf:409 fireBurn:414
-§423 ไฟ 3 มิติจริง (volumetric) — ผู้เล่น 2026-10-19: "ไฟดูเป็นภาพ 2D เกิน…
-NOISE3D:428 FIRE3D:437 _fvIdx:442 fireVol:443 fireVolTemp:488
-§489 ไฟ 3 มิติที่ bake จาก Blender ทั้งก้อน (วิธี 1 — ผู้เล่นเลือก 2026-10…
-FSEQ:493 fireSeqLoad:494 fireSeqReady:498 fireSeqVol:499 fireSeqAt:521 _sqA:528 _sqB:528 _sqX:528 _sqY:528 _sqZ:528 _sqM:528 fireSeqLine:529
+fcGeo:291 fcMat:294 fireCrescent:302 fcPoint:307 fcSparks:309 _spkGeo:312 fireSpike:313 pyroPunchFX:321 pyroSpinFX:333 _wzZ:348 _wzD:348 pyroWhirlFX:349 wzLine:359 pyroWhirlHitFX:365 pyroSlamFX:376 pyroFistHitFX:390
+§394 อากาศร้อนบิดเบี้ยว (heat haze) — Blazeform "ออร่าความร้อน" (ผู้เล่น 2…
+HZM:397 hazeMat:398 _hzPlane:408 _hzRing:409 hazeOf:411 fireBurn:416
+§425 ไฟ 3 มิติจริง (volumetric) — ผู้เล่น 2026-10-19: "ไฟดูเป็นภาพ 2D เกิน…
+NOISE3D:430 FIRE3D:439 _fvIdx:444 fireVol:445 fireVolTemp:490
+§491 ไฟ 3 มิติที่ bake จาก Blender ทั้งก้อน (วิธี 1 — ผู้เล่นเลือก 2026-10…
+FSEQ:495 fireSeqLoad:496 fireSeqReady:500 fireSeqVol:501 fireSeqAt:523 _sqA:530 _sqB:530 _sqX:530 _sqY:530 _sqZ:530 _sqM:530 fireSeqLine:531
 
 ## js/43-frost-vfx.js (145) — 
 FROST_U:6
@@ -1180,4 +1180,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 45393 lines)
+(141 files, 45396 lines)
