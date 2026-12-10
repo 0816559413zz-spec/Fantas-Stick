@@ -46,7 +46,7 @@ function lcSpineLate(o){if(o.lc){lcBoneYaw(o,'spine',o.lcSpY||0);lcUpright(o);}}
 function locoPose(o,p,v,dt,now,isMe){
   if(!LOCO.on||!p.al||p.dn||p.fl||o.rag||p.gh||p.df||o.tfl){locoOff(o);if(isMe){LOCO.cam.roll=0;LOCO.cam.dip=0;}return;}
   const S=o.lc||(o.lc={fy:o.g.rotation.y,hy:0,pf:0,ps:0,af:0,as:0,lean:0,roll:0,back:0,step:0,stepL:0,air:0,pz:o.zs||0,vy:0,fallV:0,land:null,lsh:0});
-  const gy=o.g.rotation.y,busy=!!(o.d2s||o.djs||p.ds||p.lgd||p.ea&&(p.ea[1]||p.ea[4])||p.gl&&p.gl[0]>0||p.flg);
+  const gy=o.g.rotation.y,busy=!!(o.d2s||o.djs||p.ds||p.lgd||p.ea&&(p.ea[1]||p.ea[4])||p.gl&&p.gl[0]>0||p.flg||o.caN==='pf_spin');   // Pyro punch 3: the pose owns the hop + landing (no landing soak, fist meets the floor)
   const air=(p.z||0)>groundH(p.x,p.y,p.z)+0.35;
   // vertical speed from the drawn height (smooth, works on clients)
   const vy=(o.zs-S.pz)/Math.max(dt,1e-3);S.pz=o.zs;S.vy+=(vy-S.vy)*Math.min(1,dt*30);

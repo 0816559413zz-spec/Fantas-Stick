@@ -2,7 +2,7 @@
 // punch combo + ground punch, Ring of Embers, dash punch + fire fan, Fire Whirl, Fire Dash trail. Run: python tools/serve.py 8765, then
 //   node tools/headless.js --game --url "index.html?nosw&part=2" --js tools/capture-pyro-tdm.js --timeout 400 --quiet
 //   (big image payloads stall: run one or two parts at a time)
-//   python tools/pack-motion-gif.py pspark pfon ppunch pring pdpunch pwhirl pfdash --fps 20
+//   python tools/pack-motion-gif.py pspark pfon ppunch pring pdpunch pwhirl pfdash pslam3 --fps 20   (part 9 = pslam3)
 WD.SHR.on=false;
 const P=WD.PATHS.findIndex(x=>x.id==='pyro');await HL.solo({kit:String(P)});HL.step(30);const G=WD.G,me=HL.me(),I=WD.INPUT;if(G.tr)G.tr.god=0;
 me.kitIds=['kindle','flamefist','firedash','ringofembers'];
@@ -13,8 +13,8 @@ for(let i=0;i<10;i++){await HL.sleep(200);HL.step(1);}
 {const C=CanvasRenderingContext2D.prototype;let sk=0;const mt=C.measureText;C.measureText=function(t){if(String(t).includes('บังคับกล้อง'))sk=1;return mt.call(this,t);};for(const k of ['fill','stroke','fillText','fillRect','strokeText']){const f=C[k];C[k]=function(...x){if(sk)return;return f.apply(this,x);};}const cr=C.clearRect;C.clearRect=function(...x){sk=0;return cr.apply(this,x);};}
 const out={},cnt={};let tag='pspark';
 const shot=()=>{const g=WD.gl.domElement,W=g.width,H=g.height,cw=W*.7,ch=H*.7,sx=W*.15,sy=H*.08;const cv=document.createElement('canvas');cv.width=560;cv.height=560*ch/cw;cv.getContext('2d').drawImage(g,sx,sy,cw,ch,0,0,cv.width,cv.height);cnt[tag]=(cnt[tag]||0);out['motion_'+tag+'_'+String(cnt[tag]++).padStart(3,'0')]=cv.toDataURL('image/jpeg',.85);};
-let cx=me.x,cy=me.y,side=1,camK=1;
-WD.camHook=(cam)=>{cx+=(me.x-cx)*0.25;cy+=(me.y-cy)*0.25;const fx=WD.tx(cx),fz=WD.tz(cy),gy=WD.groundH(cx,cy,me.z);cam.position.set(fx-c*6*camK+s*9*side*camK,gy+3.2*camK+(me.z-gy)*0.6,fz-s*6*camK-c*9*side*camK);cam.lookAt(fx+c*4*camK,gy+1+(me.z-gy)*0.6,fz+s*4);};
+let cx=me.x,cy=me.y,side=1,camK=1,sideCam=0;
+WD.camHook=(cam)=>{cx+=(me.x-cx)*0.25;cy+=(me.y-cy)*0.25;const fx=WD.tx(cx),fz=WD.tz(cy),gy=WD.groundH(cx,cy,me.z);if(sideCam){cam.position.set(fx+s*sideCam*10,gy+1.8+(me.z-gy)*0.5,fz-c*sideCam*10);cam.lookAt(fx+c*1.5,gy+1.1+(me.z-gy)*0.5,fz+s*1.5);return;}cam.position.set(fx-c*6*camK+s*9*side*camK,gy+3.2*camK+(me.z-gy)*0.6,fz-s*6*camK-c*9*side*camK);cam.lookAt(fx+c*4*camK,gy+1+(me.z-gy)*0.6,fz+s*4);};
 const LK={};for(const k of ['ax','ay','ah','gx','gy']){LK['_'+k]=I[k];Object.defineProperty(I,k,{configurable:true,get(){return k in LK?LK[k]:LK['_'+k];},set(v){LK['_'+k]=v;}});}   // camera aim overwrites INPUT every frame: lock it
 const f0=foes[1],aimAt=(x,y,h)=>{LK.ax=x;LK.ay=y;LK.ah=h;LK.gx=x;LK.gy=y;};
 const reset=()=>{for(const f of foes){f.hp=f.maxHp;f.brn=0;f.brnN=0;}for(const k in me.cd)me.cd[k]=0;I.fire=0;I.sh=0;};
@@ -69,5 +69,10 @@ tag='pfdash';reset();me.pfist=0;for(const f of foes){place(f,60,f===f0?0:(f===fo
 HL.step(4);aimAt(me.x+c*800,me.y+s*800,me.z+1);const ok7=WD.castSlot(me,2);
 for(let i=0;i<34;i++){HL.step(2);shot();}WD.castSlot(me,2);for(let i=0;i<20;i++){HL.step(2);shot();}
 res.fdash={ok:ok7,burn:burns()};
+}
+// 9) punch 3 from the side, no foes in the way (user 2026-12-10: the fist must hit the floor): front flip, then the right fist planted on the ground
+if(on(9)){
+tag='pslam3';reset();fist();place(foes[0],900,-700);place(foes[1],900,0);place(foes[2],900,700);HL.step(6);aimAt(me.x+c*300,me.y+s*300,(me.z||0)+1.2);sideCam=1;
+for(let i=0;i<3;i++){HL.step(2);shot();}I.fire=1;for(let i=0;i<44;i++){HL.step(2);shot();}I.fire=0;for(let i=0;i<6;i++){HL.step(2);shot();}sideCam=0;
 }
 return {res,images:out};

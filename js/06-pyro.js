@@ -251,7 +251,8 @@ function pyroFistBasic(p,inp,setCd){const V=FISTF.v;
   const n=G.time-(p.pfLast??-9)<V.reset?(p.pfN%3)+1:1;p.pfN=n;p.pfLast=G.time;
   if(n<3){p.pfHit=V.hitT;p.pfHitN=n;pyroFistStep(p,V.stepD,V.stepT);setCd('basic',V.gap);emit({k:'sk',id:p.id,s:n===1?'pf_up':'pf_down'});}
   else{p.pfSl=V.slamWind;const T=V.slamWind*0.9;pyroFistStep(p,V.slamStep,T);   // punch 3 (user 2026-12-10, like the reference clip): hop up hopH, spin in the air, land on the slam
-    if(!p.gl&&!(p.root>0)&&V.hopH>0){p.pfHg=8*V.hopH/(T*T);p.vz=4*V.hopH/T;}   // own gravity for the hop (js/11) so it lands at TsetCd('basic',V.slamWind+V.slamRec);emit({k:'sk',id:p.id,s:'pf_spin'});
+    if(!p.gl&&!(p.root>0)&&V.hopH>0){p.pfHg=8*V.hopH/(T*T);p.vz=4*V.hopH/T;}
+    setCd('basic',V.slamWind+V.slamRec);emit({k:'sk',id:p.id,s:'pf_spin'});   // hop uses its own gravity (js/11) so it lands at T
     emit({k:'efx',z:'pfspin',x:Math.round(p.x),y:Math.round(p.y),h:Math.round((p.z||0)*10)/10,t:V.slamWind,id:p.id});}}
 // Fire Whirl (fist form, Kindle slot; user 2026-12-10: like the ultimate of Zill in RoV, own name/look): the body turns into a
 //  whirl of fire, can't be hurt, and blinks from foe to foe within zR, zHits hits of zDmg every zEvery s (one foe = gets all of

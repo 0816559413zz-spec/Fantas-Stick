@@ -119,7 +119,7 @@ Object.assign(CANIM,{
 Object.assign(CANIM,{
   pf_up:{d:.4,st:1,nc:1,k:[[.18,-.7,-.3,.4,.3,.45,.3,0,-.3,'s'],[.38,-.6,-.3,-.6,.32,-2.35,-.08,.05,-.12,'o'],[.66,-.6,-.3,-.55,.3,-2.3,-.08,.05,-.12,'s'],[1,-.75,-.2,-.05,.08,-.9,.3,0,-.04,'s']]},   // lunge in: low, then drive the left fist up-forward
   pf_down:{d:.4,st:1,nc:1,k:[[.18,-2.95,.05,-.35,.05,-.8,.4,0,-.05,'s'],[.38,-1.15,.12,.6,.62,-.7,.4,-.04,-.32,'o'],[.66,-1.2,.12,.55,.58,-.7,.4,-.04,-.3,'s'],[1,-.85,-.2,.05,.08,-.85,.3,0,-.05,'s']]},   // lunge in: right fist from overhead drives down-forward
-  pf_spin:{d:1,st:1,nc:1,fl:[.07,.53,1],k:[[.06,-1.4,-.5,0,.1,-1.4,.5,0,-.22,'s'],[.15,-2.95,-.18,0,-.25,-2.95,.18,0,.04,'s'],[.52,-2.95,-.18,0,-.2,-2.95,.18,0,.04,'s'],[.6,-.55,-.25,-.25,.62,-.5,-.1,0,-.36,'o'],[.82,-.55,-.25,-.22,.55,-.55,-.1,0,-.3,'s'],[1,-.75,-.2,0,.1,-.85,.3,0,-.05,'s']]}});
+  pf_spin:{d:1,st:1,nc:1,fl:[.07,.53,1],k:[[.06,-1.4,-.5,0,.1,-1.4,.5,0,-.22,'s'],[.15,-2.95,-.18,0,-.25,-2.95,.18,0,.04,'s'],[.52,-2.95,-.18,0,-.2,-2.95,.18,0,.04,'s'],[.6,-.8,-.15,-.3,.43,-.3,.55,0,-.26,'s'],[.84,-.8,-.15,-.28,.39,-.3,.55,0,-.23,'s'],[1,-.75,-.2,0,.1,-.85,.3,0,-.05,'s']]}});
 Object.assign(SKANIM,{pf_whirl:'pf_jab1',flamefist:'pf_summon',pf_up:'pf_up',pf_down:'pf_down',pf_spin:'pf_spin',pf_jab1:'pf_jab1',pf_jab2:'pf_jab2',pf_slam:'pf_slam',pf_dash:'pf_dash',pf_kp1:'pf_jab1',pf_kp2:'pf_jab2'});
 // Storm orb kit (js/09-storm-orb, 2026-12-05): BA flick / lightning line, overhand Orb Shot, both arms up for Overload, Aim Mode raise + laser recoil
 Object.assign(CANIM,{
@@ -218,8 +218,8 @@ function skillPose(o,p,dt,now){
   if(freeLive){const fs=freeArmSpring(o,'faS',_caT,dt);c[4]=Math.max(-3.35,fs.x);c[5]=Math.max(FARM.zMin,fs.z);}
   R.x=c[0];R.z=c[1];o.b.rotation.y=c[2];o.b.rotation.x+=c[3];L.x=c[4];L.z=c[5];o.b.rotation.z=c[6];o.b.position.y+=c[7];
   if(A.sp&&u>A.sp[0]&&u<A.sp[1]){const s=-Math.PI*2*(A.sp[2]||1)*_cs((u-A.sp[0])/(A.sp[1]-A.sp[0]));o.b.rotation.y+=s;o.caSpin=s;CASPIN.add(o);}   // whole-body spin sp:[u0,u1,turns] (undone at the next frame start)
-  if(A.fl&&u>A.fl[0]&&u<A.fl[1]+0.03){const x=Math.min(1,(u-A.fl[0])/(A.fl[1]-A.fl[0]));djOrient(o,o.caFl||(o.caFl={}),'x',Math.PI*2*(A.fl[2]||1)*djTurn(x),0);CAFLIP.add(o);}
-  if(A.fl&&u<A.fl[1]+0.08&&o.ring)o.ring.visible=false;   // no floor ring under the feet while in the air (reads as standing)   // whole-body front flip fl:[u0,u1,turns], same turn as the double jump front flip (js/72), undone at the next frame start
+  if(A.fl&&u>A.fl[0]&&u<A.fl[1]+0.03){const x=Math.min(1,(u-A.fl[0])/(A.fl[1]-A.fl[0]));djOrient(o,o.caFl||(o.caFl={}),'x',Math.PI*2*(A.fl[2]||1)*djTurn(x),0);CAFLIP.add(o);}   // whole-body front flip fl:[u0,u1,turns], same turn as the double jump front flip (js/72), undone at the next frame start
+  if(A.fl&&u<A.fl[1]+0.08&&o.ring)o.ring.visible=false;   // no floor ring under the feet while in the air (reads as standing)
   if(A.two&&(!Array.isArray(A.two)||u>=A.two[0]&&u<=A.two[1]))wandTwoHand(o,w);   // ท่าสองมือ: ปล่อยมือได้เมื่อพ้นช่วงจับไม้
   const ks=A.k[0][0],st=A.st*w*(u<ks?0:Math.min(1,(u-ks)/0.15));
   if(st>0.01&&(o.vsp||0)<0.6){o.legs[1].rotation.x=-0.42*st;o.legs[0].rotation.x=0.3*st;}
