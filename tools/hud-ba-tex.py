@@ -90,14 +90,14 @@ def bolts():
         pts, x, y, sg = [], 8 * SS, H / 2, 1
         pts.append((x, y))
         while x < W - 14 * SS:
-            x += random.uniform(12, 36) * SS
-            sg = -sg if random.random() < 0.8 else sg
-            y = H / 2 + sg * random.uniform(6, 32) * SS
+            x += random.uniform(40, 75) * SS   # long runs before each bend (user: not bending close together)
+            sg = -sg if random.random() < 0.85 else sg
+            y = H / 2 + sg * random.uniform(10, 30) * SS
             pts.append((min(x, W - 8 * SS), y))
         forks = []
-        for k in random.sample(range(1, len(pts) - 1), min(2, len(pts) - 2)):
+        for k in random.sample(range(1, len(pts) - 1), min(1, len(pts) - 2)):
             fx, fy = pts[k]; d = 1 if fy < H / 2 else -1
-            forks.append([(fx, fy), (fx + 14 * SS, fy + d * 20 * SS), (fx + 22 * SS, fy + d * 10 * SS), (fx + 34 * SS, fy + d * 26 * SS)])
+            forks.append([(fx, fy), (fx + 30 * SS, fy + d * 22 * SS), (fx + 56 * SS, fy + d * 12 * SS)])   # one long fork, no tiny wiggles
         glow = Image.new('L', (W, H), 0); g = ImageDraw.Draw(glow)
         for p in [pts] + forks: g.line(p, fill=255, width=18 * SS, joint='curve')
         glow = glow.filter(ImageFilter.GaussianBlur(7 * SS))

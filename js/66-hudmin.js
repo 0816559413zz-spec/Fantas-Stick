@@ -83,7 +83,7 @@ function hmBaAnim(me,P){
         g.globalCompositeOperation='lighter';g.globalAlpha=0.95;g.fillStyle='#f2fdff';g.beginPath();g.moveTo(x0,cy-0.7);g.lineTo(x1+1,cy);g.lineTo(x0,cy+0.7);g.closePath();g.fill();g.globalAlpha=1;
         if(cut<=0)hmbDraw(g,'water_beam_burst',t*20,cx-7,cy,14,10,0,0.85);}
       g.globalCompositeOperation='source-over';return;}
-    const per=1.0,DR=[[0,19],[10,37],[20,28]];for(let i=0;i<3;i++){const u=(t%per)/0.42;if(u>1.4)continue;const x=150-175*u+DR[i][0],y=DR[i][1],len=46;   // 1 front+top, 2 bottom middle, 3 middle (user)
+    const per=1.0,DR=[[0,15],[20,41],[40,28]];for(let i=0;i<3;i++){const u=(t%per)/0.42;if(u>1.4)continue;const x=150-175*u+DR[i][0],y=DR[i][1],len=46;   // 1 front+top, 2 bottom middle, 3 middle (user)
       hmbWaterFill(g,gg=>{gg.beginPath();gg.moveTo(x-5,y);gg.quadraticCurveTo(x-4,y-4.2,x+1,y-3.6);gg.lineTo(x+len,y-0.4);gg.lineTo(x+len,y+0.4);gg.lineTo(x+1,y+3.6);gg.quadraticCurveTo(x-4,y+4.2,x-5,y);gg.closePath();},t*300+i*40,0.95);
       g.globalCompositeOperation='lighter';g.globalAlpha=0.85;g.fillStyle='#ffffff';g.beginPath();g.ellipse(x-1,y-1.2,2,1,0,0,6.283);g.fill();g.globalAlpha=1;g.globalCompositeOperation='source-over';}
     return;}
