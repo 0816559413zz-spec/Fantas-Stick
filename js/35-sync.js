@@ -119,7 +119,7 @@ Object.assign(CANIM,{
 Object.assign(CANIM,{
   pf_up:{d:.4,st:1,nc:1,k:[[.18,-.7,-.3,.4,.3,.45,.3,0,-.3,'s'],[.38,-.6,-.3,-.6,.32,-2.35,-.08,.05,-.12,'o'],[.66,-.6,-.3,-.55,.3,-2.3,-.08,.05,-.12,'s'],[1,-.75,-.2,-.05,.08,-.9,.3,0,-.04,'s']]},   // lunge in: low, then drive the left fist up-forward
   pf_down:{d:.4,st:1,nc:1,k:[[.18,-2.95,.05,-.35,.05,-.8,.4,0,-.05,'s'],[.38,-1.15,.12,.6,.62,-.7,.4,-.04,-.32,'o'],[.66,-1.2,.12,.55,.58,-.7,.4,-.04,-.3,'s'],[1,-.85,-.2,.05,.08,-.85,.3,0,-.05,'s']]},   // lunge in: right fist from overhead drives down-forward
-  pf_spin:{d:.75,st:1,nc:1,sp:[.02,.42,1],k:[[.15,-1.5,-.5,0,-.05,-1.5,.5,0,-.05,'s'],[.4,-1.2,-.4,-.15,-.15,-3.0,.1,0,.05,'s'],[.47,-.55,-.25,-.25,.6,-.5,-.1,0,-.34,'o'],[.78,-.55,-.25,-.22,.55,-.55,-.1,0,-.3,'s'],[1,-.75,-.2,0,.1,-.85,.3,0,-.05,'s']]}});
+  pf_spin:{d:.9,st:1,nc:1,sp:[.06,.5,1],k:[[.1,-1.4,-.5,0,.1,-1.4,.5,0,-.22,'s'],[.3,-2.9,-.2,0,-.22,-2.9,.2,0,.06,'s'],[.5,-3.0,-.15,0,-.18,-3.0,.15,0,.04,'s'],[.57,-.55,-.25,-.25,.62,-.5,-.1,0,-.36,'o'],[.82,-.55,-.25,-.22,.55,-.55,-.1,0,-.3,'s'],[1,-.75,-.2,0,.1,-.85,.3,0,-.05,'s']]}});
 Object.assign(SKANIM,{pf_whirl:'pf_jab1',flamefist:'pf_summon',pf_up:'pf_up',pf_down:'pf_down',pf_spin:'pf_spin',pf_jab1:'pf_jab1',pf_jab2:'pf_jab2',pf_slam:'pf_slam',pf_dash:'pf_dash',pf_kp1:'pf_jab1',pf_kp2:'pf_jab2'});
 // Storm orb kit (js/09-storm-orb, 2026-12-05): BA flick / lightning line, overhand Orb Shot, both arms up for Overload, Aim Mode raise + laser recoil
 Object.assign(CANIM,{

@@ -19,6 +19,7 @@
 > Older notes: `notes/HANDOFF-LOG.md` (session log), `notes/CHANGELOG.md` (changelog), `notes/HANDOFF-CHANGELOG-OLD.md`. After a task: add the new note at the top of "Latest notes" below; when it passes ~25 lines move the oldest entries to the top of `notes/HANDOFF-LOG.md`.
 
 ## Latest notes (newest first)
+- 2026-12-10 **Pyro fist combo look from the user's reference clip** (review #258 wait): no fire balls; fire crescents (`fireCrescent`/`fcMat`, js/42) + spike fan; punch 3 hops 1.5 m (`FISTF.v.hopH`, own gravity `p.pfHg` in js/11), `slamWind` 0.5, X flash, big crescent slam + dust ring. Notes in notes/pyro-tdm.md.
 - 2026-12-10 **Pyro punch 3 lunges 4 m into the circle** (`FISTF.v.slamStep` 80, new `slamOff` 10 = circle centre ahead of the landing). Review #258 updated.
 - 2026-12-10 **Pyro fist marker follows the combo.** On punch 3 only (spin until it lands) the floor fan becomes the ground punch circle ahead, where it lands (js/33 `pyFistAim`, combo step from own `sk` events in js/26 `pyFistAimStep`). Review #258 updated.
 - 2026-12-10 **Pyro fist look: speed lines + big fire fists + lunging punches.** Fire Whirl = speed lines (`wzLine`, js/42) instead of a fire column; punches shoot a big fire fist out to the end of the reach; punch poses lunge with a stride (js/35 `SKFEET`, `st:1`), steps 1.8 m. Reviews #258/#259 updated (wait).

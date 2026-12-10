@@ -317,7 +317,7 @@ function updatePlayer(p,dt,acting){
     const free=regular&&!p.slam&&!(p.hover>0)&&!(p.boltDown>0)&&!(p.stun>0)&&!(p.rgT>0)&&!cageBusy;
     p.jumpAir=free&&p.jumpAir;
     if(p.z<=gh&&p.vz<=0){p.z=gh;p.jumpAir=false;return;}
-    const pull=(p.slam?40:p.jumpAir?(p.vz>0?31:19.5)*PLAY.gk:22)*(p.d2f&&!p.d2g?DASH2.grav:1);   // Dash flip: heavier arc, no floating (js/09-dash2)
+    const pull=p.pfHg>0?p.pfHg:(p.slam?40:p.jumpAir?(p.vz>0?31:19.5)*PLAY.gk:22)*(p.d2f&&!p.d2g?DASH2.grav:1);   // Pyro punch 3 hop: own gravity (js/06) • Dash flip: heavier arc, no floating (js/09-dash2)
     p.vz-=pull*dt;
     if(p.hover>0&&p.vz<-0.6)p.vz=-0.6;
     p.z+=p.vz*dt;

@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 — Pyro fist form punches look new: fire crescents and a fan of fire spikes instead of fire balls, and the 3rd punch now hops up, spins with a flash of light and slams down with a big fire arc and a ring of dust.
 - 2026-12-10 — Pyro fist form: the 3rd punch now dashes 4 m forward and lands in the middle of the ground punch circle.
 - 2026-12-10 — Pyro fist form: on the 3rd punch the red floor marker turns into the ground punch circle, placed ahead where it will land (fixed: the circle no longer stays on screen all the time).
 - 2026-12-10 — Pyro fist form looks stronger: Fire Whirl turns you into speed lines between enemies, each punch lunges in and shoots a big fire fist forward, and the ground punch blast is bigger.
