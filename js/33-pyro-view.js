@@ -306,6 +306,7 @@ function pyroFX(o,p,pz,now,dt){
     const lp=o.blzLast||[p.x,p.y];if(Math.hypot(p.x-lp[0],p.y-lp[1])>14){for(let i=0;i<3;i++)PARTS.push({x:p.x+rnd(-8,8),y:p.y+rnd(-8,8),h:pz+0.04,vx:0,vy:0,vh:0,life:rnd(0.8,1.3),max:1.3,col:i?'#ff5a14':'#ffb347',size:rnd(1.4,2.2),g:0});o.blzLast=[p.x,p.y];}else if(!o.blzLast)o.blzLast=[p.x,p.y];
     if(Math.random()<0.5)LREQ.push({x:tx(p.x),y:pz+1.2,z:tz(p.y),col:'#ff7a2a',int:1.8,dist:9});
   }else{o.blzLast=null;if(o.blzF)o.blzF.forEach(t=>t.visible=false);if(o.blzH)o.blzH.visible=false;}
+  if(o.pfZT>0)o.pfZT-=dt;   // Fire Whirl timer (efx pfzon/pfzoff)
   // Flame Fist form (snapshot pff: -1 summoning, >0 = tenths of a second left, js/06): glowing outline (blazeLinks) + both fists burning
   //  (flame cones up off the hands), embers off the body, a warm light that is easy to spot from far (user: "ร่างหมัดเรืองไฟเห็นชัด")
   if((p.pff|0)>0&&o.pyroOn){

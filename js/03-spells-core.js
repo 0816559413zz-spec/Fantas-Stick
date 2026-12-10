@@ -125,7 +125,7 @@ function frostSlow(t){
   if(t.fslUltT>0)s=MIRROR.v.slow;
   return Math.min(Math.max(80,MIRROR.v.slow),s);
 }
-function moveMul(t){if(t.mlCast>0||t.pfW>0)return 0;let m=1;const fs=frostSlow(t);if(fs>0)m*=1-fs/100;if(t.chl>0)m*=1-0.1*t.chl;if(t.slowT>0)m*=t.slowF;if(t.soAim)m*=stormOrbMove(t);if(t.soAura)m*=SAURA.v.run;if(t.nkCh||t.nkLV>0||t.nkTL)m*=nkMove(t);if(t.haste>0)m*=t.hasteF;if(t.blaze>0)m*=BLAZEF.v.spdUp;if(t.pfist>0)m*=FISTF.v.spd;if(t.fheat>0)m*=pyroHeatSpd(t);if(t.wtlT>0)m*=W_VO.tlUp;if(t.lgFiring&&t.pathIdx===LIGHTP)m*=LTV.baMove;if(t.lgEmp>G.time&&t.pathIdx===LIGHTP)m*=LT_EM.spd;if(t.lgSip)m*=LT_SC.move;return Math.max(t.wbsT>0?0.08:0.25,m)*(t.natureSlow>G.time?2/3:1)*(t.devSpd||1);}
+function moveMul(t){if(t.mlCast>0||t.pfW>0||t.pfZ)return 0;let m=1;const fs=frostSlow(t);if(fs>0)m*=1-fs/100;if(t.chl>0)m*=1-0.1*t.chl;if(t.slowT>0)m*=t.slowF;if(t.soAim)m*=stormOrbMove(t);if(t.soAura)m*=SAURA.v.run;if(t.nkCh||t.nkLV>0||t.nkTL)m*=nkMove(t);if(t.haste>0)m*=t.hasteF;if(t.blaze>0)m*=BLAZEF.v.spdUp;if(t.pfist>0)m*=FISTF.v.spd;if(t.fheat>0)m*=pyroHeatSpd(t);if(t.wtlT>0)m*=W_VO.tlUp;if(t.lgFiring&&t.pathIdx===LIGHTP)m*=LTV.baMove;if(t.lgEmp>G.time&&t.pathIdx===LIGHTP)m*=LT_EM.spd;if(t.lgSip)m*=LT_SC.move;return Math.max(t.wbsT>0?0.08:0.25,m)*(t.natureSlow>G.time?2/3:1)*(t.devSpd||1);}
 // Burning (user 2026-12-09, no stacks): a hit sets the foe burning for BRN.t s at BRN.dps/s (ticks every 0.5 s);
 //  another hit restarts the time but never makes it stronger. t.brn = 1 while burning (kept as a number for old readers)
 const BRN={t:3,dps:2},BRN_MAX=1;

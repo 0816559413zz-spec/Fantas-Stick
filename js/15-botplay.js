@@ -43,7 +43,8 @@ function botWant(p,id,tg,d){
   const M=botMem(p),hp=p.hp/p.maxHp,st=(p.lst|0),stuck=tg.stun>0||tg.root>0||tg.mudT>0||tg.mudD>0||tg.frz>0||_bspd(tg)<90;
   switch(id){
     // ---- ไฟ: ยืนไกล สะสมไฟ แล้วระเบิด • ไม่ว่องไว = โดนประชิดแล้วกระโดดหนี ----
-    case 'kindle':if(d<240||hp<0.4&&d<420){M.away=0.35;return true;}return false;
+    case 'kindle':if(p.pfist>0)return d<FISTF.v.zR;   // fist form: Fire Whirl
+      if(d<240||hp<0.4&&d<420){M.away=0.35;return true;}return false;
     case 'dragonfall':return d>260&&d<560&&!tg.isE&&!(tg.z>2);
     case 'searinglance':return p.pfist>0?d>40&&d<FISTF.v.dash:d>120&&d<340;   // fist form: dash punch
     case 'ringofembers':return p.pfist>0?d>40&&d<FISTF.v.dash:d>120&&d<380;

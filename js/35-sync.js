@@ -120,7 +120,7 @@ Object.assign(CANIM,{
   pf_up:{d:.38,st:0,nc:1,k:[[.2,-.7,-.25,.3,.15,.4,.3,0,-.22,'s'],[.4,-.75,-.25,-.45,-.14,-2.7,-.05,.04,.05,'o'],[.68,-.75,-.25,-.4,-.1,-2.6,-.05,.04,.03,'s'],[1,-.75,-.2,-.05,.05,-.9,.3,0,-.03,'s']]},
   pf_down:{d:.38,st:0,nc:1,k:[[.2,-2.95,.05,-.3,-.14,-.8,.35,0,.04,'s'],[.4,-.8,.12,.5,.45,-.7,.35,-.03,-.24,'o'],[.68,-.85,.12,.45,.42,-.7,.35,-.03,-.22,'s'],[1,-.85,-.2,.05,.08,-.85,.3,0,-.05,'s']]},
   pf_spin:{d:.75,st:0,nc:1,sp:[.02,.42,1],k:[[.15,-1.5,-.5,0,-.05,-1.5,.5,0,-.05,'s'],[.4,-1.2,-.4,-.15,-.15,-3.0,.1,0,.05,'s'],[.47,-.55,-.25,-.25,.6,-.5,-.1,0,-.34,'o'],[.78,-.55,-.25,-.22,.55,-.55,-.1,0,-.3,'s'],[1,-.75,-.2,0,.1,-.85,.3,0,-.05,'s']]}});
-Object.assign(SKANIM,{flamefist:'pf_summon',pf_up:'pf_up',pf_down:'pf_down',pf_spin:'pf_spin',pf_jab1:'pf_jab1',pf_jab2:'pf_jab2',pf_slam:'pf_slam',pf_dash:'pf_dash',pf_kp1:'pf_jab1',pf_kp2:'pf_jab2'});
+Object.assign(SKANIM,{pf_whirl:'pf_jab1',flamefist:'pf_summon',pf_up:'pf_up',pf_down:'pf_down',pf_spin:'pf_spin',pf_jab1:'pf_jab1',pf_jab2:'pf_jab2',pf_slam:'pf_slam',pf_dash:'pf_dash',pf_kp1:'pf_jab1',pf_kp2:'pf_jab2'});
 // Storm orb kit (js/09-storm-orb, 2026-12-05): BA flick / lightning line, overhand Orb Shot, both arms up for Overload, Aim Mode raise + laser recoil
 Object.assign(CANIM,{
   // Storm orb kit (2026-12-05 STANDARD): anticipation → hang → accelerate ('i') → overshoot ('o', inertia) → brake back → hold → settle; legs via j
@@ -991,7 +991,7 @@ function syncPlayers(P,mode,now,dt){
     o.posePath=posePath;o.poseStunned=!!p.st;
     const g=o.g;
     deathVisualSync(o,p,g.visible);
-    g.visible=p.al&&!(CAMSELF.hide&&p.id===NET.myId)&&!(p.iv&&!(p.nk&&p.nk[3]>0)&&!p.ds&&!p.d2&&!o.tfl&&!(p.d2&&p.d2[1]===3)&&!(p.fr&&(p.fr[3]&2))&&p.pff!==-1&&Math.floor(now/80)%2===0);   // pff -1 = Flame Fist summon: can't be hurt, no blink
+    g.visible=p.al&&!(CAMSELF.hide&&p.id===NET.myId)&&!(p.iv&&!(p.nk&&p.nk[3]>0)&&!p.ds&&!p.d2&&!o.tfl&&!(p.d2&&p.d2[1]===3)&&!(p.fr&&(p.fr[3]&2))&&p.pff!==-1&&Math.floor(now/80)%2===0)&&!(o.pfZT>0);   // pfZT: Fire Whirl, the body is a whirl of fire (js/42)   // pff -1 = Flame Fist summon: can't be hurt, no blink
     if(p.nk||o.nkVeil)nkVeilView(o,p,myP);   // Nature Leafveil (js/68-nature-kit-view)
     // ผี (หาลอร์ดโวลเดอมอร์): คนเป็นมองไม่เห็นผี / ผีเห็นกันเป็นเงาจางๆ
     if(p.gh&&!meGhost){g.visible=false;const l=LGV.st.get(p.id);if(l)lgClear(l);continue;}

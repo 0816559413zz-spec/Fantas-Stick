@@ -302,6 +302,32 @@ function pyroSpinFX(ev){const o=PM3.get(ev.id),T=Math.max(0.15,ev.t||0.33),g=new
     ts.forEach((t,i)=>{const q=an+i*Math.PI,x=Math.sin(q)*R,z=Math.cos(q)*R;t.position.set(x,1.25-0.25*i,z);t.lookAt(g.position.x+x-Math.cos(q),g.position.y+1.25-0.25*i,g.position.z+z+Math.sin(q));   // tip trails behind the turn
       t.userData.mat.uniforms.uDis.value=Math.max(0,(v.age-T)/0.12)*0.9;});
     if(Math.random()<0.8){const q=an,s=simOf(new THREE.Vector3(g.position.x+Math.sin(q)*0.9,g.position.y+1.2,g.position.z+Math.cos(q)*0.9));flame(s.x,s.y,s.h,{vx:rnd(-40,40),vy:rnd(-40,40),vh:rnd(0.5,1.5),life:0.22,size:rnd(6,8),g:-1,drag:3});}});}
+// Fire Whirl (efx pfzon, ev.t s; js/06 pyroFistWhirl): the body is hidden (js/35 o.pfZT) and a whirl of fire stands in its place:
+//  a hot core, flame tongues licking up round it spinning fast, two streaks circling it, glow + light. Follows the player
+const _wzZ=new THREE.Vector3(0,0,1),_wzD=new THREE.Vector3();
+function pyroWhirlFX(ev){const o=PM3.get(ev.id),T=Math.max(0.3,ev.t||1.5),g=new THREE.Group(),sp=new THREE.Group(),mats=[];g.add(sp);
+  const core=makeFireBall({flow:[0,1,0]});core.scale.set(0.42,0.85,0.42);core.position.y=1.05;g.add(core);mats.push(...core.userData.mats);
+  const N=7;for(let i=0;i<N;i++){const q=i/N*6.283,t=makeFireTail({speed:6,heat:0.14,int:1.25});_wzD.set(Math.cos(q)*0.35,1,Math.sin(q)*0.35).normalize().negate();
+    t.quaternion.setFromUnitVectors(_wzZ,_wzD);t.position.set(Math.cos(q)*0.42,0.15,Math.sin(q)*0.42);t.scale.set(0.3,0.3,2.1+0.3*(i%2));sp.add(t);mats.push(t.userData.mat);}
+  const st=[0,1].map(i=>{const t=makeFireTail({speed:8,heat:0.1,int:1.2});t.scale.set(0.2,0.2,1.2);g.add(t);mats.push(t.userData.mat);return t;});
+  const gw=new THREE.Sprite(glowMat('#ff6a1a',0.5));gw.scale.set(2.3,3.3,1);gw.position.y=1.2;g.add(gw);
+  const P=()=>o?o.g.position:new THREE.Vector3(tx(ev.x),GY(ev.x,ev.y)+(ev.h||0),tz(ev.y));g.position.copy(P());
+  fireTemp(g,mats,T+0.15,(v,k,dt)=>{g.position.copy(P());const fi=Math.min(1,v.age/0.12),fo=Math.max(0,(v.age-T)/0.15);sp.rotation.y-=dt*16;
+    g.scale.setScalar(0.6+0.4*fi-0.4*fo);for(const m of mats){m.uniforms.uOp.value=fi*(1-fo);m.uniforms.uDis.value=fo*0.9;}
+    st.forEach((t,i)=>{const q=-v.age*14+i*Math.PI,y=0.6+0.9*i+0.25*Math.sin(v.age*9+i),x=Math.sin(q)*0.75,z=Math.cos(q)*0.75;t.position.set(x,y,z);
+      _wzD.set(-Math.cos(q),0,Math.sin(q)).negate();t.quaternion.setFromUnitVectors(_wzZ,_wzD.negate());});
+    const q=simOf(g.position);for(let i=0;i<2;i++){const an=rnd(0,6.283);flame(q.x+Math.cos(an)*rnd(4,12),q.y+Math.sin(an)*rnd(4,12),q.h+rnd(0.2,2),{vx:Math.cos(an+1.6)*90,vy:Math.sin(an+1.6)*90,vh:rnd(1.5,3),life:rnd(0.2,0.3),size:rnd(6,9),g:-1.5,drag:2});}
+    if(Math.random()<0.5)PARTS.push({x:q.x,y:q.y,h:q.h+rnd(0.3,2),vx:rnd(-90,90),vy:rnd(-90,90),vh:rnd(1,3),life:0.4,max:0.4,col:Math.random()<0.5?'#ffd27a':'#ff7a2a',size:1.6,g:-0.5});
+    LREQ.push({x:g.position.x,y:g.position.y+1.2,z:g.position.z,col:'#ff7a2a',int:3.2*(1-fo),dist:11});});
+  fireBlast(ev.x,ev.y,(ev.h||0)+1,0.9,0.3);}
+// Fire Whirl hit (efx pfzhit): a fire streak from where the whirl was (x0,y0) to where it lands (x,y), blast on the foe (tx,ty)
+function pyroWhirlHitFX(ev){const x=ev.x,y=ev.y,H=(ev.h||0)+1.1,x0=ev.x0??x,y0=ev.y0??y,L=Math.hypot(x-x0,y-y0)*S3;
+  if(L>0.3){const t=makeFireTail({speed:9,heat:0.16,int:1.3}),g=new THREE.Group();g.position.set(tx(x),GY(x,y)+H,tz(y));g.add(t);
+    _wzD.set(tx(x0)-tx(x),GY(x0,y0)-GY(x,y),tz(y0)-tz(y)).normalize();t.quaternion.setFromUnitVectors(_wzZ,_wzD.clone().negate());   // tip trails back toward the old spot
+    fireTemp(g,[t.userData.mat],0.25,(v,k)=>{t.scale.set(0.35*(1-k*0.5),0.35*(1-k*0.5),L*(1-k*0.3));t.userData.mat.uniforms.uDis.value=k*0.9;});}
+  const bx=ev.tx??x,by=ev.ty??y;fireBlast(bx,by,H,0.75,0.25);
+  for(let i=0;i<8;i++){const an=rnd(0,6.283),sp=rnd(200,380);PARTS.push({x:bx,y:by,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0.5,3),life:rnd(0.2,0.35),max:0.35,col:i%2?'#ffd27a':'#fff0b0',size:1.8,g:4,drag:1.5});}
+  FX.flashLight(bx,by,H,'#ff8a3a',2.6,9,0.18);}
 // ground punch (efx pfslam): fire bursts out in a ring on the floor round the fist (r), cracks + scorch, a low fire ring runs out to r
 function pyroSlamFX(ev){const x=ev.x,y=ev.y,H=ev.h||0,R=ev.r||60,gy=GY(x,y);
   fireBlast(x,y,H+0.25,1.1,0.35,{up:0.2});fireCrackWeb(x,y,H+0.02,R*0.9,1.6,{n:10});scorch(x,y,H+0.015,R*0.75,2.4);ring(x,y,'#ffb347',R,0.3,H+0.1);

@@ -1,8 +1,8 @@
 // Pyro capture (headless, notes/pyro-tdm.md • two forms user 2026-12-09 round 2): fireball (left click), Flame Fist summon + glow,
-// punch combo + ground punch, Ring of Embers, dash punch + fire fan, Kindle in fist form, Fire Dash trail. Run: python tools/serve.py 8765, then
+// punch combo + ground punch, Ring of Embers, dash punch + fire fan, Fire Whirl, Fire Dash trail. Run: python tools/serve.py 8765, then
 //   node tools/headless.js --game --url "index.html?nosw&part=2" --js tools/capture-pyro-tdm.js --timeout 400 --quiet
 //   (big image payloads stall: run one or two parts at a time)
-//   python tools/pack-motion-gif.py pspark pfon ppunch pring pdpunch pkfist pfdash --fps 20
+//   python tools/pack-motion-gif.py pspark pfon ppunch pring pdpunch pwhirl pfdash --fps 20
 WD.SHR.on=false;
 const P=WD.PATHS.findIndex(x=>x.id==='pyro');await HL.solo({kit:String(P)});HL.step(30);const G=WD.G,me=HL.me(),I=WD.INPUT;if(G.tr)G.tr.god=0;
 me.kitIds=['kindle','flamefist','firedash','ringofembers'];
@@ -57,13 +57,11 @@ tag='pdpunch';reset();fist();camK=1.1;place(foes[1],120,0);place(foes[0],190,-35
 for(let i=0;i<4;i++){HL.step(2);shot();}const ok5=WD.castSlot(me,3);for(let i=0;i<30;i++){HL.step(2);shot();}
 res.dpunch={ok:ok5,hp:foes.map(f=>Math.round(f.hp)).join('/')};camK=1;
 }
-// 6) Kindle in fist form: jump + hover, 2 punched fireballs
+// 6) Fire Whirl (fist form, Kindle slot): the body turns into a whirl of fire and blinks between 3 foes, 5 hits
 if(on(6)){
-tag='pkfist';reset();fist();camK=1.2;place(foes[0],300,-60);place(foes[1],300,0);place(foes[2],300,60);HL.step(6);aimAt(foes[1].x,foes[1].y,(foes[1].z||0)+1.1);
-const ok6=WD.castSlot(me,0);for(let i=0;i<12;i++){HL.step(2);shot();}
-for(let k=0;k<2;k++){aimAt(foes[1].x,foes[1].y,(foes[1].z||0)+1.1);I.fire=1;HL.step(2);shot();I.fire=0;for(let i=0;i<9;i++){HL.step(2);shot();}}
-for(let i=0;i<14;i++){HL.step(2);shot();}
-res.kfist={ok:ok6,hp:foes.map(f=>Math.round(f.hp)).join('/'),burn:burns()};camK=1;
+tag='pwhirl';reset();fist();camK=1.15;place(foes[1],110,0);place(foes[0],80,-80);place(foes[2],140,70);HL.step(6);aimAt(foes[1].x,foes[1].y,(foes[1].z||0)+1.1);
+for(let i=0;i<3;i++){HL.step(2);shot();}const ok6=WD.castSlot(me,0);for(let i=0;i<34;i++){HL.step(2);shot();}for(let i=0;i<6;i++){HL.step(2);shot();}
+res.whirl={ok:ok6,hp:foes.map(f=>Math.round(f.hp)).join('/')};camK=1;
 }
 // 7) Fire Dash: the trail is only a look now (no burning)
 if(on(7)){
