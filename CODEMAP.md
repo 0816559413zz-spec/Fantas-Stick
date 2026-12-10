@@ -535,11 +535,11 @@ stageMenuFx:135 _sv:146
 §147 ฉากประจำบ้าน (โผล่ตอนเลือกบ้านในหน้าสร้างตัวละคร)
 CRESTTEX:148 crestTex:149 crestBanner:157 buildHouseEnvs:165 TONE0:213 _tc:214 stageTone:215 stageScreen:228 renderStage:229 drawStageLabels:290
 
-## js/33-pyro-view.js (446) — ภาพของสายไฟ (pyroFX: ชาร์จ/พุ่ง/ดีดนิ้ว/กลายร่าง/Dragonfall/Colossus)…
+## js/33-pyro-view.js (455) — ภาพของสายไฟ (pyroFX: ชาร์จ/พุ่ง/ดีดนิ้ว/กลายร่าง/Dragonfall/Colossus)…
 §2 sync ตัวละคร/ศัตรู/ลูกเวท กับ snapshot
 localVel:3
 §11 ภาพของสายไฟ: ชาร์จลูกไฟ / ย่อตัวชาร์จพุ่ง / วงเวทพ่นไฟ / ดีดนิ้ว / กล…
-_pw:12 pyHandBall:13 pyChargePos:14 simOf:15 makeColossus:16 makeMagicCircle:69 _fsGeo:79 fireShieldFX:81 pyFistWand:107 PFAIM:111 pyFistAimMake:112 pyFistAim:118 pyFistAimHide:129 KINDLE_AIM:130 pyroFX:131 NOVAD:363 _novaGeo:363 novaDome:364 updateNovaDomes:369 frostMlCast:373 pyroNovaCharge:393 pyFire:409 pyTip:410 BLZV:413 blzOutlineMat:414 blzOutline:416 blazeLinks:421 blazeVignette:430 _kdS:437 _kdH:437 _kdD:437 _kdQ:437 _kdP:437 _kdW:437 kindleAimLate:438
+_pw:12 pyHandBall:13 pyChargePos:14 simOf:15 makeColossus:16 makeMagicCircle:69 _fsGeo:79 fireShieldFX:81 pyFistWand:107 PFAIM:112 pyFistAimStep:113 pyFistAimMake:114 pyFistAim:122 pyFistAimHide:138 KINDLE_AIM:139 pyroFX:140 NOVAD:372 _novaGeo:372 novaDome:373 updateNovaDomes:378 frostMlCast:382 pyroNovaCharge:402 pyFire:418 pyTip:419 BLZV:422 blzOutlineMat:423 blzOutline:425 blazeLinks:430 blazeVignette:439 _kdS:446 _kdH:446 _kdD:446 _kdQ:446 _kdP:446 _kdW:446 kindleAimLate:447
 
 ## js/34-frost-view.js (448) — 
 frGuardMat:2
@@ -610,7 +610,7 @@ SWK:176 swSetup:177
 §196 เช็คการ์ดจอตอนเปิดเกม
 GPUC:199 gpuCheck:200
 
-## js/42-fire-vfx.js (500) — ไฟแบบใหม่ (2026-10-19): shader ไฟเคลื่อนไหวจริง (noise ไหล) ใช้กับลูก…
+## js/42-fire-vfx.js (501) — ไฟแบบใหม่ (2026-10-19): shader ไฟเคลื่อนไหวจริง (noise ไหล) ใช้กับลูก…
 FIRE_U:4 FIRE_GLSL:5 fireMat:27
 §62 ชิ้นงานสำเร็จรูป
 _fbGeo:63 _fbGeo2:63 makeFireBall:65 _ftGeo:73 makeFireTail:74 makeFireWall:77 FIREV:85 fireBlast:86 fireTemp:91 updateFireV:92
@@ -621,13 +621,13 @@ _crackPaths:111 _crackGeo:120 _decM:124 _crackRibbon:126 fireCrackWeb:134 _charT
 §213 Pyro mid-range kit = code-built shader fire, orange (user 2026-12-09:…
 pyroWaveFX:217 _spShaft:233 _spHead:233 makeFireSpear:234 pyroLanceFX:244 pyroLanceHit:251
 §256 Flame Fist (user 2026-12-09 round 2): fire spirit summon, punches, gr…
-makeFireSpirit:259 pyroSpiritFX:270 pyroFistInFX:280 pyroFistOffFX:285 pyroPunchFX:289 pyroSpinFX:308 _wzZ:317 _wzD:317 pyroWhirlFX:318 wzLine:328 pyroWhirlHitFX:334 pyroSlamFX:344 pyroFistHitFX:353
-§357 อากาศร้อนบิดเบี้ยว (heat haze) — Blazeform "ออร่าความร้อน" (ผู้เล่น 2…
-HZM:360 hazeMat:361 _hzPlane:371 _hzRing:372 hazeOf:374 fireBurn:379
-§388 ไฟ 3 มิติจริง (volumetric) — ผู้เล่น 2026-10-19: "ไฟดูเป็นภาพ 2D เกิน…
-NOISE3D:393 FIRE3D:402 _fvIdx:407 fireVol:408 fireVolTemp:453
-§454 ไฟ 3 มิติที่ bake จาก Blender ทั้งก้อน (วิธี 1 — ผู้เล่นเลือก 2026-10…
-FSEQ:458 fireSeqLoad:459 fireSeqReady:463 fireSeqVol:464 fireSeqAt:486 _sqA:493 _sqB:493 _sqX:493 _sqY:493 _sqZ:493 _sqM:493 fireSeqLine:494
+makeFireSpirit:259 pyroSpiritFX:270 pyroFistInFX:280 pyroFistOffFX:285 pyroPunchFX:289 pyroSpinFX:308 _wzZ:317 _wzD:317 pyroWhirlFX:318 wzLine:328 pyroWhirlHitFX:334 pyroSlamFX:345 pyroFistHitFX:354
+§358 อากาศร้อนบิดเบี้ยว (heat haze) — Blazeform "ออร่าความร้อน" (ผู้เล่น 2…
+HZM:361 hazeMat:362 _hzPlane:372 _hzRing:373 hazeOf:375 fireBurn:380
+§389 ไฟ 3 มิติจริง (volumetric) — ผู้เล่น 2026-10-19: "ไฟดูเป็นภาพ 2D เกิน…
+NOISE3D:394 FIRE3D:403 _fvIdx:408 fireVol:409 fireVolTemp:454
+§455 ไฟ 3 มิติที่ bake จาก Blender ทั้งก้อน (วิธี 1 — ผู้เล่นเลือก 2026-10…
+FSEQ:459 fireSeqLoad:460 fireSeqReady:464 fireSeqVol:465 fireSeqAt:487 _sqA:494 _sqB:494 _sqX:494 _sqY:494 _sqZ:494 _sqM:494 fireSeqLine:495
 
 ## js/43-frost-vfx.js (145) — 
 FROST_U:6
@@ -1178,4 +1178,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 45347 lines)
+(141 files, 45357 lines)

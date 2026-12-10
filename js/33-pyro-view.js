@@ -107,14 +107,18 @@ function fireShieldFX(o,p,on,dt,detail=true){
 function pyFistWand(o,on){o.pfWH=!on;if(o.wandG)o.wandG.visible=on;if(o.tip)o.tip.visible=on;
   const h=o.fileModel&&(o.pfHR!==undefined?o.pfHR:(o.pfHR=o.fileModel.getObjectByName('hand_R')||null));if(h)for(const c of h.children)if(/^wand_/.test(c.name))c.visible=on;}
 // Flame Fist punch marker (own player only, user 2026-12-09 "ไม่รู้ต้องต่อยตรงไหน"): a flat fire fan on the floor = punch reach + arc,
-//  brighter when a foe is inside; a ring under the foe the next punch will hit
-const PFAIM={P:[],E:[],v:null,g:null};
+//  brighter when a foe is inside; a ring under the foe the next punch will hit. After punch 2 (user 2026-12-10: the marker should move on
+//  with the combo) the fan becomes the ground punch circle, drawn where punch 3 will land (after its step forward)
+const PFAIM={P:[],E:[],v:null,g:null,n:0,tn:0};
+function pyFistAimStep(s){PFAIM.n=s==='pf_up'?1:s==='pf_down'?2:3;PFAIM.tn=performance.now();}   // own combo step, from the sk pose event (js/26)
 function pyFistAimMake(){const g=new THREE.Group(),V=FISTF.v,R=(V.reach+PR)/20,m=(op,c)=>new THREE.MeshBasicMaterial({color:c||'#ff3c0a',transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});   // normal blend: additive vanished on snow
   const fan=new THREE.Group(),fill=new THREE.Mesh(new THREE.RingGeometry(0.35,R,28,1,-V.arc,2*V.arc),m(0.16)),edge=new THREE.Mesh(new THREE.RingGeometry(R-0.13,R,28,1,-V.arc,2*V.arc),m(0.7));
   for(const x of [fill,edge]){x.rotation.x=-Math.PI/2;x.renderOrder=4;fan.add(x);}
   const ring=new THREE.Mesh(new THREE.RingGeometry(0.42,0.56,32),m(0.85));ring.rotation.x=-Math.PI/2;ring.renderOrder=4;
   const chev=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.42,4),m(0.95,'#ffb020'));chev.rotation.x=Math.PI;chev.renderOrder=4;
-  g.add(fan,ring,chev);g.userData={fan,fill,edge,ring,chev};scene.add(g);return g;}
+  const R2=V.slamR/20,slam=new THREE.Group(),sFill=new THREE.Mesh(new THREE.CircleGeometry(R2,40),m(0.16)),sEdge=new THREE.Mesh(new THREE.RingGeometry(R2-0.13,R2,40),m(0.7));
+  for(const x of [sFill,sEdge]){x.rotation.x=-Math.PI/2;x.renderOrder=4;slam.add(x);}
+  g.add(fan,ring,chev,slam);g.userData={fan,fill,edge,ring,chev,slam,sFill,sEdge};scene.add(g);return g;}
 function pyFistAim(p,pz,now){const g=PFAIM.g||(PFAIM.g=pyFistAimMake()),U=g.userData,V=FISTF.v,a=p.a||0,z=p.z||0;g.visible=true;PFAIM.t=performance.now();
   U.fan.position.set(tx(p.x),pz+0.06,tz(p.y));U.fan.rotation.y=-a;
   let best=null,bd=1e9,bh=0;const team=PFAIM.v&&teamOn(PFAIM.v);
@@ -122,7 +126,12 @@ function pyFistAim(p,pz,now){const g=PFAIM.g||(PFAIM.g=pyFistAimMake()),U=g.user
     if(d>V.reach+r||(d>r&&Math.abs(angDiff(Math.atan2(dy,dx),a))>V.arc))return;if(d<bd){bd=d;best={x,y};bh=h;}};
   for(const q of PFAIM.P)if(q.id!==p.id&&q.al&&!q.gh&&!q.dn&&!(team&&q.tm===p.tm))look(q.x,q.y,q.z||0,PR);
   for(const e of PFAIM.E){if(e.dead||(e.tm!=null&&e.tm===p.tm))continue;const o=EM3.get(e.id);look(e.x,e.y,o?(o.hs||0):0,e.r||PR);}
-  const pulse=0.5+0.5*Math.sin(now/90);
+  const pulse=0.5+0.5*Math.sin(now/90),el=performance.now()-PFAIM.tn,spin=PFAIM.n===3&&el<V.slamWind*1000+80,three=(PFAIM.n===2&&el<V.reset*1000)||spin;   // stays during the spin until it landsU.fan.visible=!three;U.slam.visible=three;
+  if(three){const left=spin?V.slamStep*Math.max(0,1-el/(V.slamWind*850)):V.slamStep,st=best?Math.max(0,Math.min(left,bd-2*PR-6)):left,f=st+24,cx=p.x+Math.cos(a)*f,cy=p.y+Math.sin(a)*f;   // the step stops at a foe in front (js/06)
+    U.slam.position.set(tx(cx),pz+0.06,tz(cy));let inn=false;const R=V.slamR;
+    for(const q of PFAIM.P)if(!inn&&q.id!==p.id&&q.al&&!q.gh&&!q.dn&&!(team&&q.tm===p.tm)&&Math.abs((q.z||0)-z)<2.2&&Math.hypot(q.x-cx,q.y-cy)<R+PR)inn=true;
+    for(const e of PFAIM.E)if(!inn&&!e.dead&&!(e.tm!=null&&e.tm===p.tm)&&Math.hypot(e.x-cx,e.y-cy)<R+(e.r||PR))inn=true;
+    U.sFill.material.opacity=inn?0.3+0.1*pulse:0.16;U.sEdge.material.opacity=inn?1:0.7;U.ring.visible=U.chev.visible=false;return;}
   U.fill.material.opacity=best?0.3+0.1*pulse:0.16;U.edge.material.opacity=best?1:0.7;
   U.ring.visible=U.chev.visible=!!best;
   if(best){U.ring.position.set(tx(best.x),bh+0.07,tz(best.y));U.ring.scale.setScalar(1+0.12*pulse);U.chev.position.set(tx(best.x),bh+2.35+0.08*pulse,tz(best.y));}}

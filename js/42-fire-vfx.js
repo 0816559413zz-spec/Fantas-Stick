@@ -341,8 +341,9 @@ function pyroWhirlHitFX(ev){const x=ev.x,y=ev.y,h=ev.h||0,x0=ev.x0??x,y0=ev.y0??
   for(let i=0;i<10;i++){const an=rnd(0,6.283),sp=rnd(220,420);PARTS.push({x:bx,y:by,h:h+1.1,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0.5,3),life:rnd(0.2,0.35),max:0.35,col:i%2?'#ffd27a':'#fff0b0',size:1.8,g:4,drag:1.5});}
   FX.flashLight(bx,by,h+1.1,'#ffb050',3,10,0.18);}
 // ground punch (efx pfslam): fire bursts out in a ring on the floor round the fist (r), cracks + scorch, a low fire ring runs out to r
+// ground punch blast is bigger (user 2026-12-10: big punch effects)
 function pyroSlamFX(ev){const x=ev.x,y=ev.y,H=ev.h||0,R=ev.r||60,gy=GY(x,y);
-  fireBlast(x,y,H+0.3,1.7,0.45,{up:0.35});   // bigger (user 2026-12-10: big punch effects)fireCrackWeb(x,y,H+0.02,R*0.9,1.6,{n:10});scorch(x,y,H+0.015,R*0.75,2.4);ring(x,y,'#ffb347',R,0.3,H+0.1);
+  fireBlast(x,y,H+0.3,1.7,0.45,{up:0.35});fireCrackWeb(x,y,H+0.02,R*0.9,1.6,{n:10});scorch(x,y,H+0.015,R*0.75,2.4);ring(x,y,'#ffb347',R,0.3,H+0.1);
   const w=makeFireWall(R*S3,0.55,{});w.position.set(tx(x),gy+H,tz(y));
   fireTemp(w,w.userData.mats,0.42,(v,k)=>{const e=1-Math.pow(1-Math.min(1,k/0.55),3);w.scale.set(0.15+0.85*e,1-0.6*k,0.15+0.85*e);for(const m of w.userData.mats){m.uniforms.uDis.value=Math.max(0,(k-0.35)/0.65)*0.95;}});
   for(let i=0;i<22;i++){const an=i/22*6.283+rnd(-0.1,0.1),sp=rnd(R*3.5,R*5);flame(x+Math.cos(an)*8,y+Math.sin(an)*8,H+0.1,{vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(1,3),life:rnd(0.28,0.4),size:rnd(9,13),g:-1,drag:3});}
