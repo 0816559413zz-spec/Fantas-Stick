@@ -12,6 +12,25 @@
 - 2026-12-10 — Pyro fist form: Kindle becomes Fire Whirl. You turn into a whirl of fire for 1.5 s, can't be hurt, and blink from enemy to enemy within 8 m for 5 hits of 10 (cooldown 12 s).
 - 2026-12-10 — Pyro: Ring of Embers is back as skill 4 (drop a fire ring on enemies; walking through its wall sets them alight and slows them), replacing Searing Lance. Flame Fist punches now step forward with a rhythm: an uppercut, a punch coming down, then a full spin into the ground punch.
 - 2026-12-10 — Pyro Flame Fist is stronger: punches do 12 / 12 and the ground punch 25 and slows enemies for a second, you move 20% faster in fist form, and the dash punch is ready every 5 s.
+- 2026-12-10 (test branch) — HUD: Pyro fireball with a longer tail and more sparks.
+- 2026-12-10 (test branch) — HUD: Pyro panel uses fireball version A.
+- 2026-12-10 (test branch) — HUD: even more space in the bottom HUD.
+- 2026-12-10 (test branch) — HUD: more space between the bottom HUD pieces and the screen edge.
+- 2026-12-10 (test branch) — HUD: Pyro panel uses fireball version B.
+- 2026-12-10 (test branch) — HUD: 3 fireball versions to choose from, water drops with water texture and longer tails.
+- 2026-12-10 (test branch) — HUD: thicker flame tail with fire tongues, crisp water drops.
+- 2026-12-10 (test branch) — HUD: new Pyro fireball picture from the user reference, faster-looking water drops.
+- 2026-12-10 (test branch) — HUD: smoother Pyro comet tail, shorter water drop tails.
+- 2026-12-10 (test branch) — HUD: spell BA pictures are grey and white like the weapon pictures.
+- 2026-12-10 (test branch) — HUD: Water buffed beam is a clean straight thin line.
+- 2026-12-10 (test branch) — HUD: Water buffed beam is the same thickness all along.
+- 2026-12-10 (test branch) — HUD: Storm BA picture has 1 big + 2 small trailing bolts and little bolts shocking the orb.
+- 2026-12-10 (test branch) — HUD: Storm BA picture is flat 2D, one big bolt with pointed ends.
+- 2026-12-10 (test branch) — HUD: water drops spaced wider, Storm bolts run longer before each bend.
+- 2026-12-10 (test branch) — HUD: BA panel round 2 (Pyro toon comet, bigger harsher Storm bolts, Water drop layout, thinner Moonwater beam).
+- 2026-12-10 (test branch) — HUD: new BA weapon pictures (real weapon models in grey; Pyro/Storm/Water/Radiance animated with real VFX).
+- 2026-12-10 (test branch) — Earth Boulder Shove: much harder throw — big twist-away wind-up with a short tense hold, then a very fast full-body push with a step forward and a stronger launch kick. Still being tuned (the body leans too far forward after the throw).
+- 2026-12-10 (test branch) — Nature Timber Lance no longer stutters (leaf particles drawn in batches, shaders prepared before the first cast).
 - 2026-12-10 — Three new team maps: Sunken Ring (round arena with a pit and an underground trench), Twin Bridges (canyon split by a gorge you can walk under two bridges), Hex Keep (hexagon with a two-floor keep and a cellar). Nature's charged shot now has 3 stages (every release does something), flies faster and straighter, and landing normal arrows makes your next charge start part-way.
 - 2026-12-10 — New HUD (the minimal one is now the only HUD): team bar at the top with every player's class mark (dead = grey with respawn seconds) and the score + timer in the middle; a still portrait at the bottom left; your basic attack shown as a weapon picture at the bottom right (Frost sword, Storm orb with lightning, and so on); a small tag above a skill when pressing it again does something; ult gauge in the bottom centre.
 - 2026-12-10 — Opponents now have a thick red rim around their whole body (other team in team modes, everyone else in free-for-all), so you can tell friend from foe at a glance.
