@@ -18,7 +18,7 @@
 #hm .hmTop .hd .rs{position:absolute;inset:0;display:grid;place-items:center;font:600 13px Kanit,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
 #hm .hmTop .hd.dead{color:#6b7080;border-bottom-color:rgba(120,125,140,.5);background:rgba(10,12,18,.55)}
 #hm .hmTop .hd.dead svg{opacity:.35}
-#hm .hmTop .hd.dead::after{content:'';position:absolute;left:6px;right:6px;top:50%;height:1.5px;background:rgba(255,90,90,.65);transform:rotate(-35deg)}
+#hm .hmTop .hd.dead .fc::after{content:'';position:absolute;left:6px;right:6px;top:50%;height:1.5px;background:rgba(255,90,90,.65);transform:rotate(-35deg)}
 #hm .hmTop .hd.dead .rs:empty{display:none}
 #hm .hmTop .hmSc{display:flex;align-items:center;gap:0;height:42px;background:linear-gradient(180deg,rgba(8,11,20,.78),rgba(8,11,20,.55));padding:0 4px;position:relative}
 #hm .hmTop .hmSc::before,#hm .hmTop .hmSc::after{content:'';position:absolute;top:50%;width:7px;height:7px;background:rgba(255,255,255,.55);transform:translateY(-50%) rotate(45deg)}
@@ -116,3 +116,14 @@
 #hm .hmU.full .pct{color:var(--ac)}
 #hm .hmU.full .ring{filter:drop-shadow(0 0 6px var(--ac))}
 #hm .hmU.dim{opacity:.4}
+/* top bar heads: real face on top, class glyph under it (user 2026-12-10) */
+#hm .hmTop .hd{width:38px;height:auto;display:flex;flex-direction:column;align-items:center;padding:0 0 4px;gap:1px}
+#hm .hmTop .hd .fc{position:relative;width:38px;height:36px;overflow:hidden;display:grid;place-items:center}
+#hm .hmTop .hd .fc img{width:40px;height:40px;object-fit:cover;margin-top:2px;opacity:0}
+#hm .hmTop .hd.hasf .fc img{opacity:1}
+#hm .hmTop .hd .fc .rs{position:absolute;inset:0}
+#hm .hmTop .hd .cl{display:grid;place-items:center;height:14px}
+#hm .hmTop .hd .cl svg{width:13px;height:13px}
+#hm .hmTop .hd .hb{bottom:1px}
+#hm .hmTop .hd.dead .fc img{filter:grayscale(1) brightness(.45)}
+#hm .hmTop .hd.dead .fc::after{content:'';position:absolute;left:6px;right:6px;top:50%;height:1.5px;background:rgba(255,90,90,.65);transform:rotate(-35deg)}

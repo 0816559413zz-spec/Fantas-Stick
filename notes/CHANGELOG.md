@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 — Team top bar now shows each player's real character face with their class icon under it.
 - 2026-12-10 — Pyro fist form: the 3rd punch jumps forward and comes down onto the enemy in front (4 m if nobody is there) instead of hopping straight up.
 - 2026-12-10 — Pyro fist form: the 3rd punch now really does its front flip (a bug had switched the pose and its cooldown off) and lands with the fist on the ground.
 - 2026-12-10 — Pyro fist form punches now look like punches: a big fire burst and shock rings at the fist (no more slash arcs), and the 3rd punch sends shock rings rolling along the ground.

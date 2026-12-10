@@ -5,7 +5,7 @@
 // Bottom-right = 4 skill slots (SKORD order) + small slots (shield / dash / broom) + weapon panel (Overwatch-style BA picture per class).
 // Bottom centre = ultimate. A skill that can be pressed again shows a small tag above its slot (icon + key).
 // Data = the same helpers as HUD round 4 (mySlots, slotState, h4Shield).
-const HM={el:null,lay:'',q:null,cache:{},rdy:{},drawn:false,pf:{t0:0,done:false,n:0},top:''};
+const HM={el:null,lay:'',q:null,cache:{},rdy:{},drawn:false,pf:{t0:0,done:false,n:0},top:'',face:{},faceT:0};
 const hudMin=()=>true;   // full HUD (round 4) retired 2026-12-10: minimal is the only HUD
 function hmSet(k,v,fn){if(HM.cache[k]===v)return;HM.cache[k]=v;fn(v);}
 const hmHs=()=>Math.max(0.62,Math.min(1.15,SH/900,SW/1400));
@@ -151,21 +151,45 @@ function hmPortrait(me,v){
   H4PF.t=0;h4Portrait(me,HM.q.pf,1);HM.pf.n++;
   if(o.fileModel&&now-HM.pf.t0>2500&&HM.pf.n>3)HM.pf.done=true;}
 // top bar: class heads in team colour order (mine left), dead = grey + respawn seconds
+// Top bar faces: one-off render of each player's real model face (only that model + lights drawn, clear bg), cached as an image
+// key = player id + class; shot again once ~4 s later (the file model may load after the first shot)
+const HMF={N:72,rt:null,cam:null,buf:null,cv:null};
+function hmFaceShot(id){const o=PM3.get(id);if(!o||!o.g||!scene)return null;const N=HMF.N;
+  if(!HMF.rt){HMF.rt=new THREE.WebGLRenderTarget(N,N,{samples:4});HMF.rt.texture.colorSpace=THREE.SRGBColorSpace;HMF.cam=new THREE.PerspectiveCamera(22,1,.05,6);
+    HMF.buf=new Uint8Array(N*N*4);HMF.cv=document.createElement('canvas');HMF.cv.width=HMF.cv.height=N;}
+  const g=o.g,ry=g.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry),P=g.position,c=HMF.cam;
+  c.position.set(P.x+fx*1.7,P.y+1.74,P.z+fz*1.7);c.lookAt(P.x,P.y+1.6,P.z);c.updateMatrixWorld();
+  const vis=[],bg=scene.background,fog=scene.fog,was=gl.getRenderTarget(),cc=gl.getClearColor(new THREE.Color()),ca=gl.getClearAlpha(),gv=g.visible;
+  for(const ch of scene.children)if(ch!==g&&!ch.isLight&&ch.visible){vis.push(ch);ch.visible=false;}
+  let url=null;
+  try{scene.background=null;scene.fog=null;g.visible=true;gl.setRenderTarget(HMF.rt);gl.setClearColor(0,0);gl.clear();gl.render(scene,c);
+    gl.readRenderTargetPixels(HMF.rt,0,0,N,N,HMF.buf);
+    const x=HMF.cv.getContext('2d'),im=x.createImageData(N,N);for(let y=0;y<N;y++)im.data.set(HMF.buf.subarray((N-1-y)*N*4,(N-y)*N*4),y*N*4);
+    x.putImageData(im,0,0);url=HMF.cv.toDataURL('image/png');}
+  catch(e){}
+  finally{for(const ch of vis)ch.visible=true;scene.background=bg;scene.fog=fog;g.visible=gv;gl.setRenderTarget(was);gl.setClearColor(cc,ca);}
+  return url;}
+function hmFaces(P){const now=performance.now();if(now-HM.faceT<250)return;   // at most one shot per 250 ms
+  for(const p of P){const k=p.id+':'+getKit(p.id).path,f=HM.face[k];
+    if(f&&(f.n>=2||now-f.t<4000))continue;
+    const u=hmFaceShot(p.id);HM.faceT=now;if(u)HM.face[k]={url:u,t:now,n:f?f.n+1:1};return;}}
 function hmTopBar(me,v){
   const Q=HM.q,team=v.mode==='tdm'||v.mode==='quid'||teamOn(v);
   hmSet('topOn',!!team,x=>Q.top.hidden=!x);if(!team)return;
   const P=v.P||[],my=me.tm|0,A=P.filter(p=>(p.tm|0)===my),B=P.filter(p=>(p.tm|0)!==my);
   const head=(p,ally)=>{const pid=PATHS[getKit(p.id).path]?.id||'frost',me2=p.id===me.id;
-    return `<div class="hd${me2?' me':''}" data-id="${esc(p.id)}" style="--tc:${TEAMC[p.tm|0]}">${hmGlyph(pid)}<i class="hb"><u></u></i><b class="rs"></b></div>`;};
+    return `<div class="hd${me2?' me':''}" data-id="${esc(p.id)}" style="--tc:${TEAMC[p.tm|0]}"><div class="fc"><img alt=""><b class="rs"></b></div><span class="cl">${hmGlyph(pid)}</span><i class="hb"><u></u></i></div>`;};
   const key=A.map(p=>p.id+getKit(p.id).path).join(',')+'|'+B.map(p=>p.id+getKit(p.id).path).join(',');
   if(HM.top!==key){HM.top=key;
     Q.ta.innerHTML=A.map(p=>head(p,1)).join('');Q.tb.innerHTML=B.map(p=>head(p,0)).join('');
     Q.s0.style.color=TEAMC[my];Q.s1.style.color=TEAMC[1-my];
     for(const k of Object.keys(HM.cache))if(k.startsWith('hd'))delete HM.cache[k];}
   for(const p of P){const el=(Q.ta.querySelector(`[data-id="${CSS.escape(p.id)}"]`)||Q.tb.querySelector(`[data-id="${CSS.escape(p.id)}"]`));if(!el)continue;
-    const dead=!p.al||p.dn,ally=(p.tm|0)===my;
+    const dead=!p.al||p.dn,ally=(p.tm|0)===my,f=HM.face[p.id+':'+getKit(p.id).path];
+    if(f){const im=el.querySelector('img');if(im&&im.dataset.u!==String(f.t)){im.dataset.u=String(f.t);im.src=f.url;el.classList.add('hasf');}}
     hmSet('hd'+p.id,dead?'x'+Math.max(0,Math.ceil(p.rs||0)):(ally?clamp(p.hp/p.mh,0,1).toFixed(2):'1'),x=>{const d=x[0]==='x';el.classList.toggle('dead',d);
       el.querySelector('.rs').textContent=d&&+x.slice(1)>0?x.slice(1):'';el.querySelector('u').style.width=(d?0:+x*100)+'%';});}
+  hmFaces(P);
   const ts=v.ts||[0,0];
   hmSet('s0',ts[my]|0,x=>Q.s0.textContent=x);hmSet('s1',ts[1-my]|0,x=>Q.s1.textContent=x);
   hmSet('tt',v.ot?'ต่อเวลา':fmtTime(Math.max(0,v.tm|0)),x=>Q.tt.textContent=x);
