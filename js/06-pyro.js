@@ -216,8 +216,8 @@ function pyroLanceTick(dt){if(!G.plances||!G.plances.length)return;const V=LANCE
 //   behind it (fanR, half-angle fanA, fanDmg) • no ragdoll, no knockdown, no stun
 //   state: p.pfW wind-up • p.pfist time left • p.pfN/pfLast combo • p.pfSl ground punch wind-up • p.pfD dash punch • p.pfCut kill cut
 // =====================================================================
-const FISTF=defSpell(0,{id:'flamefist',v:{time:10,wind:0.5,taken:0.75,killCut:5,spd:1.2,p1:12,p3:25,slowF:0.75,slowT:1,dashCd:5,reach:120,arc:0.75,slamR:100,slamWind:0.6,hopH:2.5,gap:0.36,slamRec:0.4,hitT:0.15,stepD:36,stepT:0.15,slamStep:80,slamOff:10,reset:1,kDmg:15,kShots:2,dash:200,dashT:0.28,dashDmg:20,zR:160,zHits:5,zDmg:10,zEvery:0.28,zFirst:0.1,zEnd:0.2,zCd:12,fanR:210,fanA:1.4,fanDmg:12,env:20},
-  vn:{time:'ร่างหมัด • อยู่ได้ (วิ)',wind:'ท่าเข้าร่าง (วิ, โดนตีไม่ได้)',taken:'ร่างหมัด • รับดาเมจ (เท่า)',killCut:'พุ่งต่อยฆ่าได้ • ลดคูลดาวน์ (วิ)',spd:'ร่างหมัด • เดินเร็ว (เท่า)',slowF:'หมัด 3 • ศัตรูเหลือความเร็ว (เท่า)',slowT:'หมัด 3 • ช้านาน (วิ)',dashCd:'พุ่งต่อย • คูลดาวน์ (วิ)',p1:'ต่อยหมัด 1-2 • ดาเมจ',p3:'หมัด 3 ลงพื้น • ดาเมจ',reach:'ต่อย • ระยะ',arc:'ต่อย • ครึ่งมุม (rad)',slamR:'หมัด 3 • รัศมีวง',slamWind:'หมัด 3 • กระโดดหมุนก่อนต่อยพื้น (วิ)',hopH:'หมัด 3 • กระโดดสูง (ม.)',hitT:'หมัด 1-2 • โดนหลังกด (วิ)',stepD:'หมัด 1-2 • ก้าวไปข้างหน้า',stepT:'หมัด 1-2 • เวลาก้าว (วิ)',slamStep:'หมัด 3 • พุ่งไปข้างหน้าตอนหมุน',slamOff:'หมัด 3 • จุดกลางวงห่างหน้าตัว',gap:'ต่อย • เว้น (วิ)',slamRec:'หมัด 3 • ฟื้นตัว (วิ)',reset:'คอมโบหายถ้าไม่ต่อย (วิ)',
+const FISTF=defSpell(0,{id:'flamefist',v:{time:10,wind:0.5,taken:0.75,killCut:5,spd:1.2,p1:12,p3:25,slowF:0.75,slowT:1,dashCd:5,reach:120,arc:0.75,slamR:100,slamWind:0.6,hopH:2.5,gap:0.36,slamRec:0.4,hitT:0.15,stepD:36,stepT:0.15,slamStep:80,slamOff:10,slamOn:4,reset:1,kDmg:15,kShots:2,dash:200,dashT:0.28,dashDmg:20,zR:160,zHits:5,zDmg:10,zEvery:0.28,zFirst:0.1,zEnd:0.2,zCd:12,fanR:210,fanA:1.4,fanDmg:12,env:20},
+  vn:{time:'ร่างหมัด • อยู่ได้ (วิ)',wind:'ท่าเข้าร่าง (วิ, โดนตีไม่ได้)',taken:'ร่างหมัด • รับดาเมจ (เท่า)',killCut:'พุ่งต่อยฆ่าได้ • ลดคูลดาวน์ (วิ)',spd:'ร่างหมัด • เดินเร็ว (เท่า)',slowF:'หมัด 3 • ศัตรูเหลือความเร็ว (เท่า)',slowT:'หมัด 3 • ช้านาน (วิ)',dashCd:'พุ่งต่อย • คูลดาวน์ (วิ)',p1:'ต่อยหมัด 1-2 • ดาเมจ',p3:'หมัด 3 ลงพื้น • ดาเมจ',reach:'ต่อย • ระยะ',arc:'ต่อย • ครึ่งมุม (rad)',slamR:'หมัด 3 • รัศมีวง',slamWind:'หมัด 3 • กระโดดหมุนก่อนต่อยพื้น (วิ)',hopH:'หมัด 3 • กระโดดสูง (ม.)',hitT:'หมัด 1-2 • โดนหลังกด (วิ)',stepD:'หมัด 1-2 • ก้าวไปข้างหน้า',stepT:'หมัด 1-2 • เวลาก้าว (วิ)',slamStep:'หมัด 3 • พุ่งไปข้างหน้าตอนหมุน',slamOff:'หมัด 3 • จุดกลางวงห่างหน้าตัว',slamOn:'หมัด 3 • ลงห่างกลางตัวศัตรู (ทุบใส่ตัว)',gap:'ต่อย • เว้น (วิ)',slamRec:'หมัด 3 • ฟื้นตัว (วิ)',reset:'คอมโบหายถ้าไม่ต่อย (วิ)',
     zR:'พายุไฟ • ระยะหาศัตรู',zHits:'พายุไฟ • จำนวนครั้ง',zDmg:'พายุไฟ • ดาเมจ/ครั้ง',zEvery:'พายุไฟ • ตีทุก (วิ)',zFirst:'พายุไฟ • ครั้งแรก (วิ)',zEnd:'พายุไฟ • ค้างหลังครั้งสุดท้าย (วิ)',zCd:'พายุไฟ • คูลดาวน์ (วิ)',kDmg:'Kindle หมัด • ดาเมจ/ลูก',kShots:'Kindle หมัด • จำนวนลูก',dash:'พุ่งต่อย • ระยะ',dashT:'พุ่งต่อย • เวลาพุ่ง (วิ)',dashDmg:'พุ่งต่อย • ดาเมจ',fanR:'พุ่งต่อย • ไฟพัดไกล',fanA:'พุ่งต่อย • ไฟพัดครึ่งมุม (rad)',fanDmg:'พุ่งต่อย • ไฟพัดดาเมจ',env:'ดาเมจใส่บ้าน/ของ'},
   role:'engage',n:'Flame Fist',ic:'👊',cd:15,cdLater:1,
   d:'ยกไม้คาถาเรียกร่างวิญญาณไฟขึ้นข้างหลังแล้วรวมเข้าตัว (0.5 วิ โดนตีไม่ได้) → ร่างหมัดไฟ 10 วิ: ตัวเรืองไฟ โดนตีเบาลง 25% เดินเร็วขึ้น 20% • คลิกซ้าย = ต่อย 12 / 12 / หมัด 3 พุ่งเข้าไป 4 ม. ต่อยลงพื้น วง 5 ม. 25 + ศัตรูช้าลง 25% 1 วิ • Kindle = พายุไฟ: กลายเป็นพายุเพลิงพุ่งวนตีศัตรูในระยะ 8 ม. 5 × 10 โดนตีไม่ได้ (คูลดาวน์ 12) • สกิล 4 = พุ่งต่อย 10 ม. 20 ดาเมจ (คูลดาวน์ 5 วิ) แล้วไฟพัดกว้างออกจากหมัดใส่คนข้างหลัง 10 ม. 12 ดาเมจ • กดอีกครั้ง = กลับร่างปกติ',
@@ -237,7 +237,7 @@ function pyroFistTick(p,dt){if(!(p.pfW>0||p.pfist>0||p.pfSl>0||p.pfD||p.pfHit>0|
   if(p.pfW>0){p.pfW-=dt;p.inv=Math.max(p.inv,0.05);if(p.pfW<=0){p.pfW=0;p.pfist=V.time;p.pfN=0;p.pfLast=-9;
     emit({k:'efx',z:'pfin',x:Math.round(p.x),y:Math.round(p.y),h:Math.round((p.z||0)*10)/10,id:p.id});}return;}
   if(p.stun>0||p.frz>0){p.pfSl=0;p.pfHit=0;p.pfHg=0;if(p.pfD||p.pfStp){p.pfD=null;p.pfStp=0;p.dash=0;p.dashSp=0;}}
-  if(p.pfStp){if(!(p.dash>0))p.pfStp=0;else for(const t of foesOf(p.team)){if(!pyroFistFoe(p,t,p.z||0))continue;const dx=t.x-p.x,dy=t.y-p.y;   // stop the step at the foe in front
+  if(p.pfStp){if(!(p.dash>0))p.pfStp=0;else if(!(p.pfSl>0))for(const t of foesOf(p.team)){if(!pyroFistFoe(p,t,p.z||0))continue;const dx=t.x-p.x,dy=t.y-p.y;   // stop the step at the foe in front
     if(Math.hypot(dx,dy)<(t.r||PR)+PR+6&&dx*p.dashX+dy*p.dashY>0){p.dash=0;p.dashSp=0;p.pfStp=0;break;}}}
   if(p.pfHit>0){p.pfHit-=dt;if(p.pfHit<=0){p.pfHit=0;pyroFistPunch(p,p.pfHitN||1);}}
   if(p.pfSl>0){p.pfSl-=dt;if(p.pfSl<=0){p.pfSl=0;pyroFistSlam(p);}}
@@ -250,7 +250,7 @@ function pyroFistBasic(p,inp,setCd){const V=FISTF.v;
   if(!inp.fire||p.cd.basic>0||p.pfSl>0||p.pfD||p.pfZ||p.gl)return;
   const n=G.time-(p.pfLast??-9)<V.reset?(p.pfN%3)+1:1;p.pfN=n;p.pfLast=G.time;
   if(n<3){p.pfHit=V.hitT;p.pfHitN=n;pyroFistStep(p,V.stepD,V.stepT);setCd('basic',V.gap);emit({k:'sk',id:p.id,s:n===1?'pf_up':'pf_down'});}
-  else{p.pfSl=V.slamWind;const T=V.slamWind*0.9;pyroFistStep(p,V.slamStep,T);   // punch 3 (user 2026-12-10, like the reference clip): hop up hopH, spin in the air, land on the slam
+  else{p.pfSl=V.slamWind;const T=V.slamWind*0.9;pyroFistStep(p,pyroFistLand(p,V),T);   // punch 3 (user 2026-12-10, like the reference clip): hop up hopH, spin in the air, land on the slam
     if(!p.gl&&!(p.root>0)&&V.hopH>0){p.pfHg=8*V.hopH/(T*T);p.vz=4*V.hopH/T;}
     setCd('basic',V.slamWind+V.slamRec);emit({k:'sk',id:p.id,s:'pf_spin'});   // hop uses its own gravity (js/11) so it lands at T
     emit({k:'efx',z:'pfspin',x:Math.round(p.x),y:Math.round(p.y),h:Math.round((p.z||0)*10)/10,t:V.slamWind,id:p.id});}}
@@ -276,6 +276,9 @@ function pyroFistWhirlTick(p,dt){const Z=p.pfZ,V=FISTF.v;p.inv=Math.max(p.inv||0
 function pyroFistWhirlEnd(p){p.pfZ=null;p.chg=-1;emit({k:'efx',z:'pfzoff',x:Math.round(p.x),y:Math.round(p.y),h:Math.round((p.z||0)*10)/10,id:p.id});}
 // short step forward with a punch (host dash movement, walls collide; js/15-modes hides the dash fire tail while p.pfStp)
 function pyroFistStep(p,d,t){if(p.gl||p.root>0||p.pfD||!(d>0)||!(t>0))return;const a=p.ang;p.pfStp=1;p.dash=t;p.dashSp=d/t;p.dashX=Math.cos(a);p.dashY=Math.sin(a);}
+// punch 3 jump length (user 2026-12-10: jump forward and smash onto the foe): land slamOn short of the nearest foe's centre in front (same pick as the js/33 marker), else the full slamStep
+function pyroFistLand(p,V){const a=p.ang,z=p.z||0;let bd=1e9;for(const t of foesOf(p.team)){if(!pyroFistFoe(p,t,z))continue;const dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy),r=t.r||PR;
+  if(d>V.reach+r||(d>r&&Math.abs(angDiff(Math.atan2(dy,dx),a))>V.arc))continue;if(d<bd)bd=d;}return bd<1e9?Math.max(0,Math.min(V.slamStep,bd-V.slamOn)):V.slamStep;}
 function pyroFistFoe(p,t,z){return !(t.dead||t.alive===false||t.downed||t.gh)&&Math.abs((t.isE?(t.h||0):(t.z||0))-z)<2.2;}
 function pyroFistPunch(p,n){const V=FISTF.v,a=p.ang,ca=Math.cos(a),sa=Math.sin(a),z=p.z||0;let hit=0;
   for(const t of foesOf(p.team)){if(!pyroFistFoe(p,t,z))continue;const dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy),r=t.r||PR;

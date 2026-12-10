@@ -19,6 +19,7 @@
 > Older notes: `notes/HANDOFF-LOG.md` (session log), `notes/CHANGELOG.md` (changelog), `notes/HANDOFF-CHANGELOG-OLD.md`. After a task: add the new note at the top of "Latest notes" below; when it passes ~25 lines move the oldest entries to the top of `notes/HANDOFF-LOG.md`.
 
 ## Latest notes (newest first)
+- 2026-12-10 **Pyro punch 3 jumps forward and smashes onto the foe** (`pyroFistLand` + `slamOn` in js/06, marker in js/33; no foe = 4 m). Review #258 (Pyro) updated.
 - 2026-12-10 **Pyro punch 3: fist hits the floor + pose bug fix.** A mid-line `//` comment (scripted edit, commit 4f849f17) had silently disabled the punch 3 pose and cooldown — `check.js` still said OK. Lesson: many js lines are long one-liners; never insert `// comment` before code on the same line, and grep the edited line after scripted edits. Landing pose retuned (fist 0-4 cm above the floor, measured), landing soak skipped during `pf_spin`. **Review ids:** `review/reviews.json` has two items with id 258 (Pyro punch + an older HUD item from another session); my earlier #258 updates were also appended to the HUD item — restored to its original text. Renumbering one of them is still open. Review #258 (Pyro) updated with `r258-pslam3.gif`.
 - 2026-12-10 **Pyro fist punches: impact at the fist, no slash arcs** (`shockRing`, `armTrail` in js/42; crescent code removed). Review #258 updated.
 - 2026-12-10 **Pyro punch 3 hop higher** (`hopH` 2.5, `slamWind` 0.6, tight drawn follow, take-off dust). Review #258 updated.
