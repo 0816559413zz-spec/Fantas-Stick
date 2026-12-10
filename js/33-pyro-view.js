@@ -107,8 +107,8 @@ function fireShieldFX(o,p,on,dt,detail=true){
 function pyFistWand(o,on){o.pfWH=!on;if(o.wandG)o.wandG.visible=on;if(o.tip)o.tip.visible=on;
   const h=o.fileModel&&(o.pfHR!==undefined?o.pfHR:(o.pfHR=o.fileModel.getObjectByName('hand_R')||null));if(h)for(const c of h.children)if(/^wand_/.test(c.name))c.visible=on;}
 // Flame Fist punch marker (own player only, user 2026-12-09 "ไม่รู้ต้องต่อยตรงไหน"): a flat fire fan on the floor = punch reach + arc,
-//  brighter when a foe is inside; a ring under the foe the next punch will hit. After punch 2 (user 2026-12-10: the marker should move on
-//  with the combo) the fan becomes the ground punch circle, drawn where punch 3 will land (after its step forward)
+//  brighter when a foe is inside; a ring under the foe the next punch will hit. On punch 3 (user 2026-12-10: only then, not after punch 2)
+//  the fan becomes the ground punch circle, drawn where it will land (after its step forward), until it lands
 const PFAIM={P:[],E:[],v:null,g:null,n:0,tn:0};
 function pyFistAimStep(s){PFAIM.n=s==='pf_up'?1:s==='pf_down'?2:3;PFAIM.tn=performance.now();}   // own combo step, from the sk pose event (js/26)
 function pyFistAimMake(){const g=new THREE.Group(),V=FISTF.v,R=(V.reach+PR)/20,m=(op,c)=>new THREE.MeshBasicMaterial({color:c||'#ff3c0a',transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});   // normal blend: additive vanished on snow
@@ -126,7 +126,7 @@ function pyFistAim(p,pz,now){const g=PFAIM.g||(PFAIM.g=pyFistAimMake()),U=g.user
     if(d>V.reach+r||(d>r&&Math.abs(angDiff(Math.atan2(dy,dx),a))>V.arc))return;if(d<bd){bd=d;best={x,y};bh=h;}};
   for(const q of PFAIM.P)if(q.id!==p.id&&q.al&&!q.gh&&!q.dn&&!(team&&q.tm===p.tm))look(q.x,q.y,q.z||0,PR);
   for(const e of PFAIM.E){if(e.dead||(e.tm!=null&&e.tm===p.tm))continue;const o=EM3.get(e.id);look(e.x,e.y,o?(o.hs||0):0,e.r||PR);}
-  const pulse=0.5+0.5*Math.sin(now/90),el=performance.now()-PFAIM.tn,spin=PFAIM.n===3&&el<V.slamWind*1000+80,three=(PFAIM.n===2&&el<V.reset*1000)||spin;   // stays during the spin until it landsU.fan.visible=!three;U.slam.visible=three;
+  const pulse=0.5+0.5*Math.sin(now/90),el=performance.now()-PFAIM.tn,spin=PFAIM.n===3&&el<V.slamWind*1000+80,three=spin;U.fan.visible=!three;U.slam.visible=three;   // only on punch 3: from the spin until it lands (user 2026-12-10)
   if(three){const left=spin?V.slamStep*Math.max(0,1-el/(V.slamWind*850)):V.slamStep,st=best?Math.max(0,Math.min(left,bd-2*PR-6)):left,f=st+24,cx=p.x+Math.cos(a)*f,cy=p.y+Math.sin(a)*f;   // the step stops at a foe in front (js/06)
     U.slam.position.set(tx(cx),pz+0.06,tz(cy));let inn=false;const R=V.slamR;
     for(const q of PFAIM.P)if(!inn&&q.id!==p.id&&q.al&&!q.gh&&!q.dn&&!(team&&q.tm===p.tm)&&Math.abs((q.z||0)-z)<2.2&&Math.hypot(q.x-cx,q.y-cy)<R+PR)inn=true;
