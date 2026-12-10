@@ -85,8 +85,10 @@ function hmBaAnim(me,P){
         g.fillStyle='#f2fdff';g.fillRect(x1,cy-0.45,x0-x1,0.9);
         if(cut<=0)hmbDraw(g,'water_beam_burst',t*20,cx-7,cy,14,10,0,0.85);}
       g.globalCompositeOperation='source-over';return;}
-    const per=1.0,DR=[[0,15],[20,41],[40,28]];for(let i=0;i<3;i++){const u=HMB.hold??(t%per)/0.42;if(u>1.4)continue;const x=150-175*u+DR[i][0],y=DR[i][1],len=34;   // big head, thin long tail (user)   // 1 front+top, 2 bottom middle, 3 middle (user)
-      hmbWaterFill(g,gg=>{gg.beginPath();gg.arc(x,y,3.8,Math.PI/2,Math.PI*1.5);gg.quadraticCurveTo(x+6,y-3.6,x+13,y-1.6);gg.lineTo(x+len,y-0.45);gg.lineTo(x+len,y+0.45);gg.lineTo(x+13,y+1.6);gg.quadraticCurveTo(x+6,y+3.6,x,y+3.8);gg.closePath();},t*300+i*40,0.95);
+    const per=1.0,DR=[[0,15],[20,41],[40,28]];for(let i=0;i<3;i++){const u=HMB.hold??(t%per)/0.42;if(u>1.4)continue;const x=150-175*u+DR[i][0],y=DR[i][1],len=30;   // big head, long sharp tail (user)   // 1 front+top, 2 bottom middle, 3 middle (user)
+      {const r=3.6,tl=x+len;g.beginPath();g.arc(x,y,r,Math.PI*0.5,Math.PI*1.5);g.lineTo(x+2,y-r);g.lineTo(tl,y);g.lineTo(x+2,y+r);g.closePath();   // crisp fast drop: round head, straight sides to a sharp point (user: not soft)
+        g.fillStyle='#5cc8ff';g.fill();g.lineWidth=0.8;g.strokeStyle='#1f86d6';g.stroke();
+        g.fillStyle='#e8f8ff';g.beginPath();g.moveTo(x-1.5,y-1.6);g.lineTo(x+len*0.55,y-0.5);g.lineTo(x+1,y-0.4);g.closePath();g.fill();}
       g.globalCompositeOperation='lighter';g.globalAlpha=0.85;g.fillStyle='#ffffff';g.beginPath();g.ellipse(x-0.8,y-1.4,1.6,0.9,0,0,6.283);g.fill();g.globalAlpha=1;g.globalCompositeOperation='source-over';}
     return;}
   if(id==='light'){const n=Math.max(0,Math.min(3,me.lt?me.lt[0]|0:0)),L=n===3?[[70,15],[57,40],[83,40]]:n===2?[[54,28],[86,28]]:[[70,28]],h=n===3?24:n===2?36:40;

@@ -152,6 +152,26 @@ def fireball():
             pts.append((x, cy + 8 * SS * math.sin(2 * math.pi * 1.3 * t - ph) * t))
             ws.append(max(0.3, 11 * SS * math.sin(math.pi * min(1, t * 1.3)) * (1 - t) ** 0.6 * (0.6 + 0.4 * abs(math.cos(2 * math.pi * 1.3 * t - ph)))))
         d.polygon(ribbon_w(pts, ws), fill=(200, 40, 80, 220))
+        # thick flame body: wide at the ball, tapering back, with curved flame tongues sweeping backwards off both edges (user: thicker, real flame)
+        def bez(p0, p1, p2, n=10):
+            return [((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]) for t in [i / n for i in range(n + 1)]]
+        def flame(Lt, w0, col, nt, sh, th):
+            up, dn, M = [], [], 60
+            edge = lambda t, sg: (hx - R * 0.2 + t * Lt, cy + 4 * SS * math.sin(2 * math.pi * 1.1 * t - ph) * t + sg * w0 * (1 - t) ** 0.85 * (0.9 + 0.1 * math.sin(2 * math.pi * 2 * t - ph)))
+            for i in range(M):
+                t = i / (M - 1); up.append(edge(t, -1)); dn.append(edge(t, 1))
+            d.polygon(up + dn[::-1], fill=col)
+            for sg in (-1, 1):
+                for j in range(nt):
+                    tb = ((j + 0.5) / nt + (f / N) / nt + sh + (0.5 / nt if sg > 0 else 0)) % 1 * 0.75   # tongues drift back along the body
+                    bx, by = edge(tb, sg); w = w0 * (1 - tb) ** 0.85; Lg = (18 + 16 * (1 - tb)) * SS * th
+                    a0 = (bx - 7 * SS, edge(max(0, tb - 0.04), sg)[1]); a2 = (bx + 9 * SS, edge(min(1, tb + 0.05), sg)[1])
+                    tip = (bx + Lg, by + sg * w * 0.75 * th)
+                    pts = bez(a0, (bx + Lg * 0.35, by + sg * w * 0.65 * th), tip) + bez(tip, (bx + Lg * 0.55, by + sg * w * 0.1), a2)[1:]
+                    d.polygon(pts, fill=col)
+        flame(180 * SS, R * 1.0, (225, 50, 40, 235), 4, 0.0, 1.0)
+        flame(145 * SS, R * 0.75, (255, 110, 30, 245), 4, 0.13, 0.8)
+        flame(100 * SS, R * 0.45, (255, 195, 80, 250), 3, 0.27, 0.6)
         for k, S in enumerate(ST):
             pts, ws = [], []
             for i in range(36):
