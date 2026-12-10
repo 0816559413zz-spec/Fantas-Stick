@@ -19,7 +19,7 @@
 > Older notes: `notes/HANDOFF-LOG.md` (session log), `notes/CHANGELOG.md` (changelog), `notes/HANDOFF-CHANGELOG-OLD.md`. After a task: add the new note at the top of "Latest notes" below; when it passes ~25 lines move the oldest entries to the top of `notes/HANDOFF-LOG.md`.
 
 ## Latest notes (newest first)
-- 2026-12-10 **HUD BA panel round 8 (branch, review #262).** User: grey + white like the weapon pictures → `#hm .hmW canvas.wp{filter:grayscale(1) brightness(1.15)}` (css/hudmin.css); textures keep their colours. Still shots of the real HUD: probe with `--shot` and remove `#gpuTip` first (it covers the bottom right).
+- 2026-12-10 **HUD BA panel round 8 (branch, review #262).** User: grey + white like the weapon pictures → `#hm .hmW canvas.wp{filter:grayscale(1) contrast(.4) brightness(1.75)}` (light grey + white only, no black — user) (css/hudmin.css); textures keep their colours. Still shots of the real HUD: probe with `--shot` and remove `#gpuTip` first (it covers the bottom right).
 - 2026-12-10 **HUD BA panel round 7 (branch, review #262 — user: all pass).** Moonwater beam = clean straight slender line (blue 2.2 px + white core .9 px, light shadow glow, no water texture).
 - 2026-12-10 **HUD BA panel round 6 (branch, review #262).** Moonwater beam same thickness all along (h 1.9, flat white core 1.2) — user. Storm approved.
 - 2026-12-10 **HUD BA panel round 5 (branch, review #262).** Storm: 1 big trailing bolt (66×30) + 2 small (46-50×14) + 3 tiny bolts shocking out of the orb; sizes keep tails inside the panel. `WD.HMB.hold` (pyro/storm/water drops) + `WD.HMB.holdB` (Moonwater beam phase) = freeze for still shots; storm approved by user (user wants stills, not mp4, for HUD reviews).
