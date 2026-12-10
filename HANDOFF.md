@@ -19,6 +19,7 @@
 > Older notes: `notes/HANDOFF-LOG.md` (session log), `notes/CHANGELOG.md` (changelog), `notes/HANDOFF-CHANGELOG-OLD.md`. After a task: add the new note at the top of "Latest notes" below; when it passes ~25 lines move the oldest entries to the top of `notes/HANDOFF-LOG.md`.
 
 ## Latest notes (newest first)
+- 2026-12-10 **HUD spacing pass 2 (user: more).** `.hmL`/`.hmR` edge 44, bottom 46, group gaps 30/36, skill slots 16, gadget slots 12, `.hmU` bottom 46; `hmMapBox` (44, 46). Pyro panel confirmed on fireball B.
 - 2026-12-10 **HUD spacing pass (branch, review #262).** css/hudmin.css: `.hmL`/`.hmR` left/right 32, bottom 34 (was 26/24), groups gap 22/24, skill slots gap 12, gadget slots gap 8, `.hmU` bottom 34; `hmMapBox` matches (32, 34).
 - 2026-12-10 **HUD BA panel: user picked fireball B.** `HMB.fire` default is now `hud_fire_b`; `hud_fire_v1` and `hud_fire_a` stay as unused alternatives (review #262).
 - 2026-12-10 **HUD BA panel round 13 (branch, review #262, user to pick fire).** `fireball(mode,name)`: `hud_fire_v1` (round 12, saved), `hud_fire_a` (closer to ref: 11 long gradient strands yellow→magenta, soft glow under crisp), `hud_fire_b` (v1 + longer layers, 6 bigger tongues, detached flame bits); old `hud_fire_comet` removed. HUD picks `HMB.fire` (default `hud_fire_v1`) — set the default to the user's pick. Water drop: crisp shape + water texture inside + outline, tail len 44.

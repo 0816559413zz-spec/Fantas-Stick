@@ -9,8 +9,8 @@ const HM={el:null,lay:'',q:null,cache:{},rdy:{},drawn:false,pf:{t0:0,done:false,
 const hudMin=()=>true;   // full HUD (round 4) retired 2026-12-10: minimal is the only HUD
 function hmSet(k,v,fn){if(HM.cache[k]===v)return;HM.cache[k]=v;fn(v);}
 const hmHs=()=>Math.max(0.62,Math.min(1.15,SH/900,SW/1400));
-// minimap square (screen px) — matches .hmMap in css/hudmin.css (left 32, bottom 34, 150 × --hs)
-function hmMapBox(hs){const S=150*hs;return {x:32*hs,y:SH-34*hs-S,S,hide:false};}
+// minimap square (screen px) — matches .hmMap in css/hudmin.css (left 44, bottom 46, 150 × --hs)
+function hmMapBox(hs){const S=150*hs;return {x:44*hs,y:SH-46*hs-S,S,hide:false};}
 // class marks for the top bar heads (24×24, fill = currentColor)
 const HM_GLYPH={
   pyro:'<path d="M12 22.5c-4.4 0-7.5-3-7.5-7.2 0-3.4 2-5.4 3.4-7.6.4 2 1.2 3.2 2.3 3.6C9.8 7.4 11.3 4 14.6 1.5c-.5 3.6 1 5.6 2.6 7.6 1.3 1.7 2.3 3.6 2.3 6.2 0 4.2-3.1 7.2-7.5 7.2z"/><path d="M12 21c-1.9 0-3.2-1.3-3.2-3.1 0-1.7 1.2-2.8 2-4 .2 1 .7 1.6 1.4 1.8 0-1.6.6-3 1.9-4 .1 1.5.7 2.4 1.3 3.3.5.8.9 1.6.9 2.9 0 1.8-1.4 3.1-4.3 3.1z" fill="rgba(0,0,0,.35)"/>',
