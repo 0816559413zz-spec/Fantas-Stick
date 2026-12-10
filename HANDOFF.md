@@ -19,6 +19,7 @@
 > Older notes: `notes/HANDOFF-LOG.md` (session log), `notes/CHANGELOG.md` (changelog), `notes/HANDOFF-CHANGELOG-OLD.md`. After a task: add the new note at the top of "Latest notes" below; when it passes ~25 lines move the oldest entries to the top of `notes/HANDOFF-LOG.md`.
 
 ## Latest notes (newest first)
+- 2026-12-10 **HUD BA panel round 6 (branch, review #262).** Moonwater beam same thickness all along (h 1.9, flat white core 1.2) — user. Storm approved.
 - 2026-12-10 **HUD BA panel round 5 (branch, review #262).** Storm: 1 big trailing bolt (66×30) + 2 small (46-50×14) + 3 tiny bolts shocking out of the orb; sizes keep tails inside the panel. `WD.HMB.hold` (pyro/storm/water drops) + `WD.HMB.holdB` (Moonwater beam phase) = freeze for still shots; storm approved by user (user wants stills, not mp4, for HUD reviews).
 - 2026-12-10 **HUD BA panel round 4 (branch, review #262).** Storm flat 2D: `hud_storm_bolt` = one-colour `BOLT_COL` ribbon polygons (`ribbon()`: sharp miter joints, width tapers to slanted points at both ends, 55-90 px runs, no fork/glow); HUD draws one big trailing bolt (104×40) + flat disc orb, nothing else.
 - 2026-12-10 **HUD BA panel round 3 (branch, review #262).** Water drops `DR` wider ([0,15],[20,41],[40,28]); `hud_storm_bolt` regenerated: 40-75 px runs between bends, one long fork.
