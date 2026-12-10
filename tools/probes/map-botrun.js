@@ -3,6 +3,7 @@
 for(let i=0;i<300&&!(window.WD&&WD.hostStart&&document.getElementById('btnSolo'));i++)await HL.sleep(100);await HL.sleep(1500);
 const MAP=new URLSearchParams(location.search).get('bm')||'frostfang';
 document.getElementById('intro')?.classList.add('gone');document.getElementById('btnSolo').click();for(let i=0;i<60&&WD.screen!=='lobby';i++)await HL.sleep(100);
+await WD.loadMapData(MAP);   // file maps load lazily (the lobby picker does this); without it the start falls back to another map
 const G=WD.G;G.mode='tdm';G.mapPick=MAP;for(let i=0;i<5;i++)WD.lobbyBotAdd(-1,2,1);WD.broadcastLobby();WD.hostStart();
 for(let i=0;i<120&&WD.screen!=='game';i++)await HL.sleep(250);await HL.sleep(300);HL.freeze();for(let i=0;i<600&&G.ph!=='play';i++)HL.step(1);
 const me=HL.me(),R={map:WD.MAPID,bad:[],bots:{}},bots=Object.values(G.players).filter(p=>p!==me);

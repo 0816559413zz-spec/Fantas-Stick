@@ -1,78 +1,63 @@
-// Hex Keep (ป้อมหกเหลี่ยม) — hexagon TDM map with a two-floor keep and a cellar, 2026-12-10 (design: notes/TDM-MAP-DESIGN.md §Map 3).
-// Hexagon (flat sides west/east, 104 m across) inside a 12 m wall. Point-symmetric (180°): red = west, blue = east.
-//   keep 26×26 m in the middle: walls 6 m, 6 doors • upper gallery ring +4.5 (2 ramps in the open atrium) sees over the walls
-//   cellar −4 m under the keep (big health) — reached by a covered tunnel from each courtyard, or by dropping through the hatch in the atrium
-//   courtyard: one watch platform per team (+4, ramp) on its own side, stones/crates
-// Run: node tools/map-hex-keep.mjs
-import { mk } from './map-tdm-lib.mjs';
-const W = 136, H = 136, C = 68;   // > 70k grid points = 1 m ground mesh (lighter .glb)
-const A = mk({ id: 'hex-keep', name: 'Hex Keep (ป้อมหกเหลี่ยม)', W, H, sky: 'day',
-  desc: 'ลานหกเหลี่ยม ป้อมกลาง 2 ชั้น (ระเบียงบนมองข้ามกำแพง) • ห้องใต้ดินใต้ป้อม (เลือดใหญ่) เข้าทางอุโมงค์หรือกระโดดลงช่องกลาง',
-  lt: { hemi: ['#f0f3ff', '#5d6050', 0.72], sun: ['#fff3e0', 1.3, [-40, 95, -50]], exp: 0.84 }, fog: ['#dde6ee', 180, 700] });
-const R = 60, KH = 6, GAL = 4.5, CEL = -4;
-const sym = ([x, z]) => [W - x, H - z];
-const inHex = (x, z, r = R) => { const dx = Math.abs(x - C), dz = Math.abs(z - C); return dx < r * 0.866 && dz < r - dx * 0.577; };   // flat sides at x = C ± r·0.866
-const inCellar = (x, z) => (Math.abs(x - C) < 12.6 && Math.abs(z - C) < 6.6) || (Math.abs(z - C) < 3.6 && Math.abs(x - C) < 34);
-A.terrain((x, z) => {
-  if (!inHex(x, z)) return 0;
-  if (inCellar(x, z)) { const d = Math.abs(x - C); return d < 20 ? CEL : CEL * (1 - (d - 20) / 14); }   // tunnel ramps up from x ±20 to ±34
-  return 0;
+// Highkeep (id hex-keep, round 2 2026-12-10, notes/TDM-MAP-RESEARCH.md): castle town around an enterable keep, two full floors.
+// Ground (0): town streets + keep great hall (big health under the open atrium). Upper (+6.5): keep gallery ring around the atrium,
+// joined by stone bridges to the north / south rampart wall-walks, which join each team's gatehouse roof. Point symmetric.
+// Run: node tools/map-hex-keep.mjs → export: node tools/headless.js --url "mapbuild.html?export=hex-keep" --js tools/mb-export.js --quiet
+import { mk, sym2 } from './map-tdm-lib.mjs';
+const W = 270, H = 180, CX = 135, CZ = 90, UP = 6.5;
+const A = mk({ id: 'hex-keep', name: 'Highkeep (ป้อมเมืองสูง)', W, H, sky: 'sunset', surf: 6,
+  desc: 'เมืองปราสาท 2 ชั้น: ป้อมกลางเข้าได้ (ห้องโถงล่าง + ระเบียงชั้น 2 รอบลานโล่ง) • สะพานหินต่อระเบียงไปกำแพงเหนือ/ใต้ แล้วต่อหลังคาประตูเมืองของแต่ละทีม • ชั้นล่าง = ตรอกบ้านแคบ ระยะใกล้',
+  fog: ['#e8c9a8', 150, 540] });
+const M = A.M; M.style = 'castle-stone';
+A.terrain((x, z) => { const e = Math.min(x, z, W - x, H - z); return e < 8 ? (8 - e) * 0.8 : 0; });
+A.paint((x, z) => (Math.abs(z - CZ) < 5 || Math.abs(x - 85) < 4 || Math.abs(x - 185) < 4) ? 4 : 6);
+const ST = '#9d9587', ST2 = '#8a8275';
+// keep shell: x 110..160, z 70..110; 2 storeys. Gallery (+6.5) around an atrium x 122..148, z 80..100
+const K = [110, 70, 160, 110];
+A.slab(K[0] + 0.8, K[1] + 0.8, K[2] - 0.8, K[3] - 0.8, UP, { holes: [[122, 80, 148, 100]], c: '#b4a890', pil: 0 });
+for (const [x, z] of [[116, 76], [154, 76], [116, 104], [154, 104], [135, 76], [135, 104]]) A.cyl(x, z, 1.4, UP - 0.5, ST2);   // hall columns
+A.hp(CX, CZ, 0, 1); A.light(CX, CZ, 5, '#ffcf90', 1.5, 30);
+sym2(W, H, (T, k) => {
+  const P = (x, z) => T(x, z), bx = (x, z, sx, sz, sy, c, y = 0) => { const [a, b] = P(x, z); A.box(a, b, sx, sz, sy, c, { y }); };
+  // wall pieces along x (z fixed) / along z (x fixed), with gaps [a,b]
+  const wx = (z, x0, x1, gaps, h, y, th = 1.6) => { let s = x0; for (const [g0, g1] of [...gaps, [x1, x1]]) { if (g0 - s > 0.5) bx((s + g0) / 2, z, g0 - s, th, h, ST, y); s = g1; } };
+  const wz = (x, z0, z1, gaps, h, y, th = 1.6) => { let s = z0; for (const [g0, g1] of [...gaps, [z1, z1]]) { if (g0 - s > 0.5) bx(x, (s + g0) / 2, th, g0 - s, h, ST, y); s = g1; } };
+  // keep north + west walls (rotated copy = south + east). Ground doors / upper bridge + windows
+  wx(K[1], K[0], K[2], [[140, 150]], UP, 0); wx(K[1], K[0], K[2], [[116, 124], [134, 138], [146, 150]], 3.4, UP);
+  wz(K[0], K[1], K[3], [[84, 96]], UP, 0); wz(K[0], K[1], K[3], [[76, 80], [100, 104]], 3.4, UP);
+  // keep corner towers (landmark silhouette)
+  { const [a, b] = P(K[0], K[1]); A.cyl(a, b, 7, 16, ST2); A.obj({ t: 'cone', x: a, z: b, sx: 8, sz: 8, sy: 6, y: 16, c: k ? '#4c6a9a' : '#9a4c4c', col: 0 }); }
+  // atrium stair (ground → gallery) along the atrium's north edge, rising west
+  A.stair(...P(147, 81.3), ...P(121.8, 81.3), 2.5, 0, UP);
+  A.parapet(...P(122, 100), ...P(148, 100), UP, { seg: 6, gap: 3, h: 1.0 });
+  // north rampart: wall with archways (ground) + wall-walk on top (+6.5), z 19..25, x 40..200
+  wx(22, 40, 200, [[58, 66], [96, 104], [140, 148], [178, 186]], UP - 0.5, 0, 6);
+  { const a = P(40, 19), b = P(200, 25); A.slab(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), UP, { c: '#b9ad95' }); }
+  A.parapet(...P(40, 18.8), ...P(200, 18.8), UP, { seg: 6, gap: 2, h: 1.3 });
+  for (const x of [40, 120, 200]) { const [a, b] = P(x, 22); A.cyl(a, b, 9, 11, ST2); A.floor(a, b, 8, 8, 11, 11, '#b9ad95', { th: 0.5 }); }   // towers (+11 perches)
+  // stairs up to the rampart: two from the town side, one from outside
+  A.stair(...P(72, 42), ...P(72, 24.8), 4, 0, UP); A.stair(...P(168, 42), ...P(168, 24.8), 4, 0, UP); A.stair(...P(110, 3.5), ...P(110, 19.2), 4, 0, UP);
+  // stone bridge rampart → keep gallery (+6.5), over the north street
+  { const a = P(117.5, 25), b = P(122.5, 70.8); A.slab(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), UP, { c: '#b2a68e', th: 0.7 }); }
+  A.parapet(...P(117.3, 26), ...P(117.3, 69), UP, { seg: 8, gap: 3 }); A.parapet(...P(122.7, 26), ...P(122.7, 69), UP, { seg: 8, gap: 3 });
+  // gatehouse (team side): arcade x 30..46, z 60..120, roof +6.5; walk from its roof to the rampart
+  { const a = P(30, 60), b = P(46, 120); A.slab(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), UP, { c: '#b7aa92', pil: 10, pd: 1.6, pc: ST2 }); }
+  { const a = P(35, 25), b = P(41, 60); A.slab(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), UP, { c: '#b2a68e' }); }
+  A.parapet(...P(46.2, 62), ...P(46.2, 118), UP, { seg: 7, gap: 3, h: 1.2 });
+  A.stair(...P(14, 64), ...P(29.8, 64), 4, 0, UP); A.stair(...P(14, 116), ...P(29.8, 116), 4, 0, UP);
+  bx(38, 58.5, 16, 3, 9, ST2); bx(38, 121.5, 16, 3, 9, ST2);   // gate towers
+  // town: houses form the streets between gatehouse and keep (lower floor = close range)
+  for (const [x, z, id, r] of [[60, 46, 'timber', 0], [94, 44, 'wide', 0], [62, 72, 'cottage', 1.57], [98, 70, 'shop', 3.14], [60, 136, 'row', 3.14], [96, 138, 'tall', 0], [70, 110, 'cottage', 0], [100, 112, 'big', 1.57], [150, 40, 'tall', 0], [180, 52, 'timber', 1.57]])
+    { const [a, b] = P(x, z); A.kit('town/' + id + (k ? '_slate' : '_red'), a, b, { rot: r + k * Math.PI }); }
+  // street cover (market): low walls, carts, crates
+  for (const [x, z, sx, sz, sy] of [[80, 86, 6, 1.2, 1.2], [104, 94, 1.2, 6, 2.2], [52, 96, 1.2, 5, 1.2], [128, 54, 8, 1.2, 2.2], [150, 30, 6, 1.2, 1.2], [176, 30, 1.2, 6, 2.2]]) bx(x, z, sx, sz, sy, '#8f7a62');
+  for (const [x, z, id] of [[84, 100, 'town/cart_hay'], [74, 58, 'town/crates'], [112, 60, 'town/well'], [140, 44, 'town/hay_bales']]) { const [a, b] = P(x, z); A.kit(id, a, b, { rot: k * Math.PI }); }
+  // health: rampart middle (exposed, +6.5), town street
+  { const [a, b] = P(84, 22); A.hp(a, b, UP); } { const [a, b] = P(78, 124); A.hp(a, b, 0); }
+  { const [a, b] = P(96, 26); A.pad(a, b, 8.5, 0); }
+  { const [a, b] = P(80, 60); A.light(a, b, 5, '#ffcf8a', 1.0, 22); } { const [a, b] = P(38, 90); A.light(a, b, 4.5, '#ffcf8a', 1.0, 20); }
+  A.spawns(k, [[12, 76], [12, 104], [20, 90], [24, 72], [24, 108]].map(([x, z]) => P(x, z)), k ? Math.PI / 2 : -Math.PI / 2);
 });
-A.paint((x, z) => { if (!inHex(x, z)) return 5; if (inCellar(x, z)) return 7; if (Math.abs(x - C) < 13 && Math.abs(z - C) < 13) return 6; return 4; });
-const STONE = '#8f8a80', KEEP = '#7b7468', DARK = '#47423c', WOOD = '#8b5a2b', ROOF = '#5d6470', GOLD = '#d6a92c', RED = '#c8343a', BLUE = '#2d5fc4';
-// outer hex wall
-A.wall(A.ring(C, C, R + 0.8, 6, Math.PI / 6), { closed: 1, h: 12, th: 1.4, c: '#6d675e' });
-// cellar retaining walls (clean edges), tunnel roof near the keep (covered entrance), lights
-const rw = (pts, h = -CEL) => A.wall(pts, { h, th: 0.6, c: DARK, base: CEL });
-for (const s of [-1, 1]) {
-  rw([[C + s * 13, C - 7], [C + s * 13, C - 4]]); rw([[C + s * 13, C + 4], [C + s * 13, C + 7]]);   // cellar room end walls beside the tunnel mouth
-  for (const zz of [-1, 1]) rw([[C + s * 13, C + zz * 3.9], [C + s * 20, C + zz * 3.9]]);            // tunnel sides while it is at full depth
-  A.floor(C + s * 17, C, 7.6, 8.2, 0, 0, STONE, { th: 0.5 });                                         // covered tunnel stretch next to the keep
-  A.light(C + s * 18, C, 1.4, '#ffb46a', 1.2, 12);
-}
-rw([[C - 13, C - 6.9], [C + 13, C - 6.9]]); rw([[C - 13, C + 6.9], [C + 13, C + 6.9]]);
-// keep ground floor = deck over the cellar, with a 3×3 hatch in the middle
-A.floor(C - 7.25, C, 11.5, 14, 0, 0, STONE, { th: 0.5 }); A.floor(C + 7.25, C, 11.5, 14, 0, 0, STONE, { th: 0.5 });
-A.floor(C, C - 4.25, 3, 5.5, 0, 0, STONE, { th: 0.5 }); A.floor(C, C + 4.25, 3, 5.5, 0, 0, STONE, { th: 0.5 });
-A.deco('box', C, C, 3.6, 3.6, 0.05, 0.02, GOLD);   // landing mark on the cellar floor under the hatch
-// cellar: big health + pillars + torch light
-A.hp(C, C, CEL, 1);   // hpc y = absolute height A.light(C, C, 2.2, '#ffb46a', 1.6, 16);
-for (const [x, z] of [[C - 7, C - 3.5], [C + 7, C + 3.5]]) A.cyl(x, z, 1.4, 3.9, DARK);
-// keep walls 6 m with doors: W/E walls have two side doors (the tunnel passes under the middle part), N/S one middle door
-const kw = (a, b) => A.wall([a, b], { h: KH, th: 1, c: KEEP, base: 0 });
-for (const s of [-1, 1]) {
-  const x = C + s * 13; kw([x, C - 13], [x, C - 10]); kw([x, C - 6], [x, C + 6]); kw([x, C + 10], [x, C + 13]);
-  const z = C + s * 13; kw([C - 13, z], [C - 2, z]); kw([C + 2, z], [C + 13, z]);
-}
-for (const [x, z] of [[C - 13, C - 13], [C + 13, C - 13], [C - 13, C + 13], [C + 13, C + 13]]) { A.cyl(x, z, 2.6, KH + 2.5, KEEP); A.deco('cone', x, z, 3.4, 3.4, 2.4, KH + 2.5, ROOF); }
-// upper gallery ring (+4.5, 4.5 m wide) + inner rail; ramps up from the atrium (NW goes north, SE goes south)
-A.floor(C, C - 10.25, 25, 4.5, GAL, GAL, '#a89a82'); A.floor(C, C + 10.25, 25, 4.5, GAL, GAL, '#a89a82');
-A.floor(C - 10.25, C, 4.5, 16, GAL, GAL, '#a89a82'); A.floor(C + 10.25, C, 4.5, 16, GAL, GAL, '#a89a82');
-const rail = (a, b) => A.wall([a, b], { h: 1.0, th: 0.3, c: GOLD, base: GAL });
-rail([C - 1, C - 8], [C + 8, C - 8]); rail([C + 8, C - 8], [C + 8, C - 3]); rail([C + 8, C + 3], [C + 8, C + 8]);
-rail([C + 1, C + 8], [C - 8, C + 8]); rail([C - 8, C + 8], [C - 8, C + 3]); rail([C - 8, C - 3], [C - 8, C - 8]);
-A.floor(C - 6, C - 2.5, 3.6, 11, GAL, 0.1, '#b9a98c', { steps: 1 });       // NW ramp: top at the north gallery (z C−8), foot at z C+3
-A.floor(C + 6, C + 2.5, 3.6, 11, 0.1, GAL, '#b9a98c', { steps: 1 });       // SE ramp (point copy)
-A.hp(C - 10.25, C + 6, GAL); { const [x, z] = sym([C - 10.25, C + 6]); A.hp(x, z, GAL); }   // small health on the gallery
-// courtyard: team watch platforms (+4, ramp) on the own side, stones + crates (mirrored), spawn shields
-const platform = (x, z, rampDir) => {
-  A.box(x, z, 10, 9, 4, '#9a8c74'); A.deco('box', x, z, 10.1, 9.1, 0.15, 4, GOLD);
-  A.wall([[x - 5, z - 4.5], [x + 5, z - 4.5]], { h: 1.1, th: 0.4, c: STONE, base: 4 });
-  A.floor(x, z + rampDir * 10, 4, 11, rampDir > 0 ? 4 : 0, rampDir > 0 ? 0 : 4, '#b9a98c', { steps: 1 });
-};
-platform(C - 30, C - 30, 1);                                   // red: north-west, ramp runs south
-{ const [x, z] = sym([C - 30, C - 30]); A.box(x, z, 10, 9, 4, '#9a8c74'); A.deco('box', x, z, 10.1, 9.1, 0.15, 4, GOLD);
-  A.wall([[x - 5, z + 4.5], [x + 5, z + 4.5]], { h: 1.1, th: 0.4, c: STONE, base: 4 }); A.floor(x, z - 10, 4, 11, 0, 4, '#b9a98c', { steps: 1 }); }
-A.hp(C - 32, C - 31, 4); { const [x, z] = sym([C - 32, C - 31]); A.hp(x, z, 4); }
-const cover = [[C - 24, C - 12, 5, 2.4, 3.4, 'r'], [C - 22, C + 16, 2.4, 6, 3.4, 'r'], [C - 36, C + 2 + 12, 4, 4, 2.4, 'c'], [C - 8, C - 26, 6, 2.4, 3.4, 'r'], [C + 6, C - 24, 3, 3, 2.4, 'c'], [C - 14, C + 30, 2.4, 5, 3.4, 'r'], [C - 40, C - 14, 3, 3, 2.4, 'c']];
-for (const [x, z, sx, sz, h, k] of cover) for (const p of [[x, z], sym([x, z])]) {
-  if (k === 'r') A.box(p[0], p[1], sx, sz, h, '#6f6a62', { rot: 0.1 }); else { A.box(p[0], p[1], sx, sz, h, WOOD); A.deco('box', p[0], p[1], sx + 0.06, sz + 0.06, 0.16, h - 0.1, '#5e3b1b'); }
-}
-// spawns (flat sides), shields, banners
-const red = [[C - 46, C - 8], [C - 46, C + 8], [C - 48, C - 3], [C - 48, C + 3]];
-A.spawns(0, red, Math.PI / 2); A.spawns(1, red.map(sym), -Math.PI / 2);
-for (const [p, q, c] of [[[C - 40, C - 5], [C - 40, C + 5], RED], [sym([C - 40, C - 5]), sym([C - 40, C + 5]), BLUE]]) { A.wall([p, q], { h: 3.2, th: 1, c: STONE }); A.deco('box', p[0], (p[1] + q[1]) / 2, 1.1, 10.1, 0.35, 3.2, c); }   // spawn shield: stone + team stripe
-A.deco('box', C - R * 0.866 + 0.2, C, 0.3, 12, 8, 0, RED); A.deco('box', C + R * 0.866 - 0.2, C, 0.3, 12, 8, 0, BLUE);
-for (const p of [[C - 30, C + 20], [C - 10, C - 40], [C + 4, C - 34], [C - 22, C - 9], [C - 34, C + 36]]) for (const q of [p, sym(p)]) A.obj({ t: 'spawn', x: q[0], z: q[1], rot: Math.atan2(C - q[1], C - q[0]) });
-for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3, x = C + Math.cos(a) * 46, z = C + Math.sin(a) * 46; A.light(x, z, 6, '#fff0d0', 1, 24); }
-A.save();
+for (const [x, z] of [[40, 30], [230, 150], [CX, 40], [CX, 140], [80, 90], [190, 90], [200, 30], [70, 150]]) A.obj({ t: 'spawn', x, z, rot: 0 });
+for (const [x, z, sx, sz] of [[W / 2, 2, W, 1.4], [W / 2, H - 2, W, 1.4], [2, H / 2, 1.4, H], [W - 2, H / 2, 1.4, H]]) A.box(x, z, sx, sz, 40, '#ff5a5a', { vis: 0 });
+A.ceil(0, 0, W, H, 24, 999);
+console.log(A.save());

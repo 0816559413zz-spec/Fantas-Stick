@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 — Four bigger Team Deathmatch maps with a real second floor: Sunken Temple (ruins over catacombs), Twin Bridges (double-decker bridges over a gorge), Highkeep (castle town with an enterable keep and rampart walks) and the new Lantern Canal (walk on every rooftop, canal underneath). All four can now be picked in the Team lobby.
 - 2026-12-10 — Team top bar now shows each player's real character face with their class icon under it.
 - 2026-12-10 — Pyro fist form: the 3rd punch jumps forward and comes down onto the enemy in front (4 m if nobody is there) instead of hopping straight up.
 - 2026-12-10 — Pyro fist form: the 3rd punch now really does its front flip (a bug had switched the pose and its cooldown off) and lands with the fist on the ground.
