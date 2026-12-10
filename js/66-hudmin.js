@@ -44,7 +44,7 @@ function hmBaPic(P,me){const id=P.id==='frost'&&me.fr&&me.fr[0]===1?'frostbolt':
   const s=HM_BA[id];
   return s?`<svg class="wp" viewBox="0 0 140 56" width="140" height="56">${s}</svg>`:`<div class="ic">${icoHTML('b_'+P.id,'#fff',30)}</div>`;}
 // flipbook textures: name -> [cols, rows]
-const HMB_TX={hud_fire_comet:[4,4],hud_storm_bolt:[4,4],fire_toon_ball:[4,4],fire_red_wisp:[4,4],fire_toon_fleck:[4,4],electric_arc:[4,4],storm_mark_bits:[2,1],water_toon_ball:[1,1],water_magic_circle:[1,1],water_beam_burst:[4,1],water_splash_flakes:[1,1],soft_glow:[1,1]};
+const HMB_TX={hud_fire_v1:[4,4],hud_fire_a:[4,4],hud_fire_b:[4,4],hud_storm_bolt:[4,4],fire_toon_ball:[4,4],fire_red_wisp:[4,4],fire_toon_fleck:[4,4],electric_arc:[4,4],storm_mark_bits:[2,1],water_toon_ball:[1,1],water_magic_circle:[1,1],water_beam_burst:[4,1],water_splash_flakes:[1,1],soft_glow:[1,1]};
 const HMB={tx:{},parts:[],cv:null,id:'',t0:0,last:0,img:null,tint:{}};
 if(window.WD)WD.HMB=HMB;   // probes: WD.HMB.hold = freeze the spell ball at u (0.457 = mid-panel) for a still shot
 function hmbTex(n){let t=HMB.tx[n];if(!t){const im=new Image();im.src=n==='crystal'?'assets/hud/ba/crystal.png':'assets/fx/tex/'+n+'.png';t=HMB.tx[n]={im,cr:HMB_TX[n]||[1,1]};}return t.im.complete&&t.im.naturalWidth?t:null;}
@@ -69,7 +69,7 @@ function hmBaAnim(me,P){
     // (flecks behind the comet removed: looked like dirt in grey)
     for(const q of HMB.parts){q.l+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const k=q.l/q.L;if(k<1)hmbDraw(g,q.n,k*16,q.x,q.y,q.s,q.s,q.r,1-k);}
     HMB.parts=HMB.parts.filter(q=>q.l<q.L);
-    if(u<1){const W=124,H=46;hmbDraw(g,'hud_fire_comet',t*20,x-W*0.133+W/2,y,W,H,0,1);}return;}
+    if(u<1){const W=124,H=46;hmbDraw(g,HMB.fire||'hud_fire_v1',t*20,x-W*0.133+W/2,y,W,H,0,1);}return;}
   if(id==='storm'){const per=1.2,u=HMB.hold??(t%per)/0.8,x=150-175*Math.min(1,u),y=28,on=u<1,f=Math.floor(t*14);   // few, big, harsh bolts (hud_storm_bolt)
     if(on){   // flat one-colour 2D (user): 1 big bolt trailing + 2 small ones, little bolts shocking around the orb
       hmbDraw(g,'hud_storm_bolt',f,x+36,y,66,30,0,1);   // sizes keep the tails inside the 140 px panel when the orb is mid-way
@@ -85,10 +85,10 @@ function hmBaAnim(me,P){
         g.fillStyle='#f2fdff';g.fillRect(x1,cy-0.45,x0-x1,0.9);
         if(cut<=0)hmbDraw(g,'water_beam_burst',t*20,cx-7,cy,14,10,0,0.85);}
       g.globalCompositeOperation='source-over';return;}
-    const per=1.0,DR=[[0,15],[20,41],[40,28]];for(let i=0;i<3;i++){const u=HMB.hold??(t%per)/0.42;if(u>1.4)continue;const x=150-175*u+DR[i][0],y=DR[i][1],len=30;   // big head, long sharp tail (user)   // 1 front+top, 2 bottom middle, 3 middle (user)
-      {const r=3.6,tl=x+len;g.beginPath();g.arc(x,y,r,Math.PI*0.5,Math.PI*1.5);g.lineTo(x+2,y-r);g.lineTo(tl,y);g.lineTo(x+2,y+r);g.closePath();   // crisp fast drop: round head, straight sides to a sharp point (user: not soft)
-        g.fillStyle='#5cc8ff';g.fill();g.lineWidth=0.8;g.strokeStyle='#1f86d6';g.stroke();
-        g.fillStyle='#e8f8ff';g.beginPath();g.moveTo(x-1.5,y-1.6);g.lineTo(x+len*0.55,y-0.5);g.lineTo(x+1,y-0.4);g.closePath();g.fill();}
+    const per=1.0,DR=[[0,15],[20,41],[40,28]];for(let i=0;i<3;i++){const u=HMB.hold??(t%per)/0.42;if(u>1.4)continue;const x=150-175*u+DR[i][0],y=DR[i][1],len=44;   // big head, long sharp tail (user: longer)   // 1 front+top, 2 bottom middle, 3 middle (user)
+      {const r=3.6,tl=x+len,P=gg=>{gg.beginPath();gg.arc(x,y,r,Math.PI*0.5,Math.PI*1.5);gg.lineTo(x+2,y-r);gg.lineTo(tl,y);gg.lineTo(x+2,y+r);gg.closePath();};   // crisp fast drop (user): round head, straight sides to a sharp point
+        hmbWaterFill(g,P,t*300+i*40,1);P(g);g.lineWidth=0.8;g.strokeStyle='#1f86d6';g.stroke();   // water texture inside, hard outline = still reads as water
+        g.fillStyle='rgba(240,252,255,.9)';g.beginPath();g.moveTo(x-1.5,y-1.6);g.lineTo(x+len*0.5,y-0.5);g.lineTo(x+1,y-0.4);g.closePath();g.fill();}
       g.globalCompositeOperation='lighter';g.globalAlpha=0.85;g.fillStyle='#ffffff';g.beginPath();g.ellipse(x-0.8,y-1.4,1.6,0.9,0,0,6.283);g.fill();g.globalAlpha=1;g.globalCompositeOperation='source-over';}
     return;}
   if(id==='light'){const n=Math.max(0,Math.min(3,me.lt?me.lt[0]|0:0)),L=n===3?[[70,15],[57,40],[83,40]]:n===2?[[54,28],[86,28]]:[[70,28]],h=n===3?24:n===2?36:40;

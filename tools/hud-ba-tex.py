@@ -131,7 +131,7 @@ def ribbon_w(pts, ws):
     return left + right[::-1]
 
 
-def fireball():
+def fireball(mode='v1', name='hud_fire_comet'):
     """User ref 2026-12-10 'classic fireball': round head with a bright rim + hot core, tail = many thin flowing flame strands
     and one twisting ribbon, a few embers. Flies LEFT (head left)."""
     W, H = FW * SS, FH * SS
@@ -169,10 +169,37 @@ def fireball():
                     tip = (bx + Lg, by + sg * w * 0.75 * th)
                     pts = bez(a0, (bx + Lg * 0.35, by + sg * w * 0.65 * th), tip) + bez(tip, (bx + Lg * 0.55, by + sg * w * 0.1), a2)[1:]
                     d.polygon(pts, fill=col)
-        flame(180 * SS, R * 1.0, (225, 50, 40, 235), 4, 0.0, 1.0)
-        flame(145 * SS, R * 0.75, (255, 110, 30, 245), 4, 0.13, 0.8)
-        flame(100 * SS, R * 0.45, (255, 195, 80, 250), 3, 0.27, 0.6)
-        for k, S in enumerate(ST):
+        if mode == 'v1':
+            flame(180 * SS, R * 1.0, (225, 50, 40, 235), 4, 0.0, 1.0)
+            flame(145 * SS, R * 0.75, (255, 110, 30, 245), 4, 0.13, 0.8)
+            flame(100 * SS, R * 0.45, (255, 195, 80, 250), 3, 0.27, 0.6)
+        elif mode == 'b':   # v1 + much more fire on the tail: longer layers, more + bigger tongues, loose flame bits flying off the end
+            flame(210 * SS, R * 1.05, (225, 50, 40, 235), 6, 0.0, 1.35)
+            flame(170 * SS, R * 0.8, (255, 110, 30, 245), 6, 0.08, 1.15)
+            flame(125 * SS, R * 0.5, (255, 195, 80, 250), 5, 0.21, 0.9)
+            for e in range(6):   # detached flame tongues
+                u = ((f / N) * 1.5 + e / 6) % 1; ex = hx + (110 + 120 * u) * SS; ey = cy + ((e % 3) - 1) * 9 * SS + 4 * SS * math.sin(ph + e)
+                L = (28 - 12 * u) * SS; hh = (6 - 3 * u) * SS; col = [(255, 140, 40), (255, 90, 40), (255, 205, 90)][e % 3]
+                d.polygon(bez((ex, ey - hh), (ex + L * 0.4, ey - hh * 1.2), (ex + L, ey + hh * 0.3)) + bez((ex + L, ey + hh * 0.3), (ex + L * 0.3, ey + hh), (ex, ey + hh * 0.6))[1:], fill=col + (int(240 * (1 - u)),))
+        elif mode == 'a':   # closer to the painted ref: long soft gradient flame strands (yellow at the ball -> orange -> red -> magenta), twisting
+            GR = [(0, (255, 240, 160)), (0.25, (255, 176, 48)), (0.55, (255, 80, 32)), (0.85, (192, 32, 96)), (1, (150, 20, 90))]
+            def gcol(t):
+                for (a0, c0), (a1, c1) in zip(GR, GR[1:]):
+                    if t <= a1:
+                        k = (t - a0) / (a1 - a0); return tuple(int(c0[j] + (c1[j] - c0[j]) * k) for j in range(3))
+                return GR[-1][1]
+            for k in range(11):
+                r2 = random.Random(100 + k); L = r2.uniform(130, 215) * SS; amp = r2.uniform(6, 15) * SS; fq = r2.uniform(0.7, 1.5); p0 = r2.uniform(0, 6.28)
+                y0 = (k - 5) / 5 * R * 0.95; w0 = r2.uniform(2.2, 5) * SS; pts, ws = [], []
+                for i in range(40):
+                    t = i / 39; x = hx - R * 0.3 * (1 - abs(k - 5) / 5) * (1 - t) + t * L
+                    pts.append((x, cy + y0 * (1 - t) ** 1.4 + amp * math.sin(2 * math.pi * fq * t - ph * (1 + k % 2) + p0) * t ** 0.9))
+                    ws.append(max(0.3, w0 * (1 - t) ** 0.8 * min(1, t * 4 + 0.6)))
+                for i in range(39):
+                    q = ribbon_w(pts[i:i + 2], ws[i:i + 2]); t = i / 39
+                    d.polygon(q, fill=gcol(t) + (int(235 * (1 - t) ** 0.6),))
+            lay = Image.alpha_composite(lay.filter(ImageFilter.GaussianBlur(2 * SS)), lay); d = ImageDraw.Draw(lay)   # soft glow under crisp strands (painted look)
+        for k, S in enumerate(ST if mode != 'a' else []):
             pts, ws = [], []
             for i in range(36):
                 t = i / 35; x = hx + S['x0'] * (1 - t) ** 2 + t * S['L']
@@ -200,9 +227,9 @@ def fireball():
         h = ImageDraw.Draw(hd); h.ellipse((hx - R, cy - R, hx + R, cy + R), outline=(255, 246, 200, 255), width=int(2.6 * SS))   # bright rim
         im.alpha_composite(hd)
         sheet.alpha_composite(im.resize((FW, FH), Image.LANCZOS), ((f % COLS) * FW, (f // COLS) * FH))
-    sheet.save(os.path.join(ROOT, 'hud_fire_comet.png'))
-    meta('hud_fire_comet', 'HUD ช่อง BA Pyro: ลูกไฟกลม ขอบสว่าง แกนร้อน หางเป็นเส้นไฟเรียวหลายเส้นพลิ้ว + ริบบิ้นบิด + ประกายไฟ (ตามรูปอ้างอิงผู้ใช้ "classic fireball") บินไปซ้าย • 4×4 วน', 20)
+    sheet.save(os.path.join(ROOT, name + '.png'))
+    meta(name, 'HUD ช่อง BA Pyro (' + mode + '): ลูกไฟกลม ขอบสว่าง แกนร้อน หางเป็นเส้นไฟเรียวหลายเส้นพลิ้ว + ริบบิ้นบิด + ประกายไฟ (ตามรูปอ้างอิงผู้ใช้ "classic fireball") บินไปซ้าย • 4×4 วน', 20)
 
 
 if __name__ == '__main__':
-    fireball(); bolts(); print('ok')   # comet() = older toon version, kept for reference
+    fireball('v1', 'hud_fire_v1'); fireball('a', 'hud_fire_a'); fireball('b', 'hud_fire_b'); bolts(); print('ok')   # comet() = older toon version, kept for reference
