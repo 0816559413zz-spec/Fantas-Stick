@@ -80,9 +80,9 @@ function hmBaAnim(me,P){
   if(id==='water'){const buff=me.wt&&me.wt[2]===1;g.globalCompositeOperation='source-over';
     if(buff){const per=1.1,u=HMB.holdB??t%per,cx=124,cy=28,L=Math.min(1,u/0.14),cut=u<0.4?0:Math.min(1,(u-0.4)/0.3),x0=cx-6-cut*120,x1=cx-6-L*130;
       g.save();g.globalAlpha=0.9;g.translate(cx,cy);g.scale(0.32,1);g.rotate(t*1.5);const mc=hmbTex('water_magic_circle');if(mc)g.drawImage(mc.im,-24,-24,48,48);g.restore();   // circle seen side-on
-      if(x1<x0){const h0=1.9,h1=1.9;   // thin beam, same thickness all along (user 2026-12-10)
-        g.save();g.shadowColor='#4fc3ff';g.shadowBlur=6;hmbWaterFill(g,gg=>{gg.beginPath();gg.moveTo(x0,cy-h0);gg.lineTo(x1+2,cy-h1);gg.lineTo(x1,cy);gg.lineTo(x1+2,cy+h1);gg.lineTo(x0,cy+h0);gg.closePath();},t*320,1);g.restore();
-        g.globalCompositeOperation='lighter';g.globalAlpha=0.95;g.fillStyle='#f2fdff';g.fillRect(x1+2,cy-0.6,x0-x1-2,1.2);g.globalAlpha=1;
+      if(x1<x0){   // clean straight slender line, same thickness all along (user 2026-12-10): blue body + white core, no texture stripes
+        g.save();g.shadowColor='#4fc3ff';g.shadowBlur=5;g.fillStyle='#38b6ff';g.fillRect(x1,cy-1.1,x0-x1,2.2);g.restore();
+        g.fillStyle='#f2fdff';g.fillRect(x1,cy-0.45,x0-x1,0.9);
         if(cut<=0)hmbDraw(g,'water_beam_burst',t*20,cx-7,cy,14,10,0,0.85);}
       g.globalCompositeOperation='source-over';return;}
     const per=1.0,DR=[[0,15],[20,41],[40,28]];for(let i=0;i<3;i++){const u=HMB.hold??(t%per)/0.42;if(u>1.4)continue;const x=150-175*u+DR[i][0],y=DR[i][1],len=46;   // 1 front+top, 2 bottom middle, 3 middle (user)
