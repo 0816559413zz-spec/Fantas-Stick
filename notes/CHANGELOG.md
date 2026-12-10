@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — HUD: Storm BA picture has 1 big + 2 small trailing bolts and little bolts shocking the orb.
 - 2026-12-10 (test branch) — HUD: Storm BA picture is flat 2D, one big bolt with pointed ends.
 - 2026-12-10 (test branch) — HUD: water drops spaced wider, Storm bolts run longer before each bend.
 - 2026-12-10 (test branch) — HUD: BA panel round 2 (Pyro toon comet, bigger harsher Storm bolts, Water drop layout, thinner Moonwater beam).

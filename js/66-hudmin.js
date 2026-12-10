@@ -46,6 +46,7 @@ function hmBaPic(P,me){const id=P.id==='frost'&&me.fr&&me.fr[0]===1?'frostbolt':
 // flipbook textures: name -> [cols, rows]
 const HMB_TX={hud_fire_comet:[4,4],hud_storm_bolt:[4,4],fire_toon_ball:[4,4],fire_red_wisp:[4,4],fire_toon_fleck:[4,4],electric_arc:[4,4],storm_mark_bits:[2,1],water_toon_ball:[1,1],water_magic_circle:[1,1],water_beam_burst:[4,1],water_splash_flakes:[1,1],soft_glow:[1,1]};
 const HMB={tx:{},parts:[],cv:null,id:'',t0:0,last:0,img:null,tint:{}};
+if(window.WD)WD.HMB=HMB;   // probes: WD.HMB.hold = freeze the spell ball at u (0.457 = mid-panel) for a still shot
 function hmbTex(n){let t=HMB.tx[n];if(!t){const im=new Image();im.src=n==='crystal'?'assets/hud/ba/crystal.png':'assets/fx/tex/'+n+'.png';t=HMB.tx[n]={im,cr:HMB_TX[n]||[1,1]};}return t.im.complete&&t.im.naturalWidth?t:null;}
 // draw frame f of a flipbook centred at x,y (w,h), rotated r
 function hmbDraw(g,n,f,x,y,w,h,r,a){const t=hmbTex(n);if(!t)return;const [c,rw]=t.cr,fw=t.im.naturalWidth/c,fh=t.im.naturalHeight/rw,k=((f|0)%(c*rw)+c*rw)%(c*rw);
@@ -69,10 +70,12 @@ function hmBaAnim(me,P){
     for(const q of HMB.parts){q.l+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const k=q.l/q.L;if(k<1)hmbDraw(g,q.n,k*16,q.x,q.y,q.s,q.s,q.r,1-k);}
     HMB.parts=HMB.parts.filter(q=>q.l<q.L);
     if(u<1){const W=124,H=46;hmbDraw(g,'hud_fire_comet',t*20,x-W*0.21+W/2,y,W,H,0,1);}return;}
-  if(id==='storm'){const per=1.2,u=(t%per)/0.8,x=150-175*Math.min(1,u),y=28,on=u<1,f=Math.floor(t*14);   // few, big, harsh bolts (hud_storm_bolt)
-    if(on){   // flat one-colour 2D (user): one big bolt trailing from the orb, flat disc orb, no glow
-      hmbDraw(g,'hud_storm_bolt',f,x+52,y,104,40,0,1);
-      g.fillStyle='rgb(150,215,255)';g.beginPath();g.arc(x,y,8,0,6.283);g.fill();}
+  if(id==='storm'){const per=1.2,u=HMB.hold??(t%per)/0.8,x=150-175*Math.min(1,u),y=28,on=u<1,f=Math.floor(t*14);   // few, big, harsh bolts (hud_storm_bolt)
+    if(on){   // flat one-colour 2D (user): 1 big bolt trailing + 2 small ones, little bolts shocking around the orb
+      hmbDraw(g,'hud_storm_bolt',f,x+36,y,66,30,0,1);   // sizes keep the tails inside the 140 px panel when the orb is mid-way
+      hmbDraw(g,'hud_storm_bolt',f+5,x+28,y-10,46,14,-0.15,1);hmbDraw(g,'hud_storm_bolt',f+9,x+30,y+10,50,14,0.15,1);
+      g.fillStyle='rgb(150,215,255)';g.beginPath();g.arc(x,y,8,0,6.283);g.fill();
+      for(let i=0;i<3;i++){const a=((f+i*5)*2.39+i*2.1)%6.283;hmbDraw(g,'hud_storm_bolt',f+i*3+2,x+Math.cos(a)*9,y+Math.sin(a)*9,22,8,a,1);}}
     return;}
   if(id==='water'){const buff=me.wt&&me.wt[2]===1;g.globalCompositeOperation='source-over';
     if(buff){const per=1.1,u=t%per,cx=124,cy=28,L=Math.min(1,u/0.14),cut=u<0.4?0:Math.min(1,(u-0.4)/0.3),x0=cx-6-cut*120,x1=cx-6-L*130;

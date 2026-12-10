@@ -924,8 +924,8 @@ H4PF:234 h4PfMode:235 h4PfAvatar:237 h4Portrait:239 h4PfRead:251 h4MapBox:258
 ## js/66-hudlay.js (35) — HUD layout (HUD Editor, user 2026-11-24)
 HUDL_DEF:5 HUDL:11 HL0:12 hlGet:13 hudHs:14 hlSet:16 hlJson:20 hlApplyDom:22 hlBegin:26 hlEnd:28 hlBox:30 HL_DEMO_FEED:31
 
-## js/66-hudmin.js (210) — Minimal HUD = the only in-game HUD (user 2026-11-25, redesign 2026-12…
-HM:8 hudMin:9 hmSet:10 hmHs:11 hmMapBox:13 HM_GLYPH:15 hmGlyph:25 HM_BA:27 HM_BAIMG:40 HM_BACV:40 hmBaPic:41 HMB_TX:47 HMB:48 hmbTex:49 hmbDraw:51 hmbTint:54 hmbGlow:56 hmbPart:57 hmbWaterFill:59 hmBaAnim:62 HM_RC_IC:95 hmRecast:100 hmBuild:113 hmPortrait:141 hmTopBar:149 hmTopOn:170 hudMinDraw:171 hudMinFrame:209
+## js/66-hudmin.js (213) — Minimal HUD = the only in-game HUD (user 2026-11-25, redesign 2026-12…
+HM:8 hudMin:9 hmSet:10 hmHs:11 hmMapBox:13 HM_GLYPH:15 hmGlyph:25 HM_BA:27 HM_BAIMG:40 HM_BACV:40 hmBaPic:41 HMB_TX:47 HMB:48 hmbTex:50 hmbDraw:52 hmbTint:55 hmbGlow:57 hmbPart:58 hmbWaterFill:60 hmBaAnim:63 HM_RC_IC:98 hmRecast:103 hmBuild:116 hmPortrait:144 hmTopBar:152 hmTopOn:173 hudMinDraw:174 hudMinFrame:212
 
 ## js/67-backdrop.js (141) — 
 BACKDROP:8
@@ -1163,4 +1163,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 45322 lines)
+(141 files, 45325 lines)
