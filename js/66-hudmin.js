@@ -44,7 +44,7 @@ function hmBaPic(P,me){const id=P.id==='frost'&&me.fr&&me.fr[0]===1?'frostbolt':
   const s=HM_BA[id];
   return s?`<svg class="wp" viewBox="0 0 140 56" width="140" height="56">${s}</svg>`:`<div class="ic">${icoHTML('b_'+P.id,'#fff',30)}</div>`;}
 // flipbook textures: name -> [cols, rows]
-const HMB_TX={fire_toon_ball:[4,4],fire_red_wisp:[4,4],fire_toon_fleck:[4,4],electric_arc:[4,4],storm_mark_bits:[2,1],water_toon_ball:[1,1],water_magic_circle:[1,1],water_beam_burst:[4,1],water_splash_flakes:[1,1],soft_glow:[1,1]};
+const HMB_TX={hud_fire_comet:[4,4],hud_storm_bolt:[4,4],fire_toon_ball:[4,4],fire_red_wisp:[4,4],fire_toon_fleck:[4,4],electric_arc:[4,4],storm_mark_bits:[2,1],water_toon_ball:[1,1],water_magic_circle:[1,1],water_beam_burst:[4,1],water_splash_flakes:[1,1],soft_glow:[1,1]};
 const HMB={tx:{},parts:[],cv:null,id:'',t0:0,last:0,img:null,tint:{}};
 function hmbTex(n){let t=HMB.tx[n];if(!t){const im=new Image();im.src=n==='crystal'?'assets/hud/ba/crystal.png':'assets/fx/tex/'+n+'.png';t=HMB.tx[n]={im,cr:HMB_TX[n]||[1,1]};}return t.im.complete&&t.im.naturalWidth?t:null;}
 // draw frame f of a flipbook centred at x,y (w,h), rotated r
@@ -64,30 +64,26 @@ function hmBaAnim(me,P){
   if(!cv)return;const id=cv.dataset.c,now=performance.now()/1000;if(HMB.id!==id){HMB.id=id;HMB.t0=now;HMB.parts.length=0;}
   const dt=Math.min(0.05,now-(HMB.last||now));HMB.last=now;const t=now-HMB.t0,g=cv.getContext('2d');
   g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,140,56);
-  if(id==='pyro'||id==='storm'){const per=1.25,u=(t%per)/0.85,x=150-170*Math.min(1,u),y=28+Math.sin(t*9)*1.2,on=u<1;
-    if(id==='pyro'){
-      if(on)for(let i=0;i<4;i++)hmbPart({n:i%2?'fire_toon_fleck':'fire_red_wisp',x:x+6+Math.random()*8,y:y+(Math.random()-0.5)*12,vx:30+Math.random()*90,vy:-8-Math.random()*22,l:0,L:0.3+Math.random()*0.25,s:i%2?10:20,r:Math.random()*6.28});
-      g.globalCompositeOperation='lighter';
-      for(const q of HMB.parts){q.l+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const k=q.l/q.L;if(k>=1)continue;hmbDraw(g,q.n,k*16,q.x,q.y,q.s*(1-0.4*k),q.s*(1.3-0.5*k),q.n==='fire_red_wisp'?1.57:q.r,1-k*k);}
-      if(on){hmbGlow(g,'#ff7a1a',x,y,54,0.75);hmbDraw(g,'fire_toon_ball',t*24,x,y,36,36,t*3,1);}
-    }else{
-      if(on&&Math.random()<0.6)hmbPart({n:'storm_mark_bits',x:x+8+Math.random()*10,y:y+(Math.random()-0.5)*14,vx:30+Math.random()*40,vy:(Math.random()-0.5)*20,l:0,L:0.22,s:11,r:Math.random()*6.28,f:Math.random()*2});
-      g.globalCompositeOperation='lighter';
-      for(const q of HMB.parts){q.l+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const k=q.l/q.L;if(k>=1)continue;hmbDraw(g,q.n,q.f,q.x,q.y,q.s,q.s,q.r,1-k);}
-      if(on){const f=Math.floor(t*24);   // jagged arcs trail behind and keep shocking the orb
-        for(let i=0;i<3;i++)hmbDraw(g,'electric_arc',f+i*5,x+22+i*16,y+(i-1)*2,40,14+i*2,(Math.random()-0.5)*0.15,0.9-i*0.25);
-        hmbGlow(g,'#5fb8ff',x,y,44,0.8);hmbGlow(g,'#e8f6ff',x,y,20,1);
-        for(let i=0;i<2;i++)hmbDraw(g,'electric_arc',f+i*7,x,y,30,30,Math.floor(t*14+i*3)*1.3,0.95);}
-    }
-    HMB.parts=HMB.parts.filter(q=>q.l<q.L);g.globalCompositeOperation='source-over';return;}
+  if(id==='pyro'){const per=1.3,u=(t%per)/1.0,x=160-280*Math.min(1,u),y=28+Math.sin(t*7)*1;   // toon comet (hud_fire_comet, user ref 2026-12-10), head leads left
+    if(u<1&&Math.random()<0.5)hmbPart({n:'fire_toon_fleck',x:x+20+Math.random()*50,y:y+(Math.random()-0.5)*14,vx:20+Math.random()*30,vy:-10-Math.random()*15,l:0,L:0.3,s:7,r:Math.random()*6.28});
+    for(const q of HMB.parts){q.l+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const k=q.l/q.L;if(k<1)hmbDraw(g,q.n,k*16,q.x,q.y,q.s,q.s,q.r,1-k);}
+    HMB.parts=HMB.parts.filter(q=>q.l<q.L);
+    if(u<1){const W=124,H=46;hmbDraw(g,'hud_fire_comet',t*20,x-W*0.21+W/2,y,W,H,0,1);}return;}
+  if(id==='storm'){const per=1.2,u=(t%per)/0.8,x=150-175*Math.min(1,u),y=28,on=u<1,f=Math.floor(t*14);   // few, big, harsh bolts (hud_storm_bolt)
+    if(on){g.globalCompositeOperation='lighter';
+      hmbDraw(g,'hud_storm_bolt',f,x+44,y,78,30,0,0.95);                                   // trail shocking in from the right
+      hmbDraw(g,'hud_storm_bolt',f+5,x+4,y,40,20,((f*2.39)%6.28),0.9);                      // one bolt cracking across the orb
+      hmbGlow(g,'#4aa8ff',x,y,46,0.85);hmbGlow(g,'#ffffff',x,y,18,1);g.globalCompositeOperation='source-over';}
+    return;}
   if(id==='water'){const buff=me.wt&&me.wt[2]===1;g.globalCompositeOperation='source-over';
     if(buff){const per=1.1,u=t%per,cx=124,cy=28,L=Math.min(1,u/0.14),cut=u<0.4?0:Math.min(1,(u-0.4)/0.3),x0=cx-6-cut*120,x1=cx-6-L*130;
       g.save();g.globalAlpha=0.9;g.translate(cx,cy);g.scale(0.32,1);g.rotate(t*1.5);const mc=hmbTex('water_magic_circle');if(mc)g.drawImage(mc.im,-24,-24,48,48);g.restore();   // circle seen side-on
-      if(x1<x0){const hh=5.5*(1-0.6*cut);hmbWaterFill(g,gg=>{gg.beginPath();gg.moveTo(x0,cy-hh);gg.lineTo(x1+4,cy-hh*0.8);gg.quadraticCurveTo(x1-3,cy,x1+4,cy+hh*0.8);gg.lineTo(x0,cy+hh);gg.closePath();},t*260,0.95);
-        g.globalCompositeOperation='lighter';g.globalAlpha=0.8;g.fillStyle='#eafaff';g.fillRect(x1+3,cy-0.9,x0-x1-3,1.8);g.globalAlpha=1;
-        if(cut<=0)hmbDraw(g,'water_beam_burst',t*20,cx-8,cy,22,18,0,0.9);}
+      if(x1<x0){const h0=2.6*(1-0.5*cut),h1=0.7;   // thin tapered beam: small but sharp (user)
+        g.save();g.shadowColor='#4fc3ff';g.shadowBlur=6;hmbWaterFill(g,gg=>{gg.beginPath();gg.moveTo(x0,cy-h0);gg.lineTo(x1+2,cy-h1);gg.lineTo(x1,cy);gg.lineTo(x1+2,cy+h1);gg.lineTo(x0,cy+h0);gg.closePath();},t*320,1);g.restore();
+        g.globalCompositeOperation='lighter';g.globalAlpha=0.95;g.fillStyle='#f2fdff';g.beginPath();g.moveTo(x0,cy-0.7);g.lineTo(x1+1,cy);g.lineTo(x0,cy+0.7);g.closePath();g.fill();g.globalAlpha=1;
+        if(cut<=0)hmbDraw(g,'water_beam_burst',t*20,cx-7,cy,14,10,0,0.85);}
       g.globalCompositeOperation='source-over';return;}
-    const per=1.0;for(let i=0;i<3;i++){const u=((t-i*0.08)%per)/0.42;if(u<0||u>1.25)continue;const x=150-175*u,y=18+i*10-((i===1)?0:0),len=46;
+    const per=1.0,DR=[[0,19],[10,37],[20,28]];for(let i=0;i<3;i++){const u=(t%per)/0.42;if(u>1.4)continue;const x=150-175*u+DR[i][0],y=DR[i][1],len=46;   // 1 front+top, 2 bottom middle, 3 middle (user)
       hmbWaterFill(g,gg=>{gg.beginPath();gg.moveTo(x-5,y);gg.quadraticCurveTo(x-4,y-4.2,x+1,y-3.6);gg.lineTo(x+len,y-0.4);gg.lineTo(x+len,y+0.4);gg.lineTo(x+1,y+3.6);gg.quadraticCurveTo(x-4,y+4.2,x-5,y);gg.closePath();},t*300+i*40,0.95);
       g.globalCompositeOperation='lighter';g.globalAlpha=0.85;g.fillStyle='#ffffff';g.beginPath();g.ellipse(x-1,y-1.2,2,1,0,0,6.283);g.fill();g.globalAlpha=1;g.globalCompositeOperation='source-over';}
     return;}

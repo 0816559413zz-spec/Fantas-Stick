@@ -7684,6 +7684,14 @@
    "cols": 4,
    "rows": 4
   },
+  "hud_fire_comet": {
+   "v": "cc239e69",
+   "desc": "HUD ช่อง BA Pyro: ลูกไฟดาวหางการ์ตูน หัวรีขาวร้อน แถบไฟแดง/ส้ม/ชมพู หางม้วนไหลไปทางขวา (บินไปซ้าย) • 4×4 วน",
+   "gen": "image",
+   "kind": "loop",
+   "cols": 4,
+   "rows": 4
+  },
   "hud_heat_flame_fire": {
    "v": "9b46be95",
    "desc": "HUD แถบ Heat: เปลวไฟบนแถบ (fire)",
@@ -7707,6 +7715,14 @@
    "kind": "loop",
    "cols": 1,
    "rows": 1
+  },
+  "hud_storm_bolt": {
+   "v": "2023d2bf",
+   "desc": "HUD ช่อง BA Storm: สายฟ้าเส้นหนา หักเป็นมุมแหลมดุดัน ขอบฟ้า แกนขาว มีกิ่ง 1-2 • 16 แบบสุ่ม (ใช้สลับเฟรม)",
+   "gen": "image",
+   "kind": "loop",
+   "cols": 4,
+   "rows": 4
   },
   "light_crown": {
    "v": "9cae6402",

@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — HUD: BA panel round 2 (Pyro toon comet, bigger harsher Storm bolts, Water drop layout, thinner Moonwater beam).
 - 2026-12-10 (test branch) — HUD: new BA weapon pictures (real weapon models in grey; Pyro/Storm/Water/Radiance animated with real VFX).
 - 2026-12-10 (test branch) — Earth Boulder Shove: much harder throw — big twist-away wind-up with a short tense hold, then a very fast full-body push with a step forward and a stronger launch kick. Still being tuned (the body leans too far forward after the throw).
 - 2026-12-10 (test branch) — Nature Timber Lance no longer stutters (leaf particles drawn in batches, shaders prepared before the first cast).
