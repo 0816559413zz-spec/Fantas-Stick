@@ -134,7 +134,7 @@ function drawHUD(v,me,P){
   else if(v.mode==='siege')top=sgTop(v);
   else if(v.mode==='imp'){const r=ROLE?(ROLE.role==='imp'?'🐍 คุณคือ'+ROLE.title:'⚡ คุณคือนักเรียน'):'';top=`${r}   •   ภารกิจ ${M.td||0}/${M.tt||0}`;}
   else top=`${TEAMN[0]} ${v.ts[0]}   —   ${v.ts[1]} ${TEAMN[1]}   •   ⏱ ${fmtTime(v.tm)}`;
-  if(hlBegin('top',SW/2,12)){   // HUD Editor block (js/66-hudlay)
+  if(!hmTopOn(v)&&hlBegin('top',SW/2,12)){   // HUD Editor block (js/66-hudlay) • team modes: Valorant-style bar in js/66-hudmin instead
     cx.font='600 16px Kanit,sans-serif';
     let label=HUDF.topWidth;
     if(!label||label.text!==top||label.rev!==HUDF.fontRev)label=HUDF.topWidth={text:top,rev:HUDF.fontRev,width:cx.measureText(top).width+56};
@@ -202,7 +202,7 @@ function drawHUD(v,me,P){
   if(me&&me.fl&&!showBoard)big(`🧹 บินอยู่ (สูง ${me.z.toFixed(0)} ม.)  •  W เร่ง  •  เมาส์ เลี้ยว/เงยขึ้น-ก้มลง  •  คลิก ยิงลำแสง${broomHud(me)}  •  B ลง`,SH-150,15,'#ffe9a8');
   if(me&&me.rt)big('🕸️ ติดใยแมงมุม! ขยับไม่ได้ชั่วคราว',SH*0.62,20,'#e8e8f0');
   let _pt=PROF.on?performance.now():0;if(me)drawBottom(me,v);if(_pt){pf('hud.bottom',_pt);_pt=performance.now();}   // WD.PROF sub-sections
-  if(me&&!showBoard&&SET.mini&&(hudMin()||!h4PfMode(v))){const L=hudMin()?{o:1}:hlGet('left');if(!L.hide){cx.save();cx.globalAlpha=L.o;drawMinimap(v,me,P);cx.restore();}}   // FFA/TDM = รูปตัวละครแทน (js/66) • follows HUD Editor 'left' block
+  if(me&&!showBoard&&SET.mini&&!h4PfMode(v)){const L=hudMin()?{o:1}:hlGet('left');if(!L.hide){cx.save();cx.globalAlpha=L.o;drawMinimap(v,me,P);cx.restore();}}   // FFA/TDM = รูปตัวละครแทน (js/66) • follows HUD Editor 'left' block
   if(_pt)pf('hud.mini',_pt);
   if(showBoard)drawBoard(v,P);
 }

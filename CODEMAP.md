@@ -66,7 +66,7 @@ PYV:3 pyroBigBoom:11 pyroBall:17
 §18 Pyro two forms (user 2026-12-09 round 2, notes/pyro-tdm.md "Two forms…
 SPKA:27 sparkPick:28 sparkHome:42 pyroSpark:46 pyroTdmReset:47 pyroBasic:48 PHEAT:68 PHEAT_ON:69 pyroHeatLv:70 pyroHeatGain:71 pyroHeatTick:72 pyroHeatDmg:73 pyroHeatSpd:74 pyroDash:77 pyroPathEnd:97 updateFirePaths:102 pyroKindlePunch:128 pyroAimAt:134 pyroKindleVolley:137 pyroKindleCurve:140 KINDLE:142 DRAGONF:144 dragonfallDiveT:153 dragonfallDive:154 dragonfallTick:155 dragonfallBoom:171 LANCE:180 pyroLance:182 pyroLanceGrp:194 pyroLanceTick:197 FISTF:217 pyroFistReset:227 pyroFistEnd:228 pyroFistTick:232 pyroFistBasic:242 pyroFistFoe:247 pyroFistPunch:248 pyroFistSlam:254 pyroFistDash:259 pyroFistDashTick:263 pyroFistDashHit:269 RINGE:281 BLAZEF:288 SNAP:290 COLOS:297 pyroNova:300 pyroSnap:305 colossusTick:318 updateERings:337
 
-## js/07-frost-spells.js (64) — สายน้ำแข็ง — ความเย็น: สะสม 3 ชั้น = แข็ง • ปิดจบด้วยหอกน้ำแข็ง (ยิ่งเย็นยิ่งแรง ถ้าแข็ง …
+## js/07-frost-spells.js (64) — 
 FROSTF:4 GREND:6 frostGlacier:11 FWALL:21 fwallTick:27 fwallH:30 fwallR:32 fwallPt:33 fwallLen:34 fwallBuild:35 PERMA:45 CRYO:48 FAURA:55 MIRROR:57 mirrorStart:60
 
 ## js/08-storm.js (346) — 
@@ -156,19 +156,19 @@ lightSkillsTick:256 LIGHT_FORM_BASE:281 LIGHT_FORM_SCALE:282 LIGHT_FORM_PIVOT:28
 ## js/09-nature-ba.js (184) — 
 NATURE_BA_TEST:2 NATURE_WHIP:3 natureWhipEnabled:4 NAT_SLAM:8 NAT_LINE:8 natureEmpNear:9 natureEmpHit:10 natureWhipHit:19 natAimPitch:43 natureWhipBasic:44 NATURE_READY_YAW:68 NW_RINGS:69 NW_SIDES:69 nwCounterTurn:70 nwAimTurn:70 nwArmAim:70 nwRootAim:71 nwUp:71 nwPhase:72 nwEase:73 nwSwingAngle:74 nwRightRelease:80 natureWhipPose:83 natureWhipVisualMake:122 nwWandTipWorld:144 natureWhipWand:145 natureWhipView:165
 
-## js/09-nature-kit.js (165) — 
-NK_ON:11 NK:12 NK_R:25 NK_R1:25 nkOn:26 nkHpFix:27 nkTR:29 nkStart:31 nkShoot:32
-§55 Mark: full draw / Verdant Draw only
-nkMark:56
-§64 basic attack + draw
-nkBasic:65
-§80 per tick (js/11 hasPath NATUREP)
-nkTick:81 nkReset:92 nkMove:93
-§94 skills
-NK_VD:96 NK_TRS:100 NK_LVS:104 nkVeilBreak:107 nkLvPass:111 nkVeiled:116 NK_TLS:118 nkTreePos:122 nkTLTick:123 nkTLGo:128 nkTreesTick:137 nkTreeBoom:149
-§154 basic attack hookup
-§158 snapshot p.nk = [draw 0..100 (+1000 = Thornrush draw), Verdant s×10, …
-nkSnap:159 nkAimPitch:162
+## js/09-nature-kit.js (177) — 
+NK_ON:11 NK:12 NK_R:29 NK_R1:29 nkOn:30 nkHpFix:31 nkTR:33 nkDrawT:34 nkStart:36 nkStage:37 nkShoot:38
+§66 Mark: full draw / Verdant Draw only
+nkMark:67
+§75 basic attack + draw
+nkBasic:76
+§92 per tick (js/11 hasPath NATUREP)
+nkTick:93 nkReset:104 nkMove:105
+§106 skills
+NK_VD:108 NK_TRS:112 NK_LVS:116 nkVeilBreak:119 nkLvPass:123 nkVeiled:128 NK_TLS:130 nkTreePos:134 nkTLTick:135 nkTLGo:140 nkTreesTick:149 nkTreeBoom:161
+§166 basic attack hookup
+§170 snapshot p.nk = [draw 0..100 (+1000 = Thornrush draw), Verdant s×10, …
+nkSnap:171 nkAimPitch:174
 
 ## js/09-nature.js (486) — 
 NATUREP:2 NAT:3 natureDist:5 natureItems:6 natureLive:7 naturePlants:8 natureY:9 natureHead:10 natureTreeReady:11 natureEmit:12 natureWallLocal:15 natureWallContains:21 natureWallPush:28 natureBurnWall:36 natureWallDamage:43 natureWallTick:48 natureTrace:57 natureSight:75 natureGround:76 natureAimPoint:82 naturePlace:89 naturePlant:97 natureCastPlant:107 natureLotusToggle:123 natureMovePlants:131 natureAimSpot:142 natureAimStart:143 natureAimDone:144 natureAimTick:148 natureWallBuild:159 natureCastWall:160 NAT_WALLS:167 natureWallUse:168 natureWallCharges:169 naturePoison:176 natureStatus:181 natureSpore:193 natureSendSpore:200 NAT_SHIELD_HIT:210 natureShield:211 natureHookCandidates:225 NAT_DASH:230 natureDashCharge:231 natureHookPick:233 natureDash:249 natureHookMove:265 natureBall:300 natureBallTick:308 natureTree:327 natureTreeReach:332 natureGuardian:337 natureGuard:343 natureDamage:352 natureEnd:358 natureTurret:364 naturePeaSplash:397 NAT_TREE:404 natureTreeTick:405 natureUpdate:414 natureReset:448 natureSnapP:453 natureLotusCooldown:466 natureSnapW:471
@@ -259,7 +259,7 @@ windUltCast:505 windUltTick:508 windUltSweep:533 windFloatZ:541 windShieldPitch:
 §552 สกิล (ผู้ใช้ 2026-11-08: รีดีไซน์ทั้งชุด — id เดิมไว้ให้ชุดสกิล/tune/…
 W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 
-## js/10-net.js (211) — เครือข่าย (PeerJS / WebRTC)
+## js/10-net.js (211) — 
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
 ## js/11-host.js (588) — 
@@ -343,7 +343,7 @@ sgLootR:149 sgHasLoot:150 sgLootGo:151 sgLootEnd:159 sgItemsTick:164 sgEnd:176 s
 §207 team plan (user 2026-11-22: don't trickle in one by one)
 SGT:210 sgTeamPlan:211 sgBotMode:232 sgBreachAim:246 sgBotGoal:253 sgBotIn:272 sgBotLoot:281 sgUnstick:293 sgBotThink:306
 
-## js/16-voice.js (89) — 
+## js/16-voice.js (89) — ไมค์ (WebRTC audio แบบ mesh: ทุกคนโทรหากันตรงๆ)
 VOICE:4 rosterIds:5 toggleMic:6 voiceSync:20 teamOn:37 teamOf:38 applyVoiceGates:39 VAC:49 onIncomingCall:50 voiceLevels:62 speakingIds:70 updateVoiceUI:76
 
 ## js/17-input.js (66) — 
@@ -628,7 +628,7 @@ _wpM:108 fileWeapon:109
 §117 Ice circle (Permafrost): ริบบิ้นแสงวนเป็นก้นหอยบนพื้น + ผลึกลอยหมุนรอ…
 SWIRL_FS:118 ICIRC:122 iceCircle:123 updateIceCircles:134
 
-## js/44-vfx-kit.js (443) — 
+## js/44-vfx-kit.js (443) — ชุดเครื่องมือ VFX กลาง (ขั้น 2 ของแผนอัปเกรด VFX)
 §8 1) หางแสง
 TRMAX:11 TRPTS:11 TRAILS:11 _trL:12 trailLayer:13 trailNew:22 trailPoint:25 trailStop:28 _tv1:29 _tv2:29 _tv3:29 updateTrails:30
 §53 2) สูตรเอฟเฟกต์ = จานสี (ธาตุ) × แม่แบบ (ขนาด/ชนิด)
@@ -792,7 +792,7 @@ SPEC:141 specTarget:142 specCycle:152 drawSpecHint:157
 §165 ป้าย "กำลังต่อใหม่..." (ลูกข่ายหลุดจากโฮสต์ js/10 netLost)
 drawNetBanner:166
 
-## js/53-victory.js (165) — จบเกม (ผู้ใช้ 2026-10-22): VICTORY / DEFEAT แบบ Overwatch แต่เป็นเวทมนตร์ (สายฟ้า + ไฟ) +…
+## js/53-victory.js (165) — 
 VIC:6 VPAL:7 vicKind:17 vicStart:25 vicStop:31 vicSkip:32 vicBolt:36 vicLoop:42
 §108 จอสรุป: MVP + จุดเด่น (ใส่ใน showOver js/26)
 overMvp:117 overBar:127
@@ -808,23 +808,22 @@ POT3:81 potBottle:82 potMesh:91 syncPots:108 potFx:125
 §130 ภาพ: ป้ายตอนฆ่า / จอตอนตาย / อันดับ / มงกุฎค่าหัว
 FFAV:131 MULTI:132 MULTI_TH:132 STREAK:133 pName:134 ffaKf:135 kfSound:150 KINDN:151 drawFFA:152
 
-## js/55-podium.js (82) — โพเดียมธีมฮอกวอตส์ (ผู้ใช้ 2026-10-22 "podium but make it magician theme hogwart theme")
+## js/55-podium.js (82) — 
 POD:6 POD_X:7 POD_H:7 POD_C:7 podStart:8 podStop:29 podPose:37 renderPodium:49
 
-## js/56-progress.js (94) — เลเวล + สถิติ + ของปลดล็อค (ผู้ใช้ 2026-10-22: "more skin wand cloak unlock as lvl" → เลื…
-§7 var/function (ไม่ใช่ const): หน้าสร้างตัวละครอาจเปิดตอนโหลด (?nointro…
+## js/56-progress.js (94) — 
 LV_MAX:8 DEV_MAXLV:11 lvNeed:12 UNLOCKS:13 PROF_ITEMS:23 lvRewards:31 lvNextReward:32 PROG:33 progSave:34 lvOf:35 progLv:36 xpMax:37 wandKillNeed:39 lookLock:40 lookClampLocks:41 progXP:43 progAward:44 progBox:56 progOpen:64 progChip:76
 
 ## js/57-tutorial.js (44) — 
 TUTTIPS:7 tutOpen:12 tutTry:31
 
-## js/58-deathcam.js (60) — กล้องตอนตาย (ผู้ใช้ 2026-10-22): "when ded make cam focus on person who kill u at ur ded …
+## js/58-deathcam.js (60) — 
 DCAM_T1:10 DCAM_T2:10 DCAM_FADE:10 DCAM:11 dcamDie:12 _dcP:19 _dcL:19 dcamCam:20 drawDeathCam:47
 
-## js/59-podroom.js (151) — ห้องโถงใหญ่ฮอกวอตส์สำหรับโพเดียม (ผู้ใช้ 2026-10-22 "design me a new lobby for background…
+## js/59-podroom.js (151) — 
 PODS:9 PODR:11 podRoomBuild:12 podRoomTick:142
 
-## js/60-menu3d.js (397) — เมนูแรก = ลานดวลเวทใต้ดาว ที่ "เดินได้" (ผู้ใช้ 2026-10-22, รอบ 2: "redesign the menu by …
+## js/60-menu3d.js (397) — 
 MENUS:14 MN:17 MN_FOV:19 MN_R:19 _mv:20 _mcp:20 _mcl:20 mnCrest:21 mnTone:25 mnHit:30 mnBuild:32 MNPOP:223 mnToast:243
 §244 สั่งพ่อมด
 mnGo:245 mnWalkTo:248 mnUse:249 mnClose:254
@@ -911,7 +910,7 @@ BKICO:376 buffShow:380
 §399 จอมืดตอนเริ่มแมตช์ (ผู้ใช้ 2026-10-23: กระตุกตอนเริ่มแมตช์แรก)
 BRIEF_PIC:403 gameCover:404
 
-## js/66-hud4.js (257) — HUD รอบ 4 (ผู้ใช้ 2026-10-23, designs/hud-full-mock.html)
+## js/66-hud4.js (258) — HUD รอบ 4 (ผู้ใช้ 2026-10-23, designs/hud-full-mock.html)
 H4E:5 H4:15 h4God:16 h4Pal:17 hud4Col:19 h4Parts:21 h4AuBits:26 h4Key:41 h4Ico:42 h4Build:43 h4Set:73 hud4Draw:74 h4Heat:133 H4G:140 h4Guard:141 h4Ammo:150 h4Shield:154
 §159 ไพ่สกิล: นาฬิกาทราย / ท่าใช้ / สลับตำแหน่ง
 h4Glass:161 h4Bits:167 h4Re:171 h4Fx:172 h4CardUse:174 h4GlassOut:178 h4Place:182 h4OrdKey:185 h4OrdLoad:186 h4Swap:189 h4Pick:192 h4AltKey:194 h4CardWire:198
@@ -920,13 +919,13 @@ H4SH:211 h4UltCard:213 h4UltUse:218 hud4Frame:220 hud4Hide:221
 §222 ไพ่อัลติกลางจอ (ผู้ใช้ 2026-11-01)
 h4UltX:225
 §232 รูปตัวละครเรา (FFA / TDM แทนแผนที่ย่อ)
-H4PF:234 h4PfMode:235 h4PfAvatar:237 h4Portrait:239 h4PfRead:250 h4MapBox:257
+H4PF:234 h4PfMode:235 h4PfAvatar:237 h4Portrait:239 h4PfRead:251 h4MapBox:258
 
 ## js/66-hudlay.js (35) — HUD layout (HUD Editor, user 2026-11-24)
 HUDL_DEF:5 HUDL:11 HL0:12 hlGet:13 hudHs:14 hlSet:16 hlJson:20 hlApplyDom:22 hlBegin:26 hlEnd:28 hlBox:30 HL_DEMO_FEED:31
 
-## js/66-hudmin.js (74) — Minimal HUD (Settings > หน้าจอ > รูปแบบ HUD, user 2026-11-25)
-HM:6 hudMin:7 hmSet:8 hmHs:9 hmMapBox:11 hmBuild:12 hudMinDraw:35 hudMinFrame:73
+## js/66-hudmin.js (155) — Minimal HUD = the only in-game HUD (user 2026-11-25, redesign 2026-12…
+HM:8 hudMin:9 hmSet:10 hmHs:11 hmMapBox:13 HM_GLYPH:15 hmGlyph:25 HM_BA:27 hmBaPic:38 HM_RC_IC:41 hmRecast:46 hmBuild:59 hmPortrait:87 hmTopBar:95 hmTopOn:116 hudMinDraw:117 hudMinFrame:154
 
 ## js/67-backdrop.js (141) — 
 BACKDROP:8
@@ -979,7 +978,7 @@ _natFx:3 natFxClear:4 natFxMake:5 T:6 S:6 O:6 seed:7 ease:8 outQ:8 inQ:8 phase:8
 §91 อนุภาค
 Pool:92 leafGeo:100 LEAF:101 SPK:102 DIRT:103 PUFF:104 CHIP:105 POOLS:106 leafCols:107 leaves:108 sparks:109 dirt:110 puff:111 chips:112 TrailRibbon:114 WHIP_N:125 WHIP_L:125 WHIP_LAG:125 Whip:126 CLIPS:189 tick:190 clip:191 drop:192 natFx:195
 
-## js/68-nature-kit-view.js (693) — 
+## js/68-nature-kit-view.js (695) — 
 NKV:13 NK_TREE_MODEL:14 NK_TREE_H:14 NK_TREE_S:14 _nkV1:15 _nkV2:15 _nkV3:15 _nkQ:15 _nkE:15 nkW:16 nkSm:17 nkOut:17 nkBack:17
 §19 textures + leaf pool
 nkTex:20 NK_LEAF_CAP:33 _nkLE:33 _nkLQ:33 _nkLS:33 _nkLM:33 nkLeafIM:34 nkLeaf:37 nkLeafTick:41 nkFx:52 nkFxTick:53 nkAddMat:55 nkGlow:56 nkDispose:57 nkPlayerObj:58
@@ -994,7 +993,7 @@ NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 nat
 ## js/68-storm-bow.js (282) — 
 SB_FULL:2 _sbShard:3 sbShard:4 sbMat:5 sbJag:6 SB_TIP:8 _sbBlade:9 sbBlade:10 sbMake:11 SB_START:33 SB_ANCHOR:33 SB_POLE:33 stormBowView:34 _ikS:90 _ikE:90 _ikH:90 _ikT:90 _ikP:90 _ikD:90 _ikA:90 _ikQ:90 _ikQ2:90 sbAim:91 stormBowForearm:94 stormBowFx:106 sbStaffAxis:122 sbStaffMake:123 stormStaffView:140 stormStaffCast:152 stormStaffSwing:155 _sbWaveG:157 sbWaveGeo:158 SB_WAVE_F:159 stormWaveMake:169 stormWaveTick:173 SMK:181 SWAVE_BURSTS:182 WAVE_BURST_CYAN:183 stormWaveBurst:184 stormWaveBurstTick:209 _smkEye:239 _smkRot:239 SMK_ATLAS:244 smkCell:245 SMK_S:249 SMK_SLOT:249 smkSprite:250 stormMarkSet:251 stormMarkClear:260 stormMarkTick:264
 
-## js/68-storm-orb-view.js (617) — Storm — Orb kit, client view (host: js/09-storm-orb.js, design: designs/storm-orb-kit.md)
+## js/68-storm-orb-view.js (617) — 
 SO_C:10 SO_ALL:11 _soTex:12 _soShardG:12 _soRockG:12 _soRockM:12 _soDomeG:12 _soBeamG:12 _soOrbG:12 soEase:13 soEO:13 soEO3:13 soW:14 soGlowTex:15 soSprite:17 soAdd:18 soDrop:19 soFlash:20 soLight:21 soBoltP:23 soJag:25 soBranch:27 soGroundPath:31 soGroundBranches:33 _soQ:35 soNear:36 soBig:37
 §39 the orb (ref 1: deep blue ball, bright angular lightning on and out o…
 SO_ORB_FS:40 SO_ORB_VS:54 soOrbMake:55 soOrbShock:67 SO_AUO:76 soOrbAuraShock:77 soOrbBurstFx:82 SO_HELD:84 SO_AIMP:84 soLocal:85 soActLocal:87 stormOrbView:98 soPose:161 SO_RUN:190 _soRq:191 _soRx:191 _soRv:191 _soRb:191 soRunPose:192 SO_AIMBY:241 SO_AIMRZ:241 SO_AIMF:243 SO_AIMU:243 stormAimFrame:244 stormOrbGlobalTick:247
@@ -1072,7 +1071,7 @@ ARSV:10 arsReady:11 arsBuild:12 arsHzBuild:63 arsHzView:73 arsAvalView:83 ARSDOT
 ## js/72-dash-pose.js (314) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 DJS:207 _djQ:210 _djQ2:210 _djV:210 _djAx:210 djTurn:211 djOrient:212 djUnspin:215 djStyle:216 dashPose:253 _zpP:294 zapMix:295 dpApply:304
 
-## js/72-glide-view.js (445) — Views for js/09-glide (user 2026-12-07): Fire Dash + Permafrost flight pose and trails, F…
+## js/72-glide-view.js (445) — 
 GLVW:12 FSWB:15 _fwsV:16 FSWN:17 FSW_GEO:18 FSW_GEOB:19 FSW_GEON:19 FSW_GEONA:19 fswGeoN:22 fswGeo:27 fswaveMesh:32 fswaveTick:46 _fwV:56 fswRoll:57 FWB:64 FSLM:69 fwSlamPh:73 fwSlamWeapon:74 fwSlamPose:76 FPI:93 fwPlungeIce:94 fw3ChargeView:115 _fwV3:129 _fwQ2:130 FW3S:133 fw3SmearView:134 FW3W:150 fw3Wind:151 fw3WindTick:156 FWE:162 fwEnhView:163 fwBuffView:185 PF_PITCH:204 GLP:205 _eb:207 _es:207 glideView:209 glPose:235 GLTR_N:263 glTrail:264 FLP:273 flgPose:275 FLEX:298 FLSR:301 flgSpinMesh:302 flgSpinRing:310 flgSwordAura:324 _flQ:332 _flY:332 _flD:332 _flA:332 _flS:332 flgThrownSword:333 FLGS:343 FLGS_K:343 flgEndSlash:344 flgSlashTick:346 FLGR:352 flgSwordLine:353 flgRibbon:356 flgRibbonTick:363 FDLF:370 fdLimbFx:371 flgWeapon:377 FWSL:384 fwsPose:385 FWRUN:394 FWSA:394 FWSA_K:394 fwallFx:395 fwSlashArcTick:401 fwRunTick:408 drawGlHud:416 GL_EV:419 glEfx:420 fswaveFloorMark:438 fswaveFromBlade:443
 
 ## js/72-loco.js (155) — 
@@ -1164,4 +1163,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 45171 lines)
+(141 files, 45267 lines)

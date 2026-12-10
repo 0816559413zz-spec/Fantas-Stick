@@ -5293,6 +5293,69 @@
    "links": [],
    "feedback": "",
    "reply": "คลิป review-vids/2026-12-09/frost_v6_waveside.mp4, frost_v6_wave.mp4, frost_v5_spint.mp4 (มุมบน), frost_v5_spin.mp4"
+  },
+  {
+   "title": "HUD ใหม่: Minimal เป็น HUD เดียว + แถบบนแบบ Valorant + ไอคอนอาวุธ BA + ป้ายกดซ้ำ",
+   "text": "แถบบน (โหมดทีม): หัวคลาสทุกคน ตาย = เทา+เลขเกิดใหม่ • คะแนน+เวลา กลาง • ซ้ายล่าง: รูปตัวละครนิ่ง • ขวาล่าง: สกิล + รูปอาวุธ BA (Frost ดาบ, Storm ออร์บ+สายฟ้า ฯลฯ) • ป้ายเล็กเหนือสกิลที่กดซ้ำได้ (ไอคอน+ปุ่ม) • อัลติ = เพชรกลางล่าง",
+   "kind": "UI",
+   "who": "HUD",
+   "imgs": [
+    "img/night1210_hud_k2.jpg",
+    "img/night1210_hud_k1.jpg"
+   ],
+   "reply": "เข้าเกมโหมดทีมดูได้เลย (HUD เต็มแบบเก่าถูกเอาออก)",
+   "id": 258,
+   "status": "wait",
+   "created": "2026-12-10T23:30:00",
+   "updated": "2026-12-10T23:30:00",
+   "links": [],
+   "feedback": ""
+  },
+  {
+   "title": "แผนที่ TDM ใหม่ 3 แผนที่: Sunken Ring / Twin Bridges / Hex Keep",
+   "text": "วงกลม 3 ชั้น + อุโมงค์ใต้ดิน • หุบเขามีลำธาร ลอดใต้สะพาน • หกเหลี่ยม ป้อม 2 ชั้น + ห้องใต้ดิน เหตุผลการออกแบบ notes/TDM-MAP-DESIGN.md",
+   "kind": "Map",
+   "who": "Maps",
+   "imgs": [
+    "img/night1210_sunken-ring.jpg",
+    "img/night1210_twin-bridges.jpg",
+    "img/night1210_hex-keep.jpg"
+   ],
+   "reply": "เลือกในล็อบบี้ หรือ index.html?nosw&playmap=sunken-ring (twin-bridges / hex-keep)",
+   "id": 259,
+   "status": "wait",
+   "created": "2026-12-10T23:30:00",
+   "updated": "2026-12-10T23:30:00",
+   "links": [],
+   "feedback": ""
+  },
+  {
+   "title": "Nature: ยิงชาร์จ 3 ขั้น (ง่ายขึ้น) + ยิงลูกธรรมดาโดน = เก็บเวลาชาร์จ",
+   "text": "ชาร์จเต็ม 1.2 วิ (เดิม 1.5) • ขั้น 1 = 15 • ขั้น 2 = 22 + Mark • ขั้น 3 = 30 ทะลุ ดัน Mark • ลูกเร็วขึ้น บินตรง หัวกว้างตอนชนคน • แตะสั้น = ลูกธรรมดา • เกจที่เป้ามีขีดบอกขั้น รายละเอียด notes/NATURE-CHARGE-EASE.md",
+   "kind": "Skill",
+   "who": "Nature",
+   "imgs": [],
+   "reply": "เล่น Nature ในห้องฝึกแล้วกดค้างคลิกขวา (ปิดกลับแบบเดิม: NK.ease=false)",
+   "id": 260,
+   "status": "wait",
+   "created": "2026-12-10T23:30:00",
+   "updated": "2026-12-10T23:30:00",
+   "links": [],
+   "feedback": ""
+  },
+  {
+   "title": "คอนเซ็ปต์คลาส TDM: Nature / Water / Radiance / Darkness อย่างละ 5 แบบ",
+   "text": "เอกสารออกแบบ notes/CLASS-CONCEPTS-TDM.md (ยังไม่ทำในเกม) มีแบบหลักแนะนำ + ทางเลือก ทุกตัวมี mobility ข้อดี/ข้อเสียต่อสกิล และคำถามท้ายเอกสาร",
+   "kind": "Design",
+   "who": "Classes",
+   "imgs": [],
+   "reply": "อ่านแล้วเลือกแบบหลักต่อคลาส",
+   "id": 261,
+   "status": "wait",
+   "created": "2026-12-10T23:30:00",
+   "updated": "2026-12-10T23:30:00",
+   "links": [],
+   "feedback": ""
   }
  ]
 }

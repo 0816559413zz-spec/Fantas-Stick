@@ -569,6 +569,21 @@
    "file": "maps/ironkeep.glb",
    "data": "maps/ironkeep.json",
    "v": 10
+  },
+  "sunken-ring": {
+   "file": "maps/sunken-ring.glb",
+   "data": "maps/sunken-ring.json",
+   "v": 7
+  },
+  "twin-bridges": {
+   "file": "maps/twin-bridges.glb",
+   "data": "maps/twin-bridges.json",
+   "v": 6
+  },
+  "hex-keep": {
+   "file": "maps/hex-keep.glb",
+   "data": "maps/hex-keep.json",
+   "v": 3
   }
  },
  "ptex": {}

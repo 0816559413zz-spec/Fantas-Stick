@@ -236,12 +236,13 @@ const h4PfMode=v=>v.mode==='ffa'||v.mode==='tdm';
 // กรอบรูป = กรอบโปรไฟล์จริงที่ผู้เล่นเลือก (js/65 prfAvatar + myFrame, ผู้ใช้ 2026-11-01: 'use actual profile border') — รูปวงกลมข้างใน
 function h4PfAvatar(me,E){const cv='<canvas class="h4Pf" width="176" height="176"></canvas>';
   try{return `<span class="h4PfW">${prfAvatar(me.n||'',myFrame(),E.c1,118,cv)}</span>`;}catch(e){return `<span class="h4PfW">${cv}</span>`;}}
-function h4Portrait(me,cv){const now=performance.now();if(!cv||now-H4PF.t<(qualCS()?2000:500))return;H4PF.t=now;   // เครื่องอ่อน: วาดฉากซ้ำห่างขึ้น
+function h4Portrait(me,cv,cen){const now=performance.now();if(!cv||now-H4PF.t<(qualCS()?2000:500))return;H4PF.t=now;   // เครื่องอ่อน: วาดฉากซ้ำห่างขึ้น
   const o=PM3.get(me.id);if(!o||!o.g)return;const N=H4PF.N;
   try{
     if(!H4PF.rt){H4PF.rt=new THREE.WebGLRenderTarget(N,N);H4PF.rt.texture.colorSpace=THREE.SRGBColorSpace;H4PF.cam=new THREE.PerspectiveCamera(26,1,0.05,8);H4PF.buf=new Uint8Array(N*N*4);H4PF.img=cv.getContext('2d').createImageData(N,N);}
     const g=o.g,ry=g.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry),P=g.position,c=H4PF.cam;
-    c.position.set(P.x+fx*1.55-fz*0.35,P.y+1.95,P.z+fz*1.55+fx*0.35);c.lookAt(P.x,P.y+1.75,P.z);
+    if(cen){c.position.set(P.x+fx*1.5-fz*0.12,P.y+1.9,P.z+fz*1.5+fx*0.12);c.lookAt(P.x,P.y+1.68,P.z);}   // minimal HUD: face centred
+    else{c.position.set(P.x+fx*1.55-fz*0.35,P.y+1.95,P.z+fz*1.55+fx*0.35);c.lookAt(P.x,P.y+1.75,P.z);}
     const was=gl.getRenderTarget(),mu=scene.matrixWorldAutoUpdate;scene.matrixWorldAutoUpdate=false;   // ตำแหน่งทุกชิ้นอัปเดตแล้วตอนวาดเฟรมนี้ — ไม่ต้องคำนวณทั้งฉากซ้ำ (~0.7 ms)
     try{gl.setRenderTarget(H4PF.rt);gl.render(scene,c);}finally{scene.matrixWorldAutoUpdate=mu;gl.setRenderTarget(was);}
     H4PF.cv=cv;H4PF.pend=true;   // อ่านภาพกลับต้นเฟรมหน้า (h4PfRead) — อ่านทันที = CPU ต้องรอการ์ดจอวาดทั้งเฟรมเสร็จก่อน (กระตุกทุก 0.5 วิ, OPTIMIZE §I)

@@ -144,7 +144,7 @@ function nkBowPose(o,p,B,dt,now){
   if(tl)spot.y+=.5;
   // charging pulls the whole bow back toward the caster (user 2026-12-07), released on the shot
   spot.addScaledVector(ad,-.6*nkSm(clamp(V.cak*k,0,1)));
-  if(p.id===NET.myId){NKHUD.on=(draw>0||vd)?1:0;NKHUD.k=k;NKHUD.full=full;}
+  if(p.id===NET.myId){NKHUD.on=(draw>0||vd)?1:0;NKHUD.k=draw>0?draw:k;NKHUD.full=full;}
   // near-full CA: tremble
   if(V.cak>.5&&k>.85){spot.x+=(Math.random()-.5)*.015;spot.y+=(Math.random()-.5)*.015;}
   // the bow trails the body: lags behind walking and turning, bounces with the steps (user 2026-12-07: bow looked stuck)
@@ -683,11 +683,13 @@ if(window.WD)Object.assign(WD,{NKP,NKV,nkTreeMake,nkTreeReady:()=>!!fxMeshGeo(NK
 const NKHUD={on:0,k:0,full:0,a:0,t:0,fl:0,wasF:0};
 function drawNkCharge(x,y){const H=NKHUD,n=performance.now(),dt=H.t?Math.min(.1,(n-H.t)/1000):0;H.t=n;
   H.a+=((H.on?1:0)-H.a)*Math.min(1,dt*(H.on?18:8));if(H.a<.02)return;
-  if(H.full>.5&&!H.wasF)H.fl=1;H.wasF=H.full>.5?1:0;H.fl=Math.max(0,H.fl-dt*4);
-  const R=24,sp=.75,k=clamp(H.k,0,1),F=H.full>.5,col=F?'#ffd54a':'#7dff8a';
+  const k=clamp(H.k,0,1),st=NK.ease?nkStage(k):(H.full>.5?3:0);   // charge ease: 3 stages, flash on each one reached
+  if(st>(H.wasF|0))H.fl=1;H.wasF=st;H.fl=Math.max(0,H.fl-dt*4);
+  const R=24,sp=.75,F=H.full>.5||st===3,col=F?'#ffd54a':st===2?'#c8ff6a':st===1?'#7dff8a':'rgba(160,255,170,.55)';
   cx.save();cx.globalAlpha=H.a;cx.lineCap='round';
   for(const sd of [-1,1]){const c=sd>0?0:Math.PI,lo=c+sd*sp,hi=c-sd*sp;   // bottom end -> top end
     cx.strokeStyle='rgba(0,0,0,.45)';cx.lineWidth=4;cx.beginPath();cx.arc(x,y,R,Math.min(lo,hi),Math.max(lo,hi));cx.stroke();
     const e=lo+(hi-lo)*k;cx.strokeStyle=col;cx.lineWidth=F?3+1.5*H.fl:2.5;if(F){cx.shadowColor=col;cx.shadowBlur=8+10*H.fl;}
-    cx.beginPath();cx.arc(x,y,R,Math.min(lo,e),Math.max(lo,e));cx.stroke();cx.shadowBlur=0;}
+    cx.beginPath();cx.arc(x,y,R,Math.min(lo,e),Math.max(lo,e));cx.stroke();cx.shadowBlur=0;
+    if(NK.ease)for(const q of NK.eSt.slice(0,2)){const t=lo+(hi-lo)*q,on=k>=q;cx.strokeStyle=on?'#fff':'rgba(255,255,255,.45)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x+Math.cos(t)*(R-4),y+Math.sin(t)*(R-4));cx.lineTo(x+Math.cos(t)*(R+4),y+Math.sin(t)*(R+4));cx.stroke();}}   // stage notches
   cx.restore();}
