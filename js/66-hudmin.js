@@ -9,8 +9,8 @@ const HM={el:null,lay:'',q:null,cache:{},rdy:{},drawn:false,pf:{t0:0,done:false,
 const hudMin=()=>true;   // full HUD (round 4) retired 2026-12-10: minimal is the only HUD
 function hmSet(k,v,fn){if(HM.cache[k]===v)return;HM.cache[k]=v;fn(v);}
 const hmHs=()=>Math.max(0.62,Math.min(1.15,SH/900,SW/1400));
-// minimap square (screen px) — matches .hmMap in css/hudmin.css (left 26, bottom 24, 150 × --hs)
-function hmMapBox(hs){const S=150*hs;return {x:26*hs,y:SH-24*hs-S,S,hide:false};}
+// minimap square (screen px) — matches .hmMap in css/hudmin.css (left 44, bottom 46, 150 × --hs)
+function hmMapBox(hs){const S=150*hs;return {x:44*hs,y:SH-46*hs-S,S,hide:false};}
 // class marks for the top bar heads (24×24, fill = currentColor)
 const HM_GLYPH={
   pyro:'<path d="M12 22.5c-4.4 0-7.5-3-7.5-7.2 0-3.4 2-5.4 3.4-7.6.4 2 1.2 3.2 2.3 3.6C9.8 7.4 11.3 4 14.6 1.5c-.5 3.6 1 5.6 2.6 7.6 1.3 1.7 2.3 3.6 2.3 6.2 0 4.2-3.1 7.2-7.5 7.2z"/><path d="M12 21c-1.9 0-3.2-1.3-3.2-3.1 0-1.7 1.2-2.8 2-4 .2 1 .7 1.6 1.4 1.8 0-1.6.6-3 1.9-4 .1 1.5.7 2.4 1.3 3.3.5.8.9 1.6.9 2.9 0 1.8-1.4 3.1-4.3 3.1z" fill="rgba(0,0,0,.35)"/>',
@@ -35,8 +35,67 @@ const HM_BA={
   wind:'<path class="a" d="M18 32C46 8 100 8 132 22 104 30 62 42 18 32z"/><path d="M18 32L132 22" stroke="#fff" stroke-width="2"/><path d="M50 26l-6-10M70 24l-6-12M90 22l-5-10M50 30l-4 7M70 29l-3 8M90 27l-3 7" stroke="rgba(255,255,255,.55)" stroke-width="1.3"/>',
   light:'<path class="a" d="M46 25l86-7v20l-86-7z" opacity=".55"/><path d="M46 28h86" stroke="#fff" stroke-width="2.2"/><path class="w" d="M14 44l17-32 17 32z"/><path d="M31 12v32M14 44l17-12 17 12" stroke="var(--ac)" stroke-width="1.3" fill="none"/>',
   darkness:'<path class="a" d="M100 28c-18-3-44-3-82-10 30 10 30 10 30 10s0 0-30 10c38-7 64-7 82-10z" opacity=".5"/><circle class="a" cx="104" cy="28" r="15"/><path class="w" d="M110 16a12 12 0 1 0 6 21 10 10 0 0 1-6-21z" opacity=".9"/>'};
-function hmBaPic(P,me){const id=P.id==='frost'&&me.fr&&me.fr[0]===1?'frostbolt':P.id;const s=HM_BA[id];
+// BA weapon panel v2 (user 2026-12-10): grey pictures rendered from the real in-game weapon models (tools/probes/hud-weapon-shot.js -> assets/hud/ba/),
+// spell classes get a small live canvas instead: ball/drops fly right -> left with a tail made of the game's own VFX Studio flipbooks (assets/fx/tex)
+const HM_BAIMG={frost:1,earth:1,nature:1,darkness:1},HM_BACV={pyro:1,storm:1,water:1,light:1};
+function hmBaPic(P,me){const id=P.id==='frost'&&me.fr&&me.fr[0]===1?'frostbolt':P.id;
+  if(HM_BAIMG[id])return `<img class="wp" src="assets/hud/ba/${id}.png" width="140" height="56" alt="">`;
+  if(HM_BACV[id])return `<canvas class="wp hmBaCv" data-c="${id}" width="280" height="112" style="width:140px;height:56px"></canvas>`;
+  const s=HM_BA[id];
   return s?`<svg class="wp" viewBox="0 0 140 56" width="140" height="56">${s}</svg>`:`<div class="ic">${icoHTML('b_'+P.id,'#fff',30)}</div>`;}
+// flipbook textures: name -> [cols, rows]
+const HMB_TX={hud_fire_v1:[4,4],hud_fire_a:[4,4],hud_fire_b:[4,4],hud_storm_bolt:[4,4],fire_toon_ball:[4,4],fire_red_wisp:[4,4],fire_toon_fleck:[4,4],electric_arc:[4,4],storm_mark_bits:[2,1],water_toon_ball:[1,1],water_magic_circle:[1,1],water_beam_burst:[4,1],water_splash_flakes:[1,1],soft_glow:[1,1]};
+const HMB={tx:{},parts:[],cv:null,id:'',t0:0,last:0,img:null,tint:{}};
+if(window.WD)WD.HMB=HMB;   // probes: WD.HMB.hold = freeze the spell ball at u (0.457 = mid-panel) for a still shot
+function hmbTex(n){let t=HMB.tx[n];if(!t){const im=new Image();im.src=n==='crystal'?'assets/hud/ba/crystal.png':'assets/fx/tex/'+n+'.png';t=HMB.tx[n]={im,cr:HMB_TX[n]||[1,1]};}return t.im.complete&&t.im.naturalWidth?t:null;}
+// draw frame f of a flipbook centred at x,y (w,h), rotated r
+function hmbDraw(g,n,f,x,y,w,h,r,a){const t=hmbTex(n);if(!t)return;const [c,rw]=t.cr,fw=t.im.naturalWidth/c,fh=t.im.naturalHeight/rw,k=((f|0)%(c*rw)+c*rw)%(c*rw);
+  g.save();g.globalAlpha=a??1;g.translate(x,y);if(r)g.rotate(r);g.drawImage(t.im,(k%c)*fw,Math.floor(k/c)*fh,fw,fh,-w/2,-h/2,w,h);g.restore();}
+// a texture tinted once (soft_glow is white)
+function hmbTint(n,col){const k=n+col;if(HMB.tint[k])return HMB.tint[k];const t=hmbTex(n);if(!t)return null;const c=document.createElement('canvas');c.width=t.im.naturalWidth;c.height=t.im.naturalHeight;
+  const g=c.getContext('2d');g.drawImage(t.im,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);return HMB.tint[k]=c;}
+function hmbGlow(g,col,x,y,s,a){const c=hmbTint('soft_glow',col);if(!c)return;g.save();g.globalAlpha=a;g.drawImage(c,x-s/2,y-s/2,s,s);g.restore();}
+function hmbPart(o){HMB.parts.push(o);if(HMB.parts.length>160)HMB.parts.shift();}
+// water drop / beam body: clip a shape and fill it with the scrolling water texture
+function hmbWaterFill(g,path,scroll,a){const t=hmbTex('water_toon_ball');g.save();g.globalAlpha=a;path(g);g.clip();
+  if(t){const sc=0.22,w=t.im.naturalWidth*sc,h=t.im.naturalHeight*sc,ox=-((scroll%w)+w)%w;for(let x=ox-w;x<150;x+=w)for(let y=-h;y<70;y+=h)g.drawImage(t.im,x,y,w,h);}
+  else{g.fillStyle='#4fc3ff';g.fillRect(0,0,140,56);}g.restore();}
+function hmBaAnim(me,P){
+  let cv=HMB.cv;if(!cv||!cv.isConnected){cv=HMB.cv=HM.el&&HM.el.querySelector('canvas.hmBaCv');HMB.parts.length=0;}
+  if(!cv)return;const id=cv.dataset.c,now=performance.now()/1000;if(HMB.id!==id){HMB.id=id;HMB.t0=now;HMB.parts.length=0;}
+  const dt=Math.min(0.05,now-(HMB.last||now));HMB.last=now;const t=now-HMB.t0,g=cv.getContext('2d');
+  g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,140,56);
+  if(id==='pyro'){const per=1.3,u=HMB.hold??(t%per)/1.0,x=160-280*Math.min(1,u),y=28+Math.sin(t*7)*1;   // toon comet (hud_fire_comet, user ref 2026-12-10), head leads left
+    // (flecks behind the comet removed: looked like dirt in grey)
+    for(const q of HMB.parts){q.l+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const k=q.l/q.L;if(k<1)hmbDraw(g,q.n,k*16,q.x,q.y,q.s,q.s,q.r,1-k);}
+    HMB.parts=HMB.parts.filter(q=>q.l<q.L);
+    if(u<1){const W=124,H=46;hmbDraw(g,HMB.fire||'hud_fire_a',t*20,x-W*0.133+W/2,y,W,H,0,1);}return;}
+  if(id==='storm'){const per=1.2,u=HMB.hold??(t%per)/0.8,x=150-175*Math.min(1,u),y=28,on=u<1,f=Math.floor(t*14);   // few, big, harsh bolts (hud_storm_bolt)
+    if(on){   // flat one-colour 2D (user): 1 big bolt trailing + 2 small ones, little bolts shocking around the orb
+      hmbDraw(g,'hud_storm_bolt',f,x+36,y,66,30,0,1);   // sizes keep the tails inside the 140 px panel when the orb is mid-way
+      hmbDraw(g,'hud_storm_bolt',f+5,x+28,y-10,46,14,-0.15,1);hmbDraw(g,'hud_storm_bolt',f+9,x+30,y+10,50,14,0.15,1);
+      g.fillStyle='rgb(150,215,255)';g.beginPath();g.arc(x,y,8,0,6.283);g.fill();
+      for(let i=0;i<3;i++){const a=((f+i*5)*2.39+i*2.1)%6.283;hmbDraw(g,'hud_storm_bolt',f+i*3+2,x+Math.cos(a)*9,y+Math.sin(a)*9,22,8,a,1);}}
+    return;}
+  if(id==='water'){const buff=me.wt&&me.wt[2]===1;g.globalCompositeOperation='source-over';
+    if(buff){const per=1.1,u=HMB.holdB??t%per,cx=124,cy=28,L=Math.min(1,u/0.14),cut=u<0.4?0:Math.min(1,(u-0.4)/0.3),x0=cx-6-cut*120,x1=cx-6-L*130;
+      g.save();g.globalAlpha=0.9;g.translate(cx,cy);g.scale(0.32,1);g.rotate(t*1.5);const mc=hmbTex('water_magic_circle');if(mc)g.drawImage(mc.im,-24,-24,48,48);g.restore();   // circle seen side-on
+      if(x1<x0){   // clean straight slender line, same thickness all along (user 2026-12-10): blue body + white core, no texture stripes
+        g.save();g.shadowColor='#4fc3ff';g.shadowBlur=5;g.fillStyle='#38b6ff';g.fillRect(x1,cy-1.1,x0-x1,2.2);g.restore();
+        g.fillStyle='#f2fdff';g.fillRect(x1,cy-0.45,x0-x1,0.9);
+        if(cut<=0)hmbDraw(g,'water_beam_burst',t*20,cx-7,cy,14,10,0,0.85);}
+      g.globalCompositeOperation='source-over';return;}
+    const per=1.0,DR=[[0,15],[20,41],[40,28]];for(let i=0;i<3;i++){const u=HMB.hold??(t%per)/0.42;if(u>1.4)continue;const x=150-175*u+DR[i][0],y=DR[i][1],len=44;   // big head, long sharp tail (user: longer)   // 1 front+top, 2 bottom middle, 3 middle (user)
+      {const r=3.6,tl=x+len,P=gg=>{gg.beginPath();gg.arc(x,y,r,Math.PI*0.5,Math.PI*1.5);gg.lineTo(x+2,y-r);gg.lineTo(tl,y);gg.lineTo(x+2,y+r);gg.closePath();};   // crisp fast drop (user): round head, straight sides to a sharp point
+        hmbWaterFill(g,P,t*300+i*40,1);P(g);g.lineWidth=0.8;g.strokeStyle='#1f86d6';g.stroke();   // water texture inside, hard outline = still reads as water
+        g.fillStyle='rgba(240,252,255,.9)';g.beginPath();g.moveTo(x-1.5,y-1.6);g.lineTo(x+len*0.5,y-0.5);g.lineTo(x+1,y-0.4);g.closePath();g.fill();}
+      g.globalCompositeOperation='lighter';g.globalAlpha=0.85;g.fillStyle='#ffffff';g.beginPath();g.ellipse(x-0.8,y-1.4,1.6,0.9,0,0,6.283);g.fill();g.globalAlpha=1;g.globalCompositeOperation='source-over';}
+    return;}
+  if(id==='light'){const n=Math.max(0,Math.min(3,me.lt?me.lt[0]|0:0)),L=n===3?[[70,15],[57,40],[83,40]]:n===2?[[54,28],[86,28]]:[[70,28]],h=n===3?24:n===2?36:40;
+    for(let i=0;i<L.length;i++){const [x,y]=L[i],b=Math.sin(t*2.2+i*2)*1.5,a=n?1:0.28;
+      g.globalCompositeOperation='lighter';hmbGlow(g,'#ffcf4a',x,y+b,h*1.5,0.55*a);g.globalCompositeOperation='source-over';
+      const c=hmbTex('crystal');if(c){const w=h*c.im.naturalWidth/c.im.naturalHeight;g.globalAlpha=a;g.drawImage(c.im,x-w/2,y+b-h/2,w,h);g.globalAlpha=1;}}}
+}
 // Press-again tags: what a second press does right now (from snapshot fields)
 const HM_RC_IC={
   stop:'<svg viewBox="0 0 16 16" width="13" height="13"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" fill="currentColor"/></svg>',
@@ -119,6 +178,7 @@ function hudMinDraw(me,v,lay){
   if(!HM.el||HM.lay!==lay){HM.lay=lay;hmBuild(me,v);}
   HM.drawn=true;if(HM.el.hidden)HM.el.hidden=false;
   const Q=HM.q,k=getKit(me.id);
+  {const P0=PATHS[k.path]||PATHS[0];if(HM_BACV[P0.id])hmBaAnim(me,P0);}
   hmSet('hs',hmHs().toFixed(3),s=>HM.el.style.setProperty('--hs',s));
   // HP: number + one bar (tick every 25 / 50) + trailing damage + extra HP (xh) as a cyan overlay
   const per=me.mh>300?50:25,hr=clamp(me.hp/me.mh,0,1),xh=me.xh|0;

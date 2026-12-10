@@ -188,14 +188,16 @@ SKANIM.stonebarrage='ebuff';
 // Boulder Shove (d = host EBS.v.end 1.05 s): gather (0-.4) right palm out front, left hand reaches back to call the ring rocks ->
 // rocks fuse in the right hand, arm draws it in -> cock back to the shoulder, shoulders turned away, crouch (.5) -> at host rel .62 s
 // (u .59) the right palm drives it straight out, front leg steps and braces, body unwinds, left arm swings back -> overshoot -> hold -> settle
-CANIM.bouldershove={d:1.05,st:0,nc:1,k:[[0.1,-1.6,-0.35,0.25,-0.05,-2.2,0.7,0.03,-0.08,'s'],[0.36,-1.9,-0.2,0.35,-0.06,-1.8,0.6,0.03,-0.12,'s'],   // v2 (user 2026-12-10 'better'): palm high, rock forms in front
-  [0.52,-1.2,-0.7,0.95,-0.14,-1.0,0.2,0.06,-0.22,'o'],[0.57,-1.15,-0.75,1.0,-0.15,-0.95,0.18,0.06,-0.24,'s'],   // big coil: arm drawn back, shoulders turned away, lean back, crouch, short hold
-  [0.6,-1.65,0.05,-0.55,0.3,-0.2,0.9,-0.05,-0.2,'i'],[0.67,-1.72,0.1,-0.7,0.36,-0.15,0.95,-0.06,-0.21,'o'],[0.8,-1.62,0.06,-0.55,0.28,-0.25,0.85,-0.04,-0.18,'s'],[1,-0.45,-0.3,0,0.02,-0.45,0.3,0,0,'s']],   // drive: unwind + lean in, overshoot, hold, settle
-  j:[[0.1,0.25,0.25,0.5,0,0,0.12,-0.12],[0.36,0.35,0.3,0.6,0.05,-0.05,0.14,-0.14],[0.52,0.6,0.45,1.1,0.25,-0.2,0.16,-0.16],[0.57,0.62,0.47,1.1,0.26,-0.21,0.16,-0.16],[0.6,0.85,0.25,0.4,-1.0,0.45,0.14,-0.14],[0.82,0.85,0.28,0.45,-0.98,0.44,0.14,-0.14],[1,0.1,0.1,0.4,0,0,0.08,-0.08]]};
+CANIM.bouldershove={d:1.05,st:0,nc:1,tm:[0.5,0.575],tmA:0.035,k:[[0.1,-1.6,-0.35,0.25,-0.05,-0.6,0.42,0.03,-0.08,'s'],[0.36,-1.9,-0.2,0.35,-0.06,-0.65,0.45,0.03,-0.12,'s'],   // v2 (user 2026-12-10 'better'): palm high, rock forms in front; left arm stays low, small swing only (user)
+  [0.48,-0.6,-1.2,1.3,-0.2,-0.42,0.4,0.1,-0.26,'o'],[0.565,-0.5,-1.28,1.42,-0.24,-0.4,0.4,0.12,-0.3,'s'],   // v3 hard swing (user 2026-12-10 'too soft'): big coil, arm out back, shoulders turned far away, lean back, deep crouch, tense hold
+  [0.59,-1.72,0.08,-0.62,0.22,-0.4,0.56,-0.08,-0.18,'i'],[0.625,-1.9,0.28,-0.98,0.3,-0.36,0.6,-0.11,-0.22,'o'],[0.72,-1.86,0.24,-0.92,0.28,-0.38,0.58,-0.1,-0.2,'s'],   // drive in ~25 ms (accelerating), overshoot past the line, hold
+  [0.84,-1.45,0.02,-0.45,0.12,-0.42,0.45,-0.04,-0.12,'s'],[1,-0.45,-0.3,0,0.02,-0.45,0.3,0,0,'s']],   // recoil, settle
+  j:[[0.1,0.25,0.25,0.5,0,0,0.12,-0.12],[0.36,0.35,0.3,0.6,0.05,-0.05,0.14,-0.14],[0.48,0.75,0.55,1.1,0.3,-0.25,0.18,-0.18],[0.565,0.88,0.62,1.1,0.36,-0.3,0.18,-0.18],
+     [0.6,0.95,0.2,0.4,-1.12,0.55,0.16,-0.16],[0.74,0.95,0.22,0.45,-1.1,0.55,0.16,-0.16],[0.86,0.6,0.2,0.45,-0.6,0.3,0.14,-0.14],[1,0.1,0.1,0.4,0,0,0.08,-0.08]]};
 SKANIM.bouldershove='bouldershove';
 // boulder in the hand: appears as the 3 rocks arrive (gather .3 s), fuses, rumbles, leaves on ebthrow
 const _ebv=new THREE.Vector3();
-function ebHandView(o,p,dt){const S=EBV.st.get(p.id);if(!S)return;S.t+=dt;
+function ebHandView(o,p,dt){const S=EBV.st.get(p.id);if(!S)return;S.t+=Math.min(dt,0.05);   // cap: a long frame (hitch / headless) must not skip the whole hold
   if(!S.g){S.g=ebBoulder();S.g.visible=false;scene.add(S.g);}
   const hb=o.fileModel&&stBone(o,'hand_R'),done=S.thrown||S.t>EBS.v.end||!p.al;
   if(done||!hb){scene.remove(S.g);EBV.st.delete(p.id);return;}
@@ -217,7 +219,7 @@ function ebEfx(ev){const x=ev.x,y=ev.y,H=ev.h||0,mine=ev.id===NET.myId,me=myPos(
       for(let i=0;i<5;i++){const k=i/4,sp=rnd(-0.5,0.5);burst(x+c*(10+k*40)-s*sp*20,y+s*(10+k*40)+c*sp*20,ECOL.dust,4,180+k*120,0.4+k*0.2,1.6+k*1.4,{h:lerp(H,gh+0.4,k),vh:[0.2,1.6],g:2,smoke:k>0.4});}   // forward dust cone
       burst(x,y,ECOL.dust,14,260,0.5,2.6,{h:gh+0.15,vh:[0.3,1.5],g:3,smoke:true});ring(x-c*8,y-s*8,'#7d6347',38,0.26,gh+0.12);dfCracks(x-c*10,y-s*10,gh+0.05,40,'#8f7452',0.6);   // feet: ground ring + cracks
       eChunks(x+c*14,y+s*14,H,8,320,6,0.18);burst(x+c*12,y+s*12,'#ffe2a0',6,300,0.16,1,{h:H,vh:[-0.4,0.6],g:0});FX.flashLight(x+c*14,y+s*14,H,'#ffc98a',1.6,6,0.14);
-      if(near){snd('whoosh',{x,y,vol:0.8});snd('boom',{x,y,vol:0.45});snd('break',{x,y,vol:0.4});}if(mine){shake(0.32);screenKick(0.7);hitStop(0.035);}else if(d<500)shake(0.12);break;}
+      if(near){snd('whoosh',{x,y,vol:0.8});snd('boom',{x,y,vol:0.45});snd('break',{x,y,vol:0.4});}if(mine){shake(0.36);screenKick(0.9);hitStop(0.05);}else if(d<500)shake(0.12);break;}
     case 'ebhit':{const body=!!ev.n;burst(x,y,ECOL.dust,32,320,0.7,4,{h:H,vh:[0.5,3.5],g:5,smoke:true});eChunks(x,y,H,18,320,8,0.26);ring(x,y,'#d9bf8a',80,0.32,Math.max(0.1,H-0.8));{const gh=groundH(x,y,H);if(H-gh<2.5)dfCracks(x,y,gh+0.05,55,'#8f7452',0.7);}
       if(body){ring(x,y,'#ffffff',80,0.14,Math.max(0.1,H));burst(x,y,'#ffe9b8',10,420,0.22,1.4,{h:H,vh:[1,3],g:3,hit:1});hitStop(mine?0.06:0.03);}
       if(near)snd('boom',{x,y,vol:body?0.7:0.5});if(d<500)shake(body?0.28:0.18);break;}
