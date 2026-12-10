@@ -610,7 +610,7 @@ SWK:176 swSetup:177
 §196 เช็คการ์ดจอตอนเปิดเกม
 GPUC:199 gpuCheck:200
 
-## js/42-fire-vfx.js (488) — ไฟแบบใหม่ (2026-10-19): shader ไฟเคลื่อนไหวจริง (noise ไหล) ใช้กับลูก…
+## js/42-fire-vfx.js (500) — ไฟแบบใหม่ (2026-10-19): shader ไฟเคลื่อนไหวจริง (noise ไหล) ใช้กับลูก…
 FIRE_U:4 FIRE_GLSL:5 fireMat:27
 §62 ชิ้นงานสำเร็จรูป
 _fbGeo:63 _fbGeo2:63 makeFireBall:65 _ftGeo:73 makeFireTail:74 makeFireWall:77 FIREV:85 fireBlast:86 fireTemp:91 updateFireV:92
@@ -621,13 +621,13 @@ _crackPaths:111 _crackGeo:120 _decM:124 _crackRibbon:126 fireCrackWeb:134 _charT
 §213 Pyro mid-range kit = code-built shader fire, orange (user 2026-12-09:…
 pyroWaveFX:217 _spShaft:233 _spHead:233 makeFireSpear:234 pyroLanceFX:244 pyroLanceHit:251
 §256 Flame Fist (user 2026-12-09 round 2): fire spirit summon, punches, gr…
-makeFireSpirit:259 pyroSpiritFX:270 pyroFistInFX:280 pyroFistOffFX:285 pyroPunchFX:289 pyroSpinFX:298 _wzZ:307 _wzD:307 pyroWhirlFX:308 pyroWhirlHitFX:324 pyroSlamFX:332 pyroFistHitFX:341
-§345 อากาศร้อนบิดเบี้ยว (heat haze) — Blazeform "ออร่าความร้อน" (ผู้เล่น 2…
-HZM:348 hazeMat:349 _hzPlane:359 _hzRing:360 hazeOf:362 fireBurn:367
-§376 ไฟ 3 มิติจริง (volumetric) — ผู้เล่น 2026-10-19: "ไฟดูเป็นภาพ 2D เกิน…
-NOISE3D:381 FIRE3D:390 _fvIdx:395 fireVol:396 fireVolTemp:441
-§442 ไฟ 3 มิติที่ bake จาก Blender ทั้งก้อน (วิธี 1 — ผู้เล่นเลือก 2026-10…
-FSEQ:446 fireSeqLoad:447 fireSeqReady:451 fireSeqVol:452 fireSeqAt:474 _sqA:481 _sqB:481 _sqX:481 _sqY:481 _sqZ:481 _sqM:481 fireSeqLine:482
+makeFireSpirit:259 pyroSpiritFX:270 pyroFistInFX:280 pyroFistOffFX:285 pyroPunchFX:289 pyroSpinFX:308 _wzZ:317 _wzD:317 pyroWhirlFX:318 wzLine:328 pyroWhirlHitFX:334 pyroSlamFX:344 pyroFistHitFX:353
+§357 อากาศร้อนบิดเบี้ยว (heat haze) — Blazeform "ออร่าความร้อน" (ผู้เล่น 2…
+HZM:360 hazeMat:361 _hzPlane:371 _hzRing:372 hazeOf:374 fireBurn:379
+§388 ไฟ 3 มิติจริง (volumetric) — ผู้เล่น 2026-10-19: "ไฟดูเป็นภาพ 2D เกิน…
+NOISE3D:393 FIRE3D:402 _fvIdx:407 fireVol:408 fireVolTemp:453
+§454 ไฟ 3 มิติที่ bake จาก Blender ทั้งก้อน (วิธี 1 — ผู้เล่นเลือก 2026-10…
+FSEQ:458 fireSeqLoad:459 fireSeqReady:463 fireSeqVol:464 fireSeqAt:486 _sqA:493 _sqB:493 _sqX:493 _sqY:493 _sqZ:493 _sqM:493 fireSeqLine:494
 
 ## js/43-frost-vfx.js (145) — 
 FROST_U:6
@@ -1178,4 +1178,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 45335 lines)
+(141 files, 45347 lines)

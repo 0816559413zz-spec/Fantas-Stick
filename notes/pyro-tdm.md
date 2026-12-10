@@ -95,3 +95,8 @@ User: fire fights at 2 ranges. Normal form = mid range. Fist form = close range:
 - Look: efx `pfzon` (`pyroWhirlFX`: core + 7 flame tongues spinning + 2 circling streaks + glow/light; body hidden via `o.pfZT` in js/35 visibility), `pfzhit` (`pyroWhirlHitFX`: fire streak old→new spot + blast on the foe), `pfzoff`. Old fist Kindle punch code (`pyroKindlePunch`, `kindlefist`) is now unreachable.
 - Tested headless: one foe 4 m = 5 hits, 50 dmg, invulnerable the whole time, ends touching the foe; 3 foes = 20/20/10; nobody in reach = no cast, 0.5 s; normal-form Kindle unchanged (jump + hover, cooldown 8). 0 errors. Capture part 6 `pwhirl`.
 
+### Speed lines, big fire fists, lunging punches (user 2026-12-10: "speed lines like Zill", "big effects", "punches should lunge in, not punch in place, the punch shoots out")
+- Fire Whirl look (js/42): no fire column any more. While whirling only a small hot spark + embers + light marks the player; every hop (`pfzhit`) draws 13 speed lines (`wzLine`: thin bright rods, white-gold, drawn in 0.05 s then thin out) from the old spot past the new one, an X slash of light on the foe, fire burst + sparks.
+- Punch look (`pyroPunchFX`): a big fire fist (fireball + thick comet tail) flies from the fist to the end of the reach in 0.17 s and bursts there (bigger when it hits), plus a ring of fire round the punch line at release. Uppercut rises a little, punch 2 dips a little. Ground punch blast bigger (1.7).
+- Punch poses (js/35 `pf_up`/`pf_down`/`pf_spin`): `st:1` (no walk cycle), lunge stance with legs (`SKFEET`), deeper lean + crouch. Steps longer: `stepD` 36 (1.8 m), `slamStep` 36, `stepT`/`hitT` 0.15.
+

@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 — Pyro fist form looks stronger: Fire Whirl turns you into speed lines between enemies, each punch lunges in and shoots a big fire fist forward, and the ground punch blast is bigger.
 - 2026-12-10 — Pyro fist form: Kindle becomes Fire Whirl. You turn into a whirl of fire for 1.5 s, can't be hurt, and blink from enemy to enemy within 8 m for 5 hits of 10 (cooldown 12 s).
 - 2026-12-10 — Pyro: Ring of Embers is back as skill 4 (drop a fire ring on enemies; walking through its wall sets them alight and slows them), replacing Searing Lance. Flame Fist punches now step forward with a rhythm: an uppercut, a punch coming down, then a full spin into the ground punch.
 - 2026-12-10 — Pyro Flame Fist is stronger: punches do 12 / 12 and the ground punch 25 and slows enemies for a second, you move 20% faster in fist form, and the dash punch is ready every 5 s.
