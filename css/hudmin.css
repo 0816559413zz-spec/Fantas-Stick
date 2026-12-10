@@ -1,8 +1,8 @@
 /* Minimal HUD = the only in-game HUD (js/66-hudmin) — thin lines, white text, light fantasy touch (diamond marks, Cinzel numbers) */
 #hm{position:fixed;inset:0;z-index:1;pointer-events:none;font-family:'Kanit',sans-serif;color:#f2f3f5;--hs:1;--ac:#e2c27a;--ac2:#fff;--ic:#fff;--line:rgba(255,255,255,.22);--bk:rgba(6,8,14,.46)}
 #hm[hidden]{display:none}
-#hm .hmL{position:absolute;left:26px;bottom:24px;display:flex;align-items:flex-end;gap:16px;transform:scale(var(--hs));transform-origin:left bottom}
-#hm .hmR{position:absolute;right:26px;bottom:24px;display:flex;align-items:flex-end;gap:14px;transform:scale(var(--hs));transform-origin:right bottom}
+#hm .hmL{position:absolute;left:32px;bottom:34px;display:flex;align-items:flex-end;gap:22px;transform:scale(var(--hs));transform-origin:left bottom}
+#hm .hmR{position:absolute;right:32px;bottom:34px;display:flex;align-items:flex-end;gap:24px;transform:scale(var(--hs));transform-origin:right bottom}
 
 /* ---- top bar (team modes): heads | score • timer • score | heads ---- */
 #hm .hmTop{position:absolute;left:50%;top:10px;display:flex;align-items:center;gap:14px;transform:translateX(-50%) scale(var(--hs));transform-origin:center top}
@@ -40,7 +40,7 @@
 #hm .hmMap.pf .cn.b{right:-1px;bottom:-1px;border-width:0 2px 2px 0}
 #hm .hmMap:not(.pf)::before{content:'';position:absolute;left:-1px;top:-3px;width:150px;height:2px;background:var(--ac);opacity:.7;transform:scaleX(.18);transform-origin:left}
 #hm .hmMap.off{visibility:hidden;width:0;border:0}
-#hm .hmInfo{width:240px;display:flex;flex-direction:column;gap:4px;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+#hm .hmInfo{width:240px;display:flex;flex-direction:column;gap:6px;text-shadow:0 1px 2px rgba(0,0,0,.8)}
 #hm .hmChips{display:flex;gap:4px;font-size:13px;min-height:0}
 #hm .hmNm{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;display:flex;gap:7px;align-items:center}
 #hm .hmNm .gl{width:14px;height:14px;color:var(--ac);display:grid}
@@ -64,8 +64,8 @@
 #hm .hmSub.brk b{background:#ff8a5a}
 
 /* ---- skill slots ---- */
-#hm .hmGm,#hm .hmSk{display:flex;gap:6px;align-items:flex-end}
-#hm .hmSk{gap:8px}
+#hm .hmGm,#hm .hmSk{display:flex;gap:8px;align-items:flex-end}
+#hm .hmSk{gap:12px}   /* spacing pass (user 2026-12-10): room between slots and groups, key labels clear of the screen edge */
 #hm .hmS{position:relative;width:52px;height:52px;box-sizing:border-box;background:var(--bk);border:1px solid var(--line);display:grid;place-items:center;--r:0}
 #hm .hmS.sm{width:34px;height:34px}
 #hm .hmS .ic{display:grid;place-items:center;opacity:.95}
@@ -104,7 +104,7 @@
 @keyframes hmZap{to{stroke-dashoffset:-20}}
 
 /* ---- ultimate (bottom centre): diamond outline fills with the gauge ---- */
-#hm .hmU{position:absolute;left:50%;bottom:22px;width:64px;height:64px;display:grid;place-items:center;transform:translateX(-50%) scale(var(--hs));transform-origin:center bottom;--p:0}
+#hm .hmU{position:absolute;left:50%;bottom:34px;width:64px;height:64px;display:grid;place-items:center;transform:translateX(-50%) scale(var(--hs));transform-origin:center bottom;--p:0}
 #hm .hmU .ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #hm .hmU .ring .bg{fill:rgba(6,8,14,.5);stroke:rgba(255,255,255,.18);stroke-width:1.5}
 #hm .hmU .ring .fg{fill:none;stroke:var(--ac);stroke-width:2.5;stroke-dasharray:calc(var(--p) * 1px) 100}
