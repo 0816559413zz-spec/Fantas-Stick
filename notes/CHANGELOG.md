@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 — Pyro fist form: the 3rd punch now dashes 4 m forward and lands in the middle of the ground punch circle.
 - 2026-12-10 — Pyro fist form: on the 3rd punch the red floor marker turns into the ground punch circle, placed ahead where it will land (fixed: the circle no longer stays on screen all the time).
 - 2026-12-10 — Pyro fist form looks stronger: Fire Whirl turns you into speed lines between enemies, each punch lunges in and shoots a big fire fist forward, and the ground punch blast is bigger.
 - 2026-12-10 — Pyro fist form: Kindle becomes Fire Whirl. You turn into a whirl of fire for 1.5 s, can't be hurt, and blink from enemy to enemy within 8 m for 5 hits of 10 (cooldown 12 s).

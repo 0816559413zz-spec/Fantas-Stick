@@ -38,7 +38,7 @@ res.summon={ok:ok2,form:+(me.pfist||0).toFixed(1)};camK=1;
 }
 // 3) punch combo: hold left click toward a foe 5.5 m away: uppercut, punch down, spin + ground punch, each stepping forward
 if(on(3)){
-tag='ppunch';reset();fist();camK=0.85;place(foes[1],110,0);place(foes[0],100,-55);place(foes[2],105,60);HL.step(6);aimAt(foes[1].x,foes[1].y,(foes[1].z||0)+1.2);
+tag='ppunch';reset();fist();camK=0.95;place(foes[1],170,0);place(foes[0],160,-55);place(foes[2],165,60);HL.step(6);aimAt(foes[1].x,foes[1].y,(foes[1].z||0)+1.2);
 for(let i=0;i<3;i++){HL.step(2);shot();}I.fire=1;for(let i=0;i<46;i++){HL.step(2);shot();}I.fire=0;for(let i=0;i<8;i++){HL.step(2);shot();}
 res.punch={hp:foes.map(f=>Math.round(f.hp)).join('/')};camK=1;
 }

@@ -127,7 +127,7 @@ function pyFistAim(p,pz,now){const g=PFAIM.g||(PFAIM.g=pyFistAimMake()),U=g.user
   for(const q of PFAIM.P)if(q.id!==p.id&&q.al&&!q.gh&&!q.dn&&!(team&&q.tm===p.tm))look(q.x,q.y,q.z||0,PR);
   for(const e of PFAIM.E){if(e.dead||(e.tm!=null&&e.tm===p.tm))continue;const o=EM3.get(e.id);look(e.x,e.y,o?(o.hs||0):0,e.r||PR);}
   const pulse=0.5+0.5*Math.sin(now/90),el=performance.now()-PFAIM.tn,spin=PFAIM.n===3&&el<V.slamWind*1000+80,three=spin;U.fan.visible=!three;U.slam.visible=three;   // only on punch 3: from the spin until it lands (user 2026-12-10)
-  if(three){const left=spin?V.slamStep*Math.max(0,1-el/(V.slamWind*850)):V.slamStep,st=best?Math.max(0,Math.min(left,bd-2*PR-6)):left,f=st+24,cx=p.x+Math.cos(a)*f,cy=p.y+Math.sin(a)*f;   // the step stops at a foe in front (js/06)
+  if(three){const left=spin?V.slamStep*Math.max(0,1-el/(V.slamWind*850)):V.slamStep,st=best?Math.max(0,Math.min(left,bd-2*PR-6)):left,f=st+V.slamOff,cx=p.x+Math.cos(a)*f,cy=p.y+Math.sin(a)*f;   // the step stops at a foe in front (js/06)
     U.slam.position.set(tx(cx),pz+0.06,tz(cy));let inn=false;const R=V.slamR;
     for(const q of PFAIM.P)if(!inn&&q.id!==p.id&&q.al&&!q.gh&&!q.dn&&!(team&&q.tm===p.tm)&&Math.abs((q.z||0)-z)<2.2&&Math.hypot(q.x-cx,q.y-cy)<R+PR)inn=true;
     for(const e of PFAIM.E)if(!inn&&!e.dead&&!(e.tm!=null&&e.tm===p.tm)&&Math.hypot(e.x-cx,e.y-cy)<R+(e.r||PR))inn=true;

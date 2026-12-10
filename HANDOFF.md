@@ -19,6 +19,7 @@
 > Older notes: `notes/HANDOFF-LOG.md` (session log), `notes/CHANGELOG.md` (changelog), `notes/HANDOFF-CHANGELOG-OLD.md`. After a task: add the new note at the top of "Latest notes" below; when it passes ~25 lines move the oldest entries to the top of `notes/HANDOFF-LOG.md`.
 
 ## Latest notes (newest first)
+- 2026-12-10 **Pyro punch 3 lunges 4 m into the circle** (`FISTF.v.slamStep` 80, new `slamOff` 10 = circle centre ahead of the landing). Review #258 updated.
 - 2026-12-10 **Pyro fist marker follows the combo.** On punch 3 only (spin until it lands) the floor fan becomes the ground punch circle ahead, where it lands (js/33 `pyFistAim`, combo step from own `sk` events in js/26 `pyFistAimStep`). Review #258 updated.
 - 2026-12-10 **Pyro fist look: speed lines + big fire fists + lunging punches.** Fire Whirl = speed lines (`wzLine`, js/42) instead of a fire column; punches shoot a big fire fist out to the end of the reach; punch poses lunge with a stride (js/35 `SKFEET`, `st:1`), steps 1.8 m. Reviews #258/#259 updated (wait).
 - 2026-12-10 **Pyro Fire Whirl (Zill-style, fist form Kindle slot, review #259 wait, no protocol change).** `pyroFistWhirl`/`pyroFistWhirlTick` (js/06, `FISTF.v.z*`): untargetable whirl of fire blinks between foes in 8 m, 5 × 10, cooldown 12 (`KINDLE.cdOf`). View js/42 `pyroWhirlFX`/`pyroWhirlHitFX`, efx `pfzon/pfzhit/pfzoff`, body hidden by `o.pfZT` (js/35). Name may change (user asked for names).
