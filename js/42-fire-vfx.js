@@ -285,49 +285,28 @@ function pyroFistInFX(ev){const x=ev.x,y=ev.y,H=ev.h||0;fireBlast(x,y,H+1.1,1.5,
 function pyroFistOffFX(ev){const x=ev.x,y=ev.y,H=ev.h||0;
   for(let i=0;i<10;i++){const an=rnd(0,6.283),rr=rnd(4,14);PARTS.push({x:x+Math.cos(an)*rr,y:y+Math.sin(an)*rr,h:H+rnd(0.3,1.8),vx:Math.cos(an)*30,vy:Math.sin(an)*30,vh:rnd(1,2),life:0.9,max:0.9,col:'#2a2222',size:rnd(7,10),g:-0.5,smoke:true,grow:1.3,drag:1.5});}
   for(let i=0;i<10;i++){const an=rnd(0,6.283);PARTS.push({x,y,h:H+rnd(0.4,1.8),vx:Math.cos(an)*rnd(40,120),vy:Math.sin(an)*rnd(40,120),vh:rnd(0.5,2),life:0.5,max:0.5,col:i%2?'#ffd27a':'#ff7a2a',size:1.5,g:-0.5});}}
-// ---------- Flame Fist combo look (user 2026-12-10: like a reference clip of a stylized sword combo, our fire colours) ----------
-// fire crescent: a thick-in-the-middle arc band that draws on fast, bright hot leading (outer) edge, then burns away from the tail
-//  (noise). Local plane: theta 0 = forward, + = side (roll 0) or up (roll PI/2). Normal blend + HDR core so it reads on snow too
-function fcGeo(R,w,t0,t1){const N=40,M=4,P=[],U=[],I=[];for(let i=0;i<=N;i++){const u=i/N,th=t0+(t1-t0)*u;for(let j=0;j<=M;j++){const v=j/M,r=R-w+w*v;P.push(r*Math.cos(th),0,-r*Math.sin(th));U.push(u,v);}}
-  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;I.push(a,b,a+1,b,b+1,a+1);}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);return g;}
-function fcMat(){return new THREE.ShaderMaterial({uniforms:{uHead:{value:0},uDis:{value:0},uOp:{value:1},time:FIRE_U.time,uNz:{value:NOISETEX},
-    cCore:{value:hdr('#fff2c0',1.5)},cMid:{value:hdr('#ff7a18',0.95)},cEdge:{value:hdr('#c22c08',0.8)}},transparent:true,depthWrite:false,side:THREE.DoubleSide,
-  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-  fragmentShader:'uniform float uHead,uDis,uOp,time;uniform sampler2D uNz;uniform vec3 cCore,cMid,cEdge;varying vec2 vUv;void main(){float u=vUv.x,v=vUv.y;'+
-    'float pr=pow(max(sin(3.14159*u),0.0),0.75),inn=1.0-pr,band=smoothstep(inn,inn+0.14,v);float hd=smoothstep(uHead+0.02,uHead-0.06,u);'+
-    'float n=texture2D(uNz,fract(vec2(u*1.7-time*0.25,v*0.6-time*0.9))).r;float th=uDis*1.45-u*0.45;float dis=smoothstep(th,th+0.12,n);'+
-    'vec3 c=mix(cEdge,cMid,smoothstep(inn+0.05,0.7,v));c=mix(c,cCore,smoothstep(0.9,0.985,v)*pr);float a=band*hd*dis*uOp*(0.85+0.15*n);if(a<0.01)discard;gl_FragColor=vec4(c,a);}'});}
-// o: {x,y,h (world sim pos of the arc centre), a (aim), roll, R, w (m), t0,t1 (rad), draw, life (s), delay}
-function fireCrescent(o){const g=new THREE.Group(),m=new THREE.Mesh(fcGeo(o.R,o.w,o.t0,o.t1),fcMat()),U=m.material.uniforms,D=o.delay||0,dr=o.draw||0.07,L=o.life||0.35;
-  g.position.set(tx(o.x),GY(o.x,o.y)+(o.h||0),tz(o.y));g.rotation.order='YXZ';g.rotation.y=-(o.a||0);g.rotation.x=o.roll||0;g.add(m);m.visible=false;
-  fireTemp(g,[m.material],D+L,(v)=>{const t=v.age-D;if(t<0)return;m.visible=true;U.uHead.value=Math.min(1.08,t/dr*1.08);const f=Math.max(0,(t-dr-0.07)/(L-dr-0.07));U.uDis.value=f;U.uOp.value=1-f*f*0.3;
-    m.scale.setScalar(1+0.08*f);});return g;}
-// a world point on a crescent (for sparks along it)
-function fcPoint(o,u){const th=o.t0+(o.t1-o.t0)*u,r=o.R-o.w*0.15,p=new THREE.Vector3(r*Math.cos(th),0,-r*Math.sin(th));p.applyEuler(new THREE.Euler(o.roll||0,-(o.a||0),0,'YXZ'));
-  return {x:o.x+p.x/S3,y:o.y+p.z/S3,h:(o.h||0)+p.y};}
-function fcSparks(o,n,col){for(let i=0;i<n;i++){const q=fcPoint(o,rnd(0.15,0.95)),an=rnd(0,6.283),sp=rnd(80,260);
-  PARTS.push({x:q.x,y:q.y,h:q.h,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-0.5,2.5),life:rnd(0.25,0.45),max:0.45,col:col||(i%2?'#ffd27a':'#ff7a2a'),size:rnd(1.4,2.2),g:3,drag:2});}}
-// fire spike: a thin hot cone that shoots out of p0 along dir (world), holds, then thins out
-const _spkGeo=(()=>{const g=new THREE.ConeGeometry(1,1,5,1,true);g.rotateZ(-Math.PI/2);g.translate(0.5,0,0);g.userData.keep=true;return g;})();
-function fireSpike(P0,dir,L,w,delay,life){const g=new THREE.Group(),m1=new THREE.MeshBasicMaterial({color:hdr('#ffd27a',1.3),transparent:true,depthWrite:false,side:THREE.DoubleSide}),
-    m2=new THREE.MeshBasicMaterial({color:hdr('#e8400c',0.85),transparent:true,opacity:0.95,depthWrite:false,side:THREE.DoubleSide}),a=new THREE.Mesh(_spkGeo,m1),b=new THREE.Mesh(_spkGeo,m2);
-  g.add(b,a);g.position.copy(P0);g.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),dir);g.visible=false;
-  fireTemp(g,[m1,m2],delay+life,(v)=>{const t=v.age-delay;if(t<0)return;g.visible=true;const on=Math.min(1,t/0.05),f=Math.max(0,(t-0.08)/(life-0.08));
-    a.scale.set(L*on,w*0.4*(1-f),w*0.4*(1-f));b.scale.set(L*on*1.04,w*(1-f*0.6),w*(1-f*0.6));m2.opacity=0.95*(1-f);m1.opacity=1-f*f;});}
-// punch (efx pfpunch; x,y = the fist 28 ahead of the body, h = fist height, n 1/2, f = hit): no fireball any more.
-//  1 = uppercut: a big rising fire crescent round the body (front-low → over the top) that burns into wisps.
-//  2 = punch down-forward: a diagonal crescent across the front + a fan of fire spikes shooting forward
-function pyroPunchFX(ev){const a=ev.a||0,ca=Math.cos(a),sa=Math.sin(a),bx=ev.x-ca*28,by=ev.y-sa*28,H=(ev.h||1.1),gz=H-1.15,hit=!!ev.f,n=ev.n|0;
-  if(n===2){const o={x:bx,y:by,h:gz+1.05,a,roll:0.62,R:2.3,w:1.1,t0:1.45,t1:-1.35,draw:0.06,life:0.4};fireCrescent(o);fcSparks(o,10);
-    const C=new THREE.Vector3(tx(bx),GY(bx,by)+gz+1.0,tz(by)),F=new THREE.Vector3(ca,0,sa);
-    for(let i=0;i<9;i++){const sp=(i/8-0.5)*1.25+rnd(-0.06,0.06),d=new THREE.Vector3(Math.cos(a+sp),rnd(-0.12,0.22),Math.sin(a+sp)).normalize(),cen=1-Math.abs(i/8-0.5)*1.4;
-      fireSpike(C.clone().addScaledVector(d,1.3),d,rnd(1.0,1.4)+1.3*cen,rnd(0.13,0.19),0.035+rnd(0,0.03),rnd(0.26,0.34));}
-    fireBlast(ev.x+ca*20,ev.y+sa*20,H,hit?1.0:0.6,0.22);}
-  else{const o={x:bx,y:by,h:gz+1.1,a,roll:1.32,R:2.1,w:1.05,t0:-0.95,t1:2.0,draw:0.07,life:0.42};fireCrescent(o);fcSparks(o,12);
-    fireBlast(ev.x,ev.y,H+0.3,hit?0.9:0.55,0.2);}
-  if(hit){const q={x:ev.x+ca*50,y:ev.y+sa*50,h:H};for(let i=0;i<10;i++){const an=a+rnd(-1.2,1.2),sp=rnd(220,420);PARTS.push({x:q.x,y:q.y,h:q.h,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0.5,3),life:rnd(0.25,0.4),max:0.4,col:i%2?'#ffd27a':'#fff0b0',size:2,g:4,drag:1.5});}}
-  FX.flashLight(ev.x,ev.y,H,'#ff8a3a',hit?3:2.2,9,0.16);}
+// ---------- Flame Fist combo look (user 2026-12-10: big effects like a reference clip, our fire colours; then "no slash
+//  arcs, make it fists" → option B: nothing flies out, the impact happens at the fist: big fire burst, shock rings, fire trail on the arm) ----------
+// shock ring: a thin ring that bursts outward from P, facing N (world), r0 → r1 m in life s. Orange body (normal blend, reads on snow) + hot thin core
+const _shkGeo=(()=>{const g=new THREE.RingGeometry(0.86,1,48);g.userData.keep=true;return g;})(),_shkGeo2=(()=>{const g=new THREE.RingGeometry(0.95,1,48);g.userData.keep=true;return g;})();
+function shockRing(P,N,r0,r1,life,delay){const g=new THREE.Group(),m1=new THREE.MeshBasicMaterial({color:hdr('#ff6a12',0.95),transparent:true,depthWrite:false,side:THREE.DoubleSide}),
+    m2=new THREE.MeshBasicMaterial({color:hdr('#fff0b8',1.7),transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}),a=new THREE.Mesh(_shkGeo,m1),b=new THREE.Mesh(_shkGeo2,m2);
+  g.add(a,b);g.position.copy(P);g.quaternion.setFromUnitVectors(_wzZ,N);g.visible=false;const D=delay||0;
+  fireTemp(g,[m1,m2],D+life,(v)=>{const t=v.age-D;if(t<0)return;g.visible=true;const k=Math.min(1,t/life),e=1-Math.pow(1-k,2.6);g.scale.setScalar(r0+(r1-r0)*e);m1.opacity=0.9*(1-k*k);m2.opacity=1-k;});}
+// fire trail on the arm: a short fire tongue from the fist back toward the body, gone in a blink
+function armTrail(P,d,L,life){const t=makeFireTail({speed:10,heat:0.25,int:1.4});t.quaternion.setFromUnitVectors(_wzZ,d);t.position.copy(P);t.scale.set(0.42,0.42,L);
+  const mats=[t.userData.mat];fireTemp(t,mats,life,(v,k)=>{t.userData.mat.uniforms.uDis.value=k*0.95;t.scale.z=L*(1-0.5*k);});}
+// punch (efx pfpunch; x,y = the fist 28 ahead of the body, h = fist height, n 1 uppercut / 2 punch down, f = hit)
+function pyroPunchFX(ev){const a=ev.a||0,ca=Math.cos(a),sa=Math.sin(a),x=ev.x,y=ev.y,H=ev.h||1.1,hit=!!ev.f,n=ev.n|0,pt=n===1?0.62:-0.3,
+    d=new THREE.Vector3(ca*Math.cos(pt),Math.sin(pt),sa*Math.cos(pt)).normalize(),P=new THREE.Vector3(tx(x),GY(x,y)+H,tz(y));
+  fireBlast(x,y,H,hit?1.25:0.95,0.26);   // big burst on the fist
+  shockRing(P.clone().addScaledVector(d,0.25),d,0.25,hit?2.1:1.7,0.22);shockRing(P.clone().addScaledVector(d,0.7),d,0.15,hit?1.4:1.1,0.2,0.04);   // two rings burst forward off the fist
+  armTrail(P.clone().addScaledVector(d,0.1),d,1.3,0.16);
+  for(let i=0;i<5;i++){const o=new THREE.Vector3(rnd(-0.35,0.35),rnd(-0.35,0.35),rnd(-0.35,0.35));o.addScaledVector(d,-o.dot(d));   // speed lines past the arm
+    wzLine(P.clone().add(o).addScaledVector(d,-1.4),P.clone().add(o).addScaledVector(d,0.3),rnd(0.01,0.02),i%2?'#ffd27a':'#fff2c0',0,0.12);}
+  for(let i=0;i<14;i++){const sp=rnd(160,330),sx=rnd(-0.45,0.45),sy=rnd(-0.45,0.45);flame(x,y,H,{vx:(ca-sa*sx)*sp,vy:(sa+ca*sx)*sp,vh:(Math.sin(pt)+sy)*sp/20*1.6,life:rnd(0.16,0.24),size:rnd(8,12),g:0,drag:5});}   // short fire spray forward
+  for(let i=0;i<(hit?14:8);i++){const an=a+rnd(-1.1,1.1),sp=rnd(200,420);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-0.5,3)+Math.sin(pt)*4,life:rnd(0.22,0.38),max:0.38,col:i%2?'#ffd27a':'#fff0b0',size:2,g:4,drag:1.5});}
+  FX.flashLight(x,y,H,'#ff8a3a',hit?3.4:2.6,10,0.16);}
 // punch 3 (efx pfspin, ev.t s, follows the player): hop + spin — three fire streaks swirl round the body, an X flash of light at the
 //  top of the hop (like the reference), embers; the slam itself is pyroSlamFX
 function pyroSpinFX(ev){const o=PM3.get(ev.id),T=Math.max(0.15,ev.t||0.5),g=new THREE.Group(),mats=[],ts=[];let xf=false;
@@ -381,8 +360,9 @@ function pyroSlamFX(ev){const x=ev.x,y=ev.y,H=ev.h||0,R=ev.r||60,gy=GY(x,y);
   for(let i=0;i<10;i++){const an=rnd(0,6.283),sp=rnd(150,320);PARTS.push({x,y,h:H+0.2,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(2,5),life:rnd(0.3,0.5),max:0.5,col:i%2?'#ffd27a':'#ff8a2a',size:2,g:6,drag:1.2});}
   PARTS.push({x,y,h:H+0.6,vx:0,vy:0,vh:1,life:1,max:1,col:'#2a2222',size:14,g:-0.5,smoke:true,grow:1.5,drag:1.5});
   // like the reference clip: a big fire crescent swings down onto the spot, a ring of dust rolls out, debris flies
-  const A=ev.a||0,cr={x:x-Math.cos(A)*10,y:y-Math.sin(A)*10,h:H+1.25,a:A,roll:Math.PI/2,R:2.5,w:1.15,t0:2.35,t1:-0.55,draw:0.08,life:0.42};fireCrescent(cr);fcSparks(cr,14);
-  fireCrescent({x,y,h:H+0.35,a:A+1.2,roll:0.08,R:R*S3*0.85,w:0.7,t0:-2.6,t1:2.6,draw:0.1,life:0.4,delay:0.03});   // flat fire sweep round the ground
+  const G0=new THREE.Vector3(tx(x),GY(x,y)+H+0.08,tz(y)),Up=new THREE.Vector3(0,1,0);   // the fists hit the floor: shock rings roll out along the ground + one standing up
+  shockRing(G0,Up,0.4,R*S3*1.15,0.32);shockRing(G0,Up,0.3,R*S3*0.75,0.28,0.06);shockRing(G0.clone().setY(G0.y+0.9),new THREE.Vector3(Math.cos(ev.a||0),0,Math.sin(ev.a||0)),0.3,2.2,0.24,0.02);
+  for(let i=0;i<14;i++){const an=i/14*6.283;flame(x,y,H+0.2,{vx:Math.cos(an)*rnd(60,120),vy:Math.sin(an)*rnd(60,120),vh:rnd(4,7),life:rnd(0.3,0.42),size:rnd(10,14),g:-2,drag:2});}   // fire leaps up off the impact
   for(let i=0;i<18;i++){const an=i/18*6.283+rnd(-0.12,0.12),sp=rnd(110,190);PARTS.push({x:x+Math.cos(an)*14,y:y+Math.sin(an)*14,h:H+rnd(0.1,0.5),vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0.2,0.9),life:rnd(0.8,1.15),max:1.15,col:i%3?'#a89684':'#8a7a6a',size:rnd(10,15),g:-0.25,smoke:true,grow:2.2,drag:2.6});}
   for(let i=0;i<14;i++){const an=rnd(0,6.283),sp=rnd(140,300);PARTS.push({x,y,h:H+0.2,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(3,6.5),life:rnd(0.5,0.8),max:0.8,col:i%2?'#4a3426':'#2e221c',size:rnd(2,3),g:10,drag:0.8});}
   FX.flashLight(x,y,H+0.6,'#ff8a3a',4.5,13,0.28);}

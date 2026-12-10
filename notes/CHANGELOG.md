@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 — Pyro fist form punches now look like punches: a big fire burst and shock rings at the fist (no more slash arcs), and the 3rd punch sends shock rings rolling along the ground.
 - 2026-12-10 — Pyro fist form: the 3rd punch jumps clearly higher (2.5 m) with a puff of dust on take-off.
 - 2026-12-10 — Pyro fist form: the 3rd punch now does a front flip like the double jump before slamming down.
 - 2026-12-10 — Pyro fist form punches look new: fire crescents and a fan of fire spikes instead of fire balls, and the 3rd punch now hops up, spins with a flash of light and slams down with a big fire arc and a ring of dust.

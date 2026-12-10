@@ -19,6 +19,7 @@
 > Older notes: `notes/HANDOFF-LOG.md` (session log), `notes/CHANGELOG.md` (changelog), `notes/HANDOFF-CHANGELOG-OLD.md`. After a task: add the new note at the top of "Latest notes" below; when it passes ~25 lines move the oldest entries to the top of `notes/HANDOFF-LOG.md`.
 
 ## Latest notes (newest first)
+- 2026-12-10 **Pyro fist punches: impact at the fist, no slash arcs** (`shockRing`, `armTrail` in js/42; crescent code removed). Review #258 updated.
 - 2026-12-10 **Pyro punch 3 hop higher** (`hopH` 2.5, `slamWind` 0.6, tight drawn follow, take-off dust). Review #258 updated.
 - 2026-12-10 **Pyro punch 3 = front flip like the double jump** (new CANIM `fl:[u0,u1,turns]` in js/35, uses js/72 `djOrient`/`djTurn`, undone by `caSpinRestore`). Review #258 updated.
 - 2026-12-10 **Pyro fist combo look from the user's reference clip** (review #258 wait): no fire balls; fire crescents (`fireCrescent`/`fcMat`, js/42) + spike fan; punch 3 hops 1.5 m (`FISTF.v.hopH`, own gravity `p.pfHg` in js/11), `slamWind` 0.5, X flash, big crescent slam + dust ring. Notes in notes/pyro-tdm.md.

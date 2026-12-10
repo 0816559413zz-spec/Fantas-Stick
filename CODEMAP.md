@@ -610,7 +610,7 @@ SWK:176 swSetup:177
 §196 เช็คการ์ดจอตอนเปิดเกม
 GPUC:199 gpuCheck:200
 
-## js/42-fire-vfx.js (537) — ไฟแบบใหม่ (2026-10-19): shader ไฟเคลื่อนไหวจริง (noise ไหล) ใช้กับลูก…
+## js/42-fire-vfx.js (517) — ไฟแบบใหม่ (2026-10-19): shader ไฟเคลื่อนไหวจริง (noise ไหล) ใช้กับลูก…
 FIRE_U:4 FIRE_GLSL:5 fireMat:27
 §62 ชิ้นงานสำเร็จรูป
 _fbGeo:63 _fbGeo2:63 makeFireBall:65 _ftGeo:73 makeFireTail:74 makeFireWall:77 FIREV:85 fireBlast:86 fireTemp:91 updateFireV:92
@@ -622,14 +622,14 @@ _crackPaths:111 _crackGeo:120 _decM:124 _crackRibbon:126 fireCrackWeb:134 _charT
 pyroWaveFX:217 _spShaft:233 _spHead:233 makeFireSpear:234 pyroLanceFX:244 pyroLanceHit:251
 §256 Flame Fist (user 2026-12-09 round 2): fire spirit summon, punches, gr…
 makeFireSpirit:259 pyroSpiritFX:270 pyroFistInFX:280 pyroFistOffFX:285
-§288 Flame Fist combo look (user 2026-12-10: like a reference clip of a st…
-fcGeo:291 fcMat:294 fireCrescent:302 fcPoint:307 fcSparks:309 _spkGeo:312 fireSpike:313 pyroPunchFX:321 pyroSpinFX:333 _wzZ:348 _wzD:348 pyroWhirlFX:349 wzLine:359 pyroWhirlHitFX:365 pyroSlamFX:376 pyroFistHitFX:390
-§394 อากาศร้อนบิดเบี้ยว (heat haze) — Blazeform "ออร่าความร้อน" (ผู้เล่น 2…
-HZM:397 hazeMat:398 _hzPlane:408 _hzRing:409 hazeOf:411 fireBurn:416
-§425 ไฟ 3 มิติจริง (volumetric) — ผู้เล่น 2026-10-19: "ไฟดูเป็นภาพ 2D เกิน…
-NOISE3D:430 FIRE3D:439 _fvIdx:444 fireVol:445 fireVolTemp:490
-§491 ไฟ 3 มิติที่ bake จาก Blender ทั้งก้อน (วิธี 1 — ผู้เล่นเลือก 2026-10…
-FSEQ:495 fireSeqLoad:496 fireSeqReady:500 fireSeqVol:501 fireSeqAt:523 _sqA:530 _sqB:530 _sqX:530 _sqY:530 _sqZ:530 _sqM:530 fireSeqLine:531
+§288 Flame Fist combo look (user 2026-12-10: big effects like a reference …
+_shkGeo:291 _shkGeo2:291 shockRing:292 armTrail:297 pyroPunchFX:300 pyroSpinFX:312 _wzZ:327 _wzD:327 pyroWhirlFX:328 wzLine:338 pyroWhirlHitFX:344 pyroSlamFX:355 pyroFistHitFX:370
+§374 อากาศร้อนบิดเบี้ยว (heat haze) — Blazeform "ออร่าความร้อน" (ผู้เล่น 2…
+HZM:377 hazeMat:378 _hzPlane:388 _hzRing:389 hazeOf:391 fireBurn:396
+§405 ไฟ 3 มิติจริง (volumetric) — ผู้เล่น 2026-10-19: "ไฟดูเป็นภาพ 2D เกิน…
+NOISE3D:410 FIRE3D:419 _fvIdx:424 fireVol:425 fireVolTemp:470
+§471 ไฟ 3 มิติที่ bake จาก Blender ทั้งก้อน (วิธี 1 — ผู้เล่นเลือก 2026-10…
+FSEQ:475 fireSeqLoad:476 fireSeqReady:480 fireSeqVol:481 fireSeqAt:503 _sqA:510 _sqB:510 _sqX:510 _sqY:510 _sqZ:510 _sqM:510 fireSeqLine:511
 
 ## js/43-frost-vfx.js (145) — 
 FROST_U:6
@@ -1180,4 +1180,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 45396 lines)
+(141 files, 45376 lines)
