@@ -1,11 +1,11 @@
 // Pyro capture (headless, notes/pyro-tdm.md • two forms user 2026-12-09 round 2): fireball (left click), Flame Fist summon + glow,
-// punch combo + ground punch, Searing Lance, dash punch + fire fan, Kindle in fist form, Fire Dash trail. Run: python tools/serve.py 8765, then
+// punch combo + ground punch, Ring of Embers, dash punch + fire fan, Kindle in fist form, Fire Dash trail. Run: python tools/serve.py 8765, then
 //   node tools/headless.js --game --url "index.html?nosw&part=2" --js tools/capture-pyro-tdm.js --timeout 400 --quiet
 //   (big image payloads stall: run one or two parts at a time)
-//   python tools/pack-motion-gif.py pspark pfon ppunch plance pdpunch pkfist pfdash --fps 20
+//   python tools/pack-motion-gif.py pspark pfon ppunch pring pdpunch pkfist pfdash --fps 20
 WD.SHR.on=false;
 const P=WD.PATHS.findIndex(x=>x.id==='pyro');await HL.solo({kit:String(P)});HL.step(30);const G=WD.G,me=HL.me(),I=WD.INPUT;if(G.tr)G.tr.god=0;
-me.kitIds=['kindle','flamefist','firedash','searinglance'];
+me.kitIds=['kindle','flamefist','firedash','ringofembers'];
 const c=Math.cos(me.ang),s=Math.sin(me.ang);
 const foes=[0,1,2].map(i=>{const f=WD.spawnBot(0,0,me.x+c*(200+i*30)+(-s)*(i-1)*60,me.y+s*(200+i*30)+c*(i-1)*60);if(f.ai)f.ai.still=1;f.inv=0;return f;});
 HL.step(10);for(const f of foes){f.hp=f.maxHp=1000;}
@@ -36,18 +36,20 @@ tag='pfon';reset();camK=0.8;place(foes[0],260,-200);place(foes[1],260,0);place(f
 for(let i=0;i<3;i++){HL.step(2);shot();}const ok2=WD.castSlot(me,1);for(let i=0;i<34;i++){HL.step(2);shot();}
 res.summon={ok:ok2,form:+(me.pfist||0).toFixed(1)};camK=1;
 }
-// 3) punch combo: hold left click next to a foe: punch, punch, ground punch (two more foes inside the ring)
+// 3) punch combo: hold left click toward a foe 5.5 m away: uppercut, punch down, spin + ground punch, each stepping forward
 if(on(3)){
-tag='ppunch';reset();fist();camK=0.75;place(foes[1],42,0);place(foes[0],30,-48);place(foes[2],34,52);HL.step(6);aimAt(foes[1].x,foes[1].y,(foes[1].z||0)+1.2);
-for(let i=0;i<3;i++){HL.step(2);shot();}I.fire=1;for(let i=0;i<40;i++){HL.step(2);shot();}I.fire=0;for(let i=0;i<8;i++){HL.step(2);shot();}
+tag='ppunch';reset();fist();camK=0.85;place(foes[1],110,0);place(foes[0],100,-55);place(foes[2],105,60);HL.step(6);aimAt(foes[1].x,foes[1].y,(foes[1].z||0)+1.2);
+for(let i=0;i<3;i++){HL.step(2);shot();}I.fire=1;for(let i=0;i<46;i++){HL.step(2);shot();}I.fire=0;for(let i=0;i<8;i++){HL.step(2);shot();}
 res.punch={hp:foes.map(f=>Math.round(f.hp)).join('/')};camK=1;
 }
-// 4) Searing Lance (normal form): 3 foes in a line at 5 / 10 / 15 m
+// 4) Ring of Embers (normal form skill 4, back 2026-12-10): ring round the middle foe, then one foe walks out through the fire wall
 if(on(4)){
-tag='plance';reset();me.pfist=0;camK=1.05;for(const [i,f] of foes.entries())place(f,100+i*100,0);HL.step(6);
-aimAt(foes[2].x,foes[2].y,(foes[2].z||0)+1.1);for(let i=0;i<3;i++){HL.step(2);shot();}const ok4=WD.castSlot(me,3);
-for(let i=0;i<40;i++){HL.step(2);shot();}
-res.lance={ok:ok4,burn:burns(),hp:foes.map(f=>Math.round(f.hp)).join('/')};camK=1;
+tag='pring';reset();me.pfist=0;camK=1.5;place(foes[1],260,0);place(foes[0],240,-70);place(foes[2],280,80);HL.step(6);
+aimAt(foes[1].x,foes[1].y,(foes[1].z||0)+1);for(let i=0;i<3;i++){HL.step(2);shot();}const ok4=WD.castSlot(me,3);
+for(let i=0;i<16;i++){HL.step(2);shot();}
+for(let i=0;i<30;i++){foes[2].x+=c*8+(-s)*4;foes[2].y+=s*8+c*4;HL.step(2);shot();}   // walks out through the wall
+for(let i=0;i<10;i++){HL.step(2);shot();}
+res.ring={ok:ok4,burn:burns(),slow:+(foes[2].slowF||0).toFixed(2)};camK=1;
 }
 // 5) dash punch (fist form, skill 4 slot): foe 6 m ahead, two more 3-4 m behind it (in the fire fan)
 if(on(5)){

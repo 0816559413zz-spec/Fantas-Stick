@@ -28,6 +28,7 @@ function placeKey(a){
   const i='qerf'.indexOf(a);if(i<0)return false;
   const v=VIEW.cur,me=v&&v.P&&v.P.find(q=>q.id===NET.myId);if(!me||!me.al)return false;
   const S=SPELL_LIST[getKit(NET.myId).ids[i]];if(!S||!PLACE_SP[S.id])return false;
+  if(S.id==='ringofembers'&&(me.pff|0)!==0)return false;   // Pyro fist form: this slot is the dash punch (no placing)
   if(PLACE.slot===i){PLACE.slot=-1;return false;}       // กดซ้ำ = ยืนยัน (ส่งปุ่มไปตามปกติ)
   if((me.cd[i+1]||0)>0)return false;
   PLACE.slot=i;return true;

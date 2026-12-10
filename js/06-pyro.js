@@ -215,49 +215,55 @@ function pyroLanceTick(dt){if(!G.plances||!G.plances.length)return;const V=LANCE
 //   behind it (fanR, half-angle fanA, fanDmg) • no ragdoll, no knockdown, no stun
 //   state: p.pfW wind-up • p.pfist time left • p.pfN/pfLast combo • p.pfSl ground punch wind-up • p.pfD dash punch • p.pfCut kill cut
 // =====================================================================
-const FISTF=defSpell(0,{id:'flamefist',v:{time:10,wind:0.5,taken:0.75,killCut:5,spd:1.2,p1:12,p3:25,slowF:0.75,slowT:1,dashCd:5,reach:120,arc:0.75,slamR:100,slamWind:0.14,gap:0.3,slamRec:0.5,reset:1,kDmg:15,kShots:2,dash:200,dashT:0.28,dashDmg:20,fanR:210,fanA:1.4,fanDmg:12,env:20},
-  vn:{time:'ร่างหมัด • อยู่ได้ (วิ)',wind:'ท่าเข้าร่าง (วิ, โดนตีไม่ได้)',taken:'ร่างหมัด • รับดาเมจ (เท่า)',killCut:'พุ่งต่อยฆ่าได้ • ลดคูลดาวน์ (วิ)',spd:'ร่างหมัด • เดินเร็ว (เท่า)',slowF:'หมัด 3 • ศัตรูเหลือความเร็ว (เท่า)',slowT:'หมัด 3 • ช้านาน (วิ)',dashCd:'พุ่งต่อย • คูลดาวน์ (วิ)',p1:'ต่อยหมัด 1-2 • ดาเมจ',p3:'หมัด 3 ลงพื้น • ดาเมจ',reach:'ต่อย • ระยะ',arc:'ต่อย • ครึ่งมุม (rad)',slamR:'หมัด 3 • รัศมีวง',slamWind:'หมัด 3 • ง้าง (วิ)',gap:'ต่อย • เว้น (วิ)',slamRec:'หมัด 3 • ฟื้นตัว (วิ)',reset:'คอมโบหายถ้าไม่ต่อย (วิ)',
+const FISTF=defSpell(0,{id:'flamefist',v:{time:10,wind:0.5,taken:0.75,killCut:5,spd:1.2,p1:12,p3:25,slowF:0.75,slowT:1,dashCd:5,reach:120,arc:0.75,slamR:100,slamWind:0.33,gap:0.36,slamRec:0.4,hitT:0.14,stepD:24,stepT:0.14,slamStep:30,reset:1,kDmg:15,kShots:2,dash:200,dashT:0.28,dashDmg:20,fanR:210,fanA:1.4,fanDmg:12,env:20},
+  vn:{time:'ร่างหมัด • อยู่ได้ (วิ)',wind:'ท่าเข้าร่าง (วิ, โดนตีไม่ได้)',taken:'ร่างหมัด • รับดาเมจ (เท่า)',killCut:'พุ่งต่อยฆ่าได้ • ลดคูลดาวน์ (วิ)',spd:'ร่างหมัด • เดินเร็ว (เท่า)',slowF:'หมัด 3 • ศัตรูเหลือความเร็ว (เท่า)',slowT:'หมัด 3 • ช้านาน (วิ)',dashCd:'พุ่งต่อย • คูลดาวน์ (วิ)',p1:'ต่อยหมัด 1-2 • ดาเมจ',p3:'หมัด 3 ลงพื้น • ดาเมจ',reach:'ต่อย • ระยะ',arc:'ต่อย • ครึ่งมุม (rad)',slamR:'หมัด 3 • รัศมีวง',slamWind:'หมัด 3 • หมุนตัวก่อนต่อยพื้น (วิ)',hitT:'หมัด 1-2 • โดนหลังกด (วิ)',stepD:'หมัด 1-2 • ก้าวไปข้างหน้า',stepT:'หมัด 1-2 • เวลาก้าว (วิ)',slamStep:'หมัด 3 • ก้าวตอนหมุน',gap:'ต่อย • เว้น (วิ)',slamRec:'หมัด 3 • ฟื้นตัว (วิ)',reset:'คอมโบหายถ้าไม่ต่อย (วิ)',
     kDmg:'Kindle หมัด • ดาเมจ/ลูก',kShots:'Kindle หมัด • จำนวนลูก',dash:'พุ่งต่อย • ระยะ',dashT:'พุ่งต่อย • เวลาพุ่ง (วิ)',dashDmg:'พุ่งต่อย • ดาเมจ',fanR:'พุ่งต่อย • ไฟพัดไกล',fanA:'พุ่งต่อย • ไฟพัดครึ่งมุม (rad)',fanDmg:'พุ่งต่อย • ไฟพัดดาเมจ',env:'ดาเมจใส่บ้าน/ของ'},
   role:'engage',n:'Flame Fist',ic:'👊',cd:15,cdLater:1,
-  d:'ยกไม้คาถาเรียกร่างวิญญาณไฟขึ้นข้างหลังแล้วรวมเข้าตัว (0.5 วิ โดนตีไม่ได้) → ร่างหมัดไฟ 10 วิ: ตัวเรืองไฟ โดนตีเบาลง 25% เดินเร็วขึ้น 20% • คลิกซ้าย = ต่อย 12 / 12 / หมัด 3 ต่อยลงพื้น วง 5 ม. 25 + ศัตรูช้าลง 25% 1 วิ • Kindle = ต่อยลูกไฟ 2 ลูก ลูกละ 15 • ช่องหอกเพลิง = พุ่งต่อย 10 ม. 20 ดาเมจ (คูลดาวน์ 5 วิ) แล้วไฟพัดกว้างออกจากหมัดใส่คนข้างหลัง 10 ม. 12 ดาเมจ • กดอีกครั้ง = กลับร่างปกติ',
+  d:'ยกไม้คาถาเรียกร่างวิญญาณไฟขึ้นข้างหลังแล้วรวมเข้าตัว (0.5 วิ โดนตีไม่ได้) → ร่างหมัดไฟ 10 วิ: ตัวเรืองไฟ โดนตีเบาลง 25% เดินเร็วขึ้น 20% • คลิกซ้าย = ต่อย 12 / 12 / หมัด 3 ต่อยลงพื้น วง 5 ม. 25 + ศัตรูช้าลง 25% 1 วิ • Kindle = ต่อยลูกไฟ 2 ลูก ลูกละ 15 • สกิล 4 = พุ่งต่อย 10 ม. 20 ดาเมจ (คูลดาวน์ 5 วิ) แล้วไฟพัดกว้างออกจากหมัดใส่คนข้างหลัง 10 ม. 12 ดาเมจ • กดอีกครั้ง = กลับร่างปกติ',
   fx:'คูลดาวน์ 15 วิ เริ่มนับตอนกลับร่าง (กลับก่อนเวลา = เวลาที่เหลือไปลดคูลดาวน์) • พุ่งต่อยฆ่าได้ = คูลดาวน์ลด 5 วิ • ร่างหมัดไม่ทำให้ติดไฟ ไม่ปลิว ไม่ล้ม',
   toggle(p){if(p.pfist>0&&!(p.pfW>0)){pyroFistEnd(p,1);return true;}return false;},
   cast(p,S){if(p.pfist>0||p.pfW>0||p.dfall||p.slW>0||p.colos>0)return false;if(p.gl)glEnd(p,0);
     p.pfW=S.v.wind;p.pfCut=0;p.inv=Math.max(p.inv||0,S.v.wind);p.shieldOn=false;p.chg=0;
     emit({k:'efx',z:'pfon',x:Math.round(p.x),y:Math.round(p.y),h:Math.round((p.z||0)*10)/10,a:Math.round(p.ang*100)/100,t:S.v.wind,id:p.id});}});
-function pyroFistReset(p){p.pfist=0;p.pfW=0;p.pfSl=0;p.pfD=null;p.pfN=0;p.pfLast=-9;p.pfCut=0;p.kindleF=0;}
+function pyroFistReset(p){p.pfist=0;p.pfW=0;p.pfSl=0;p.pfD=null;p.pfN=0;p.pfLast=-9;p.pfCut=0;p.kindleF=0;p.pfHit=0;if(p.pfStp){p.pfStp=0;p.dash=0;p.dashSp=0;}}
 function pyroFistEnd(p,early){const left=early?Math.max(0,p.pfist):0,i=p.kitIds?p.kitIds.indexOf('flamefist'):-1;
   if(i>=0){const k=SLOTK[i],full=FISTF.cd*p.buffs.cdr;p.cd[k]=Math.max(0,full-left-(p.pfCut||0));p.cdMax[k]=full;}
   p.pfist=0;p.pfSl=0;p.pfD=null;p.pfCut=0;
   emit({k:'efx',z:'pfoff',x:Math.round(p.x),y:Math.round(p.y),h:Math.round((p.z||0)*10)/10,id:p.id});}
-function pyroFistTick(p,dt){if(!(p.pfW>0||p.pfist>0||p.pfSl>0||p.pfD))return;
+function pyroFistTick(p,dt){if(!(p.pfW>0||p.pfist>0||p.pfSl>0||p.pfD||p.pfHit>0||p.pfStp))return;
   if(!p.alive||p.downed){pyroFistReset(p);return;}
   const V=FISTF.v;
   if(p.pfW>0){p.pfW-=dt;p.inv=Math.max(p.inv,0.05);if(p.pfW<=0){p.pfW=0;p.pfist=V.time;p.pfN=0;p.pfLast=-9;
     emit({k:'efx',z:'pfin',x:Math.round(p.x),y:Math.round(p.y),h:Math.round((p.z||0)*10)/10,id:p.id});}return;}
-  if(p.stun>0||p.frz>0){p.pfSl=0;if(p.pfD){p.pfD=null;p.dash=0;p.dashSp=0;}}
+  if(p.stun>0||p.frz>0){p.pfSl=0;p.pfHit=0;if(p.pfD||p.pfStp){p.pfD=null;p.pfStp=0;p.dash=0;p.dashSp=0;}}
+  if(p.pfStp){if(!(p.dash>0))p.pfStp=0;else for(const t of foesOf(p.team)){if(!pyroFistFoe(p,t,p.z||0))continue;const dx=t.x-p.x,dy=t.y-p.y;   // stop the step at the foe in front
+    if(Math.hypot(dx,dy)<(t.r||PR)+PR+6&&dx*p.dashX+dy*p.dashY>0){p.dash=0;p.dashSp=0;p.pfStp=0;break;}}}
+  if(p.pfHit>0){p.pfHit-=dt;if(p.pfHit<=0){p.pfHit=0;pyroFistPunch(p,p.pfHitN||1);}}
   if(p.pfSl>0){p.pfSl-=dt;if(p.pfSl<=0){p.pfSl=0;pyroFistSlam(p);}}
   if(p.pfD)pyroFistDashTick(p,dt);
-  if(p.pfist>0){p.pfist-=dt;if(p.pfist<=0){if(p.pfD||p.pfSl>0)p.pfist=1e-3;else pyroFistEnd(p,0);}}}   // a dash punch / ground punch in progress finishes first
-// fist form left click: held = punches in a row (1, 2, then the 3rd ground punch); stops for 'reset' s = back to punch 1
+  if(p.pfist>0){p.pfist-=dt;if(p.pfist<=0){if(p.pfD||p.pfSl>0||p.pfHit>0)p.pfist=1e-3;else pyroFistEnd(p,0);}}}   // a dash punch / ground punch in progress finishes first
+// fist form left click: held = punches in a row with a rhythm, each one steps forward (user 2026-12-10): 1 = left uppercut,
+//  2 = right punch coming down, 3 = spin round once then punch the ground. Stops for 'reset' s = back to punch 1
 function pyroFistBasic(p,inp,setCd){const V=FISTF.v;
   if(!inp.fire||p.cd.basic>0||p.pfSl>0||p.pfD||p.gl)return;
   const n=G.time-(p.pfLast??-9)<V.reset?(p.pfN%3)+1:1;p.pfN=n;p.pfLast=G.time;
-  if(n<3){pyroFistPunch(p,n);setCd('basic',V.gap);}
-  else{p.pfSl=V.slamWind;setCd('basic',V.slamWind+V.slamRec);emit({k:'sk',id:p.id,s:'pf_slam'});}}
+  if(n<3){p.pfHit=V.hitT;p.pfHitN=n;pyroFistStep(p,V.stepD,V.stepT);setCd('basic',V.gap);emit({k:'sk',id:p.id,s:n===1?'pf_up':'pf_down'});}
+  else{p.pfSl=V.slamWind;pyroFistStep(p,V.slamStep,V.slamWind*0.85);setCd('basic',V.slamWind+V.slamRec);emit({k:'sk',id:p.id,s:'pf_spin'});
+    emit({k:'efx',z:'pfspin',x:Math.round(p.x),y:Math.round(p.y),h:Math.round((p.z||0)*10)/10,t:V.slamWind,id:p.id});}}
+// short step forward with a punch (host dash movement, walls collide; js/15-modes hides the dash fire tail while p.pfStp)
+function pyroFistStep(p,d,t){if(p.gl||p.root>0||p.pfD||!(d>0)||!(t>0))return;const a=p.ang;p.pfStp=1;p.dash=t;p.dashSp=d/t;p.dashX=Math.cos(a);p.dashY=Math.sin(a);}
 function pyroFistFoe(p,t,z){return !(t.dead||t.alive===false||t.downed||t.gh)&&Math.abs((t.isE?(t.h||0):(t.z||0))-z)<2.2;}
 function pyroFistPunch(p,n){const V=FISTF.v,a=p.ang,ca=Math.cos(a),sa=Math.sin(a),z=p.z||0;let hit=0;
   for(const t of foesOf(p.team)){if(!pyroFistFoe(p,t,z))continue;const dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy),r=t.r||PR;
     if(d>V.reach+r||(d>r&&Math.abs(angDiff(Math.atan2(dy,dx),a))>V.arc))continue;aoeHit(p,t,V.p1);hit=1;}   // reach = Frost sword (6 m); no aim-height check (user 2026-12-10: in the red fan = hit, wherever the camera looks)
-  emit({k:'sk',id:p.id,s:n===1?'pf_jab1':'pf_jab2'});
-  emit({k:'efx',z:'pfpunch',x:Math.round(p.x+ca*28),y:Math.round(p.y+sa*28),h:Math.round((z+1.35)*10)/10,a:Math.round(a*100)/100,n,f:hit,id:p.id});
+  emit({k:'efx',z:'pfpunch',x:Math.round(p.x+ca*28),y:Math.round(p.y+sa*28),h:Math.round((z+(n===1?1.6:1.1))*10)/10,a:Math.round(a*100)/100,n,u:n===1?1:-1,f:hit,id:p.id});   // u: uppercut fire goes up, punch 2 goes down
   damageEnv(p.x+ca*28,p.y+sa*28,26,V.env*0.5,p.id,'fireblast',z+1);}
 function pyroFistSlam(p){const V=FISTF.v,a=p.ang,cx=p.x+Math.cos(a)*24,cy=p.y+Math.sin(a)*24,gh=groundH(cx,cy,(p.z||0)+1);
   for(const t of foesIn(p.team,cx,cy,V.slamR,gh+2.6,gh-1.5))if(!(t.dead||t.alive===false||t.downed||t.gh)){aoeHit(p,t,V.p3);addSlow(t,V.slowF,V.slowT);}   // ground punch slows (user 2026-12-10)
   emit({k:'efx',z:'pfslam',x:Math.round(cx),y:Math.round(cy),h:Math.round(gh*10)/10,r:V.slamR,a:Math.round(a*100)/100,id:p.id});
   damageEnv(cx,cy,V.slamR,V.env,p.id,'fireblast',gh);}
 // dash punch: rush forward up to `dash` units in dashT s; the first foe met in front stops it and takes the punch, else it punches at the end
-function pyroFistDash(p){const V=FISTF.v;if(p.pfD||p.pfSl>0||p.gl)return false;const a=p.ang;
+function pyroFistDash(p){const V=FISTF.v;if(p.pfD||p.pfSl>0||p.gl)return false;const a=p.ang;p.pfStp=0;
   p.pfD={a,t:V.dashT,hit:null};p.dash=V.dashT;p.dashSp=V.dash/V.dashT;p.dashX=Math.cos(a);p.dashY=Math.sin(a);p.shieldOn=false;p.chg=0;
   emit({k:'sk',id:p.id,s:'pf_dash'});
   emit({k:'efx',z:'pfdash',x:Math.round(p.x),y:Math.round(p.y),h:Math.round((p.z||0)*10)/10,a:Math.round(a*100)/100,t:V.dashT,id:p.id});}
@@ -279,8 +285,9 @@ function pyroFistDashHit(p,t){const V=FISTF.v,D=p.pfD,a=D.a,ca=Math.cos(a),sa=Ma
   if(kills)p.pfCut=(p.pfCut||0)+V.killCut;   // a kill (one or more) cuts the cooldown once
   emit({k:'efx',z:'pfdhit',x:Math.round(fx),y:Math.round(fy),h:Math.round(fh*10)/10,a:Math.round(a*100)/100,r:V.fanR,w:V.fanA,f:t?1:0,kl:kills||undefined,id:p.id});
   damageEnv(fx,fy,40,V.env,p.id,'fireblast',z+1);}
-const RINGE=defSpell(0,{id:'ringofembers',retired:1,v:{range:400,r:170,time:4,delay:0.3,fire:3,fireEv:1,slow:0.7,slowT:2,hitCd:1,wallH:3.6},vn:{range:'ระยะวาง',r:'รัศมีวง',time:'อยู่นาน (วิ)',delay:'อุกกาบาตตก (วิ)',fire:'เดินทะลุขอบ • ติดไฟ (วิ)',fireEv:'ติดไฟ • เพิ่ม Burn ทุก (วิ)',slow:'เดินทะลุขอบ • ความเร็ว (เท่า)',slowT:'เดินทะลุขอบ • ช้านาน (วิ)',hitCd:'โดนซ้ำได้ทุก (วิ)',wallH:'ความสูงกำแพง (ม.)'},role:'control',n:'Ring of Embers',ic:'⭕',cd:14,d:'อุกกาบาตไฟตกลงที่จุดเล็ง (ระยะ ~400) ไม่มีดาเมจ แล้วกลายเป็นวงเพลิง (รัศมี ~170) นาน 4 วิ — เดินทะลุกำแพงไฟได้ แต่ศัตรูที่เดินผ่าน (ออกหรือเข้า) ติดไฟ 3 วิ (Burn เพิ่มทุก 1 วิ) และช้าลง 30% 2 วิ',fx:'เดินผ่านกำแพงไฟ (ออกหรือเข้า) = ติดไฟ 3 วิ + ช้าลง 30% 2 วิ • โดนซ้ำได้ทุก 1 วิ • กำแพงมีความสูง: บินสูงกว่ากำแพงผ่านได้ไม่โดน',
-  cast(p,S){
+const RINGE=defSpell(0,{id:'ringofembers',v:{range:400,r:170,time:4,delay:0.3,fire:3,fireEv:1,slow:0.7,slowT:2,hitCd:1,wallH:3.6},vn:{range:'ระยะวาง',r:'รัศมีวง',time:'อยู่นาน (วิ)',delay:'อุกกาบาตตก (วิ)',fire:'เดินทะลุขอบ • ติดไฟ (วิ)',fireEv:'ติดไฟ • เพิ่ม Burn ทุก (วิ)',slow:'เดินทะลุขอบ • ความเร็ว (เท่า)',slowT:'เดินทะลุขอบ • ช้านาน (วิ)',hitCd:'โดนซ้ำได้ทุก (วิ)',wallH:'ความสูงกำแพง (ม.)'},role:'control',n:'Ring of Embers',ic:'⭕',cd:14,d:'อุกกาบาตไฟตกลงที่จุดเล็ง (ระยะ ~400) ไม่มีดาเมจ แล้วกลายเป็นวงเพลิง (รัศมี ~170) นาน 4 วิ — เดินทะลุกำแพงไฟได้ แต่ศัตรูที่เดินผ่าน (ออกหรือเข้า) ติดไฟ 3 วิ (Burn เพิ่มทุก 1 วิ) และช้าลง 30% 2 วิ • ร่างหมัด: ช่องนี้ = พุ่งต่อย',fx:'เดินผ่านกำแพงไฟ (ออกหรือเข้า) = ติดไฟ 3 วิ + ช้าลง 30% 2 วิ • โดนซ้ำได้ทุก 1 วิ • กำแพงมีความสูง: บินสูงกว่ากำแพงผ่านได้ไม่โดน',
+  cdOf:p=>p.pfD?FISTF.v.dashCd:RINGE.cd,skOf:p=>p.pfD?'pf_dash':'ringofembers',   // fist form: same slot = dash punch (own cooldown + pose)
+  cast(p,S){if(p.pfist>0)return pyroFistDash(p);if(p.pfW>0)return false;   // back in skill 4 (user 2026-12-10: "เอาสกิลขังมาเหมือนเดิม")
     const V=S.v,q=aimPoint(p,V.range);
     // อุกกาบาตไฟตกลงจุดที่วาง ~0.3 วิ → ตกถึงพื้น = 10 ดาเมจครั้งเดียว (ผู้เล่นสั่ง 2026-10-19) แล้ววงไฟค่อยเริ่ม (กับดักเริ่มช้าลง 0.3 วิ)
     const rz=surfH(p,q.x,q.y);(G.erings||(G.erings=[])).push({x:q.x,y:q.y,z:rz,r:V.r,t:V.time,del:V.delay,owner:p.id,team:p.team,side:new Map(),cd:new Map()});
@@ -348,7 +355,7 @@ function updateERings(dt){
       const ins=d<R.r,was=R.side.get(t);R.side.set(t,ins);
       if(was===undefined||was===ins)continue;   // walked through the fire wall (out or in; user 2026-12-01)
       if(R.cd.get(t)>G.time||(!t.isE&&!t.isM&&t.inv>0))continue;R.cd.set(t,G.time+V.hitCd);
-      addOnFire(t,V.fire,V.fireEv,R.owner);addSlow(t,V.slow,V.slowT);emit({k:'efx',z:'eringhit',x:t.x,y:t.y,h:cH(t)});
+      addBurn(t,1,R.owner);addSlow(t,V.slow,V.slowT);   // burning = the one rule (3 s at 2/s, js/03 BRN)emit({k:'efx',z:'eringhit',x:t.x,y:t.y,h:cH(t)});
     }
   }
   G.erings=G.erings.filter(R=>R.t>0);

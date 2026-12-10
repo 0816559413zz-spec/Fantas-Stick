@@ -339,6 +339,7 @@ const an=a+rnd(-1.05,1.05),rr=R*rnd(0.55,1.05);PARTS.push({x:px+Math.cos(an)*rr,
     case 'pfin':pyroFistInFX(ev);if(near){snd('buff',ev);snd('boom',{x,y,vol:0.3});}break;
     case 'pfoff':pyroFistOffFX(ev);break;
     case 'pfpunch':pyroPunchFX(ev);if(near)snd(ev.f?'boom':'whoosh',{x,y,vol:ev.f?0.22:0.3});break;
+    case 'pfspin':pyroSpinFX(ev);if(near)snd('whoosh',ev);break;   // punch 3: fire swirls round the body while spinning
     case 'pfslam':pyroSlamFX(ev);if(near)snd('boom',{x,y,vol:0.5});break;
     case 'pfdash':if(near)snd('whoosh',ev);break;   // the body fire tail comes from the dash itself (js/33 class dash look)
     case 'pfdhit':pyroFistHitFX(ev);if(near){snd('boom',{x,y,vol:0.45});snd('cast_fire',ev);}break;

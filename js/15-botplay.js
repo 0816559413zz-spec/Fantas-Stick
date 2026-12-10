@@ -46,6 +46,7 @@ function botWant(p,id,tg,d){
     case 'kindle':if(d<240||hp<0.4&&d<420){M.away=0.35;return true;}return false;
     case 'dragonfall':return d>260&&d<560&&!tg.isE&&!(tg.z>2);
     case 'searinglance':return p.pfist>0?d>40&&d<FISTF.v.dash:d>120&&d<340;   // fist form: dash punch
+    case 'ringofembers':return p.pfist>0?d>40&&d<FISTF.v.dash:d>120&&d<380;
     case 'flamefist':return !(p.pfist>0)&&d<320&&hp>0.35;   // never switches back early
     case 'firedash':return !p.gl&&d>650;
     case 'blazeform':return d<480&&((tg.brn|0)>=2||hp<0.6);

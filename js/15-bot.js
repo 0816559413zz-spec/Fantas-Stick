@@ -128,12 +128,12 @@ function botPlay(p,dt,tg,c0){
     if(botFireCanNova(p)){inp.c.x=(inp.c.x|0)+1;return;}
     if(p.pfist>0){   // Flame Fist form: walk in, hold punches, dash punch when close (js/06)
       if(!p.gl&&!p.pfD){inp.mx=Math.cos(ang);inp.my=Math.sin(ang);}if(!(p.kindle>0))inp.fire=d<FISTF.v.reach+30?1:0;   // Kindle shots still need clicks (pulse above)
-      if(rdy('searinglance')&&d>40&&d<FISTF.v.dash)go('searinglance');
+      if(rdy('ringofembers')&&d>40&&d<FISTF.v.dash)go('ringofembers');   // skill 4 slot = dash punch
       else if(rdy('kindle')&&d<260&&!(p.kindle>0)&&roll(0.02))go('kindle');
       return;}
     if(rdy('flamefist')&&d<320&&hpR>0.35)go('flamefist');                                  // close enough: go fist form
     else if(rdy('firedash')&&d>650&&!p.gl)go('firedash');
-    else if(rdy('searinglance')&&d>120&&d<340)go('searinglance');
+    else if(rdy('ringofembers')&&d>120&&d<380)go('ringofembers');   // fire ring round the foe
     else if(rdy('kindle')&&d>200&&d<650&&!(p.kindle>0))go('kindle');
     return;
   }

@@ -114,7 +114,13 @@ Object.assign(CANIM,{
   pf_jab2:{d:.32,st:0,nc:1,k:[[.22,-.85,-.35,-.28,.05,-.8,.3,0,-.06,'s'],[.42,-1.62,.12,.5,.2,-.75,.35,-.03,-.09,'o'],[.66,-1.58,.1,.45,.18,-.75,.35,-.03,-.09,'s'],[1,-.85,-.2,.05,.08,-.85,.3,0,-.05,'s']]},
   pf_slam:{d:.5,st:0,nc:1,k:[[.2,-.6,-.25,.25,-.18,-2.95,.1,0,.06,'s'],[.3,-.55,-.25,-.25,.6,-.55,-.1,0,-.32,'o'],[.7,-.55,-.25,-.22,.55,-.6,-.1,0,-.3,'s'],[1,-.75,-.2,0,.1,-.85,.3,0,-.05,'s']]},
   pf_dash:{d:.42,st:0,nc:1,k:[[.12,-.55,-.3,.35,.3,-.7,.45,0,-.1,'s'],[.36,-.45,-.3,-.55,.45,-1.66,-.1,0,-.14,'o'],[.75,-.45,-.3,-.5,.42,-1.62,-.1,0,-.13,'s'],[1,-.75,-.2,0,.1,-.85,.3,0,-.05,'s']]}});
-Object.assign(SKANIM,{flamefist:'pf_summon',pf_jab1:'pf_jab1',pf_jab2:'pf_jab2',pf_slam:'pf_slam',pf_dash:'pf_dash',pf_kp1:'pf_jab1',pf_kp2:'pf_jab2'});
+// Fist combo (user 2026-12-10): punch 1 = left uppercut, punch 2 = right punch coming down from overhead, punch 3 = spin round once
+//  (sp = whole-body turn) with the left fist up, then punch the ground. Kindle punches keep the straight jabs
+Object.assign(CANIM,{
+  pf_up:{d:.38,st:0,nc:1,k:[[.2,-.7,-.25,.3,.15,.4,.3,0,-.22,'s'],[.4,-.75,-.25,-.45,-.14,-2.7,-.05,.04,.05,'o'],[.68,-.75,-.25,-.4,-.1,-2.6,-.05,.04,.03,'s'],[1,-.75,-.2,-.05,.05,-.9,.3,0,-.03,'s']]},
+  pf_down:{d:.38,st:0,nc:1,k:[[.2,-2.95,.05,-.3,-.14,-.8,.35,0,.04,'s'],[.4,-.8,.12,.5,.45,-.7,.35,-.03,-.24,'o'],[.68,-.85,.12,.45,.42,-.7,.35,-.03,-.22,'s'],[1,-.85,-.2,.05,.08,-.85,.3,0,-.05,'s']]},
+  pf_spin:{d:.75,st:0,nc:1,sp:[.02,.42,1],k:[[.15,-1.5,-.5,0,-.05,-1.5,.5,0,-.05,'s'],[.4,-1.2,-.4,-.15,-.15,-3.0,.1,0,.05,'s'],[.47,-.55,-.25,-.25,.6,-.5,-.1,0,-.34,'o'],[.78,-.55,-.25,-.22,.55,-.55,-.1,0,-.3,'s'],[1,-.75,-.2,0,.1,-.85,.3,0,-.05,'s']]}});
+Object.assign(SKANIM,{flamefist:'pf_summon',pf_up:'pf_up',pf_down:'pf_down',pf_spin:'pf_spin',pf_jab1:'pf_jab1',pf_jab2:'pf_jab2',pf_slam:'pf_slam',pf_dash:'pf_dash',pf_kp1:'pf_jab1',pf_kp2:'pf_jab2'});
 // Storm orb kit (js/09-storm-orb, 2026-12-05): BA flick / lightning line, overhand Orb Shot, both arms up for Overload, Aim Mode raise + laser recoil
 Object.assign(CANIM,{
   // Storm orb kit (2026-12-05 STANDARD): anticipation → hang → accelerate ('i') → overshoot ('o', inertia) → brake back → hold → settle; legs via j
@@ -188,6 +194,9 @@ let STORM_ANIM_V=null;   // studio arg 'anim' forces a set
 }
 const STORM_ANIM_PICK={thunderline:'c',stormorbs:'c'};   // user's picks per skill (2026-11-25); skills not listed keep their old animation
 const _caT=[0,0,0,0,0,0,0,0],_caR=[0,0,0,0,0,0,0,0];
+// CANIM sp spin: start of every render frame (js/37) takes last frame's spin off the body so the pose smoothing never stacks it
+const CASPIN=new Set();
+function caSpinRestore(){for(const o of CASPIN){if(o.caSpin){o.b.rotation.y-=o.caSpin;o.caSpin=0;}}CASPIN.clear();}
 function skillPose(o,p,dt,now){
   const A=CANIM[o.caN];if(!A){o.caN=null;o.caJ=null;return false;}
   o.caT+=dt;const u=o.caT/A.d;if(u>=1){o.caN=null;o.caJ=null;o.castPoseWeight=0;o.b.rotation.z=0;return false;}
@@ -208,6 +217,7 @@ function skillPose(o,p,dt,now){
   const freeLive=!A.two&&!A.nc&&!/^nat/.test(o.caN)&&o.posePath!==NATUREP;
   if(freeLive){const fs=freeArmSpring(o,'faS',_caT,dt);c[4]=Math.max(-3.35,fs.x);c[5]=Math.max(FARM.zMin,fs.z);}
   R.x=c[0];R.z=c[1];o.b.rotation.y=c[2];o.b.rotation.x+=c[3];L.x=c[4];L.z=c[5];o.b.rotation.z=c[6];o.b.position.y+=c[7];
+  if(A.sp&&u>A.sp[0]&&u<A.sp[1]){const s=-Math.PI*2*(A.sp[2]||1)*_cs((u-A.sp[0])/(A.sp[1]-A.sp[0]));o.b.rotation.y+=s;o.caSpin=s;CASPIN.add(o);}   // whole-body spin sp:[u0,u1,turns] (undone at the next frame start)
   if(A.two&&(!Array.isArray(A.two)||u>=A.two[0]&&u<=A.two[1]))wandTwoHand(o,w);   // ท่าสองมือ: ปล่อยมือได้เมื่อพ้นช่วงจับไม้
   const ks=A.k[0][0],st=A.st*w*(u<ks?0:Math.min(1,(u-ks)/0.15));
   if(st>0.01&&(o.vsp||0)<0.6){o.legs[1].rotation.x=-0.42*st;o.legs[0].rotation.x=0.3*st;}

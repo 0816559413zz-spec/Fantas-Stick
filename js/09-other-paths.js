@@ -174,7 +174,7 @@ function castSlot(p,i){
   if(!S.cdLater){const cd=(S.cdOf?S.cdOf(p):S.cd)*p.buffs.cdr;   // cdOf: cooldown that depends on the caster state (Pyro dash punch)
    p.cd[k]=cd;p.cdMax[k]=cd;}   // cdLater: the spell starts its own cooldown later (Lightning Mark: on apply)
   if(S.role!=='support')darkReveal(p);
-  emit({k:'sk',id:p.id,s:S.id,...(S.id==='stormdome'&&p.sdome?.god?{g:1}:null)});   // ภาพ: ท่าร่ายสกิล (js/35 skAnim)
+  emit({k:'sk',id:p.id,s:S.skOf?S.skOf(p):S.id,...(S.id==='stormdome'&&p.sdome?.god?{g:1}:null)});   // ภาพ: ท่าร่ายสกิล (js/35 skAnim)
   return true;
 }
 function castUlt(p){if(NO_ULT||p.kp||p.wr||waterCageBusy(p))return false;   // p.kp = arcade loadout: no personal ult (squad Ultimate Spells instead)

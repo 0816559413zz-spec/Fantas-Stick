@@ -27,7 +27,7 @@ const FLUNGE=defSpell(1,{id:'frostlunge',v:{dist:550,throwSp:1600,reach:0.3,slid
     h=Math.max(h,groundH(x,y,h)+0.35);const a=Math.atan2(y-p.y,x-p.x),d3=Math.hypot(x-p.x,y-p.y,(h-h0)*20);
     p.flg={ph:1,t:d3/V.throwSp+V.reach,a,tx:x,ty:y,th:h,hit:new Set(),vic,vT:d3/V.throwSp,el:0};p.d2on=0;p.d2f=0;p.ang=a;p.shieldOn=false;p.slideT=0;
     emit({k:'efx',z:'flgwind',x:Math.round(p.x),y:Math.round(p.y),h:p.z,a:Math.round(a*100)/100,id:p.id});}});
-PATHS[0].def=['kindle','flamefist','firedash','searinglance'];for(const id of ['blazeform','dragonfall','ignitionsnap'])if(SPELLS[id])SPELLS[id].retired=1;   // Blazeform out (user 2026-12-08) • Dragonfall out, Searing Lance in (2026-12-09) • Snap out, Flame Fist in (2026-12-09 round 2: mid + close range)
+PATHS[0].def=['kindle','flamefist','firedash','ringofembers'];for(const id of ['blazeform','dragonfall','ignitionsnap','searinglance'])if(SPELLS[id])SPELLS[id].retired=1;   // Blazeform out (user 2026-12-08) • Dragonfall out, Searing Lance in (2026-12-09) • Snap out, Flame Fist in (2026-12-09 round 2: mid + close range)
 PATHS[1].def=['frostforge','frostlunge','permafrost','glacierwall'];if(SPELLS.glacierrend)SPELLS.glacierrend.retired=1;if(SPELLS.cryoshell)SPELLS.cryoshell.retired=1;   // Cryo Shell out: Frost = 4 skills (user 2026-12-08)   // Glacier Wall replaces Glacier Rend (user 2026-12-08)
 function glDir(p,maxP){const i=p.inp||{},dx=(i.ax??p.x)-p.x,dy=(i.ay??p.y)-p.y,dist=Math.hypot(dx,dy);
   const a=!p.bot&&dist>0.01?Math.atan2(dy,dx):p.ang,pt=maxP&&!p.bot&&dist>0.01&&Number.isFinite(i.ah)?clamp(Math.atan2((i.ah-(p.z+1.2))*20,dist),-maxP,maxP):0;
