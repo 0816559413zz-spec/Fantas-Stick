@@ -92,6 +92,7 @@
 /* ---- weapon panel (Overwatch-style basic attack picture) ---- */
 #hm .hmW{width:168px;height:64px;border:0;background:linear-gradient(90deg,transparent,var(--bk) 22%);clip-path:polygon(10px 0,100% 0,100% 100%,0 100%)}
 #hm .hmW .wp{position:absolute;left:18px;top:4px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+#hm .hmW canvas.wp{filter:grayscale(1) brightness(1.15) drop-shadow(0 1px 2px rgba(0,0,0,.6))}   /* spell balls grey + white like the weapon pictures (user 2026-12-10) */
 #hm .hmW .wp .w{fill:#f4f6fa}
 #hm .hmW .wp .a{fill:var(--ac)}
 #hm .hmW .wp .s{fill:none;stroke:var(--ac)}

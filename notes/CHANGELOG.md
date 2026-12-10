@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-10 (test branch) — HUD: spell BA pictures are grey and white like the weapon pictures.
 - 2026-12-10 (test branch) — HUD: Water buffed beam is a clean straight thin line.
 - 2026-12-10 (test branch) — HUD: Water buffed beam is the same thickness all along.
 - 2026-12-10 (test branch) — HUD: Storm BA picture has 1 big + 2 small trailing bolts and little bolts shocking the orb.
