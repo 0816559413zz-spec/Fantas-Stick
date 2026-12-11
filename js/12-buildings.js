@@ -337,8 +337,8 @@ function playerDown(t,srcId){
   if(G.mode==='siege')t.respawn=12;   // Castle Strike: 12 s respawn for now (user 2026-12-03)   // กล้องตอนตาย 3+4 วิ + จอดำ แล้วค่อยเกิด (js/58)
   if(k&&k!==t){ultPts(k,ULTG.kill);for(const id in (t.uHit||{}))if(id!==k.id&&G.time-t.uHit[id]<=ULTG.assistT){const q=G.players[id];if(q&&q.team!==t.team)ultPts(q,ULTG.assist);}}
   t.uHit=null;
-  if(k&&k!==t){k.kills++;darkKill(k);if(G.mode==='tdm')G.teamScore[k.team]++;feed(`${k.name} ⚡ ${t.name}`);}
-  else feed(`💀 ${t.name}`);
+  if(k&&k!==t){k.kills++;darkKill(k);if(G.mode==='tdm')G.teamScore[k.team]++;feed('\u0001K|'+k.id+'|'+t.id+'|'+k.name+'|'+t.name);}   // kill line drawn by js/80 kfDom
+  else feed('\u0001K||'+t.id+'||'+t.name);
   if(G.mode==='ffa')ffaKill(k&&k!==t?k:null,t);   // ฆ่าต่อเนื่อง/ค่าหัว/แก้แค้น/assist/ขวดดรอป (js/54)
   emit({k:'die',x:t.x,y:t.y,h:t.z+1,c:t.color,id:t.id,ki:k&&k!==t?k.id:''});   // id/ki = กล้องตอนตาย (js/58)
 }

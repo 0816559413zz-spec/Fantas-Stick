@@ -213,7 +213,7 @@ function ovBoard(){
       <span class="ovSc" style="--w:${(ovScore(x)/mx).toFixed(3)}"><i></i><b>${ovScore(x).toLocaleString()}</b></span></div>`;}).join('')}</div>
     ${coop?`<p class="ovNote">ไปถึงชั้น ${r.wave||0}${OV.note?' • '+esc(OV.note):''}</p>`:''}</div>
     <div class="ovFoot">${OV.a&&OV.me?`<button class="ovGo ghost" id="ovBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>PERSONAL</button>`:''}
-      <button class="ovGo ghost" id="btnQuit">ออกจากห้อง</button>${NET.isHost?'<button class="ovGo" id="btnAgain">เล่นอีกครั้ง</button>':'<span class="ovHint">รอโฮสต์กดเล่นอีกครั้ง…</span>'}</div>`;
+      <button class="ovGo ghost" id="btnQuit">ออกจากห้อง</button><span class="ovHint" id="obInfo"></span><button class="ovGo" id="${NET.isHost?'btnAgain':'btnBack'}">กลับห้องรอ</button></div>`;
 }
 $('#over').addEventListener('click',e=>{
   if(e.target.closest('#ovNext')){ac();snd('ui_click');ovBoard();}
@@ -402,6 +402,7 @@ if(typeof WD!=='undefined')Object.assign(WD,{buffShow,gameCover});
 // Operation brief: map photo + mode info, hides after min time AND ~8 smooth frames (covers the match-start hitch)
 const BRIEF_PIC={fcs:'designs/fcs_forest/01_spawn_view.jpg'};
 function gameCover(om,omp){
+  if(typeof miCover==='function'){miCover(om,omp);return;}   // 2026-12-12: minimal match intro (js/80) replaces the brief
   let el=document.getElementById('gameCover');
   if(!el){el=document.createElement('div');el.id='gameCover';document.body.appendChild(el);}
   const v=(typeof VIEW!=='undefined'&&VIEW.cur)||{},L=(typeof LOBBY!=='undefined'&&LOBBY)||{};

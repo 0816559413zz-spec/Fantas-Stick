@@ -149,7 +149,8 @@ function drawHUD(v,me,P){
   // kill feed
   // (ข้อความใหม่เลื่อนเข้าจากขวา • ข้อความที่มีชื่อเรา = ตัวทอง) • ห้องฝึก: เลื่อนลงให้พ้นปุ่ม "จบการฝึก" ใต้แผนที่ย่อ
   cx.textAlign='right';cx.font='14px Kanit,sans-serif';
-  if(hlBegin('feed',SW-12,58)){const F=HUDF.feed,y0=58+(v.mode==='train'?46:0),fo=hlGet('feed').o,feed=HUDL.demo&&!v.feed.length?HL_DEMO_FEED:v.feed;for(const k of F.keys())if(!feed.includes(k))F.delete(k);
+  if(hudMin()&&!HUDL.demo){kfDom(v.feed||[],v,me,58+(v.mode==='train'?46:0),hlGet('feed').o);}
+  else if(hlBegin('feed',SW-12,58)){const F=HUDF.feed,y0=58+(v.mode==='train'?46:0),fo=hlGet('feed').o,feed=HUDL.demo&&!v.feed.length?HL_DEMO_FEED:v.feed;for(const k of F.keys())if(!feed.includes(k))F.delete(k);
   let fw=0;
   for(const f of feed){
     let entry=F.get(f);
@@ -174,7 +175,7 @@ function drawHUD(v,me,P){
     for(const sd of [-1,1]){cx.beginPath();cx.moveTo(SW/2+sd*(bw+14),SH*0.28-11);cx.lineTo(SW/2+sd*(bw+90),SH*0.28-11);cx.stroke();diaPath(SW/2+sd*(bw+14),SH*0.28-11,4);cx.fillStyle=HG;cx.fill();}
   }
   // นับถอยหลัง 3-2-1: ตัวเลขกระแทกลงจากใหญ่ → ปกติ + วงคลื่นทองขยายออก แล้วจางตอนท้าย • จบนับ = "เริ่ม!" แว้บหนึ่ง
-  if(v.ph==='count'){
+  if(v.ph==='count'&&!MI.on){
     const ni=Math.max(1,Math.ceil(v.cd)),n=String(ni),f=clamp(ni-v.cd,0,1),cy=SH*0.44-40,s=1+0.75*Math.pow(1-Math.min(1,f/0.16),2),al=f>0.8?1-(f-0.8)/0.2*0.7:Math.min(1,f/0.06+0.2);
     cx.save();cx.globalAlpha=0.55*(1-f);cx.strokeStyle=HG2;cx.lineWidth=3*(1-f)+0.5;cx.beginPath();cx.arc(SW/2,cy,50+f*170,0,Math.PI*2);cx.stroke();
     cx.globalAlpha=0.3*(1-f);cx.lineWidth=1;cx.beginPath();cx.arc(SW/2,cy,40+f*120,0,Math.PI*2);cx.stroke();

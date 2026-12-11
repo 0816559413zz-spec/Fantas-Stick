@@ -39,7 +39,7 @@ function initHostLobby(mode){
   broadcastLobby();
   setScreen('lobby');
 }
-function lobbyMsg(){return {t:'lobby',ph:G.ph,mode:G.mode,map:G.map,mpk:G.mapPick||'',code:NET.code,online:NET.online,host:NET.myId,players:plist().map(p=>({id:p.id,n:p.name,c:p.color,lk:p.lk,kt:p.kit,tm:p.lteam,fr:p.fr||'b_def',b:p.ai?1:0,sq:p.sq,sl:sqLeader(p)?1:0,inv:p.sqInv||null})),sqk:Object.keys(G.sqLock||{})};}   // b = บอท (js/15-bot)
+function lobbyMsg(){return {t:'lobby',ph:G.ph,mode:G.mode,map:G.map,mpk:G.mapPick||'',code:NET.code,online:NET.online,host:NET.myId,players:plist().map(p=>({id:p.id,n:p.name,c:p.color,lk:p.lk,kt:p.kit,tm:p.lteam,fr:p.fr||'b_def',b:p.ai?1:0,lv:p.ai?p.ai.lv:undefined,rd:p.rd?1:0,sq:p.sq,sl:sqLeader(p)?1:0,inv:p.sqInv||null})),sqk:Object.keys(G.sqLock||{})};}   // b = บอท (js/15-bot)
 // Lobby team switch: v = 0/1 joins that team (refused when it is full), undefined = toggle (user 2026-12-03)
 function lobbyTeam(p,v){const t=v===undefined?p.lteam^1:v?1:0;if(t===p.lteam)return;const M=MODES[G.mode],n=plist().filter(q=>q.lteam===t).length;if(M.team&&n>=(M.tmax||3)){if(p.id===NET.myId)toast('ทีมนั้นเต็มแล้ว');else{const c=NET.conns.get(p.id);try{c&&c.send({t:'toast',m:'ทีมนั้นเต็มแล้ว'});}catch(e){}}return;}p.lteam=t;p.sq=-1;p.sqInv=null;broadcastLobby();}
 function broadcastLobby(){kitModeFix();sqFix();const m=lobbyMsg();sendAll(m);onLobby(m);}
@@ -72,6 +72,8 @@ function hostOnData(conn,d){
   if(d.t==='in')frzIn(conn,p);
   if(d.t==='in'&&d.i&&d.i.c&&typeof d.i.c==='object'){const i=d.i;for(const k of INPN)if(i[k]!==undefined&&!Number.isFinite(i[k]))delete i[k];p.inp=i;}   // ค่าเล็งที่ไม่ใช่ตัวเลข = ตัด (กัน NaN ลามทั้งเกม)
   else if(d.t==='team'&&G.ph==='lobby')lobbyTeam(p,d.v);
+  else if(d.t==='back'&&G.ph==='over'){(G.backV||(G.backV={}))[p.id]=1;}   // over screen: guest wants the waiting room (js/80 obTick)
+  else if(d.t==='ready'&&G.ph==='lobby'){p.rd=!!d.v;broadcastLobby();}   // waiting room ready tag (js/62 hubLobby)
   else if(d.t==='sq'&&G.ph==='lobby')sqCmd(p,d);
   else if(d.t==='kit'&&(G.ph==='lobby'||G.mode==='train')){p.kitN=cleanKit(String(d.k||'').slice(0,24).replace(/^a/,''));if(d.ld)p.ldK=cleanKit(String(d.ld).slice(0,30));setKit(p,kitFor(p));broadcastLobby();}
   else if(d.t==='tr')trCmd(p,d);

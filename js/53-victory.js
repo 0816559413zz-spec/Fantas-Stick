@@ -25,7 +25,7 @@ function vicKind(r){
 function vicStart(res,cb){
   const k=vicKind(res);
   if(res&&res.mode==='train'){cb();return;}   // ห้องฝึก: ไปจอสรุปเลย
-  Object.assign(VIC,{on:true,t:0,kind:k,res,cb:()=>podStart(res,cb),bolts:[],bt:0,emb:[],sh:0});   // ป้าย → โพเดียม (js/55) → จอสรุป
+  Object.assign(VIC,{on:true,t:0,kind:k,res,cb:()=>podStart(res,cb),bolts:[],bt:0,emb:[],sh:0,str:null});   // ป้าย → โพเดียม (js/55) → จอสรุป
   try{snd(k==='win'?'buff':'end',{vol:0.8});}catch(e){}
 }
 function vicStop(){if(!VIC.on)return;VIC.on=false;const cb=VIC.cb;VIC.cb=null;if(cb)cb();}
@@ -51,57 +51,57 @@ function vicLoop(now){
   // จอมืดจาง ๆ + ขอบมืด (ตอนสโลว์)
   {const g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*0.2,W/2,H/2,Math.max(W,H)*0.75);g.addColorStop(0,`rgba(0,0,0,${VIC.dim*0.7})`);g.addColorStop(1,`rgba(0,0,0,${Math.min(0.9,VIC.dim*1.5)})`);c.fillStyle=g;c.fillRect(0,0,W,H);}
   if(!VIC.on)return;
-  VIC.t+=dt;const t=VIC.t,P=VPAL[VIC.kind],cy=H*0.42,bh=Math.max(90,H*0.2),out=t>2.9?Math.max(0,1-(t-2.9)/0.5):1;
-  if(t>3.4){vicStop();return;}
-  const T0=0.18,eo=x=>1-Math.pow(1-x,3);
-  // สั่นตอนกระแทก
-  const sk=t>T0&&t<T0+0.35?(1-(t-T0)/0.35)*14:0,sx=(Math.random()-0.5)*sk,sy=(Math.random()-0.5)*sk;
-  c.save();c.globalAlpha=out;c.translate(sx,sy);
-  // แถบแสงพาดกลางจอ (กวาดเข้าจากซ้าย)
-  const prog=eo(Math.min(1,t/0.22)),bw=W*prog;
-  c.globalCompositeOperation='lighter';
-  for(let k=0;k<2;k++){const hh=bh*(k?0.42:1),g=c.createLinearGradient(0,cy-hh/2,0,cy+hh/2);
-    g.addColorStop(0,P.band[0]);g.addColorStop(0.25,P.band[1]);g.addColorStop(0.47,P.band[k?3:2]);g.addColorStop(0.53,P.band[k?3:2]);g.addColorStop(0.75,P.band[1]);g.addColorStop(1,P.band[0]);
-    c.globalAlpha=out*(k?0.9:0.75)*(t>T0?0.85+0.15*Math.sin(t*9):1);c.fillStyle=g;c.fillRect(0,cy-hh/2,bw,hh);}
-  // เส้นความเร็ววิ่งในแถบ
-  c.globalAlpha=out*0.6;c.fillStyle=P.band[3];
-  for(let i=0;i<16;i++){const y=cy+(((i*73)%100)/100-0.5)*bh*0.8,len=W*(0.08+((i*37)%10)/40),x=((t*(1.4+(i%5)*0.35)+i*0.137)%1.3)*W*1.2-len;c.fillRect(Math.max(0,x),y,Math.min(len,bw-x),1+(i%3));}
-  // สายฟ้ารอบตัวหนังสือ (สุ่มใหม่ทุก ~70 ms)
-  VIC.bt-=dt;
-  if(VIC.bt<=0&&t>0.12&&t<2.9){VIC.bt=0.06+Math.random()*0.05;VIC.bolts=[];
-    const n=VIC.kind==='lose'?3:5;for(let i=0;i<n;i++){const sd=Math.random()<0.5?-1:1,x=W*(0.2+Math.random()*0.6),y=cy+sd*bh*0.42;VIC.bolts.push(vicBolt(x,y,sd*Math.PI/2+(Math.random()-0.5)*1.2,bh*(0.6+Math.random()*0.9),0));}
-    if(Math.random()<0.5){const sd=Math.random()<0.5?-1:1;VIC.bolts.push(vicBolt(sd<0?W*0.02:W*0.98,cy+(Math.random()-0.5)*bh*0.5,sd<0?0:Math.PI,W*0.3,0));}}
-  for(const b of VIC.bolts){for(const [lw,col,a] of [[7*b.w,P.bolt[1],0.35],[2.2*b.w,P.bolt[0],0.95]]){c.globalAlpha=out*a;c.strokeStyle=col;c.lineWidth=lw;c.lineJoin='round';c.beginPath();b.p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();}}
-  // เปลวไฟเป็นลิ้น ๆ ลุกจากขอบล่างแถบ (ใต้ตัวหนังสือ) — แพ้ = ไฟม่วงเตี้ยกว่า
-  if(t>T0*0.6){const n=22,x0=W*0.17,x1=W*0.83,base=cy+bh*0.36,grow=Math.min(1,(t-T0*0.6)/0.25),tall=VIC.kind==='lose'?0.55:0.85;
-    for(let i=0;i<n;i++){const u=i/(n-1),x=lerp(x0,x1,u)+Math.sin(t*3+i*1.7)*6,env=Math.sin(u*Math.PI)*0.6+0.4,
-      h=bh*tall*env*grow*(0.55+0.45*Math.abs(Math.sin(t*(5+i%4)+i*2.3)))*(0.8+0.2*Math.sin(t*13+i)),wd=Math.max(10,(x1-x0)/n*1.25);
-      const g=c.createLinearGradient(0,base,0,base-h);g.addColorStop(0,P.emb[3]);g.addColorStop(0.25,P.emb[1]);g.addColorStop(0.6,P.emb[0]);g.addColorStop(1,'rgba(0,0,0,0)');
-      c.globalAlpha=out*0.55;c.fillStyle=g;c.beginPath();c.moveTo(x-wd/2,base);c.quadraticCurveTo(x-wd*0.55,base-h*0.45,x+Math.sin(t*6+i)*wd*0.3,base-h);c.quadraticCurveTo(x+wd*0.55,base-h*0.45,x+wd/2,base);c.closePath();c.fill();}}
-  // ไฟ / ประกายลอยขึ้นจากขอบล่างแถบ
-  if(t<2.8){const n=VIC.kind==='lose'?5:9;for(let i=0;i<n;i++){const x=W*(0.18+Math.random()*0.64);VIC.emb.push({x,y:cy+bh*0.38+Math.random()*10,vx:(Math.random()-0.5)*40,vy:-(60+Math.random()*(VIC.kind==='lose'?90:170)),l:0,m:0.6+Math.random()*0.9,s:3+Math.random()*(i<3?16:6),c:P.emb[i%4]});}}
-  for(let i=VIC.emb.length-1;i>=0;i--){const e=VIC.emb[i];e.l+=dt;if(e.l>e.m){VIC.emb.splice(i,1);continue;}
-    e.x+=e.vx*dt+Math.sin((e.l+i)*7)*0.6;e.y+=e.vy*dt;const f=1-e.l/e.m,r=e.s*(0.4+0.6*f);
-    const g=c.createRadialGradient(e.x,e.y,0,e.x,e.y,r);g.addColorStop(0,e.c);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=out*f*0.9;c.fillStyle=g;c.beginPath();c.arc(e.x,e.y,r,0,Math.PI*2);c.fill();}
-  c.globalCompositeOperation='source-over';
-  // ตัวหนังสือ: กระแทกเข้ามา (ใหญ่ → ปกติ) เอียงแบบ Overwatch • ฟอนต์ Cinzel Decorative (สไตล์ฮอกวอตส์)
-  const fz=Math.min(W*0.12,H*0.19),s=t<T0?lerp(2.4,0.92,Math.pow(t/T0,2)):t<T0+0.14?lerp(0.92,1,(t-T0)/0.14):1+0.012*Math.sin(t*3);
-  c.save();c.globalAlpha=out*Math.min(1,t/0.08);c.translate(W/2,cy);c.transform(1,0,-0.2,1,0,0);c.scale(s,s);
-  c.font=`900 ${fz}px "Cinzel Decorative","Cinzel",serif`;c.textAlign='center';c.textBaseline='middle';
-  const tg=c.createLinearGradient(0,-fz*0.5,0,fz*0.5);P.txt.forEach((q,i)=>tg.addColorStop(i/3,q));
-  c.lineJoin='round';c.lineWidth=fz*0.08;c.strokeStyle=P.out;c.strokeText(P.word,0,0);
-  c.shadowColor=P.glow;c.shadowBlur=fz*0.35;c.fillStyle=tg;c.fillText(P.word,0,0);c.shadowBlur=0;
-  // แสงวิ่งผ่านตัวหนังสือ
-  if(t>0.45&&t<1.4){const u=(t-0.45)/0.95,x=lerp(-fz*4,fz*4,u),hg=c.createLinearGradient(x-fz,0,x+fz,0);hg.addColorStop(0,'rgba(255,255,255,0)');hg.addColorStop(0.5,'rgba(255,255,255,.85)');hg.addColorStop(1,'rgba(255,255,255,0)');
-    c.globalCompositeOperation='source-atop';c.fillStyle=hg;c.fillText(P.word,0,0);c.globalCompositeOperation='source-over';}
+  VIC.t+=dt;vicDraw(c,W,H,VIC.t);
+}
+// Redesign 2026-12-12 (user: "victory/defeat look better, no fire, much more impact"): clean cinematic hit —
+// letterbox bars slam in, one hard light line + flash + shake, letters punch in one by one (chromatic split), thin accent rule,
+// result line + team score, then the word spreads out and fades. Win = warm gold-white, lose = cold grey with red rule, draw = blue-white.
+const VIC2={win:{w:'VICTORY',th:'ชัยชนะ',a:'#e2c27a',t:'#ffffff',g:'255,214,140',bg:'40,30,10'},lose:{w:'DEFEAT',th:'พ่ายแพ้',a:'#ff4d4d',t:'#d9dce2',g:'255,70,70',bg:'30,6,8'},
+  draw:{w:'DRAW',th:'เสมอ',a:'#9fc2ff',t:'#ffffff',g:'160,200,255',bg:'8,16,34'},end:{w:'MATCH OVER',th:'จบเกม',a:'#e2c27a',t:'#ffffff',g:'255,230,180',bg:'20,16,8'}};
+function vicDraw(c,W,H,t){
+  const P=VIC2[VIC.kind]||VIC2.end,T0=0.16,END=3.6,eo=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3),ei=x=>Math.pow(Math.max(0,Math.min(1,x)),2);
+  if(t>END){vicStop();return;}
+  const out=t>3.0?1-eo((t-3.0)/0.6):1,cy=H*0.44,lose=VIC.kind==='lose';
+  const sk=t>T0&&t<T0+0.32?(1-(t-T0)/0.32)*(lose?9:16):0;c.save();c.translate((Math.random()-0.5)*sk,(Math.random()-0.5)*sk);
+  // tinted glow behind the word
+  {const g=c.createRadialGradient(W/2,cy,0,W/2,cy,Math.max(W,H)*0.6),a=Math.min(1,t/0.3)*out;g.addColorStop(0,`rgba(${P.g},${0.12*a})`);g.addColorStop(0.3,`rgba(${P.bg},${0.35*a})`);g.addColorStop(1,`rgba(0,0,0,${0.55*a})`);c.fillStyle=g;c.fillRect(-20,-20,W+40,H+40);}
+  // letterbox bars
+  {const bh=H*0.12*eo(t/0.18)*(t>3.0?1-ei((t-3.0)/0.6):1);c.fillStyle='#000';c.fillRect(-20,-20,W+40,bh+20);c.fillRect(-20,H-bh,W+40,bh+20);}
+  // hard light line from the centre outwards + speed streaks
+  if(t>T0-0.04){const u=eo((t-T0+0.04)/0.16),half=W*0.5*u,fade=t<0.9?1:Math.max(0,1-(t-0.9)/0.5);
+    c.globalCompositeOperation='lighter';
+    const lg=c.createLinearGradient(W/2-half,0,W/2+half,0);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(0.5,`rgba(${P.g},${0.9*fade})`);lg.addColorStop(1,'rgba(255,255,255,0)');
+    c.fillStyle=lg;c.fillRect(W/2-half,cy-1.5,half*2,3);
+    c.fillStyle=`rgba(${P.g},${0.18*fade})`;c.fillRect(W/2-half,cy-14,half*2,28);
+    if(!VIC.str){VIC.str=[];for(let i=0;i<34;i++)VIC.str.push({y:(Math.random()-0.5)*H*0.36,v:(0.6+Math.random()*1.4)*(Math.random()<0.5?-1:1),l:40+Math.random()*220,w:Math.random()<0.2?2:1});}
+    if(t<1.6)for(const s of VIC.str){const k=(t-T0)*s.v,x=W/2+k*W*0.9,a=Math.max(0,1-Math.abs(k)*1.3)*0.55;if(a<=0)continue;c.fillStyle=`rgba(${P.g},${a})`;c.fillRect(s.v>0?x-s.l:x,cy+s.y,s.l,s.w);}
+    c.globalCompositeOperation='source-over';}
+  // the word: letters punch in one by one
+  const word=P.w,fz=Math.min(W*0.13,H*0.21),sp=fz*0.16+(t>3.0?ei((t-3.0)/0.6)*fz*0.6:0);
+  c.font=`700 ${fz}px Kanit,sans-serif`;c.textBaseline='middle';c.textAlign='left';
+  const ws=[...word].map(ch=>c.measureText(ch).width),tot=ws.reduce((a,b)=>a+b,0)+sp*(word.length-1);let x=W/2-tot/2;
+  [...word].forEach((ch,i)=>{const t0=T0+i*0.045,u=(t-t0)/0.2;if(u<=0){x+=ws[i]+sp;return;}
+    const e=eo(u),sc=1+(1-e)*0.9,dy=(1-e)*-fz*0.25+(lose&&t>1?Math.min(1,(t-1)/1.6)*fz*0.04:0),a=Math.min(1,u*3)*out,cx0=x+ws[i]/2;
+    c.save();c.translate(cx0,cy+dy);c.scale(sc,sc);
+    if(u<1.6){const sh=(1-Math.min(1,u/1.6))*fz*0.06;c.globalCompositeOperation='lighter';c.globalAlpha=a*0.7;c.fillStyle='rgba(255,40,60,1)';c.fillText(ch,-ws[i]/2-sh,0);c.fillStyle='rgba(40,200,255,1)';c.fillText(ch,-ws[i]/2+sh,0);c.globalCompositeOperation='source-over';}
+    c.globalAlpha=a;c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=fz*0.12;c.fillStyle=P.t;c.fillText(ch,-ws[i]/2,0);c.shadowBlur=0;
+    if(u<1){c.globalAlpha=a*(1-u);c.fillStyle='#fff';c.fillText(ch,-ws[i]/2,0);}   // white flash on landing
+    c.restore();x+=ws[i]+sp;});
+  // sweep of light across the word
+  if(t>0.75&&t<1.5){const u=(t-0.75)/0.75,sx=W/2-tot/2+(tot+fz*2)*u-fz;c.save();c.globalCompositeOperation='lighter';const hg=c.createLinearGradient(sx-fz*0.5,0,sx+fz*0.5,0);hg.addColorStop(0,'rgba(255,255,255,0)');hg.addColorStop(0.5,`rgba(255,255,255,${0.25*out})`);hg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=hg;c.fillRect(sx-fz*0.5,cy-fz*0.55,fz,fz*1.1);c.restore();}
+  // accent rule + result lines
+  const t2=T0+word.length*0.045+0.12;
+  if(t>t2){const u=eo((t-t2)/0.35),rw=Math.max(tot*0.55,260)*u,ry=cy+fz*0.62;c.globalAlpha=out;c.fillStyle=P.a;c.fillRect(W/2-rw/2,ry,rw,2);
+    c.fillStyle=P.a;for(const sd of [-1,1]){c.save();c.translate(W/2+sd*(rw/2+8),ry+1);c.rotate(Math.PI/4);c.fillRect(-3,-3,6,6);c.restore();}
+    const a2=Math.min(1,(t-t2-0.15)/0.3)*out;if(a2>0){c.globalAlpha=a2;c.textAlign='center';c.textBaseline='top';
+      c.font='500 15px Kanit,sans-serif';c.fillStyle='rgba(255,255,255,.6)';const L=(P.th+'').split('').join(String.fromCharCode(8202));c.fillText(L,W/2,ry+14);
+      const r=VIC.res,ttl=r&&r.title?String(r.title).replace(/[\p{Extended_Pictographic}\u{FE0F}]/gu,'').trim():'';
+      if(ttl){c.font='500 22px Kanit,sans-serif';c.fillStyle='#fff';c.fillText(ttl,W/2,ry+38);}
+      const sc=VIEW.cur&&VIEW.cur.ts;if(sc&&MODES[r&&r.mode]&&MODES[r.mode].team){c.font='600 40px Kanit,sans-serif';c.textAlign='right';c.fillStyle=TEAMC[0];c.fillText(String(sc[0]),W/2-26,ry+72);c.textAlign='left';c.fillStyle=TEAMC[1];c.fillText(String(sc[1]),W/2+26,ry+72);c.textAlign='center';c.fillStyle='rgba(255,255,255,.4)';c.fillText(':',W/2,ry+70);}}}
   c.restore();
-  // คำไทย + หัวข้อผลจาก host (เช่น 🏆 ทีมแดงชนะ!)
-  if(t>T0+0.1){c.globalAlpha=out*Math.min(1,(t-T0-0.1)/0.3);c.textAlign='center';c.textBaseline='middle';
-    c.font='600 22px Kanit,sans-serif';c.fillStyle='rgba(0,0,0,.6)';c.fillText(P.th,W/2+1,cy+bh*0.62+1);c.fillStyle=P.txt[1];c.fillText(P.th,W/2,cy+bh*0.62);
-    if(VIC.res&&VIC.res.title){c.font='500 16px Kanit,sans-serif';c.fillStyle='rgba(255,255,255,.85)';c.fillText(VIC.res.title,W/2,cy+bh*0.62+30);}}
-  c.restore();
-  // แฟลชทั้งจอตอนกระแทก
-  if(t>T0&&t<T0+0.3){c.globalAlpha=1;c.fillStyle=`rgba(${P.flash},${P.flashA*(1-(t-T0)/0.3)})`;c.fillRect(0,0,W,H);}
+  // flash on impact
+  if(t>T0&&t<T0+0.22){c.globalAlpha=1;c.fillStyle=`rgba(${P.g},${(lose?0.25:0.5)*(1-(t-T0)/0.22)})`;c.fillRect(0,0,W,H);}
+  c.globalAlpha=1;
 }
 requestAnimationFrame(vicLoop);
 
@@ -163,3 +163,4 @@ function drawCombo(v,E,now){
   cx.font='400 11px Kanit,sans-serif';cx.fillStyle='rgba(255,255,255,.5)';cx.fillText('เว้นเกิน 1.5 วิ = เริ่มคอมโบใหม่',x+10,y+110);
   cx.restore();
 }
+if(typeof WD!=='undefined')Object.assign(WD,{vicDraw});

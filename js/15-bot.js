@@ -37,7 +37,7 @@ function spawnBot(path,lv,x,y,zk,owner,fx){
   if(!fx&&bots().filter(q=>!q.ai.still).length>=(G.ph==='lobby'?ROOM_MAX-(DEV.sfill?0:1):BOT_MAX))return null;   // ห้องรอ: เติมบอทได้จนเต็มห้อง (12) • ห้องฝึก/สังเวียนยัง 6
   G.botN=(G.botN|0)+1;
   const P=PATHS[path]&&!PATHS[path].off?path:0,L=clamp(lv|0,0,2),id=(fx?'fix':'bot')+G.botN+'_'+Math.floor(Math.random()*1e6).toString(36);
-  const p=addPlayer(id,fx===2?showName(P):fx?'🎯 หุ่นผู้เล่น':'🤖 '+PATHS[P].n.replace('สาย','')+' ('+BOT_LV[L].n+')',null,null,botKit(P));
+  const p=addPlayer(id,fx===2?showName(P):fx?'หุ่นผู้เล่น':'บอท'+PATHS[P].n.replace('สาย',''),null,null,botKit(P));
   Object.assign(p,freshStats());p.kt=p.kit;p.bot=true;p.inp=emptyInput();
   p.ai={lv:L,zone:zk,home:{x,y},owner,team:fx===1?BOT_TEAM+1:BOT_TEAM,thinkT:rnd(0,BOT_LV[L].react),skT:G.time+rnd(0,BOT_LV[L].gap+0.8),errX:0,errY:0,tg:null,dodT:0,ps:botPersona(),lastSk:-9,blk:null};
   if(fx){p.ai.still=1;p.ai.show=fx===2?1:0;p.ai.nocd=0;p.ai.fT=0;p.ai.fM='h';p.ai.shT=0;p.ai.jhT=0;p.ai.chT=0;p.ai.hold=null;}
@@ -385,6 +385,13 @@ function lobbyBotCmd(id,c){
   const p=G&&G.ph==='lobby'&&G.players[id];if(!p||!p.ai||!p.ai.lb)return;
   if(c==='x')hostRemove(id);else if(c==='t'){const t=p.lteam;lobbyTeam(p);if(p.lteam===t)toast('ทีมนั้นเต็มแล้ว');}   // lobbyTeam: team cap + squad reset
 }
+// Waiting room v2 (2026-12-12): + bot into one team's empty slot, change a bot's level / class in place, shuffle teams
+function lobbyBotAddTeam(path,lv,t){const p=lobbyBotAdd(path,lv,1);if(!p)return;if(MODES[G.mode]?.team&&p.lteam!==t)lobbyTeam(p,t);broadcastLobby();return p;}
+function lobbyBotSet(id,o){const p=G&&G.ph==='lobby'&&G.players[id];if(!p||!p.ai||!p.ai.lb)return;
+  if(o.lv!==undefined)p.ai.lv=clamp(o.lv|0,0,2);
+  if(o.path!==undefined){const ok=PATHS.map((P,i)=>i).filter(i=>!PATHS[i].off),P=ok.includes(o.path)?o.path:ok[0];setKit(p,botKit(P));p.kt=p.kit;p.name='บอท'+PATHS[P].n.replace('สาย','');}
+  broadcastLobby();}
+function lobbyShuffle(){if(!G||G.ph!=='lobby'||!MODES[G.mode]?.team)return;const ps=plist().sort(()=>Math.random()-0.5);ps.forEach((p,i)=>{p.lteam=i%2;p.sq=undefined;});broadcastLobby();}
 // ตอนเริ่มแมตช์ (hostStart หลังวางจุดเกิด): ทีมตามโหมด + จุดกลับ = จุดเกิด + ล้างความจำเป้า/ทาง
 function lobbyBotsStart(){for(const p of lobbyBots()){p.ai.team=p.team;p.ai.home={x:p.x,y:p.y};p.ai.tg=null;p.nav=null;p.inp=emptyInput();}}
 // ดีบัก (คอนโซล): WD.bot(path, lv, n, side) = เสกบอทจากชื่อเรา (side 'A'/'B' = บอทสังเวียน) • WD.bot() = ลบบอททั้งหมด

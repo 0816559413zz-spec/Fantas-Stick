@@ -99,7 +99,7 @@ function fx(ev,raw){   // raw = ภาพเดิมในโค้ดเท่
           hitSparks(ev.x,ev.y,H-0.6,ev.n,angle);
         }
       }
-      if(SET.dmg||mine){if(ev.b)floatText(ev.x,ev.y,ev.n,'#ff9a4a',12,H-0.3);else floatText(ev.x,ev.y,ev.n,mine?'#ff6b6b':ev.s===NET.myId?'#ffe27a':'#ffffff',ev.s===NET.myId?18:16,H);}
+      if(ev.s===NET.myId&&!mine)dmgHud(ev);   // damage shows only as the HUD under the crosshair (js/80, user 2026-12-12: no floating world numbers)
       if(mine&&!ev.b){shake(5);snd('hurt');if(ev.sx!==undefined)DIRI.push({a:Math.atan2(ev.sy-myPos().y,ev.sx-myPos().x),t:1});}
       if(ev.s===NET.myId&&!mine&&!ev.b&&!ev.m){if(ev.n>=10&&!ev.ns)shake(Math.min(6,ev.n/6));if(ev.n>=15&&!ev.a&&!ev.kl)hitStop(ev.n>=40?0.08:0.055);}
       if(ev.s===NET.myId&&!mine&&!ev.b&&SET.hitm){HITM.t=HITM.max=ev.kl?0.7:0.45;HITM.at=performance.now();HITM.kill=!!ev.kl;if(ev.kl)snd('kill');}
