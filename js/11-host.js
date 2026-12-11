@@ -127,6 +127,7 @@ function hostMapNext(lobby){
   if(PLAYMAP&&MAPS[PLAYMAP]&&(G.mode!=='siege'||sgOk(PLAYMAP)))return PLAYMAP;   // ทดลองเล่นจาก Map Builder (ห้องฝึกก็ใช้แผนที่นี้)
   if(G.mode==='siege'&&sgOk(G.mapPick)&&G.mapPick!==MD.map)return G.mapPick;   // siege on a picked Map Builder siege map
   if(MD.map&&(G.mode==='siege'||!(G.mode!=='train'&&MAPS[G.mapPick]&&MAPS[G.mapPick].allModes)))return G.mode==='siege'&&(sgOk(MD.mapF)||lobby&&MD.mapF&&!FMAPS.fail.has(MD.mapF))?MD.mapF:MD.map;   // siege: Map Builder castle (fcs-file, MAP-STANDARD round 6) when loaded, else code fcs • บุกปราสาท = แผนที่ของโหมดเสมอ   // โหมดที่มีแผนที่ประจำ: เลือกแผนที่ allModes (เมือง) แทนได้
+  if(G.mode==='cap'){if(CAPPTS[G.mapPick]&&MAPS[G.mapPick])return G.mapPick;let ks=Object.keys(CAPPTS).filter(k=>MAPS[k]&&k!==G.lastMap);if(!ks.length)ks=Object.keys(CAPPTS).filter(k=>MAPS[k]);if(ks.length)return ks[Math.floor(Math.random()*ks.length)];}   // capture: only maps with a point
   if(G.mapPick&&MAPS[G.mapPick]&&!MAP_OFF.has(G.mapPick))return G.mapPick;
   const R=G.rndMap;if(R&&R.mode===G.mode&&R.last===G.lastMap&&MAPS[R.id]&&mapOkFor(R.id,G.mode))return R.id;   // random pick made once in the lobby, kept until it starts
   let ks=RANDOM_MAPS.filter(k=>k!==G.lastMap&&MAPS[k]&&mapOkFor(k,G.mode));if(!ks.length)ks=[MAPS[MAP_ONLY]?MAP_ONLY:'castle'];
@@ -149,7 +150,7 @@ function hostStart(){
     p.team=(G.mode==='coop'||G.mode==='train')?0:MD.team?p.lteam:10+i;
   });
   placeAll();lobbyBotsStart();
-  modeInit();if(G.mode==='ffa')ffaInit();else if(G.mode==='tdm')potInit();
+  modeInit();if(G.mode==='ffa')ffaInit();else if(G.mode==='tdm')potInit();else if(G.mode==='cap'){potInit();capInit();}
   if(G.mode==='coop'){G.wave=1;setupWave();}else if(G.mode!=='imp')banner(MD.name,3);
   hostLast=performance.now();
   VIEW.prev=VIEW.cur=null;hbReset();matchViewReset();
@@ -169,7 +170,7 @@ function hostToLobby(){G.ph='lobby';G.proj=[];G.en=[];devSpecRestore();   // Dev
   for(const id in (G.spec||{})){const s=G.spec[id],c=NET.conns.get(id);if(!c||humans().length>=modeCap())continue;if(plist().length>=modeCap()){const b=lobbyBots().pop();if(b)hostRemove(b.id);}delete G.spec[id];const p=addPlayer(id,s.name,null,s.look,s.kit);p.tok=s.tok;try{c.send({t:'welcome',id});}catch(e){}}
   broadcastLobby();}
 // เข้าห้องกลางเกม: ffa/tdm/ห้องฝึก/co-op = เกิดเลย • โหมดอื่น/ห้องเต็ม (ตาม max ของโหมด) = เป็นคนดู (สูงสุด 4) แล้วได้เล่นรอบหน้า
-const MIDJOIN=['ffa','tdm','train','coop','siege'];
+const MIDJOIN=['ffa','tdm','cap','train','coop','siege'];
 function modeCap(){return Math.min(ROOM_MAX,(MODES[G.mode]||{}).max||6);}
 function midJoin(conn,id,d,tok,reject){
   const name=cleanName(d.name),look=String(d.look||'').slice(0,40),kit=String(d.kit||'').slice(0,24);
@@ -306,7 +307,7 @@ function updatePlayer(p,dt,acting){
   if(!p.alive){
     p.jumpAir=false;
     if(p.natureWhip)p.natureWhip.cancelled=true;
-    if(['ffa','tdm','quid','race','train','siege'].includes(G.mode)&&acting){p.respawn-=dt;if(p.respawn<=0)respawn(p);}
+    if(['ffa','tdm','cap','quid','race','train','siege'].includes(G.mode)&&acting){p.respawn-=dt;if(p.respawn<=0)respawn(p);}
     return;
   }
   p.boost=Math.max(0,(p.boost||0)-dt);

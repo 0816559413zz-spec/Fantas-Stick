@@ -74,7 +74,7 @@ function ffaDone(){
   return true;
 }
 // แท่นขวดเลือดในสแนปช็อต: [ลำดับ, x, y, ใหญ่?, มีขวด?, วิที่เหลือ×10]
-function ffaSnapPots(){return (G.mode==='ffa'||G.mode==='tdm')&&G.potSpots?G.potSpots.map((s,i)=>[i,Math.round(s.x),Math.round(s.y),s.big?1:0,s.has?1:0,Math.ceil(s.t*10)]):undefined;}
+function ffaSnapPots(){return (G.mode==='ffa'||G.mode==='tdm'||G.mode==='cap')&&G.potSpots?G.potSpots.map((s,i)=>[i,Math.round(s.x),Math.round(s.y),s.big?1:0,s.has?1:0,Math.ceil(s.t*10)]):undefined;}
 
 // ---------- ภาพ: แท่นขวดเลือด 3 มิติ (แบบแท่นเฮล Overwatch) ----------
 // แท่นโลหะเข้ม + วงเรืองแดง + ตรากากบาทกลางแท่น • ขวดลอยหมุนเหนือแท่น • ขวดถูกเก็บ = ตราหรี่ + วงความคืบหน้าวิ่งรอบจนเกิดใหม่ • แท่นกลาง = ใหญ่กว่า ขอบทอง

@@ -39,6 +39,7 @@ function makeItem(k){
 function syncModeObjs(v,P,me,now,dt){
   const M=v.M||{};
   sgSync(v,P,me,now,dt);   // บุกปราสาท (js/28-fcs-build)
+  capSync(v,me,now,dt);   // ยึดจุด (js/81-capture)
   // บอลควิดดิช
   if(M.ball){
     if(!MO.ball){

@@ -174,7 +174,7 @@ function hmFaces(P){const now=performance.now();if(now-HM.faceT<250)return;   //
     if(f&&(f.n>=2||now-f.t<4000))continue;
     const u=hmFaceShot(p.id);HM.faceT=now;if(u)HM.face[k]={url:u,t:now,n:f?f.n+1:1};return;}}
 function hmTopBar(me,v){
-  const Q=HM.q,team=v.mode==='tdm'||v.mode==='quid'||teamOn(v);
+  const Q=HM.q,team=v.mode==='tdm'||v.mode==='cap'||v.mode==='quid'||teamOn(v);
   hmSet('topOn',!!team,x=>Q.top.hidden=!x);if(!team)return;
   const P=v.P||[],my=me.tm|0,A=P.filter(p=>(p.tm|0)===my),B=P.filter(p=>(p.tm|0)!==my);
   const head=(p,ally)=>{const pid=PATHS[getKit(p.id).path]?.id||'frost',me2=p.id===me.id;
@@ -190,11 +190,11 @@ function hmTopBar(me,v){
     hmSet('hd'+p.id,dead?'x'+Math.max(0,Math.ceil(p.rs||0)):(ally?clamp(p.hp/p.mh,0,1).toFixed(2):'1'),x=>{const d=x[0]==='x';el.classList.toggle('dead',d);
       el.querySelector('.rs').textContent=d&&+x.slice(1)>0?x.slice(1):'';el.querySelector('u').style.width=(d?0:+x*100)+'%';});}
   hmFaces(P);
-  const ts=v.ts||[0,0];
+  const ts=v.mode==='cap'&&v.cp?v.cp.rw:v.ts||[0,0];   // capture: round wins
   hmSet('s0',ts[my]|0,x=>Q.s0.textContent=x);hmSet('s1',ts[1-my]|0,x=>Q.s1.textContent=x);
-  hmSet('tt',v.ot?'ต่อเวลา':fmtTime(Math.max(0,v.tm|0)),x=>Q.tt.textContent=x);
-  hmSet('tl',v.mode==='quid'?'ควิดดิช':'TEAM DEATHMATCH',x=>Q.tl.textContent=x);
-  hmSet('tlow',!v.ot&&v.tm<=30,x=>Q.tt.classList.toggle('low',x));}
+  hmSet('tt',v.mode==='cap'&&v.cp?'ROUND '+v.cp.rd:v.ot?'ต่อเวลา':fmtTime(Math.max(0,v.tm|0)),x=>Q.tt.textContent=x);
+  hmSet('tl',v.mode==='quid'?'ควิดดิช':v.mode==='cap'?'CAPTURE':'TEAM DEATHMATCH',x=>Q.tl.textContent=x);
+  hmSet('tlow',v.mode!=='cap'&&!v.ot&&v.tm<=30,x=>Q.tt.classList.toggle('low',x));}
 // js/38 skips its plain top line when this bar is up
 const hmTopOn=v=>!!(HM.el&&!HM.el.hidden&&HM.q&&HM.q.top&&!HM.q.top.hidden);
 function hudMinDraw(me,v,lay){

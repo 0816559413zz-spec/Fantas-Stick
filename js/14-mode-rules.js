@@ -61,6 +61,10 @@ function modeLogic(dt){
         if(done)endMatch();
       }
       break;
+    case 'cap':   // ยึดจุด (js/81-capture)
+      if(G.ph==='play'){potTick(dt);capTick(dt);}
+      else if(G.ph==='rend'){G.rendT-=dt;if(G.rendT<=0)capNextRound();}
+      break;
     case 'quid':
       if(G.ph==='play'){G.timer-=dt;quidTick(dt);if(G.ph==='play')snitchTick(dt);if(G.ph==='play'&&G.timer<=0)endMatch();}
       break;

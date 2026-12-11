@@ -116,7 +116,8 @@ function botArcade(p,c0){
   p.bArcT=G.time+rnd(BOT_ARC.gap[0],BOT_ARC.gap[1]);
 }
 function botThink0(p,dt){
-  if(G.mode==='siege'&&p.ai&&G.sg&&navOn()){sgBotThink(p,dt);return;}   // บุกปราสาท: เดินตามภารกิจ (js/15-siege)
+  if(G.mode==='siege'&&p.ai&&G.sg&&navOn()){sgBotThink(p,dt);return;}
+  if(G.mode==='cap'&&p.ai&&G.cp&&navOn()){capBotThink(p,dt);return;}   // ยึดจุด: play the point (js/81-capture)   // บุกปราสาท: เดินตามภารกิจ (js/15-siege)
   if(!navOn())(p.ai?aiBot:botBrain)(p,dt);
   else{
     const c0=Object.assign({},p.inp.c),tg=p.ai?null:_navFoe(p);

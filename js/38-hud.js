@@ -195,7 +195,7 @@ function drawHUD(v,me,P){
     big(`พักระหว่างด่าน — เหลือ ${v.bt} วิ`,SH*0.36,24,'#efe9ff');
     if(me&&me.pk&&waiting.length)big('รอ '+waiting.join(', ')+' เลือกพลังเสริม',SH*0.36+34,18,'#a79cc0');
   }
-  if(me&&!me.al&&v.ph==='play'&&['ffa','tdm','quid','race','train','siege'].includes(v.mode))big(`เกิดใหม่ใน ${me.rs}...`,SH*0.45,30,'#ff9a9a');
+  if(me&&!me.al&&v.ph==='play'&&['ffa','tdm','cap','quid','race','train','siege'].includes(v.mode))big(`เกิดใหม่ใน ${me.rs}...`,SH*0.45,30,'#ff9a9a');
   if(me&&!me.al&&v.mode==='br')big('💀 คุณตกรอบแล้ว — ดูคนอื่นสู้ต่อ',SH*0.45,26,'#ff9a9a');
   drawModeHUD(v,me,P,big);
   if(me&&!me.al&&v.mode==='duel'&&v.ph==='play')big('คุณแพ้รอบนี้',SH*0.45,30,'#ff9a9a');
@@ -311,7 +311,7 @@ function drawMinimap(v,me,P){
     cx.beginPath();cx.arc(q[0],q[1],boss?5:2.6,0,Math.PI*2);cx.fillStyle='#ff4040';cx.fill();
   }
   // ผู้เล่นคนอื่น (โหมดทีมใช้สีทีม)
-  const teamMode=v.mode==='tdm'||v.mode==='quid'||teamOn(v);
+  const teamMode=v.mode==='tdm'||v.mode==='cap'||v.mode==='quid'||teamOn(v);
   for(const p of P){
     if(p.id===me.id||!p.al)continue;
     const q=pt(p.x,p.y,false);if(!q)continue;

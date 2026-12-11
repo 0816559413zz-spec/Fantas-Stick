@@ -228,3 +228,34 @@
 .hItem>button:hover span,.hItem.big:hover span{background:linear-gradient(100deg,#fff 0%,#fff 40%,#f3dc94 50%,#fff 60%,#fff 100%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hTxtSweep .9s cubic-bezier(.2,.8,.2,1)}
 @keyframes hTxtSweep{from{background-position:100% 0}to{background-position:0 0}}
 button{-webkit-tap-highlight-color:transparent}
+/* ---- capture mode HUD (js/81 capHud) ---- */
+#capHud::before{content:'';position:absolute;left:-40px;right:-40px;top:-10px;bottom:-8px;z-index:-1;background:radial-gradient(60% 70% at 50% 45%,rgba(6,8,12,.5),transparent 75%)}
+#capHud{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:30;pointer-events:none;display:grid;grid-template-columns:200px 56px 200px;align-items:center;column-gap:14px;font-family:Kanit,sans-serif;color:#f2f3f5}
+#capHud[hidden]{display:none}
+#capHud .cS{display:flex;flex-direction:column;gap:5px}
+#capHud .cS.a{align-items:flex-end}#capHud .cS.b{align-items:flex-start}
+#capHud .cS b{font:600 22px/1 Kanit,sans-serif;letter-spacing:.02em;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#capHud .cS.a b{color:#8cc4ff}#capHud .cS.b b{color:#ff8a82}
+#capHud .cS i{display:block;width:100%;height:4px;background:rgba(6,8,12,.55);outline:1px solid rgba(255,255,255,.1);position:relative;overflow:hidden}
+#capHud .cS u{position:absolute;top:0;bottom:0;width:0;transition:width .3s linear}
+#capHud .cS.a u{right:0;background:linear-gradient(270deg,#8cc4ff,#4f8fe0)}#capHud .cS.b u{left:0;background:linear-gradient(90deg,#ff8a82,#d9473f)}
+#capHud .cP{position:relative;width:56px;height:56px}
+#capHud .cP svg{width:100%;height:100%;overflow:visible}
+#capHud .cP .bg{fill:rgba(8,10,14,.62);stroke:rgba(255,255,255,.22);stroke-width:1.5;transition:fill .3s}
+#capHud .cP .pg{fill:none;stroke:#fff;stroke-width:3.5;stroke-dasharray:158;stroke-dashoffset:158;transition:stroke-dashoffset .12s linear}
+#capHud[data-o=a] .cP .bg{fill:rgba(79,143,224,.55);stroke:#8cc4ff}
+#capHud[data-o=b] .cP .bg{fill:rgba(217,71,63,.5);stroke:#ff8a82}
+#capHud[data-c=a] .cP .pg{stroke:#8cc4ff}#capHud[data-c=b] .cP .pg{stroke:#ff8a82}
+#capHud[data-st=ct] .cP{animation:cpShake .18s linear infinite}
+#capHud[data-st=ct] .cP .bg{stroke:#ffb04a}
+#capHud[data-st=lk] .cP .bg{fill:rgba(8,10,14,.5);stroke:rgba(255,255,255,.14)}
+#capHud .cP span{position:absolute;inset:0;display:grid;place-items:center;font:600 17px Kanit,sans-serif;color:rgba(242,243,245,.85)}
+#capHud .cT{grid-column:1/4;text-align:center;margin-top:8px;font:500 13px Kanit,sans-serif;letter-spacing:.08em;color:rgba(242,243,245,.82);text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#capHud[data-st=ct] .cT{color:#ffc26b}
+#capHud .cR{grid-column:1/4;display:flex;justify-content:center;align-items:center;gap:6px;margin-top:6px}
+#capHud .cR i{width:18px;height:3px;background:rgba(255,255,255,.18)}
+#capHud .cR i.a{background:#8cc4ff}#capHud .cR i.b{background:#ff8a82}
+#capHud .cR em{font:500 10px Kanit,sans-serif;font-style:normal;letter-spacing:.3em;color:rgba(242,243,245,.45);margin-left:8px}
+#capHud.fl0 .cP{animation:cpPop .6s cubic-bezier(.2,.8,.2,1)}#capHud.fl1 .cP{animation:cpPop .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes cpShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+@keyframes cpPop{0%{transform:scale(1.5);filter:brightness(2)}100%{transform:none;filter:none}}

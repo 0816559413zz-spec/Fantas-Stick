@@ -212,7 +212,9 @@ function loadAllMapData(){return modelManifest().then(m=>Promise.all(Object.keys
 // เครื่องลูก: ยังไม่มีข้อมูลแผนที่นี้ → สั่งโหลดแล้วรอ snapshot ถัดไป (โหลดไม่ได้ = ใช้แผนที่สำรอง)
 function mapReady(id){if(MAPS[id]||FMAPS.fail.has(id))return true;loadMapData(id);return false;}
 function modeMap(M){return M&&M.mapF&&MAPS[M.mapF]?M.mapF:M&&M.map;}   // a mode's fixed map: Map Builder version (mapF, e.g. siege fcs-file) once loaded, else the code map
-function mapOkFor(id,mode){if(MAP_OFF.has(id)&&id!==PLAYMAP)return false;if(MAPS[id]&&MAPS[id].only&&MAPS[id].only!==mode)return false;/* only = แผนที่เฉพาะโหมด (ปราสาท First Castle Strike) */const f=MAPS[id]&&MAPS[id].fm;return !f||!f.modes||f.modes.includes(mode);}
+// Capture mode points (js/81-capture), map px • r = radius • lo/hi = height band (p.z, m) that counts • fy = ring base height (m)
+const CAPPTS={'crystal-quarry':{x:1400,y:1000,r:180,lo:-1,hi:9,fy:0.6},'crown-hall':{x:1200,y:900,r:160,lo:-1,hi:8,fy:0.6},'clock-spire':{x:1100,y:800,r:160,lo:3.5,hi:12,fy:4.4,up:[[740,800,944,800],[1460,800,1256,800]]}};   // up = stairs onto a raised point [bottom x,y, top x,y] (bots);
+function mapOkFor(id,mode){if(mode==='cap')return !!CAPPTS[id]&&(!MAP_OFF.has(id)||id===PLAYMAP);if(MAP_OFF.has(id)&&id!==PLAYMAP)return false;if(MAPS[id]&&MAPS[id].only&&MAPS[id].only!==mode)return false;/* only = แผนที่เฉพาะโหมด (ปราสาท First Castle Strike) */const f=MAPS[id]&&MAPS[id].fm;return !f||!f.modes||f.modes.includes(mode);}
 // ---------- ของประกอบฉากที่พังได้ / ใช้ได้ (prop) ----------
 // ตำแหน่งสุ่มแบบ seed จากชื่อแผนที่ → ทุกเครื่องคำนวณได้ตรงกันเอง ส่งในเน็ตแค่สถานะ (snapshot PB: 1 ตัวต่อชิ้น 0=ปกติ 1=พัง 2=ใช้แล้ว)
 // ตัวเลข (hp/ขนาด/จำนวน/โหมดที่เปิด) เป็นค่าตั้งต้นให้ทีมเกมเพลย์ปรับ • model = ชื่อใน assets/manifest.json (ไม่มีไฟล์ = ใช้โมเดลจากโค้ด)
@@ -322,7 +324,7 @@ ${rib?`<path d="M-2 100L102 100L94 113L102 126L-2 126L6 113Z" fill="#eadcae" str
 function houseColor(lk){return HOUSES[parseLook(lk).h].c;}
 const TEAMC=['#4da3ff','#ff5a5a'], TEAMN=['ทีมฟ้า','ทีมแดง'];
 // โหมดที่ไม่มีไม้กวาด (กด B ไม่ได้ + ไม่มีไอคอน B บน HUD)
-const NOBROOM=new Set(['imp','ffa','siege','tdm','duel','br']);   // บุกปราสาท: เอนไปทางไม่มีไม้กวาด (designs/castle-gameplay-concept.md) • every PvP mode: no broom (user 2026-12-08: not used)
+const NOBROOM=new Set(['imp','ffa','siege','tdm','cap','duel','br']);   // บุกปราสาท: เอนไปทางไม่มีไม้กวาด (designs/castle-gameplay-concept.md) • every PvP mode: no broom (user 2026-12-08: not used)
 // ห้องรับคนได้สูงสุด 12 (FFA 12 / ทีม 6v6) — โหมดอื่นยังเช็ค max ของโหมดตอนกดเริ่ม (ผู้ใช้ 2026-11-05)
 const ROOM_MAX=24;   // room hard cap (Castle Strike test 12v12, user 2026-12-04); each mode caps itself with MODES[m].max
 const MODES={
@@ -330,6 +332,7 @@ const MODES={
   train:{name:'🎯 ห้องฝึก',d:'1-6 คน Test Place: ลองคาถา เสกมอนสเตอร์ ปรับไม่มีคูลดาวน์ได้',min:1,max:6,map:'test'},
   duel:{name:'⚔️ ดวล 1v1',d:'2 คน ชนะ 2 ใน 3 รอบ',min:2,max:2},
   ffa:{name:'💥 FFA',d:'2-12 คน ใครได้ 10 kill ก่อนชนะ',min:2,max:12},
+  cap:{name:'ยึดจุด',d:'2-12 คน ยืนในวงยึดจุด ได้ 100% ก่อนชนะรอบ ชนะ 2 ใน 3 รอบ',min:2,max:12,team:true,tmax:6},
   tdm:{name:'🛡️ ทีม สูงสุด 6v6',d:'2-12 คน ทีมไหนได้ 15 kill ก่อนชนะ',min:2,max:12,team:true,tmax:6},
   quid:{name:'🏟️ ควิดดิช',d:'2-6 คน 2 ทีม บินแย่งบอลโยนเข้าห่วง',min:2,max:6,team:true,map:'pitch'},
   race:{name:'🏁 แข่งไม้กวาด',d:'1-6 คน บินลอดห่วงครบ 2 รอบ',min:1,max:6},

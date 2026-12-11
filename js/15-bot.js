@@ -365,7 +365,7 @@ function trBotCmd(p,d){
 // โฮสต์เพิ่มบอทในห้องรอได้ ทั้งเล่นคนเดียวและห้องออนไลน์ (ai.lb) • นับเป็นผู้เล่นของโหมด • อยู่ต่อข้ามแมตช์ (ไม่โดน removeBots ตอนเริ่ม/กลับล็อบบี้)
 //   โหมดที่บอทเล่นเป็น = สู้กัน (BOT_MODES) • ควิดดิช/แข่งไม้กวาด/หาโวลเดอมอร์ = บอทยังไม่รู้กติกา → ห้ามเริ่มจนกว่าจะลบบอท (validate)
 //   ห้องเต็ม 6 แล้วเพื่อนเข้ามา = ลบบอทออก 1 ตัวให้เพื่อน (hostOnData)
-const BOT_MODES=['coop','duel','ffa','tdm','br','siege'];
+const BOT_MODES=['coop','duel','ffa','tdm','cap','br','siege'];
 function lobbyBots(){return bots().filter(p=>p.ai.lb);}
 function lobbyBotAdd(path,lv,quiet){
   if(!G||G.ph!=='lobby')return;
