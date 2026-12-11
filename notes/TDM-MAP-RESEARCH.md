@@ -150,3 +150,11 @@ User feedback on round 2b: too many two-floor maps; both floors were empty flat 
 | twin-bridges | Twin Bridges | 150×100 | river through the middle: north/south bridges + shallow ford with big health on a rock island; quay +1.2; river-facing balconies |
 | lantern-canal | Lantern Canal | 150×100 | canal splits the town; 3 crossings (lantern-tower bridge = big health); covered arcade; floating market +1.2; shop balconies |
 | hex-keep | Highkeep | 170×120 | the only two-floor map (see above); ground: keep hall, market +1.2, well yard −1.5, houses with balconies |
+
+## Round 4: bigger, no sand, one look per map (user 2026-12-11)
+Feedback on round 3: maps too short (150×100), sand/beige look disliked ("never do anything about sand"), the four looked alike.
+- Same approved round-3 layouts, scaled ×1.7 (Highkeep ×1.6): 255×170 (Highkeep 272×192). Lib option `S` scales plan coords horizontally (heights stay), `KS` scales kit models (×1.3–1.35).
+- Cause of the shared beige look: `M.style = 'castle-stone'` recolours every wall/floor mesh to one beige ashlar (js/28-fcs-castle.js `fileStyleScene`). Removed; each map uses its own colours.
+- Looks: Sunken Temple = misty jungle ruins (grass, mossy grey-green stone, trees, `forest-mist`); Twin Bridges = autumn river valley (grass, orange trees, hay, grey stone); Lantern Canal = night lantern town (blue-grey cobbles, dark slate, warm lights); Highkeep = cold grey castle town by day (gravel, green yards).
+- `A.fill(step, clear, mask, place)` adds themed cover in empty ground (point symmetric) so cover stays every ~10–13 m after scaling.
+- Never sand: no surface 8, no desert theme.

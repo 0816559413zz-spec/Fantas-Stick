@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-11 — The four Team maps are much bigger, have more cover and props, and each has its own look: jungle temple ruins, an autumn river valley, a night town of lanterns and a grey castle town. No more sandy colours.
 - 2026-12-11 — Team Deathmatch maps redone: smaller, busier maps with cover everywhere. Sunken Temple, Twin Bridges and Lantern Canal are now one floor with a sunken court, a river with a ford, or a canal with three bridges, plus quays, markets and house balconies. Only Highkeep keeps a second floor (town walls, bridges into the keep, a gallery and two towers).
 - 2026-12-10 — Four bigger Team Deathmatch maps with a real second floor: Sunken Temple (ruins over catacombs), Twin Bridges (double-decker bridges over a gorge), Highkeep (castle town with an enterable keep and rampart walks) and the new Lantern Canal (walk on every rooftop, canal underneath). All four can now be picked in the Team lobby.
 - 2026-12-10 — Team top bar now shows each player's real character face with their class icon under it.

@@ -6,15 +6,17 @@
 // Run: node tools/map-lantern-canal.mjs → export: node tools/headless.js --url "mapbuild.html?export=lantern-canal" --js tools/mb-export.js --quiet
 import { mk, sym2 } from './map-tdm-lib.mjs';
 const W = 150, H = 100, CX = 75, CZ = 50, C0 = 46, C1 = 54, CXA = 24, CXB = 126, CD = -1.6;   // canal z range, x range, bed
-const A = mk({ id: 'lantern-canal', name: 'Lantern Canal (คลองโคมไฟ)', W, H, sky: 'sunset', surf: 6,
+const A = mk({ id: 'lantern-canal', name: 'Lantern Canal (คลองโคมไฟ)', W, H, S: 1.7, KS: 1.35, sky: 'night', surf: 6,
   desc: 'ชั้นเดียว 150×100 ม. • คลองกลางแบ่งเมืองเหนือ/ใต้ ข้ามได้ 3 สะพาน (สะพานหอโคมกลางมีเลือดใหญ่) • ทางเดินมีหลังคาเลียบคลอง • ตลาดน้ำ +1.2 • ระเบียงร้าน 3.5 ม. • ตกคลอง = เดินช้า',
-  fog: ['#e8c9a8', 120, 440] });
-const M = A.M; M.style = 'castle-stone';
+  fog: ['#2c2f48', 120, 440] });
+const M = A.M;   // own colours: blue-grey cobbles, dark slate, warm lanterns
+const nz = (x, z) => Math.sin(x * 0.19 + 1.3) + Math.sin(z * 0.23 + x * 0.07);   // ground patches
+
 const inC = (x, z) => z > C0 && z < C1 && x > CXA && x < CXB;
 A.terrain((x, z) => inC(x, z) ? CD : 0);
-A.paint((x, z) => inC(x, z) ? 13 : 6);
+A.paint((x, z) => inC(x, z) ? 13 : Math.abs(z - (C0 + C1) / 2) < (C1 - C0) / 2 + 4 ? 4 : Math.min(x, z, W - x, H - z) < 4 ? 7 : 6);
 A.obj({ t: 'water', x: CX, z: CZ, sx: CXB - CXA, sz: C1 - C0, y: CD + 1.0, k: 'clear' });
-const ST = '#b7aa92', ST2 = '#9d9587', DK = '#6e6472', LOWC = '#8f7a62', WOOD = '#8a6440', ARC = '#a89a86';
+const ST = '#7f8496', ST2 = '#6a6f82', DK = '#3e3a4e', LOWC = '#5e4a52', WOOD = '#6a4430', ARC = '#8a8296';
 sym2(W, H, (T, k) => {
   const P = (x, z) => T(x, z);
   const bx = (x, z, sx, sz, sy, c, y = 0) => { const [a, b] = P(x, z); A.box(a, b, sx, sz, sy, c, { y }); };
@@ -62,4 +64,14 @@ for (const x of [68.3, 81.7]) for (const z of [C0 - 1, C1 + 1]) A.box(x, z, 0.4,
 for (const [x, z] of [[30, 50], [120, 50], [75, 25], [75, 75], [40, 90], [110, 10]]) A.obj({ t: 'spawn', x, z, rot: 0 });
 for (const [x, z, sx, sz] of [[W / 2, 1, W, 1.4], [W / 2, H - 1, W, 1.4], [1, H / 2, 1.4, H], [W - 1, H / 2, 1.4, H]]) A.box(x, z, sx, sz, 40, '#ff5a5a', { vis: 0 });
 A.ceil(0, 0, W, H, 22, 999);
+// lantern-town fill: lantern posts, stalls, crate stacks, barrels (every ~12 m, keeps the canal clear)
+A.fill(11, 4.5, (x, z) => Math.min(x, z, W - x, H - z) > 5 && !(z > C0 - 4 && z < C1 + 4), (x, z, r, f) => {
+  const k = r(), rot = r() * 6.28 + f * Math.PI;
+  if (k < 0.25) A.kit('elf/lantern_post', x, z, { rot, s: 1.1 });
+  else if (k < 0.45) A.kit('hogsmeade/hog_stall_' + [0, 2, 3][Math.floor(r() * 3)], x, z, { rot, s: 1.0 });
+  else if (k < 0.65) A.kit('elf/crate_stack', x, z, { rot, s: 1.1 });
+  else if (k < 0.85) A.box(x, z, 4.5, 1.2, 1.3, '#4e4658', { rot });
+  else A.kit('town/crates', x, z, { rot, s: 1.1 });
+});
+for (const [x, z] of [[30, 25], [120, 75], [60, 20], [90, 80], [20, 70], [130, 30]]) A.light(x, z, 4.5, '#ffb35a', 1.2, 24);
 console.log(A.save());

@@ -6,20 +6,22 @@
 // Run: node tools/map-sunken-ring.mjs → export: node tools/headless.js --url "mapbuild.html?export=sunken-ring" --js tools/mb-export.js --quiet
 import { mk, sym2 } from './map-tdm-lib.mjs';
 const W = 150, H = 100, CX = 75, CZ = 50, PIT = -3;
-const A = mk({ id: 'sunken-ring', name: 'Sunken Temple (ซากวิหาร)', W, H, sky: 'sunset', surf: 6,
+const A = mk({ id: 'sunken-ring', name: 'Sunken Temple (ซากวิหาร)', W, H, S: 1.7, KS: 1.35, sky: 'day', surf: 0,
   desc: 'ซากวิหารชั้นเดียว 150×100 ม. • กลาง = ลานจม −3 ม. มีเสาโอเบลิสก์ + เลือดใหญ่ (ลงไปเก็บต้องโดนยิงจากขอบ) • เหนือ/ใต้ = ทางเดินเสาเรียงยกสูง 2.4 ม. • ซากบ้านมีระเบียง 3.5 ม. • ที่กำบังทุก 10-15 ม.',
-  fog: ['#e9c79a', 120, 420] });
-const M = A.M; M.style = 'castle-stone';
-const ST = '#c9b089', ST2 = '#b39a74', DK = '#8f7a5c', LOWC = '#a88f6c';
+  fog: ['#9fb89c', 120, 430] });
+const M = A.M; M.style = 'forest-mist';   // misty jungle look (no castle-stone recolour)
+const nz = (x, z) => Math.sin(x * 0.19 + 1.3) + Math.sin(z * 0.23 + x * 0.07);   // ground patches
+
+const ST = '#8e9a86', ST2 = '#7b876f', DK = '#56604f', LOWC = '#6c7662';   // mossy grey-green stone
 const PITR = [54, 31, 96, 69];   // pit rim (plan coords)
 const inPit = (x, z) => x > PITR[0] && x < PITR[2] && z > PITR[1] && z < PITR[3];
 // terrain: sunken court, dunes outside the play edge
 A.terrain((x, z) => {
   if (inPit(x, z)) return PIT;
   const e = Math.min(x, z, W - x, H - z);
-  return e < 5 ? (5 - e) * 0.7 + 0.6 * Math.sin(x * 0.3) * (5 - e) / 5 : 0;
+  return e < 5 ? (5 - e) * 0.9 : 0;
 });
-A.paint((x, z) => inPit(x, z) ? 6 : (Math.min(x, z, W - x, H - z) < 5 ? 8 : 6));
+A.paint((x, z) => inPit(x, z) ? 5 : Math.min(x, z, W - x, H - z) < 5 ? 1 : Math.abs(z - CZ) < 2.2 && (x < PITR[0] || x > PITR[2]) ? 4 : nz(x, z) > 0.9 ? 1 : nz(x, z) < -1.1 ? 3 : 0);
 // pit walls (cover the terrain cliff) with gaps for the stairs
 sym2(W, H, (T, k) => {
   const P = (x, z) => T(x, z);
@@ -69,4 +71,14 @@ A.light(CX, CZ + 4, 3, '#ffd59a', 1.2, 22);
 for (const [x, z] of [[30, 50], [120, 50], [75, 20], [75, 80], [40, 85], [110, 15]]) A.obj({ t: 'spawn', x, z, rot: 0 });
 for (const [x, z, sx, sz] of [[W / 2, 1, W, 1.4], [W / 2, H - 1, W, 1.4], [1, H / 2, 1.4, H], [W - 1, H / 2, 1.4, H]]) A.box(x, z, sx, sz, 40, '#ff5a5a', { vis: 0 });
 A.ceil(0, 0, W, H, 22, 999);
+// jungle fill: trees, boulders, mossy wall stubs, fallen columns (every ~13 m, never in the pit or at the edge)
+A.fill(10, 4.2, (x, z) => Math.min(x, z, W - x, H - z) > 6 && !(x > PITR[0] - 3 && x < PITR[2] + 3 && z > PITR[1] - 3 && z < PITR[3] + 3), (x, z, r, f) => {
+  const k = r(), rot = r() * 6.28 + f * Math.PI;
+  if (k < 0.32) A.kit('ptree/tree_' + 'abcd'[Math.floor(r() * 4)], x, z, { rot, s: 0.85 + r() * 0.3 });
+  else if (k < 0.55) A.kit('gorge/boulder_' + 'abcd'[Math.floor(r() * 4)], x, z, { rot, s: 0.8 + r() * 0.4 });
+  else if (k < 0.75) A.box(x, z, 4.5, 1.2, 1.2 + Math.floor(r() * 2) * 1.0, '#6c7662', { rot });
+  else if (k < 0.88) A.kit('ruins/ruins_column_' + [0, 5, 9][Math.floor(r() * 3)], x, z, { rot, s: 1.0 });
+  else A.kit('ptree/bush_' + 'ab'[Math.floor(r() * 2)], x, z, { rot, s: 1.2 });
+});
+for (const [x, z] of [[40, 25], [110, 75], [30, 75], [120, 25]]) A.light(x, z, 4, '#e8ffd0', 0.8, 26);
 console.log(A.save());

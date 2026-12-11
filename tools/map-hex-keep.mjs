@@ -7,16 +7,18 @@ import { mk, sym2 } from './map-tdm-lib.mjs';
 const W = 170, H = 120, CX = 85, CZ = 60, UP = 6.5, TW = 10;
 const K = [64, 40, 106, 80], AT = [79, 54, 91, 66];   // keep, atrium hole
 const WELL = [30, 62, 42, 74], WD = -1.5;
-const A = mk({ id: 'hex-keep', name: 'Highkeep (ป้อมกลางเมือง)', W, H, sky: 'sunset', surf: 6,
+const A = mk({ id: 'hex-keep', name: 'Highkeep (ป้อมกลางเมือง)', W, H, S: 1.6, KS: 1.3, sky: 'day', surf: 5,
   desc: 'เมืองปราสาท 170×120 ม. แผนที่เดียวที่มีชั้น 2: ทางเดินบนกำแพงเมืองเหนือ/ใต้ + สะพานหินเข้าป้อม + ระเบียงรอบช่องโล่งในป้อม + หอ 2 มุม • ชั้นล่าง: ห้องโถงใหญ่ (เลือดใหญ่ใต้ช่องโล่ง) ลานตลาด ลานบ่อน้ำ บ้านมีระเบียง',
-  fog: ['#e8c9a8', 130, 460] });
-const M = A.M; M.style = 'castle-stone';
+  fog: ['#aeb6c4', 140, 500] });
+const M = A.M;   // own colours: cold grey castle, slate, green yards
+const nz = (x, z) => Math.sin(x * 0.19 + 1.3) + Math.sin(z * 0.23 + x * 0.07);   // ground patches
+
 const inWell = (x, z) => (x > WELL[0] && x < WELL[2] && z > WELL[1] && z < WELL[3]) || (x > W - WELL[2] && x < W - WELL[0] && z > H - WELL[3] && z < H - WELL[1]);
 A.terrain((x, z) => inWell(x, z) ? WD : 0);
-A.paint((x, z) => (x > K[0] && x < K[2] && z > K[1] && z < K[3]) ? 6 : (Math.abs(z - CZ) < 4 ? 4 : 6));
-const ST = '#9d9587', ST2 = '#8a8275', WALK = '#b9ad95', LOWC = '#8f7a62', WOOD = '#8a6440';
+A.paint((x, z) => (x > K[0] && x < K[2] && z > K[1] && z < K[3]) ? 7 : Math.abs(z - CZ) < 4 ? 5 : Math.min(x, z, W - x, H - z) < 14 ? (nz(x, z) > 0 ? 0 : 1) : nz(x, z) > 1.2 ? 1 : 5);
+const ST = '#8a8d96', ST2 = '#747782', WALK = '#a3a6ae', LOWC = '#6a5e58', WOOD = '#6a4a34';
 // ---- keep upper gallery (+6.5) with the atrium hole, hall columns, big health under the atrium
-A.slab(K[0] + 0.8, K[1] + 0.8, K[2] - 0.8, K[3] - 0.8, UP, { holes: [AT], c: '#b4a890', pil: 0 });
+A.slab(K[0] + 0.8, K[1] + 0.8, K[2] - 0.8, K[3] - 0.8, UP, { holes: [AT], c: '#8f939c', pil: 0 });
 for (const [x, z] of [[73, 49], [97, 49], [73, 71], [97, 71]]) A.cyl(x, z, 1.6, UP - 0.5, ST2);
 A.hp(CX, CZ, 0, 1); A.light(CX, CZ, 5, '#ffcf90', 1.5, 26);
 sym2(W, H, (T, k) => {
@@ -51,7 +53,7 @@ sym2(W, H, (T, k) => {
   A.stair(...P(18, 26), ...P(18, 13.2), 4, 0, UP, ST2); A.stair(...P(64, 26), ...P(64, 13.2), 4, 0, UP, ST2);
   { const [a, b] = P(50, 10); A.hp(a, b, UP); }
   // stone bridge wall-walk → keep gallery (+6.5) over the north street, x 82..88
-  slabR(82, 13, 88, 40.8, UP, { c: '#b2a68e', th: 0.7 });
+  slabR(82, 13, 88, 40.8, UP, { c: '#8f939c', th: 0.7 });
   A.parapet(...P(81.8, 14), ...P(81.8, 40), UP, { seg: 6, gap: 2.5, h: 1.1 }); A.parapet(...P(88.2, 14), ...P(88.2, 40), UP, { seg: 6, gap: 2.5, h: 1.1 });
   for (const z of [22, 32]) { const [a, b] = P(85, z); A.box(a, b, 5.6, 1.4, UP - 0.7, ST2, { y: 0 }); }   // arches under the bridge (cover below)
   // ---- spawn yard (+0.6) + shield wall
@@ -80,4 +82,14 @@ sym2(W, H, (T, k) => {
 for (const [x, z] of [[30, 60], [140, 60], [100, 28], [70, 92], [40, 100], [130, 20]]) A.obj({ t: 'spawn', x, z, rot: 0 });
 for (const [x, z, sx, sz] of [[1, H / 2, 1.4, H], [W - 1, H / 2, 1.4, H]]) A.box(x, z, sx, sz, 40, '#ff5a5a', { vis: 0 });
 A.ceil(0, 0, W, H, 24, 999);
+// castle-town fill: carts, barrels, market crates, low yard walls, a few trees (every ~13 m, keeps the keep and walls clear)
+A.fill(11, 4.5, (x, z) => Math.min(x, z, W - x, H - z) > 6 && !(x > K[0] - 4 && x < K[2] + 4 && z > K[1] - 4 && z < K[3] + 4), (x, z, r, f) => {
+  const k = r(), rot = r() * 6.28 + f * Math.PI;
+  if (k < 0.2) A.kit('ptree/tree_' + 'ab'[Math.floor(r() * 2)], x, z, { rot, s: 0.9 });
+  else if (k < 0.4) A.kit('town/crates', x, z, { rot, s: 1.1 });
+  else if (k < 0.6) A.box(x, z, 5, 1.2, 1.3, '#6f727c', { rot });
+  else if (k < 0.8) A.kit('town/cart_hay', x, z, { rot, s: 1.0 });
+  else A.kit('town/barrels', x, z, { rot, s: 1.1 });
+});
+for (const [x, z] of [[30, 30], [140, 90]]) A.light(x, z, 5, '#ffcf9a', 0.9, 26);
 console.log(A.save());
