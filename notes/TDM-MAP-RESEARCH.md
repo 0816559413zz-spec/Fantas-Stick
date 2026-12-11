@@ -158,3 +158,9 @@ Feedback on round 3: maps too short (150×100), sand/beige look disliked ("never
 - Looks: Sunken Temple = misty jungle ruins (grass, mossy grey-green stone, trees, `forest-mist`); Twin Bridges = autumn river valley (grass, orange trees, hay, grey stone); Lantern Canal = night lantern town (blue-grey cobbles, dark slate, warm lights); Highkeep = cold grey castle town by day (gravel, green yards).
 - `A.fill(step, clear, mask, place)` adds themed cover in empty ground (point symmetric) so cover stays every ~10–13 m after scaling.
 - Never sand: no surface 8, no desert theme.
+
+## Round 5: layered models, stone texture in own colours, watercolor (user 2026-12-11)
+- Lib `dress: 1`: every solid box gets plinth + cap lip; tall ones string course, cornice, corner pilasters, windows (`win` colour, none on walls > 40 m); long thin walls get buttresses; raised floors (balconies, bridges, walks) get edge beams + brackets; pillars get base + capital. Deco only, no extra collision.
+- New Map Builder style `stone-tint` (js/28-fcs-castle.js `MB_STYLE` = 2): same ashlar/floor shaders as castle-stone but in each mesh's own colour; saturated colours (wood, cloth) stay flat.
+- Watercolor pass on (js/77-paint.js `PAINT.maps`, `wc:1`); new per-map `wcU.paper` (Lantern Canal uses dark paper so the night sky stays night).
+- 2-wheel carts are tilted front-down onto their shafts (`rx` 0.18, lib `kit()`).

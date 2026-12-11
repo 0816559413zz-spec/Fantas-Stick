@@ -6,10 +6,10 @@
 // Run: node tools/map-twin-bridges.mjs → export: node tools/headless.js --url "mapbuild.html?export=twin-bridges" --js tools/mb-export.js --quiet
 import { mk, sym2 } from './map-tdm-lib.mjs';
 const W = 150, H = 100, CX = 75, CZ = 50, R0 = 67, R1 = 83, RD = -2.2, FD = -0.8;   // river x range, river bed, ford bed
-const A = mk({ id: 'twin-bridges', name: 'Twin Bridges (หุบสองสะพาน)', W, H, S: 1.7, KS: 1.35, sky: 'day', surf: 0,
+const A = mk({ id: 'twin-bridges', name: 'Twin Bridges (หุบสองสะพาน)', W, H, S: 1.7, KS: 1.35, dress: 1, win: '#2a3040', sky: 'day', surf: 0,
   desc: 'ชั้นเดียว 150×100 ม. • แม่น้ำกลาง ข้ามได้ 3 ทาง: สะพานเหนือ, สะพานใต้ (ราวเตี้ย), ทางน้ำตื้นกลาง (ช้า มีเลือดใหญ่บนเกาะหิน) • ฝั่งเมือง: ตลาดริมน้ำ ท่าน้ำ +1.2 บ้านมีระเบียง 3.5 ม.',
   fog: ['#f0dcc0', 140, 520] });
-const M = A.M;   // own colours (castle-stone recolours everything beige)
+const M = A.M; M.style = 'stone-tint';   // stone texture in this map's own colours (castle-stone made every map beige)
 const nz = (x, z) => Math.sin(x * 0.19 + 1.3) + Math.sin(z * 0.23 + x * 0.07);   // ground patches
 
 const inR = (x, z) => x > R0 && x < R1;
@@ -19,7 +19,7 @@ A.terrain((x, z) => {
   const e = Math.min(x, z, W - x, H - z);
   return e < 4 ? (4 - e) * 0.6 : 0;
 });
-A.paint((x, z) => inR(x, z) ? 13 : Math.min(x, z, W - x, H - z) < 4 ? 1 : Math.abs(x - R0) < 6 || Math.abs(x - R1) < 6 ? 6 : nz(x, z) > 0.8 ? 1 : nz(x, z) < -1.4 ? 3 : 0);   // 13 = shallow water (slow)
+A.paint((x, z) => inR(x, z) ? 13 : Math.min(x, z, W - x, H - z) < 4 ? 1 : Math.abs(x - R0) < 6 || Math.abs(x - R1) < 6 ? 5 : nz(x, z) > 0.8 ? 1 : nz(x, z) < -1.4 ? 3 : 0);   // 13 = shallow water (slow)
 A.obj({ t: 'water', x: CX, z: CZ, sx: R1 - R0, sz: H, y: RD + 1.6, k: 'clear' });
 const ST = '#a8a29a', ST2 = '#8e877e', DK = '#6a5f58', LOWC = '#8a5a3c', WOOD = '#7a4a2a';   // grey river stone + dark autumn wood
 sym2(W, H, (T, k) => {

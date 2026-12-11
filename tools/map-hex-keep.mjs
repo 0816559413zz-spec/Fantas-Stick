@@ -7,10 +7,10 @@ import { mk, sym2 } from './map-tdm-lib.mjs';
 const W = 170, H = 120, CX = 85, CZ = 60, UP = 6.5, TW = 10;
 const K = [64, 40, 106, 80], AT = [79, 54, 91, 66];   // keep, atrium hole
 const WELL = [30, 62, 42, 74], WD = -1.5;
-const A = mk({ id: 'hex-keep', name: 'Highkeep (ป้อมกลางเมือง)', W, H, S: 1.6, KS: 1.3, sky: 'day', surf: 5,
+const A = mk({ id: 'hex-keep', name: 'Highkeep (ป้อมกลางเมือง)', W, H, S: 1.6, KS: 1.3, dress: 1, win: '#2a2e3c', sky: 'day', surf: 5,
   desc: 'เมืองปราสาท 170×120 ม. แผนที่เดียวที่มีชั้น 2: ทางเดินบนกำแพงเมืองเหนือ/ใต้ + สะพานหินเข้าป้อม + ระเบียงรอบช่องโล่งในป้อม + หอ 2 มุม • ชั้นล่าง: ห้องโถงใหญ่ (เลือดใหญ่ใต้ช่องโล่ง) ลานตลาด ลานบ่อน้ำ บ้านมีระเบียง',
   fog: ['#aeb6c4', 140, 500] });
-const M = A.M;   // own colours: cold grey castle, slate, green yards
+const M = A.M; M.style = 'stone-tint';   // stone texture in this map's own colours (castle-stone made every map beige)
 const nz = (x, z) => Math.sin(x * 0.19 + 1.3) + Math.sin(z * 0.23 + x * 0.07);   // ground patches
 
 const inWell = (x, z) => (x > WELL[0] && x < WELL[2] && z > WELL[1] && z < WELL[3]) || (x > W - WELL[2] && x < W - WELL[0] && z > H - WELL[3] && z < H - WELL[1]);

@@ -387,7 +387,7 @@ function fcsDecoKit(){
   }};
 }
 // Map Builder style presets on .glb meshes (userData.style, MAP-STANDARD §1.5): castle ashlar shader for walls/shapes, castle floor for floors
-const MB_STYLE={'castle-stone':1,'room-hall':1};
+const MB_STYLE={'castle-stone':1,'room-hall':1,'stone-tint':2};   // 2 = same shaders, keeps each mesh's own colour (TDM maps 2026-12-11)
 const _poOn=(m,f,u)=>{if(m&&!m.polygonOffset){m.polygonOffset=true;m.polygonOffsetFactor=f;m.polygonOffsetUnits=u;}return m;};
 function fileStyleScene(sc){
   // upper floors win depth ties with coplanar tops of walls/boxes/siege walls (black z-fight patches on walkways); Map Builder deco wins over floors (-2/-4)
@@ -395,6 +395,9 @@ function fileStyleScene(sc){
   sc.traverse(o=>{if(!o.isMesh||!o.userData||!MB_STYLE[o.userData.style])return;const n=(o.material&&o.material.name)||'';
     if(/^glow|^ice/.test(n))return;
     if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();   // MB meshes are flat-shaded without normals; the ashlar shader needs them
+    if(MB_STYLE[o.userData.style]===2){const c=o.material.color?o.material.color.clone():new THREE.Color('#9a9a9a'),h=c.getHexString();
+      const hsl={};c.getHSL(hsl);if(/^(glass|water|wood)/.test(n)||hsl.s>0.38)return;   // saturated colours (wood, cloth, roofs) keep their flat paint
+      o.material=/^floor/.test(n)?_poOn(fcsCastleMat('f'+h,c,{fr:1.3,fc:1.0,moss:0.25}),-1,-1):fcsCastleMat('s'+h,c,{moss:0.3});return;}
     o.material=/^floor/.test(n)?_poOn(fcsCastleMat('f','#b4a68e',{fr:1.3,fc:1.0,moss:0.35}),-1,-1):fcsCastleMat('s','#c2b298');});
 }
 

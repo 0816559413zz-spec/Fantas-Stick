@@ -15,6 +15,11 @@ var PAINT={on:!/[?&]nopaint\b/.test(location.search),cur:null,kit:null,
     fcs:{sky:'day',fog:['#b4e0d0',220,1300],look:'paint',weather:'clear:100'},   // old code castle: sky/fog/light only
     'test-1':{sky:'clear',fog:['#e9e3d3',90,420],look:'watercolor',weather:'clear:100',sun:1.7,sunC:'#ffe6b8',hemi:0.75,hemiC:'#dfe8f2',hemiG:'#b9b29a',ground:null,wc:1},   // watercolor test (concepts/CONCEPTS.md main style, user 2026-12-01)
     'test-elfgate':{sky:'clear',fog:['#e6e4d4',160,700],look:'wcclear',weather:'clear:100',sun:1.6,sunC:'#ffe4b4',hemi:0.75,hemiC:'#dce8ee',hemiG:'#a9a78a',ground:null,wc:1,wcU:{far:[260,900],vig:0.12,wash:0.02},noAO:1},   // elf village gate blockout: clear forest, no mist (user 2026-12-03)
+    // TDM maps round 4 (user 2026-12-11: main art style = watercolor): own palette each, same watercolor pass
+    'sunken-ring':{sky:'clear',fog:['#d3e4cc',160,700],look:'wcclear',weather:'clear:100',sun:1.6,sunC:'#fff0c8',hemi:0.75,hemiC:'#dcebe0',hemiG:'#8fa27a',ground:null,wc:1,wcU:{far:[260,900],vig:0.12,wash:0.02},noAO:1},
+    'twin-bridges':{sky:'clear',fog:['#f0e2cc',160,700],look:'wcclear',weather:'clear:100',sun:1.65,sunC:'#ffe2b0',hemi:0.75,hemiC:'#e6e6dc',hemiG:'#a99a7a',ground:null,wc:1,wcU:{far:[260,900],vig:0.12,wash:0.02},noAO:1},
+    'hex-keep':{sky:'clear',fog:['#dfe4ec',160,700],look:'wcclear',weather:'clear:100',sun:1.5,sunC:'#fff4e0',hemi:0.75,hemiC:'#dfe6f0',hemiG:'#9aa0a8',ground:null,wc:1,wcU:{far:[260,900],vig:0.12,wash:0.02},noAO:1},
+    'lantern-canal':{sky:'night',fog:['#2c3150',120,520],look:'wcclear',weather:'clear:100',sun:0.55,sunC:'#a8b8ff',hemi:0.5,hemiC:'#7080b0',hemiG:'#2a2a38',ground:null,wc:1,wcU:{far:[260,900],vig:0.12,wash:0.0,paper:'#262b45'},noAO:1},   // night: dark paper so the sky stays night
     'shibuya-demo':{sky:'night',fog:['#1a2030',35,380],look:'citynight',weather:'rain:100',sun:0.35,sunC:'#9fb2ff',hemi:0.32,hemiC:'#5a6a98',hemiG:'#1e1e28',ground:null},   // rainy city night test map (js/76 weather + reflections)
     forest:{sky:'day',fog:['#9fdccc',30,260],look:'paint',weather:'clear:100',
     back:{near:{col:'#4a8a3c',col2:'#35703a'},trees:{col:['#2f6e3c','#3d8440','#28603a']},mid:{col:'#5f9c88',lit:'#b4dcb0',tint:'#8cc4a6'},
@@ -39,7 +44,7 @@ function paintLights(id){
   if(PAINT.pass)PAINT.pass.enabled=kuwOn();
   if(PAINT.wcPass)PAINT.wcPass.enabled=!!(PAINT.cur&&PAINT.maps[PAINT.cur].wc);   // watercolor pass (below), opt-in per map
   try{aoApply();}catch(e){}   // per-map AO opt-out (noAO): ink lines + baked contact shade instead, ~6 ms GPU at 1080p
-  if(PAINT.WC){const wo=(PAINT.cur&&PAINT.maps[PAINT.cur].wcU)||{};PAINT.WC.uFar2.value.set((wo.far||[80,320])[0],(wo.far||[80,320])[1]);PAINT.WC.uVig.value=wo.vig!=null?wo.vig:0.65;PAINT.WC.uWash.value=wo.wash!=null?wo.wash:0.05;}   // per-map wc overrides: far paper fade [near,far] m, vignette
+  if(PAINT.WC){const wo=(PAINT.cur&&PAINT.maps[PAINT.cur].wcU)||{};PAINT.WC.uFar2.value.set((wo.far||[80,320])[0],(wo.far||[80,320])[1]);PAINT.WC.uVig.value=wo.vig!=null?wo.vig:0.65;PAINT.WC.uWash.value=wo.wash!=null?wo.wash:0.05;PAINT.WC.uPaper.value.set(wo.paper||'#f3eee2');}   // per-map wc overrides: far paper fade [near,far] m, vignette
   paintGrass();paintVfx();
   if(!PAINT.cur){PTG.x=0;return;}   // saturation: Look preset (js/74 GFX.sat)
   const mo=PAINT.maps[PAINT.cur]||{};hemi.color.set(mo.hemiC||'#86dcea');hemi.groundColor.set(mo.hemiG||'#4f9a58');hemi.intensity=mo.hemi!==undefined?mo.hemi:LOOK.P.paint.hemi;   // per-map overrides: sun / hemi / exp / ground

@@ -146,7 +146,7 @@ export const SYS_WALL = [['', '(none)'], ['fence', 'Burnable Fence'], ['stonewal
 export const SYS_FLOOR = [['', '(none)'], ['eggshell', 'Eggshell Break (bridge)']];
 export const SG_WALL = [['', '(no)'], ['wall', 'Target Wall'], ['gate', 'Target Gate']];
 // look presets drawn by game code (MAP-STANDARD §1.5) — map default + per wall/floor/part override
-export const STYLE = [['', '(normal)'], ['castle-stone', 'Stone Castle'], ['room-hall', 'Castle Hall'], ['forest-mist', 'Misty Pine Forest']];
+export const STYLE = [['', '(normal)'], ['castle-stone', 'Stone Castle'], ['room-hall', 'Castle Hall'], ['forest-mist', 'Misty Pine Forest'], ['stone-tint', 'Stone (own colours)']];
 export const MODES = [['coop', 'Co-op'], ['ffa', 'FFA'], ['duel', 'Duel'], ['tdm', 'Team'], ['br', 'Battle Royale'], ['race', 'Broom Race'], ['imp', 'Find Voldemort'], ['siege', 'Siege']];
 export const SKY = [['day', 'Day'], ['sunset', 'Evening'], ['night', 'Night'], ['indoor', 'Indoor']];
 export const FXS = [['snow', 'Snowfall'], ['fireflies', 'Fireflies'], ['candles', 'Floating Candles'], ['snitch', 'Snitch'], ['rune', 'Magic Circle in the Centre']];

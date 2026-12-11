@@ -573,22 +573,22 @@
   "sunken-ring": {
    "file": "maps/sunken-ring.glb",
    "data": "maps/sunken-ring.json",
-   "v": 16
+   "v": 18
   },
   "twin-bridges": {
    "file": "maps/twin-bridges.glb",
    "data": "maps/twin-bridges.json",
-   "v": 14
+   "v": 17
   },
   "hex-keep": {
    "file": "maps/hex-keep.glb",
    "data": "maps/hex-keep.json",
-   "v": 10
+   "v": 12
   },
   "lantern-canal": {
    "file": "maps/lantern-canal.glb",
    "data": "maps/lantern-canal.json",
-   "v": 8
+   "v": 10
   }
  },
  "ptex": {}

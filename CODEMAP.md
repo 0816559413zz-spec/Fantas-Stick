@@ -451,10 +451,10 @@ SGV3:280 sgClearView:281 sgFileBuild:284 sgViewBuild:290 sgZoneMesh:311 sgBarrie
 §392 HUD
 sgTop:393 sgLootHud:396 sgHud:404
 
-## js/28-fcs-castle.js (433) — 
+## js/28-fcs-castle.js (436) — 
 FCSC:9 fcsCastleMat:10 fcsBannerTex:34 fcsGlowTex:44 fcsCastle:46 fcsCastleDressing:154 fcsCastleTick:175
 §178 room pieces: look (js/02-room-*.js view(K,V)) — V = shared builder, m…
-fcsRoomsView:179 DK_TEX:182 DK_GLSL:186 DK_FRAG:197 DK_SHAPE:257 DK_MATS:258 dkMat:259 dkUV:271 dkTri:273 dkBox:278 dkRev:280 dkGeo:281 dkRoad:307 fcsDecoFile:330 fcsDecoKit:346 MB_STYLE:390 _poOn:391 fileStyleScene:392 TORCH_BATCH:405 fcsTorchSync:406
+fcsRoomsView:179 DK_TEX:182 DK_GLSL:186 DK_FRAG:197 DK_SHAPE:257 DK_MATS:258 dkMat:259 dkUV:271 dkTri:273 dkBox:278 dkRev:280 dkGeo:281 dkRoad:307 fcsDecoFile:330 fcsDecoKit:346 MB_STYLE:390 _poOn:391 fileStyleScene:392 TORCH_BATCH:408 fcsTorchSync:409
 
 ## js/28-fcs-forest.js (261) — 
 FF:7 FF_X1:8 FF_NS:9 ffGroundTex:11 ffParts:33 fcsForest:40 ffMerge:125 ffDetail:133 fcsRuin:160 ffSkyMat:203 ffMist:231 ffMistFrame:248 fcsForestTick:250 FFC:261
@@ -1131,27 +1131,27 @@ _dvCyl:274 _dvMat:275 devOverlay:276
 §296 2D overlay map: spawn zones + capture zones + players (click = warp)
 _dvMap:297 _dvY:301 devMapDraw:302
 
-## js/77-paint.js (436) — 
-PAINT:12 paintOn:25 paintMap:27 kuwOn:36 paintLights:37
-§49 VFX สีสด (ทดลอง): บนแมพสว่าง เอฟเฟกต์เรืองแสงเดิมซีดเป็นขาว-เหลืองอ่อ…
-_ptHSL:50 paintVivid:51 paintVfx:53
-§63 ไฟก้อนหลอมรวม (blob / metaball) — ภาพอ้างอิงผู้ใช้ 2026-11-11: ไฟเป็น…
-BLOB:65 blobPre:66 blobFire:67 paintGrass:90
-§91 ภาพผิว: เปลือกไม้ (ครึ่งซ้าย) + ใบไม้ปาดพู่กัน 4 แบบ (ครึ่งขวา 2×2)
-paintAtlas:92 paintStrokeTex:116
-§124 ต้นไม้
-paintTreeGeo:125 paintCanopy:168 paintKit:172
-§199 tree wind (user 2026-11-23: trees more alive)
-PTW:201 PTW_HEAD:204 PTW_BODY:206 PTW_FS:226 ptWindTick:229
-§233 ลายพู่กันบนผิว (ต่อท้าย onBeforeCompile เดิมของวัสดุ เหมือน js/76)
-PT_VS:234 PT_VS_BODY:235 PT_FS:236 PT_FS_BODY:237 paintPatch:247 paintApply:261 ptreeScene:264
-§272 ฉากของแมพ (เรียกจาก buildFileMap ก่อน brkSetup/batchStatic)
-paintScene:273 paintTreePts:291 paintShafts:295
-§320 ฟิลเตอร์ภาพวาด (Kuwahara 4 ทิศ, 64 จุด) — เลือกค่าเฉลี่ยของมุมที่สีเร…
-kuwQ:323 KUW_LOOP:324 kuwMat:326 paintRT:343 paintKuw:344
-§360 ปรับค่า (tune.html / F8)
-§378 Watercolor 🖌 (user 2026-12-01, team main art style = watercolor & in…
-WCU:382 WC_FS:386
+## js/77-paint.js (441) — 
+PAINT:12 paintOn:30 paintMap:32 kuwOn:41 paintLights:42
+§54 VFX สีสด (ทดลอง): บนแมพสว่าง เอฟเฟกต์เรืองแสงเดิมซีดเป็นขาว-เหลืองอ่อ…
+_ptHSL:55 paintVivid:56 paintVfx:58
+§68 ไฟก้อนหลอมรวม (blob / metaball) — ภาพอ้างอิงผู้ใช้ 2026-11-11: ไฟเป็น…
+BLOB:70 blobPre:71 blobFire:72 paintGrass:95
+§96 ภาพผิว: เปลือกไม้ (ครึ่งซ้าย) + ใบไม้ปาดพู่กัน 4 แบบ (ครึ่งขวา 2×2)
+paintAtlas:97 paintStrokeTex:121
+§129 ต้นไม้
+paintTreeGeo:130 paintCanopy:173 paintKit:177
+§204 tree wind (user 2026-11-23: trees more alive)
+PTW:206 PTW_HEAD:209 PTW_BODY:211 PTW_FS:231 ptWindTick:234
+§238 ลายพู่กันบนผิว (ต่อท้าย onBeforeCompile เดิมของวัสดุ เหมือน js/76)
+PT_VS:239 PT_VS_BODY:240 PT_FS:241 PT_FS_BODY:242 paintPatch:252 paintApply:266 ptreeScene:269
+§277 ฉากของแมพ (เรียกจาก buildFileMap ก่อน brkSetup/batchStatic)
+paintScene:278 paintTreePts:296 paintShafts:300
+§325 ฟิลเตอร์ภาพวาด (Kuwahara 4 ทิศ, 64 จุด) — เลือกค่าเฉลี่ยของมุมที่สีเร…
+kuwQ:328 KUW_LOOP:329 kuwMat:331 paintRT:348 paintKuw:349
+§365 ปรับค่า (tune.html / F8)
+§383 Watercolor 🖌 (user 2026-12-01, team main art style = watercolor & in…
+WCU:387 WC_FS:391
 
 ## js/78-dev-ui.js (248) — Dev Mode UI (user 2026-11-20): one floating window, many small column…
 §10 orbit camera
@@ -1166,4 +1166,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 45479 lines)
+(141 files, 45487 lines)

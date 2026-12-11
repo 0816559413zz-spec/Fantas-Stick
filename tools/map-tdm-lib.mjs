@@ -10,6 +10,38 @@ export function mk(o) {
   M.desc = o.desc || ''; M.nosurf = 1; M.modes = ['tdm', 'ffa', 'duel']; M.random = 0; M.autoProps = 0; M.sky = o.sky || 'day'; M.skirt = 30;
   if (o.lt) M.lt = o.lt; if (o.fog) M.fog = o.fog;
   let id = 1; const nid = () => id++;
+  // o.dress = 1: every solid box / raised floor / pillar gets extra layers (plinth, cap lip, cornice, corner pilasters, buttresses,
+  // windows, edge beams + brackets under raised floors, pillar base + capital). Deco only (no collision). o.win = window colour.
+  const DR = !!o.dress, u = 1 / S, WIN = o.win || '#2c2a36';
+  const shade = (hex, k) => { const n = parseInt(String(hex || '#888888').slice(1), 16); let r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+    const f = v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); return '#' + [f(r), f(g), f(b)].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join(''); };
+  const dressBox = (x, z, sx, sz, sy, c, y, rot) => {
+    const cs = Math.cos(rot), sn = Math.sin(rot), at = (lx, lz) => [x + lx * cs + lz * sn, z - lx * sn + lz * cs], dk = shade(c, -0.25), lt = shade(c, 0.14);
+    const d = (lx, lz, w, dd, h, yy, col) => { const [px, pz] = at(lx, lz); A.deco('box', px, pz, w, dd, h, yy, col, { rot }); };
+    const RW = sx * S, RD = sz * S;
+    d(0, 0, sx + 0.3 * u, sz + 0.3 * u, Math.min(0.45, sy * 0.3), y, dk);                                   // plinth
+    if (sy > 0.7) d(0, 0, sx + 0.24 * u, sz + 0.24 * u, 0.26, y + sy - 0.22, lt);                              // cap lip
+    if (sy > 3.2) {                                                                                       // tall: string course, cornice, pilasters, windows
+      d(0, 0, sx + 0.16 * u, sz + 0.16 * u, 0.22, y + Math.min(sy * 0.5, 3.0), dk);
+      d(0, 0, sx + 0.5 * u, sz + 0.5 * u, 0.42, y + sy - 0.42, lt);
+      if (RW > 2.5 && RD > 2.5) for (const gx of [-1, 1]) for (const gz of [-1, 1]) d(gx * (sx / 2 - 0.2 * u), gz * (sz / 2 - 0.2 * u), 0.75 * u, 0.75 * u, sy - 0.1, y, dk);
+      if (RW > 5 && RD > 5 && Math.max(RW, RD) < 40) for (let wy = y + 1.4; wy + 1.6 < y + sy - 0.4; wy += 3.4) for (const [L, axis] of [[RW, 0], [RD, 1]]) {
+        const n = Math.floor((L - 2) / 4.5); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n - 0.5;
+          for (const sg of [-1, 1]) axis ? d(sg * (sx / 2 + 0.02 * u), t * sz, 0.12 * u, 1.3 * u, 1.7, wy, WIN) : d(t * sx, sg * (sz / 2 + 0.02 * u), 1.3 * u, 0.12 * u, 1.7, wy, WIN); } }
+    }
+    const L = Math.max(RW, RD), Wd = Math.min(RW, RD);                                                    // long thin wall: buttresses
+    if (L > 6 && Wd < 2.4 && sy > 0.9) { const n = Math.floor(L / 4.5); for (let i = 1; i < n; i++) { const t = i / n - 0.5;
+      RW >= RD ? d(t * sx, 0, 0.7 * u, sz + 0.5 * u, sy + 0.12, y, dk) : d(0, t * sz, sx + 0.5 * u, 0.7 * u, sy + 0.12, y, dk); } }
+  };
+  const dressFloor = (f) => {
+    const g = MD.gh(M, f.x, f.z), top = f.y, bot = top - (f.th ?? 0.6); if (bot - g < 1.2) return;
+    const rot = f.rot || 0, cs = Math.cos(rot), sn = Math.sin(rot), X = f.x / S, Z = f.z / S, w = f.w / S, dd = f.d / S, dk = shade(f.c, -0.3);
+    const at = (lx, lz) => [X + lx * cs + lz * sn, Z - lx * sn + lz * cs], d = (lx, lz, a, b, h, yy) => { const [px, pz] = at(lx, lz); A.deco('box', px, pz, a, b, h, yy - g, dk, { rot }); };
+    d(0, -dd / 2 + 0.15 * u, w, 0.3 * u, 0.5, bot - 0.5); d(0, dd / 2 - 0.15 * u, w, 0.3 * u, 0.5, bot - 0.5);          // edge beams
+    d(-w / 2 + 0.15 * u, 0, 0.3 * u, dd, 0.5, bot - 0.5); d(w / 2 - 0.15 * u, 0, 0.3 * u, dd, 0.5, bot - 0.5);
+    if (f.w < 18 || f.d < 18) for (const [L, ax] of [[f.w, 0], [f.d, 1]]) { const n = Math.floor(L / 3.5); for (let i = 1; i < n; i++) { const t = i / n - 0.5;   // brackets
+      for (const sg of [-1, 1]) ax ? d(sg * (w / 2 - 0.3 * u), t * dd, 0.5 * u, 0.35 * u, 0.9, bot - 1.2) : d(t * w, sg * (dd / 2 - 0.3 * u), 0.35 * u, 0.5 * u, 0.9, bot - 1.2); } }
+  };
   const A = {
     M, nid,
     // terrain: fn(x,z) → height (m) or null = leave
@@ -18,11 +50,14 @@ export function mk(o) {
     obj(o) { o = Object.assign({ id: nid(), y: 0, rot: 0 }, o); o.x *= S; o.z *= S;
       if (PRIM.has(o.t)) { if (o.sx != null) o.sx *= S; if (o.sz != null) o.sz *= S; } else if (o.t.startsWith('kit:')) o.s = (o.s || 1) * KS;
       M.objs.push(o); },
-    box(x, z, sx, sz, sy, c, o = {}) { A.obj(Object.assign({ t: 'box', x, z, sx, sz, sy, c, col: 1 }, o)); },
-    cyl(x, z, d, sy, c, o = {}) { A.obj(Object.assign({ t: 'cyl', x, z, sx: d, sz: d, sy, c, col: 1 }, o)); },
+    box(x, z, sx, sz, sy, c, o = {}) { A.obj(Object.assign({ t: 'box', x, z, sx, sz, sy, c, col: 1 }, o));
+      if (DR && o.vis !== 0 && !o.hid && o.col !== 0 && !o.plain && sy > 0.5) dressBox(x, z, sx, sz, sy, c, o.y || 0, o.rot || 0); },
+    cyl(x, z, d, sy, c, o = {}) { A.obj(Object.assign({ t: 'cyl', x, z, sx: d, sz: d, sy, c, col: 1 }, o));
+      if (DR && sy > 2 && !o.plain) { const y = o.y || 0, dk = shade(c, -0.25), lt = shade(c, 0.14); A.deco('cyl', x, z, d + 0.5 * u, d + 0.5 * u, 0.45, y, dk); A.deco('cyl', x, z, d + 0.6 * u, d + 0.6 * u, 0.4, y + sy - 0.4, lt); A.deco('box', x, z, d + 0.7 * u, d + 0.7 * u, 0.18, y + sy - 0.05, dk); } },
     deco(t, x, z, sx, sz, sy, y, c, o = {}) { A.obj(Object.assign({ t, x, z, sx, sz, sy, y, c, col: 0, nosink: 1 }, o)); },
     wall(pts, o = {}) { M.walls.push(Object.assign({ id: nid(), pts: pts.map(([x, z]) => [x * S, z * S]), th: 0.8, h: 3, c: '#6e6a74', m: 'stone', closed: 0, curve: 0, brk: 0 }, o)); },
-    floor(x, z, w, d, y, y2, c, o = {}) { M.floors.push(Object.assign({ id: nid(), x: x * S, z: z * S, w: w * S, d: d * S, rot: 0, y, y2, th: 0.6, c, steps: 0 }, o)); },
+    floor(x, z, w, d, y, y2, c, o = {}) { const f = Object.assign({ id: nid(), x: x * S, z: z * S, w: w * S, d: d * S, rot: 0, y, y2, th: 0.6, c, steps: 0 }, o); M.floors.push(f);
+      if (DR && (y2 == null || y2 === y) && !o.plain && f.vis !== 0) dressFloor(f); },
     hp(x, z, y = 0, big = 0) { A.obj({ t: 'hpc', x, z, y, big }); },
     pad(x, z, up, y = 0) { A.obj({ t: 'jpad', x, z, y, up }); },
     light(x, z, y, c, int = 1.2, dist = 18) { A.obj({ t: 'light', x, z, y, c, int, dist }); },
@@ -31,7 +66,8 @@ export function mk(o) {
     ring(cx, cz, r, n, a0 = 0) { const P = []; for (let i = 0; i < n; i++) { const a = a0 + i / n * Math.PI * 2, rr = typeof r === 'function' ? r(a) : r; P.push([cx + Math.cos(a) * rr, cz + Math.sin(a) * rr]); } return P; },
     arc(cx, cz, r, a0, a1, n) { const P = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; P.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]); } return P; },
     part(k, o) { const q = MD.partNew(k, Object.assign({ id: nid() }, o)); M.parts.push(q); return q; },
-    kit(id, x, z, o = {}) { A.obj(Object.assign({ t: 'kit:' + id, x, z, s: 1, rot: 0 }, o)); },
+    kit(id, x, z, o = {}) { if (/cart_/.test(id) && o.rx == null) o = Object.assign({ rx: 0.18 }, o);   // parked 2-wheel cart rests on its shafts (front down, user 2026-12-11)
+      A.obj(Object.assign({ t: 'kit:' + id, x, z, s: 1, rot: 0 }, o)); },
     ceil(x0, z0, x1, z1, h, zmax) { A.obj({ t: 'ceil', x: (x0 + x1) / 2, z: (z0 + z1) / 2, sx: x1 - x0, sz: z1 - z0, y: h, zmax }); },
     // full upper floor: rect minus hole rects, split into floor pieces (rows merged). top = absolute height of the walking surface,
     // terr = terrain height below (for ceilings / pillars). Adds camera ceilings under it and support pillars on a grid (pil m, 0 = none).
