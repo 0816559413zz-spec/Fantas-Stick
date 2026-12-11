@@ -1,108 +1,72 @@
-// Sunken Temple (id sunken-ring, round 2 2026-12-10, notes/TDM-MAP-RESEARCH.md): two full floors.
-// Surface = temple ruins on a stone deck (0 m) over a full catacomb level (−6 m) that covers the middle 160×130 m.
-// 5 sinkholes (centre one holds the obelisk landmark + big health) give cross-floor sightlines; 4 stairwells + 4 tunnel mouths + drop holes link floors.
-// Team temple roofs (+6.5) overlook the centre sinkhole (counter perches). North/south colonnade walks (+6.5) = long lanes.
+// Sunken Temple (id sunken-ring, round 3 2026-12-11, plan designs/tdm-maps-v3/sunken-temple.png, user-approved plan).
+// One floor, 150×100 m. Heights only −3 (centre sunken court) / 0 / +1.2 / +2.4 (colonnade walks) / +3.5 (ruin balconies).
+// Centre = sunken court with the obelisk landmark + big health (dropping in = exposed from every rim).
+// North (rotated: south) = raised colonnade walk with a pillar row; ruined houses with balconies; low cover every 10–15 m.
+// Point symmetric (rotate 180° about the centre). Plan x → map x, plan y → map z.
 // Run: node tools/map-sunken-ring.mjs → export: node tools/headless.js --url "mapbuild.html?export=sunken-ring" --js tools/mb-export.js --quiet
 import { mk, sym2 } from './map-tdm-lib.mjs';
-const W = 260, H = 180, CX = 130, CZ = 90, LO = -6, UP = 6.5;
-const A = mk({ id: 'sunken-ring', name: 'Sunken Temple (วิหารจม)', W, H, sky: 'sunset', surf: 8,
-  desc: 'วิหารทะเลทราย 2 ชั้นเต็ม: ซากวิหารบนดิน + สุสานใต้ดินทั้งแผ่น หลุมยุบ 5 จุดมองทะลุชั้น • ตรงกลาง = เสาหินใหญ่ + เลือดใหญ่ใต้ดิน • หลังคาวิหารทีม +6.5 คุมกลาง',
-  fog: ['#e9c79a', 140, 520] });
+const W = 150, H = 100, CX = 75, CZ = 50, PIT = -3;
+const A = mk({ id: 'sunken-ring', name: 'Sunken Temple (ซากวิหาร)', W, H, sky: 'sunset', surf: 6,
+  desc: 'ซากวิหารชั้นเดียว 150×100 ม. • กลาง = ลานจม −3 ม. มีเสาโอเบลิสก์ + เลือดใหญ่ (ลงไปเก็บต้องโดนยิงจากขอบ) • เหนือ/ใต้ = ทางเดินเสาเรียงยกสูง 2.4 ม. • ซากบ้านมีระเบียง 3.5 ม. • ที่กำบังทุก 10-15 ม.',
+  fog: ['#e9c79a', 120, 420] });
 const M = A.M; M.style = 'castle-stone';
-// catacomb box (under the stone deck)
-const R = [50, 25, 210, 155];
-const inR = (x, z, m = 0) => x > R[0] + m && x < R[2] - m && z > R[1] + m && z < R[3] - m;
-const rel = (x, z, abs) => abs - (inR(x, z) ? LO : 0);   // object y = lift above the terrain under it
-// holes in the deck: [x0,z0,x1,z1]
-const SINK_C = [112, 76, 148, 104];
-const holes = [SINK_C];
-sym2(W, H, T => {
-  const r = (x0, z0, x1, z1) => { const [a, b] = T(x0, z0), [c, d] = T(x1, z1); return [Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)]; };
-  holes.push(r(64, 42, 82, 56));      // side sinkhole NW
-  holes.push(r(64, 124, 82, 138));    // side sinkhole SW
-  holes.push(r(50, 54, 66, 62));      // tunnel mouth (stairs from the team side)
-  holes.push(r(50, 118, 66, 126));
-  holes.push(r(104, 36, 120, 42));    // stairwell N
-  holes.push(r(100, 140, 106, 146));  // drop hole S
-  holes.push(r(150, 60, 156, 66));    // drop hole near centre
-});
-// terrain: catacomb floor −6 inside R, desert dunes outside the play edge, flat 0 elsewhere
+const ST = '#c9b089', ST2 = '#b39a74', DK = '#8f7a5c', LOWC = '#a88f6c';
+const PITR = [54, 31, 96, 69];   // pit rim (plan coords)
+const inPit = (x, z) => x > PITR[0] && x < PITR[2] && z > PITR[1] && z < PITR[3];
+// terrain: sunken court, dunes outside the play edge
 A.terrain((x, z) => {
-  if (inR(x, z)) return LO;
+  if (inPit(x, z)) return PIT;
   const e = Math.min(x, z, W - x, H - z);
-  if (e < 8) return 0.6 * (8 - e) + 1.2 * Math.sin(x * 0.11) * Math.sin(z * 0.13) * (8 - e) / 8;
-  return 0;
+  return e < 5 ? (5 - e) * 0.7 + 0.6 * Math.sin(x * 0.3) * (5 - e) / 5 : 0;
 });
-A.paint((x, z) => inR(x, z) ? 7 : (Math.abs(z - CZ) < 4 && (x < R[0] || x > R[2])) ? 6 : 8);
-// catacomb outline walls (hide the terrain cliff)
-A.box(130, R[1] + 0.4, 160, 0.8, 6, '#6e5a48', { y: 0 });
-A.box(130, R[3] - 0.4, 160, 0.8, 6, '#6e5a48', { y: 0 });
-A.box(R[0] + 0.4, 90, 0.8, 130, 6, '#6e5a48', { y: 0 });
-A.box(R[2] - 0.4, 90, 0.8, 130, 6, '#6e5a48', { y: 0 });
-// the stone deck = surface over the catacombs (pillars below on a 16 m grid, kept out of sinkholes/lanes)
-A.slab(R[0], R[1], R[2], R[3], 0, { holes, terr: LO, c: '#c9b089', pil: 16, pd: 1.6, pc: '#7a6550',
-  noPil: (x, z) => holes.some(h => x > h[0] - 3 && x < h[2] + 3 && z > h[1] - 3 && z < h[3] + 3) });
-// connectors down: stairs inside sinkholes + tunnel mouths + stairwell
+A.paint((x, z) => inPit(x, z) ? 6 : (Math.min(x, z, W - x, H - z) < 5 ? 8 : 6));
+// pit walls (cover the terrain cliff) with gaps for the stairs
 sym2(W, H, (T, k) => {
-  const st = (xa, za, xb, zb, w, ya, yb) => { const [a, b] = T(xa, za), [c, d] = T(xb, zb); A.stair(a, b, c, d, w, ya, yb, '#b49a76', { terr: LO, base: LO }); };
-  st(113.5, 104, 113.5, 83, 3, 0, LO + 0.05);   // centre sinkhole west stair (on its edge)
-  st(64, 54.3, 80, 54.3, 3.4, 0, LO + 0.05);        // side sinkhole NW
-  st(64, 136.3, 80, 136.3, 3.4, 0, LO + 0.05);      // side sinkhole SW
-  st(50.5, 58, 65.5, 58, 7, 0, LO + 0.05);      // tunnel mouth W1 (from the team side)
-  st(50.5, 122, 65.5, 122, 7, 0, LO + 0.05);    // tunnel mouth W2
-  st(104.5, 39, 119.5, 39, 5, 0, LO + 0.05);    // stairwell N
+  const P = (x, z) => T(x, z);
+  const bx = (x, z, sx, sz, sy, c, y = 0) => { const [a, b] = P(x, z); A.box(a, b, sx, sz, sy, c, { y }); };
+  // ---- pit rim walls: west edge (gap z 47..53 for the west stair) + north edge (gap x 72..78 for the north stair). Rotated copy = east + south.
+  // retaining walls just OUTSIDE the rim (terrain 0), sunk so their top is flush with the ground (+0.5 lip)
+  { const [a, b] = P(PITR[0] - 0.4, (PITR[1] + 47) / 2); A.box(a, b, 0.8, 47 - PITR[1], -PIT + 0.5, DK, { y: PIT }); }
+  { const [a, b] = P(PITR[0] - 0.4, (53 + PITR[3]) / 2); A.box(a, b, 0.8, PITR[3] - 53, -PIT + 0.5, DK, { y: PIT }); }
+  { const [a, b] = P((PITR[0] + 72) / 2, PITR[1] - 0.4); A.box(a, b, 72 - PITR[0], 0.8, -PIT + 0.5, DK, { y: PIT }); }
+  { const [a, b] = P((78 + PITR[2]) / 2, PITR[1] - 0.4); A.box(a, b, PITR[2] - 78, 0.8, -PIT + 0.5, DK, { y: PIT }); }
+  // stairs into the pit (west + north on this half)
+  A.stair(...P(51, 50), ...P(61, 50), 5, 0, PIT, ST2, { block: false });
+  A.stair(...P(75, 28), ...P(75, 37), 5, 0, PIT, ST2, { block: false });
+  // pit cover (in the court, y relative to the pit floor)
+  bx(65.5, 41, 7, 1.2, 1.2, LOWC, 0); bx(65, 59.5, 1.2, 7, 1.2, LOWC, 0);
+  { const [a, b] = P(61, 64); A.kit('ruins/ruins_fallen_0', a, b, { rot: 0.4 + k * Math.PI, s: 1.2 }); }
+  // ---- spawn temple steps (+2.4) with a shield wall in front
+  bx(10, 50, 14, 20, 2.4, ST, 0);
+  A.stair(...P(20.5, 44), ...P(17.2, 44), 5, 0, 2.4, ST2); A.stair(...P(20.5, 56), ...P(17.2, 56), 5, 0, 2.4, ST2);
+  bx(22, 50, 1.6, 16, 3.4, DK, 0);
+  for (const z of [41, 59]) { const [a, b] = P(5, z); A.kit('ruins/ruins_column_0', a, b, { y: 2.4, s: 1.1 }); }
+  // ---- north colonnade walk (+2.4) x 30..70, z 8..15 + pillar row on its south edge
+  bx(50, 11.5, 40, 7, 2.4, ST, 0);
+  A.stair(...P(26, 11.5), ...P(30.2, 11.5), 4, 0, 2.4, ST2); A.stair(...P(74, 11.5), ...P(69.8, 11.5), 4, 0, 2.4, ST2);
+  for (let x = 32; x < 70; x += 6) { const [a, b] = P(x, 18); A.cyl(a, b, 1.4, 5, ST2); }
+  for (let x = 34; x < 70; x += 12) { const [a, b] = P(x, 9.2); A.box(a, b, 3, 0.6, 1.1, LOWC, { y: 2.4 }); }   // parapet bits on the walk
+  // ---- side cover between the walk and the pit
+  bx(31, 26.5, 1.6, 9, 3.2, DK); bx(44, 27, 8, 1.2, 1.2, LOWC); bx(47, 40, 1.2, 8, 1.2, LOWC); bx(47, 62, 1.2, 8, 1.2, LOWC); bx(37, 50, 1.6, 12, 3.2, DK);
+  { const [a, b] = P(23, 25); A.box(a, b, 6, 6, 1.2, ST, { y: 0 }); A.pad(a, b, 7.5, 1.2); }   // jump pad on a low block → colonnade
+  // ---- south-west ruins: house with a north balcony (+3.5) + broken yard (+1.2)
+  bx(35.5, 78, 15, 16, 7, DK); bx(35.5, 68, 15, 4, 3.5, ST2);
+  A.stair(...P(46, 74), ...P(46, 69.8), 3, 0, 3.5, ST2);
+  { const [a, b] = P(35.5, 66.3); A.box(a, b, 15, 0.5, 1.1, LOWC, { y: 3.5 }); }
+  bx(56, 86, 12, 12, 1.2, ST); bx(54, 87, 1.2, 6, 1.3, LOWC, 1.2);
+  for (const [x, z, id, s, r] of [[28, 36, 'ruins/ruins_column_5', 1.2, 0], [62, 22, 'ruins/ruins_rubble', 1.4, 0.3], [24, 88, 'ruins/ruins_statue', 1.3, 1.57], [42, 92, 'ruins/ruins_column_9', 1.1, 0], [12, 20, 'ruins/ruins_tent_0', 1, 0.8], [12, 80, 'ruins/ruins_tent_1', 1, 2.2], [66, 76, 'ruins/ruins_brazier_0', 1.2, 0]])
+    { const [a, b] = P(x, z); A.kit(id, a, b, { s, rot: r + k * Math.PI }); }
+  // health: small on the side lanes
+  { const [a, b] = P(44, 33); A.hp(a, b, 0); } { const [a, b] = P(58, 90); A.hp(a, b, 1.2); }
+  { const [a, b] = P(40, 50); A.light(a, b, 4, '#ffcf8a', 1.0, 20); }
+  A.spawns(k, [[8, 44], [8, 56], [12, 50], [6, 40], [6, 60]].map(([x, z]) => P(x, z)), k ? Math.PI / 2 : -Math.PI / 2);
 });
-// catacomb crypt walls: three halls (north crypt / centre hall / south crypt) with wide doorways
-for (const zw of [56, 124]) for (const [x0, x1] of [[50, 66], [76, 98], [108, 124], [136, 152], [162, 184], [194, 210]]) {
-  if (x0 === 50 || x0 === 194) continue;   // tunnel mouths come down here
-  A.box((x0 + x1) / 2, zw, x1 - x0, 1.2, 5.3, '#6b5644', { y: LO });
-}
-// crypt tombs (low cover in the catacombs)
-sym2(W, H, T => { for (const [x, z, sx, sz] of [[90, 36, 6, 2.4], [130, 40, 2.4, 7], [170, 34, 6, 2.4], [95, 70, 2.4, 6], [100, 112, 7, 2.4], [160, 70, 7, 2.4]]) { const [a, b] = T(x, z); A.box(a, b, sx, sz, 1.2, '#5e4b3c', { y: LO }); } });
-// centre: obelisk landmark rising out of the sinkhole + big health at its foot
-A.box(CX, CZ, 4, 4, 1.4, '#8c7458', { y: LO });
-A.obj({ t: 'cone', x: CX, z: CZ, sx: 3.2, sz: 3.2, sy: 38, y: LO + 1.4, c: '#d8c39a', col: 1 });
-A.hp(CX + 6, CZ, 0, 1);
-A.light(CX, CZ, 4, '#ffb070', 1.6, 26);
-// surface: team temples with a +6.5 roof (counter perches overlooking the centre sinkhole), stairs up the back
-sym2(W, H, (T, k) => {
-  const P = (x, z) => T(x, z), bx = (x, z, sx, sz, sy, c, y = 0) => { const [a, b] = P(x, z); A.box(a, b, sx, sz, sy, c, { y: rel(a, b, y) }); };
-  // temple: 4 corner piers + roof slab (walk under = shaded ground)
-  for (const [x, z] of [[84, 80], [100, 80], [84, 100], [100, 100]]) bx(x, z, 2.2, 2.2, UP - 0.5, '#bfa47c');
-  { const [a, b] = P(92, 90); A.floor(a, b, 20, 24, UP, UP, '#d2b98e', { th: 0.5 }); A.ceil(a - 10, b - 12, a + 10, b + 12, UP - LO - 0.7, -LO + 3.5); }
-  A.parapet(...P(102, 78.5), ...P(102, 101.5), UP, { seg: 6, gap: 3, terr: LO });
-  A.stair(...P(77, 104), ...P(77, 86), 4, 0, UP, null, { terr: LO, base: 0 });
-  // colonnade walk (+6.5) along the north edge: long lane with arches (gaps) + stairs at both ends + one drop in the middle
-  { const [a, b] = P(130, 14); A.floor(a, b, 120, 5, UP, UP, '#d6be93', { th: 0.6 }); }
-  for (let x = 74; x <= 186; x += 14) bx(x, 14, 1.6, 1.6, UP - 0.6, '#c6ab80');
-  A.parapet(...P(70, 11.6), ...P(190, 11.6), UP, { seg: 10, gap: 4 });
-  A.stair(...P(56, 18), ...P(70, 18), 4, 0, UP);
-  // surface ruins: broken walls + columns + tents as cover (stay out of sinkholes)
-  for (const [x, z, sx, sz, sy] of [[40, 40, 10, 1.4, 3.2], [36, 70, 1.4, 12, 2.4], [96, 50, 1.4, 10, 2.6], [120, 30, 10, 1.4, 1.2], [140, 56, 12, 1.4, 2.8], [96, 122, 12, 1.4, 1.2], [160, 112, 1.4, 10, 2.4], [56, 100, 1.4, 8, 1.2], [26, 150, 12, 1.4, 3]]) bx(x, z, sx, sz, sy, '#b39a76');
-  for (const [x, z, id] of [[44, 54, 'ruins/ruins_column_0'], [58, 32, 'ruins/ruins_column_5'], [88, 60, 'ruins/ruins_fallen_0'], [124, 64, 'ruins/ruins_statue'], [30, 110, 'ruins/ruins_tent_0'], [24, 128, 'ruins/ruins_tent_1'], [70, 150, 'ruins/ruins_rubble'], [114, 150, 'ruins/ruins_obelisk_2'], [148, 30, 'ruins/ruins_brazier_0'], [40, 160, 'ruins/ruins_column_9'], [16, 30, 'ruins/ruins_obelisk_0']]) { const [a, b] = P(x, z); A.kit(id, a, b, { rot: k * Math.PI + (x % 7) * 0.4, y: rel(a, b, 0), s: 1.6 }); }
-  // surface mass: ruined halls (2 walls + broken back = 3 entrances), column rows along the centre approach
-  for (const [x, z] of [[108, 52], [150, 132]]) {
-    bx(x - 7, z, 1.4, 12, 4.6, '#b8a07a'); bx(x + 7, z, 1.4, 12, 3.4, '#b8a07a'); bx(x - 3.5, z - 6, 7, 1.4, 4.6, '#b8a07a');
-  }
-  for (let x = 58; x <= 102; x += 11) { bx(x, 72, 1.5, 1.5, 5.2 - (x % 3), '#d1bb92'); bx(x, 108, 1.5, 1.5, 4.4 + (x % 2), '#d1bb92'); }
-  bx(40, 90, 3, 14, 3.2, '#b49b74'); bx(150, 90, 1.4, 10, 2.2, '#b49b74');
-  // health: catacomb crypts + surface edge + exposed colonnade
-  { const [a, b] = P(92, 40); A.hp(a, b, 0); }   // catacomb (lift above its floor)
-  { const [a, b] = P(30, 90); A.hp(a, b, 0); }
-  { const [a, b] = P(130, 14); A.hp(a, b, UP); }
-  // catacomb lights (warm braziers in the dark)
-  { const [a, b] = P(80, 40); A.light(a, b, 3.5, '#ff9a50', 1.3, 20); }
-  { const [a, b] = P(90, 120); A.light(a, b, 3.5, '#ff9a50', 1.3, 20); }
-  { const [a, b] = P(170, 50); A.light(a, b, 3.5, '#ffb070', 1.1, 20); }
-  { const [a, b] = P(92, 90); A.light(a, b, UP - 1.2 - LO, '#ffd29a', 0.9, 14); }
-  // jump pad: from the catacomb centre hall up through the side sinkhole to the deck
-  { const [a, b] = P(73, 49); A.pad(a, b, 8.5, 0); }
-  // spawns: team side (surface, x < 45), three clusters near two tunnel mouths and the colonnade stair
-  A.spawns(k, [[18, 52], [22, 90], [18, 128], [36, 60], [36, 120]].map(([x, z]) => P(x, z)), k ? Math.PI / 2 : -Math.PI / 2);
-});
-// FFA spawns spread on both floors
-for (const [x, z] of [[30, 30], [230, 150], [130, 40], [130, 140], [80, 90], [180, 90], [200, 30], [60, 150]]) A.obj({ t: 'spawn', x, z, rot: 0 });
-// containment: invisible boundary + ceiling over the whole map
-for (const [x, z, sx, sz] of [[W / 2, 2, W, 1.4], [W / 2, H - 2, W, 1.4], [2, H / 2, 1.4, H], [W - 2, H / 2, 1.4, H]]) A.box(x, z, sx, sz, 40, '#ff5a5a', { vis: 0 });
+// centre: obelisk + big health in the court
+A.kit('ruins/ruins_obelisk_0', CX, CZ, { s: 1.6, y: 2 });
+A.cyl(CX, CZ, 6, 2, '#8f7a5c');
+A.hp(CX, CZ + 9, 0, 1);
+A.light(CX, CZ + 4, 3, '#ffd59a', 1.2, 22);
+for (const [x, z] of [[30, 50], [120, 50], [75, 20], [75, 80], [40, 85], [110, 15]]) A.obj({ t: 'spawn', x, z, rot: 0 });
+for (const [x, z, sx, sz] of [[W / 2, 1, W, 1.4], [W / 2, H - 1, W, 1.4], [1, H / 2, 1.4, H], [W - 1, H / 2, 1.4, H]]) A.box(x, z, sx, sz, 40, '#ff5a5a', { vis: 0 });
 A.ceil(0, 0, W, H, 22, 999);
 console.log(A.save());

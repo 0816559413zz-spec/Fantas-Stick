@@ -136,3 +136,17 @@ Built (generators `tools/map-<id>.mjs`, helpers `slab / stair / parapet / ceil /
 | lantern-canal | Lantern Canal (new) | 280×190 | rooftop city: every block roof walkable (+6.5) with plank bridges; streets + arcade halls (0); canal lane (−4); lantern tower balcony (+11, big health) |
 All four are in the TDM lobby (`MAP_PLAY`, js/02-data.js). Bot matches (5 bots, 90 s): every bot moves 400–990 m, uses stairs/upper floors, 0 errors.
 Known weak spots: Twin Bridges terraces are still very open/flat; walls are plain boxes (no facade detail); no real playtest with people yet.
+
+## Round 3: one floor + one two-floor map (user 2026-12-11)
+User feedback on round 2b: too many two-floor maps; both floors were empty flat space with nothing to play around, and the upper floor was just a second copy of the map with no pattern or height variety.
+- Only **Highkeep** keeps a second floor (+6.5), and only where it means something (~30 %): town wall-walks, stone bridges into the keep, keep gallery around an open atrium, +10 corner towers.
+- The other three are one floor with small height steps instead: pit −3, quay / market / yard +1.2, house balconies +3.5, river / canal beds (slow water).
+- Smaller and denser: 150×100 (Highkeep 170×120). Cover every 10–15 m; every route has a named landmark.
+- Plans drawn first and approved (`designs/tdm-maps-v3/*.png`, drawn by `tools/tdm-plan-v3.py`), then built from them.
+
+| id | name | size | idea |
+|---|---|---|---|
+| sunken-ring | Sunken Temple | 150×100 | sunken court (−3) with obelisk + big health, 4 stairs down; colonnade +2.4; ruin houses with balconies |
+| twin-bridges | Twin Bridges | 150×100 | river through the middle: north/south bridges + shallow ford with big health on a rock island; quay +1.2; river-facing balconies |
+| lantern-canal | Lantern Canal | 150×100 | canal splits the town; 3 crossings (lantern-tower bridge = big health); covered arcade; floating market +1.2; shop balconies |
+| hex-keep | Highkeep | 170×120 | the only two-floor map (see above); ground: keep hall, market +1.2, well yard −1.5, houses with balconies |

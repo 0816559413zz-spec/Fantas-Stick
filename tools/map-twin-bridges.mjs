@@ -1,68 +1,69 @@
-// Twin Bridges (round 2 2026-12-10, notes/TDM-MAP-RESEARCH.md): three stacked layers across a gorge.
-// Upper (+6.5): each team's town terrace (a full second floor over its market streets) joins the open top decks of two double-decker bridges.
-// Ground (0): market streets under the terraces → enclosed lower bridge decks (close range). Gorge (−8): river floor with the big health,
-// stepping rocks and jump pads back up. Point symmetric (rotate 180° about the centre).
+// Twin Bridges (round 3 2026-12-11, plan designs/tdm-maps-v3/twin-bridges.png, user-approved plan).
+// One floor, 150×100 m. A river runs north–south through the middle: cross on the north bridge, the south bridge
+// (low parapets = shoot over) or the shallow ford in the centre (slow water, big health on a rock island).
+// Banks: riverside market (stalls = low cover), quay +1.2, houses with balconies (+3.5) facing the river.
+// Point symmetric (rotate 180° about the centre). Plan x → map x, plan y → map z.
 // Run: node tools/map-twin-bridges.mjs → export: node tools/headless.js --url "mapbuild.html?export=twin-bridges" --js tools/mb-export.js --quiet
 import { mk, sym2 } from './map-tdm-lib.mjs';
-const W = 280, H = 180, CX = 140, CZ = 90, GD = -8, UP = 6.5, G0 = 122, G1 = 158;   // gorge x range
-const A = mk({ id: 'twin-bridges', name: 'Twin Bridges (สะพานคู่)', W, H, sky: 'day', surf: 3,
-  desc: 'หุบเขา 3 ชั้น: ลานเมืองชั้นบน +6.5 ของแต่ละทีมต่อกับดาดฟ้าสะพาน 2 ชั้น • ชั้นล่าง = ถนนตลาดใต้ลาน + ในตัวสะพาน (ประชิด) • ก้นหุบ −8 มีแม่น้ำ เลือดใหญ่ หินลอย และ jump pad',
-  fog: ['#cfe0e8', 150, 560] });
+const W = 150, H = 100, CX = 75, CZ = 50, R0 = 67, R1 = 83, RD = -2.2, FD = -0.8;   // river x range, river bed, ford bed
+const A = mk({ id: 'twin-bridges', name: 'Twin Bridges (หุบสองสะพาน)', W, H, sky: 'day', surf: 6,
+  desc: 'ชั้นเดียว 150×100 ม. • แม่น้ำกลาง ข้ามได้ 3 ทาง: สะพานเหนือ, สะพานใต้ (ราวเตี้ย), ทางน้ำตื้นกลาง (ช้า มีเลือดใหญ่บนเกาะหิน) • ฝั่งเมือง: ตลาดริมน้ำ ท่าน้ำ +1.2 บ้านมีระเบียง 3.5 ม.',
+  fog: ['#cfe0e8', 130, 480] });
 const M = A.M; M.style = 'castle-stone';
-const inG = (x, z) => x > G0 && x < G1;
-const rel = (x, z, abs) => abs - (inG(x, z) ? GD : 0);   // object y = lift above the terrain under it
-A.terrain((x, z) => { if (inG(x, z)) return GD; const e = Math.min(x, z, W - x, H - z); return e < 10 ? (10 - e) * 0.9 : 0; });
-A.paint((x, z) => inG(x, z) ? 5 : (Math.min(x, W - x) < 18 ? 3 : 6));
-for (const [z0, z1] of [[0, 38], [52, 128], [142, H]]) for (const x of [G0 + 0.5, G1 - 0.5]) A.box(x, (z0 + z1) / 2, 1, z1 - z0, -GD - 0.05, '#6d6a62', { y: 0 });   // gorge walls, cut at the bridge decks
-A.obj({ t: 'water', x: CX, z: CZ, sx: 30, sz: H, y: GD + 0.35, k: 'clear' });
-const zb = 45;   // this half draws the north bridge, the rotated copy is the south one
-sym2(W, H, (T, k) => {
-  const P = (x, z) => T(x, z), X = x => P(x, 0)[0], bx = (x, z, sx, sz, sy, c, y = 0) => { const [a, b] = P(x, z); A.box(a, b, sx, sz, sy, c, { y: rel(a, b, y) }); };
-  // ---- double-decker bridge ----
-  { const [a, b] = P(CX, zb); A.floor(a, b, G1 - G0 + 4, 12, 0, 0, '#9a8f80', { th: 0.8 }); }                       // lower deck (flush with the banks)
-  for (const zz of [zb - 5.6, zb + 5.6]) for (let x = G0 + 3; x < G1 - 2; x += 8) bx(x + 2, zz, 5, 0.8, 3.2, '#8a7f70', 0);   // side walls, window gaps
-  { const [a, b] = P(CX, zb); A.ceil(a - 18, b - 6, a + 18, b + 6, UP - GD - 0.7, -GD + 3.5); }
-  { const x0 = Math.min(X(G0 - 2), X(G1 + 2)), x1 = Math.max(X(G0 - 2), X(G1 + 2)), z0 = Math.min(P(0, zb - 6)[1], P(0, zb + 6)[1]), z1 = Math.max(P(0, zb - 6)[1], P(0, zb + 6)[1]);
-    const h1 = P(132, zb), h2 = P(148, zb);
-    A.slab(x0, z0, x1, z1, UP, { holes: [[h1[0] - 2, h1[1] - 2, h1[0] + 2, h1[1] + 2], [h2[0] - 2, h2[1] - 2, h2[0] + 2, h2[1] + 2]], terr: GD, c: '#b3a58e', ceil: false }); }
-  for (let x = G0 + 1; x <= G1 - 1; x += 12) { bx(x, zb - 6.2, 1.2, 1.2, UP - GD, '#857a6a', GD); bx(x, zb + 6.2, 1.2, 1.2, UP - GD, '#857a6a', GD); }   // piers from the river bed
-  A.parapet(...P(G0, zb - 6.3), ...P(G1, zb - 6.3), UP, { seg: 7, gap: 2.5, terr: GD }); A.parapet(...P(G0, zb + 6.3), ...P(G1, zb + 6.3), UP, { seg: 7, gap: 2.5, terr: GD });
-  { const [a, b] = P(CX, zb + 4); A.obj({ t: 'cone', x: a, z: b, sx: 2, sz: 2, sy: 9, y: UP - GD, c: k ? '#6d8fc9' : '#c96d6d', col: 1 }); }   // coloured spire = which bridge
-  // ---- town terrace = full second floor over the market streets (x 34..G0-2), courtyards as holes ----
-  const tx0 = 34, tx1 = G0 - 2, holes = [[52, 70, 70, 86], [84, 92, 100, 110], [56, 118, 72, 134], [96, 58, 108, 70], [40, 40, 48, 46]];
-  const ra = P(tx0, 18), rb = P(tx1, 162), hh = holes.map(([a, b, c, d]) => { const p = P(a, b), q = P(c, d); return [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[0], q[0]), Math.max(p[1], q[1])]; });
-  A.slab(Math.min(ra[0], rb[0]), Math.min(ra[1], rb[1]), Math.max(ra[0], rb[0]), Math.max(ra[1], rb[1]), UP, { holes: hh, c: '#c2b49a', pil: 14, pd: 1.4, pc: '#8d8272',
-    noPil: (x, z) => hh.some(h => x > h[0] - 3 && x < h[2] + 3 && z > h[1] - 3 && z < h[3] + 3) });
-  A.parapet(...P(tx1, 18), ...P(tx1, zb - 7), UP, { seg: 8, gap: 3 }); A.parapet(...P(tx1, zb + 7), ...P(tx1, 162), UP, { seg: 8, gap: 3 });
-  // ground ↔ terrace: back stairs (spawn side), courtyard stairs, one jump pad
-  A.stair(...P(17, 30), ...P(34.4, 30), 5, 0, UP); A.stair(...P(17, 150), ...P(34.4, 150), 5, 0, UP);
-  A.stair(...P(53.6, 86), ...P(53.6, 69.8), 3, 0, UP); A.stair(...P(70.4, 118), ...P(70.4, 134.2), 3, 0, UP);
-  A.stair(...P(85.6, 110), ...P(85.6, 91.8), 3, 0, UP);
-  { const [a, b] = P(102, 64); A.pad(a, b, 8.5, 0); }
-  // gorge: rock stair down the gorge wall + stepping rocks + pad back up
-  { const [a, b] = P(124.5, 68); A.floor(a, b, 6, 4, 0, 0, '#8f8778', { th: 0.6 }); }
-  A.stair(...P(125, 70), ...P(125, 92), 4, 0, GD + 0.05, null, { terr: GD, base: GD });
-  for (const [x, z, h] of [[131, 84, -5.5], [139, 98, -3.5], [130, 106, -6]]) { const [a, b] = P(x, z); A.obj({ t: 'cyl', x: a, z: b, sx: 6, sz: 6, sy: h - GD, y: 0, c: '#7a756b', col: 1 }); A.floor(a, b, 5.4, 5.4, h, h, '#8a857a', { th: 0.4, rot: 0.6, sol: 1 }); }
-  { const [a, b] = P(126, 120); A.pad(a, b, 11, 0); }
-  // market streets under the terrace: stalls, crates, low walls (close-range cover)
-  for (const [x, z, sx, sz, sy] of [[62, 50, 8, 1.2, 2.2], [88, 74, 1.2, 9, 2.4], [44, 100, 10, 1.2, 1.2], [100, 128, 1.2, 10, 2.4], [78, 150, 10, 1.2, 2.2], [110, 96, 6, 6, 3.0], [48, 66, 1.2, 8, 2.2]]) bx(x, z, sx, sz, sy, '#8f7a62');
-  for (const [x, z, id, s] of [[60, 60, 'hogsmeade/hog_stall_0', 1.3], [92, 140, 'hogsmeade/hog_stall_2', 1.3], [76, 98, 'valley/well', 1.4], [44, 128, 'pitch/pitch_crate_5', 1.6], [104, 80, 'pitch/pitch_hay_2', 1.5], [64, 112, 'valley/market_stall', 1.2]]) { const [a, b] = P(x, z); A.kit(id, a, b, { s, rot: k * Math.PI }); }
-  // terrace houses (upper-floor cover + silhouette; red town vs slate town)
-  for (const [x, z, id, r] of [[46, 27, 'timber', 0], [80, 30, 'wide', 0], [62, 102, 'cottage', 1.57], [44, 132, 'tall', 1.57], [96, 150, 'row', 3.14], [110, 106, 'cottage', 0]]) { const [a, b] = P(x, z); A.kit('town/' + id + (k ? '_slate' : '_red'), a, b, { y: UP, rot: r + k * Math.PI }); }
-  // terrace: low planters (cover up top, never tall) + lamps
-  for (const [x, z] of [[60, 30], [92, 50], [66, 100], [104, 120], [48, 150]]) bx(x, z, 5, 1.2, 1.2, '#7f8c5a', UP);
-  for (const [x, z] of [[80, 26], [110, 140], [42, 88]]) { const [a, b] = P(x, z); A.kit('hogsmeade/hog_lamp_0', a, b, { y: UP, s: 1.3 }); }
-  for (const [x, z, id] of [[6, 14, 'ptree/tree_b'], [8, 70, 'ptree/tree_a'], [6, 110, 'ptree/tree_c'], [8, 168, 'ptree/tree_d'], [116, 8, 'ptree/tree_a'], [114, 174, 'ptree/tree_b']]) { const [a, b] = P(x, z); A.kit(id, a, b, { s: 1.1, rot: x }); }
-  // health: terrace (exposed corner), market street, lower bridge deck
-  { const [a, b] = P(40, 156); A.hp(a, b, UP); } { const [a, b] = P(96, 36); A.hp(a, b, 0); } { const [a, b] = P(CX - 8, zb); A.hp(a, b, -GD); }
-  { const [a, b] = P(70, 60); A.light(a, b, 4.5, '#ffcf8a', 1.2, 22); } { const [a, b] = P(80, 130); A.light(a, b, 4.5, '#ffcf8a', 1.2, 22); }
-  { const [a, b] = P(CX, zb); A.light(a, b, 3 - GD, '#ffd9a0', 1.1, 24); }
-  A.spawns(k, [[14, 44], [18, 90], [14, 136], [26, 64], [26, 116]].map(([x, z]) => P(x, z)), k ? Math.PI / 2 : -Math.PI / 2);
+const inR = (x, z) => x > R0 && x < R1;
+const inFord = (x, z) => inR(x, z) && z > 43 && z < 57;
+A.terrain((x, z) => {
+  if (inR(x, z)) return inFord(x, z) ? FD : RD;
+  const e = Math.min(x, z, W - x, H - z);
+  return e < 4 ? (4 - e) * 0.6 : 0;
 });
-A.obj({ t: 'cyl', x: CX, z: CZ, sx: 9, sz: 9, sy: 1.2, y: 0, c: '#6f6a60', col: 1 }); A.hp(CX, CZ, 1.2, 1);
-A.light(CX, CZ, 4, '#bfe6ff', 1.2, 24);
-A.obj({ t: 'cone', x: CX, z: 6, sx: 8, sz: 8, sy: 36, y: 0, c: '#9a948a', col: 1 });
-for (const [x, z] of [[40, 90], [240, 90], [CX, 70], [CX, 110], [80, 20], [200, 160], [70, 140], [210, 40]]) A.obj({ t: 'spawn', x, z, rot: 0 });
-for (const [x, z, sx, sz] of [[W / 2, 2, W, 1.4], [W / 2, H - 2, W, 1.4], [2, H / 2, 1.4, H], [W - 2, H / 2, 1.4, H]]) A.box(x, z, sx, sz, 40, '#ff5a5a', { vis: 0 });
-A.ceil(0, 0, W, H, 24, 999);
+A.paint((x, z) => inR(x, z) ? 13 : (Math.min(x, z, W - x, H - z) < 4 ? 0 : 6));   // 13 = shallow water (slow)
+A.obj({ t: 'water', x: CX, z: CZ, sx: R1 - R0, sz: H, y: RD + 1.6, k: 'clear' });
+const ST = '#b9ad95', ST2 = '#9d9587', DK = '#7d7466', LOWC = '#8f7a62', WOOD = '#8a6440';
+sym2(W, H, (T, k) => {
+  const P = (x, z) => T(x, z);
+  const bx = (x, z, sx, sz, sy, c, y = 0) => { const [a, b] = P(x, z); A.box(a, b, sx, sz, sy, c, { y }); };
+  const kit = (id, x, z, o = {}) => { const [a, b] = P(x, z); A.kit(id, a, b, Object.assign({}, o, { rot: (o.rot || 0) + k * Math.PI })); };
+  // ---- river banks: stone edge on this (west) bank, gaps at the ford
+  { const [a, b] = P(R0 - 0.5, 21); A.box(a, b, 1, 42, -RD + 0.3, DK, { y: RD }); }
+  { const [a, b] = P(R0 - 0.5, 78.5); A.box(a, b, 1, 43, -RD + 0.3, DK, { y: RD }); }
+  // ---- north bridge (rotated copy = south bridge): deck at 0 over the river, low parapets
+  { const [a, b] = P(CX, 18); A.floor(a, b, R1 - R0 + 8, 8, 0, 0, '#a08a62', { th: 0.7 }); }
+  for (const z of [13.9, 22.1]) { const [a, b] = P(CX, z); A.box(a, b, R1 - R0 + 6, 0.6, 1.1, ST2, { y: -RD }); }
+  for (const x of [R0 + 3, CX, R1 - 3]) { const [a, b] = P(x, 18); A.box(a, b, 1.6, 7, -RD - 0.6, DK, { y: 0 }); }   // piers
+  { const [a, b] = P(CX, 15); A.obj({ t: 'cone', x: a, z: b, sx: 1.6, sz: 1.6, sy: 6, y: -RD + 1.1, c: k ? '#6d8fc9' : '#c96d6d', col: 1 }); }
+  // ---- spawn yard + shield wall
+  bx(10, 50, 14, 20, 0.6, ST, 0); bx(21, 50, 1.6, 16, 3.4, DK);
+  // ---- houses: north row (house + balcony facing south), mill, riverside shop with an east balcony, south house
+  kit('town/timber_' + (k ? 'slate' : 'red'), 34, 12, { rot: 0 });
+  bx(34, 21.5, 15, 3, 3.5, WOOD); A.stair(...P(44, 26), ...P(44, 21.2), 3, 0, 3.5, ST2);
+  { const [a, b] = P(34, 20.2); A.box(a, b, 15, 0.4, 1.0, LOWC, { y: 3.5 }); }
+  kit('town/cottage_' + (k ? 'slate' : 'red'), 51, 12, { rot: 0 });
+  kit('town/shop_' + (k ? 'slate' : 'red'), 46, 67, { rot: Math.PI / 2 });
+  bx(55, 67, 3, 13, 3.5, WOOD); A.stair(...P(55, 78), ...P(55, 73.7), 3, 0, 3.5, ST2);
+  { const [a, b] = P(56.3, 67); A.box(a, b, 0.4, 13, 1.0, LOWC, { y: 3.5 }); }
+  kit('town/big_' + (k ? 'slate' : 'red'), 31, 85, { rot: Math.PI });
+  // ---- riverside market (stalls + low walls) between spawn and the quay
+  bx(33.5, 41, 7, 1.2, 1.2, LOWC); bx(33.5, 59, 7, 1.2, 1.2, LOWC); bx(42, 50, 1.2, 8, 1.2, LOWC);
+  kit('town/stall_red', 30, 45, { rot: 0 }); kit('town/stall_blue', 30, 55, { rot: Math.PI }); kit('town/cart_goods', 47, 40, { rot: 0.3 }); kit('town/crates', 47, 59);
+  // ---- quay (+1.2) along the bank with low cover on its water edge
+  bx(62.5, 45, 9, 26, 1.2, ST); A.stair(...P(56, 39), ...P(58.2, 39), 4, 0, 1.2, ST2); A.stair(...P(56, 52), ...P(58.2, 52), 4, 0, 1.2, ST2);
+  bx(66, 37, 1.2, 6, 1.2, LOWC, 1.2); bx(66, 51, 1.2, 6, 1.2, LOWC, 1.2);
+  A.stair(...P(67.2, 46), ...P(67.2 + 3, 46), 3, 1.2, FD + 0.05, ST2, { block: false });   // steps down into the ford
+  // ---- side lanes: trees, lamps, barrels
+  kit('ptree/tree_a', 18, 28, { s: 1.1 }); kit('ptree/tree_b', 22, 74, { s: 1.1 }); kit('town/lamp_post', 52, 30); kit('town/lamp_post', 40, 76);
+  kit('town/barrels', 52, 24); kit('town/well', 24, 33);
+  { const [a, b] = P(24, 38); A.pad(a, b, 7.5, 0); }
+  // ---- health
+  { const [a, b] = P(34, 30); A.hp(a, b, 0); } { const [a, b] = P(54, 88); A.hp(a, b, 0); }
+  { const [a, b] = P(40, 50); A.light(a, b, 4, '#ffcf8a', 1.0, 20); }
+  A.spawns(k, [[8, 44], [8, 56], [12, 50], [6, 40], [6, 60]].map(([x, z]) => P(x, z)), k ? Math.PI / 2 : -Math.PI / 2);
+});
+// ford island (rock, +0.4 over the water) with the big health + two stepping rocks
+A.box(CX, CZ, 8, 8, -FD + 0.5, '#7a756b', { y: 0 }); A.hp(CX, CZ, -FD + 0.5, 1);
+A.cyl(69.5, 48, 2.4, -FD + 0.3, '#7a756b'); A.cyl(80.5, 52, 2.4, -FD + 0.3, '#7a756b');
+A.light(CX, CZ, 4, '#bfe6ff', 1.2, 22);
+for (const [x, z] of [[30, 50], [120, 50], [75, 30], [75, 70], [40, 90], [110, 10]]) A.obj({ t: 'spawn', x, z, rot: 0 });
+for (const [x, z, sx, sz] of [[W / 2, 1, W, 1.4], [W / 2, H - 1, W, 1.4], [1, H / 2, 1.4, H], [W - 1, H / 2, 1.4, H]]) A.box(x, z, sx, sz, 40, '#ff5a5a', { vis: 0 });
+A.ceil(0, 0, W, H, 22, 999);
 console.log(A.save());
