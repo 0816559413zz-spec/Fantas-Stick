@@ -13,18 +13,18 @@ CITY_MID:140 CITY_C2:140 cityModeData:141 mapArea:157 AREA:158 areaClamp:160
 ## js/02-citytest.js (28) — แมพทดสอบเมืองใหญ่ (กล่องเทา) — ใช้วัดความลื่นของเครื่องยนต์ก่อนสร้างเ…
 CITY_N:4 CITY_B:4 CITY_ROAD:4 genCityTest:5 cityTestProps:19
 
-## js/02-data.js (412) — ค่าคงที่ของเกม
+## js/02-data.js (415) — ค่าคงที่ของเกม
 W:4 H:4 PR:4 PILLARS:6 SPAWNF:7 mulberry:9 genForest:10 genPitch:27 genHogsmeade:36
 §54 แผนที่โล่ง 3 แบบ (ผู้ใช้: ป่ามืดไม่สนุก อยากได้ที่โล่งๆ)
 genMeadow:55 genLake:61 genRuins:66
 §73 Test Place (ห้องฝึก): พื้นโล่งไม่มีสิ่งกีดขวาง
 TEST_W:75 TEST_H:75 TEST_C:75 TEST_VIL:75 TEST_GW:77 TEST_Z:78 TEST_ST:85 TEST_PH:86 testWalls:88 testDummySpots:90 testFences:92 genTest:105 testProps:120 trZone:133 trBotPad:134 trFixSpots:136 trShow:138 genGreatHall:139 MAPS:147 MAP_OFF:160 MAP_ONLY:162 MAP_PLAY:162 MAP_TEST:166 MAP_LOBBY:167 PLAYMAP:168 RANDOM_MAPS:169 MAPID:170 MW:170 MH:170 OBS:170 setMapVars:171
 §172 แผนที่จากไฟล์ (Blender → assets/maps/<id>.json + .glb, สคริปต์ assets…
-FMAPS:175 b64i16:176 regFileMap:177 loadMapData:202 loadAllMapData:210 mapReady:213 modeMap:214 mapOkFor:215
-§216 ของประกอบฉากที่พังได้ / ใช้ได้ (prop)
-PROPDEF:220 PROP_OFF_MODES:227 PROP_USE:229 PROPS:230 PROPON:230 genProps:231
-§251 ตัวละคร: บ้านฮอกวอตส์ + หน้าตา
-HOUSES:253 HAIRC:258 HAIRSTY:260 WOODC:263 WOODN:264 WCOREC:265 WCOREN:266 WANDSTY:267 WANDN:272 WANDNN:287 EYEC:288 SKINC:289 CLOAKC:290 TIESTY:291 GENDERN:292 LOOKK:293 LOOKN:293 lookStr:294 parseLook:295 randLook:296 LOOKS:297 LOOKP:297 KITS:297 getKit:298 getLook:299 CREST_SH:300 CREST_PAT:301 starPts:306 CREST_ANI:308 crestSVG:314 houseColor:322 TEAMC:323 TEAMN:323 NOBROOM:325 ROOM_MAX:327 MODES:328 hostModeEnabled:340 PLAY:342 djBoostK:344 PDEF:345 EDEF:376 POOLS:389 CDK:399 BUFFS:402 BRAR:411 rollRar:412
+FMAPS:175 b64i16:176 regFileMap:177 loadMapData:202 loadAllMapData:210 mapReady:213 modeMap:214 CAPPTS:216 mapOkFor:217
+§218 ของประกอบฉากที่พังได้ / ใช้ได้ (prop)
+PROPDEF:222 PROP_OFF_MODES:229 PROP_USE:231 PROPS:232 PROPON:232 genProps:233
+§253 ตัวละคร: บ้านฮอกวอตส์ + หน้าตา
+HOUSES:255 HAIRC:260 HAIRSTY:262 WOODC:265 WOODN:266 WCOREC:267 WCOREN:268 WANDSTY:269 WANDN:274 WANDNN:289 EYEC:290 SKINC:291 CLOAKC:292 TIESTY:293 GENDERN:294 LOOKK:295 LOOKN:295 lookStr:296 parseLook:297 randLook:298 LOOKS:299 LOOKP:299 KITS:299 getKit:300 getLook:301 CREST_SH:302 CREST_PAT:303 starPts:308 CREST_ANI:310 crestSVG:316 houseColor:324 TEAMC:325 TEAMN:325 NOBROOM:327 ROOM_MAX:329 MODES:330 hostModeEnabled:343 PLAY:345 djBoostK:347 PDEF:348 EDEF:379 POOLS:392 CDK:402 BUFFS:405 BRAR:414 rollRar:415
 
 ## js/02-fcs-data.js (3) — 
 FCS_DATA:3
@@ -259,17 +259,17 @@ windUltCast:505 windUltTick:508 windUltSweep:533 windFloatZ:541 windShieldPitch:
 §552 สกิล (ผู้ใช้ 2026-11-08: รีดีไซน์ทั้งชุด — id เดิมไว้ให้ชุดสกิล/tune/…
 W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 
-## js/10-net.js (211) — เครือข่าย (PeerJS / WebRTC)
+## js/10-net.js (211) — 
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
-## js/11-host.js (588) — 
-G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 freshStats:11 newPlayer:18 djOk:22 emptyInput:23 frameOk:25 addPlayer:26 initHostLobby:35 lobbyMsg:42 lobbyTeam:44 broadcastLobby:45 INPN:47 hostOnData:48 hostDrop:81 hostRemove:90 validate:106 hostMapNext:122 hostStart:133 PSTAMP:160 matchReset:162 hostToLobby:163 MIDJOIN:170 modeCap:171 midJoin:172 CHATT:188 chatRelay:189 emoHost:197 resetBody:199 fmap:206 spawnPts:207 teamPts:209 spSpread:211 placeAll:212 respawn:224
-§243 ลูปหลักฝั่งโฮสต์
-hostTick:244 angDiff:261 cH:263 vR:264 updatePlayer:266 hitProp:519 damagePropsIn:526 nearUseProp:527 useProp:528
-§534 Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md)
-SQ_NAMES:538 sqSize:539 sqCount:540 sqMembers:541 sqLeader:542 sqPut:543 sqFix:545 sqToast:559 sqCmd:561
-§582 Arcade loadout (Castle Strike, notes/arcade-strike.md)
-arcMode:584 kitFor:585 kitModeFix:588
+## js/11-host.js (591) — ฝั่งโฮสต์: สถานะเกมทั้งหมดคำนวณที่นี่ (server-authoritative)
+G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 freshStats:11 newPlayer:18 djOk:22 emptyInput:23 frameOk:25 addPlayer:26 initHostLobby:35 lobbyMsg:42 lobbyTeam:44 broadcastLobby:45 INPN:47 hostOnData:48 hostDrop:83 hostRemove:92 validate:108 hostMapNext:124 hostStart:136 PSTAMP:163 matchReset:165 hostToLobby:166 MIDJOIN:173 modeCap:174 midJoin:175 CHATT:191 chatRelay:192 emoHost:200 resetBody:202 fmap:209 spawnPts:210 teamPts:212 spSpread:214 placeAll:215 respawn:227
+§246 ลูปหลักฝั่งโฮสต์
+hostTick:247 angDiff:264 cH:266 vR:267 updatePlayer:269 hitProp:522 damagePropsIn:529 nearUseProp:530 useProp:531
+§537 Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md)
+SQ_NAMES:541 sqSize:542 sqCount:543 sqMembers:544 sqLeader:545 sqPut:546 sqFix:548 sqToast:562 sqCmd:564
+§585 Arcade loadout (Castle Strike, notes/arcade-strike.md)
+arcMode:587 kitFor:588 kitModeFix:591
 
 ## js/12-buildings.js (476) — environment damage / rays / collision shared by breakable things
 BLDON:4 bldMoundH:5 damageEnv:7 bldRay:16 aimClip:21 aimLineH:29 aimRay3:30 projEl:57 bldPush:62 updateBldg:68
@@ -300,21 +300,21 @@ PN_HOUSE:194 pnHouse:195 pnlHouseConv:223
 ## js/13-enemies.js (171) — ศัตรู (โหมด Co-op)
 spawnEnemy:2 setupWave:19 bossPhase:36 enemySlam:44 updateEnemies:55
 
-## js/14-mode-rules.js (108) — กติกาของแต่ละโหมด
-hostPick:2 clearField:10 modeLogic:11 endMatch:81 matchOver:108
+## js/14-mode-rules.js (112) — กติกาของแต่ละโหมด
+hostPick:2 clearField:10 modeLogic:11 endMatch:85 matchOver:112
 
 ## js/15-arena.js (71) — 
 AR_SIDE:7 AR_TEAM:7 AR_MAX:7 arPads:8 arOn:9 arState:10 arBusy:11 arReady:13 arNames:21 arenaTick:22 arStart:43 arEnd:51 arReset:57 arAddBots:64
 
-## js/15-bot.js (391) — 
+## js/15-bot.js (398) — 
 BOT_LV:8 BOT_SKIP:16 botKit:17 botPersona:24 BOT_TEAM:25 BOT_MAX:25 bots:26 humans:27 botInZone:29 spawnBot:36 OWNED_K:50 clearOwned:51 removeBots:52 TDML_V:57 TDML:58 tdmLanes:59 tdmLaneTick:70 tdmLat:77 tdmAlong:77 tdmLaneGoal:79 botPickTarget:86 BOT_PB:109 botPlay:110
 §235 บอทยืนนิ่ง (ห้องฝึก): หุ่นผู้เล่น = ไม่ทำอะไร • บอทโชว์สกิล (ai.show)…
 showName:236 showBot:237 stillBot:238 trShowCmd:253 aiBot:277 trBotCmd:355
 §364 บอทในห้องรอ (ผู้ใช้ 2026-10-31 "สร้างห้องเล่นกับบอทได้")
-BOT_MODES:368 lobbyBots:369 lobbyBotAdd:370 lobbyBotFill:379 lobbyBotCmd:384 lobbyBotsStart:389 botDebug:391
+BOT_MODES:368 lobbyBots:369 lobbyBotAdd:370 lobbyBotFill:379 lobbyBotCmd:384 lobbyBotAddTeam:389 lobbyBotSet:390 lobbyShuffle:394 lobbyBotsStart:396 botDebug:398
 
-## js/15-botnav.js (174) — 
-NAV_MAPS:14 NAV_EYE:14 NAV:15 navOn:17 navSig:18 navEnsure:27 navBuild:33 navCell:56 navWalk:57 navRay:59 navFree:64 NAV_BRK:71 navBrkPen:72 navPath:80 _navFoe:98 botThink:101 BOT_ARC:108 botArcade:109 botThink0:118 botNav:128
+## js/15-botnav.js (178) — 
+NAV_MAPS:14 NAV_EYE:14 NAV:15 navOn:17 navSig:18 navEnsure:27 navBuild:33 navCell:56 navWalk:57 navRay:59 navFree:64 NAV_BRK:71 navBrkPen:72 navPath:80 _navFoe:98 botThink:101 BOT_ARC:108 botArcade:109 botThink0:118 botNav:132
 
 ## js/15-botplay.js (321) — 
 BOT_RANGE:7 botMem:10 botWallBehind:12 _bspd:22 botSave:24 botFireCanNova:25 botFireCanSnap:29 botWant:42 botLightSupport:94 botClassPlanFor:118 botClassAim:119 botClassGround:124 botClassTarget:125 botClassLane:131 botClassPlan:134 botWindPlan:150 botNaturePlan:225 botCombo:295
@@ -509,10 +509,10 @@ PBLOB:75 PCEL:76 FLAME_STYLE:77 PTIME:78 NOISETEX:80 FLAMETEX_V1:86 FLAMETEX_V2:
 §250 เอฟเฟกต์รูปทรง: แฟลช / วงแหวน / โดม / รอยไหม้ / สายฟ้า / แสงชั่วคราว
 SHAPES_Q:251 SHAPES:251 FLASHL:251 LINES:251 LREQ:252 ringGeo:253 ringVGeo:254 arcGeo:255 domeGeo:256 fullGeo:257 discGeo:258 decalTex:259 FX:260 jag:280 SHB:294 _sbM:294 _sbQ:294 _sbE:294 _sbS:294 _sbC:294 SHB_GEO:295 _sbDecalMat:296 shbMat:297 shbMake:308 spawnShape:320 updateShapes:330 _cp:360 updateLights:361
 
-## js/31-camera.js (335) — 
+## js/31-camera.js (336) — 
 CAMDIP:2 _ssC:2 camDip:3
 §4 กล้องมุมหลังไหล่ (แบบ Hogwarts Legacy)
-yaw:5 pitch:5 lastPh:5 locked:5 CAMRS:6 SENS:7 saveSet:8 applySettings:9 camPos:18 camLook:18 overlayOpen:21 showPause:22 hidePause:23 MAPCAM:24 PLACE:26 placeKey:27 PLN:37 PLR:37 placeGeos:38 updatePlaceGhost:46 _aimD:70 rayTerr:72 CAMAIM:78 aimFromCrosshair:79 AIMZ:113 WBY:113 CAM_FRAMES:117 CAM_FRAME:138 CAM_TRACK:138 _camFocus:139 _camAnchor:139 _camWant:139 cameraFrame:140 camRoomK:178 _camOB:191 CAMSELF:192 camObsK:193 combatCam:206 combatCameraImpact:207 combatCameraCharge:211 combatCameraFrame:223 CAMFX:238 _cfx:239 camFxTick:240 updateCamera:245 _tfC:321 _tfL:321 _tfD:321 _tfQ:321 _tfM:321 _tfUp:321 TF_CAMP:322 tfCamBlend:323 menuCamera:331
+yaw:5 pitch:5 lastPh:5 locked:5 CAMRS:6 SENS:7 saveSet:8 applySettings:9 camPos:18 camLook:18 overlayOpen:21 showPause:22 hidePause:24 MAPCAM:25 PLACE:27 placeKey:28 PLN:38 PLR:38 placeGeos:39 updatePlaceGhost:47 _aimD:71 rayTerr:73 CAMAIM:79 aimFromCrosshair:80 AIMZ:114 WBY:114 CAM_FRAMES:118 CAM_FRAME:139 CAM_TRACK:139 _camFocus:140 _camAnchor:140 _camWant:140 cameraFrame:141 camRoomK:179 _camOB:192 CAMSELF:193 camObsK:194 combatCam:207 combatCameraImpact:208 combatCameraCharge:212 combatCameraFrame:224 CAMFX:239 _cfx:240 camFxTick:241 updateCamera:246 _tfC:322 _tfL:322 _tfD:322 _tfQ:322 _tfM:322 _tfUp:322 TF_CAMP:323 tfCamBlend:324 menuCamera:332
 
 ## js/32-stage.js (319) — เวทีเมนู/ล็อบบี้: ห้องโถงมืด แท่นวงเวททอง เทียนลอย (ฉากแยกจากแผนที่)
 stage:2 STAGE:5 STAGE_Y:6 stageSpots:58 stageChar:74 POSES:81 stageIdle:87
@@ -554,22 +554,22 @@ _v:1418 toScreen:1419 BURNC:1427 burnNum:1428 NAMETAG:1442 nameTag:1443 _hsO:144
 §1573 red rim on opponents (user 2026-12-09: hard to tell who is on the oth…
 FOE_ALL:1575 foeOlMat:1576 foeOlPatch:1580 foeOlMake:1584 foeOutline:1586
 
-## js/36-modes-view.js (174) — 
+## js/36-modes-view.js (175) — 
 ROLE:4 KC:4 roleShowT:4 onPriv:5 MO:10 BREATHS:11 PFTR:11 clearModeObjs:12 ITEMC:21 healTex:22 makeItem:23 syncModeObjs:39
-§143 หน้าประชุมโหวต (หาลอร์ดโวลเดอมอร์)
-meetKey:144 myVoted:144 castVote:145 syncMeeting:151
+§144 หน้าประชุมโหวต (หาลอร์ดโวลเดอมอร์)
+meetKey:145 myVoted:145 castVote:146 syncMeeting:152
 
 ## js/37-render-loop.js (136) — ลูปเรนเดอร์
 lastFrame:2 HSTOP:5 hitStop:6 FXSTUDIO:8
 §9 เก็บ shader ที่ compile แล้วไว้ตลอดเกม (ผู้ใช้ 2026-11-02 "เล่นกับบอท…
 PINMAX:13 PINNED:13 KEEPSRC:16 pinPrograms:22 frame:25 _fpsAcc:42 _fpsN:42 _fpsLast:42 render:43 detailCull:92 viewDetailAt:95 renderGame:102
 
-## js/38-hud.js (526) — 
+## js/38-hud.js (527) — 
 hudPips:2 hudArc:6 drawReticleTimer:8
 §17 HUD
 rr:18 SLOTS:19 fmtTime:20
 §21 ชิ้นส่วน HUD ธีมทอง-น้ำเงิน
-HG:22 HG2:22 HUDF:24 hudTick:26 readyPulse:28 diaPath:30 plate:32 frameBox:38 bossTrail:46 drawBossBar:47 spellDia:67 thinBar:96 HUDAUTO:104 hudAutoStill:105 drawHUD:115 raceRankClient:209 drawModeHUD:213 MM:251 MMB:252 _mmO:252 drawMinimap:253 slotKey:332 mySlots:333 STATUS_ICO:345 SLOTS_IMP:346 BR_LOCK:347 CLUSTER:349 E_NEEDSTAND:350 slotState:351 drawBottom:379 drawBoard:394 FHUD:419 FHTEX:420 fhFrame:421 FH_EDGE:424 FH_CORE:424 fhMix:425 FHC:427 fhLayer:428 drawFireHeat:431 SNAPB:515 snapBanner:516 drawSnapBanner:517
+HG:22 HG2:22 HUDF:24 hudTick:26 readyPulse:28 diaPath:30 plate:32 frameBox:38 bossTrail:46 drawBossBar:47 spellDia:67 thinBar:96 HUDAUTO:104 hudAutoStill:105 drawHUD:115 raceRankClient:210 drawModeHUD:214 MM:252 MMB:253 _mmO:253 drawMinimap:254 slotKey:333 mySlots:334 STATUS_ICO:346 SLOTS_IMP:347 BR_LOCK:348 CLUSTER:350 E_NEEDSTAND:351 slotState:352 drawBottom:380 drawBoard:395 FHUD:420 FHTEX:421 fhFrame:422 FH_EDGE:425 FH_CORE:425 fhMix:426 FHC:428 fhLayer:429 drawFireHeat:432 SNAPB:516 snapBanner:517 drawSnapBanner:518
 
 ## js/39-menu.js (355) — 
 myLook:5 myColor:5 myKit:5 myLd:5 myName:6 renderMyHouse:9
@@ -582,12 +582,12 @@ ROLE_COL:107 roleTag:108 DESIGNED:109 spellTags:110 spellDescHTML:117 baseDescHT
 §286 ฉากเปิด (#intro) + ประกายบนหน้าเมนู (#menuFx)
 TITLE:289 titleSpark:290 TSPR:292 titleSprite:293 titleDraw:294 titleLoop:304 titleGo:315 JOINQ:328 ovResult:348
 
-## js/40-train-settings.js (271) — เมนูทดลอง (ห้องฝึก / Test Place)
+## js/40-train-settings.js (278) — เมนูทดลอง (ห้องฝึก / Test Place)
 trOpenF:2 trKey:2 trN:2 TR_OPTS:3 trToggle:4 trSend:9 trSync:14
 §52 แท่นเสกบอท (โซนเสกบอท ห้องฝึก, trBotPad js/02): ยืนบนแท่น = เมนูขึ้น …
 bpOpen:53 bpOn:53 bpKey:53 bpShow:55 bpSync:57 hovEl:127
 §128 หน้าตั้งค่า
-setRow:129 setTog:130 setTab:131 XHC:132 XHN:132 setOpts:133 SET_ICO:135 SET_EN:138 gfxPanel:141 renderSettings:148 drawXhPrev:171 openSettings:172 closeSettings:174 lobbyJoinTeam:198 lobbySquad:203 modeIcon:236 modeTitle:237 renderLobby:238
+setRow:129 setTog:130 setTab:131 XHC:132 XHN:132 setOpts:133 SET_ICO:135 SET_EN:138 gfxPanel:141 renderSettings:148 drawXhPrev:178 openSettings:179 closeSettings:181 lobbyJoinTeam:205 lobbySquad:210 modeIcon:243 modeTitle:244 renderLobby:245
 
 ## js/41-debug.js (228) — 
 botBrain:6 _obsKeep:54 balArena:55 _balStash:58 balIsolate:59 balReset:62 balDuel:68 balTour:84 balTeamReset:99 balTeam:108 balCoop:136 balSpellTest:152
@@ -794,8 +794,8 @@ SPEC:141 specTarget:142 specCycle:152 drawSpecHint:157
 §165 ป้าย "กำลังต่อใหม่..." (ลูกข่ายหลุดจากโฮสต์ js/10 netLost)
 drawNetBanner:166
 
-## js/53-victory.js (165) — จบเกม (ผู้ใช้ 2026-10-22): VICTORY / DEFEAT แบบ Overwatch แต่เป็นเวทมนตร์ (สายฟ้า + ไฟ) +…
-VIC:6 VPAL:7 vicKind:17 vicStart:25 vicStop:31 vicSkip:32 vicBolt:36 vicLoop:42
+## js/53-victory.js (166) — 
+VIC:6 VPAL:7 vicKind:17 vicStart:25 vicStop:31 vicSkip:32 vicBolt:36 vicLoop:42 VIC2:59 vicDraw:61
 §108 จอสรุป: MVP + จุดเด่น (ใส่ใน showOver js/26)
 overMvp:117 overBar:127
 §129 ห้องฝึก: นับคอมโบ (ผู้ใช้ 2026-10-22 "ห้องลองคอมโบ ... ใส่ในห้องฝึก")
@@ -864,17 +864,17 @@ PRF3:793 prfSpot:795 hubProfSet:804 hubProfShow:812 hubProfTick:813
 §824 เรนเดอร์ (เรียกจาก renderStage — คืน true = วาดแล้ว)
 hubMergeStatic:827 NOHUBIDLE:845 hubRender:846
 
-## js/62-hub-ui.js (330) — 
-HUI_IMG:9 HMODES:10 HUI:16 HICO:18 hSvg:37 hHex:38 H_STAR:39
-§97 สถานะหน้าจอ: menu / modes / room / off
-hubUiState:98 hubMeChip:106 hubOnScreen:112
-§121 เมนูแรก
-hubJoinGo:124
-§135 การ์ดโหมด
-hubMxJoin:142 hubPickMode:155 hubFlipKill:171 hubRoomRect:172 hubFlip:173 hubLeaveRoom:189 hubUnflip:194 hubFlipEnd:207
-§214 แผงห้อง (การ์ดที่ขยายแล้ว)
-HUI_MAPN:215 hubSquads:217 hubLobby:228 hubRoomClick:293 hubKitChanged:320
-§322 เริ่มต้น
+## js/62-hub-ui.js (346) — 
+HUI_IMG:9 HMODES:10 HUI:17 HICO:19 hSvg:39 hHex:40 H_STAR:41
+§99 สถานะหน้าจอ: menu / modes / room / off
+hubUiState:100 hubMeChip:108 hubOnScreen:114
+§123 เมนูแรก
+hubJoinGo:126
+§137 การ์ดโหมด
+hubMxJoin:144 hubPickMode:157 hubFlipKill:173 hubRoomRect:174 hubFlip:175 hubLeaveRoom:191 hubUnflip:196 hubFlipEnd:209
+§216 แผงห้อง (การ์ดที่ขยายแล้ว)
+HUI_MAPN:217 hubSquads:219 hubLobby:230 hubRoomClick:302 hubKitChanged:336
+§338 เริ่มต้น
 
 ## js/63-loadout.js (62) — Arcade loadout picker (Castle Strike, user 2026-12-04, notes/arcade-s…
 LDP:5 ldOpen:6 ldClose:12 ldSet:13 ldWeapon:14 ldType:15 ldPick:16 ldIco:24 ldWName:25 ldRender:26 ldInfo:43 ldClick:48
@@ -899,7 +899,7 @@ skwOpen:289 skwClose:299
 ## js/64-mappick.js (157) — 
 MPK_TXT:7 MPK_SKY:19 MPK_I:21 MPK_DICE:31 MPK:36 mpkE:37 mpkC:37 mpkSnd:38 mpkCut:39 mpkName:40 mpkCardHTML:41 mpkBuild:51 mpkUp:89 mpkMeasure:101 mpkIdx:102 mpkStep:103 mpkTo:104 mpkPick:105 mpkOpen:111 mpkClose:127 mpkLoop:131 mpkTick:133
 
-## js/65-ui3.js (427) — 
+## js/65-ui3.js (428) — 
 UIG:6 uiGalaxy:7 uiGalaxyOn:15 uiGalRaf:16 uiGalT:16 uiGalLoop:17 uiGalDraw:19 uiShow:36 uiHide:37
 §40 เมนูหยุดเกม
 §44 คู่มือ (แบบ Skill Tree)
@@ -1166,4 +1166,27 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 45490 lines)
+## js/80-ui-min.js (124) — 
+UIM:9 UIM_EMOJI:10 uimNm:10 uimEls:11
+§16 damage HUD
+dmgHud:18 dmgHudDraw:27
+§38 kill feed
+kfLine:39 kfDom:49
+§59 match end → waiting room (user 2026-12-12: no Esc menu at the end, ev…
+OB_AUTO:61 obInfo:62
+§68 Match intro / loading scene (user 2026-12-12 "new map loading scene")
+MI:71 MI_TIPS:72 miEls:73 miName:74 miCover:76 miShow:78 miTick:91
+§101 strip emoji from text in feature screens (user 2026-12-12: no emoji i…
+UIM_STRIP:103 uimStrip:104
+§110 button feel (user 2026-12-12: "menu buttons more responsive, better h…
+
+## js/81-capture.js (136) — 
+CAPR:9 capPt:10 capIn:11 capInit:12 capTick:13 capRoundEnd:33 capNextRound:38
+§46 bots: play the point (botThink0, js/15-botnav)
+capBotThink:47 capWait:67 botPotSpot:71 botWalk:74
+§88 view: ring + beacon at the point
+CPV:89 capClearView:90 capBuildView:91 capSync:106
+§120 HUD
+CPH:121 capFlash:122 capHud:123
+
+(143 files, 45799 lines)

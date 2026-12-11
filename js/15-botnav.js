@@ -123,6 +123,9 @@ function botThink0(p,dt){
     const c0=Object.assign({},p.inp.c),tg=p.ai?null:_navFoe(p);
     if(p.ai)aiBot(p,dt);else botBrain(p,dt,tg);
     botNav(p,dt,c0,p.ai?p.ai.tg:tg);
+    if(p.ai&&(G.mode==='tdm'||G.mode==='ffa')&&p.alive&&!p.downed){   // hurt: walk to a health pack (js/54), keep shooting on the way (overnight 2026-12-12)
+      const T=p.ai.tg&&p.ai.tg.alive?p.ai.tg:null,hr=p.hp/p.maxHp,dT=T?Math.hypot(T.x-p.x,T.y-p.y):1e9;
+      const pot=hr<(T?0.35:0.7)?botPotSpot(p,T?700:1400):null;if(pot&&!(T&&dT<160&&hr>0.2))botWalk(p,dt,pot,false,!!T);}
   }
   if(p.pathIdx===LIGHTP&&p.ai)botLightSupport(p);
 }
