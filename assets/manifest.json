@@ -594,6 +594,11 @@
    "file": "maps/crystal-quarry.glb",
    "data": "maps/crystal-quarry.json",
    "v": 2
+  },
+  "crown-hall": {
+   "file": "maps/crown-hall.glb",
+   "data": "maps/crown-hall.json",
+   "v": 2
   }
  },
  "ptex": {}

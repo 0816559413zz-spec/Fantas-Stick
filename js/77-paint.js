@@ -18,6 +18,7 @@ var PAINT={on:!/[?&]nopaint\b/.test(location.search),cur:null,kit:null,
     // TDM maps round 4 (user 2026-12-11: main art style = watercolor): own palette each, same watercolor pass
     'sunken-ring':{sky:'clear',fog:['#d3e4cc',160,700],look:'wcclear',weather:'clear:100',sun:1.6,sunC:'#fff0c8',hemi:0.75,hemiC:'#dcebe0',hemiG:'#8fa27a',ground:null,wc:1,wcU:{far:[260,900],vig:0.12,wash:0.02},noAO:1},
     'crystal-quarry':{sky:'clear',fog:['#e2dcec',160,700],look:'wcclear',weather:'clear:100',sun:1.6,sunC:'#fff0dc',hemi:0.75,hemiC:'#e2def0',hemiG:'#8a8478',ground:null,wc:1,wcU:{far:[200,800],vig:0.12,wash:0.02},noAO:1},
+    'crown-hall':{sky:'clear',fog:['#d8d6e4',160,600],look:'wcclear',weather:'clear:100',sun:1.5,sunC:'#fff0dc',hemi:1.05,hemiC:'#e8e4f4',hemiG:'#a89c8c',ground:null,wc:1,wcU:{far:[200,800],vig:0.14,wash:0.02},noAO:1},
     'twin-bridges':{sky:'clear',fog:['#f0e2cc',160,700],look:'wcclear',weather:'clear:100',sun:1.65,sunC:'#ffe2b0',hemi:0.75,hemiC:'#e6e6dc',hemiG:'#a99a7a',ground:null,wc:1,wcU:{far:[260,900],vig:0.12,wash:0.02},noAO:1},
     'hex-keep':{sky:'clear',fog:['#dfe4ec',160,700],look:'wcclear',weather:'clear:100',sun:1.5,sunC:'#fff4e0',hemi:0.75,hemiC:'#dfe6f0',hemiG:'#9aa0a8',ground:null,wc:1,wcU:{far:[260,900],vig:0.12,wash:0.02},noAO:1},
     'lantern-canal':{sky:'night',fog:['#2c3150',120,520],look:'wcclear',weather:'clear:100',sun:0.55,sunC:'#a8b8ff',hemi:0.5,hemiC:'#7080b0',hemiG:'#2a2a38',ground:null,wc:1,wcU:{far:[260,900],vig:0.12,wash:0.0,paper:'#262b45'},noAO:1},   // night: dark paper so the sky stays night

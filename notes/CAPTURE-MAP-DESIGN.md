@@ -38,3 +38,27 @@ Also open:
 - whether bots should play the objective
 
 Building the mode = host logic + snapshot field + HUD bar + bot goal + PREFIX bump.
+
+## Crown Hall (`crown-hall`, 120×90 m, enclosed palace): user 2026-12-11
+User: wants **closed maps** (inside a castle or palace), not open-top. Either convert existing maps or build new ones; the current maps are "quite okay".
+
+**Research takeaways:**
+- **Hourglass flow:** open "combat bowls" (rooms) joined by narrow corridors (chokes). Corridors pace the fight; rooms host it (Gears of War "Knock Knock").
+- **Third-person melee indoors:** keep walls and props out of the camera path. Doorway and ceiling heights are fixed metrics, so the camera never clips and players never feel boxed in (melee level-design articles, Lawbreakers).
+- **Ceilings:** our engine caps players, flyers and the camera under `ceil` (`fcsCeilAt`, `camObsK`). Big rooms are 20 m tall (MAP-ROOMS rule 6). The chapel is 14 m. The corridor and spawn are 9 m, a deliberate exception: narrow passages, where flyers are capped low.
+
+**Layout:**
+- Throne hall with the point under a **skylight**, a statue to circle around, and 4 big columns.
+- Each team has its own gallery (+4.5) along one long wall: open rail, columns under it.
+- Antechamber per team: pillars, statue plinth, stair to the gallery.
+- Flank corridor (9 m roof) with its door in the hall wall **on the enemy half**.
+- Chapel with a crossover door into the enemy flank corridor.
+- Explanation picture: `review/img/capture_crownhall_v1.jpg`.
+
+**Look:**
+- slate-green stone walls with marble pilasters, dark wainscot, gold trim and high stained-glass panels (generator `panel()`)
+- marble checker floor (4 m tiles via paint), team carpets, watercolor pass
+
+**Known:**
+- The camera is tight under the galleries (3.9 m clearance).
+- Interior light is flat: the sun only enters through the skylight, and the 7 point lights are within the 12-light budget.
