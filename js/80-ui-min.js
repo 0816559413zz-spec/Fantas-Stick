@@ -98,3 +98,27 @@ function miTick(){
   else if(MI.on&&!MI.out){MI.out=1;MI.cov=0;MI.el.className='out';setTimeout(()=>{if(MI.out){MI.el.hidden=true;MI.on=false;MI.key='';}},650);}
 }
 (function miLoop(){try{miTick();}catch(e){}requestAnimationFrame(miLoop);})();
+// ---------- strip emoji from text in feature screens (user 2026-12-12: no emoji in the UI) ----------
+// Watches the in-game panels; text nodes lose emoji characters (icons stay SVG). Main menu / chat are not touched.
+const UIM_STRIP=['#trPanel','#trainEnd','#trOpen','#toast','#over','#pause','#settings','#buff','#comboBox','#guide','#banner'];
+function uimStrip(n){if(n.nodeType===3){const t=n.nodeValue;if(UIM_EMOJI.test(t)){UIM_EMOJI.lastIndex=0;n.nodeValue=t.replace(UIM_EMOJI,'').replace(/^\s+/,'');}UIM_EMOJI.lastIndex=0;return;}
+  if(n.nodeType===1&&n.tagName!=='SCRIPT'&&n.tagName!=='STYLE')for(const c of n.childNodes)uimStrip(c);}
+(function(){const obs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')uimStrip(m.target);else for(const a of m.addedNodes)uimStrip(a);}});
+  const hook=()=>{for(const s of UIM_STRIP){const el=document.querySelector(s);if(el&&!el._uimS){el._uimS=1;uimStrip(el);obs.observe(el,{childList:true,subtree:true,characterData:true});}}};
+  hook();setInterval(hook,1500);})();
+if(typeof WD!=='undefined')Object.assign(WD,{openSettings,obInfo,miShow});
+// ---------- button feel (user 2026-12-12: "menu buttons more responsive, better hover, more animation, actually cool") ----------
+// • click ripple: thin gold ring + dot at the pointer on any button / card (fixed layer, does not touch layouts)
+// • mode cards + main menu items: tilt / pull toward the cursor, glare follows the cursor (CSS vars --rx --ry --gx --gy --px --py)
+(function(){
+  const L=document.createElement('div');L.id='uRip';document.body.appendChild(L);
+  addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.hCard,.stab,.seg,[data-stab],.wRow.add');if(!b||b.disabled)return;
+    const r=document.createElement('i');r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';L.appendChild(r);setTimeout(()=>r.remove(),600);},true);
+  let cur=null;
+  addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.hCard,.hItem>button,.hItem.big');
+    if(cur&&cur!==c){cur.style.removeProperty('--rx');cur.style.removeProperty('--ry');cur.style.removeProperty('--px');cur.style.removeProperty('--py');cur=null;}
+    if(!c)return;cur=c;const r=c.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;
+    if(c.classList.contains('hCard')){c.style.setProperty('--ry',((u-0.5)*14).toFixed(2)+'deg');c.style.setProperty('--rx',((0.5-v)*10).toFixed(2)+'deg');}
+    else{c.style.setProperty('--px',((u-0.5)*10).toFixed(1)+'px');c.style.setProperty('--py',((v-0.5)*6).toFixed(1)+'px');}
+    c.style.setProperty('--gx',(u*100).toFixed(1)+'%');c.style.setProperty('--gy',(v*100).toFixed(1)+'%');},{passive:true});
+})();

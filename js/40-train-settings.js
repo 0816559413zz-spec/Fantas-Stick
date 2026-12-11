@@ -146,29 +146,36 @@ function gfxPanel(){
   return h+'<h3 class="sec">อื่น ๆ</h3>';
 }
 function renderSettings(){
-  const tabs=['เมาส์ & เป้าเล็ง','เสียง','ภาพ','หน้าจอ','ปุ่มกด'];
+  // 2026-12-12 (user: "sort the settings, sort topics inside"): tabs in a fixed order, each tab split into titled groups
+  const tabs=['เมาส์ & เป้าเล็ง','เสียง','ภาพ','หน้าจอ & HUD','ปุ่มกด'];
+  const H=t=>`<h3 class="sec">${t}</h3>`;
   let b='';
-  if(setTab===0)b=`${setRow('ความไวเมาส์','sens',20,250,5,'%')}${setTog('กลับแกนขึ้น-ลง','inv')}
-    <h3 class="sec">เป้าเล็ง</h3>${setOpts('รูปแบบ','xh',['กากบาท','จุด','วงกลม','กากบาท+วง'])}${setOpts('สี','xhc',XHN)}${setRow('ขนาด','xhs',50,200,10,'%')}
+  if(setTab===0)b=`${H('การควบคุมกล้อง')}${setRow('ความไวเมาส์','sens',20,250,5,'%')}${setTog('กลับแกนขึ้น-ลง','inv')}
+    ${H('เป้าเล็ง')}${setOpts('รูปแบบ','xh',['กากบาท','จุด','วงกลม','กากบาท+วง'])}${setOpts('สี','xhc',XHN)}${setRow('ขนาด','xhs',50,200,10,'%')}
     <div class="xhprev"><canvas id="xhPrev" width="120" height="70"></canvas></div>`;
-  if(setTab===1)b=`${setRow('เสียงรวม','master',0,100,1,'%')}${setRow('เสียงเอฟเฟกต์','sfx',0,100,1,'%')}${setRow('เพลง','music',0,100,1,'%')}${setTog('เปิดเพลงประกอบ','_music')}<h3 class="sec">ไมค์ (คุยเสียง)</h3>${NET.online?'':'<p class="crnote">ใช้ได้ตอนเล่นออนไลน์กับเพื่อน</p>'}<div id="setVoice"></div>`;
+  if(setTab===1)b=`${H('ระดับเสียง')}${setRow('เสียงรวม','master',0,100,1,'%')}${setRow('เสียงเอฟเฟกต์','sfx',0,100,1,'%')}${setRow('เพลง','music',0,100,1,'%')}${H('เพลงประกอบ')}${setTog('เปิดเพลงประกอบ','_music')}${H('ไมค์ (คุยเสียง)')}${NET.online?'':'<p class="crnote">ใช้ได้ตอนเล่นออนไลน์กับเพื่อน</p>'}<div id="setVoice"></div>`;
   if(setTab===2)b=gfxPanel()+`
-    ${setTog('สไตล์ภาพวาด (Painterly)','paint')}<p class="crnote" style="margin:0 0 6px">มีผลตอนโหลดแมพถัดไป • ใช้กับแมพที่รองรับ (ป่า forest, ปราสาทบุกปราสาท)</p>
-    ${setRow('มุมกว้างกล้อง (FOV)','fov',50,95,1,'°')}${setTog('กล้องสั่น','shake')}${setTog('แสดง FPS','fps')}${setTog('กราฟ FPS','fpsg')}${setTog('ข้อมูลประสิทธิภาพ (F3)','stats')}`;
-  if(setTab===3)b=`${setTog('แอนิเมชัน HUD','hudanim')}<p class="crnote" style="margin:0 0 6px">ปิด = ประกายไฟ ออร่า และลูกเล่นที่วนอยู่บน HUD แบบเต็มหยุดนิ่ง ช่วยให้ไฟต์ใหญ่ลื่นขึ้น</p>${setTog('ตัวเลขดาเมจ','dmg')}${setTog('เครื่องหมายตอนยิงโดน','hitm')}${setTog('บอกทิศที่โดนยิง','dirm')}${setTog('แผนที่ย่อ','mini')}${setTog('ชื่อผู้เล่นเหนือหัว','names')}`;
-  if(setTab===4)b=`<p class="crnote" style="margin:4px 0 10px">คลิกปุ่มแล้วกดปุ่มบนคีย์บอร์ดที่ต้องการ (Esc = ยกเลิก)</p><div class="kbind">${KEYACT.map(([a,n])=>`<label class="srow kb"><span>${n}</span><button type="button" class="kbtn ${_rebind===a?'wait':''}" data-bind="${a}">${_rebind===a?'กดปุ่ม...':keyName(KEYS[a])}</button></label>`).join('')}</div>
-    <p class="crnote" style="margin-top:10px">คลิกซ้าย = ยิง • คลิกขวา = โล่ • N = เพลงถัดไป • Esc = เมนูหยุดพัก</p>`;
-  const N=tabs.length+1,ang=i=>(-52+104*i/(N-1)).toFixed(1)+'deg',ico=i=>`<span class="sxI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${SET_ICO[i]}</svg></span>`;
-  $('#setTabs').innerHTML=tabs.map((t,i)=>`<button type="button" class="stab ${setTab===i?'on':''}" data-stab="${i}" style="--a:${ang(i)};--i:${i}">${ico(i)}<span class="sxL">${SET_EN[i]}<small>${t}</small></span></button>`).join('')
-    +`<button type="button" class="stab sxExit" data-sx="exit" style="--a:${ang(N-1)};--i:${N-1}">${ico(5)}<span class="sxL">${SET_EN[5]}<small>ปิด</small></span></button>`;
+    ${setTog('สไตล์ภาพวาด (Painterly)','paint')}<p class="crnote" style="margin:0 0 6px">มีผลตอนโหลดแมพถัดไป</p>
+    ${H('กล้อง')}${setRow('มุมกว้างกล้อง (FOV)','fov',50,95,1,'°')}${setTog('กล้องสั่น','shake')}`;
+  if(setTab===3)b=`${H('การต่อสู้')}${setTog('ดาเมจใต้เป้าเล็ง','dmg')}${setTog('เครื่องหมายตอนยิงโดน','hitm')}${setTog('บอกทิศที่โดนยิง','dirm')}
+    ${H('ข้อมูลบนจอ')}${setTog('แผนที่ย่อ','mini')}${setTog('ชื่อผู้เล่นเหนือหัว','names')}${setTog('แอนิเมชัน HUD','hudanim')}
+    ${H('ประสิทธิภาพ')}${setTog('แสดง FPS','fps')}${setTog('กราฟ FPS','fpsg')}${setTog('ข้อมูลประสิทธิภาพ (F3)','stats')}`;
+  if(setTab===4){const grp=a=>['up','down','left','right','dash','jump','broom','down2'].includes(a)?'เคลื่อนที่':['q','e','r','f','ult','mode'].includes(a)?'สกิล':'อื่น ๆ';
+    const G2={};for(const [a,n] of KEYACT)(G2[grp(a)]||(G2[grp(a)]=[])).push([a,n]);
+    b=`<p class="crnote" style="margin:4px 0 10px">คลิกปุ่มแล้วกดปุ่มบนคีย์บอร์ดที่ต้องการ (Esc = ยกเลิก)</p>`+['เคลื่อนที่','สกิล','อื่น ๆ'].filter(k=>G2[k]).map(k=>H(k)+`<div class="kbind">${G2[k].map(([a,n])=>`<label class="srow kb"><span>${n}</span><button type="button" class="kbtn ${_rebind===a?'wait':''}" data-bind="${a}">${_rebind===a?'กดปุ่ม...':keyName(KEYS[a])}</button></label>`).join('')}</div>`).join('')
+      +`<p class="crnote" style="margin-top:10px">คลิกซ้าย = ยิง • คลิกขวา = โล่ • N = เพลงถัดไป • Esc = เมนูหยุดพัก</p>`;}
+  $('#settings').classList.add('m2');
+  const ORD=[0,4,2,3,1];
+  $('#setTabs').innerHTML='<div class="m2T">SETTINGS<small>ตั้งค่า</small></div>'+ORD.map(i=>`<button type="button" class="stab ${setTab===i?'on':''}" data-stab="${i}">${tabs[i]}<small>${['MOUSE & AIM','AUDIO','VIDEO','HUD','CONTROLS'][i]}</small></button>`).join('')
+    +`<button type="button" class="stab sxExit" data-sx="exit">ปิด<small>ESC</small></button>`;
   {const ti=$('#setTiTh');if(ti)ti.textContent=tabs[setTab];}
-  const vb=$('#vbody');if(vb&&vb.parentElement!==$('#voice'))$('#voice').appendChild(vb);   // คืนแผงไมค์ก่อนล้างหน้า (ไม่ให้ปุ่ม/รายชื่อหาย)
+  const vb=$('#vbody');if(vb&&vb.parentElement!==$('#voice'))$('#voice').appendChild(vb);
   $('#setBody').innerHTML=b;
-  {const h=$('#setVoice');if(h&&vb){h.appendChild(vb);vb.classList.remove('hidden');}}   // แผงไมค์อยู่ในตั้งค่า > เสียง เท่านั้น (ผู้ใช้ 2026-10-28)
+  {const h=$('#setVoice');if(h&&vb){h.appendChild(vb);vb.classList.remove('hidden');}}
   const mt=$('#setBody').querySelector('[data-set="_music"]');if(mt)mt.checked=MUSIC.on;
   drawXhPrev();
 }
-function drawXhPrev(){const c=document.getElementById('xhPrev');if(!c)return;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.fillStyle='#1a2340';g.fillRect(0,0,c.width,c.height);drawXh(c.width/2,c.height/2,false,g);}
+function drawXhPrev(){const c=document.getElementById('xhPrev');if(!c)return;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.fillStyle='#14171e';g.fillRect(0,0,c.width,c.height);drawXh(c.width/2,c.height/2,false,g);}
 function openSettings(){const el=$('#settings');clearTimeout(el._t);el.classList.remove('out');renderSettings();el.classList.remove('hidden');}
 // ปิด = เล่นตอนเปิดย้อนกลับ (ผู้ใช้ 2026-10-23: กดกลับแล้วแอนิเมชันย้อน)
 function closeSettings(){const el=$('#settings');if(el.classList.contains('hidden')||el.classList.contains('out'))return;el.classList.add('out');clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.add('hidden');el.classList.remove('out');},430);}
