@@ -13,6 +13,7 @@ export function mk(o) {
   // o.dress = 1: every solid box / raised floor / pillar gets extra layers (plinth, cap lip, cornice, corner pilasters, buttresses,
   // windows, edge beams + brackets under raised floors, pillar base + capital). Deco only (no collision). o.win = window colour.
   const TOPS = [], TOWN = (() => { try { return JSON.parse(fs.readFileSync('assets/mapkit/town.info.json', 'utf8')); } catch (e) { return {}; } })();
+  let NOWIN = 0;   // set per box (o.nowin): rock blocks / platforms get no windows
   const DR = !!o.dress, u = 1 / S, WIN = o.win || '#2c2a36';
   const shade = (hex, k) => { const n = parseInt(String(hex || '#888888').slice(1), 16); let r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
     const f = v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); return '#' + [f(r), f(g), f(b)].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join(''); };
@@ -26,7 +27,7 @@ export function mk(o) {
       d(0, 0, sx + 0.16 * u, sz + 0.16 * u, 0.22, y + Math.min(sy * 0.5, 3.0), dk);
       d(0, 0, sx + 0.5 * u, sz + 0.5 * u, 0.42, y + sy - 0.42, lt);
       if (RW > 2.5 && RD > 2.5) for (const gx of [-1, 1]) for (const gz of [-1, 1]) d(gx * (sx / 2 - 0.2 * u), gz * (sz / 2 - 0.2 * u), 0.75 * u, 0.75 * u, sy - 0.1, y, dk);
-      if (RW > 5 && RD > 5 && Math.max(RW, RD) < 40) for (let wy = y + 1.4; wy + 1.6 < y + sy - 0.4; wy += 3.4) for (const [L, axis] of [[RW, 0], [RD, 1]]) {
+      if (!NOWIN && RW > 5 && RD > 5 && Math.max(RW, RD) < 40) for (let wy = y + 1.4; wy + 1.6 < y + sy - 0.4; wy += 3.4) for (const [L, axis] of [[RW, 0], [RD, 1]]) {
         const n = Math.floor((L - 2) / 4.5); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n - 0.5;
           for (const sg of [-1, 1]) axis ? d(sg * (sx / 2 + 0.02 * u), t * sz, 0.12 * u, 1.3 * u, 1.7, wy, WIN) : d(t * sx, sg * (sz / 2 + 0.02 * u), 1.3 * u, 0.12 * u, 1.7, wy, WIN); } }
     }
@@ -52,7 +53,7 @@ export function mk(o) {
       if (PRIM.has(o.t)) { if (o.sx != null) o.sx *= S; if (o.sz != null) o.sz *= S; } else if (o.t.startsWith('kit:')) o.s = (o.s || 1) * KS;
       M.objs.push(o); },
     box(x, z, sx, sz, sy, c, o = {}) { A.obj(Object.assign({ t: 'box', x, z, sx, sz, sy, c, col: 1 }, o));
-      if (DR && o.vis !== 0 && !o.hid && o.col !== 0 && !o.plain && sy > 0.5) dressBox(x, z, sx, sz, sy, c, o.y || 0, o.rot || 0);
+      if (DR && o.vis !== 0 && !o.hid && o.col !== 0 && !o.plain && sy > 0.5) { NOWIN = o.nowin ? 1 : 0; dressBox(x, z, sx, sz, sy, c, o.y || 0, o.rot || 0); NOWIN = 0; }
       if (o.vis !== 0 && !o.hid && o.col !== 0 && sy >= 0.8 && sy <= 4 && sx * sz * S * S > 120 && !A.yOff && !o.noTop) TOPS.push({ x, z, sx, sz, y: (o.y || 0) + sy, rot: o.rot || 0 }); },
     cyl(x, z, d, sy, c, o = {}) { A.obj(Object.assign({ t: 'cyl', x, z, sx: d, sz: d, sy, c, col: 1 }, o));
       if (DR && sy > 2 && !o.plain) { const y = o.y || 0, dk = shade(c, -0.25), lt = shade(c, 0.14); A.deco('cyl', x, z, d + 0.5 * u, d + 0.5 * u, 0.45, y, dk); A.deco('cyl', x, z, d + 0.6 * u, d + 0.6 * u, 0.4, y + sy - 0.4, lt); A.deco('box', x, z, d + 0.7 * u, d + 0.7 * u, 0.18, y + sy - 0.05, dk); } },

@@ -1,0 +1,40 @@
+# Capture-point maps (started 2026-12-11)
+
+User 2026-12-11: TDM maps "don't look that good for playable". Wants a capture mode with **one point** (5v5 / 6v6). The map should **lead the way to the point**, with other routes for flanking / another entrance. Marvel Rivals Domination is a reference only: that game is a shooter, ours is face-to-face casting.
+
+## What we took from references (not copied)
+- **Marvel Rivals Domination / Overwatch Control:** one point. Holding it alone fills your team's meter to 100 %; an enemy on the point stops the meter; best of 3 rounds. Maps are symmetric, so both teams are the same distance from the point.
+- **Overwatch Control analysis:** most fights happen at the **chokes in front of the point**, not on it. The high ground around the point is the big prize. Flanks reward mobile heroes, but a flanker should wait before engaging. Points that are badly placed (open, one-sided) make bad maps.
+- **For Honor Dominion (melee):** lanes lead to zones, and fights swing back and forth.
+
+## What changes for us (face-to-face casters, not shooters)
+- Sightlines matter less, **corners and space** matter more. The point needs room for a 6v6 scrum (r ≈ 9 m) and something in the middle to circle around and break line of sight (the big crystal).
+- High ground is a place to **jump down from** (engage), not a sniper nest. The gantry has an open edge (no tall cover), and you can reach it from below by double jump (3.8 m).
+- **Short respawn walk:** spawn to point ≈ 8 s on the main lane. A flank takes ≈ 1.5× longer.
+- **Every route is two-way and crosses another:** one wall skill must never seal a lane.
+
+## Crystal Quarry (`crystal-quarry`, 140×100 m, point symmetric)
+- **Point:** dais r 9 (+0.4) around a 19 m crystal (landmark). Mode data for later: `CAP = { x: 70, z: 50, r: 9 }`.
+- **Routes per team (red shown; blue = rotated 180°):**
+  1. **Main:** spawn → staging yard (cover) → 14 m gate → point. About 8 s.
+  2. **Flank:** mine alley along the map edge (8 m wide, beams, small health). It enters the point courtyard **on the enemy half**. About 12 s.
+  3. **High:** stair → +3.8 gantry along the courtyard edge, over the point. The far end overlooks the team's own flank exit.
+  4. **Side:** crusher house → the courtyard corner door, plus a door into the **enemy** flank exit corridor (the crossover).
+- **Explanation picture:** `review/img/capture_quarry_v1.jpg` (plan + views). This is not a locked layout.
+- **Look:** grey-blue rock cliffs with rock-kit faces, gravel/pebble floor, timber gantry and beams, purple crystals, watercolor pass.
+
+## Mode rules: NOT decided (ask the user before coding)
+Defaults to propose (Marvel Rivals / Overwatch style):
+- point unlocks after ~20 s
+- a team needs ~6–8 s alone on the point to take it
+- the holder's meter rises ~1 %/s to 100 %
+- an enemy on the point stops the meter
+- overtime while the losing team touches the point
+- best of 3 rounds
+
+Also open:
+- respawn time
+- whether health on the point is allowed
+- whether bots should play the objective
+
+Building the mode = host logic + snapshot field + HUD bar + bot goal + PREFIX bump.

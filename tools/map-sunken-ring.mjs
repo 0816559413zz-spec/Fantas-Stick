@@ -6,7 +6,7 @@
 // Run: node tools/map-sunken-ring.mjs → export: node tools/headless.js --url "mapbuild.html?export=sunken-ring" --js tools/mb-export.js --quiet
 import { mk, sym2 } from './map-tdm-lib.mjs';
 const W = 150, H = 100, CX = 75, CZ = 50, PIT = -3;
-const A = mk({ id: 'sunken-ring', name: 'Sunken Temple (ซากวิหาร)', W, H, S: 1.7, KS: 1.35, dress: 1, win: '#1e2a22', sky: 'day', surf: 0,
+const A = mk({ id: 'sunken-ring', name: 'Sunken Temple (ซากวิหาร)', W, H, S: 1.25, KS: 1.15, dress: 1, win: '#1e2a22', sky: 'day', surf: 0,
   desc: 'ซากวิหารชั้นเดียว 150×100 ม. • กลาง = ลานจม −3 ม. มีเสาโอเบลิสก์ + เลือดใหญ่ (ลงไปเก็บต้องโดนยิงจากขอบ) • เหนือ/ใต้ = ทางเดินเสาเรียงยกสูง 2.4 ม. • ซากบ้านมีระเบียง 3.5 ม. • ที่กำบังทุก 10-15 ม.',
   fog: ['#9fb89c', 120, 430] });
 const M = A.M; M.style = 'stone-tint'; M.look = 'gorge';   // stone texture in this map's own colours + misty forest look

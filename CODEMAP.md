@@ -13,7 +13,7 @@ CITY_MID:140 CITY_C2:140 cityModeData:141 mapArea:157 AREA:158 areaClamp:160
 ## js/02-citytest.js (28) — แมพทดสอบเมืองใหญ่ (กล่องเทา) — ใช้วัดความลื่นของเครื่องยนต์ก่อนสร้างเ…
 CITY_N:4 CITY_B:4 CITY_ROAD:4 genCityTest:5 cityTestProps:19
 
-## js/02-data.js (412) — 
+## js/02-data.js (412) — ค่าคงที่ของเกม
 W:4 H:4 PR:4 PILLARS:6 SPAWNF:7 mulberry:9 genForest:10 genPitch:27 genHogsmeade:36
 §54 แผนที่โล่ง 3 แบบ (ผู้ใช้: ป่ามืดไม่สนุก อยากได้ที่โล่งๆ)
 genMeadow:55 genLake:61 genRuins:66
@@ -1131,27 +1131,27 @@ _dvCyl:274 _dvMat:275 devOverlay:276
 §296 2D overlay map: spawn zones + capture zones + players (click = warp)
 _dvMap:297 _dvY:301 devMapDraw:302
 
-## js/77-paint.js (441) — 
-PAINT:12 paintOn:30 paintMap:32 kuwOn:41 paintLights:42
-§54 VFX สีสด (ทดลอง): บนแมพสว่าง เอฟเฟกต์เรืองแสงเดิมซีดเป็นขาว-เหลืองอ่อ…
-_ptHSL:55 paintVivid:56 paintVfx:58
-§68 ไฟก้อนหลอมรวม (blob / metaball) — ภาพอ้างอิงผู้ใช้ 2026-11-11: ไฟเป็น…
-BLOB:70 blobPre:71 blobFire:72 paintGrass:95
-§96 ภาพผิว: เปลือกไม้ (ครึ่งซ้าย) + ใบไม้ปาดพู่กัน 4 แบบ (ครึ่งขวา 2×2)
-paintAtlas:97 paintStrokeTex:121
-§129 ต้นไม้
-paintTreeGeo:130 paintCanopy:173 paintKit:177
-§204 tree wind (user 2026-11-23: trees more alive)
-PTW:206 PTW_HEAD:209 PTW_BODY:211 PTW_FS:231 ptWindTick:234
-§238 ลายพู่กันบนผิว (ต่อท้าย onBeforeCompile เดิมของวัสดุ เหมือน js/76)
-PT_VS:239 PT_VS_BODY:240 PT_FS:241 PT_FS_BODY:242 paintPatch:252 paintApply:266 ptreeScene:269
-§277 ฉากของแมพ (เรียกจาก buildFileMap ก่อน brkSetup/batchStatic)
-paintScene:278 paintTreePts:296 paintShafts:300
-§325 ฟิลเตอร์ภาพวาด (Kuwahara 4 ทิศ, 64 จุด) — เลือกค่าเฉลี่ยของมุมที่สีเร…
-kuwQ:328 KUW_LOOP:329 kuwMat:331 paintRT:348 paintKuw:349
-§365 ปรับค่า (tune.html / F8)
-§383 Watercolor 🖌 (user 2026-12-01, team main art style = watercolor & in…
-WCU:387 WC_FS:391
+## js/77-paint.js (442) — 
+PAINT:12 paintOn:31 paintMap:33 kuwOn:42 paintLights:43
+§55 VFX สีสด (ทดลอง): บนแมพสว่าง เอฟเฟกต์เรืองแสงเดิมซีดเป็นขาว-เหลืองอ่อ…
+_ptHSL:56 paintVivid:57 paintVfx:59
+§69 ไฟก้อนหลอมรวม (blob / metaball) — ภาพอ้างอิงผู้ใช้ 2026-11-11: ไฟเป็น…
+BLOB:71 blobPre:72 blobFire:73 paintGrass:96
+§97 ภาพผิว: เปลือกไม้ (ครึ่งซ้าย) + ใบไม้ปาดพู่กัน 4 แบบ (ครึ่งขวา 2×2)
+paintAtlas:98 paintStrokeTex:122
+§130 ต้นไม้
+paintTreeGeo:131 paintCanopy:174 paintKit:178
+§205 tree wind (user 2026-11-23: trees more alive)
+PTW:207 PTW_HEAD:210 PTW_BODY:212 PTW_FS:232 ptWindTick:235
+§239 ลายพู่กันบนผิว (ต่อท้าย onBeforeCompile เดิมของวัสดุ เหมือน js/76)
+PT_VS:240 PT_VS_BODY:241 PT_FS:242 PT_FS_BODY:243 paintPatch:253 paintApply:267 ptreeScene:270
+§278 ฉากของแมพ (เรียกจาก buildFileMap ก่อน brkSetup/batchStatic)
+paintScene:279 paintTreePts:297 paintShafts:301
+§326 ฟิลเตอร์ภาพวาด (Kuwahara 4 ทิศ, 64 จุด) — เลือกค่าเฉลี่ยของมุมที่สีเร…
+kuwQ:329 KUW_LOOP:330 kuwMat:332 paintRT:349 paintKuw:350
+§366 ปรับค่า (tune.html / F8)
+§384 Watercolor 🖌 (user 2026-12-01, team main art style = watercolor & in…
+WCU:388 WC_FS:392
 
 ## js/78-dev-ui.js (248) — Dev Mode UI (user 2026-11-20): one floating window, many small column…
 §10 orbit camera
@@ -1166,4 +1166,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 45487 lines)
+(141 files, 45488 lines)

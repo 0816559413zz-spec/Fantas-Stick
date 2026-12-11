@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-11 — New map Crystal Quarry, built for a future one-point capture mode: a crystal point in a quarry courtyard with a main gate, a flank mine alley, a high gantry and a side house route. The four team maps are smaller again.
 - 2026-12-11 — Team maps: raised yards now have props on them, houses stand on stone foundations, plain crates became barrels, fewer hay carts, and big pale slabs are darker.
 - 2026-12-11 — Team maps look richer: watercolor painting style, stone textures in each map's own colours, and walls, buildings, balconies and pillars now have bases, ledges, columns, windows and beams instead of plain blocks. Parked carts now rest on their shafts.
 - 2026-12-11 — The four Team maps are much bigger, have more cover and props, and each has its own look: jungle temple ruins, an autumn river valley, a night town of lanterns and a grey castle town. No more sandy colours.

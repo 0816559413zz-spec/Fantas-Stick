@@ -6,7 +6,7 @@
 // Run: node tools/map-twin-bridges.mjs → export: node tools/headless.js --url "mapbuild.html?export=twin-bridges" --js tools/mb-export.js --quiet
 import { mk, sym2 } from './map-tdm-lib.mjs';
 const W = 150, H = 100, CX = 75, CZ = 50, R0 = 67, R1 = 83, RD = -2.2, FD = -0.8;   // river x range, river bed, ford bed
-const A = mk({ id: 'twin-bridges', name: 'Twin Bridges (หุบสองสะพาน)', W, H, S: 1.7, KS: 1.35, dress: 1, win: '#2a3040', sky: 'day', surf: 0,
+const A = mk({ id: 'twin-bridges', name: 'Twin Bridges (หุบสองสะพาน)', W, H, S: 1.25, KS: 1.15, dress: 1, win: '#2a3040', sky: 'day', surf: 0,
   desc: 'ชั้นเดียว 150×100 ม. • แม่น้ำกลาง ข้ามได้ 3 ทาง: สะพานเหนือ, สะพานใต้ (ราวเตี้ย), ทางน้ำตื้นกลาง (ช้า มีเลือดใหญ่บนเกาะหิน) • ฝั่งเมือง: ตลาดริมน้ำ ท่าน้ำ +1.2 บ้านมีระเบียง 3.5 ม.',
   fog: ['#f0dcc0', 140, 520] });
 const M = A.M; M.style = 'stone-tint';   // stone texture in this map's own colours (castle-stone made every map beige)

@@ -165,3 +165,6 @@ Feedback on round 3: maps too short (150×100), sand/beige look disliked ("never
 - Watercolor pass on (js/77-paint.js `PAINT.maps`, `wc:1`); new per-map `wcU.paper` (Lantern Canal uses dark paper so the night sky stays night).
 - 2-wheel carts are tilted front-down onto their shafts (`rx` 0.18, lib `kit()`).
 - Round 5b: big raised yards/platforms (0.8–4 m high, ≥ 6 m wide, not spawn pads, no health/jump pad on them) get themed props on top (`A.fillTops`, point symmetric); town houses get a stone foundation; plain crate kits swapped for barrels; fewer hay carts in Highkeep; Twin Bridges / Sunken Temple slabs darker (they read as white sheets under the watercolor wash).
+
+## Round 6: smaller again + capture mode (user 2026-12-11)
+User: maps "don't look that good for playable". Scale cut from ×1.7 to ×1.25 (Highkeep ×1.6 → ×1.2): 188×125 (Highkeep 204×144). Kits are ×1.15 (Highkeep ×1.1) and fill props follow the plan grid, so they get denser. The game focus moves to a one-point capture mode: see `notes/CAPTURE-MAP-DESIGN.md`.

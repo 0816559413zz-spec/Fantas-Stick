@@ -6,7 +6,7 @@
 // Run: node tools/map-lantern-canal.mjs → export: node tools/headless.js --url "mapbuild.html?export=lantern-canal" --js tools/mb-export.js --quiet
 import { mk, sym2 } from './map-tdm-lib.mjs';
 const W = 150, H = 100, CX = 75, CZ = 50, C0 = 46, C1 = 54, CXA = 24, CXB = 126, CD = -1.6;   // canal z range, x range, bed
-const A = mk({ id: 'lantern-canal', name: 'Lantern Canal (คลองโคมไฟ)', W, H, S: 1.7, KS: 1.35, dress: 1, win: '#ffc66e', sky: 'night', surf: 6,
+const A = mk({ id: 'lantern-canal', name: 'Lantern Canal (คลองโคมไฟ)', W, H, S: 1.25, KS: 1.15, dress: 1, win: '#ffc66e', sky: 'night', surf: 6,
   desc: 'ชั้นเดียว 150×100 ม. • คลองกลางแบ่งเมืองเหนือ/ใต้ ข้ามได้ 3 สะพาน (สะพานหอโคมกลางมีเลือดใหญ่) • ทางเดินมีหลังคาเลียบคลอง • ตลาดน้ำ +1.2 • ระเบียงร้าน 3.5 ม. • ตกคลอง = เดินช้า',
   fog: ['#2c2f48', 120, 440] });
 const M = A.M; M.style = 'stone-tint';   // stone texture in this map's own colours (castle-stone made every map beige)
