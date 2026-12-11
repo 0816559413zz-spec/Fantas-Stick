@@ -1131,27 +1131,27 @@ _dvCyl:274 _dvMat:275 devOverlay:276
 §296 2D overlay map: spawn zones + capture zones + players (click = warp)
 _dvMap:297 _dvY:301 devMapDraw:302
 
-## js/77-paint.js (443) — 
-PAINT:12 paintOn:32 paintMap:34 kuwOn:43 paintLights:44
-§56 VFX สีสด (ทดลอง): บนแมพสว่าง เอฟเฟกต์เรืองแสงเดิมซีดเป็นขาว-เหลืองอ่อ…
-_ptHSL:57 paintVivid:58 paintVfx:60
-§70 ไฟก้อนหลอมรวม (blob / metaball) — ภาพอ้างอิงผู้ใช้ 2026-11-11: ไฟเป็น…
-BLOB:72 blobPre:73 blobFire:74 paintGrass:97
-§98 ภาพผิว: เปลือกไม้ (ครึ่งซ้าย) + ใบไม้ปาดพู่กัน 4 แบบ (ครึ่งขวา 2×2)
-paintAtlas:99 paintStrokeTex:123
-§131 ต้นไม้
-paintTreeGeo:132 paintCanopy:175 paintKit:179
-§206 tree wind (user 2026-11-23: trees more alive)
-PTW:208 PTW_HEAD:211 PTW_BODY:213 PTW_FS:233 ptWindTick:236
-§240 ลายพู่กันบนผิว (ต่อท้าย onBeforeCompile เดิมของวัสดุ เหมือน js/76)
-PT_VS:241 PT_VS_BODY:242 PT_FS:243 PT_FS_BODY:244 paintPatch:254 paintApply:268 ptreeScene:271
-§279 ฉากของแมพ (เรียกจาก buildFileMap ก่อน brkSetup/batchStatic)
-paintScene:280 paintTreePts:298 paintShafts:302
-§327 ฟิลเตอร์ภาพวาด (Kuwahara 4 ทิศ, 64 จุด) — เลือกค่าเฉลี่ยของมุมที่สีเร…
-kuwQ:330 KUW_LOOP:331 kuwMat:333 paintRT:350 paintKuw:351
-§367 ปรับค่า (tune.html / F8)
-§385 Watercolor 🖌 (user 2026-12-01, team main art style = watercolor & in…
-WCU:389 WC_FS:393
+## js/77-paint.js (444) — 
+PAINT:12 paintOn:33 paintMap:35 kuwOn:44 paintLights:45
+§57 VFX สีสด (ทดลอง): บนแมพสว่าง เอฟเฟกต์เรืองแสงเดิมซีดเป็นขาว-เหลืองอ่อ…
+_ptHSL:58 paintVivid:59 paintVfx:61
+§71 ไฟก้อนหลอมรวม (blob / metaball) — ภาพอ้างอิงผู้ใช้ 2026-11-11: ไฟเป็น…
+BLOB:73 blobPre:74 blobFire:75 paintGrass:98
+§99 ภาพผิว: เปลือกไม้ (ครึ่งซ้าย) + ใบไม้ปาดพู่กัน 4 แบบ (ครึ่งขวา 2×2)
+paintAtlas:100 paintStrokeTex:124
+§132 ต้นไม้
+paintTreeGeo:133 paintCanopy:176 paintKit:180
+§207 tree wind (user 2026-11-23: trees more alive)
+PTW:209 PTW_HEAD:212 PTW_BODY:214 PTW_FS:234 ptWindTick:237
+§241 ลายพู่กันบนผิว (ต่อท้าย onBeforeCompile เดิมของวัสดุ เหมือน js/76)
+PT_VS:242 PT_VS_BODY:243 PT_FS:244 PT_FS_BODY:245 paintPatch:255 paintApply:269 ptreeScene:272
+§280 ฉากของแมพ (เรียกจาก buildFileMap ก่อน brkSetup/batchStatic)
+paintScene:281 paintTreePts:299 paintShafts:303
+§328 ฟิลเตอร์ภาพวาด (Kuwahara 4 ทิศ, 64 จุด) — เลือกค่าเฉลี่ยของมุมที่สีเร…
+kuwQ:331 KUW_LOOP:332 kuwMat:334 paintRT:351 paintKuw:352
+§368 ปรับค่า (tune.html / F8)
+§386 Watercolor 🖌 (user 2026-12-01, team main art style = watercolor & in…
+WCU:390 WC_FS:394
 
 ## js/78-dev-ui.js (248) — Dev Mode UI (user 2026-11-20): one floating window, many small column…
 §10 orbit camera
@@ -1166,4 +1166,4 @@ dvA:131 dvTg:132 dvB:133 dvCh:134 dvSl:135 dvSub:136 dvCol:137 devKeyOf:138 devR
 ## js/79-photo.js (105) — Photo mode (user 2026-11-23): promo shots of maps
 PH:6 PH_F:8 phStore:13 phBase:15 phShadowSize:18 phOn:19 phOff:20 photoFrame:28 photoPre:43 photoPost:46 phAdd:48 phGo:49 phWait:51 phSave:52 phShoot:57 photoCol:74 photoAct:88 photoSet:103 photoKey:104
 
-(141 files, 45489 lines)
+(141 files, 45490 lines)

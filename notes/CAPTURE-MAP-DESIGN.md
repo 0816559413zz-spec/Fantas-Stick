@@ -62,3 +62,24 @@ User: wants **closed maps** (inside a castle or palace), not open-top. Either co
 **Known:**
 - The camera is tight under the galleries (3.9 m clearance).
 - Interior light is flat: the sun only enters through the skylight, and the 7 point lights are within the 12-light budget.
+
+## Clockwork Spire (`clock-spire`, 110×80 m, enclosed): user 2026-12-11
+User: the next capture maps should be enclosed. Crown Hall plays too much like Crystal Quarry (a flat point in an open room); the user will test it. Make a third map with a different playstyle. (An enclosed Highkeep was tried and reverted on request: default Highkeep stays as it is.)
+
+**Playstyle: king of the hill.**
+- The point is a raised octagon platform (+4.5) in the middle of a tall clock hall. You cannot walk onto it.
+- Ways up: each team has its own stair (west/east), a jump pad (north/south), or a drop from its own balcony (+9).
+- There is no rail on the platform, so knock-back skills push people off the point.
+- Under the platform is the machine room (3.9 m clearance, gear pillars): a hidden crossing to the enemy side, inside the hall.
+- Flank corridor (9 m roof) enters the hall on the enemy half. Its far end opens into the enemy armory, which is the crossover.
+
+**Look:**
+- brick-red walls, bronze wall gears, iron and wood
+- wood/dark checker floor
+- clock dial on the point pedestal
+- skylight over the platform
+- watercolor pass
+
+**Data:** `CAP = { x: 55, z: 40, r: 8, y: 4.5 }`. Picture: `review/img/capture_clockspire_v1.jpg` (explanation picture).
+
+**Not checked:** whether bots use the stairs/pads to reach the platform. Bots only walk to enemies for now.

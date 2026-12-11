@@ -599,6 +599,11 @@
    "file": "maps/crown-hall.glb",
    "data": "maps/crown-hall.json",
    "v": 2
+  },
+  "clock-spire": {
+   "file": "maps/clock-spire.glb",
+   "data": "maps/clock-spire.json",
+   "v": 2
   }
  },
  "ptex": {}

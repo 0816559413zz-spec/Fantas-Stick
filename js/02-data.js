@@ -159,7 +159,7 @@ const MAPS={
 // แผนที่ที่ปิดไว้ชั่วคราว (ไฟล์ยังอยู่ครบ ไม่สุ่ม/เลือกไม่ได้) — ใส่ id ลงชุดนี้ • greathall เคยปิด 2026-10-27 (ข้ามโต๊ะไม่ได้) แก้แล้ว
 const MAP_OFF=new Set([]);
 // only map in play (user 2026-12-07: remove every map except the latest Hall Arena) — others stay on disk, hidden from picker/random
-const MAP_ONLY='hall-arena',MAP_PLAY=new Set([MAP_ONLY,'frostfang','sunken-ring','twin-bridges','hex-keep','lantern-canal','crystal-quarry','crown-hall']);   // 2026-12-09: + snow pass; 2026-12-10: + 4 two-floor TDM maps (notes/TDM-MAP-RESEARCH.md)
+const MAP_ONLY='hall-arena',MAP_PLAY=new Set([MAP_ONLY,'frostfang','sunken-ring','twin-bridges','hex-keep','lantern-canal','crystal-quarry','crown-hall','clock-spire']);   // 2026-12-09: + snow pass; 2026-12-10: + 4 two-floor TDM maps (notes/TDM-MAP-RESEARCH.md)
 MAP_OFF.has=function(k){return !MAP_PLAY.has(k)||Set.prototype.has.call(this,k);};
 // test / demo maps (user 2026-11-26): kept loadable (Map Builder ▶ Play = ?playmap=<id>) but never in the map picker or the random pool.
 // Rule by id (MAP-STANDARD): *-demo, demo-*, tmp-*, test-*, tonelab • MAP_OFF gets them in regFileMap
