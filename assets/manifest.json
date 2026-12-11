@@ -603,7 +603,7 @@
   "clock-spire": {
    "file": "maps/clock-spire.glb",
    "data": "maps/clock-spire.json",
-   "v": 2
+   "v": 4
   }
  },
  "ptex": {}

@@ -83,3 +83,20 @@ User: the next capture maps should be enclosed. Crown Hall plays too much like C
 **Data:** `CAP = { x: 55, z: 40, r: 8, y: 4.5 }`. Picture: `review/img/capture_clockspire_v1.jpg` (explanation picture).
 
 **Not checked:** whether bots use the stairs/pads to reach the platform. Bots only walk to enemies for now.
+
+**Round 2 (user 2026-12-12: "add more detail and content"):**
+
+Content:
+- a scaffold perch (+2.4) next to each pad; a double jump from it reaches the platform
+- gear wheels lying in the machine room and on the hall floor as half cover
+- a workbench
+- crates on the balcony, plus a small health pack at its far end
+- small health in the armory
+
+Detail:
+- every tall wall has brick pilasters with bronze caps, an iron wainscot and round amber windows
+- the hall has roof beams, hanging chains and counterweights, and brass inlay lines that radiate from the platform
+- clock hands on the dial, and a tangential ring that marks the point edge
+- the antechamber has a big wall clock, a chandelier, workbenches and gear racks
+- the corridor has copper pipes, valves and wall lamps
+- the armory has weapon racks

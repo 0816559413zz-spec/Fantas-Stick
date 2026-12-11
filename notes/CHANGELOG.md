@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-12 — Clockwork Spire has more to it: scaffold perches to jump onto the point, gear wheels as cover, extra health packs, and much more detail on the walls, ceiling and floor.
 - 2026-12-11 — New indoor map Clockwork Spire: the point is a raised platform in a clock hall, reached by stairs, jump pads or by dropping from a balcony, and you can be pushed off it.
 - 2026-12-11 — New indoor map Crown Hall: a fully roofed palace with the point in the throne hall under a skylight, galleries, a long flank corridor and a chapel side route.
 - 2026-12-11 — New map Crystal Quarry, built for a future one-point capture mode: a crystal point in a quarry courtyard with a main gate, a flank mine alley, a high gantry and a side house route. The four team maps are smaller again.
