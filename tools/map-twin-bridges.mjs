@@ -21,7 +21,7 @@ A.terrain((x, z) => {
 });
 A.paint((x, z) => inR(x, z) ? 13 : Math.min(x, z, W - x, H - z) < 4 ? 1 : Math.abs(x - R0) < 6 || Math.abs(x - R1) < 6 ? 5 : nz(x, z) > 0.8 ? 1 : nz(x, z) < -1.4 ? 3 : 0);   // 13 = shallow water (slow)
 A.obj({ t: 'water', x: CX, z: CZ, sx: R1 - R0, sz: H, y: RD + 1.6, k: 'clear' });
-const ST = '#a8a29a', ST2 = '#8e877e', DK = '#6a5f58', LOWC = '#8a5a3c', WOOD = '#7a4a2a';   // grey river stone + dark autumn wood
+const ST = '#8d8880', ST2 = '#8e877e', DK = '#6a5f58', LOWC = '#8a5a3c', WOOD = '#7a4a2a';   // grey river stone + dark autumn wood
 sym2(W, H, (T, k) => {
   const P = (x, z) => T(x, z);
   const bx = (x, z, sx, sz, sy, c, y = 0) => { const [a, b] = P(x, z); A.box(a, b, sx, sz, sy, c, { y }); };
@@ -47,7 +47,7 @@ sym2(W, H, (T, k) => {
   kit('town/big_' + (k ? 'slate' : 'red'), 31, 85, { rot: Math.PI });
   // ---- riverside market (stalls + low walls) between spawn and the quay
   bx(33.5, 41, 7, 1.2, 1.2, LOWC); bx(33.5, 59, 7, 1.2, 1.2, LOWC); bx(42, 50, 1.2, 8, 1.2, LOWC);
-  kit('town/stall_red', 30, 45, { rot: 0 }); kit('town/stall_blue', 30, 55, { rot: Math.PI }); kit('town/cart_goods', 47, 40, { rot: 0.3 }); kit('town/crates', 47, 59);
+  kit('town/stall_red', 30, 45, { rot: 0 }); kit('town/stall_blue', 30, 55, { rot: Math.PI }); kit('town/cart_goods', 47, 40, { rot: 0.3 }); kit('town/barrels', 47, 59);
   // ---- quay (+1.2) along the bank with low cover on its water edge
   bx(62.5, 45, 9, 26, 1.2, ST); A.stair(...P(56, 39), ...P(58.2, 39), 4, 0, 1.2, ST2); A.stair(...P(56, 52), ...P(58.2, 52), 4, 0, 1.2, ST2);
   bx(66, 37, 1.2, 6, 1.2, LOWC, 1.2); bx(66, 51, 1.2, 6, 1.2, LOWC, 1.2);
@@ -69,13 +69,16 @@ for (const [x, z] of [[30, 50], [120, 50], [75, 30], [75, 70], [40, 90], [110, 1
 for (const [x, z, sx, sz] of [[W / 2, 1, W, 1.4], [W / 2, H - 1, W, 1.4], [1, H / 2, 1.4, H], [W - 1, H / 2, 1.4, H]]) A.box(x, z, sx, sz, 40, '#ff5a5a', { vis: 0 });
 A.ceil(0, 0, W, H, 22, 999);
 // autumn fill: orange/red trees, hay, carts, stacked logs (every ~13 m, keeps the river and quays clear)
-A.fill(11, 4.5, (x, z) => Math.min(x, z, W - x, H - z) > 6 && !(x > R0 - 7 && x < R1 + 7), (x, z, r, f) => {
+const PL = (x, z, r, f) => {
   const k = r(), rot = r() * 6.28 + f * Math.PI;
   if (k < 0.38) A.kit('gorge/autumn_' + 'ab'[Math.floor(r() * 2)], x, z, { rot, s: 0.9 + r() * 0.3 });
   else if (k < 0.55) A.kit('town/hay_bales', x, z, { rot, s: 1.1 });
   else if (k < 0.68) A.kit('gorge/log_' + 'abc'[Math.floor(r() * 3)], x, z, { rot, s: 1.2 });
   else if (k < 0.82) A.box(x, z, 5, 1.2, 1.3, '#7d6f62', { rot });
-  else A.kit('town/cart_hay', x, z, { rot, s: 1.1 });
-});
+  else if (k < 0.9) A.kit('town/cart_hay', x, z, { rot, s: 1.1 });
+  else A.kit('hogsmeade/hog_stall_' + [0, 2][Math.floor(r() * 2)], x, z, { rot, s: 1.0 });
+};
+A.fill(11, 4.5, (x, z) => Math.min(x, z, W - x, H - z) > 6 && !(x > R0 - 7 && x < R1 + 7), PL);
+A.fillTops(PL);
 for (const [x, z] of [[40, 30], [110, 70]]) A.light(x, z, 5, '#ffd6a0', 0.9, 28);
 console.log(A.save());

@@ -44,7 +44,7 @@ sym2(W, H, (T, k) => {
   // gallery cover
   bx(71, 53, 1.2, 6, 1.2, LOWC, UP); bx(79, 43, 6, 1.2, 1.2, LOWC, UP);
   // hall cover (ground)
-  bx(74.5, 59, 5, 1.2, 1.2, LOWC); kit('town/crates', 76, 74);
+  bx(74.5, 59, 5, 1.2, 1.2, LOWC); kit('town/barrels', 76, 74);
   // ---- north town wall: outer wall (blocks the outside) + wall-walk body (+6.5) z 7..13
   bx(85, 3.5, 170, 7, 9, ST2);
   bx(85, 10, 162, 6, UP, ST);
@@ -83,13 +83,16 @@ for (const [x, z] of [[30, 60], [140, 60], [100, 28], [70, 92], [40, 100], [130,
 for (const [x, z, sx, sz] of [[1, H / 2, 1.4, H], [W - 1, H / 2, 1.4, H]]) A.box(x, z, sx, sz, 40, '#ff5a5a', { vis: 0 });
 A.ceil(0, 0, W, H, 24, 999);
 // castle-town fill: carts, barrels, market crates, low yard walls, a few trees (every ~13 m, keeps the keep and walls clear)
-A.fill(11, 4.5, (x, z) => Math.min(x, z, W - x, H - z) > 6 && !(x > K[0] - 4 && x < K[2] + 4 && z > K[1] - 4 && z < K[3] + 4), (x, z, r, f) => {
+const PL = (x, z, r, f) => {
   const k = r(), rot = r() * 6.28 + f * Math.PI;
   if (k < 0.2) A.kit('ptree/tree_' + 'ab'[Math.floor(r() * 2)], x, z, { rot, s: 0.9 });
-  else if (k < 0.4) A.kit('town/crates', x, z, { rot, s: 1.1 });
+  else if (k < 0.4) A.kit('town/barrels', x, z, { rot, s: 0.75 });
   else if (k < 0.6) A.box(x, z, 5, 1.2, 1.3, '#6f727c', { rot });
-  else if (k < 0.8) A.kit('town/cart_hay', x, z, { rot, s: 1.0 });
+  else if (k < 0.68) A.kit('town/cart_hay', x, z, { rot, s: 1.0 });
+  else if (k < 0.8) A.kit('hogsmeade/hog_stall_' + [0, 2, 3][Math.floor(r() * 3)], x, z, { rot, s: 1.0 });
   else A.kit('town/barrels', x, z, { rot, s: 1.1 });
-});
+};
+A.fill(11, 4.5, (x, z) => Math.min(x, z, W - x, H - z) > 6 && !(x > K[0] - 4 && x < K[2] + 4 && z > K[1] - 4 && z < K[3] + 4), PL);
+A.fillTops(PL);
 for (const [x, z] of [[30, 30], [140, 90]]) A.light(x, z, 5, '#ffcf9a', 0.9, 26);
 console.log(A.save());

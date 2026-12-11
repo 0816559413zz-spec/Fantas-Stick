@@ -164,3 +164,4 @@ Feedback on round 3: maps too short (150×100), sand/beige look disliked ("never
 - New Map Builder style `stone-tint` (js/28-fcs-castle.js `MB_STYLE` = 2): same ashlar/floor shaders as castle-stone but in each mesh's own colour; saturated colours (wood, cloth) stay flat.
 - Watercolor pass on (js/77-paint.js `PAINT.maps`, `wc:1`); new per-map `wcU.paper` (Lantern Canal uses dark paper so the night sky stays night).
 - 2-wheel carts are tilted front-down onto their shafts (`rx` 0.18, lib `kit()`).
+- Round 5b: big raised yards/platforms (0.8–4 m high, ≥ 6 m wide, not spawn pads, no health/jump pad on them) get themed props on top (`A.fillTops`, point symmetric); town houses get a stone foundation; plain crate kits swapped for barrels; fewer hay carts in Highkeep; Twin Bridges / Sunken Temple slabs darker (they read as white sheets under the watercolor wash).

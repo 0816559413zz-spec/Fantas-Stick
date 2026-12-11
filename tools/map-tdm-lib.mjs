@@ -12,6 +12,7 @@ export function mk(o) {
   let id = 1; const nid = () => id++;
   // o.dress = 1: every solid box / raised floor / pillar gets extra layers (plinth, cap lip, cornice, corner pilasters, buttresses,
   // windows, edge beams + brackets under raised floors, pillar base + capital). Deco only (no collision). o.win = window colour.
+  const TOPS = [], TOWN = (() => { try { return JSON.parse(fs.readFileSync('assets/mapkit/town.info.json', 'utf8')); } catch (e) { return {}; } })();
   const DR = !!o.dress, u = 1 / S, WIN = o.win || '#2c2a36';
   const shade = (hex, k) => { const n = parseInt(String(hex || '#888888').slice(1), 16); let r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
     const f = v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); return '#' + [f(r), f(g), f(b)].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join(''); };
@@ -47,11 +48,12 @@ export function mk(o) {
     // terrain: fn(x,z) → height (m) or null = leave
     terrain(fn) { const { nx, ny } = M; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const h = fn(i * MD.C / S, j * MD.C / S); if (h != null) M.hg[j * nx + i] = Math.max(MD.HMIN, Math.min(MD.HMAX, h)); } },
     paint(fn) { const { nx, ny } = M; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const s = fn(i * MD.C / S, j * MD.C / S); if (s != null) M.sf[j * nx + i] = s; } },
-    obj(o) { o = Object.assign({ id: nid(), y: 0, rot: 0 }, o); o.x *= S; o.z *= S;
+    obj(o) { o = Object.assign({ id: nid(), y: 0, rot: 0 }, o); o.x *= S; o.z *= S; if (A.yOff) o.y = (o.y || 0) + A.yOff;
       if (PRIM.has(o.t)) { if (o.sx != null) o.sx *= S; if (o.sz != null) o.sz *= S; } else if (o.t.startsWith('kit:')) o.s = (o.s || 1) * KS;
       M.objs.push(o); },
     box(x, z, sx, sz, sy, c, o = {}) { A.obj(Object.assign({ t: 'box', x, z, sx, sz, sy, c, col: 1 }, o));
-      if (DR && o.vis !== 0 && !o.hid && o.col !== 0 && !o.plain && sy > 0.5) dressBox(x, z, sx, sz, sy, c, o.y || 0, o.rot || 0); },
+      if (DR && o.vis !== 0 && !o.hid && o.col !== 0 && !o.plain && sy > 0.5) dressBox(x, z, sx, sz, sy, c, o.y || 0, o.rot || 0);
+      if (o.vis !== 0 && !o.hid && o.col !== 0 && sy >= 0.8 && sy <= 4 && sx * sz * S * S > 120 && !A.yOff && !o.noTop) TOPS.push({ x, z, sx, sz, y: (o.y || 0) + sy, rot: o.rot || 0 }); },
     cyl(x, z, d, sy, c, o = {}) { A.obj(Object.assign({ t: 'cyl', x, z, sx: d, sz: d, sy, c, col: 1 }, o));
       if (DR && sy > 2 && !o.plain) { const y = o.y || 0, dk = shade(c, -0.25), lt = shade(c, 0.14); A.deco('cyl', x, z, d + 0.5 * u, d + 0.5 * u, 0.45, y, dk); A.deco('cyl', x, z, d + 0.6 * u, d + 0.6 * u, 0.4, y + sy - 0.4, lt); A.deco('box', x, z, d + 0.7 * u, d + 0.7 * u, 0.18, y + sy - 0.05, dk); } },
     deco(t, x, z, sx, sz, sy, y, c, o = {}) { A.obj(Object.assign({ t, x, z, sx, sz, sy, y, c, col: 0, nosink: 1 }, o)); },
@@ -67,7 +69,10 @@ export function mk(o) {
     arc(cx, cz, r, a0, a1, n) { const P = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; P.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]); } return P; },
     part(k, o) { const q = MD.partNew(k, Object.assign({ id: nid() }, o)); M.parts.push(q); return q; },
     kit(id, x, z, o = {}) { if (/cart_/.test(id) && o.rx == null) o = Object.assign({ rx: 0.18 }, o);   // parked 2-wheel cart rests on its shafts (front down, user 2026-12-11)
-      A.obj(Object.assign({ t: 'kit:' + id, x, z, s: 1, rot: 0 }, o)); },
+      A.obj(Object.assign({ t: 'kit:' + id, x, z, s: 1, rot: 0 }, o));
+      const inf = DR && /^town\//.test(id) && TOWN[id.slice(5)];   // houses: stone foundation so they sit in the ground instead of floating boxes
+      if (inf && inf.cat === 'build' && inf.w > 6) { const k = (o.s || 1) * KS / S; A.deco('box', x, z, inf.w * k + 0.7 * u, inf.d * k + 0.7 * u, 0.55, (o.y || 0) - 0.05, '#5d5a58', { rot: o.rot || 0 });
+        A.deco('box', x, z, inf.w * k + 1.0 * u, inf.d * k + 1.0 * u, 0.22, (o.y || 0) - 0.05, '#4a4746', { rot: o.rot || 0 }); } },
     ceil(x0, z0, x1, z1, h, zmax) { A.obj({ t: 'ceil', x: (x0 + x1) / 2, z: (z0 + z1) / 2, sx: x1 - x0, sz: z1 - z0, y: h, zmax }); },
     // full upper floor: rect minus hole rects, split into floor pieces (rows merged). top = absolute height of the walking surface,
     // terr = terrain height below (for ceilings / pillars). Adds camera ceilings under it and support pillars on a grid (pil m, 0 = none).
@@ -93,7 +98,7 @@ export function mk(o) {
       A.floor((xa + xb) / 2, (za + zb) / 2, w, L, ya, yb, c || '#a89c84', { rot, steps: o.steps ?? 1, sol: 0, th: 0.4 });
       // o.terr = terrain height under the stair, o.base = absolute height of the ground the stair stands on (default = lower end)
       if (o.block !== false) { const lo = Math.min(ya, yb), hi = Math.max(ya, yb), t = yb > ya ? 0.75 : 0.25, base = o.base ?? lo, bh = lo + (hi - lo) * 0.5 - base - 0.35;
-        if (bh > 0.6) A.box(xa + dx * t, za + dz * t, w * 0.9, L * 0.5, bh, o.bc || '#6f727c', { rot, y: base - (o.terr ?? 0) }); }
+        if (bh > 0.6) A.box(xa + dx * t, za + dz * t, w * 0.9, L * 0.5, bh, o.bc || '#6f727c', { rot, noTop: 1, plain: 1, y: base - (o.terr ?? 0) }); }
     },
     // parapet boxes along a segment at height y (top of the floor), with gaps every seg m
     parapet(xa, za, xb, zb, y, o = {}) {
@@ -120,6 +125,19 @@ export function mk(o) {
       for (const [x, z, r] of todo) { let s2 = Math.floor(r * 1e6) || 1; const rr = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647;
         place(x / S, z / S, rr, 0); s2 = Math.floor(r * 1e6) || 1; place((M.W - x) / S, (M.H - z) / S, rr, 1); }
       return todo.length * 2;
+    },
+    // props on top of big raised yards / platforms (point symmetric: pattern is its own mirror, kind picked from the distance to the centre)
+    fillTops(place) {
+      const CXp = M.W / S / 2, CZp = M.H / S / 2;
+      const sp = M.objs.filter(q => /^spawn/.test(q.t));
+      const hp = M.objs.filter(q => q.t === 'hpc' || q.t === 'jpad');
+      for (const t of TOPS) { if (Math.min(t.sx, t.sz) * S < 6 || hp.some(q => Math.abs(q.x - t.x * S) < t.sx * S / 2 + 2 && Math.abs(q.z - t.z * S) < t.sz * S / 2 + 2)) continue; if (sp.some(q => Math.hypot(q.x - t.x * S, q.z - t.z * S) < Math.max(t.sx, t.sz) * S / 2 + 8)) continue; const area = t.sx * t.sz * S * S, n = area > 400 ? 2 : 1, cs = Math.cos(t.rot), sn = Math.sin(t.rot);
+        const key = Math.round((Math.abs(t.x - CXp) * 7 + Math.abs(t.z - CZp) * 13) * 10) || 1, flip = t.x > CXp || (t.x === CXp && t.z > CZp) ? 1 : 0;
+        let sd = key; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+        const pts = n === 2 ? [[0.28, 0.25], [-0.28, -0.25]] : [[0.22, -0.2], [-0.22, 0.2]];
+        A.yOff = t.y;
+        for (const [a, b] of pts) { const lx = a * t.sx, lz = b * t.sz; place(t.x + lx * cs + lz * sn, t.z - lx * sn + lz * cs, r, flip); }
+        A.yOff = 0; }
     },
     save() {
       M.seq = id; fs.mkdirSync('maps/build', { recursive: true });

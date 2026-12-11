@@ -47,7 +47,7 @@ sym2(W, H, (T, k) => {
   kit('town/stall_green', 53, 78, { y: 1.2 }); kit('town/stall_red', 62, 83, { y: 1.2, rot: Math.PI }); bx(52, 84, 5, 1.2, 1.2, LOWC, 1.2);
   // ---- street cover
   bx(33, 41, 6, 1.2, 1.2, LOWC); bx(56, 41, 8, 1.2, 1.2, LOWC); bx(53, 61, 1.2, 6, 1.2, LOWC); bx(58, 24, 1.2, 4, 2.2, LOWC);
-  kit('town/cart_hay', 30, 63, { rot: 0.2 }); kit('town/crates', 64, 65); kit('town/barrels', 47, 25);
+  kit('town/cart_hay', 30, 63, { rot: 0.2 }); kit('town/barrels', 64, 65); kit('town/barrels', 47, 25);
   kit('elf/lantern_post', 48, 42); kit('elf/lantern_post', 20, 30); kit('town/lamp_post', 66, 92);
   { const [a, b] = P(22, 24); A.pad(a, b, 7.5, 0); }
   // ---- health
@@ -65,13 +65,15 @@ for (const [x, z] of [[30, 50], [120, 50], [75, 25], [75, 75], [40, 90], [110, 1
 for (const [x, z, sx, sz] of [[W / 2, 1, W, 1.4], [W / 2, H - 1, W, 1.4], [1, H / 2, 1.4, H], [W - 1, H / 2, 1.4, H]]) A.box(x, z, sx, sz, 40, '#ff5a5a', { vis: 0 });
 A.ceil(0, 0, W, H, 22, 999);
 // lantern-town fill: lantern posts, stalls, crate stacks, barrels (every ~12 m, keeps the canal clear)
-A.fill(11, 4.5, (x, z) => Math.min(x, z, W - x, H - z) > 5 && !(z > C0 - 4 && z < C1 + 4), (x, z, r, f) => {
+const PL = (x, z, r, f) => {
   const k = r(), rot = r() * 6.28 + f * Math.PI;
   if (k < 0.25) A.kit('elf/lantern_post', x, z, { rot, s: 1.1 });
   else if (k < 0.45) A.kit('hogsmeade/hog_stall_' + [0, 2, 3][Math.floor(r() * 3)], x, z, { rot, s: 1.0 });
-  else if (k < 0.65) A.kit('elf/crate_stack', x, z, { rot, s: 1.1 });
+  else if (k < 0.65) A.kit('elf/crate_stack', x, z, { rot, s: 0.85 });
   else if (k < 0.85) A.box(x, z, 4.5, 1.2, 1.3, '#4e4658', { rot });
-  else A.kit('town/crates', x, z, { rot, s: 1.1 });
-});
+  else A.kit('town/barrels', x, z, { rot, s: 0.75 });
+};
+A.fill(11, 4.5, (x, z) => Math.min(x, z, W - x, H - z) > 5 && !(z > C0 - 4 && z < C1 + 4), PL);
+A.fillTops(PL);
 for (const [x, z] of [[30, 25], [120, 75], [60, 20], [90, 80], [20, 70], [130, 30]]) A.light(x, z, 4.5, '#ffb35a', 1.2, 24);
 console.log(A.save());
