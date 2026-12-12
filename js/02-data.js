@@ -338,7 +338,7 @@ const MODES={
   race:{name:'🏁 แข่งไม้กวาด',d:'1-6 คน บินลอดห่วงครบ 2 รอบ',min:1,max:6},
   br:{name:'🌀 แบทเทิลรอยัล',d:'2-6 คน เก็บคาถา วงหด คนสุดท้ายชนะ',min:2,max:6,map:'lake'},
   imp:{name:'🐍 หาลอร์ดโวลเดอมอร์',d:'4-6 คน ทำภารกิจ จับตัวโวลเดอมอร์ (แบบ Among Us)',min:4,max:6},
-  siege:{name:'🏰 บุกปราสาท',d:'2-24 คน (12v12, squad ละ 4) ทีมฟ้าบุก ทีมแดงรับ — ยืนในเขตยึดจุด 3 จุดตามลำดับก่อนหมดเวลา (ฝ่ายรับเข้าเขต = หยุดยึด)',min:2,max:24,team:true,tmax:12,sq:4,arc:1,map:'fcs',mapF:'fcs-file'}
+  siege:{name:'🏰 บุกปราสาท',d:'2-24 คน (12v12, squad ละ 4) ทีมฟ้าบุก ทีมแดงรับ — ยืนในเขตยึดจุด 3 จุดตามลำดับก่อนหมดเวลา (ฝ่ายรับเข้าเขต = หยุดยึด)',min:2,max:24,team:true,tmax:12,sq:4,arc:1,map:'fcs',mapF:'fcs-file',paused:1}   // paused: castle mode removed (user 2026-12-12 "no more castle mode"); code kept
 };
 const hostModeEnabled=mode=>Object.hasOwn(MODES,mode)&&!MODES[mode].paused;
 // ค่าพื้นฐานผู้เล่น (ปรับได้ในเครื่องมือปรับค่า tune.html / F8) • เลือด, เดิน, บิน, กระโดด, เดินช้าตอนถือโล่, เกิดใหม่ (วิ)
