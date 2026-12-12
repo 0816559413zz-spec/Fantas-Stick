@@ -16,7 +16,7 @@ function drawReticleTimer(ctx,x,y,radius,timeLeft){
 }
 // ---------- HUD ----------
 function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();}
-const SLOTS=[['คลิกซ้าย','✨','ยิง',0],['คลิกขวา','🛡️','โล่',-1],['Q','🔥','ลูกไฟ',1],['E','⚡','สตัน',2],['R','💨','ผลัก',3],['F','🌀','ดึง',4],['Shift','💫','หลบ',5],['X','🌟','เวทโบราณ',-2],['B','🧹','ไม้กวาด',-3]];
+const SLOTS=[['คลิกซ้าย','✨','ยิง',0],['คลิกขวา','🛡️','โล่',-1],['Q','🔥','ลูกไฟ',1],['E','⚡','สตัน',2],['R','💨','ผลัก',3],['F','🌀','ดึง',4],['Shift','💫','หลบ',5],...(NO_ULT?[]:[['X','🌟','เวทโบราณ',-2]]),['B','🧹','ไม้กวาด',-3]];
 function fmtTime(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 // ---------- ชิ้นส่วน HUD ธีมทอง-น้ำเงิน ----------
 let HG='#d9b45a',HG2='#f3dc94';const HN='rgba(7,11,24,0.84)';

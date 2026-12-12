@@ -22,7 +22,7 @@ function tutOpen(path){
     ${row('คลิกซ้าย',baseDescHTML(P,B,'b'))}${row('คลิกขวา',baseDescHTML(P,B,'s'))}${row(keyName(KEYS.dash||'ShiftLeft'),baseDescHTML(P,B,'d'))}
     ${P.id==='frost'?row(keyName(KEYS.mode||'KeyV'),'<b>สลับโหมด</b><div class="kdt">ประชิด (ดาบ/ขวานลอยฟันตามไม้) ⇄ ระยะไกล (ยิงน้ำแข็ง ติดสลอว์)</div>'):''}
     <h3 class="sec">คาถาในชุดของคุณ</h3>${own.map(o=>row(o.key,spellDescHTML(o.S))).join('')}
-    ${U?`<h3 class="sec">เวทโบราณ (อัลติ)</h3>${row(keyName(KEYS.ult||'KeyX'),spellDescHTML(U))}`:''}
+    ${U&&!NO_ULT?`<h3 class="sec">เวทโบราณ (อัลติ)</h3>${row(keyName(KEYS.ult||'KeyX'),spellDescHTML(U))}`:''}
     <h3 class="sec">คอมโบแนะนำ</h3><p class="tutCb">✦ ${P.combo||'-'}</p>
     <h3 class="sec">เคล็ดลับ</h3><ul class="tutTips">${(TUTTIPS[P.id]||[]).map(t=>`<li>${t}</li>`).join('')}</ul>
     <div class="row">${screen==='menu'?'<button class="pri" id="tutTry">▶ ลองในห้องฝึก</button>':''}<button id="tutX">ปิด</button></div></div>`;

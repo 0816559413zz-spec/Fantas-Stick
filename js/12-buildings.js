@@ -228,7 +228,7 @@ const ULT_RATE=0.7;
 function ultActive(p){return !!p.tfU||p.colos>0||p.god>0||!!p.wr||p.mirror>0||!!p.lgUlt||p.dark?.ultBiteUntil>G.time||p.pathIdx===NATUREP&&naturePlants(p,'tree').length>0;}
 // Ult gauge (user 2026-12-02): every class earns the same points; each ult needs its own amount (ULT_COST, default 100)
 // No ults for now (user 2026-12-07: "there no ult anymore so remove ult and card"): no gauge, no cast, no HUD card, not in menus. `?ult` = old behaviour.
-const NO_ULT=!/[?&]ult/.test(location.search);
+const NO_ULT=true;   // user 2026-12-12: ults removed from every class for now (code kept, hidden everywhere)
 const ULT_COST={colossus:80,mirrorlegion:100,worldtree:130,wrath:70,dragondeep:90,darkrift:60,eyeofheaven:70,radiantsovereign:130,godlightning:40,thunderflash:40};
 const ULTG={time:0.8,dmg:0.2,heal:0.25,zone:1,kill:10,assist:5,assistT:5};   // per second / per damage / per HP healed on an ally / per second in a capture zone / per kill / per assist
 const ULT_CHG={godlightning:2,thunderflash:2};   // ults that store charges: p.ult runs 0..100×charges, each cast spends 100 (Storm: 40 points per charge, 2 charges)

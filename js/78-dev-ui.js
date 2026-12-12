@@ -158,7 +158,7 @@ function devRender(){
     dvSub('ผู้ชม (บอทเต็มห้อง)'),dvB('⚔️ ดูบอท 6v6','spec','tdm',DEV.spec&&G.mode==='tdm'),dvB('🏰 บุกปราสาท 6v6','spec','siege',DEV.spec&&G.mode==='siege'),dvB('💥 FFA 12 ตัว','spec','ffa',DEV.spec&&G.mode==='ffa')]));
   if(me){
     const path=getKit(me.id).path;
-    cols.push(dvCol('me','🧙 ตัวละคร',[dvTg('🛡️ อมตะ',C.god,'god'),dvTg('⏱️ ไม่มีคูลดาวน์',C.nocd,'nocd'),dvTg('🌟 อัลติเต็มตลอด',C.ult,'ult'),dvTg('⚡ เกิดใหม่ไว',C.fast,'fast'),
+    cols.push(dvCol('me','🧙 ตัวละคร',[dvTg('🛡️ อมตะ',C.god,'god'),dvTg('⏱️ ไม่มีคูลดาวน์',C.nocd,'nocd'),...(NO_ULT?[]:[dvTg('🌟 อัลติเต็มตลอด',C.ult,'ult')]),dvTg('⚡ เกิดใหม่ไว',C.fast,'fast'),
       dvSl('🏃 ความเร็วเดิน','spd',0.5,3,0.1,C.spd,'×'),dvB('❤️ เลือดเต็ม','hp'),dvB('♻️ เกิดใหม่ทันที','rev'),
       dvTg('🧹 ไม้กวาดทุกโหมด (B)',C.broom,'broom'),dvB(me.fly?'⬇ ลงไม้กวาด [F9]':'🧹 ขึ้นไม้กวาด [F9]','mount'),
       dvSub('สาย'),dvCh('kit',undefined,ok.map(q=>[q[0],q[1].ic+' '+nm(q[1])]),path),dvB('🪄 เลือกคาถาละเอียด','creator')]));

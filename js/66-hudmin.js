@@ -126,7 +126,7 @@ function hmBuild(me,v){
   const wp=ba?`<div class="hmS hmW" data-ci="0">${hmBaPic(P,me)}<i class="cd"></i><b class="n"></b><span class="k">${esc(h4Key(ba[0]))}</span><em class="wn">${esc(ba[2]||'')}</em></div>`:'';
   const R=`<div class="hmSk">${cards.map(s=>slot(slotKey('QERF'[SKORD.indexOf(s[3])]),s[1],s[3],'sk',30)).join('')}</div>`
     +`<div class="hmGm">${gems.map(s=>slot(s[0],s[1],s[3],'sm',18)).join('')}</div>`+wp;
-  const ult=k.arc||!U?'':`<div class="hmU" data-ci="-2"><svg class="ring" viewBox="0 0 72 72"><path class="bg" d="M36 3L69 36 36 69 3 36z"/><path class="fg" pathLength="100" d="M36 3L69 36 36 69 3 36z"/></svg><div class="ic">${icoHTML(U.id,'#fff',30)}</div><b class="pct">0%</b><span class="k">${esc(h4Key(slotKey('X')))}</span></div>`;
+  const ult=k.arc||!U||NO_ULT?'':`<div class="hmU" data-ci="-2"><svg class="ring" viewBox="0 0 72 72"><path class="bg" d="M36 3L69 36 36 69 3 36z"/><path class="fg" pathLength="100" d="M36 3L69 36 36 69 3 36z"/></svg><div class="ic">${icoHTML(U.id,'#fff',30)}</div><b class="pct">0%</b><span class="k">${esc(h4Key(slotKey('X')))}</span></div>`;
   const L=`<div class="hmMap"><canvas class="hmPf" width="176" height="176"></canvas><i class="cn a"></i><i class="cn b"></i></div><div class="hmInfo"><div class="hmChips"></div>
     <div class="hmNm"><span class="gl">${hmGlyph(P.id)}</span>${esc(me.n||'')}<small>${E.n}</small></div>
     <div class="hmHp"><b class="hp">0</b><small class="mh">/ 0</small><em class="xh"></em></div>

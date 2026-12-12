@@ -1,6 +1,6 @@
 // ---------- เมนูทดลอง (ห้องฝึก / Test Place) ----------
 let trOpenF=false,trKey='',trN=1;
-const TR_OPTS=[['datk','🎯 หุ่นซ้อมยิงเวทใส่เรา'],['mai','👹 มอนสเตอร์ขยับ + โจมตี'],['nocd','⏱️ ไม่มีคูลดาวน์ (Q/E/R/F)'],['ult','🌟 อัลติเมทเต็มตลอด'],['god','🛡️ อมตะ (เลือดไม่ลด)']];
+const TR_OPTS=[['datk','🎯 หุ่นซ้อมยิงเวทใส่เรา'],['mai','👹 มอนสเตอร์ขยับ + โจมตี'],['nocd','⏱️ ไม่มีคูลดาวน์ (Q/E/R/F)'],...(NO_ULT?[]:[['ult','🌟 อัลติเมทเต็มตลอด']]),['god','🛡️ อมตะ (เลือดไม่ลด)']];
 function trToggle(on){
   const want=on===undefined?!trOpenF:!!on;if(want===trOpenF)return;
   trOpenF=want;$('#trPanel').classList.toggle('hidden',!want);if(want&&bpOpen)bpShow(false);
@@ -68,7 +68,7 @@ function bpSync(v){
       <div class="trg">${PATHS.map((P,i)=>P.off?'':`<button class="${sh.p===i?'on':''}" data-shp="${i}" style="color:${P.col}">${P.ic} ${P.n}</button>`).join('')}</div>
       <div class="trs">คาถาทั้งหมดของสาย (ค้าง = กดค้าง 2 วิ)</div>
       ${all.map(s=>`<div class="trn"><button class="pri" data-shc="${s.id}" style="flex:3">${s.ic||''} ${s.n||s.id}</button><button data-shd="${s.id}">ค้าง</button></div>`).join('')}
-      ${ult?`<button class="trw" data-sh="ult">🌟 อัลติ · ${ult.ic||''} ${ult.n||ult.id}</button>`:''}
+      ${ult&&!NO_ULT?`<button class="trw" data-sh="ult">🌟 อัลติ · ${ult.ic||''} ${ult.n||ult.id}</button>`:''}
       <div class="trs">ปุ่มทั่วไป</div>
       <div class="trn"><button data-shf="c">🖱️ คลิก</button><button data-shf="h">คลิกค้าง</button><button data-shf="p">รัว</button><button data-sh="sh">🛡️ โล่</button></div>
       <div class="trn"><button data-sh="sp">💨 Dash</button><button data-sh="jp">⤴ กระโดด</button><button data-sh="up">⬆ บินขึ้น</button><button data-sh="dn">⬇ ลง</button></div>
@@ -161,7 +161,7 @@ function renderSettings(){
     ${H('ข้อมูลบนจอ')}${setTog('แผนที่ย่อ','mini')}${setTog('ชื่อผู้เล่นเหนือหัว','names')}${setTog('แอนิเมชัน HUD','hudanim')}
     ${H('ประสิทธิภาพ')}${setTog('แสดง FPS','fps')}${setTog('กราฟ FPS','fpsg')}${setTog('ข้อมูลประสิทธิภาพ (F3)','stats')}`;
   if(setTab===4){const grp=a=>['up','down','left','right','dash','jump','broom','down2'].includes(a)?'เคลื่อนที่':['q','e','r','f','ult','mode'].includes(a)?'สกิล':'อื่น ๆ';
-    const G2={};for(const [a,n] of KEYACT)(G2[grp(a)]||(G2[grp(a)]=[])).push([a,n]);
+    const G2={};for(const [a,n] of KEYACT)if(!(NO_ULT&&a==='ult'))(G2[grp(a)]||(G2[grp(a)]=[])).push([a,n]);
     b=`<p class="crnote" style="margin:4px 0 10px">คลิกปุ่มแล้วกดปุ่มบนคีย์บอร์ดที่ต้องการ (Esc = ยกเลิก)</p>`+['เคลื่อนที่','สกิล','อื่น ๆ'].filter(k=>G2[k]).map(k=>H(k)+`<div class="kbind">${G2[k].map(([a,n])=>`<label class="srow kb"><span>${n}</span><button type="button" class="kbtn ${_rebind===a?'wait':''}" data-bind="${a}">${_rebind===a?'กดปุ่ม...':keyName(KEYS[a])}</button></label>`).join('')}</div>`).join('')
       +`<p class="crnote" style="margin-top:10px">คลิกซ้าย = ยิง • คลิกขวา = โล่ • N = เพลงถัดไป • Esc = เมนูหยุดพัก</p>`;}
   $('#settings').classList.add('m2');

@@ -29,7 +29,7 @@ function modeInit(){
     const R0=Math.hypot(MW,MH)*0.6;
     G.zone={cx:MW/2+rnd(-0.12,0.12)*MW,cy:MH/2+rnd(-0.12,0.12)*MH,r:R0,r0:R0,rEnd:170,t:0,grace:25,T:200};
     G.items=[];
-    const kinds=['fire','stun','push','pull','fire','stun','hp','hp','sh','ult'];
+    const kinds=['fire','stun','push','pull','fire','stun','hp','hp','sh',NO_ULT?'hp':'ult'];
     for(let i=0;i<48;i++){const o={x:rnd(90,MW-90),y:rnd(90,MH-90)};collideWorld(o,34);G.items.push({id:i+1,x:o.x,y:o.y,k:kinds[i%kinds.length]});}
     ps.forEach((p,i)=>{const a=i/ps.length*Math.PI*2+rnd(0,0.5);resetBody(p,clamp(MW/2+Math.cos(a)*MW*0.38,100,MW-100),clamp(MH/2+Math.sin(a)*MH*0.38,100,MH-100));collideWorld(p,PR);p.unl={};});
   }else if(m==='imp'){

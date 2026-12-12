@@ -14,6 +14,7 @@ Rules for every Claude session in this repo. Kept short on purpose: details live
 7. **Protocol:** bump `PREFIX` (`wizduel-th-vN-`, in `js/10-net.js`) whenever the snapshot/network protocol changes.
 8. **Git:** commit with the repo-local noreply identity (check `git config --local user.email` first — the global one is a work email). Pushing to `main` deploys GitHub Pages.
 9. **The user doesn't code:** do the work for them.
+10. **No ults:** every class has no ultimate (user 2026-12-12). Ult code stays hidden (`NO_ULT=true`, js/12-buildings.js). Never design, test, report or mention ults unless the user brings them back.
 
 ## Architecture in one line
 
