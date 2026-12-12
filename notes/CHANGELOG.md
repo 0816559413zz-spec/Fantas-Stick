@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-12 — (test branch) Ultimates are gone from every class: no X button, gauge, HUD diamond, menu slot, tutorial row or training toggle.
 - 2026-12-12 — (test branch) New Capture mode: hold one point to 100%, best of 3 rounds, on Crystal Quarry, Crown Hall and Clockwork Spire. Cleaner minimal UI across the game: damage total under the crosshair, slim kill feed, new waiting room with bot slots and ready, back-to-room button for everyone after a match, map intro screen, punchier victory/defeat, sorted settings, livelier buttons. Bots now go for health packs.
 - 2026-12-12 — Clockwork Spire has more to it: scaffold perches to jump onto the point, gear wheels as cover, extra health packs, and much more detail on the walls, ceiling and floor.
 - 2026-12-11 — New indoor map Clockwork Spire: the point is a raised platform in a clock hall, reached by stairs, jump pads or by dropping from a balcony, and you can be pushed off it.
