@@ -1,9 +1,10 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
-- 2026-12-12 — (test branch) Castle Siege is gone from the mode cards.
-- 2026-12-12 — (test branch) New waiting room: players stand on the stage as the team list, name plates under them, click a ghost slot to add a bot, and hover the bottom bar for room settings.
-- 2026-12-12 — (test branch) Ultimates are gone from every class: no X button, gauge, HUD diamond, menu slot, tutorial row or training toggle.
-- 2026-12-12 — (test branch) New Capture mode: hold one point to 100%, best of 3 rounds, on Crystal Quarry, Crown Hall and Clockwork Spire. Cleaner minimal UI across the game: damage total under the crosshair, slim kill feed, new waiting room with bot slots and ready, back-to-room button for everyone after a match, map intro screen, punchier victory/defeat, sorted settings, livelier buttons. Bots now go for health packs.
+- 2026-12-12 — Online fixes after a two-player test: a new player's spell book or character screen no longer stays over the match when the host starts, friends who join now see jump pads, health packs, gates and wind on the map, and joining from an invite link no longer drops you once at match start.
+- 2026-12-12 — Castle Siege is gone from the mode cards.
+- 2026-12-12 — New waiting room: players stand on the stage as the team list, name plates under them, click a ghost slot to add a bot, and hover the bottom bar for room settings.
+- 2026-12-12 — Ultimates are gone from every class: no X button, gauge, HUD diamond, menu slot, tutorial row or training toggle.
+- 2026-12-12 — New Capture mode: hold one point to 100%, best of 3 rounds, on Crystal Quarry, Crown Hall and Clockwork Spire. Cleaner minimal UI across the game: damage total under the crosshair, slim kill feed, new waiting room with bot slots and ready, back-to-room button for everyone after a match, map intro screen, punchier victory/defeat, sorted settings, livelier buttons. Bots now go for health packs.
 - 2026-12-12 — Clockwork Spire has more to it: scaffold perches to jump onto the point, gear wheels as cover, extra health packs, and much more detail on the walls, ceiling and floor.
 - 2026-12-11 — New indoor map Clockwork Spire: the point is a raised platform in a clock hall, reached by stairs, jump pads or by dropping from a balcony, and you can be pushed off it.
 - 2026-12-11 — New indoor map Crown Hall: a fully roofed palace with the point in the throne hall under a skylight, galleries, a long flank corridor and a chapel side route.
@@ -26,25 +27,25 @@
 - 2026-12-10 — Pyro fist form: Kindle becomes Fire Whirl. You turn into a whirl of fire for 1.5 s, can't be hurt, and blink from enemy to enemy within 8 m for 5 hits of 10 (cooldown 12 s).
 - 2026-12-10 — Pyro: Ring of Embers is back as skill 4 (drop a fire ring on enemies; walking through its wall sets them alight and slows them), replacing Searing Lance. Flame Fist punches now step forward with a rhythm: an uppercut, a punch coming down, then a full spin into the ground punch.
 - 2026-12-10 — Pyro Flame Fist is stronger: punches do 12 / 12 and the ground punch 25 and slows enemies for a second, you move 20% faster in fist form, and the dash punch is ready every 5 s.
-- 2026-12-10 (test branch) — HUD: Pyro fireball with a longer tail and more sparks.
-- 2026-12-10 (test branch) — HUD: Pyro panel uses fireball version A.
-- 2026-12-10 (test branch) — HUD: even more space in the bottom HUD.
-- 2026-12-10 (test branch) — HUD: more space between the bottom HUD pieces and the screen edge.
-- 2026-12-10 (test branch) — HUD: Pyro panel uses fireball version B.
-- 2026-12-10 (test branch) — HUD: 3 fireball versions to choose from, water drops with water texture and longer tails.
-- 2026-12-10 (test branch) — HUD: thicker flame tail with fire tongues, crisp water drops.
-- 2026-12-10 (test branch) — HUD: new Pyro fireball picture from the user reference, faster-looking water drops.
-- 2026-12-10 (test branch) — HUD: smoother Pyro comet tail, shorter water drop tails.
-- 2026-12-10 (test branch) — HUD: spell BA pictures are grey and white like the weapon pictures.
-- 2026-12-10 (test branch) — HUD: Water buffed beam is a clean straight thin line.
-- 2026-12-10 (test branch) — HUD: Water buffed beam is the same thickness all along.
-- 2026-12-10 (test branch) — HUD: Storm BA picture has 1 big + 2 small trailing bolts and little bolts shocking the orb.
-- 2026-12-10 (test branch) — HUD: Storm BA picture is flat 2D, one big bolt with pointed ends.
-- 2026-12-10 (test branch) — HUD: water drops spaced wider, Storm bolts run longer before each bend.
-- 2026-12-10 (test branch) — HUD: BA panel round 2 (Pyro toon comet, bigger harsher Storm bolts, Water drop layout, thinner Moonwater beam).
-- 2026-12-10 (test branch) — HUD: new BA weapon pictures (real weapon models in grey; Pyro/Storm/Water/Radiance animated with real VFX).
-- 2026-12-10 (test branch) — Earth Boulder Shove: much harder throw — big twist-away wind-up with a short tense hold, then a very fast full-body push with a step forward and a stronger launch kick. Still being tuned (the body leans too far forward after the throw).
-- 2026-12-10 (test branch) — Nature Timber Lance no longer stutters (leaf particles drawn in batches, shaders prepared before the first cast).
+- 2026-12-10 — HUD: Pyro fireball with a longer tail and more sparks.
+- 2026-12-10 — HUD: Pyro panel uses fireball version A.
+- 2026-12-10 — HUD: even more space in the bottom HUD.
+- 2026-12-10 — HUD: more space between the bottom HUD pieces and the screen edge.
+- 2026-12-10 — HUD: Pyro panel uses fireball version B.
+- 2026-12-10 — HUD: 3 fireball versions to choose from, water drops with water texture and longer tails.
+- 2026-12-10 — HUD: thicker flame tail with fire tongues, crisp water drops.
+- 2026-12-10 — HUD: new Pyro fireball picture from the user reference, faster-looking water drops.
+- 2026-12-10 — HUD: smoother Pyro comet tail, shorter water drop tails.
+- 2026-12-10 — HUD: spell BA pictures are grey and white like the weapon pictures.
+- 2026-12-10 — HUD: Water buffed beam is a clean straight thin line.
+- 2026-12-10 — HUD: Water buffed beam is the same thickness all along.
+- 2026-12-10 — HUD: Storm BA picture has 1 big + 2 small trailing bolts and little bolts shocking the orb.
+- 2026-12-10 — HUD: Storm BA picture is flat 2D, one big bolt with pointed ends.
+- 2026-12-10 — HUD: water drops spaced wider, Storm bolts run longer before each bend.
+- 2026-12-10 — HUD: BA panel round 2 (Pyro toon comet, bigger harsher Storm bolts, Water drop layout, thinner Moonwater beam).
+- 2026-12-10 — HUD: new BA weapon pictures (real weapon models in grey; Pyro/Storm/Water/Radiance animated with real VFX).
+- 2026-12-10 — Earth Boulder Shove: much harder throw — big twist-away wind-up with a short tense hold, then a very fast full-body push with a step forward and a stronger launch kick. Still being tuned (the body leans too far forward after the throw).
+- 2026-12-10 — Nature Timber Lance no longer stutters (leaf particles drawn in batches, shaders prepared before the first cast).
 - 2026-12-10 — Three new team maps: Sunken Ring (round arena with a pit and an underground trench), Twin Bridges (canyon split by a gorge you can walk under two bridges), Hex Keep (hexagon with a two-floor keep and a cellar). Nature's charged shot now has 3 stages (every release does something), flies faster and straighter, and landing normal arrows makes your next charge start part-way.
 - 2026-12-10 — New HUD (the minimal one is now the only HUD): team bar at the top with every player's class mark (dead = grey with respawn seconds) and the score + timer in the middle; a still portrait at the bottom left; your basic attack shown as a weapon picture at the bottom right (Frost sword, Storm orb with lightning, and so on); a small tag above a skill when pressing it again does something; ult gauge in the bottom centre.
 - 2026-12-10 — Opponents now have a thick red rim around their whole body (other team in team modes, everyone else in free-for-all), so you can tell friend from foe at a glance.
@@ -56,83 +57,83 @@
 - 2026-12-09 — Fixed again: a character's head could slowly turn round to face the camera (seen on Pyro); the head turn no longer builds up frame after frame.
 - 2026-12-09 — Pyro: Searing Lance now throws 3 spears in a small fan; if all 3 hit an enemy, its cooldown drops by 4 s. Flame Fist's 3rd punch (ground punch) now covers a 5 m circle.
 - 2026-12-09 — Pyro Flame Fist: punches now reach as far as Frost's normal sword swing (6 m), and Kindle in fist form punches out big fireballs the same size as the normal-form Kindle ball. No broom in Team PvP anymore, even with the dev broom setting on. Skill 4 dash punch now rushes 10 m and its fire fan spreads wide and far like Frost's Glacier Wall.
-- 2026-12-10 (test branch) — Storm: Aim Mode laser helps aim onto your parked orb; the orb marker on screen is now small and plain (thin corners, seconds and distance only).
-- 2026-12-10 (test branch) — Storm: Orb Shot no longer gets stuck when its cooldown is ready; from high ground the orb can be shot down to the floor below; Aim Mode is now hold to aim, release to fire; the orb you shot shows a light beam and a screen marker (arrow on the edge when off screen) with seconds left and distance.
-- 2026-12-10 (test branch) — Earth new kit: no right click, reload takes 4.5 s; Stone Barrage is now a 6 s basic-attack buff (ring refills at once, never runs out, spins faster, each click throws 3 rocks quickly); Terra Isle is back; new Boulder Shove (3 rocks fuse into a big rock pushed out with one hand, 20 damage and a push back); Rock Surf removed.
-- 2026-12-09 (test branch) — Storm: Lightning Shield is gone; Storm Aura cast with the orb held now spins the orb fast around you, hits 15 per pulse (was 10) and gives 35% damage reduction for the aura plus 1.5 s. Storm has 4 skills (Orb Shot, Overload, Storm Aura, Aim Mode), no ult.
-- 2026-12-10 (test branch) — Hall Arena 1.5× bigger (168×111 m) with less cover.
-- 2026-12-09 (test branch) — Hall Arena: two stones beside the circle are back (middle has a little cover).
-- 2026-12-09 (test branch) — Hall Arena: middle around the circle cleared, cover moved to the sides and corners.
-- 2026-12-09 (test branch) — Hall Arena: less cover (22 pieces down to 12).
-- 2026-12-09 (test branch) — Maps half the size again (Hall Arena 112×74 m, Frostfang 125×83 m); the Frostfang lake is no longer slippery.
-- 2026-12-09 (test branch) — Frostfang: ice cover now placed in clear groups along the lanes, the ridge feet and the ridge tops instead of scattered pieces.
-- 2026-12-09 (test branch) — Frostfang: dark rocks replaced by ice crystal clusters.
-- 2026-12-09 (test branch) — Maps: high ground higher (Hall Arena towers 14 m, platforms 9 m; Frostfang ridges 9 m); cover 3.5 m, climbable with a double jump.
-- 2026-12-09 (test branch) — Maps even bigger: Hall Arena 224×148 m, Frostfang 250×166 m, cover and props bigger to match.
-- 2026-12-09 (test branch) — Maps bigger for fast play: Hall Arena 168×111 m with 10 m towers, 6.5 m platforms and bigger/taller cover; Frostfang Pass 192×128 m with 6 m ridges, most box covers replaced by rocks.
-- 2026-12-10 (test branch) — Earth: Stone Mark and Rock Spikes are removed while new skills are designed (Earth should win with steady basic-attack damage, not bursts). The 4th skill slot is empty for now.
-- 2026-12-10 (test branch) — Earth Rock Spikes: 5 spikes in an arc in front of you; each click throws one (20 damage each, 100 in all); if you stop clicking, the rest fly on their own after 4 s. Hits show speed lines, dust and a flash instead of a freeze frame.
-- 2026-12-10 (test branch) — Earth: Rock Spikes hit with much more impact (shatter, ground spikes, hit-stop on a body hit).
-- 2026-12-10 (test branch) — Earth: Rock Spikes wider, and each spike turns toward the target a bit slower before flying.
-- 2026-12-10 (test branch) — Earth: Rock Spikes bigger, and each of the 3 throws has its own move.
-- 2026-12-10 (test branch) — Earth: Rock Spikes thinner and taller; each click throws one spike.
-- 2026-12-10 (test branch) — Earth: Rock Spikes have uneven blunt/slanted tops and different heights, and are thrown one at a time.
-- 2026-12-10 (test branch) — Earth: Rock Spikes thicker with no gaps; the throw is a one-hand push with a braced front leg.
-- 2026-12-10 (test branch) — Earth: Rock Spikes are now 4.5 m tall, about twice the player.
-- 2026-12-10 (test branch) — Earth: Rock Spikes are now 3 m stone spikes that work as a wall (block enemy shots, 80 HP each), with a crack racing out before they burst up and a new lighter rock look.
+- 2026-12-10 — Storm: Aim Mode laser helps aim onto your parked orb; the orb marker on screen is now small and plain (thin corners, seconds and distance only).
+- 2026-12-10 — Storm: Orb Shot no longer gets stuck when its cooldown is ready; from high ground the orb can be shot down to the floor below; Aim Mode is now hold to aim, release to fire; the orb you shot shows a light beam and a screen marker (arrow on the edge when off screen) with seconds left and distance.
+- 2026-12-10 — Earth new kit: no right click, reload takes 4.5 s; Stone Barrage is now a 6 s basic-attack buff (ring refills at once, never runs out, spins faster, each click throws 3 rocks quickly); Terra Isle is back; new Boulder Shove (3 rocks fuse into a big rock pushed out with one hand, 20 damage and a push back); Rock Surf removed.
+- 2026-12-09 — Storm: Lightning Shield is gone; Storm Aura cast with the orb held now spins the orb fast around you, hits 15 per pulse (was 10) and gives 35% damage reduction for the aura plus 1.5 s. Storm has 4 skills (Orb Shot, Overload, Storm Aura, Aim Mode), no ult.
+- 2026-12-10 — Hall Arena 1.5× bigger (168×111 m) with less cover.
+- 2026-12-09 — Hall Arena: two stones beside the circle are back (middle has a little cover).
+- 2026-12-09 — Hall Arena: middle around the circle cleared, cover moved to the sides and corners.
+- 2026-12-09 — Hall Arena: less cover (22 pieces down to 12).
+- 2026-12-09 — Maps half the size again (Hall Arena 112×74 m, Frostfang 125×83 m); the Frostfang lake is no longer slippery.
+- 2026-12-09 — Frostfang: ice cover now placed in clear groups along the lanes, the ridge feet and the ridge tops instead of scattered pieces.
+- 2026-12-09 — Frostfang: dark rocks replaced by ice crystal clusters.
+- 2026-12-09 — Maps: high ground higher (Hall Arena towers 14 m, platforms 9 m; Frostfang ridges 9 m); cover 3.5 m, climbable with a double jump.
+- 2026-12-09 — Maps even bigger: Hall Arena 224×148 m, Frostfang 250×166 m, cover and props bigger to match.
+- 2026-12-09 — Maps bigger for fast play: Hall Arena 168×111 m with 10 m towers, 6.5 m platforms and bigger/taller cover; Frostfang Pass 192×128 m with 6 m ridges, most box covers replaced by rocks.
+- 2026-12-10 — Earth: Stone Mark and Rock Spikes are removed while new skills are designed (Earth should win with steady basic-attack damage, not bursts). The 4th skill slot is empty for now.
+- 2026-12-10 — Earth Rock Spikes: 5 spikes in an arc in front of you; each click throws one (20 damage each, 100 in all); if you stop clicking, the rest fly on their own after 4 s. Hits show speed lines, dust and a flash instead of a freeze frame.
+- 2026-12-10 — Earth: Rock Spikes hit with much more impact (shatter, ground spikes, hit-stop on a body hit).
+- 2026-12-10 — Earth: Rock Spikes wider, and each spike turns toward the target a bit slower before flying.
+- 2026-12-10 — Earth: Rock Spikes bigger, and each of the 3 throws has its own move.
+- 2026-12-10 — Earth: Rock Spikes thinner and taller; each click throws one spike.
+- 2026-12-10 — Earth: Rock Spikes have uneven blunt/slanted tops and different heights, and are thrown one at a time.
+- 2026-12-10 — Earth: Rock Spikes thicker with no gaps; the throw is a one-hand push with a braced front leg.
+- 2026-12-10 — Earth: Rock Spikes are now 4.5 m tall, about twice the player.
+- 2026-12-10 — Earth: Rock Spikes are now 3 m stone spikes that work as a wall (block enemy shots, 80 HP each), with a crack racing out before they burst up and a new lighter rock look.
 - 2026-12-09 — Pyro fixes: the head no longer twists round to face backward (Kindle hover and other side-on poses). Flame Fist form now punches with bare fists (the wand is put away) and shows where your punch lands: a red fan on the floor marks punch reach, and a ring plus a gold arrow mark the enemy the next punch will hit.
 - 2026-12-09 — Pyro now has two forms. Normal form fights at mid range: fireball, Kindle, Searing Lance, and every hit sets the enemy alight for 3 s (no more stacks). Right click does nothing now, and Fire Dash's trail is only a look. Skill 2 is the new Flame Fist: a fire spirit rises behind you and merges into your body, then for 10 s you fight up close with burning fists (punch, punch, ground punch), take 25% less damage, Kindle punches out fireballs, and skill 4 becomes a dash punch with a fire fan behind the target. A kill with the dash punch brings Flame Fist back 5 s sooner. Ignition Snap and the fire fan are gone.
 - 2026-12-09 — Pyro is now a mid-range class. Left click shoots one fireball again (8 damage, fast, hold to keep firing). Right click sweeps your burning hand and opens a wide fan of fire (12 m, no charge-up, cooldown like Dash): 10 damage, sets enemies alight and makes their burn twice as strong for 3 s; all Pyro fire is back to the original orange fire look. Dragonfall is gone: the new Searing Lance forms a spear of fire over your shoulder and throws it, piercing everyone in a line (15 damage each, extra burn on enemies already burning).
-- 2026-12-10 (test branch) — Frost: swing gaps retuned (0.52 s, 0.58 s before the 3rd, 1.2 s pause after it).
-- 2026-12-10 (test branch) — Frost: guard refills slower (4 HP/s) and sword swings are a bit slower (0.61 s, 1.4 s after the 3rd).
-- 2026-12-10 (test branch) — Frost: sword guard now absorbs up to 150 damage.
+- 2026-12-10 — Frost: swing gaps retuned (0.52 s, 0.58 s before the 3rd, 1.2 s pause after it).
+- 2026-12-10 — Frost: guard refills slower (4 HP/s) and sword swings are a bit slower (0.61 s, 1.4 s after the 3rd).
+- 2026-12-10 — Frost: sword guard now absorbs up to 150 damage.
 - 2026-12-10 — Frost update live: new card icons, guard gauge with crystals, enhanced swing after guarding, stronger sword swings (v169).
-- 2026-12-10 (test branch) — Frost: guard-enhanced swing can come at most once every 6 s; crystals show the cooldown.
-- 2026-12-10 (test branch) — Frost: 1st and 2nd sword swings hit harder: quick wind-up, whip-through with body twist and step, short hold.
-- 2026-12-10 (test branch) — Frost: guard gauge phases split apart with crystals in the gaps; the lift from the 2nd to the 3rd swing is smooth.
-- 2026-12-10 (test branch) — Frost: guard gauge split by slanted gaps with ice crystals that go grey once used; the 3rd swing lifts the sword up smoothly instead of jumping.
-- 2026-12-10 (test branch) — Frost: the normal 3rd swing holds its charge a bit longer so you can see it.
-- 2026-12-10 (test branch) — Frost guard gauge: phases shown by black lines cutting the bar.
-- 2026-12-10 (test branch) — Frost guard gauge: slim curved bar right of the crosshair, with 3 small diamonds for the phases.
-- 2026-12-10 (test branch) — Frost guard gauge moved above the crosshair, thinner, black phase dividers.
-- 2026-12-10 (test branch) — Frost guard gauge: longer white arc, clearer phase marks.
-- 2026-12-10 (test branch) — Frost guard gauge: a thin curved line under the crosshair.
-- 2026-12-10 (test branch) — Frost: correct skill card icons; a 3-part guard gauge under the crosshair that only drops when you are hit; each emptied part charges the next swing (sparks pour into the sword), which then chops at once; normal 3rd swing charges a little longer.
+- 2026-12-10 — Frost: guard-enhanced swing can come at most once every 6 s; crystals show the cooldown.
+- 2026-12-10 — Frost: 1st and 2nd sword swings hit harder: quick wind-up, whip-through with body twist and step, short hold.
+- 2026-12-10 — Frost: guard gauge phases split apart with crystals in the gaps; the lift from the 2nd to the 3rd swing is smooth.
+- 2026-12-10 — Frost: guard gauge split by slanted gaps with ice crystals that go grey once used; the 3rd swing lifts the sword up smoothly instead of jumping.
+- 2026-12-10 — Frost: the normal 3rd swing holds its charge a bit longer so you can see it.
+- 2026-12-10 — Frost guard gauge: phases shown by black lines cutting the bar.
+- 2026-12-10 — Frost guard gauge: slim curved bar right of the crosshair, with 3 small diamonds for the phases.
+- 2026-12-10 — Frost guard gauge moved above the crosshair, thinner, black phase dividers.
+- 2026-12-10 — Frost guard gauge: longer white arc, clearer phase marks.
+- 2026-12-10 — Frost guard gauge: a thin curved line under the crosshair.
+- 2026-12-10 — Frost: correct skill card icons; a 3-part guard gauge under the crosshair that only drops when you are hit; each emptied part charges the next swing (sparks pour into the sword), which then chops at once; normal 3rd swing charges a little longer.
 - 2026-12-10 — Frost plunge (jump + attack: dive and plant the sword, ice floor, 30 middle / 15 outer) is live.
-- 2026-12-10 (test branch) — Frost plunge: the ice floor is one smooth sheet, deep blue in the middle fading to pale ice at the edge.
-- 2026-12-10 (test branch) — Frost plunge: the darker middle of the ice floor now fades softly into the outer ring.
-- 2026-12-10 (test branch) — Frost plunge: 30 damage in the middle, 15 at the outer ring; the ice floor shows the two rings and the edge has clumps of spikes.
-- 2026-12-10 (test branch) — Frost plunge: the floor uses the Permafrost ice look again, taller edge spikes, and the sword hitting the floor hits much harder.
-- 2026-12-10 (test branch) — Frost plunge: smaller area (130) shown as a solid sheet of ice with a clear edge and big ice spikes around it, and a much heavier landing.
-- 2026-12-10 (test branch) — Frost plunge: the sword sinks deeper, the point cuts through the air with streaks and sparks on the way down, and the floor turns to ice (a few spikes at the edge) instead of cracking, gone quickly.
-- 2026-12-10 (test branch) — Frost plunge: attack from high up to hang for a moment, dive point-first and plant the sword (30 damage, wide area) with frost spikes around it.
+- 2026-12-10 — Frost plunge: the ice floor is one smooth sheet, deep blue in the middle fading to pale ice at the edge.
+- 2026-12-10 — Frost plunge: the darker middle of the ice floor now fades softly into the outer ring.
+- 2026-12-10 — Frost plunge: 30 damage in the middle, 15 at the outer ring; the ice floor shows the two rings and the edge has clumps of spikes.
+- 2026-12-10 — Frost plunge: the floor uses the Permafrost ice look again, taller edge spikes, and the sword hitting the floor hits much harder.
+- 2026-12-10 — Frost plunge: smaller area (130) shown as a solid sheet of ice with a clear edge and big ice spikes around it, and a much heavier landing.
+- 2026-12-10 — Frost plunge: the sword sinks deeper, the point cuts through the air with streaks and sparks on the way down, and the floor turns to ice (a few spikes at the edge) instead of cracking, gone quickly.
+- 2026-12-10 — Frost plunge: attack from high up to hang for a moment, dive point-first and plant the sword (30 damage, wide area) with frost spikes around it.
 - 2026-12-09 — Frost update is live: basic attacks 10/10/20, waves 10/10/30; Frost Lunge throws farther, pauses before the pull, slides on after, pauses, then spins (body once, sword twice, to the right).
-- 2026-12-09 (test branch) — Frost Lunge: a short pause after catching the sword before the spin.
-- 2026-12-09 (test branch) — Frost Lunge spin is a quarter second slower.
-- 2026-12-09 (test branch) — Frost Lunge spin: your body turns once to the right while the sword whirls twice around you.
-- 2026-12-09 (test branch) — Frost: basic attacks 10/10/20, waves 10/10/30. Frost Lunge throws farther, pauses a moment before pulling you in, you slide on a bit after arriving, and the spin is easier to see.
+- 2026-12-09 — Frost Lunge: a short pause after catching the sword before the spin.
+- 2026-12-09 — Frost Lunge spin is a quarter second slower.
+- 2026-12-09 — Frost Lunge spin: your body turns once to the right while the sword whirls twice around you.
+- 2026-12-09 — Frost: basic attacks 10/10/20, waves 10/10/30. Frost Lunge throws farther, pauses a moment before pulling you in, you slide on a bit after arriving, and the spin is easier to see.
 - 2026-12-09 — Frost beat 3 is live: charge with sparks rushing into the sword, a very fast deep chop with the body following, slash smear with wind streaks, camera jolt, hit-stop and a small push back.
-- 2026-12-09 (test branch) — Frost beat 3 charge: many more, bigger, faster sparks rushing into the sword.
-- 2026-12-09 (test branch) — Frost beat 3 charge: sparks now shoot into the sword instead of a shrinking ring.
-- 2026-12-09 (test branch) — Frost beat 3: the body now drops with the sword instantly (the chop takes about 2 frames).
-- 2026-12-09 (test branch) — Frost beat 3: much snappier chop with the wand hand stretched forward and the left side leading, a short low hold, then a return that starts slow and speeds up; the slash leaves wind streaks past the tip.
-- 2026-12-09 (test branch) — Frost beat 3: the chop goes almost to the floor; the shock ring is replaced by a thick slash smear, a camera jolt down and bursts of air lines with snow dust.
-- 2026-12-09 (test branch) — Frost beat 3: you raise the sword and charge it first (glow, shrinking ring, ting when full), then chop down very fast and deep with the blade tipping up near the floor; the release sends a shock ring forward with a big flash and frost spray.
-- 2026-12-09 (test branch) — Frost beat 3 hits harder: the sword glows as you raise it, the chop flashes at the blade, and a hit freezes the screen for a moment, shakes it and pushes the enemy back about 1 m.
+- 2026-12-09 — Frost beat 3 charge: many more, bigger, faster sparks rushing into the sword.
+- 2026-12-09 — Frost beat 3 charge: sparks now shoot into the sword instead of a shrinking ring.
+- 2026-12-09 — Frost beat 3: the body now drops with the sword instantly (the chop takes about 2 frames).
+- 2026-12-09 — Frost beat 3: much snappier chop with the wand hand stretched forward and the left side leading, a short low hold, then a return that starts slow and speeds up; the slash leaves wind streaks past the tip.
+- 2026-12-09 — Frost beat 3: the chop goes almost to the floor; the shock ring is replaced by a thick slash smear, a camera jolt down and bursts of air lines with snow dust.
+- 2026-12-09 — Frost beat 3: you raise the sword and charge it first (glow, shrinking ring, ting when full), then chop down very fast and deep with the blade tipping up near the floor; the release sends a shock ring forward with a big flash and frost spray.
+- 2026-12-09 — Frost beat 3 hits harder: the sword glows as you raise it, the chop flashes at the blade, and a hit freezes the screen for a moment, shakes it and pushes the enemy back about 1 m.
 - 2026-12-09 — Live: the new Frost kit, Storm Aim Mode left-click laser, a smaller Hall Arena and the new snowy map Frostfang Pass (avalanches, hot springs, slippery ice, wind gusts). The castle map Iron Keep is not playable yet.
-- 2026-12-09 (test branch) — Maps round 2: Frostfang Pass and Iron Keep are bigger with more cover. Frostfang has avalanche lanes (a wall of snow sweeps through every 20 s, with a warning first) and hot springs that heal you. Iron Keep has grey stone floors, balconies above the Great Hall with boosters, spike traps, fire vents, a healing font in the chapel and secret bookcase doors.
-- 2026-12-09 (test branch) — Maps: Hall Arena is 20% smaller for faster fights. Two new maps: Frostfang Pass (snowy mountain pass with a slippery frozen lake, gusts of wind that shove you across the ice, breakable ice walls and two ridges) and Iron Keep (inside a castle: separate rooms around a Great Hall whose four iron gates open and shut in turns every 7 seconds).
-- 2026-12-09 (test branch) — Frost round 9: Frost Lunge's thrown sword hits the first enemy for 20 and sticks there, then you spin twice for 15 + 15; after it (or after blocking a third of your guard) the sword glows and your next swing is the big 3rd hit right away. The 3rd hit's downward slash is smooth now, reaches almost to the ground and has its sound back.
-- 2026-12-09 (test branch) — Frost round 8: Frost has 4 skills (Cryo Shell removed). The 3rd sword hit and the big Frostforge wave heal you 20 for each enemy they hit. The 3rd hit no longer smashes the floor, it is only a downward slash.
-- 2026-12-09 (test branch) — Frost round 7: Glacier Wall is 12 m tall, farther from you, rises faster with a quicker impact. Frostforge's 3rd hit has a new chop (wind-up, hard chop, short freeze, bounce) and its wave leaves the sword mid-swing: a tall dark-teal upright blade (1.65x your height) with a soft aura, snowflakes left along the way, and it sinks into the floor leaving a mark if it hits the ground. The 1st and 2nd waves now fly at sword height and are a bit thicker.
+- 2026-12-09 — Maps round 2: Frostfang Pass and Iron Keep are bigger with more cover. Frostfang has avalanche lanes (a wall of snow sweeps through every 20 s, with a warning first) and hot springs that heal you. Iron Keep has grey stone floors, balconies above the Great Hall with boosters, spike traps, fire vents, a healing font in the chapel and secret bookcase doors.
+- 2026-12-09 — Maps: Hall Arena is 20% smaller for faster fights. Two new maps: Frostfang Pass (snowy mountain pass with a slippery frozen lake, gusts of wind that shove you across the ice, breakable ice walls and two ridges) and Iron Keep (inside a castle: separate rooms around a Great Hall whose four iron gates open and shut in turns every 7 seconds).
+- 2026-12-09 — Frost round 9: Frost Lunge's thrown sword hits the first enemy for 20 and sticks there, then you spin twice for 15 + 15; after it (or after blocking a third of your guard) the sword glows and your next swing is the big 3rd hit right away. The 3rd hit's downward slash is smooth now, reaches almost to the ground and has its sound back.
+- 2026-12-09 — Frost round 8: Frost has 4 skills (Cryo Shell removed). The 3rd sword hit and the big Frostforge wave heal you 20 for each enemy they hit. The 3rd hit no longer smashes the floor, it is only a downward slash.
+- 2026-12-09 — Frost round 7: Glacier Wall is 12 m tall, farther from you, rises faster with a quicker impact. Frostforge's 3rd hit has a new chop (wind-up, hard chop, short freeze, bounce) and its wave leaves the sword mid-swing: a tall dark-teal upright blade (1.65x your height) with a soft aura, snowflakes left along the way, and it sinks into the floor leaving a mark if it hits the ground. The 1st and 2nd waves now fly at sword height and are a bit thicker.
 - 2026-12-08 (test branch, work in progress) — Big Frostforge wave: now an upright crescent facing you, with sparks that stay along its path and fade. Still being tuned.
-- 2026-12-08 (test branch) — Frost round 5: the big Frostforge wave is upright again but shorter, so you see the whole wave above the floor, with a stronger aura and sparks along its edge and tail. Glacier Wall is taller (up to 8 m) and its impact frame is quicker.
-- 2026-12-08 (test branch) — Frost round 4: the big Frostforge wave lies almost flat so you see the whole curve, also when you aim up. Glacier Wall is farther from you (side 140, front 200) and thick with no gaps.
-- 2026-12-08 (test branch) — Frost round 3: Glacier Wall is smaller (up to 6 m) and curves round you from your right side, with a big slash, an impact frame and a flash racing to the far end; new hand-drawn-style ice. Frost Lunge throws farther (~20 m), moves slower and spins twice with a longer glowing blade. Normal Frostforge waves are slower; the big wave is curvier, shorter and teal with an aura. The Sword Guard charge effect now shows.
-- 2026-12-08 (test branch) — Frost round 2: the big Frostforge wave is much bigger and glows; Frost Lunge spins once with a slash trail at the sword tip; Glacier Wall is now a huge curved wall of ice spikes that starts beside you on the right, wraps round the front and gets taller toward the middle (up to ~10 m).
-- 2026-12-08 (test branch) — Frost rework: stronger sword combo; Frostforge's 3rd wave is a big slowing wave; blocking with the sword charges a big wave; Frost Lunge throws the sword and pulls you to it with a spin slash; new Glacier Wall (curved ice-spike wall that pushes enemies) replaces Glacier Rend.
-- 2026-12-08 (test branch) — Storm Aim Mode: left click now fires the laser (was right click).
-- 2026-12-08 (test branch) — Frost Lunge is shorter (~16 m). Permafrost is faster, stops when you press it again, pulls the camera back, and its ice path blocks enemy shots from below. Frostforge waves fly where you aim, also up and down.
+- 2026-12-08 — Frost round 5: the big Frostforge wave is upright again but shorter, so you see the whole wave above the floor, with a stronger aura and sparks along its edge and tail. Glacier Wall is taller (up to 8 m) and its impact frame is quicker.
+- 2026-12-08 — Frost round 4: the big Frostforge wave lies almost flat so you see the whole curve, also when you aim up. Glacier Wall is farther from you (side 140, front 200) and thick with no gaps.
+- 2026-12-08 — Frost round 3: Glacier Wall is smaller (up to 6 m) and curves round you from your right side, with a big slash, an impact frame and a flash racing to the far end; new hand-drawn-style ice. Frost Lunge throws farther (~20 m), moves slower and spins twice with a longer glowing blade. Normal Frostforge waves are slower; the big wave is curvier, shorter and teal with an aura. The Sword Guard charge effect now shows.
+- 2026-12-08 — Frost round 2: the big Frostforge wave is much bigger and glows; Frost Lunge spins once with a slash trail at the sword tip; Glacier Wall is now a huge curved wall of ice spikes that starts beside you on the right, wraps round the front and gets taller toward the middle (up to ~10 m).
+- 2026-12-08 — Frost rework: stronger sword combo; Frostforge's 3rd wave is a big slowing wave; blocking with the sword charges a big wave; Frost Lunge throws the sword and pulls you to it with a spin slash; new Glacier Wall (curved ice-spike wall that pushes enemies) replaces Glacier Rend.
+- 2026-12-08 — Storm Aim Mode: left click now fires the laser (was right click).
+- 2026-12-08 — Frost Lunge is shorter (~16 m). Permafrost is faster, stops when you press it again, pulls the camera back, and its ice path blocks enemy shots from below. Frostforge waves fly where you aim, also up and down.
 - 2026-12-08 — Pyro: left click fires 3 red fire shots in a small fan (4 damage each, 3 hits = +1 Burning, ~15 m); right click sweeps a short red fire wave in front (~6 m, 10 damage +1 Burning, enemies hit burn twice as fast for 3 s, 5 s cooldown, shown on the HUD). The meteor is gone. New red brush-stroke fire effects.
 - 2026-12-08 — Pyro meteor looks like anime fire: a flat-colour fireball with flame bands swirling round it over your head; while charging, fire lines, small flames and flame bands get pulled into it and it grows.
 - 2026-12-08 — Pyro: basic fire shots bend a little toward where an enemy you aim close to was standing (in range and in sight only): standing still gets hit, walking away dodges it. Meteor flies faster in a straight line (no homing) and adds 1 Burning instead of 2.
@@ -147,7 +148,7 @@
 - 2026-12-08 (test branch, round 6) — Fire Dash trails are cleaner with visible hand lines. Permafrost no longer twists sideways when tilting, and the ice strip ends in a square block.
 - 2026-12-08 (test branch, round 5) — Fire Dash hands burn brighter without wing-like trails. Permafrost starts straight in the slide, tilts with the camera up and down, and lays a light-blue angular strip just ahead of you. Frostforge buff is subtle again, with no ice spikes on the floor, and its waves are smaller and thinner. Frost Lunge is 25% slower and ends with one clean slash.
 - 2026-12-08 (test branch, round 4) — Fire Dash hands get glowing lines. Permafrost lays one smooth, thick rectangular ice strip that follows turns and slopes. Frostforge waves fly 40 m and look bolder, and the buffed sword turns into a big ice blade. Frost Lunge ends with a clear blue slash.
-- 2026-12-08 (test branch) — Fire Dash leaves fire tails from both hands and feet. Permafrost keeps the slide pose with a lean and lays a thick, angular ice path. Frostforge waves follow the sword swing, the buffed sword grows ice crystals, and the 3rd swing no longer smashes the floor. Frost Lunge goes further with a visible sword line and end slash.
+- 2026-12-08 — Fire Dash leaves fire tails from both hands and feet. Permafrost keeps the slide pose with a lean and lays a thick, angular ice path. Frostforge waves follow the sword swing, the buffed sword grows ice crystals, and the 3rd swing no longer smashes the floor. Frost Lunge goes further with a visible sword line and end slash.
 - 2026-12-08 — Storm Aura runs with the Leafveil pose. Rock Ride has no gauge: it rides for 3 s, then an 8 s cooldown, in a leaning slide stance.
 - 2026-12-08 — Double jump goes much higher and gives a quick speed burst toward the direction you hold.
 - 2026-12-08 — Everyone: walk 30% faster, smoother Dash, and a double jump with a backflip and an air wave. Pyro: Fire Dash (hover dash with a gauge) replaces Ring of Embers. Frost: Frost Lunge (long sword lunge, 30 damage) replaces Frostbite Aura; Permafrost now flies along the camera for 3 s and leaves ice you can stand on; Frostforge powers up your own sword: faster swings that send slash waves. Storm Aura: ninja run, 80% faster, no attacks. Nature Leafveil: green ninja run, 80% faster, immune, marks enemies you run through. Earth: Rock Ride (ride a wave of rock spikes) replaces Rampart; Rock Spikes (3 spikes that turn and fire at the cursor) replace Mud Swamp; rocks fly faster with shorter range, right click throws 3 rocks one by one, Stone Barrage is more accurate and hits harder.

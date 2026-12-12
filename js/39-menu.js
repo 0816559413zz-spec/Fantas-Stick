@@ -240,7 +240,7 @@ function openCreator(first,step){
   $('#creator').classList.remove('hidden');crGo(step||1);
 }
 function closeCreator(save){
-  if(save){crSaveName();lookClampLocks(myLook);store('wd_look',lookStr(myLook));if(crKitOnly)store('wd_kit2',myKit);if(JOINQ){const c=JOINQ;JOINQ='';setTimeout(()=>joinGame(c),300);}}
+  if(save){crSaveName();lookClampLocks(myLook);store('wd_look',lookStr(myLook));if(crKitOnly)store('wd_kit2',myKit);if(JOINQ){const c=JOINQ;JOINQ='';if(!NET.online)setTimeout(()=>joinGame(c),300);}}   // already in a room = drop the invite
   else{myLook=parseLook(crSaved);myKit=crKitSaved;}
   crOpen=false;crtDrop();STAGE.rotY=STAGE.rotV=0;document.body.classList.remove('crRot');renderMyHouse();$('#creator').classList.add('hidden');
   if(screen==='menu'){document.querySelector('.mprof').classList.remove('hidden');document.querySelector('.mleft').classList.remove('hidden');}

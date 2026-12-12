@@ -18,7 +18,8 @@
 //  Snapshot `HC` = one char per cube, 1 = ready (view js/72-arena-view.js).
 // =====================================================================
 const ARS={vd:{below:6,dmg:0.15,peak:3.5},pad:{r:PR+16,cd:0.6,zTol:0.6},hpc:{r:PR+18,zTol:1.8,small:[0.25,20],big:[0.6,45]},G:22};
-function arsMap(){return MAPS[G.map]||null;}
+function arsMapId(){return (G&&G.map)||builtMap||'';}   // guests have no G: use the built map
+function arsMap(){return MAPS[arsMapId()]||null;}
 const arsT=()=>NET.isHost?G.time:(ARSV.at||0)+(performance.now()-(ARSV.atR||performance.now()))/1000;
 // loop phase: returns u = seconds into the loop, cyc = loop length
 const arsLoop=(q,t)=>{const c=(q.on||0)+(q.off||0);return c>0?((t+(q.ph||0))%c+c)%c:0;};

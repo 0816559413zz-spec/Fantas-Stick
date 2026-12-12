@@ -126,7 +126,7 @@ function arsWindView(dt,t){
     W0.pts.material.opacity=0.5+0.4*k;W0.pts.material.size=0.2+0.12*k;W0.ln.material.opacity=0.55*k;W0.ln.visible=k>0.05;}
 }
 function arsView(dt){
-  const id=G&&G.map;if(!id)return;
+  const id=arsMapId();if(!id)return;
   if(ARSV.map!==id||ARSV.g&&!ARSV.g.parent)arsBuild(id);
   if(!ARSV.g)return;
   ARSV.t+=dt;const t=ARSV.t;
@@ -136,7 +136,7 @@ function arsView(dt){
 }
 function arsFx(ev){
   const h=ev.h||0;
-  if(ev.z==='pad'){const m=MAPS[G.map],i=m&&m.jpad?m.jpad.findIndex(q=>Math.abs(q.x-ev.x)<2&&Math.abs(q.y-ev.y)<2):-1;if(i>=0&&ARSV.pads[i])ARSV.pads[i].k=1;
+  if(ev.z==='pad'){const m=arsMap(),i=m&&m.jpad?m.jpad.findIndex(q=>Math.abs(q.x-ev.x)<2&&Math.abs(q.y-ev.y)<2):-1;if(i>=0&&ARSV.pads[i])ARSV.pads[i].k=1;
     burst(ev.x,ev.y,'#bff6ff',18,180,0.45,2,{h:h+0.3,vh:[3,7],g:6});ring(ev.x,ev.y,'#38e0ff',40,0.4,h+0.2);snd('dash',ev);}
   else if(ev.z==='hp'){burst(ev.x,ev.y,'#ff8aa0',22,140,0.6,2.2,{h:h+1.2,vh:[1,4],g:-1});ring(ev.x,ev.y,'#ff5a7a',46,0.5,h+0.2);snd('revive',ev);}
   else if(ev.z==='hpup'){ring(ev.x,ev.y,'#ff5a7a',34,0.6,h+0.2);burst(ev.x,ev.y,'#ffc0cc',10,80,0.5,1.6,{h:h+1,g:-2});}

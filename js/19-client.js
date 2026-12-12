@@ -50,6 +50,7 @@ function setScreen(s){
   if(s==='game'&&screen!=='game'&&typeof gameCover==='function')gameCover();   // จอมืดสั้น ๆ คลุมเฟรมแรกของแมตช์ (โหลด/compile ที่เหลือ) js/65
   if(s==='game'&&screen!=='game')try{SCAR.clearNext=true;bfClear();}catch(e){}   // แมตช์ใหม่ = รอยสนามรบบนหญ้า/พื้น + รอยค้าง + กองซากหายหมด (js/50, js/44; try = ตอนโหลดไฟล์ js/50 อาจยังไม่มา)
   if(s!=='game'&&document.getElementById('pause')){const pz=document.getElementById('pause');pz.classList.add('hidden');pz.classList.remove('in','out');if(pz._gal)uiGalaxyOn(pz._gal,false);}
+  if(s==='game'&&screen!=='game'){try{if(typeof SKW!=='undefined'&&SKW.on)skwClose(true);if(typeof LDP!=='undefined'&&LDP.on)ldClose();if(crOpen)closeCreator(true);}catch(e){console.warn(e);}}   // match starts while the Grimoire/loadout/creator is open (guest first visit) = close it, keep the picks
   screen=s;document.body.dataset.screen=s;
   $('#menu').classList.toggle('hidden',s!=='menu');
   $('#lobby').classList.toggle('hidden',s!=='lobby');

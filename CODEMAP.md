@@ -13,7 +13,7 @@ CITY_MID:140 CITY_C2:140 cityModeData:141 mapArea:157 AREA:158 areaClamp:160
 ## js/02-citytest.js (28) — แมพทดสอบเมืองใหญ่ (กล่องเทา) — ใช้วัดความลื่นของเครื่องยนต์ก่อนสร้างเ…
 CITY_N:4 CITY_B:4 CITY_ROAD:4 genCityTest:5 cityTestProps:19
 
-## js/02-data.js (415) — ค่าคงที่ของเกม
+## js/02-data.js (415) — 
 W:4 H:4 PR:4 PILLARS:6 SPAWNF:7 mulberry:9 genForest:10 genPitch:27 genHogsmeade:36
 §54 แผนที่โล่ง 3 แบบ (ผู้ใช้: ป่ามืดไม่สนุก อยากได้ที่โล่งๆ)
 genMeadow:55 genLake:61 genRuins:66
@@ -66,7 +66,7 @@ PYV:3 pyroBigBoom:11 pyroBall:17
 §18 Pyro two forms (user 2026-12-09 round 2, notes/pyro-tdm.md "Two forms…
 SPKA:27 sparkPick:28 sparkHome:42 pyroSpark:46 pyroTdmReset:47 pyroBasic:48 PHEAT:68 PHEAT_ON:69 pyroHeatLv:70 pyroHeatGain:71 pyroHeatTick:72 pyroHeatDmg:73 pyroHeatSpd:74 pyroDash:77 pyroPathEnd:97 updateFirePaths:102 pyroKindlePunch:128 pyroAimAt:134 pyroKindleVolley:137 pyroKindleCurve:140 KINDLE:142 DRAGONF:145 dragonfallDiveT:154 dragonfallDive:155 dragonfallTick:156 dragonfallBoom:172 LANCE:181 pyroLance:184 pyroLanceGrp:196 pyroLanceTick:199 FISTF:219 pyroFistReset:229 pyroFistEnd:230 pyroFistTick:234 pyroFistBasic:249 pyroFistFoesNear:260 pyroFistWhirl:262 pyroFistWhirlTick:265 pyroFistWhirlEnd:276 pyroFistStep:278 pyroFistLand:280 pyroFistFoe:282 pyroFistPunch:283 pyroFistSlam:288 pyroFistDash:293 pyroFistDashTick:297 pyroFistDashHit:303 RINGE:315 BLAZEF:323 SNAP:325 COLOS:332 pyroNova:335 pyroSnap:340 colossusTick:353 updateERings:372
 
-## js/07-frost-spells.js (64) — สายน้ำแข็ง — ความเย็น: สะสม 3 ชั้น = แข็ง • ปิดจบด้วยหอกน้ำแข็ง (ยิ่งเย็นยิ่งแรง ถ้าแข็ง …
+## js/07-frost-spells.js (64) — 
 FROSTF:4 GREND:6 frostGlacier:11 FWALL:21 fwallTick:27 fwallH:30 fwallR:32 fwallPt:33 fwallLen:34 fwallBuild:35 PERMA:45 CRYO:48 FAURA:55 MIRROR:57 mirrorStart:60
 
 ## js/08-storm.js (346) — 
@@ -80,8 +80,8 @@ GODL:265
 §267 ลูกสายฟ้าโดม: รวมไฟที่พื้น → ทะยานขึ้น → เล็ง → ฟาดไม้ยิงและค้างชี้เป…
 stormDomeCost:268 stormDomeLaunch:269 stormDomeTick:278 stormDomeFire:298 stormDomeSlam:304 updateStorm:309
 
-## js/09-arena-sys.js (93) — 
-ARS:20 arsMap:21 arsT:22 arsLoop:24 arsGust:25 arsGateOpen:26 arsHzOn:27 arsGates:29 arsIce:35 arsCubes:41 arsTick:42 arsSnap:43 arsFly:45 arsPlayer:47 arsNearSpawn:93
+## js/09-arena-sys.js (94) — 
+ARS:20 arsMapId:21 arsMap:22 arsT:23 arsLoop:25 arsGust:26 arsGateOpen:27 arsHzOn:28 arsGates:30 arsIce:36 arsCubes:42 arsTick:43 arsSnap:44 arsFly:46 arsPlayer:48 arsNearSpawn:94
 
 ## js/09-cards.js (219) — Basic cards (Castle Strike arcade loadout, user 2026-12-05, notes/arc…
 CARDP:7 CARD_SLOT:8 CARD_CAT:9 CARDV:11 ccol:20 cdef:21 CARDS:37
@@ -262,7 +262,7 @@ W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 ## js/10-net.js (211) — 
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
-## js/11-host.js (591) — ฝั่งโฮสต์: สถานะเกมทั้งหมดคำนวณที่นี่ (server-authoritative)
+## js/11-host.js (591) — 
 G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 freshStats:11 newPlayer:18 djOk:22 emptyInput:23 frameOk:25 addPlayer:26 initHostLobby:35 lobbyMsg:42 lobbyTeam:44 broadcastLobby:45 INPN:47 hostOnData:48 hostDrop:83 hostRemove:92 validate:108 hostMapNext:124 hostStart:136 PSTAMP:163 matchReset:165 hostToLobby:166 MIDJOIN:173 modeCap:174 midJoin:175 CHATT:191 chatRelay:192 emoHost:200 resetBody:202 fmap:209 spawnPts:210 teamPts:212 spSpread:214 placeAll:215 respawn:227
 §246 ลูปหลักฝั่งโฮสต์
 hostTick:247 angDiff:264 cH:266 vR:267 updatePlayer:269 hitProp:522 damagePropsIn:529 nearUseProp:530 useProp:531
@@ -358,20 +358,20 @@ MY:219 myDB:220 mySave:221 myLoad:224 myDecodeReady:230 myPlay:231 myNext:243 my
 §265 เพลงประกอบ (สร้างสดตามแผนที่)
 MUSIC:266 THEMES:267 padNote:272 musicTick:279 toggleMusic:308
 
-## js/19-client.js (380) — 
+## js/19-client.js (381) — 
 cv:4 cx:4 DPR:5 SW:5 SH:5 resize:6 VIEW:12 screen:13 lastBuffKey:13 overShown:13 lastCount:13 PARTS:14 TEXTS:14
 §15 งบเอฟเฟกต์ (VFX budget)
-VFXB:20 combatFxParams:21 FULL_COMBAT_VFX:22 combatVfxReduced:23 _apush:24 vfxQual:33 vfxBegin:35 vfxEnd:39 vfxOnce:41 vfxExtra:43 FXERR:45 PCOL:46 setScreen:48 onLobby:61
-§67 ภาพของโฮสต์ลื่น (ผู้ใช้ 2026-10-31 "ขี่ไม้กวาด/กระโดด กล้องสั่น")
-HVB:71 HBOLD:71 hbReset:72 hbPush:73 hbPair:76 onSnap:80 snapApply:84
-§96 บัฟเฟอร์ snapshot (ลูกข่าย, ผู้ใช้ 2026-10-22 "เล่นออนไลน์ให้ลื่น")
-SBUF:99 NETOLD:100 sbufReset:101 sbufPush:102 sbufAdvance:112
-§124 ทำนายตัวเอง (ลูกข่าย): ตัวเราขยับทันทีที่กด ไม่ต้องรอโฮสต์ตอบ
-PRED:127 predictMe:128 myPos:150
-§152 เอฟเฟกต์
-SMOKE_K:155 burst:156 smoke:169 ring:170 floatText:171 shake:172 weaponContactAge:173 weaponImpactAge:189 wandPos:194 impactFX:196 explosionFX:219
-§231 เอฟเฟกต์คาถาใหม่
-ZV:232 COLB:232 WVV:232 GLV:232 ICEV:232 SLV:232 ULTV:232 OBV:232 _iceDisc:234 _iceEdge:235 _iceSpk:236 iceFloorMat:237 _icePlane:238 _icePathMat:239 _iceWvM:239 iceWvMat:241 _iceShardGeo:254 _isM:257 _isQ:257 _isP:257 _isS:257 _isY:257 iceShardTrail:258 _iceShardMat:263 PFSL:267 PF_PATHS:267 PF_CUR:267 pfPathAdd:268 pfLead:274 pfChaikin:278 pfPathBuild:280 pfPathTick:291 makeIceFloor:294 ICE_WV:329 updateIceFloors:330 FLASHM:343 FLASHING:344 flashModel:345 endFlash:358 tickFlash:359 GHOSTM:361 SOLIDM:361 ghostOf:362 setGhost:368 hitSparks:376
+VFXB:20 combatFxParams:21 FULL_COMBAT_VFX:22 combatVfxReduced:23 _apush:24 vfxQual:33 vfxBegin:35 vfxEnd:39 vfxOnce:41 vfxExtra:43 FXERR:45 PCOL:46 setScreen:48 onLobby:62
+§68 ภาพของโฮสต์ลื่น (ผู้ใช้ 2026-10-31 "ขี่ไม้กวาด/กระโดด กล้องสั่น")
+HVB:72 HBOLD:72 hbReset:73 hbPush:74 hbPair:77 onSnap:81 snapApply:85
+§97 บัฟเฟอร์ snapshot (ลูกข่าย, ผู้ใช้ 2026-10-22 "เล่นออนไลน์ให้ลื่น")
+SBUF:100 NETOLD:101 sbufReset:102 sbufPush:103 sbufAdvance:113
+§125 ทำนายตัวเอง (ลูกข่าย): ตัวเราขยับทันทีที่กด ไม่ต้องรอโฮสต์ตอบ
+PRED:128 predictMe:129 myPos:151
+§153 เอฟเฟกต์
+SMOKE_K:156 burst:157 smoke:170 ring:171 floatText:172 shake:173 weaponContactAge:174 weaponImpactAge:190 wandPos:195 impactFX:197 explosionFX:220
+§232 เอฟเฟกต์คาถาใหม่
+ZV:233 COLB:233 WVV:233 GLV:233 ICEV:233 SLV:233 ULTV:233 OBV:233 _iceDisc:235 _iceEdge:236 _iceSpk:237 iceFloorMat:238 _icePlane:239 _icePathMat:240 _iceWvM:240 iceWvMat:242 _iceShardGeo:255 _isM:258 _isQ:258 _isP:258 _isS:258 _isY:258 iceShardTrail:259 _iceShardMat:264 PFSL:268 PF_PATHS:268 PF_CUR:268 pfPathAdd:269 pfLead:275 pfChaikin:279 pfPathBuild:281 pfPathTick:292 makeIceFloor:295 ICE_WV:330 updateIceFloors:331 FLASHM:344 FLASHING:345 flashModel:346 endFlash:359 tickFlash:360 GHOSTM:362 SOLIDM:362 ghostOf:363 setGhost:369 hitSparks:377
 
 ## js/20-vfx-pyro-storm.js (1221) — Dragonfall (ภาพ)
 makeDfCircle:3 stormCircleCyan:21 DFV:26 dfCracks:27 updateDfCracks:37 _domeAim:38 domeChargeOrb:39 _spearUp:47 _spearDir:47 _spearA:47 _spearB:47 DOME_SPEAR_LEN:48 stormDomePath:49 stormDomeSpearFX:53 stormDomeHoverFX:84 stormDomeReadyFX:108 stormDomeGroundPoint:129 stormDomeFracture:132 stormDomeFloorPullFX:178 stormDomeFieldFX:205 SDOME_POSE:242 stormDomePose:243 dragonfallFX:307
@@ -864,8 +864,7 @@ PRF3:819 prfSpot:821 hubProfSet:830 hubProfShow:838 hubProfTick:839
 §850 เรนเดอร์ (เรียกจาก renderStage — คืน true = วาดแล้ว)
 hubMergeStatic:853 NOHUBIDLE:871 hubRender:872
 
-## js/62-hub-ui.js (365) — เมนูใหม่ — หน้าจอ/ปุ่ม (ผู้ใช้ 2026-10-22 • สเปก designs/ui-menu.md)
-§8 ภาพการ์ด/แผนที่: URL เต็ม — url() ใน CSS var อ่านเทียบไฟล์ css/hub.cs…
+## js/62-hub-ui.js (365) — 
 HUI_IMG:9 HMODES:10 HUI:17 HICO:19 hSvg:39 hHex:40 H_STAR:41
 §99 สถานะหน้าจอ: menu / modes / room / off
 hubUiState:100 hubMeChip:108 hubOnScreen:114
@@ -997,7 +996,7 @@ NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 nat
 ## js/68-storm-bow.js (282) — 
 SB_FULL:2 _sbShard:3 sbShard:4 sbMat:5 sbJag:6 SB_TIP:8 _sbBlade:9 sbBlade:10 sbMake:11 SB_START:33 SB_ANCHOR:33 SB_POLE:33 stormBowView:34 _ikS:90 _ikE:90 _ikH:90 _ikT:90 _ikP:90 _ikD:90 _ikA:90 _ikQ:90 _ikQ2:90 sbAim:91 stormBowForearm:94 stormBowFx:106 sbStaffAxis:122 sbStaffMake:123 stormStaffView:140 stormStaffCast:152 stormStaffSwing:155 _sbWaveG:157 sbWaveGeo:158 SB_WAVE_F:159 stormWaveMake:169 stormWaveTick:173 SMK:181 SWAVE_BURSTS:182 WAVE_BURST_CYAN:183 stormWaveBurst:184 stormWaveBurstTick:209 _smkEye:239 _smkRot:239 SMK_ATLAS:244 smkCell:245 SMK_S:249 SMK_SLOT:249 smkSprite:250 stormMarkSet:251 stormMarkClear:260 stormMarkTick:264
 
-## js/68-storm-orb-view.js (617) — Storm — Orb kit, client view (host: js/09-storm-orb.js, design: designs/storm-orb-kit.md)
+## js/68-storm-orb-view.js (617) — 
 SO_C:10 SO_ALL:11 _soTex:12 _soShardG:12 _soRockG:12 _soRockM:12 _soDomeG:12 _soBeamG:12 _soOrbG:12 soEase:13 soEO:13 soEO3:13 soW:14 soGlowTex:15 soSprite:17 soAdd:18 soDrop:19 soFlash:20 soLight:21 soBoltP:23 soJag:25 soBranch:27 soGroundPath:31 soGroundBranches:33 _soQ:35 soNear:36 soBig:37
 §39 the orb (ref 1: deep blue ball, bright angular lightning on and out o…
 SO_ORB_FS:40 SO_ORB_VS:54 soOrbMake:55 soOrbShock:67 SO_AUO:76 soOrbAuraShock:77 soOrbBurstFx:82 SO_HELD:84 SO_AIMP:84 soLocal:85 soActLocal:87 stormOrbView:98 soPose:161 SO_RUN:190 _soRq:191 _soRx:191 _soRv:191 _soRb:191 soRunPose:192 SO_AIMBY:241 SO_AIMRZ:241 SO_AIMF:243 SO_AIMU:243 stormAimFrame:244 stormOrbGlobalTick:247
@@ -1075,7 +1074,7 @@ ARSV:10 arsReady:11 arsBuild:12 arsHzBuild:63 arsHzView:73 arsAvalView:83 ARSDOT
 ## js/72-dash-pose.js (314) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 DJS:207 _djQ:210 _djQ2:210 _djV:210 _djAx:210 djTurn:211 djOrient:212 djUnspin:215 djStyle:216 dashPose:253 _zpP:294 zapMix:295 dpApply:304
 
-## js/72-glide-view.js (445) — Views for js/09-glide (user 2026-12-07): Fire Dash + Permafrost flight pose and trails, F…
+## js/72-glide-view.js (445) — 
 GLVW:12 FSWB:15 _fwsV:16 FSWN:17 FSW_GEO:18 FSW_GEOB:19 FSW_GEON:19 FSW_GEONA:19 fswGeoN:22 fswGeo:27 fswaveMesh:32 fswaveTick:46 _fwV:56 fswRoll:57 FWB:64 FSLM:69 fwSlamPh:73 fwSlamWeapon:74 fwSlamPose:76 FPI:93 fwPlungeIce:94 fw3ChargeView:115 _fwV3:129 _fwQ2:130 FW3S:133 fw3SmearView:134 FW3W:150 fw3Wind:151 fw3WindTick:156 FWE:162 fwEnhView:163 fwBuffView:185 PF_PITCH:204 GLP:205 _eb:207 _es:207 glideView:209 glPose:235 GLTR_N:263 glTrail:264 FLP:273 flgPose:275 FLEX:298 FLSR:301 flgSpinMesh:302 flgSpinRing:310 flgSwordAura:324 _flQ:332 _flY:332 _flD:332 _flA:332 _flS:332 flgThrownSword:333 FLGS:343 FLGS_K:343 flgEndSlash:344 flgSlashTick:346 FLGR:352 flgSwordLine:353 flgRibbon:356 flgRibbonTick:363 FDLF:370 fdLimbFx:371 flgWeapon:377 FWSL:384 fwsPose:385 FWRUN:394 FWSA:394 FWSA_K:394 fwallFx:395 fwSlashArcTick:401 fwRunTick:408 drawGlHud:416 GL_EV:419 glEfx:420 fswaveFloorMark:438 fswaveFromBlade:443
 
 ## js/72-loco.js (155) — 
@@ -1190,4 +1189,4 @@ CPV:89 capClearView:90 capBuildView:91 capSync:106
 §120 HUD
 CPH:121 capFlash:122 capHud:123
 
-(143 files, 45847 lines)
+(143 files, 45849 lines)
