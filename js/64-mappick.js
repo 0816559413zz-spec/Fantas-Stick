@@ -108,10 +108,13 @@ function mpkPick(i){
   try{if(cb)cb(k);}catch(err){console.error(err);}
   mpkClose();
 }
+// maps a mode can pick ('' = random first); also the waiting room drawer (js/62)
+function mpkKeys(mode){const fx=modeMap(mode&&MODES[mode]);
+  return fx?[fx,...Object.keys(MAPS).filter(k=>k!==fx&&(MAPS[k].allModes||mode==='siege'&&MAPS[k].fcs&&MAPS[k].fm&&mapOkFor(k,'siege')))]:['',...new Set([...RANDOM_MAPS,'forest',...Object.keys(MAPS).filter(k=>MAPS[k].fm||MAPS[k].pick)])].filter(k=>!k||(MAPS[k]&&!MAP_OFF.has(k)&&(!mode||mapOkFor(k,mode))));}   // MAP_OFF = test maps (js/02-data)
 function mpkOpen(o){
   o=o||{};if(!MPK.el)mpkBuild();MPK.o=o;
   const MO=o.mode&&MODES[o.mode],fx=modeMap(MO);   // siege: Map Builder castle (mapF) once its data is in, else the old code castle   // โหมดมีแผนที่ประจำ (ควิดดิช/BR): เลือกได้แค่แผนที่ประจำ หรือแผนที่ที่เล่นได้ทุกโหมด (เมือง)
-  const ks=fx?[fx,...Object.keys(MAPS).filter(k=>k!==fx&&(MAPS[k].allModes||o.mode==='siege'&&MAPS[k].fcs&&MAPS[k].fm&&mapOkFor(k,'siege')))]:['',...new Set([...RANDOM_MAPS,'forest',...Object.keys(MAPS).filter(k=>MAPS[k].fm||MAPS[k].pick)])].filter(k=>!k||(MAPS[k]&&!MAP_OFF.has(k)&&(!o.mode||mapOkFor(k,o.mode))));   // MAP_OFF = test maps (js/02-data)
+  const ks=mpkKeys(o.mode);
   MPK.keys=ks;MPK.n=ks.length;MPK.wrap=ks.length>=6;
   MPK.ring.innerHTML=ks.map(mpkCardHTML).join('');
   MPK.cards=[...MPK.ring.children].map((el,i)=>{const c={el,dim:el.querySelector('.mpkDim'),h:0,st:'',cc:null};const im=el.querySelector('.mpkPic');

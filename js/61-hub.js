@@ -374,17 +374,17 @@ function hubBuildLobby(){
   const rim2=new THREE.DirectionalLight('#b48cff',0.5);rim2.position.set(-6,4,-6);S.add(rim2);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({map:hubTexFloor(),roughness:0.5,color:'#6a70a0'}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S.add(floor);
   const marble=texCanvas(512,512,(g,W)=>{g.fillStyle='#1a1d33';g.fillRect(0,0,W,W);for(let i=0;i<40;i++){g.strokeStyle=`rgba(170,160,230,${0.04+Math.random()*0.08})`;g.lineWidth=0.5+Math.random()*1.5;g.beginPath();let x=Math.random()*W,y=Math.random()*W;g.moveTo(x,y);for(let k=0;k<8;k++){x+=(Math.random()-0.5)*90;y+=(Math.random()-0.5)*90;g.lineTo(x,y);}g.stroke();}});
-  const dais=new THREE.Mesh(new THREE.CylinderGeometry(4.7,4.9,0.2,72),new THREE.MeshStandardMaterial({map:marble,roughness:0.35,metalness:0.1}));dais.position.y=0.1;dais.receiveShadow=true;S.add(dais);
+  const dais=new THREE.Mesh(new THREE.CylinderGeometry(6.7,6.95,0.2,96),new THREE.MeshStandardMaterial({map:marble,roughness:0.35,metalness:0.1}));dais.position.y=0.1;dais.receiveShadow=true;S.add(dais);
   const goldM=new THREE.MeshStandardMaterial({color:'#e0bd6e',metalness:0.85,roughness:0.32,emissive:'#3a2a08'});
-  for(const r of [4.72,4.4]){const t=new THREE.Mesh(new THREE.TorusGeometry(r,r>4.5?0.035:0.015,6,140),goldM);t.rotation.x=Math.PI/2;t.position.y=0.205;S.add(t);}
-  F.lRune=new THREE.Mesh(new THREE.CircleGeometry(4.3,72),new THREE.MeshBasicMaterial({map:runeTex,color:hdr('#a995ff',1.1),transparent:true,opacity:0.3,depthWrite:false,blending:THREE.AdditiveBlending}));
+  for(const r of [6.72,6.35]){const t=new THREE.Mesh(new THREE.TorusGeometry(r,r>6?0.035:0.015,6,180),goldM);t.rotation.x=Math.PI/2;t.position.y=0.205;S.add(t);}
+  F.lRune=new THREE.Mesh(new THREE.CircleGeometry(6.2,96),new THREE.MeshBasicMaterial({map:runeTex,color:hdr('#a995ff',1.1),transparent:true,opacity:0.3,depthWrite:false,blending:THREE.AdditiveBlending}));
   F.lRune.rotation.x=-Math.PI/2;F.lRune.position.y=0.212;S.add(F.lRune);
   // เสา + ม่านม่วงขอบทองเป็นวงโค้งด้านหลัง + หน้าต่างโค้งแสงจันทร์
   const curtM=new THREE.MeshStandardMaterial({color:'#331a52',roughness:0.85,side:THREE.DoubleSide});
   const wtex=hubTexWindow();
-  for(let i=0;i<7;i++){const a=-Math.PI/2+(i-3)*0.36,x=Math.cos(a)*8.5,z=Math.sin(a)*8.5;
+  for(let i=0;i<7;i++){const a=-Math.PI/2+(i-3)*0.4,x=Math.cos(a)*11,z=Math.sin(a)*11;
     const col=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.38,11,14),stoneMat(1,4,'#3a3d5e'));col.position.set(x,5.5,z);S.add(col);
-    if(i<6){const a2=a+0.18,x2=Math.cos(a2)*8.9,z2=Math.sin(a2)*8.9;
+    if(i<6){const a2=a+0.2,x2=Math.cos(a2)*11.4,z2=Math.sin(a2)*11.4;
       if(i===1||i===4){const w=new THREE.Mesh(new THREE.PlaneGeometry(1.7,5.5),new THREE.MeshBasicMaterial({map:wtex,color:hdr('#ffffff',0.55),fog:false}));w.position.set(x2*1.05,4.2,z2*1.05);w.lookAt(0,4.2,0);S.add(w);}
       else{const g=new THREE.PlaneGeometry(2.6,9,26,1),p=g.attributes.position;for(let k=0;k<p.count;k++)p.setZ(k,Math.sin(p.getX(k)*11)*0.12);g.computeVertexNormals();
         const c=new THREE.Mesh(g,curtM);c.position.set(x2,4.6,z2);c.lookAt(0,4.6,0);S.add(c);
@@ -397,6 +397,14 @@ function hubBuildLobby(){
     const ring=new THREE.Mesh(new THREE.RingGeometry(0.62,0.66,64),new THREE.MeshBasicMaterial({color:hdr('#b9a6ff',1.4),transparent:true,opacity:0.6,depthWrite:false,blending:THREE.AdditiveBlending}));ring.rotation.x=-Math.PI/2;ring.position.y=0.215;g.add(ring);
     const disc=new THREE.Mesh(new THREE.CircleGeometry(0.85,48),new THREE.MeshBasicMaterial({map:glowTex,color:hdr('#8a7dff',0.35),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));disc.rotation.x=-Math.PI/2;disc.position.y=0.214;g.add(disc);
     F.spots.push({g,cone,ring,disc});}
+  // empty slots (waiting room v3): faint robe + head + floor ring per ghost
+  F.ghosts=[];{const gB=new THREE.CylinderGeometry(0.2,0.42,1.25,20,1,true),gH=new THREE.SphereGeometry(0.19,16,12),gR=new THREE.RingGeometry(0.5,0.53,48);
+    for(let i=0;i<12;i++){const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:hdr('#b9a6ff',0.2),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+      const body=new THREE.Mesh(gB,mat);body.position.y=0.85;const head=new THREE.Mesh(gH,mat);head.position.y=1.68;
+      const ring=new THREE.Mesh(gR,new THREE.MeshBasicMaterial({color:hdr('#b9a6ff',0.7),transparent:true,opacity:0.55,depthWrite:false,blending:THREE.AdditiveBlending}));ring.rotation.x=-Math.PI/2;ring.position.y=0.215;
+      g.add(body,head,ring);g.visible=false;S.add(g);F.ghosts.push({g,mat,ring});}}
+  F.peds=[];{const pG=new THREE.CylinderGeometry(0.66,0.74,HL3_UP,40),rG=new THREE.TorusGeometry(0.66,0.022,6,64),pM=new THREE.MeshStandardMaterial({map:marble,roughness:0.35,metalness:0.1});
+    for(let i=0;i<12;i++){const g=new THREE.Group(),m=new THREE.Mesh(pG,pM);m.position.y=0.2+HL3_UP/2;m.castShadow=m.receiveShadow=true;const r=new THREE.Mesh(rG,goldM);r.rotation.x=Math.PI/2;r.position.y=0.2+HL3_UP+0.004;g.add(m,r);g.visible=false;S.add(g);F.peds.push(g);}}
   HUB.psL=hubPS(S,500);
   {const n=200,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=rnd(-7,7);pos[i*3+1]=rnd(0.3,7);pos[i*3+2]=rnd(-7,4);}
     const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(pos,3));
@@ -671,8 +679,8 @@ function hubCamLift(o){return hubFrame(o,_ht.set(HB.C0.x-0.1,1.55,HB.C0.z),2.5*h
 function hubCamPoseA(o){const k=hAspK(),P=HB.P1;o.p.set(P.x+0.12,0.92,P.z+1.55*k);o.l.set(P.x+0.2,1.2,P.z+0.35);return o;}
 function hubCamPose(o){const k=hAspK(),P=HB.P1;o.p.set(P.x+0.1,1.02,P.z+2.15*k);o.l.set(P.x+0.02,1.68,P.z-0.2);return o;}
 // ล็อบบี้: ให้แถวตัวละคร (x −2.1…3.75 ม.) อยู่เต็มพื้นที่ขวาของแผงห้องพอดีทุกขนาดจอ (จอแคบ = ถอยกล้อง) — ตรวจ 1891×942 / 1366×768 / 1024×768
-function hubCamRoom(o){const th=Math.tan(17*Math.PI/180),R=typeof hubRoomRect==='function'?hubRoomRect():null,nx0=R?Math.min(0.2,(R.l+R.w)/Math.max(1,innerWidth)*2-1):-0.1;
-  return hubFrame(o,_ht.set(0.83,1.1,-0.2),Math.max(10.5,6.6/((1-nx0)*th*cam.aspect)),-0.1,0.09,(nx0+1)/2,0.06,34);}
+// waiting room v3: full-screen stage, both team rows (x ±4.9 m) fit the width at every aspect; top/bottom bars cover ~10%/~12%
+function hubCamRoom(o){const th=Math.tan(18*Math.PI/180);return hubFrame(o,_ht.set(0,1.2,-0.6),Math.max(10,6.1/(th*cam.aspect)+1.2),0,0.2,0,0.0,36);}
 
 // ---------- ลำดับตอนกด "เล่น" (ผู้ใช้ 2026-10-23) ----------
 // ไม่มีเดินเข้าเฟรม: มือเอื้อมเข้ามาหยิบไม้ → ยกขึ้น → หมุนตัว ผ้าคลุมสะบัดบังจอ → (ตัดฉากใต้ผ้าคลุม) → ท่าโพสหน้าโต๊ะ กล้องต่ำแพนขึ้น
@@ -734,37 +742,55 @@ function hubSnapModes(){
 }
 
 // ---------- ล็อบบี้: ใครยืนตรงไหน ท่าอะไร ----------
-// ที่ยืนทั้งหมดอยู่ครึ่งขวาของจอ (แผงห้องบังครึ่งซ้าย ~x < −2) • แถวหน้า/หลังสลับกันไม่ให้บังกัน (ตรวจ 2026-10-23 ที่ 1891×942: เดิมทีมฟ้า 2 คนไปอยู่หลังแผง)
-// 7-12 = แถวหลัง/ช่องว่าง (FFA 12 คน, ทีม 6v6 — 2026-11-05)
-const HL_SPOTS=[[0.85,1.25],[-1.15,0.45],[2.85,0.4],[-0.15,-1.15],[1.85,-1.15],[3.55,-1.45],[0.5,-0.05],[1.95,1.65],[0.85,-2.6],[2.75,-2.75],[-1.4,-2.2],[4.0,0.9]];
-const HL_TEAM=[[[-0.85,1.1],[-1.6,-0.4],[0.35,-1.35],[0.55,0.15],[-0.75,-2.6],[-1.75,-1.9]],[[2.25,1.1],[3.25,-0.35],[1.55,-1.4],[3.95,0.95],[2.65,-2.75],[3.85,-2.35]]];
+// Waiting room v3 (user 2026-12-12 "make both ui and player better"): the stage IS the roster.
+// Teams stand in two V rows facing the camera (blue left, red right, me front of my team); FFA = two rows of 6.
+// Empty slots = ghost silhouettes (js/62 puts a "+ add bot" plate on them). Name plates are DOM (js/62 hubPlates).
+const HL3_UP=0.38;   // back row stands on pedestals (team-photo rows) so it shows above the front row
+const HL3_TEAM=[[-1.0,0.8],[-2.45,0.4],[-3.9,0.0],[-1.99,-1.2],[-3.72,-1.5],[-5.86,-1.8]];   // back row x grows with depth so it lands in the gaps on screen   // blue side (x<0); red = mirrored
+const HL3_FFA=[[-0.85,0.85],[0.85,0.85],[-2.55,0.5],[2.55,0.5],[-4.25,0.0],[4.25,0.0],[0,-1.2],[-2.05,-1.3],[2.05,-1.3],[-4.2,-1.55],[4.2,-1.55],[-5.95,-1.75]];
 function hubLobbyLayout(L){
-  const out=[],team=MODES[L.mode]&&MODES[L.mode].team,P=L.players.slice();
+  const out=[],M=MODES[L.mode]||{},team=!!M.team,P=L.players.slice();
   const me=P.findIndex(p=>p.id===NET.myId);if(me>0)P.unshift(P.splice(me,1)[0]);
-  const M=MODES[L.mode],mp=P[0];if(team&&M.sq&&mp&&mp.id===NET.myId){const q=P.filter(p=>p.tm===mp.tm&&p.sq===mp.sq);P.length=0;P.push(...q);}   // squad modes (up to 20 players): stage shows only my squad
-  if(team){const n=[0,0];for(const p of P){const tm=p.tm|0,s=HL_TEAM[tm][Math.min(HL_TEAM[tm].length-1,n[tm]++)];out.push({p,x:s[0],z:s[1],tm});}}
-  else P.forEach((p,i)=>{const s=HL_SPOTS[Math.min(i,HL_SPOTS.length-1)];out.push({p,x:s[0],z:s[1],tm:-1});});
+  const mp=P[0],sq=team&&M.sq&&mp&&mp.id===NET.myId;if(sq){const q=P.filter(p=>p.tm===mp.tm&&p.sq===mp.sq);P.length=0;P.push(...q);}   // squad modes (up to 20 players): stage shows only my squad
+  const cap=Math.min(ROOM_MAX,M.max||6),ghosts=!sq&&L.mode!=='train';
+  if(team){const per=Math.min(HL3_TEAM.length,Math.max(1,M.tmax||Math.ceil(cap/2))),n=[0,0];
+    for(const p of P){const tm=p.tm?1:0,i=Math.min(HL3_TEAM.length-1,n[tm]++),s=HL3_TEAM[i];out.push({p,x:tm?-s[0]:s[0],z:s[1],tm,up:i>=3?1:0});}
+    if(ghosts)for(const tm of [0,1])for(let i=n[tm];i<per;i++){const s=HL3_TEAM[i];out.push({ghost:1,x:tm?-s[0]:s[0],z:s[1],tm,k:'g'+tm+'-'+i,up:i>=3?1:0});}}
+  else{P.forEach((p,i)=>{const j=Math.min(i,HL3_FFA.length-1),s=HL3_FFA[j];out.push({p,x:s[0],z:s[1],tm:-1,up:j>=6?1:0});});
+    if(ghosts)for(let i=P.length;i<Math.min(cap,HL3_FFA.length);i++){const s=HL3_FFA[i];out.push({ghost:1,x:s[0],z:s[1],tm:-1,k:'g-'+i,up:i>=6?1:0});}}
   return out;
 }
+const hubKitCol=p=>{const P=PATHS[parseKit(p.kt!==undefined?p.kt:'0').path];return P?P.col:'#b9a6ff';};
 function hubLobbyTick(dt,now){
   const L=LOBBY;if(!L)return [];
-  const lay=hubLobbyLayout(L),want=new Set(),F=HUB.fx;
-  lay.forEach((s,i)=>{
+  const lay=hubLobbyLayout(L),want=new Set(),F=HUB.fx,hovP=HUI.hovP,hovG=HUI.hovG;let si=0,gi=0,pi=0;
+  for(const s of lay){
+    s.y=0.2+(s.up?HL3_UP:0);if(s.up&&F.peds&&F.peds[pi]){const pd=F.peds[pi++];pd.visible=true;pd.position.set(s.x,0,s.z);}
+    if(s.ghost){const g=F.ghosts&&F.ghosts[gi++];if(!g)continue;   // empty slot: faint robe + head, brighter when its plate is hovered
+      const col=s.tm>=0?TEAMC[s.tm]:'#b9a6ff',hv=hovG===s.k;g.g.visible=true;g.g.position.set(s.x,s.y-0.2,s.z);g.g.rotation.y=-s.x*0.06;
+      g.k=(g.k||0)+((hv?1:0)-(g.k||0))*(1-Math.exp(-10*dt));
+      g.mat.color.copy(hdr(col,0.07+0.025*Math.sin(now/700+gi)+0.25*g.k));g.ring.material.color.copy(hdr(col,0.6+1.2*g.k));continue;}
     const id=s.p.id,lk=s.p.lk||lookStr(getLook(id));let c=HUB.chars.get(id);
     if(c&&c.lk!==lk){HUBL.remove(c.g);disposeTree(c.g);HUB.chars.delete(id);c=null;}
-    if(!c){c=hubMakeChar(lk);if(!c)return;HUB.chars.set(id,c);HUBL.add(c.g);c.g.position.set(s.x,0.2,s.z);c.inT=0;
+    if(!c){c=hubMakeChar(lk);if(!c)continue;HUB.chars.set(id,c);HUBL.add(c.g);c.g.position.set(s.x,s.y,s.z);c.inT=0;
       let pn='spread';if(id!==NET.myId){const used=new Set([...HUB.chars.values()].map(q=>q.poseN0));const h=hashStr(id);for(let k=0;k<5;k++){pn=LOBBY_POSES[1+((h+k)%5)];if(!used.has(pn))break;}}c.poseN0=pn;c.ry=c.ryT=(HPOSE[pn].ry||0)-s.x*0.06;hubSetPose(c,pn);c.pw=1;for(const k of HPK)if(HPOSE[pn][k])c.cur[k].set(...HPOSE[pn][k]).normalize();
-      if(c.wand)c.wand.visible=true;c.wandOn=true;}
-    want.add(id);
-    c.g.position.x+=(s.x-c.g.position.x)*(1-Math.exp(-6*dt));c.g.position.z+=(s.z-c.g.position.z)*(1-Math.exp(-6*dt));c.g.position.y=0.2;
-    c.ryT=(HPOSE[c.poseN0].ry||0)-s.x*0.06;
-    c.inT=Math.min(1,(c.inT||0)+dt*1.6);c.g.scale.setScalar(0.94+0.06*hEase(c.inT));
-    const sp=F.spots[i];if(sp){sp.g.visible=true;sp.g.position.set(c.g.position.x,0,c.g.position.z);const col=s.tm>=0?TEAMC[s.tm]:id===NET.myId?'#c9b8ff':'#8fa8ff';
-      sp.ring.material.color.copy(hdr(col,1.5));sp.disc.material.color.copy(hdr(col,0.35));sp.cone.material.color.copy(hdr(col,0.12+0.03*Math.sin(now/600+i)));}
+      if(c.wand)c.wand.visible=true;c.wandOn=true;
+      if(HUB.psL&&HUB.lobSeen)hubBurst(HUB.psL,_hv3.set(s.x,1.1,s.z),46,s.tm>=0?TEAMC[s.tm]:'#b9a6ff',0.9);}   // joins after the room opened: light burst
+    want.add(id);c.tmC=s.tm;
+    c.g.position.x+=(s.x-c.g.position.x)*(1-Math.exp(-6*dt));c.g.position.z+=(s.z-c.g.position.z)*(1-Math.exp(-6*dt));c.g.position.y+=(s.y-c.g.position.y)*(1-Math.exp(-8*dt));
+    const pn=!s.p.b&&s.p.rd&&id!==NET.myId?'hero':c.poseN0;   // guest pressed ready = battle pose
+    if(c.poseN!==pn)hubSetPose(c,pn);
+    c.ryT=(HPOSE[pn].ry||0)-s.x*0.06;
+    c.inT=Math.min(1,(c.inT||0)+dt*2.2);const e=c.inT,k=e<1?1-Math.pow(1-e,3)*(1+2.2*(1-e)*Math.sin(e*9)):1;c.g.scale.setScalar(0.35+0.65*k);   // pop in with a small overshoot
+    const sp=F.spots[si++];if(sp){sp.g.visible=true;sp.g.position.set(c.g.position.x,c.g.position.y-0.2,c.g.position.z);const col=s.tm>=0?TEAMC[s.tm]:id===NET.myId?'#c9b8ff':'#8fa8ff',hv=hovP===id?1:0;
+      sp.ring.material.color.copy(hdr(col,1.5+hv*1.2));sp.disc.material.color.copy(hdr(hubKitCol(s.p),0.42+hv*0.3));sp.cone.material.color.copy(hdr(col,0.12+0.03*Math.sin(now/600+si)+0.5*(1-e)+hv*0.08));}
     s.c=c;
-  });
-  for(let i=lay.length;i<F.spots.length;i++)if(F.spots[i])F.spots[i].g.visible=false;
-  for(const [id,c] of HUB.chars)if(!want.has(id)){HUBL.remove(c.g);disposeTree(c.g);if(c.orb){HUBL.remove(c.orb.g);}HUB.chars.delete(id);}
+  }
+  HUB.lobSeen=true;
+  for(let i=si;i<F.spots.length;i++)if(F.spots[i])F.spots[i].g.visible=false;
+  if(F.ghosts)for(let i=gi;i<F.ghosts.length;i++)F.ghosts[i].g.visible=false;
+  if(F.peds)for(let i=pi;i<F.peds.length;i++)F.peds[i].visible=false;
+  for(const [id,c] of HUB.chars)if(!want.has(id)){if(HUB.psL)hubBurst(HUB.psL,_hv3.copy(c.g.position).setY(1.1),30,c.tmC>=0?TEAMC[c.tmC]:'#b9a6ff',0.7);HUBL.remove(c.g);disposeTree(c.g);if(c.orb){HUBL.remove(c.orb.g);}HUB.chars.delete(id);}
   const camP=HUB.cam.p;
   for(const s of lay)if(s.c){const c=s.c;hubCharTick(c,dt,now,camP);
     if(c.pose&&c.pose.orb){if(!c.orb){c.orb=hubMakeOrb(HUBL,true);c.orb.kT=1;}hubOrbTick(c.orb,c,dt,now,HUB.psL);}}
@@ -904,7 +930,7 @@ function hubRender(dt,now){
   HUB.sf=(HUB.sf|0)+1;rpass.scene=sc;gl.shadowMap.needsUpdate=HUB.sf%3===1;composer.render();rpass.scene=scene;   // เงาในห้องแทบไม่ขยับ: วาดใหม่ทุก 3 เฟรม
   // ผ้าคลุมสะบัดผ่านหน้ากล้อง (ตัดฉากใต้ผ้า) — ชั้นแยกทับภาพที่ post แล้ว
   {const wp=room?-1:hWipeP(tt);if(F.wipe&&wp>0&&wp<1){hubWipeLook(F.wipe,HUB.me);hubWipeDraw(F.wipe,wp,t);}}
-  if(lay)hubLabels(lay);
+  if(lay&&typeof hubPlates==='function')hubPlates(lay);   // DOM name plates (js/62)
   return true;
 }
 if(typeof WD!=='undefined')Object.assign(WD,{HWARM,HUB,HUBS,HUBL,PRF3,HPOSE,hubGo,hubSnapModes,hubResetMenu,hubProfSet});

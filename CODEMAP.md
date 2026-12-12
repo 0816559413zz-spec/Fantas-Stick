@@ -835,7 +835,7 @@ MN_BLOCK:259 mnRay:260 mnPick:261 mnHot:267 mnToy:285
 §290 เรนเดอร์ (เรียกจาก renderStage js/32 — คืน true = จัดการแล้ว)
 mnRestore:291 mnMenuRender:297
 
-## js/61-hub.js (910) — 
+## js/61-hub.js (936) — 
 HUBS:11 HUBL:11 HUB:14 HB:18 _hq:19 _hq2:19 _hq3:19 _hv:19 _hv2:19 _hv3:19 _hY:19 hEase:20 hSm:21
 §23 อนุภาคเรืองแสงของเมนู (ขนาด/สี/ความจางต่อเม็ด)
 hubPS:24 hCol:50 H_SPARK:51
@@ -845,26 +845,27 @@ hubTexCloth:54 hubTexFloor:79 hubTexWindow:85 hubTexPage:92 hubTexCard:98 hubSta
 hubLathe:110 hubCloth:112 hubTexRug:128 hubTexGlobe:138 hubTexMap:144 hubTexStars:152 HWP:162 hubWipeMake:163 hubWipeLook:174 hubWipeDraw:182 hubBuildStudy:200
 §368 ล็อบบี้รอเริ่ม: แท่นวงเวท + ม่าน + หน้าต่างโค้ง + ลำแสงลงแต่ละที่ยืน
 hubBuildLobby:369
-§406 ตัวละคร (โมเดลไฟล์ + จัดท่าเอง)
-HPOSE:408 HPK:421 HBN:421 LOBBY_POSES:422 hubMakeChar:423 hubSetPose:455 hbAim:457 hbRot:463 _hcq:468 _hax:468 _hd:468 _ht:468 hubCharTick:469
-§526 ลูกแก้วเวท (เล่นในมือ)
-hubMakeOrb:528 hubOrbTick:542 hubBurst:559
-§562 สร้างฉาก (ครั้งแรกที่เปิดเมนู)
-hubBuild:563 hubTipStar:569
-§570 อุ่นเชดเดอร์ล่วงหน้า (ผู้ใช้ 2026-10-23: "กระตุกตอนกดเล่น / เข้าห้อง")
-HWARM:574 hubShowAll:575 hubWarm:576 hubWarmDraw:594 hubPlaceWand:610 hubMenuChar:633 hubResetMenu:641
-§648 กล้อง
-_hf0:650 _hf1:650 _hf2:650 _hf3:650 hubFrame:651 _hcA:660 _hcB:660 _hcC:660 hCamMix:661 hAspK:663 hubCamMenu:665 hubCamPick:667 hubCamLift:668 hubCamPoseA:671 hubCamPose:672 hubCamRoom:674
-§677 ลำดับตอนกด "เล่น" (ผู้ใช้ 2026-10-23)
-HSQ:680 hPickRy:681 hubGo:682 hubBack:686 hubFadeDo:690 hubSeqAt:692 hubCamSeq:715 hWipeP:721 hubSeq:722 hubSnapModes:730
-§736 ล็อบบี้: ใครยืนตรงไหน ท่าอะไร
-HL_SPOTS:739 HL_TEAM:740 hubLobbyLayout:741 hubLobbyTick:749 hubLabels:775
-§789 หน้าโปรไฟล์ (UI ใน js/65 PRF)
-PRF3:793 prfSpot:795 hubProfSet:804 hubProfShow:812 hubProfTick:813
-§824 เรนเดอร์ (เรียกจาก renderStage — คืน true = วาดแล้ว)
-hubMergeStatic:827 NOHUBIDLE:845 hubRender:846
+§414 ตัวละคร (โมเดลไฟล์ + จัดท่าเอง)
+HPOSE:416 HPK:429 HBN:429 LOBBY_POSES:430 hubMakeChar:431 hubSetPose:463 hbAim:465 hbRot:471 _hcq:476 _hax:476 _hd:476 _ht:476 hubCharTick:477
+§534 ลูกแก้วเวท (เล่นในมือ)
+hubMakeOrb:536 hubOrbTick:550 hubBurst:567
+§570 สร้างฉาก (ครั้งแรกที่เปิดเมนู)
+hubBuild:571 hubTipStar:577
+§578 อุ่นเชดเดอร์ล่วงหน้า (ผู้ใช้ 2026-10-23: "กระตุกตอนกดเล่น / เข้าห้อง")
+HWARM:582 hubShowAll:583 hubWarm:584 hubWarmDraw:602 hubPlaceWand:618 hubMenuChar:641 hubResetMenu:649
+§656 กล้อง
+_hf0:658 _hf1:658 _hf2:658 _hf3:658 hubFrame:659 _hcA:668 _hcB:668 _hcC:668 hCamMix:669 hAspK:671 hubCamMenu:673 hubCamPick:675 hubCamLift:676 hubCamPoseA:679 hubCamPose:680 hubCamRoom:683
+§685 ลำดับตอนกด "เล่น" (ผู้ใช้ 2026-10-23)
+HSQ:688 hPickRy:689 hubGo:690 hubBack:694 hubFadeDo:698 hubSeqAt:700 hubCamSeq:723 hWipeP:729 hubSeq:730 hubSnapModes:738
+§744 ล็อบบี้: ใครยืนตรงไหน ท่าอะไร
+HL3_UP:748 HL3_TEAM:749 HL3_FFA:750 hubLobbyLayout:751 hubKitCol:763 hubLobbyTick:764 hubLabels:801
+§815 หน้าโปรไฟล์ (UI ใน js/65 PRF)
+PRF3:819 prfSpot:821 hubProfSet:830 hubProfShow:838 hubProfTick:839
+§850 เรนเดอร์ (เรียกจาก renderStage — คืน true = วาดแล้ว)
+hubMergeStatic:853 NOHUBIDLE:871 hubRender:872
 
-## js/62-hub-ui.js (346) — 
+## js/62-hub-ui.js (365) — เมนูใหม่ — หน้าจอ/ปุ่ม (ผู้ใช้ 2026-10-22 • สเปก designs/ui-menu.md)
+§8 ภาพการ์ด/แผนที่: URL เต็ม — url() ใน CSS var อ่านเทียบไฟล์ css/hub.cs…
 HUI_IMG:9 HMODES:10 HUI:17 HICO:19 hSvg:39 hHex:40 H_STAR:41
 §99 สถานะหน้าจอ: menu / modes / room / off
 hubUiState:100 hubMeChip:108 hubOnScreen:114
@@ -873,8 +874,8 @@ hubJoinGo:126
 §137 การ์ดโหมด
 hubMxJoin:144 hubPickMode:157 hubFlipKill:173 hubRoomRect:174 hubFlip:175 hubLeaveRoom:191 hubUnflip:196 hubFlipEnd:209
 §216 แผงห้อง (การ์ดที่ขยายแล้ว)
-HUI_MAPN:217 hubSquads:219 hubLobby:230 hubRoomClick:302 hubKitChanged:336
-§338 เริ่มต้น
+HUI_MAPN:217 hubSquads:219 LB_SWAP:233 LB_PLUS:234 LB_FILL:235 LB_MIX:236 hubLobby:237 _lbV:303 hubPlates:304 hubRoomClick:316 hubKitChanged:355
+§357 เริ่มต้น
 
 ## js/63-loadout.js (62) — Arcade loadout picker (Castle Strike, user 2026-12-04, notes/arcade-s…
 LDP:5 ldOpen:6 ldClose:12 ldSet:13 ldWeapon:14 ldType:15 ldPick:16 ldIco:24 ldWName:25 ldRender:26 ldInfo:43 ldClick:48
@@ -896,8 +897,8 @@ skwBurst:259 skwFxStart:263 skwFxTick:268
 §288 เปิด/ปิด
 skwOpen:289 skwClose:299
 
-## js/64-mappick.js (157) — 
-MPK_TXT:7 MPK_SKY:19 MPK_I:21 MPK_DICE:31 MPK:36 mpkE:37 mpkC:37 mpkSnd:38 mpkCut:39 mpkName:40 mpkCardHTML:41 mpkBuild:51 mpkUp:89 mpkMeasure:101 mpkIdx:102 mpkStep:103 mpkTo:104 mpkPick:105 mpkOpen:111 mpkClose:127 mpkLoop:131 mpkTick:133
+## js/64-mappick.js (160) — 
+MPK_TXT:7 MPK_SKY:19 MPK_I:21 MPK_DICE:31 MPK:36 mpkE:37 mpkC:37 mpkSnd:38 mpkCut:39 mpkName:40 mpkCardHTML:41 mpkBuild:51 mpkUp:89 mpkMeasure:101 mpkIdx:102 mpkStep:103 mpkTo:104 mpkPick:105 mpkKeys:112 mpkOpen:114 mpkClose:130 mpkLoop:134 mpkTick:136
 
 ## js/65-ui3.js (428) — 
 UIG:6 uiGalaxy:7 uiGalaxyOn:15 uiGalRaf:16 uiGalT:16 uiGalLoop:17 uiGalDraw:19 uiShow:36 uiHide:37
@@ -1189,4 +1190,4 @@ CPV:89 capClearView:90 capBuildView:91 capSync:106
 §120 HUD
 CPH:121 capFlash:122 capHud:123
 
-(143 files, 45799 lines)
+(143 files, 45847 lines)

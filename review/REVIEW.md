@@ -3,6 +3,18 @@
 > เขียนอัตโนมัติจาก `review.html` (ผ่าน `tools/serve.py`) — อย่าแก้ไฟล์นี้ตรง ๆ, แก้ `review/reviews.json` แล้วรัน `python tools/serve.py --review-md`.
 > **Claude:** ทำเฉพาะหัวข้อสถานะ **✏️ ขอแก้** — อ่านความเห็นผู้ใช้ (`ความเห็นผู้ใช้`) + เปิดรูปด้วย Read → แก้ → ตั้ง `status:"wait"` + เขียน `reply` (ไทยสั้น ๆ ว่าแก้อะไร) เพื่อส่งกลับให้ผู้ใช้รีวิวใหม่. อย่าตั้ง `ok` เอง (ผู้ใช้เป็นคนกดผ่าน). งานที่ **⏳ รอ** = รอผู้ใช้ ไม่ต้องทำอะไร
 
+## #277 Waiting room v3: stage = player list
+- สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: UI • สาย/ส่วน: claude
+
+**วิธีดู / อะไรรอรีวิว:**
+Full-screen stage. Blue left / red right in two rows (back row on pedestals), you stand front-centre of your team. Name plate under each character (back row: above head); hover a bot plate = level / class / swap team / remove. Empty slot = ghost silhouette, click + to add a bot there. Guest ready = battle pose. Join = light burst. Bottom bar = loadout | add bot, fill, shuffle, room settings | map + start. Hover the bottom = room settings drawer (mode, map pictures, bots, voice, other).
+
+- รูป: `img/on1212_lob3_tdm.jpg`
+- รูป: `img/on1212_lob3_drawer.jpg`
+- รูป: `img/on1212_lob3_ffa.jpg`
+
+> **Claude ตอบ:** How to view: branch capture-mode, then open Team PvP or Free For All and add bots. Hover the bottom of the screen.
+
 ## #276 ตรวจท่าสายฟ้า/น้ำแข็ง/ดิน + บอท
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Check • สาย/ส่วน: overnight
 
