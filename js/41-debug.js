@@ -229,4 +229,4 @@ Object.assign(window.WD,{efsHeat,efsEnv,efsSnap,EFSV,damageEnv,bskSnap,bskExport
 Object.assign(window.WD,{cardList,cardOk,cardFor,arcKit,hasPath,WEAP,weaponTick,botArcade,arcElemBA,DARKP,NATUREP});   // arcade loadout (js/03)
 // camera audit (tools/probes/cam-audit.js): live camera feel state for tests
 Object.defineProperty(window.WD,'camDbg',{get:()=>({shakeA,frame:CAM_FRAME,cc:combatCam,cfx:_cfx,scr:SCR,hs:HSTOP,fov:cam.fov,set:SET})});
-Object.assign(window.WD,{CAMKEYS,CAMSEQ,camSeq,CAMJOLT,camJolt,CAMKICK,camKick,nkTreeDbg:()=>{const e=FXMK.mesh.get(NK_TREE_MODEL);return e?{geo:!!e.geo,data:!!e.data,fail:e.fail}:null;}});   // skill camera keyframes (js/31)
+Object.assign(window.WD,{CAMKEYS,CAMSEQ,camSeq,CAMJOLT,camJolt,CAMKICK,camKick,nkTreeDbg:()=>({geo:!!nkTreeGeo()})});   // skill camera keyframes (js/31)

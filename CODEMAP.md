@@ -510,12 +510,12 @@ PBLOB:75 PCEL:76 FLAME_STYLE:77 PTIME:78 NOISETEX:80 FLAMETEX_V1:86 FLAMETEX_V2:
 §250 เอฟเฟกต์รูปทรง: แฟลช / วงแหวน / โดม / รอยไหม้ / สายฟ้า / แสงชั่วคราว
 SHAPES_Q:251 SHAPES:251 FLASHL:251 LINES:251 LREQ:252 ringGeo:253 ringVGeo:254 arcGeo:255 domeGeo:256 fullGeo:257 discGeo:258 decalTex:259 FX:260 jag:280 SHB:294 _sbM:294 _sbQ:294 _sbE:294 _sbS:294 _sbC:294 SHB_GEO:295 _sbDecalMat:296 shbMat:297 shbMake:308 spawnShape:320 updateShapes:330 _cp:360 updateLights:361
 
-## js/31-camera.js (400) — 
+## js/31-camera.js (391) — 
 CAMDIP:2 _ssC:2 camDip:3
 §4 กล้องมุมหลังไหล่ (แบบ Hogwarts Legacy)
 yaw:5 pitch:5 lastPh:5 locked:5 CAMRS:6 SENS:7 saveSet:8 applySettings:9 camPos:18 camLook:18 overlayOpen:21 showPause:22 hidePause:24 MAPCAM:25 PLACE:27 placeKey:28 PLN:38 PLR:38 placeGeos:39 updatePlaceGhost:47 _aimD:71 rayTerr:73 CAMAIM:79 aimFromCrosshair:80 AIMZ:114 WBY:114 CAM_FRAMES:118 CAM_FRAME:139 CAM_TRACK:139 _camFocus:140 _camAnchor:140 _camWant:140 cameraFrame:141 camRoomK:179 _camOB:192 CAMSELF:193 camObsK:194 combatCam:207 combatCameraImpact:208 combatCameraCharge:212 combatCameraFrame:224 CAMFX:239 _cfx:240
 §241 Skill camera keyframes (user 2026-12-13: "play the cam, not just shak…
-CAMSEQ:246 CAMKEYS:247 _camEase:280 CAMJOLT:282 camJolt:283 CAMKICK:285 camKick:286 camKickAdd:287 camSeq:290 camSeqTick:291 camFxTick:302 updateCamera:307 _tfC:386 _tfL:386 _tfD:386 _tfQ:386 _tfM:386 _tfUp:386 TF_CAMP:387 tfCamBlend:388 menuCamera:396
+CAMSEQ:246 CAMKEYS:247 _camEase:271 CAMJOLT:273 camJolt:274 CAMKICK:276 camKick:277 camKickAdd:278 camSeq:281 camSeqTick:282 camFxTick:293 updateCamera:298 _tfC:377 _tfL:377 _tfD:377 _tfQ:377 _tfM:377 _tfUp:377 TF_CAMP:378 tfCamBlend:379 menuCamera:387
 
 ## js/32-stage.js (319) — เวทีเมนู/ล็อบบี้: ห้องโถงมืด แท่นวงเวททอง เทียนลอย (ฉากแยกจากแผนที่)
 stage:2 STAGE:5 STAGE_Y:6 stageSpots:58 stageChar:74 POSES:81 stageIdle:87
@@ -986,14 +986,28 @@ _natFx:3 natFxClear:4 natFxMake:5 T:6 S:6 O:6 seed:7 ease:8 outQ:8 inQ:8 phase:8
 §91 อนุภาค
 Pool:92 leafGeo:100 LEAF:101 SPK:102 DIRT:103 PUFF:104 CHIP:105 POOLS:106 leafCols:107 leaves:108 sparks:109 dirt:110 puff:111 chips:112 TrailRibbon:114 WHIP_N:125 WHIP_L:125 WHIP_LAG:125 Whip:126 CLIPS:189 tick:190 clip:191 drop:192 natFx:195
 
-## js/68-nature-kit-view.js (711) — 
-NKV:13 NK_TREE_MODEL:14 NK_TREE_H:14 NK_TREE_S:14 _nkV1:15 _nkV2:15 _nkV3:15 _nkQ:15 _nkE:15 nkW:16 nkSm:17 nkOut:17 nkBack:17
+## js/68-nature-kit-view.js (720) — Nature bow kit — view (host js/09-nature-kit.js). Snapshot p.nk = [draw 0..100, Verdant s…
+NKV:13 NK_TREE_GLB:14 NK_TREE_H:14 _nkV1:15 _nkV2:15 _nkV3:15 _nkQ:15 _nkE:15 nkW:16 nkSm:17 nkOut:17 nkBack:17
 §19 textures + leaf pool
 nkTex:20 NK_LEAF_CAP:33 _nkLE:33 _nkLQ:33 _nkLS:33 _nkLM:33 nkLeafIM:34 nkLeaf:37 nkLeafTick:41 nkFx:52 nkFxTick:53 nkAddMat:55 nkGlow:56 nkDispose:57 nkPlayerObj:58
 §59 per-frame global tick (from js/20 next to stormOrbGlobalTick)
-nkGlobalTick:60 _nkPq:70 _nkPq2:70 _nkPe:70 _nkPy:70 NKP:71 NK_TUNE:72 _nkV7:73 _nkQ5:73 _nkV4:73 _nkV5:73 _nkV6:73 _nkQ2:73 _nkQ3:73 _nkQ4:73 nkVines:75 _nkWT:85 _nkST:85 nkWindTex:86 nkStarTex:91 nkArrowWind:95 nkBowPose:108 _nkSY:234 _nkSA:234 _nkSB:234 _nkSC:234 _nkSG:234 _nkSO:234 nkStringLook:235 NK_CP:244 nkCastPose:248 nkCastStart:253 nkArrowTip:254 nkArrowFit:256 nkFullFlash:257 nkThornForm:261 nkArrowModel:277 nkArrowMesh:284 nkArrowTick:289 nkImpact:292 nkLand:303 NK_MARK_W:310 NK_MARK_H:310 nkMarkPaths:311 nkMarkTex:321 nkMarkSprites:325 nkTargetPos:331 nkMarkSet:332 nkMarksTick:339 nkMarkBurst:348 nkNear:373 NKLV:378 NKTM:379 _nkTc:379 nkTintOf:380 nkTint:385 nkLvTex:390 nkRibbonMake:396 nkTrailFor:402 nkTrailFill:403 nkTrailsTick:411 nkVeilView:423 nkVeilFx:432 nkVeilPass:438
+nkGlobalTick:60
+§68 Bow pose + forms (called from natBowView every frame)
+_nkPq:70 _nkPq2:70 _nkPe:70 _nkPy:70 NKP:71 NK_TUNE:72 _nkV7:73 _nkQ5:73 _nkV4:73 _nkV5:73 _nkV6:73 _nkQ2:73 _nkQ3:73 _nkQ4:73 nkVines:75 _nkWT:85 _nkST:85 nkWindTex:86 nkStarTex:91 nkArrowWind:95 nkBowPose:108 _nkSY:234 _nkSA:234 _nkSB:234 _nkSC:234 _nkSG:234 _nkSO:234 nkStringLook:235 NK_CP:244 nkCastPose:248 nkCastStart:253 nkArrowTip:254 nkArrowFit:256 nkFullFlash:257 nkThornForm:261
+§275 Arrows
+nkArrowModel:277 nkArrowMesh:284 nkArrowTick:289 nkImpact:292 nkLand:303
+§308 Marks — the user's emblem (2026-12-07): left 3 pieces = stack 1, midd…
+NK_MARK_W:310 NK_MARK_H:310 nkMarkPaths:311 nkMarkTex:321 nkMarkSprites:325
+§329 Marks
+nkTargetPos:331 nkMarkSet:332 nkMarksTick:339 nkMarkBurst:348 nkNear:373
+§375 Leafveil (user 2026-12-08): green low-opacity sprint, Naruto-style ru…
+NKLV:378 NKTM:379 _nkTc:379 nkTintOf:380 nkTint:385 nkLvTex:390 nkRibbonMake:396 nkTrailFor:402 nkTrailFill:403 nkTrailsTick:411 nkVeilView:423 nkVeilFx:432 nkVeilPass:438
 §441 run pose: springs give anticipation (crouch, arm cocked forward), whi…
-nkSpring:442 NKRUN:443 _nkRq:444 _nkRe:444 nkRunPose:445 _nkTreeMat:476 nkPlaneCut:481 nkCutSet:486 nkTreeMat:487 _nkTreeGeo:494 nkTreeGeo:495 nkTreeMake:500 NK_TREE_R:529 nkTreeReveal:530 nkTreeDispose:536 nkTreeAnchor:539 nkTreeStart:541 nkTreeWind:548 nkTreeGo:549 nkTreeBoomView:557 _nkCrack:590 nkCrackTex:591 NKG:598 _nkBark:599 nkRingWave:600 nkTreeCancel:602 nkTreesView:605 nkTreePose:630 nkVDFx:646 nkTRFx:649 nkShotFx:655 NK_EV:671 nkEfx:672 NKHUD:697 drawNkCharge:698
+nkSpring:442 NKRUN:443 _nkRq:444 _nkRe:444 nkRunPose:445
+§474 Timber Lance: tree model + float + flight + burst
+_nkTreeMat:476 nkPlaneCut:481 nkCutSet:486 NK_WC_TR:490 NK_WC_CR:490 nkWcPatch:491 nkSmoothN:501 nkTreeMat:505 _nkTreeGeo:508 nkTreeGeo:509 _nkInk:519 nkTreeInk:520 nkTreeLoad:523 nkTreeMake:524 NK_TREE_R:538 nkTreeReveal:539 nkTreeDispose:545 nkTreeAnchor:548 nkTreeStart:550 nkTreeWind:557 nkTreeGo:558 nkTreeBoomView:566 _nkCrack:599 nkCrackTex:600 NKG:607 _nkBark:608 nkRingWave:609 nkTreeCancel:611 nkTreesView:614 nkTreePose:639
+§653 Skill cast looks
+nkVDFx:655 nkTRFx:658 nkShotFx:664 NK_EV:680 nkEfx:681 NKHUD:706 drawNkCharge:707
 
 ## js/68-nature-view.js (1104) — 
 NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 natEase:7 natOut:8 natStd:9 natAdd:10 natMesh:11 natRing:12 natLeaf:16 natPlantM:19 natGlow:26 natArt:29 natureProjectileModel:31 natSet:37 natAnimate:38 natTube:39 natTrail:50 natSeed:68 natLotus:77 natBall:93 natPlantView:103 natStartStudy:113 natWearWall:131 natTreeGlow:154 natModelTick:174 natMarker:257 natMarks:268 natThorn:288 NAT_SHIELD_K:293 natShieldMake:294 natHandLight:367 natBarkWrap:369 natWrapProfile:371 natWrapShapes:372 NAT_WRAP:374 natSleeveRestore:387 natSleeveFit:393 natBarkStrips:425 natHandGearMake:490 natPlantHand:525 natHandGearTick:529 natureCharacter:555 natOutlineMat:585 natOutline:589 natLinks:601 syncNature:616 natureClear:635 natDome:644 natMuzzle:666 natSlam:676 natHook:693 natCoil:750 _nfQ:771 _nfT:771 _nfX:771 natWandTip:773 HOOK_HIT:776 natPullQ:776 natPullE:776 _nwQ:777 natForearmR:779 natEmpPose:783 natBigSlam:791 natRootWarn:798 natRootUp:802 natThornLine:823 natRest:839 natHookFoePose:844 natHookPose:860 natHookArm:876 natShock:878 natSprout:879 natHealRims:880 natWhipHit:882 natBallRange:883 natSummon:885 NAT_TREE_GREEN:893 NAT_TREE_RED:893 _natGlowRed:894 natFoe:895 natTreeTint:896 natTreeAura:897 natAuraDrop:907 NAT_HOLO:909 natHoloMake:910 natHolo:921 natHoloClear:924 natDirOf:925 natMoment:926 natureEvent:955 NTHUD:1023 drawNatureHud:1024 NPH:1043 NPH_IC:1044 natPortraitObj:1050 natPortrait:1051 natPlantHud:1063

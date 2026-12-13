@@ -258,19 +258,10 @@ const CAMKEYS={
   overload:[[0.3,{d:-0.4,h:0.35,l:-0.35,f:-3}],[0.4,{d:1.4,h:0.2,f:6},'o'],[0.9,{d:1.2,f:3},'l'],[1.6,{}]],   // look up at the rising orb, blow out with the dome
   stormaura:[[0.15,{d:-0.8,l:-0.3,f:-3},'o'],[0.45,{d:0.9,l:0.3,f:4},'o'],[4.6,{d:0.6,f:2}],[5.3,{}]],   // charge in, burst out, stay a bit wide for the 1.8x run
   aimmode:[[0.05,{d:0.5,f:3},'o'],[0.55,{}]],   // shot recoil (the aim zoom itself is stormAimFrame)
-  // Nature (round 2026-12-13, round 2: bigger moves like Frost/Storm — side, roll, low/high)
-  verdantdraw:[[0.1,{d:-0.3,s:0.06,l:0.15,f:-2,r:-1.5},'o'],[0.3,{d:-0.85,s:0.15,l:-0.1,h:0.05,f:-6,r:1}],[2.7,{d:-0.8,s:0.15,l:-0.1,h:0.05,f:-6,r:1},'l'],[3.3,{}]],   // over the shoulder, tight like aiming, held while the full shot is armed (nkfull takes over on the shot)
-  thornrush:[[0.14,{d:-0.7,l:-0.3,s:-0.06,f:-5,r:-3},'o'],[0.32,{d:1.1,l:0.4,s:0.08,f:9,r:2.5},'o'],[0.75,{d:0.8,l:0.3,s:0.06,f:6,r:1}],[5.3,{d:0.6,l:0.2,s:0.06,f:4},'l'],[6.1,{}]],   // coil in, blow out with the bow spin, stay wide while it runs
-  leafveil:[[0.12,{d:-0.4,l:0.25,f:-3,r:-2},'o'],[0.34,{d:0.7,l:-0.5,h:-0.15,f:11,r:2},'o'],[2.4,{d:0.5,l:-0.4,h:-0.1,f:9},'l'],[2.75,{d:-0.2,l:-0.1,f:-1,r:-1.5},'io'],[3.4,{}]],   // duck, whoosh out low + wide (speed), punch in as the form ends
-  timberlance:[[0.35,{l:-0.3,h:0.3,s:-0.05,f:3,r:-1},'o'],[3,{l:-0.35,h:0.35,s:-0.05,f:3,r:-1},'l'],[3.5,{}]],   // low angle looking up at the tree growing over the shoulder (user 2026-12-07: no pull-back while conjuring)
-  timberlancew:[[0.42,{l:-0.15,h:0.3,d:-0.35,s:-0.08,f:-2,r:-3.5},'i'],[1.6,{}]],   // wind-up (nktlw, mine): lean in + roll with the twist
-  timberlancego:[[0.06,{d:-0.45,s:-0.08,f:-3,r:2},'i'],[0.2,{d:1,l:0.35,s:0.06,f:8,r:-2.5},'o'],[0.7,{d:0.7,l:0.3,f:5,r:-1}],[1.7,{},'io']],   // throw (nktlgo, mine): snap in, recoil out, glide home
-  nkfull:[[0.05,{d:0.5,s:0.04,f:4,r:-2},'o'],[0.22,{d:0.3,f:2.5,r:0.8}],[0.75,{},'io']],   // my full-draw arrow released, no other sequence running (or Verdant Draw's): kick back + roll
-  // kicks: short overlays on top of a running sequence (camKick)
-  nkfullk:[[0.05,{d:0.45,f:3.5,r:-1.8},'o'],[0.2,{d:0.25,f:2,r:0.6}],[0.6,{},'io']],   // full shot during Thornrush
-  nkba:[[0.03,{d:0.08,f:0.6},'o'],[0.2,{}]],   // every basic arrow: tiny recoil (user: camera felt lifeless)
-  nktrf:[[0.1,{d:-0.22,f:-2.2},'o'],[0.35,{}]],   // Thornrush self-charge is full: a small breath in = ready
-  tlboom:[[0.05,{d:-0.35,f:-3,r:1.5},'o'],[0.25,{d:0.35,f:3,r:-1},'o'],[0.9,{},'io']],   // my tree lands
+  // Nature (round 3, user 2026-12-13: too much on everything — keep Verdant Draw only, Timber Lance = zoom up and out)
+  verdantdraw:[[0.1,{d:-0.3,s:0.06,l:0.15,f:-2,r:-1.5},'o'],[0.3,{d:-0.85,s:0.15,l:-0.1,h:0.05,f:-6,r:1}],[2.7,{d:-0.8,s:0.15,l:-0.1,h:0.05,f:-6,r:1},'l'],[3.3,{}]],   // over the shoulder, tight like aiming, held while the full shot is armed
+  vdrel:[[0.6,{},'io']],   // Verdant Draw shot: glide home
+  timberlance:[[0.6,{d:2.4,l:1.5,h:0.35,f:4},'o'],[2.5,{d:2.4,l:1.5,h:0.35,f:4},'l'],[3.5,{},'io']],   // pull out + up while the tree grows and flies, glide back
   // Earth
   stonebarrage:[[0.2,{d:-0.5,l:-0.2,f:-2},'o'],[0.55,{d:0.3,f:2},'o'],[1.2,{}]],
   terraisle:[[0.35,{d:0.6,l:0.6}],[1.4,{d:0.6,l:0.6},'l'],[2.1,{}]],   // rise to see the spot and the isle coming up

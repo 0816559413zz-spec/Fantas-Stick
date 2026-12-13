@@ -1,6 +1,10 @@
 {
  "v": 1,
  "models": {
+  "nature_tl_tree": {
+   "file": "nature/tl_tree.glb",
+   "v": 1
+  },
   "prop_crate": {
    "file": "props/crate.glb",
    "v": 1

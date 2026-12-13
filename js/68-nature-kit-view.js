@@ -11,7 +11,7 @@
 //    above-right, tilts roots-first to the aim, flies, bursts (wood chips, leaves, ring, root spikes).
 // =====================================================================
 const NKV={lp:[],leaves:[],fx:[],trails:new Map(),marks:new Map(),trees:new Map(),t:0,tex:null};
-const NK_TREE_MODEL='nature_ult_tree_branches_v1',NK_TREE_H=6,NK_TREE_S=NK_TREE_H/27;
+const NK_TREE_GLB='nature_tl_tree',NK_TREE_H=6;
 const _nkV1=new THREE.Vector3(),_nkV2=new THREE.Vector3(),_nkV3=new THREE.Vector3(),_nkQ=new THREE.Quaternion(),_nkE=new THREE.Euler();
 const nkW=(x,y,h,v=new THREE.Vector3())=>v.set(tx(x),h+GY(x,y),tz(y));
 const nkSm=t=>{t=clamp(t,0,1);return t*t*(3-2*t);},nkOut=t=>{t=clamp(t,0,1);return 1-(1-t)**3;},nkBack=t=>{t=clamp(t,0,1);const u=t-1;return 1+2.4*u*u*u+1.4*u*u;};
@@ -58,7 +58,7 @@ function nkDispose(o){if(!o)return;if(o.parent)o.parent.remove(o);o.traverse(q=>
 function nkPlayerObj(id){return PM3.get(id);}
 // ---------- per-frame global tick (from js/20 next to stormOrbGlobalTick) ----------
 function nkGlobalTick(dt){NKV.t+=dt;NKV.dtv=dt;
-  if(NKV.pre&&!NKV.warm&&fxMeshGeo(NK_TREE_MODEL)){NKV.warm=1;const prev=gl.getRenderTarget();try{const T=nkTreeMake();T.g.position.set(0,-50,0);
+  if(NKV.pre&&!NKV.warm&&nkTreeGeo()){NKV.warm=1;const prev=gl.getRenderTarget();try{const T=nkTreeMake();T.g.position.set(0,-50,0);
     const IM=nkLeafIM();for(const k in IM){const m=IM[k];m.count=1;m.visible=true;T.g.add(m);}   // instanced leaf + burst programs too (bark, additive)
     const W=[new THREE.Mesh(nkG('ico',()=>new THREE.IcosahedronGeometry(1,0)),nkBark()),new THREE.Mesh(nkG('ring64',()=>new THREE.RingGeometry(.86,1,64)),nkAddMat('#5dff7a',1.8,.5))];W.forEach(w=>T.g.add(w));
     scene.add(T.g);gl.setRenderTarget(composer.renderTarget1);gl.compile(T.g,cam,scene);
@@ -106,8 +106,8 @@ function nkArrowWind(V,on,full,ts,dt){const A=V.arrow;if(!A)return;
     else{const t2=(t-.42)%.9;if(t2<.3){const e=t2/.3;a=.8*Math.sin(Math.PI*e);sz=.25+1.1*Math.sin(Math.PI*e);}}}
   st.material.opacity=a*V.windK;st.material.rotation=ts*2.5;st.scale.setScalar(Math.max(.001,sz));st.visible=a>.01;}
 function nkBowPose(o,p,B,dt,now){
-  if(!NKV.pre){NKV.pre=1;fxMeshLoad(NK_TREE_MODEL);nkTex();}
-  const N=p.nk||null,au=N&&N[0]>=1000,draw=N?(au?N[0]-1000:N[0])/100:0,vd=N&&N[1]>0,tr=N&&N[2]>0,tl=N?N[4]:0;   // au = Thornrush self-charge (keeps shooting meanwhile)
+  if(!NKV.pre){NKV.pre=1;nkTreeLoad();nkTex();}
+  const N=p.nk||null,au=N&&N[0]>=1000,auK=au?(N[0]-1000)/100:0,draw=N&&!au?N[0]/100:0,vd=N&&N[1]>0,tr=N&&N[2]>0,tl=N?N[4]:0;   // au = Thornrush self-charge (keeps shooting meanwhile)
   const V=o.nkv||(o.nkv={w:0,k:0,shotT:-9,full:0,trK:0,vdK:0,ext:null,arrow:null,str:0,rel:0,pt:0,shotF:0});
   V.pt+=((N&&N[7]?N[7]/100:0)-V.pt)*Math.min(1,dt*14);const pt=V.pt;
   V.swK=(V.swK||0)+(((performance.now()/1000-V.shotT)<.6?(V.sw||0):0)-(V.swK||0))*Math.min(1,dt*9);   // left/right swing per shot
@@ -144,7 +144,7 @@ function nkBowPose(o,p,B,dt,now){
   if(tl)spot.y+=.5;
   // charging pulls the whole bow back toward the caster (user 2026-12-07), released on the shot
   spot.addScaledVector(ad,-.6*nkSm(clamp(V.cak*k,0,1)));
-  if(p.id===NET.myId){NKHUD.on=(draw>0||vd)?1:0;NKHUD.k=draw>0?draw:k;NKHUD.full=full;}
+  if(p.id===NET.myId){NKHUD.on=(draw>0||vd||au)?1:0;NKHUD.k=au?auK:draw>0?draw:k;NKHUD.full=au?(auK>=1?1:0):full;}   // Thornrush self-charge: gauge only, the bow keeps its normal BA motion (user 2026-12-13: bow shook hard)
   // near-full CA: tremble
   if(V.cak>.5&&k>.85){spot.x+=(Math.random()-.5)*.015;spot.y+=(Math.random()-.5)*.015;}
   // the bow trails the body: lags behind walking and turning, bounces with the steps (user 2026-12-07: bow looked stuck)
@@ -171,7 +171,7 @@ function nkBowPose(o,p,B,dt,now){
     if(f===2&&sinceShot<.25){RC.x+=(Math.random()-.5)*.05*(1-sinceShot/.25);RC.y+=(Math.random()-.5)*.05*(1-sinceShot/.25);}
     rq.setFromAxisAngle(_nkV3.set(1,0,0),-kick*r);if(!f&&V.sw)rq.premultiply(_nkQ.setFromAxisAngle(ad,V.sw*.3*r));}   // BA: alternate left/right roll per shot
   if(V.bk)rq.premultiply(_nkQ.setFromAxisAngle(ad,V.bk));
-  if(V.spinT){const u=(ts-V.spinT)/.38;if(u>=0&&u<1)rq.premultiply(_nkQ.setFromAxisAngle(ad,-Math.PI*2*nkSm(u)));}   // twirl once on the aim axis (full draw ready / Verdant / Thornrush charge full)
+  if(V.spinT){const u=(ts-V.spinT)/.38;if(u>=0&&u<1)rq.premultiply(_nkQ.setFromAxisAngle(ad,-Math.PI*2*nkSm(u)));}   // twirl once on the aim axis (full draw ready / Verdant)
   V.pulse=Math.exp(-Math.max(0,sinceShot)*12);
   // limb flex: string pulled = limbs bend; release = damped spring
   const spring=sinceShot<.5?Math.exp(-sinceShot*9)*Math.cos(sinceShot*42)*(V.shotK||0):0,flex=clamp(k*w,0,1)-spring,fy=1-.2*flex,fx=1+.28*flex;   // limbs bend in toward each other on the draw: the part of the pull you can see from behind (user 2026-12-07)
@@ -214,7 +214,7 @@ function nkBowPose(o,p,B,dt,now){
   if(showArrow&&full>.5){const P=nkArrowTip(B,V);LREQ.push({abs:1,x:P.x,y:P.y,z:P.z,col:'#b6ff8a',int:2.2,dist:6});}
   nkArrowWind(V,showArrow&&(draw>0||vd)&&full<.5,full,ts,dt);   // charge: wind waves wrap the arrow; at full they fade out (user 2026-12-07: no wave at full, crosshair must stay clear)
   // --- aura (draw charge / Verdant / Thornrush) ---
-  const aura=Math.max(V.k*w,V.vdK);
+  const aura=Math.max(V.k*w,V.vdK,.7*auK*auK);   // Thornrush self-charge shows as the bow's glow building up
   B.hull.scale.setScalar(1+.05*aura+.04*V.trK);B.mats[2].opacity=.28+.45*aura+.2*V.trK+.06*Math.sin(ts*14)*aura;
   B.body.material.color.copy(hdr(V.trK>.5?'#5fd01c':'#18a848',1.1+.7*aura));
   B.rim.material.color.copy(V.trK>.5?hdr('#fff07a',2.8+1.5*aura+2.5*(V.pulse||0)+.8*full):hdr('#9dffb6',2.8+2.2*aura+2.5*(V.pulse||0)+.8*full));   // flare on each shot
@@ -484,49 +484,58 @@ function nkPlaneCut(m){const U={value:new THREE.Vector4(0,-1,0,1e6)},ob=m.onBefo
     sh.fragmentShader='varying vec3 vNkW;uniform vec4 uNkCut;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','if(dot(vNkW,uNkCut.xyz)+uNkCut.w<0.0)discard;\n#include <clipping_planes_fragment>');};
   m.customProgramCacheKey=function(){return (ck?ck.call(this):'')+'|nkcut';};m.userData.nkCut=U;return m;}
 const nkCutSet=(m,pl)=>{const U=m.userData.nkCut;if(U)U.value.set(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant);};
-function nkTreeMat(){if(_nkTreeMat)return _nkTreeMat;const geo=fxMeshGeo(NK_TREE_MODEL);if(!geo)return null;
-  const m=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.8,metalness:0,flatShading:false});
-  if(geo.getAttribute('color'))m.vertexColors=true;if(geo.getAttribute('aEmit'))fxModelEmission(m);if(typeof stNatureTreeWaist==='function')try{stNatureTreeWaist(m);}catch(e){}
-  nkPlaneCut(m);   // per tree plane copied in onBeforeRender (grow-from-scratch reveal)
+// Timber Lance tree (user 2026-12-13): the Elf kit's round-leaf tree ("E"), painted as watercolor — was the branchy ult model
+//  (looked odd + floating leaf cards). Model: assets/nature/tl_tree.glb (manifest nature_tl_tree, 40 KB, no texture).
+//  Watercolor = object-space pigment blotches + fine granulation + darker pooled edges + soft wash light; colours by height.
+const NK_WC_TR=['#6a4a32','#8d6a48'],NK_WC_CR=['#4f8f45','#7cbb5c','#b8e08a'];
+function nkWcPatch(m){const ob=m.onBeforeCompile;
+  m.onBeforeCompile=function(sh,r){if(ob)ob.call(this,sh,r);
+    sh.vertexShader='varying vec3 vWcP;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvWcP=transformed;');
+    sh.fragmentShader='varying vec3 vWcP;\nfloat wcH(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\nfloat wcN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(wcH(i),wcH(i+vec3(1,0,0)),f.x),mix(wcH(i+vec3(0,1,0)),wcH(i+vec3(1,1,0)),f.x),f.y),mix(mix(wcH(i+vec3(0,0,1)),wcH(i+vec3(1,0,1)),f.x),mix(wcH(i+vec3(0,1,1)),wcH(i+vec3(1,1,1)),f.x),f.y),f.z);}\n'+sh.fragmentShader
+      // pigment: big soft blotches + darker wet edges where the wash dried + paper grain
+      .replace('#include <color_fragment>','#include <color_fragment>\nfloat wcB=wcN(vWcP*.42)*.65+wcN(vWcP*1.3)*.35;{diffuseColor.rgb*=mix(.74,1.2,wcB);float we=1.-smoothstep(0.,.07,abs(fract(wcB*2.6)-.5));diffuseColor.rgb*=1.-.22*we;diffuseColor.rgb*=mix(.9,1.04,wcN(vWcP*11.));}')
+      // wash light: soft 2-tone from the upper left (painted, not lit), mixed over the scene light
+      .replace('#include <opaque_fragment>','{vec3 Ld=normalize(vec3(-.45,.75,.5));float t=dot(normal,Ld)+(wcN(vWcP*.9)-.5)*.35;float wash=mix(.58,1.08,smoothstep(-.15,.35,t));vec3 paint=diffuseColor.rgb*wash*1.05;outgoingLight=mix(outgoingLight,paint,.7);\n  float e=pow(clamp(1.-abs(dot(normal,normalize(vViewPosition))),0.,1.),2.);outgoingLight*=1.-.35*e;outgoingLight=mix(outgoingLight,vec3(1.,.97,.9)*dot(outgoingLight,vec3(.333)),.14);}\n#include <opaque_fragment>');};
+  m.customProgramCacheKey=()=>'nkwc2';return m;}
+// smooth normals on a flat-faced mesh (weld by position) = soft watercolor washes instead of hard low-poly facets
+function nkSmoothN(g){const P=g.getAttribute('position'),acc=new Map(),key=i=>Math.round(P.getX(i)*200)+'_'+Math.round(P.getY(i)*200)+'_'+Math.round(P.getZ(i)*200);
+  g.computeVertexNormals();const N=g.getAttribute('normal');
+  for(let i=0;i<P.count;i++){const k=key(i);let a=acc.get(k);if(!a)acc.set(k,a=[0,0,0]);a[0]+=N.getX(i);a[1]+=N.getY(i);a[2]+=N.getZ(i);}
+  for(let i=0;i<P.count;i++){const a=acc.get(key(i)),l=Math.hypot(a[0],a[1],a[2])||1;N.setXYZ(i,a[0]/l,a[1]/l,a[2]/l);}N.needsUpdate=true;}
+function nkTreeMat(){if(_nkTreeMat)return _nkTreeMat;
+  const m=nkPlaneCut(nkWcPatch(new THREE.MeshStandardMaterial({color:'#ffffff',vertexColors:true,roughness:1,metalness:0})));
   m.userData.keep=true;_nkTreeMat=m;return m;}
-// leaves round the crown (positions from the model's own top vertices), roots hanging under the trunk
-// model roots sprawl flat to r 9.5 (spiky star when the tree lies sideways) -> pull them in to a short natural flare that droops down
 let _nkTreeGeo=null;
-function nkTreeGeo(){if(_nkTreeGeo)return _nkTreeGeo;const g0=fxMeshGeo(NK_TREE_MODEL);if(!g0)return null;
-  const g=g0.clone(),P=g.getAttribute('position');
-  for(let i=0;i<P.count;i++){const y=P.getY(i);if(y>2.2)continue;const x=P.getX(i),z=P.getZ(i),r=Math.hypot(x,z);if(r<1.6)continue;
-    const w=Math.min(1,(2.2-y)/1.4),r2=1.6+(r-1.6)*lerp(1,.28,w),k=r2/r;P.setXYZ(i,x*k,y-(r2-1.6)*.45*w,z*k);}
-  P.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();g.userData.keep=true;_nkTreeGeo=g;return g;}
-function nkTreeMake(){const g=new THREE.Group(),inner=new THREE.Group(),piv=new THREE.Group();g.add(piv);piv.add(inner);piv.position.y=-NK_TREE_H*.45;inner.scale.setScalar(NK_TREE_S);   // g origin = tree middle
+function nkTreeGeo(){if(_nkTreeGeo)return _nkTreeGeo;const R=MODELS.ready.get(NK_TREE_GLB);if(!R)return null;
+  let src=null;R.scene.updateMatrixWorld(true);R.scene.traverse(o=>{if(o.isMesh&&!src)src=o;});if(!src)return null;
+  let g=src.geometry.clone().applyMatrix4(src.matrixWorld);if(g.index)g=g.toNonIndexed();g.computeBoundingBox();
+  const b=g.boundingBox,H=b.max.y-b.min.y;g.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);   // base at 0, centred
+  const P=g.getAttribute('position'),col=new Float32Array(P.count*3),c=new THREE.Color(),ct=[new THREE.Color(NK_WC_TR[0]),new THREE.Color(NK_WC_TR[1])],cc=NK_WC_CR.map(x=>new THREE.Color(x));
+  for(let f=0;f<P.count;f+=3){let y=0;for(let k=0;k<3;k++)y+=P.getY(f+k)/3;const u=y/H;   // per face (flat watercolor washes)
+    if(u<.4)c.copy(ct[0]).lerp(ct[1],clamp(u/.4,0,1));else{const v=clamp((u-.4)/.55,0,1);c.copy(cc[0]).lerp(cc[1],Math.min(1,v*1.6));if(v>.6)c.lerp(cc[2],(v-.6)/.4);}
+    const j=(Math.random()-.5)*.05;for(let k=0;k<3;k++){col[(f+k)*3]=c.r+j;col[(f+k)*3+1]=c.g+j;col[(f+k)*3+2]=c.b+j;}}
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));g.deleteAttribute('uv');nkSmoothN(g);g.computeBoundingSphere();
+  g.userData.keep=true;g.userData.H=H;_nkTreeGeo=g;return g;}
+let _nkInk=null;
+function nkTreeInk(){if(_nkInk)return _nkInk;const m=new THREE.MeshBasicMaterial({color:'#24331f',side:THREE.BackSide});
+  m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=normalize(normal)*.09;');};   // shell pushed out along the normal, back faces only
+  nkPlaneCut(m);const ck=m.customProgramCacheKey;m.customProgramCacheKey=function(){return 'nkink|'+ck.call(this);};m.userData.keep=true;_nkInk=m;return m;}
+function nkTreeLoad(){if(!NKV.tlLoad){NKV.tlLoad=1;loadModel(NK_TREE_GLB);}}
+function nkTreeMake(){nkTreeLoad();const g=new THREE.Group(),inner=new THREE.Group(),piv=new THREE.Group();g.add(piv);piv.add(inner);piv.position.y=-NK_TREE_H*.45;   // g origin = tree middle
   const geo=nkTreeGeo(),mat=nkTreeMat();
   const plane=new THREE.Plane(new THREE.Vector3(0,-1,0),1e6);let fm=[];
-  if(geo&&mat){const m=new THREE.Mesh(geo,mat);m.castShadow=false;m.frustumCulled=false;m.onBeforeRender=()=>{nkCutSet(mat,plane);};inner.add(m);}
-  else{fm=[nkPlaneCut(new THREE.MeshStandardMaterial({color:'#2b3d22',emissive:'#0f6a24',emissiveIntensity:.6})),nkPlaneCut(new THREE.MeshStandardMaterial({color:'#2f6e25',flatShading:true}))];   // model not loaded yet: stand-in also grows root -> crown (was a whole ball popping in, then leaves growing over it)
-    const m=new THREE.Mesh(new THREE.CylinderGeometry(.6,1.3,20,8),fm[0]);m.position.y=10;inner.add(m);
-    const c=new THREE.Mesh(new THREE.IcosahedronGeometry(9,1),fm[1]);c.position.y=21;c.scale.y=.6;inner.add(c);for(const q of [m,c])q.onBeforeRender=(r,sc,ca,gg,mm)=>nkCutSet(mm,plane);}
-  // leaves: instanced quads at crown vertices
-  const T=nkTex(),pos=geo?geo.getAttribute('position'):null,pts=[];
-  if(pos){for(let i=0;i<pos.count;i+=53){const y=pos.getY(i);if(y>13.5&&Math.hypot(pos.getX(i),pos.getZ(i))>3)pts.push([pos.getX(i),y,pos.getZ(i)]);}}
-  else for(let i=0;i<160;i++){const a=Math.random()*6.283,b=Math.random()*3.1416;pts.push([Math.cos(a)*Math.sin(b)*8.6,21+Math.cos(b)*5.2,Math.sin(a)*Math.sin(b)*8.6]);}   // stand-in: on the ball's skin
-  const N=Math.min(150,pts.length),lm=new THREE.MeshStandardMaterial({map:T.leaf,color:'#58c23c',alphaTest:.4,side:THREE.DoubleSide,roughness:.6,emissive:'#1b6a14',emissiveIntensity:.55});lm.userData.keep=false;nkPlaneCut(lm);
-  // user 2026-12-13: leaves looked like they floated off the crown -> fewer, smaller, sitting ON the crown skin (pulled a bit inward)
-  const L=new THREE.InstancedMesh(T.geo,lm,N),M4=new THREE.Matrix4(),q=new THREE.Quaternion(),sv=new THREE.Vector3(),pv=new THREE.Vector3();
-  const C0=[0,0,0];for(const P of pts){C0[0]+=P[0]/pts.length;C0[1]+=P[1]/pts.length;C0[2]+=P[2]/pts.length;}   // crown centre
-  for(let i=0;i<N;i++){const P=pts[(i*7919)%pts.length],dx=P[0]-C0[0],dy=P[1]-C0[1],dz=P[2]-C0[2],In=.9-.12*Math.random();
-    pv.set(C0[0]+dx*In+(Math.random()-.5)*.6,C0[1]+dy*In+(Math.random()-.5)*.6,C0[2]+dz*In+(Math.random()-.5)*.6);
-    q.setFromEuler(_nkE.set(Math.random()*6,Math.random()*6,Math.random()*6));sv.setScalar(3+Math.random()*1.8);M4.compose(pv,q,sv);L.setMatrixAt(i,M4);
-    L.setColorAt(i,_nkC.setHSL(.28+Math.random()*.08,.6,.32+Math.random()*.22));}
-  L.frustumCulled=false;L.onBeforeRender=()=>{nkCutSet(lm,plane);};inner.add(L);
-  // glowing neon leaf sparkles (additive) over the crown
-  const glows=[];for(let i=0;i<14;i++){const s=nkGlow('#9dff8a',.5,.7),P=pts[(i*331)%Math.max(1,pts.length)]||[0,20,0];s.position.set(P[0]*NK_TREE_S,P[1]*NK_TREE_S,P[2]*NK_TREE_S);piv.add(s);glows.push({s,ph:Math.random()*6});}
-  const roots=[],mR=new THREE.MeshBasicMaterial(),mV=new THREE.MeshBasicMaterial();
-  g.traverse(q=>q.frustumCulled=false);
+  if(geo){inner.scale.setScalar(NK_TREE_H/geo.userData.H);const m=new THREE.Mesh(geo,mat);m.castShadow=false;m.frustumCulled=false;m.onBeforeRender=()=>{nkCutSet(mat,plane);};inner.add(m);
+    const im=nkTreeInk(),o=new THREE.Mesh(geo,im);o.frustumCulled=false;o.onBeforeRender=()=>{nkCutSet(im,plane);};inner.add(o);}   // ink line round the silhouette (watercolor & ink)
+  else{inner.scale.setScalar(NK_TREE_H/27);fm=[nkPlaneCut(nkWcPatch(new THREE.MeshStandardMaterial({color:NK_WC_TR[1],roughness:1,flatShading:true}))),nkPlaneCut(nkWcPatch(new THREE.MeshStandardMaterial({color:NK_WC_CR[1],roughness:1,flatShading:true})))];   // model not loaded yet: same look, also grows root -> crown
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(.6,1.3,13,8),fm[0]);m.position.y=6.5;inner.add(m);
+    const c=new THREE.Mesh(new THREE.IcosahedronGeometry(9,1),fm[1]);c.position.y=18;c.scale.y=.85;inner.add(c);for(const q of [m,c])q.onBeforeRender=(r,sc,ca,gg,mm)=>nkCutSet(mm,plane);}
+  const roots=[],glows=[],mR=new THREE.MeshBasicMaterial(),mV=new THREE.MeshBasicMaterial();
   // reveal edge: glowing ring + core that climb the tree while it builds
   const edge=new THREE.Group();const er=new THREE.Mesh(new THREE.RingGeometry(.9,1,48),nkAddMat('#5dff7a',1.3,.5));er.rotation.x=-Math.PI/2;edge.add(er);const ec=nkGlow('#7dff8a',1,.45);edge.add(ec);edge.visible=false;g.add(edge);
   g.traverse(q=>q.frustumCulled=false);
-  return {g,inner,roots,glows,leavesMesh:L,mats:[lm,mR,mV,er.material,...fm],plane,edge,er,ec,rev:1};}
+  return {g,inner,roots,glows,mats:[mR,mV,er.material,...fm],plane,edge,er,ec,rev:1};}
 // reveal k 0..1: everything above the climbing line is cut away; ring width follows the tree's radius there
-const NK_TREE_R=[[0,.35],[.08,.07],[.45,.06],[.52,.12],[.58,.45],[.62,.55],[.8,.42],[1,.22]];
+const NK_TREE_R=[[0,.3],[.06,.07],[.36,.06],[.42,.3],[.55,.36],[.8,.33],[.95,.18],[1,.05]];   // ring radius / H along the height (round-leaf tree)
 function nkTreeReveal(T,k){T.rev=k;const H=NK_TREE_H,y0=-H*.47,y1=H*.56,y=lerp(y0,y1,k);
   T.g.updateMatrixWorld(true);const B=_nkV1.set(0,y,0);T.g.localToWorld(B);const U=_nkV2.set(0,1,0).applyQuaternion(T.g.getWorldQuaternion(_nkQ)).normalize();
   if(k>=1)T.plane.set(U.negate(),1e6);else T.plane.set(_nkV3.copy(U).negate(),U.dot(B));
@@ -539,20 +548,20 @@ function nkTreeDispose(T){if(!T)return;if(T.g.parent)T.g.parent.remove(T.g);T.g.
 function nkTreeAnchor(o,v){const g=o.g,ry=g.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry),rx=-Math.cos(ry),rz=Math.sin(ry);
   return v.set(g.position.x+rx*NK.tlSide*S3+fx*.9,g.position.y+NK.tlUp,g.position.z+rz*NK.tlSide*S3+fz*.9);}
 function nkTreeStart(ev){const old=NKV.trees.get(ev.id);if(old&&old.st<2){nkTreeDispose(old.T);}
-  fxMeshLoad(NK_TREE_MODEL);
+  nkTreeLoad();
   const T=nkTreeMake(),S={T,st:0,t:0,id:ev.id,wind:0,P:new THREE.Vector3(),dir:new THREE.Vector3(0,0,1),vel:null};scene.add(T.g);T.g.scale.setScalar(.001);
   NKV.trees.set(ev.id,S);const o=PM3.get(ev.id);if(o){nkTreeAnchor(o,S.P);T.g.position.copy(S.P);}
   // seed spiral from the hand up to the spot
   if(o){const P0=o.g.position.clone().add(_nkV1.set(0,1.4,0));for(let i=0;i<26;i++)nkLeaf({p:P0,v:_nkV2.set((Math.random()-.5)*2,3+Math.random()*2,(Math.random()-.5)*2),life:.7,s:.55,c:i%3?'neon':'green',g:-2,dr:2,swirl:{c:S.P,w:9,pull:-.4}});o.nkTLc=performance.now()/1000;o.nkTLw=o.nkTLr=0;}   // new cast: drop the last cast's wind/release stamps (else the old release returned early = no arm raise)
   if(nkNear(ev))snd('buff',ev);}
-function nkTreeWind(ev){const S=NKV.trees.get(ev.id);if(S){S.wind=1;S.windT=0;}const o=PM3.get(ev.id);if(o)o.nkTLw=performance.now()/1000;if(ev.id===NET.myId)camSeq('timberlancew');}
-function nkTreeGo(ev){let S=NKV.trees.get(ev.id);if(!S||S.st>=2){fxMeshLoad(NK_TREE_MODEL);const T=nkTreeMake();scene.add(T.g);S={T,st:0,t:0,id:ev.id,P:new THREE.Vector3(),dir:new THREE.Vector3()};}
+function nkTreeWind(ev){const S=NKV.trees.get(ev.id);if(S){S.wind=1;S.windT=0;}const o=PM3.get(ev.id);if(o)o.nkTLw=performance.now()/1000;}
+function nkTreeGo(ev){let S=NKV.trees.get(ev.id);if(!S||S.st>=2){const T=nkTreeMake();scene.add(T.g);S={T,st:0,t:0,id:ev.id,P:new THREE.Vector3(),dir:new THREE.Vector3()};}
   NKV.trees.delete(ev.id);const key='f'+ev.id+'_'+Math.round(NKV.t*100);NKV.trees.set(key,S);
   S.st=2;S.t=0;S.P0=nkW(ev.x,ev.y,ev.h);S.P1=nkW(ev.x2,ev.y2,ev.h2);S.dist=S.P0.distanceTo(S.P1);S.sp=(ev.sp||900)*S3;S.dir.copy(S.P1).sub(S.P0).normalize();
   S.from=S.T.g.position.clone();S.trail=trailNew({col:'#9dff8a',col2:'#1f8a3a',w:1.1,life:.35,k:1.5});S.trail2=trailNew({col:'#fff2b0',col2:'#5fd01c',w:.35,life:.22,k:2});
   const o=PM3.get(ev.id);if(o)o.nkTLr=performance.now()/1000;
   burst(ev.x,ev.y,'#b6ff9a',20,260,.4,2.2,{h:ev.h,g:2});FX.flashSprite(ev.x,ev.y,ev.h,'#d8ffb0',.25,4,.14,1.6);
-  if(nkNear(ev))snd('whoosh',ev);if(ev.id===NET.myId){shake(.08);camSeq('timberlancego');}
+  if(nkNear(ev))snd('whoosh',ev);if(ev.id===NET.myId)shake(.08);
   foeWarn(ev.id,ev.x2,ev.y2,NK.tlR,Math.hypot(ev.x2-ev.x,ev.y2-ev.y)/(ev.sp||900)+.12);}   // enemy tree on its way: red ring where it lands
 function nkTreeBoomView(ev){let S=null,key=null;for(const [k,v] of NKV.trees)if(v.id===ev.id&&v.st===2){S=v;key=k;}
   const R=(ev.r||140)*S3,G0=ev.g!==undefined?ev.g:ev.h,P=nkW(ev.x,ev.y,ev.h),PG=nkW(ev.x,ev.y,G0),near=nkNear(ev);
@@ -560,7 +569,7 @@ function nkTreeBoomView(ev){let S=null,key=null;for(const [k,v] of NKV.trees)if(
   // the tree slams in: squash for a blink, then shatters
   if(S){NKV.trees.delete(key);trailStop(S.trail);trailStop(S.trail2);const T=S.T;T.g.position.copy(P);
     nkFx(.09,k=>{T.g.scale.set(1+.35*k,1-.45*k,1+.35*k);},()=>nkTreeDispose(T));}
-  {const im=impactMe(ev.id,ev.x,ev.y,ev.r||NK.tlR);if(im){hitStop(im===2?.09:.07);shake(im===2?.6:.45);camJolt(im===2?.3:.22,.25);if(im===2)camKick('tlboom');}}   // Impact Standard: caster + people in the blast
+  {const im=impactMe(ev.id,ev.x,ev.y,ev.r||NK.tlR);if(im){hitStop(im===2?.09:.07);shake(im===2?.6:.45);}}   // Impact Standard: caster + people in the blast
   if(near){snd('break',ev);snd('impact',ev);setTimeout(()=>snd('impact',{...ev,vol:.7}),60);}
   // flashes (green, not white) + short light pillar
   FX.flashSprite(ev.x,ev.y,ev.h,'#fff0b0',.12,5,.1,1.4);FX.flashSprite(ev.x,ev.y,ev.h,'#3dff6a',.7,14,.32,1.3);FX.flashSprite(ev.x,ev.y,G0+.5,'#3dcf4a',.25,R*1.2,.35,.9);
@@ -647,7 +656,7 @@ function nkVDFx(ev){nkCastStart(ev.id,'vd');const o=PM3.get(ev.id),P=o?o.g.posit
   for(let i=0;i<30;i++){const a=Math.random()*6.283,r=2+Math.random();nkLeaf({p:_nkV2.copy(P).add(_nkV3.set(Math.cos(a)*r,(Math.random()-.5)*1.5,Math.sin(a)*r)),v:_nkV3.set(0,0,0),life:.5,s:.6,c:i%3?'neon':'gold',g:0,dr:0,swirl:{c:P,w:10,pull:-4}});}
   FX.flashSprite(ev.x,ev.y,ev.h+1.5,'#d8ffb0',.3,3,.16,1.4);if(nkNear(ev))snd('buff',ev);}
 function nkTRFx(ev,on){const o=PM3.get(ev.id),P=o?o.g.position.clone():nkW(ev.x,ev.y,ev.h);
-  if(on){nkCastStart(ev.id,'tr');if(ev.id===NET.myId)setTimeout(()=>camJolt(.16,.2),140);nkRingWave(P,3.2,.45,'#d8ff6a',.6);burst(ev.x,ev.y,'#ffd86a',18,220,.5,2.4,{h:ev.h+1.3,vh:[1,5],g:2});burst(ev.x,ev.y,'#8dff6a',18,220,.5,2.2,{h:ev.h+1.3,vh:[1,5],g:2});
+  if(on){nkCastStart(ev.id,'tr');nkRingWave(P,3.2,.45,'#d8ff6a',.6);burst(ev.x,ev.y,'#ffd86a',18,220,.5,2.4,{h:ev.h+1.3,vh:[1,5],g:2});burst(ev.x,ev.y,'#8dff6a',18,220,.5,2.2,{h:ev.h+1.3,vh:[1,5],g:2});
     for(let i=0;i<24;i++){const a=i/24*6.283;nkLeaf({p:_nkV1.copy(P).add(_nkV2.set(Math.cos(a)*.4,.2,Math.sin(a)*.4)),v:_nkV2.set(Math.cos(a)*1.5,3+Math.random()*2,Math.sin(a)*1.5),life:.9,s:.6,c:i%2?'gold':'lime',g:-1,dr:1,swirl:{c:P,w:6}});}
     if(nkNear(ev))snd('buff',ev);}
   else for(let i=0;i<10;i++){nkLeaf({p:_nkV1.copy(P).add(_nkV2.set((Math.random()-.5),1.5+Math.random(),(Math.random()-.5))),v:_nkV2.set(0,-.5,0),life:1,s:.5,c:'lime',g:-2,dr:1});}}
@@ -666,7 +675,7 @@ function nkShotFx(ev){const o=PM3.get(ev.id),f=ev.f||0,near=nkNear(ev);
     nkLeaf({p:P,v,life:.3+Math.random()*.3,s:big?.6:.4,c:i%4===0?'gold':'neon',g:0,dr:4,spin:16});}
   if(big){burst(ev.x,ev.y,'#d8ffb0',24,420,.35,2.4,{h:ev.h,g:1});
     if(o){const F=o.g.position;smoke(simOf(F).x,simOf(F).y,simOf(F).h+.1,6,'#8a9a70',.8,5,140);}}
-  if(near){snd('whoosh',{...ev,vol:big?1:mid?.6:.5});if(big)snd('impact',{...ev,vol:.5});}if(o&&o.isMe){if(big){shake(.2);hitStop(.05);camJolt(.1,.16);if(!CAMSEQ.cur||CAMSEQ.name==='nkfull'||CAMSEQ.name==='verdantdraw')camSeq('nkfull');else camKick('nkfullk');}else{shake(mid?.07:.04);camKick(mid?'nkfullk':'nkba');}}}   // Impact Standard: release kick only for the shooter
+  if(near){snd('whoosh',{...ev,vol:big?1:mid?.6:.5});if(big)snd('impact',{...ev,vol:.5});}if(o&&o.isMe){if(big){shake(.2);hitStop(.05);if(CAMSEQ.cur&&CAMSEQ.name==='verdantdraw')camSeq('vdrel');}else shake(mid?.07:.04);}}   // Impact Standard: release kick only for the shooter
 // event router (efxFX js/25)
 const NK_EV=new Set(['nkshot','nkdraw','nkvd','nkvdx','nktr','nktrx','nktrf','nklv','nklvx','nklvp','nktl','nktlw','nktlgo','nktlx','nktlc','nkmk','nkmkx','nkland']);
 function nkEfx(ev){if(!NK_EV.has(ev.z))return false;
@@ -677,7 +686,7 @@ function nkEfx(ev){if(!NK_EV.has(ev.z))return false;
     case 'nkvdx':{const P=nkW(ev.x,ev.y,ev.h+1.5);for(let i=0;i<8;i++)nkLeaf({p:P,v:_nkV1.set((Math.random()-.5)*2,1,(Math.random()-.5)*2),life:.7,s:.5,c:'deep',g:-3,dr:1});break;}
     case 'nktr':nkTRFx(ev,1);break;
     case 'nktrx':nkTRFx(ev,0);break;
-    case 'nktrf':{const o=PM3.get(ev.id);if(o&&o.nkv)o.nkv.spinT=performance.now()/1000;if(ev.id===NET.myId){snd('ring',{x:ev.x,y:ev.y,vol:.5});camKick('nktrf');}break;}   // Thornrush self-charge full: next click is a full shot
+    case 'nktrf':{if(ev.id===NET.myId)snd('ring',{x:ev.x,y:ev.y,vol:.5});break;}   // Thornrush self-charge full: next click is a full shot
     case 'nklv':nkVeilFx(ev,1);break;
     case 'nklvx':nkVeilFx(ev,0);break;
     case 'nklvp':nkVeilPass(ev);break;
@@ -690,7 +699,7 @@ function nkEfx(ev){if(!NK_EV.has(ev.z))return false;
     case 'nkmkx':nkMarkBurst(ev);break;
     case 'nkland':nkLand(ev);break;}
   return true;}
-if(window.WD)Object.assign(WD,{NKP,NKV,nkTreeMake,nkTreeReady:()=>!!fxMeshGeo(NK_TREE_MODEL),nkGeo:()=>fxMeshGeo(NK_TREE_MODEL)});
+if(window.WD)Object.assign(WD,{NKP,NKV,nkTreeMake,nkTreeReady:()=>!!nkTreeGeo(),nkGeo:()=>nkTreeGeo()});
 
 // CA charge gauge at the crosshair (user 2026-12-07: charge must read without covering the crosshair)
 // two thin brackets left/right fill bottom -> top while drawing, green -> gold + glow at full; no expanding rings
@@ -708,4 +717,4 @@ function drawNkCharge(x,y){const H=NKHUD,n=performance.now(),dt=H.t?Math.min(.1,
     if(NK.ease)for(const q of NK.eSt.slice(0,2)){const t=lo+(hi-lo)*q,on=k>=q;cx.strokeStyle=on?'#fff':'rgba(255,255,255,.45)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x+Math.cos(t)*(R-4),y+Math.sin(t)*(R-4));cx.lineTo(x+Math.cos(t)*(R+4),y+Math.sin(t)*(R+4));cx.stroke();}}   // stage notches
   cx.restore();}
 // Timber Lance tree: load + build the model at entry (first cast used to show the stand-in ball = whole crown popping in, leaves growing after)
-preloadReg('nature',()=>Promise.resolve(fxMeshLoad(NK_TREE_MODEL)).then(()=>{const T=nkTreeMake();nkTreeReveal(T,.5);return T.g;}));
+preloadReg('nature',()=>loadModel(NK_TREE_GLB).then(()=>{const T=nkTreeMake();nkTreeReveal(T,.5);return T.g;}));
