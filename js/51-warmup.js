@@ -236,7 +236,12 @@ preloadReg('storm',()=>[stArcBatch(false),stArcBatch(true)].map(mesh=>{
 }));
 // Countdown first-frame programs (2026-11-25, bench-entry): built on players / the map at match start, never warmed before.
 preloadReg('frost',()=>loadModel('mesh_ice_sword').then(()=>fileWeapon('mesh_ice_sword',-0.66,0.5)),   // file ice sword (DoubleSide ice shader)
+  ()=>Promise.all([loadModel('mesh_ice_sword'),loadModel('mesh_ice_axe')]).then(()=>{const g=new THREE.Group();for(const w of [fileWeapon('mesh_ice_sword',-0.66,0.5),fileWeapon('mesh_ice_axe',-0.45,0.9,-1.55)])if(w)g.add(w);const d=warmDissolve(g);d.add(g);return d;}),   // a Frost dying with sword/axe in hand: death dissolve copies (metal part = 0.4–0.5 s compile mid-fight, freeze hunt 2026-12-13)
   ()=>{const m=mistMesh(),c=new THREE.InstancedMesh(m.geometry,m.material,1);c.frustumCulled=false;fxScene.add(c);return c;});   // frost mist puffs (fxScene)
+// pose-driven ribbons / auras built on the player object (no event = the rehearsal never meets them; freeze hunt 2026-12-13: 20–70 ms each at first use)
+preloadReg('frost',()=>flgSpinMesh({}).m,   // Frost Lunge spin ring
+  ()=>{const o={sword:new THREE.Object3D()};fw3SmearView(o,FW3.q,false);return o.fw3S&&o.fw3S.m;});   // beat-3 chop smear
+preloadReg('storm',()=>[soDiscMesh(SO_AURA_FS,12,96),new THREE.Mesh(new THREE.SphereGeometry(1,8,6),soShMat(1,1,0))]);   // Storm orb aura disc + shield shell
 preloadReg('wind',()=>{const wings=makeWindWings(),d=wings.userData;
   d.sup={t:0,dis:-1};windWingSup(d,W_UL.chg*0.75);
   return wings;

@@ -4,8 +4,11 @@
 //   node tools/warm-events.js [filter]
 const {execFileSync}=require('child_process'),path=require('path'),fs=require('fs');
 const CFG=['mode=siege&map=fcs-file&shift=0','mode=siege&map=fcs-file&shift=5','mode=tdm&shift=0','mode=tdm&shift=5'];
-const pick=process.argv[2],runs=CFG.filter(c=>!pick||c.includes(pick));
+const pick=process.argv.slice(2).find(a=>!a.startsWith('--')),runs=CFG.filter(c=>!pick||c.includes(pick));
 const OUT=path.join(__dirname,'..','assets','warm-events.json'),M=new Map();
+// keep the kinds already recorded (classes the bench no longer plays), new samples are added on top (2026-12-13: --fresh = start empty)
+if(!process.argv.includes('--fresh')&&fs.existsSync(OUT))for(const ev of JSON.parse(fs.readFileSync(OUT,'utf8'))){const k=ev.k+'|'+(ev.z||ev.t||'');const L=M.get(k)||[];if(L.length<2){L.push(ev);M.set(k,L);}}
+const M0=M.size;
 for(const c of runs){
   let out='';
   try{out=execFileSync('node',[path.join(__dirname,'headless.js'),'--url','index.html?nosw&warmrec&norehearse#'+c+'&n=2400','--game','--js',path.join(__dirname,'bench-shader-gate.js'),'--timeout','420','--quiet'],{encoding:'utf8',maxBuffer:1<<28});}
@@ -19,4 +22,4 @@ for(const c of runs){
 }
 const all=[...M.values()].flat();
 fs.writeFileSync(OUT,JSON.stringify(all));
-console.log(`assets/warm-events.json: ${M.size} kinds, ${all.length} samples, ${(fs.statSync(OUT).size/1024).toFixed(0)} KB`);
+console.log(`assets/warm-events.json: ${M.size} kinds (${M.size-M0} new), ${all.length} samples, ${(fs.statSync(OUT).size/1024).toFixed(0)} KB`);

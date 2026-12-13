@@ -777,18 +777,18 @@ GR_NOISE:173 GR_LIVE:178 SNOWU:199 GR_SNOW:200 grLive:202 GR_GLSL_V:212 GR_BEGIN
 §422 สกิลลม → หญ้า (ภาพล้วน เรียกจาก windEfx js/68)
 WIND_GRASS:424 airWind:438
 
-## js/51-warmup.js (466) — 
+## js/51-warmup.js (471) — 
 WARM:11 WARM_FXDIR:12 WARM_COMMON:12 WARM_SLICE:13 WARM_X:14 WARM_Y:14 warmKeep:16 warmStaticModels:22 glReady:31 warmCompile:32 warmDraw:35 WARM_SKIP:45 warmAssets:48 warmFx:58 warmNow:71 warmFxRun:79 warmFxEnd:82 warmGather:86 warmPaths:88 warmFrame:90 warmStep:92 preloadCharMat:160 warmTrCopy:163 warmCharVariants:166 warmQueue:187 WARM_LOBBY:196 warmLobbyTick:197 warmTick:204
 §215 Entry loader (PRELOAD-STANDARD step 3, 2026-11-23)
-PRE:221 preloadReg:222 warmDissolve:224 preProg:257 preFin:258 preStart:260
-§273 Event rehearsal (PRELOAD-STANDARD step 4, 2026-11-23)
-WARM_REC_SKIP:279 warmRec:280 warmRecDump:282 WARM_EVFLAGS:283 WARM_EVX:284 WARM_EVY:284 warmEvShift:285 warmRehearse:290 preTick:297
-§307 ภาพจากโค้ดของแต่ละสาย (เฟรมละฟังก์ชัน)
-warmOutline:318
-§336 อุ่นฉากเกมระหว่างรอในห้อง (ผู้ใช้ 2026-10-23: "กระตุกตอนเริ่มแมตช์แรก…
-GWARM:341 gameWarmTick:342 LMAP:375 lobbyMapTick:376 gameWarmFree:386
-§392 Shader never seen before mid-match: compile in the background, hide t…
-SHR:400 shrLights:404 IMZ:409 imzPre:422 imzPost:424 shrCollect:425 shrPending:431 shReadyPre:435 shReadyPost:461
+PRE:221 preloadReg:222 warmDissolve:224 preProg:262 preFin:263 preStart:265
+§278 Event rehearsal (PRELOAD-STANDARD step 4, 2026-11-23)
+WARM_REC_SKIP:284 warmRec:285 warmRecDump:287 WARM_EVFLAGS:288 WARM_EVX:289 WARM_EVY:289 warmEvShift:290 warmRehearse:295 preTick:302
+§312 ภาพจากโค้ดของแต่ละสาย (เฟรมละฟังก์ชัน)
+warmOutline:323
+§341 อุ่นฉากเกมระหว่างรอในห้อง (ผู้ใช้ 2026-10-23: "กระตุกตอนเริ่มแมตช์แรก…
+GWARM:346 gameWarmTick:347 LMAP:380 lobbyMapTick:381 gameWarmFree:391
+§397 Shader never seen before mid-match: compile in the background, hide t…
+SHR:405 shrLights:409 IMZ:414 imzPre:427 imzPost:429 shrCollect:430 shrPending:436 shReadyPre:440 shReadyPost:466
 
 ## js/52-social.js (172) — 
 §6 แชท: Enter = พิมพ์ / Enter อีกที = ส่ง / Esc = ปิด • ข้อความขึ้นมุมซ้…
@@ -1194,4 +1194,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(143 files, 45960 lines)
+(143 files, 45965 lines)
