@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-14 — (Waiting for review, branch nature-round) Timber Lance: the throw is now a flat sidearm swing instead of over the top.
 - 2026-12-14 — Nature update is live: 200 HP, farther BA, self-charging Thornrush, homing charged arrows, watercolor Timber Lance tree with a heavier overhand throw, calmer camera.
 - 2026-12-14 — (Waiting for review, branch nature-round) Timber Lance: replaced the javelin pose with a natural overhand throw (arm cocks behind the shoulder, whips over the top as the tree launches).
 - 2026-12-14 — (Waiting for review, branch nature-round) Timber Lance: the Nature mage now throws the tree like a javelin — steps in, coils, whips the arm over the top with a heavy hit-stop.

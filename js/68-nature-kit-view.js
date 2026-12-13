@@ -638,15 +638,15 @@ function nkTreesView(dt){const now=performance.now()/1000;
 // caster pose. Conjure (can walk): right hand reaches up to the tree, left arm points at the target, light breathing bob.
 //  Wind-up + release = CANIM 'nk_tl_throw' (js/35 player, started on the wind event): a real overhand throw built on the praised
 //  Storm orb throw (user 2026-12-14: javelin pose "doesn't even look like throwing, unnatural"): arm cocks back behind the shoulder,
-//  body turned away, weight on the back leg, front leg steps, hang → whip over the top ('i' key = the tree launch frame), overshoot,
+//  body turned away, weight on the back leg, front leg steps, hang → flat SIDEARM whip round the front ('i' key = launch), overshoot,
 //  brake, hold, settle. Lean kept small (no falling lean).
-Object.assign(CANIM,{nk_tl_throw:{d:1.2,st:0,nc:1,tr:[.29,.47],tm:[.22,.34],tmA:.035,k:[   // stronger (user 2026-12-14 "almost good, more force")
-  [.15,.85,-.72,-.6,-.14,-1.5,.62,.1,-.14,'o'],           // cock: arm far back behind the shoulder, turned away hard, sink
-  [.3,.95,-.78,-.62,-.16,-1.6,.66,.11,-.18,'s'],          // hang (coiled, tremble)
-  [.35,-2.0,.32,.6,.12,-.05,.52,-.08,-.2,'i'],            // whip over the top = tree launch (.42 s after the wind event)
-  [.42,-1.25,.75,.62,.14,.15,.46,-.1,-.24,'o'],           // big overshoot across the body, deep lunge
-  [.54,-1.55,.52,.55,.11,0,.46,-.08,-.2,'s'],             // brake back
-  [.72,-1.52,.5,.53,.1,0,.46,-.08,-.19,'s'],              // hold
+Object.assign(CANIM,{nk_tl_throw:{d:1.2,st:0,nc:1,tr:[.29,.5],tm:[.22,.34],tmA:.035,k:[   // SIDEARM sweep (user 2026-12-14: over-the-top swing going down looked odd -> swing from the side)
+  [.15,.25,-1.35,-.6,-.1,-1.5,.6,.12,-.14,'o'],           // cock: arm out to the right side at shoulder height, slightly back, turned away, sink
+  [.3,.35,-1.42,-.62,-.12,-1.6,.66,.13,-.18,'s'],         // hang (coiled, tremble)
+  [.35,-1.55,-.1,.55,.06,-.3,.5,-.05,-.2,'i'],            // flat whip round to the front = tree launch (.42 s after the wind event)
+  [.42,-1.42,.95,.62,.08,.2,.5,-.1,-.24,'o'],             // overshoot across to the left, deep lunge
+  [.54,-1.5,.72,.55,.07,0,.48,-.08,-.2,'s'],              // brake back
+  [.72,-1.48,.7,.53,.06,0,.48,-.08,-.19,'s'],             // hold
   [1,-.5,-.2,.08,.02,-.3,.32,0,-.02,'s']],                // settle
   j:[[.15,.45,.3,1.2,-.2,.3,.13,-.18],[.3,.55,.35,1.1,-.28,.36,.14,-.18],[.42,.8,.35,.55,-.6,.38,.18,-.13],[.72,.7,.32,.6,-.52,.32,.15,-.12],[1,.15,.15,.6,-.1,.1,.12,-.12]]}});
 function nkTreePose(o,p,dt){const ph=p.nk[4];if(ph!==1||(o.caN==='nk_tl_throw'))return;const now=performance.now()/1000,c=o.nkTLc||now;
