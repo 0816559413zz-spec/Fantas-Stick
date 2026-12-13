@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-14 — (Waiting for review, branch nature-round) Timber Lance's camera pulls much further out and up so you can see the target and the whole tree.
 - 2026-12-13 — (Waiting for review, branch nature-round) Nature: Timber Lance now throws a round watercolor-painted tree, the camera pulls out and up for it, the other Nature camera moves were toned back to only Verdant Draw's over-the-shoulder aim, and the bow no longer shakes while Thornrush charges.
 - 2026-12-13 — (Waiting for review, branch nature-round) Nature: Timber Lance's tree grows from root to crown properly with fewer leaves that sit on the branches; the camera swings, tilts and kicks with every Nature skill and shot; the floating bow recoils on each shot, sways with your turns and twirls when a full shot is ready.
 - 2026-12-13 — (Waiting for review, branch nature-round) Nature: 200 HP like everyone, basic arrows fly about 50% farther, Thornrush now charges your bow by itself while you keep shooting and turns the next shot into a full-power arrow every second, and full-power arrows bend slightly toward an enemy you nearly hit. The camera now moves with each Nature skill.

@@ -261,7 +261,7 @@ const CAMKEYS={
   // Nature (round 3, user 2026-12-13: too much on everything — keep Verdant Draw only, Timber Lance = zoom up and out)
   verdantdraw:[[0.1,{d:-0.3,s:0.06,l:0.15,f:-2,r:-1.5},'o'],[0.3,{d:-0.85,s:0.15,l:-0.1,h:0.05,f:-6,r:1}],[2.7,{d:-0.8,s:0.15,l:-0.1,h:0.05,f:-6,r:1},'l'],[3.3,{}]],   // over the shoulder, tight like aiming, held while the full shot is armed
   vdrel:[[0.6,{},'io']],   // Verdant Draw shot: glide home
-  timberlance:[[0.6,{d:2.4,l:1.5,h:0.35,f:4},'o'],[2.5,{d:2.4,l:1.5,h:0.35,f:4},'l'],[3.5,{},'io']],   // pull out + up while the tree grows and flies, glide back
+  timberlance:[[0.7,{d:4.2,l:2.6,h:0.6,f:7},'o'],[2.6,{d:4.2,l:2.6,h:0.6,f:7},'l'],[3.7,{},'io']],   // user 2026-12-14: zoom out more, could not see   // pull out + up while the tree grows and flies, glide back
   // Earth
   stonebarrage:[[0.2,{d:-0.5,l:-0.2,f:-2},'o'],[0.55,{d:0.3,f:2},'o'],[1.2,{}]],
   terraisle:[[0.35,{d:0.6,l:0.6}],[1.4,{d:0.6,l:0.6},'l'],[2.1,{}]],   // rise to see the spot and the isle coming up
