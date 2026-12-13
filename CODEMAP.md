@@ -66,7 +66,7 @@ PYV:3 pyroBigBoom:11 pyroBall:17
 §18 Pyro two forms (user 2026-12-09 round 2, notes/pyro-tdm.md "Two forms…
 SPKA:27 sparkPick:28 sparkHome:42 pyroSpark:46 pyroTdmReset:47 pyroBasic:48 PHEAT:68 PHEAT_ON:69 pyroHeatLv:70 pyroHeatGain:71 pyroHeatTick:72 pyroHeatDmg:73 pyroHeatSpd:74 pyroDash:77 pyroPathEnd:97 updateFirePaths:102 pyroKindlePunch:128 pyroAimAt:134 pyroKindleVolley:137 pyroKindleCurve:140 KINDLE:142 DRAGONF:145 dragonfallDiveT:154 dragonfallDive:155 dragonfallTick:156 dragonfallBoom:172 LANCE:181 pyroLance:184 pyroLanceGrp:196 pyroLanceTick:199 FISTF:219 pyroFistReset:229 pyroFistEnd:230 pyroFistTick:234 pyroFistBasic:249 pyroFistFoesNear:260 pyroFistWhirl:262 pyroFistWhirlTick:265 pyroFistWhirlEnd:276 pyroFistStep:278 pyroFistLand:280 pyroFistFoe:282 pyroFistPunch:283 pyroFistSlam:288 pyroFistDash:293 pyroFistDashTick:297 pyroFistDashHit:303 RINGE:315 BLAZEF:323 SNAP:325 COLOS:332 pyroNova:335 pyroSnap:340 colossusTick:353 updateERings:372
 
-## js/07-frost-spells.js (64) — 
+## js/07-frost-spells.js (64) — สายน้ำแข็ง — ความเย็น: สะสม 3 ชั้น = แข็ง • ปิดจบด้วยหอกน้ำแข็ง (ยิ่งเย็นยิ่งแรง ถ้าแข็ง …
 FROSTF:4 GREND:6 frostGlacier:11 FWALL:21 fwallTick:27 fwallH:30 fwallR:32 fwallPt:33 fwallLen:34 fwallBuild:35 PERMA:45 CRYO:48 FAURA:55 MIRROR:57 mirrorStart:60
 
 ## js/08-storm.js (346) — 
@@ -589,12 +589,12 @@ bpOpen:53 bpOn:53 bpKey:53 bpShow:55 bpSync:57 hovEl:127
 §128 หน้าตั้งค่า
 setRow:129 setTog:130 setTab:131 XHC:132 XHN:132 setOpts:133 SET_ICO:135 SET_EN:138 gfxPanel:141 renderSettings:148 drawXhPrev:178 openSettings:179 closeSettings:181 lobbyJoinTeam:205 lobbySquad:210 modeIcon:243 modeTitle:244 renderLobby:245
 
-## js/41-debug.js (228) — 
-botBrain:6 _obsKeep:54 balArena:55 _balStash:58 balIsolate:59 balReset:62 balDuel:68 balTour:84 balTeamReset:99 balTeam:108 balCoop:136 balSpellTest:152
-§175 Service Worker (sw.js): เก็บไฟล์เกมไว้ในเครื่อง เปิดครั้งต่อไปเร็วขึ้…
-SWK:176 swSetup:177
-§196 เช็คการ์ดจอตอนเปิดเกม
-GPUC:199 gpuCheck:200
+## js/41-debug.js (229) — 
+botBrain:6 _obsKeep:55 balArena:56 _balStash:59 balIsolate:60 balReset:63 balDuel:69 balTour:85 balTeamReset:100 balTeam:109 balCoop:137 balSpellTest:153
+§176 Service Worker (sw.js): เก็บไฟล์เกมไว้ในเครื่อง เปิดครั้งต่อไปเร็วขึ้…
+SWK:177 swSetup:178
+§197 เช็คการ์ดจอตอนเปิดเกม
+GPUC:200 gpuCheck:201
 
 ## js/42-fire-vfx.js (517) — ไฟแบบใหม่ (2026-10-19): shader ไฟเคลื่อนไหวจริง (noise ไหล) ใช้กับลูก…
 FIRE_U:4 FIRE_GLSL:5 fireMat:27
@@ -774,18 +774,18 @@ GR_NOISE:173 GR_LIVE:178 SNOWU:199 GR_SNOW:200 grLive:202 GR_GLSL_V:212 GR_BEGIN
 §422 สกิลลม → หญ้า (ภาพล้วน เรียกจาก windEfx js/68)
 WIND_GRASS:424 airWind:438
 
-## js/51-warmup.js (464) — 
-WARM:11 WARM_FXDIR:12 WARM_COMMON:12 WARM_SLICE:13 WARM_X:14 WARM_Y:14 warmKeep:16 warmStaticModels:22 glReady:31 warmCompile:32 warmDraw:35 WARM_SKIP:45 warmAssets:48 warmFx:58 warmNow:71 warmFxRun:79 warmFxEnd:82 warmGather:84 warmPaths:86 warmFrame:88 warmStep:90 preloadCharMat:158 warmTrCopy:161 warmCharVariants:164 warmQueue:185 WARM_LOBBY:194 warmLobbyTick:195 warmTick:202
-§213 Entry loader (PRELOAD-STANDARD step 3, 2026-11-23)
-PRE:219 preloadReg:220 warmDissolve:222 preProg:255 preFin:256 preStart:258
-§271 Event rehearsal (PRELOAD-STANDARD step 4, 2026-11-23)
-WARM_REC_SKIP:277 warmRec:278 warmRecDump:280 WARM_EVFLAGS:281 WARM_EVX:282 WARM_EVY:282 warmEvShift:283 warmRehearse:288 preTick:295
-§305 ภาพจากโค้ดของแต่ละสาย (เฟรมละฟังก์ชัน)
-warmOutline:316
-§334 อุ่นฉากเกมระหว่างรอในห้อง (ผู้ใช้ 2026-10-23: "กระตุกตอนเริ่มแมตช์แรก…
-GWARM:339 gameWarmTick:340 LMAP:373 lobbyMapTick:374 gameWarmFree:384
-§390 Shader never seen before mid-match: compile in the background, hide t…
-SHR:398 shrLights:402 IMZ:407 imzPre:420 imzPost:422 shrCollect:423 shrPending:429 shReadyPre:433 shReadyPost:459
+## js/51-warmup.js (466) — 
+WARM:11 WARM_FXDIR:12 WARM_COMMON:12 WARM_SLICE:13 WARM_X:14 WARM_Y:14 warmKeep:16 warmStaticModels:22 glReady:31 warmCompile:32 warmDraw:35 WARM_SKIP:45 warmAssets:48 warmFx:58 warmNow:71 warmFxRun:79 warmFxEnd:82 warmGather:86 warmPaths:88 warmFrame:90 warmStep:92 preloadCharMat:160 warmTrCopy:163 warmCharVariants:166 warmQueue:187 WARM_LOBBY:196 warmLobbyTick:197 warmTick:204
+§215 Entry loader (PRELOAD-STANDARD step 3, 2026-11-23)
+PRE:221 preloadReg:222 warmDissolve:224 preProg:257 preFin:258 preStart:260
+§273 Event rehearsal (PRELOAD-STANDARD step 4, 2026-11-23)
+WARM_REC_SKIP:279 warmRec:280 warmRecDump:282 WARM_EVFLAGS:283 WARM_EVX:284 WARM_EVY:284 warmEvShift:285 warmRehearse:290 preTick:297
+§307 ภาพจากโค้ดของแต่ละสาย (เฟรมละฟังก์ชัน)
+warmOutline:318
+§336 อุ่นฉากเกมระหว่างรอในห้อง (ผู้ใช้ 2026-10-23: "กระตุกตอนเริ่มแมตช์แรก…
+GWARM:341 gameWarmTick:342 LMAP:375 lobbyMapTick:376 gameWarmFree:386
+§392 Shader never seen before mid-match: compile in the background, hide t…
+SHR:400 shrLights:404 IMZ:409 imzPre:422 imzPost:424 shrCollect:425 shrPending:431 shReadyPre:435 shReadyPost:461
 
 ## js/52-social.js (172) — 
 §6 แชท: Enter = พิมพ์ / Enter อีกที = ส่ง / Esc = ปิด • ข้อความขึ้นมุมซ้…
@@ -1191,4 +1191,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(143 files, 45899 lines)
+(143 files, 45902 lines)

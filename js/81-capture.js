@@ -6,7 +6,7 @@
 //  Host: capInit / capTick / capNextRound (modeLogic case 'cap', js/14) • snapshot field cp (js/15-modes) •
 //  view: capSync (ring + beacon, called from js/36) + #capHud (DOM under the top bar) • bots: capBotThink (js/15-botnav).
 // =====================================================================
-const CAPR={unlock:20,capT:7,maxRate:2,per:1,decay:7,rounds:2,respawn:6,roundMax:420,sdMax:60,rend:4};   // sdMax: sudden-death seconds after an equal-% time limit   // ⚠ starting values
+const CAPR={unlock:20,capT:7,maxRate:2,per:1,decay:7,rounds:2,respawn:6,roundMax:420,sdMax:60,sdResp:10,rend:4};   // sdMax: sudden-death seconds after an equal-% time limit, sdResp: respawn s during sudden death (user 2026-12-13)   // ⚠ starting values
 function capPt(id){return CAPPTS[id||G.map||MAPID]||null;}
 function capIn(p,k){return !!k&&p.alive&&!p.downed&&!p.gh&&!(p.awayT>0)&&Math.hypot(p.x-k.x,p.y-k.y)<k.r&&(p.z||0)>=k.lo&&(p.z||0)<=k.hi;}
 function capInit(){G.cp={o:-1,p:0,pt:-1,lk:CAPR.unlock,s:[0,0],n:[0,0],ot:0,st:0,rw:[0,0],rd:1,rt:0,w:-1};}

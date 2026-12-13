@@ -1,5 +1,7 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-13 — Fixed the long-standing moments where the game froze: a loading step took two of the spell lights out of the scene, which forced every surface to rebuild its shader mid-match. In a 12-player test the worst frame went from 16 s (test machine) to about 1 s.
+- 2026-12-13 — Capture sudden death: respawn takes 10 s instead of 6. Frost Glacier Wall deals 15 damage instead of 30 (it is meant for the wall, not damage).
 - 2026-12-13 — Fairer matches (branch `p0-core`, not live yet): stats and timers reset properly between matches, assists count in team modes, Capture has a 60-second sudden death on a tie then a draw, a player joining a full room takes a bot's place, AFK players no longer hold the point, Free For All spawns spread over the whole Hall Arena, the random map now picks from 7 maps, and Free For All ties go to fewer deaths then more damage.
 - 2026-12-13 — Bots now use every Storm and Earth skill (before, both classes only used basic attacks).
 - 2026-12-13 — Skill presses made a moment before a skill is ready are kept for 0.18 s instead of lost. Big screen effects (white impact frame, screen flash, hit-stop) now only hit the caster and the players caught in the blast, not everyone watching. Enemy Storm Overload and Frost sky-plunge show a thin red ring on the ground before they land.

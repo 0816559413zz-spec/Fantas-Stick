@@ -367,7 +367,7 @@ function updateLights(dt){
   _cp.copy(cam.position);
   LREQ.sort((a,b)=>((a.x-_cp.x)**2+(a.z-_cp.z)**2)/(a.int+0.1)-((b.x-_cp.x)**2+(b.z-_cp.z)**2)/(b.int+0.1));
   for(let i=0;i<LPOOL.length;i++){
-    const L=LPOOL[i],r=LREQ[i];
+    const L=LPOOL[i],r=LREQ[i];if(L.parent!==scene)scene.add(L);   // pool lights must stay in the scene: light count change = all shaders recompile
     if(r){L.position.set(r.x,r.y+(r.abs?0:TW(r.x,r.z)),r.z);L.color.set(r.col);L.intensity=r.int;L.distance=r.dist;}
     else L.intensity=0;
   }

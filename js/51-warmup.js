@@ -81,7 +81,9 @@ function warmFxRun(I,dur,dt,each){if(!I)return;for(let t=0;t<=dur;t+=dt){try{upd
   for(const S of I.L){if(S.d.t==='trail'&&S.obj)trailStop(S.obj);}try{fxKill(I);}catch(e){}}
 function warmFxEnd(fxI){for(const I of fxI){for(const S of I.L){if(S.d.t==='trail'&&S.obj)trailStop(S.obj);S.obj=null;S.mats=null;}fxKill(I);}}
 // เก็บทุกอย่างที่อยู่ไกล (ของจากไฟล์เอฟเฟกต์/ตัวช่วยสร้างเองลง scene หรือ fxScene)
-function warmGather(){for(const sc of [scene,fxScene])for(const o of sc.children.slice())if(Math.abs(o.position.x-tx(WARM_X))<200&&Math.abs(o.position.z-tz(WARM_Y))<200)warmKeep(o,sc===fxScene);}
+// lights are skipped: rehearsed effects park the shared LPOOL lights at the warm spot, and moving them into the hold took them out of
+// the scene = point-light count 14 -> 12 = every material recompiled mid-match (9-16 s freeze headless) (freeze hunt 2026-12-13)
+function warmGather(){for(const sc of [scene,fxScene])for(const o of sc.children.slice())if(!o.isLight&&Math.abs(o.position.x-tx(WARM_X))<200&&Math.abs(o.position.z-tz(WARM_Y))<200)warmKeep(o,sc===fxScene);}
 // สายในแมตช์ (จาก kit ของทุกคนในสแนปช็อต)
 function warmPaths(v){const s=new Set();for(const p of (v&&v.P)||[]){const k=getKit(p.id);if(k&&PATHS[k.path])s.add(PATHS[k.path].id);}return [...s];}
 // Keep shader slices scheduled when the headless harness freezes the match loop.
