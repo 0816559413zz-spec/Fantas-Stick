@@ -1,5 +1,5 @@
 {
- "next": 279,
+ "next": 280,
  "items": [
   {
    "id": 247,
@@ -5671,6 +5671,24 @@
    "links": [],
    "feedback": "",
    "reply": "วิธีดู: branch p0-core → เล่น Team PvP กับบอท Storm/Earth, Capture แล้วทำให้เสมอ • รายงานตัวเลขทั้งหมดใน notes/GAME-DIRECTOR-REVIEW-2026-12-13.md ภาคผนวก B/C"
+  },
+  {
+   "id": 279,
+   "title": "กล้องเคลื่อนตามสกิล (Frost / Storm / Earth)",
+   "text": "ทุกสกิลของ 3 คลาสมีท่ากล้องของตัวเอง (ซูมเข้า-ออก, ต่ำ-สูง, เยื้องข้าง, FOV) เฉพาะจอคนกด • Frostforge ดันเข้าตอนตีดาบแล้วถอยออก • Frost Lunge เล็งแคบ → พุ่ง FOV กว้าง → ยกขึ้นเห็นวงหมุน • พุ่งลงจากที่สูง กล้องยกมองลงแล้วกระแทก • Permafrost / Rock Ride มุมต่ำ + FOV กว้าง • Glacier Wall ย่อลงแล้วถอยมุมต่ำ กวาดขวา→ซ้ายตามกำแพง • Orb Shot ดีดนิดเดียว • Overload มองขึ้นตามออร์บแล้วถอยออกตอนระเบิด • Storm Aura ย่อเข้าแล้วระเบิดออก กว้างไว้ตอนวิ่ง • Aim Mode ดีดตอนยิง • Stone Barrage / Terra Isle / Boulder Shove (เอนเข้าตอนรวมหิน ดีดออกตอนผลัก) • จอสั่นเดิมไม่แตะ • ปิดได้ด้วยตัวเลือก 'กล้องสั่น' ในตั้งค่า • ภาพ: ซ้าย = ก่อน, ขวา = หลัง",
+   "kind": "VFX",
+   "who": "claude",
+   "status": "wait",
+   "created": "2026-12-13T17:45:00",
+   "updated": "2026-12-13T17:45:00",
+   "imgs": [
+    "img/cam_1213_frost.jpg",
+    "img/cam_1213_storm.jpg",
+    "img/cam_1213_earth.jpg"
+   ],
+   "links": [],
+   "feedback": "",
+   "reply": "วิธีดู: branch cam-standard → ห้องฝึก ใช้ทุกสกิล • คลิปเทียบ shots/camfilm_<frost|storm|earth>_cmp.mp4 • ปรับตัวเลขได้ที่ CAMKEYS (js/31-camera.js)"
   }
  ]
 }

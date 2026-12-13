@@ -319,7 +319,8 @@ NAV_MAPS:14 NAV_EYE:14 NAV:15 navOn:17 navSig:18 navEnsure:27 navBuild:33 navCel
 ## js/15-botplay.js (338) — 
 BOT_RANGE:7 botMem:10 botWallBehind:12 _bspd:22 botSave:24 botFireCanNova:25 botFireCanSnap:29 botWant:42 botLightSupport:108 botClassPlanFor:132 botClassAim:133 botClassGround:138 botClassTarget:139 botClassLane:145 botClassPlan:148 botWindPlan:164 botNaturePlan:239 botCombo:309
 
-## js/15-modes.js (441) — 
+## js/15-modes.js (441) — โหมดพิเศษ: ควิดดิช / แข่งไม้กวาด / แบทเทิลรอยัล / หาลอร์ดโวลเดอมอร์ / ห้องฝึก
+§4 ส่งข้อความลับถึงผู้เล่นคนเดียว (เช่น บทบาทในโหมดหาลอร์ดโวลเดอมอร์)
 sendPriv:5 TASKF:9 taskPts:10 raceRings:11 modeInit:17 spawnDummy:66 trainTick:71 TR_KEYS:90 trTeams:92 trCmd:106 hostEndTraining:139
 §141 ควิดดิช
 quidThrow:142 quidDrop:148 quidArea:154 quidTick:155 snitchTick:191
@@ -509,10 +510,12 @@ PBLOB:75 PCEL:76 FLAME_STYLE:77 PTIME:78 NOISETEX:80 FLAMETEX_V1:86 FLAMETEX_V2:
 §250 เอฟเฟกต์รูปทรง: แฟลช / วงแหวน / โดม / รอยไหม้ / สายฟ้า / แสงชั่วคราว
 SHAPES_Q:251 SHAPES:251 FLASHL:251 LINES:251 LREQ:252 ringGeo:253 ringVGeo:254 arcGeo:255 domeGeo:256 fullGeo:257 discGeo:258 decalTex:259 FX:260 jag:280 SHB:294 _sbM:294 _sbQ:294 _sbE:294 _sbS:294 _sbC:294 SHB_GEO:295 _sbDecalMat:296 shbMat:297 shbMake:308 spawnShape:320 updateShapes:330 _cp:360 updateLights:361
 
-## js/31-camera.js (336) — 
+## js/31-camera.js (375) — 
 CAMDIP:2 _ssC:2 camDip:3
 §4 กล้องมุมหลังไหล่ (แบบ Hogwarts Legacy)
-yaw:5 pitch:5 lastPh:5 locked:5 CAMRS:6 SENS:7 saveSet:8 applySettings:9 camPos:18 camLook:18 overlayOpen:21 showPause:22 hidePause:24 MAPCAM:25 PLACE:27 placeKey:28 PLN:38 PLR:38 placeGeos:39 updatePlaceGhost:47 _aimD:71 rayTerr:73 CAMAIM:79 aimFromCrosshair:80 AIMZ:114 WBY:114 CAM_FRAMES:118 CAM_FRAME:139 CAM_TRACK:139 _camFocus:140 _camAnchor:140 _camWant:140 cameraFrame:141 camRoomK:179 _camOB:192 CAMSELF:193 camObsK:194 combatCam:207 combatCameraImpact:208 combatCameraCharge:212 combatCameraFrame:224 CAMFX:239 _cfx:240 camFxTick:241 updateCamera:246 _tfC:322 _tfL:322 _tfD:322 _tfQ:322 _tfM:322 _tfUp:322 TF_CAMP:323 tfCamBlend:324 menuCamera:332
+yaw:5 pitch:5 lastPh:5 locked:5 CAMRS:6 SENS:7 saveSet:8 applySettings:9 camPos:18 camLook:18 overlayOpen:21 showPause:22 hidePause:24 MAPCAM:25 PLACE:27 placeKey:28 PLN:38 PLR:38 placeGeos:39 updatePlaceGhost:47 _aimD:71 rayTerr:73 CAMAIM:79 aimFromCrosshair:80 AIMZ:114 WBY:114 CAM_FRAMES:118 CAM_FRAME:139 CAM_TRACK:139 _camFocus:140 _camAnchor:140 _camWant:140 cameraFrame:141 camRoomK:179 _camOB:192 CAMSELF:193 camObsK:194 combatCam:207 combatCameraImpact:208 combatCameraCharge:212 combatCameraFrame:224 CAMFX:239 _cfx:240
+§241 Skill camera keyframes (user 2026-12-13: "play the cam, not just shak…
+CAMSEQ:246 CAMKEYS:247 _camEase:266 camSeq:267 camSeqTick:268 camFxTick:278 updateCamera:283 _tfC:361 _tfL:361 _tfD:361 _tfQ:361 _tfM:361 _tfUp:361 TF_CAMP:362 tfCamBlend:363 menuCamera:371
 
 ## js/32-stage.js (319) — เวทีเมนู/ล็อบบี้: ห้องโถงมืด แท่นวงเวททอง เทียนลอย (ฉากแยกจากแผนที่)
 stage:2 STAGE:5 STAGE_Y:6 stageSpots:58 stageChar:74 POSES:81 stageIdle:87
@@ -589,7 +592,8 @@ bpOpen:53 bpOn:53 bpKey:53 bpShow:55 bpSync:57 hovEl:127
 §128 หน้าตั้งค่า
 setRow:129 setTog:130 setTab:131 XHC:132 XHN:132 setOpts:133 SET_ICO:135 SET_EN:138 gfxPanel:141 renderSettings:148 drawXhPrev:178 openSettings:179 closeSettings:181 lobbyJoinTeam:205 lobbySquad:210 modeIcon:243 modeTitle:244 renderLobby:245
 
-## js/41-debug.js (229) — 
+## js/41-debug.js (232) — เครื่องมือทดสอบสมดุล (ใช้ผ่านคอนโซล WD.bal / WD.dmgTest เท่านั้น ผู้เล่นปกติไม่เห็น)
+§5 บอทต่อสู้แบบง่ายๆ: เล็งนำเป้า เดินรักษาระยะ+ส่ายไปมา ร่ายคาถาทุกครั้ง…
 botBrain:6 _obsKeep:55 balArena:56 _balStash:59 balIsolate:60 balReset:63 balDuel:69 balTour:85 balTeamReset:100 balTeam:109 balCoop:137 balSpellTest:153
 §176 Service Worker (sw.js): เก็บไฟล์เกมไว้ในเครื่อง เปิดครั้งต่อไปเร็วขึ้…
 SWK:177 swSetup:178
@@ -1191,4 +1195,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(143 files, 45902 lines)
+(143 files, 45944 lines)

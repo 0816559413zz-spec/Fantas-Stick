@@ -227,3 +227,6 @@ window.WD.mkStudent=makeStudent;window.WD.scene=scene;window.WD.parseLook=parseL
 window.WD.batchStudent=root=>{shareSkinSkeletons(root);batchStudentSkin(root);};   // diagnostic A/B on the same posed model
 Object.assign(window.WD,{efsHeat,efsEnv,efsSnap,EFSV,damageEnv,bskSnap,bskExport,bskRepair,BSKV,devDestroy,INPUT});Object.defineProperty(window.WD,"BSKN",{get:()=>BSKN});Object.defineProperty(window.WD,"FCSB",{get:()=>FCSB});Object.defineProperty(window.WD,"FPILE",{get:()=>FPILE});Object.defineProperty(window.WD,'EFS',{get:()=>EFS});   // ไฟรั้ว (js/12-efs.js) สำหรับเทสต์
 Object.assign(window.WD,{cardList,cardOk,cardFor,arcKit,hasPath,WEAP,weaponTick,botArcade,arcElemBA,DARKP,NATUREP});   // arcade loadout (js/03)
+// camera audit (tools/probes/cam-audit.js): live camera feel state for tests
+Object.defineProperty(window.WD,'camDbg',{get:()=>({shakeA,frame:CAM_FRAME,cc:combatCam,cfx:_cfx,scr:SCR,hs:HSTOP,fov:cam.fov,set:SET})});
+Object.assign(window.WD,{CAMKEYS,CAMSEQ,camSeq});   // skill camera keyframes (js/31)

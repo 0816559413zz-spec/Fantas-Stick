@@ -238,6 +238,43 @@ function combatCameraFrame(me,dt,key){
 //  ledge pull-up: zoom in (pull 'zoom') or drop a little ('drop'), soft lag while running, small roll with the run lean
 const CAMFX={on:true,kickFov:7,kickDecay:5,dip:0.22,pull:'zoom',pullZoom:0.82,pullDrop:0.35,lag:0,lagMax:0.45,roll:0};   // lag + roll off (user 2026-12-07: camera jitters a lot)
 const _cfx={kick:0,ds:0,pull:0,lx:null,lz:0};
+// ---- Skill camera keyframes (user 2026-12-13: "play the cam, not just shake: zoom in/out, go lower/higher, keyframes") ----
+// camSeq(name) plays CAMKEYS[name] on MY camera only. Keys = [time s, {offsets}, ease into this key]; offsets sit on top of the frame:
+//   d distance (m, + = further back) • h look height (m, moves camera + aim point) • l camera lift only (m, - = low angle looking up)
+//   s side (share of half screen) • f FOV (deg) • r roll (deg). Ease: 'l' linear, 'i' in, 'o' out, default in-out. Last key back to 0.
+// A new sequence starts from where the old one is (no pop). Off together with the camera-shake setting. Tune live: WD.CAMKEYS.
+const CAMSEQ={cur:null,t:0,name:'',from:{},o:{d:0,h:0,s:0,l:0,f:0,r:0},cd:[]};
+const CAMKEYS={
+  // Frost
+  frostforge:[[0.16,{d:-1.1,h:-0.25,f:-4},'o'],[0.5,{d:-1.2,h:-0.25,f:-4},'l'],[0.68,{d:0.7,l:0.3,f:3},'o'],[1.5,{}]],   // push in on the forge, burst out when the axe shows
+  frostlunge:[[0.28,{d:-0.6,s:0.05,f:-2},'io'],[0.46,{d:1,h:-0.2,f:6},'o'],[0.75,{d:0.6,f:3}],[1.05,{d:1,l:0.5,f:1},'o'],[1.9,{}]],   // aim tight on the throw → rush (FOV up) → pull up over the spin
+  frostslamgo:[[0.14,{d:0.5,l:0.7,h:-0.2},'o'],[3,{d:0.5,l:0.7,h:-0.2},'l'],[3.4,{}]],   // plunge from high ground: camera rises and looks down while hanging/diving (held until the landing)
+  frostslam:[[0.07,{d:-0.35,l:-0.25,f:-3},'o'],[0.2,{d:0.5,f:4},'o'],[0.95,{}]],   // landing: snap in, kick out
+  permafrost:[[0.18,{l:-0.45,h:-0.15,f:6},'o'],[0.6,{l:-0.35,f:4}],[2.7,{l:-0.35,f:4},'l'],[3.3,{}]],   // low + wide while sliding
+  glacierwall:[[0.2,{d:-0.5,l:-0.45},'i'],[0.28,{s:0.07,d:0.4,l:-0.6,h:0.4,f:3},'o'],[0.44,{s:-0.05,d:1.5,l:-0.7,h:0.65,f:4},'io'],[1.1,{s:-0.03,d:1.5,l:-0.7,h:0.65,f:4},'l'],[1.9,{}]],   // crouch on the slash, then low angle swinging right→left with the rising wall
+  // Storm
+  orbshot:[[0.06,{d:-0.3,f:-2},'o'],[0.18,{d:0.35,f:2},'o'],[0.6,{}]],
+  overload:[[0.3,{d:-0.4,h:0.35,l:-0.35,f:-3}],[0.4,{d:1.4,h:0.2,f:6},'o'],[0.9,{d:1.2,f:3},'l'],[1.6,{}]],   // look up at the rising orb, blow out with the dome
+  stormaura:[[0.15,{d:-0.8,l:-0.3,f:-3},'o'],[0.45,{d:0.9,l:0.3,f:4},'o'],[4.6,{d:0.6,f:2}],[5.3,{}]],   // charge in, burst out, stay a bit wide for the 1.8x run
+  aimmode:[[0.05,{d:0.5,f:3},'o'],[0.55,{}]],   // shot recoil (the aim zoom itself is stormAimFrame)
+  // Earth
+  stonebarrage:[[0.2,{d:-0.5,l:-0.2,f:-2},'o'],[0.55,{d:0.3,f:2},'o'],[1.2,{}]],
+  terraisle:[[0.35,{d:0.6,l:0.6}],[1.4,{d:0.6,l:0.6},'l'],[2.1,{}]],   // rise to see the spot and the isle coming up
+  rockride:[[0.2,{l:-0.4,h:-0.2,f:6},'o'],[2.8,{l:-0.4,h:-0.2,f:6},'l'],[3.3,{}]],   // low + FOV up = speed
+  bouldershove:[[0.42,{d:-0.6,s:0.05,f:-3}],[0.58,{d:-0.75,s:0.05,f:-4},'l'],[0.7,{d:0.9,f:5},'o'],[1.35,{}]],   // lean in while the rocks merge, push out on the shove
+};
+const _camEase=(u,e)=>e==='l'?u:e==='i'?u*u:e==='o'?1-(1-u)*(1-u):_ssC(u);
+function camSeq(name){const K=CAMKEYS[name];if(!K||!SET.shake)return;CAMSEQ.from={...CAMSEQ.o};CAMSEQ.cur=K;CAMSEQ.t=0;CAMSEQ.name=name;}
+function camSeqTick(me,dt){
+  // my skill casts: a slot's cooldown jumping up = that skill was used
+  if(CAMSEQ.id!==me.id){CAMSEQ.id=me.id;CAMSEQ.cd=[];CAMSEQ.cur=null;}
+  if(me.cd&&me.al&&me.id===NET.myId){const ids=getKit(me.id).ids||[];for(let i=0;i<4;i++){const c=me.cd[i+1]||0,p=CAMSEQ.cd[i];if(p!==undefined&&c>p+0.5){const S=SPELL_LIST[ids[i]];if(S)camSeq(S.id);}CAMSEQ.cd[i]=c;}}
+  const o=CAMSEQ.o;for(const k in o)o[k]=0;const K=CAMSEQ.cur;
+  if(!K||!me.al||me.dn){CAMSEQ.cur=null;return;}
+  const t=(CAMSEQ.t+=dt);let i=0;while(i<K.length&&K[i][0]<=t)i++;
+  if(i>=K.length){CAMSEQ.cur=null;return;}
+  const t0=i?K[i-1][0]:0,a=i?K[i-1][1]:CAMSEQ.from,b=K[i][1],e=_camEase((t-t0)/Math.max(1e-4,K[i][0]-t0),K[i][2]);
+  for(const k in o)o[k]=(a[k]||0)+((b[k]||0)-(a[k]||0))*e;}
 function camFxTick(me,dt){
   const dsNow=!!(me.ds||me.d2&&me.d2[1]>=2);if(dsNow&&!_cfx.ds)_cfx.kick=1;_cfx.ds=dsNow;
   _cfx.kick=Math.max(0,_cfx.kick-dt*CAMFX.kickDecay);
@@ -254,7 +291,8 @@ function updateCamera(me,dt){
   AIMZ+=(((me.kd>0&&me.hv)?.35:0)-AIMZ)*Math.min(1,dt*10);if(AIMZ<0.001)AIMZ=0;
   const key=builtKey+'|'+me.id,motion=combatCameraFrame(me,dt,key);
   if(CAMFX.on)camFxTick(me,dt);
-  {const fv=SET.fov*(1-0.25*AIMZ)+WTLF.fov+motion*2.15+(CAMFX.on?CAMFX.kickFov*_cs(_cfx.kick):0);if(Math.abs(cam.fov-fv)>0.01){cam.fov=fv;cam.updateProjectionMatrix();}}
+  camSeqTick(me,dt);const SQ=CAMSEQ.o;
+  {const fv=SET.fov*(1-0.25*AIMZ)+WTLF.fov+motion*2.15+(CAMFX.on?CAMFX.kickFov*_cs(_cfx.kick):0)+SQ.f;if(Math.abs(cam.fov-fv)>0.01){cam.fov=fv;cam.updateProjectionMatrix();}}
   let px=tx(me.x),pz=tz(me.y);
   if(me.wn&&me.wn[5]&&me.al){const T=CAM_TRACK,k=1-Math.exp(-16*dt);if(T.fk!==builtKey+'|'+me.id||Math.hypot(px-T.fx,pz-T.fz)>6){T.fx=px;T.fz=pz;T.fk=builtKey+'|'+me.id;}else{T.fx+=(px-T.fx)*k;T.fz+=(pz-T.fz)*k;}px=T.fx;pz=T.fz;}else CAM_TRACK.fk='';   // flight: the view follows a smoothed point, so snapshot or prediction jitter does not shake the screen
   const chase=me.id===NET.myId&&me.al?me.dk?.[11]:null;
@@ -267,15 +305,15 @@ function updateCamera(me,dt){
   const fast=target===CAM_FRAMES.waterDragon||target===CAM_FRAMES.radianceStrike||target===CAM_FRAMES.darknessMaw;
   const blend=cut?1:1-Math.exp(-(target.k||(fast?14:8))*dt);   // k = own blend rate (slow drifts)
   for(const k of ['dist','h','side','lift'])CAM_FRAME[k]=lerp(CAM_FRAME[k],target[k]||0,blend);
-  const dist=CAM_FRAME.dist*(1-0.15*AIMZ)*(CAMFX.on&&CAMFX.pull==='zoom'?1-(1-CAMFX.pullZoom)*_cfx.pull:1),cp=Math.cos(pitch),sp=Math.sin(pitch);
-  const side=CAM_FRAME.side*dist*Math.tan(cam.fov*Math.PI/360)*cam.aspect;
-  const focus=_camFocus.set(px+rx*side,ground+CAM_FRAME.h+motion*.27,pz+rz*side);
+  const dist=(CAM_FRAME.dist+SQ.d)*(1-0.15*AIMZ)*(CAMFX.on&&CAMFX.pull==='zoom'?1-(1-CAMFX.pullZoom)*_cfx.pull:1),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const side=(CAM_FRAME.side+SQ.s)*dist*Math.tan(cam.fov*Math.PI/360)*cam.aspect;
+  const focus=_camFocus.set(px+rx*side,ground+CAM_FRAME.h+SQ.h+motion*.27,pz+rz*side);
   // กล้องอยู่หลังผู้เล่น: ถ้าหลังชนขอบแผนที่ ให้ "ร่นกล้องเข้าหาตัว + ยกสูงขึ้น" แทนการบีบพิกัดทีละแกน (เดิมกล้องไปทับหัวตัวละคร)
   // กล้องล้ำเข้าไปในตัวกำแพงได้ (กำแพงหนา ~1.6 หน่วย ฝั่งหลังกำแพงโปร่ง มองทะลุเห็นตัวละคร) เกินกว่านั้นให้ร่นกล้องเข้าหาตัว
   const cfg=MAPCAM[MAPID]||MAPCAM.castle,hx=MW*S3/2,hz=MH*S3/2,bx=hx-1.2+cfg.m,bz=hz-1.2+cfg.m,ox=-fx*dist*cp,oz=-fz*dist*cp;
   const lim=(f,o,b)=>o>1e-6?(b-f)/o:o<-1e-6?(-b-f)/o:1;
   const k=Math.max(0.45,Math.min(1,lim(focus.x,ox,bx),lim(focus.z,oz,bz)));
-  let x=focus.x+ox*k,z=focus.z+oz*k,y=focus.y+dist*sp*k+CAM_FRAME.lift+(1-k)*0.35;   // ร่นเข้าเป็นเส้นตรงหาไหล่ (เดิมยกสูง = หลังชนกำแพงแล้วตัวตกขอบจอล่างเหลือแต่หัว)
+  let x=focus.x+ox*k,z=focus.z+oz*k,y=focus.y+dist*sp*k+CAM_FRAME.lift+SQ.l+(1-k)*0.35;   // ร่นเข้าเป็นเส้นตรงหาไหล่ (เดิมยกสูง = หลังชนกำแพงแล้วตัวตกขอบจอล่างเหลือแต่หัว)
   x=clamp(x,-bx,bx);z=clamp(z,-bz,bz);
   if(TERR){   // เนินบังกล้อง: ร่นกล้องเข้าหาตัวจนพ้นพื้น
     for(let i=1;i<=10;i++){const f=i/10,X=focus.x+(x-focus.x)*f,Z=focus.z+(z-focus.z)*f,Y=focus.y+(y-focus.y)*f;if(Y<TW(X,Z)+0.4){const f2=Math.max(0.15,(i-1)/10);x=focus.x+(x-focus.x)*f2;z=focus.z+(z-focus.z)*f2;y=focus.y+(y-focus.y)*f2;break;}}
@@ -289,7 +327,7 @@ function updateCamera(me,dt){
   //   ชนผนัง/เนิน = หดเข้าทันที (ไม่ทะลุ) • พ้นแล้ว = ค่อย ๆ ถอยกลับ (ไม่กระตุก) • พื้นสูงต่ำ = ความสูงตามแบบนุ่ม
   const wd=Math.hypot(x-focus.x,y-focus.y,z-focus.z)||1e-3;
   if(cut||!(CAM_TRACK.r>0))CAM_TRACK.r=wd;
-  else CAM_TRACK.r=wd<CAM_TRACK.r?wd:CAM_TRACK.r+(wd-CAM_TRACK.r)*(1-Math.exp(-5*dt));
+  else CAM_TRACK.r=wd<CAM_TRACK.r?wd:CAM_TRACK.r+(wd-CAM_TRACK.r)*(1-Math.exp(-(CAMSEQ.cur?30:5)*dt));   // keyframed zoom-out follows the keys
   const rk=CAM_TRACK.r/wd;
   if(cut||!(CAM_TRACK.gy!==undefined)||Math.abs(ground-CAM_TRACK.gy)>3)CAM_TRACK.gy=ground;
   else CAM_TRACK.gy+=(ground-CAM_TRACK.gy)*(1-Math.exp(-18*dt));
@@ -312,6 +350,7 @@ function updateCamera(me,dt){
   if(shakeA>0)cam.position.add(new THREE.Vector3(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(shakeA*0.02));
   camLook.set(focus.x+fx*8*cp,focus.y+gyo-8*sp+1.2*sp-camDipLook,focus.z+fz*8*cp);
   cam.lookAt(camLook);
+  if(SQ.r)cam.rotateZ(SQ.r*Math.PI/180);
   if(CAMFX.on&&CAMFX.roll&&LOCO.cam.roll)cam.rotateZ(LOCO.cam.roll*CAMFX.roll);   // small tilt with the run lean
   if(TF_CAM.w>0)tfCamBlend(cam,TF_CAM.w);   // Storm ult Thunder Flash: lift to watch the rise + slam (js/20)
   // test camera hook (headless captures): aim keeps using the real game camera, else the crosshair ray comes from the test camera
