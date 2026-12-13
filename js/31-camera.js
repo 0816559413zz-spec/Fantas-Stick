@@ -258,12 +258,19 @@ const CAMKEYS={
   overload:[[0.3,{d:-0.4,h:0.35,l:-0.35,f:-3}],[0.4,{d:1.4,h:0.2,f:6},'o'],[0.9,{d:1.2,f:3},'l'],[1.6,{}]],   // look up at the rising orb, blow out with the dome
   stormaura:[[0.15,{d:-0.8,l:-0.3,f:-3},'o'],[0.45,{d:0.9,l:0.3,f:4},'o'],[4.6,{d:0.6,f:2}],[5.3,{}]],   // charge in, burst out, stay a bit wide for the 1.8x run
   aimmode:[[0.05,{d:0.5,f:3},'o'],[0.55,{}]],   // shot recoil (the aim zoom itself is stormAimFrame)
-  // Nature (round 2026-12-13)
-  verdantdraw:[[0.15,{d:-0.55,s:0.04,f:-4},'o'],[0.7,{d:-0.55,s:0.04,f:-4},'l'],[1.2,{}]],   // next shot is a full draw: tighten like aiming
-  thornrush:[[0.12,{d:-0.4,f:-2},'o'],[0.36,{d:0.6,l:0.2,f:4},'o'],[5.4,{d:0.4,f:2}],[6.2,{}]],   // power-up: breathe in, burst out, stay a bit wide while it lasts
-  leafveil:[[0.18,{l:-0.35,h:-0.1,f:7},'o'],[2.5,{l:-0.3,f:6},'l'],[3.2,{}]],   // leaf sprint: low + wide = speed
-  timberlancego:[[0.08,{d:-0.3,f:-2},'i'],[0.24,{d:0.55,l:0.15,f:5},'o'],[0.95,{}]],   // started by the launch event (nktlgo, js/68): tree thrown = recoil (user 2026-12-07: no pull-back while conjuring)
-  nkfull:[[0.05,{d:0.35,f:2.5},'o'],[0.45,{}]],   // full-draw arrow released (nkshot f 2, mine)
+  // Nature (round 2026-12-13, round 2: bigger moves like Frost/Storm — side, roll, low/high)
+  verdantdraw:[[0.1,{d:-0.3,s:0.06,l:0.15,f:-2,r:-1.5},'o'],[0.3,{d:-0.85,s:0.15,l:-0.1,h:0.05,f:-6,r:1}],[2.7,{d:-0.8,s:0.15,l:-0.1,h:0.05,f:-6,r:1},'l'],[3.3,{}]],   // over the shoulder, tight like aiming, held while the full shot is armed (nkfull takes over on the shot)
+  thornrush:[[0.14,{d:-0.7,l:-0.3,s:-0.06,f:-5,r:-3},'o'],[0.32,{d:1.1,l:0.4,s:0.08,f:9,r:2.5},'o'],[0.75,{d:0.8,l:0.3,s:0.06,f:6,r:1}],[5.3,{d:0.6,l:0.2,s:0.06,f:4},'l'],[6.1,{}]],   // coil in, blow out with the bow spin, stay wide while it runs
+  leafveil:[[0.12,{d:-0.4,l:0.25,f:-3,r:-2},'o'],[0.34,{d:0.7,l:-0.5,h:-0.15,f:11,r:2},'o'],[2.4,{d:0.5,l:-0.4,h:-0.1,f:9},'l'],[2.75,{d:-0.2,l:-0.1,f:-1,r:-1.5},'io'],[3.4,{}]],   // duck, whoosh out low + wide (speed), punch in as the form ends
+  timberlance:[[0.35,{l:-0.3,h:0.3,s:-0.05,f:3,r:-1},'o'],[3,{l:-0.35,h:0.35,s:-0.05,f:3,r:-1},'l'],[3.5,{}]],   // low angle looking up at the tree growing over the shoulder (user 2026-12-07: no pull-back while conjuring)
+  timberlancew:[[0.42,{l:-0.15,h:0.3,d:-0.35,s:-0.08,f:-2,r:-3.5},'i'],[1.6,{}]],   // wind-up (nktlw, mine): lean in + roll with the twist
+  timberlancego:[[0.06,{d:-0.45,s:-0.08,f:-3,r:2},'i'],[0.2,{d:1,l:0.35,s:0.06,f:8,r:-2.5},'o'],[0.7,{d:0.7,l:0.3,f:5,r:-1}],[1.7,{},'io']],   // throw (nktlgo, mine): snap in, recoil out, glide home
+  nkfull:[[0.05,{d:0.5,s:0.04,f:4,r:-2},'o'],[0.22,{d:0.3,f:2.5,r:0.8}],[0.75,{},'io']],   // my full-draw arrow released, no other sequence running (or Verdant Draw's): kick back + roll
+  // kicks: short overlays on top of a running sequence (camKick)
+  nkfullk:[[0.05,{d:0.45,f:3.5,r:-1.8},'o'],[0.2,{d:0.25,f:2,r:0.6}],[0.6,{},'io']],   // full shot during Thornrush
+  nkba:[[0.03,{d:0.08,f:0.6},'o'],[0.2,{}]],   // every basic arrow: tiny recoil (user: camera felt lifeless)
+  nktrf:[[0.1,{d:-0.22,f:-2.2},'o'],[0.35,{}]],   // Thornrush self-charge is full: a small breath in = ready
+  tlboom:[[0.05,{d:-0.35,f:-3,r:1.5},'o'],[0.25,{d:0.35,f:3,r:-1},'o'],[0.9,{},'io']],   // my tree lands
   // Earth
   stonebarrage:[[0.2,{d:-0.5,l:-0.2,f:-2},'o'],[0.55,{d:0.3,f:2},'o'],[1.2,{}]],
   terraisle:[[0.35,{d:0.6,l:0.6}],[1.4,{d:0.6,l:0.6},'l'],[2.1,{}]],   // rise to see the spot and the isle coming up
@@ -274,17 +281,24 @@ const _camEase=(u,e)=>e==='l'?u:e==='i'?u*u:e==='o'?1-(1-u)*(1-u):_ssC(u);
 // vertical camera jolt (Glacier Wall round 3): up/down bumps that die out = something heavy came out of the ground (instead of the random shake)
 const CAMJOLT={a:0,t:0,dur:0.2,hz:16};
 function camJolt(a,dur){if(!SET.shake||globalThis.WARM_MUTE)return;if(a<CAMJOLT.a*(1-CAMJOLT.t/CAMJOLT.dur))return;CAMJOLT.a=a;CAMJOLT.t=0;CAMJOLT.dur=dur||0.2;}
+// camKick(name): a short CAMKEYS overlay added on top of the running sequence (shot recoil while a skill sequence holds the frame)
+const CAMKICK={cur:null,t:0};
+function camKick(name){const K=CAMKEYS[name];if(!K||!SET.shake)return;CAMKICK.cur=K;CAMKICK.t=0;}
+function camKickAdd(o,dt){const K=CAMKICK.cur;if(!K)return;const t=(CAMKICK.t+=dt);let i=0;while(i<K.length&&K[i][0]<=t)i++;
+  if(i>=K.length){CAMKICK.cur=null;return;}const t0=i?K[i-1][0]:0,a=i?K[i-1][1]:{},b=K[i][1],e=_camEase((t-t0)/Math.max(1e-4,K[i][0]-t0),K[i][2]);
+  for(const k in o)o[k]+=(a[k]||0)+((b[k]||0)-(a[k]||0))*e;}
 function camSeq(name){const K=CAMKEYS[name];if(!K||!SET.shake)return;CAMSEQ.from={...CAMSEQ.o};CAMSEQ.cur=K;CAMSEQ.t=0;CAMSEQ.name=name;}
 function camSeqTick(me,dt){
   // my skill casts: a slot's cooldown jumping up = that skill was used
   if(CAMSEQ.id!==me.id){CAMSEQ.id=me.id;CAMSEQ.cd=[];CAMSEQ.cur=null;}
   if(me.cd&&me.al&&me.id===NET.myId){const ids=getKit(me.id).ids||[];for(let i=0;i<4;i++){const c=me.cd[i+1]||0,p=CAMSEQ.cd[i];if(p!==undefined&&c>p+0.5){const S=SPELL_LIST[ids[i]];if(S)camSeq(S.id);}CAMSEQ.cd[i]=c;}}
   const o=CAMSEQ.o;for(const k in o)o[k]=0;const K=CAMSEQ.cur;
-  if(!K||!me.al||me.dn){CAMSEQ.cur=null;return;}
-  const t=(CAMSEQ.t+=dt);let i=0;while(i<K.length&&K[i][0]<=t)i++;
-  if(i>=K.length){CAMSEQ.cur=null;return;}
-  const t0=i?K[i-1][0]:0,a=i?K[i-1][1]:CAMSEQ.from,b=K[i][1],e=_camEase((t-t0)/Math.max(1e-4,K[i][0]-t0),K[i][2]);
-  for(const k in o)o[k]=(a[k]||0)+((b[k]||0)-(a[k]||0))*e;}
+  if(!me.al||me.dn){CAMSEQ.cur=null;CAMKICK.cur=null;return;}
+  if(K){const t=(CAMSEQ.t+=dt);let i=0;while(i<K.length&&K[i][0]<=t)i++;
+    if(i>=K.length)CAMSEQ.cur=null;
+    else{const t0=i?K[i-1][0]:0,a=i?K[i-1][1]:CAMSEQ.from,b=K[i][1],e=_camEase((t-t0)/Math.max(1e-4,K[i][0]-t0),K[i][2]);
+      for(const k in o)o[k]=(a[k]||0)+((b[k]||0)-(a[k]||0))*e;}}
+  camKickAdd(o,dt);}
 function camFxTick(me,dt){
   const dsNow=!!(me.ds||me.d2&&me.d2[1]>=2);if(dsNow&&!_cfx.ds)_cfx.kick=1;_cfx.ds=dsNow;
   _cfx.kick=Math.max(0,_cfx.kick-dt*CAMFX.kickDecay);
