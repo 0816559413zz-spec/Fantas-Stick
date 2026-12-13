@@ -20,7 +20,7 @@
 
 ## Latest notes (newest first)
 
-**2026-12-13 — Sun Court B (swept hair).** Opt-in via index.html?nosw&playmap=sun-court&student=b on codex/crown-sun. All students on that local client use the B model. Meshy-derived fixed palette, existing rig and wand variants, bone-driven mantle. See assets/chars/court-sweep.md for credit and rebuild. Source C-Sweep.glb remains separate. Test preview only, left arm and cape partly share scan geometry, skills not fully verified. Original student and ?student=c unchanged.
+**2026-12-13 — Sun Court back to normal student.** User rejected the distorted rigged B preview. Removed its asset, builder, and review entry. Both the plain map link and the old student=b link use chars/student.glb. Preserve the original rig for any future polish. The earlier isolated student=c test remains opt-in only.
 
 **2026-12-13 — C proportions v2.** First pass rejected for oversized head. Rebuilt preview with 0.73 head scale around the jaw and adjusted neck and braid. Review #279 pending.
 

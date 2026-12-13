@@ -2,7 +2,7 @@
 // assets/manifest.json = {"v":1,"models":{"prop_crate":{"file":"props/crate.glb","v":1}}} (ไม่มีไฟล์/ไม่มีชื่อ = ใช้โมเดลจากโค้ดตามเดิม)
 // loadModel(name) → Promise<{scene,animations,skinned}|null> โหลดครั้งเดียวใช้ซ้ำ • modelOr(name,fallback) → Group โชว์ของสำรองก่อน แล้วสลับเป็นไฟล์เมื่อโหลดเสร็จ
 // GLTFLoader/Draco/Meshopt ถูก import ตอนมีโมเดลให้โหลดจริงเท่านั้น (เปิดหน้าเว็บไม่หนักขึ้น)
-const COURT_LOOK=new URLSearchParams(location.search).get('student'),COURT_STUDENT=COURT_LOOK==='c'||COURT_LOOK==='b';
+const COURT_STUDENT=new URLSearchParams(location.search).get('student')==='c';
 const MODELS={man:null,manP:null,loaderP:null,lib:null,cache:new Map(),ready:new Map(),fail:new Set()};
 function modelManifest(){
   if(!MODELS.manP)MODELS.manP=fetch('assets/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)
@@ -17,7 +17,7 @@ function gltfLoader(){
 function loadModel(name){
   if(MODELS.cache.has(name))return MODELS.cache.get(name);
   const pr=modelManifest().then(m=>{
-    const e=COURT_STUDENT&&name==='char_student'?{file:COURT_LOOK==='b'?'chars/court-sweep.glb':'chars/court-student.glb',v:2}:m.models[name];if(!e)return null;
+    const e=COURT_STUDENT&&name==='char_student'?{file:'chars/court-student.glb',v:2}:m.models[name];if(!e)return null;
     return gltfLoader().then(L=>L.loadAsync('assets/'+e.file+'?v='+(e.v||m.v||0))).then(gltf=>{
       const sc=gltf.scene;let skinned=false;
       // ของจากไฟล์ใช้ร่วมกันทุกชิ้น → ทำเครื่องหมาย keep (disposeTree จะไม่ทิ้ง) • เปิดเงาให้ทุก mesh

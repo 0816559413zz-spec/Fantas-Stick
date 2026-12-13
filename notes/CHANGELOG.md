@@ -1,6 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
-- 2026-12-13 — Added the optional Sun Court B model with swept hair, rigged to existing student clips. See assets/chars/court-sweep.md for Meshy attribution.
+- 2026-12-13 — Retired the Sun Court B preview after deformation issues. Its link now loads the normal student.
 - 2026-12-13 — Reduced Court student head and hair by 27% and refitted the neck.
 - 2026-12-13 — Opt-in student C for Sun Court with asymmetric mantle, cropped curls, braid and custom running cape motion.
 - 2026-12-13 — Sun Court has folded standards on projecting brass rails including the objective column. Packed shared stone materials and omitted hidden ground. Map payload 2.58 → 1.93 MB.

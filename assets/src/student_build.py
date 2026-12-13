@@ -11,7 +11,6 @@ from _kit import *
 
 reset()
 court = '--court' in sys.argv
-sweep = court and '--sweep' in sys.argv
 PI = math.pi
 
 # ---------- วัสดุ ----------
@@ -154,10 +153,6 @@ if court:
     from court_student import tailor
     body = tailor(pal, T, BN, zb, lathe)
 ob = body.build('char_student')
-if sweep:
-    from court_sweep import build
-    bpy.data.objects.remove(ob, do_unlink=True)
-    ob = build(sys.argv[sys.argv.index('--sweep') + 1], BN)
 rig = make_rig('student_rig', BONES)
 skin(ob, rig)
 rig.hide_render = True
@@ -414,7 +409,7 @@ A.rest()
 
 info = {'tris': tris(ob), 'parts': {o.name: tris(o) for o in parts if o.type == 'MESH'}, 'anims': A.made}
 if court:
-    print('Court student', info, export(parts, 'assets/chars/court-sweep.glb' if sweep else 'assets/chars/court-student.glb', anim=True))
+    print('Court student', info, export(parts, 'assets/chars/court-student.glb', anim=True))
 else:
     size = export(parts, 'assets/chars/student.glb', anim=True)
 

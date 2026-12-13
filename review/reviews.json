@@ -1,5 +1,5 @@
 {
- "next": 281,
+ "next": 280,
  "items": [
   {
    "id": 247,
@@ -5685,20 +5685,6 @@
    "links": [],
    "feedback": "",
    "reply": "รอบ 2 ลดขนาดหัวและผม 27% ปรับคอกับเปีย ดูที่ index.html?nosw&playmap=sun-court&student=c บนสาขา codex/crown-sun"
-  },
-  {
-   "id": 280,
-   "title": "Sun Court • ตัวละคร B ผมปัดข้าง",
-   "text": "ดูทรงผมและผ้าคลุมตอนวิ่งที่จุดกลาง ภาพต้นแบบใช้สีพื้นและท่าของเกม",
-   "kind": "Model",
-   "who": "codex",
-   "status": "wait",
-   "created": "2026-12-13T20:38:00",
-   "updated": "2026-12-13T20:38:00",
-   "imgs": [],
-   "links": [],
-   "feedback": "",
-   "reply": "เปิด index.html?nosw&playmap=sun-court&student=b บนสาขา codex/crown-sun"
   }
  ]
 }
