@@ -554,7 +554,7 @@ function nkTreeStart(ev){const old=NKV.trees.get(ev.id);if(old&&old.st<2){nkTree
   // seed spiral from the hand up to the spot
   if(o){const P0=o.g.position.clone().add(_nkV1.set(0,1.4,0));for(let i=0;i<26;i++)nkLeaf({p:P0,v:_nkV2.set((Math.random()-.5)*2,3+Math.random()*2,(Math.random()-.5)*2),life:.7,s:.55,c:i%3?'neon':'green',g:-2,dr:2,swirl:{c:S.P,w:9,pull:-.4}});o.nkTLc=performance.now()/1000;o.nkTLw=o.nkTLr=0;}   // new cast: drop the last cast's wind/release stamps (else the old release returned early = no arm raise)
   if(nkNear(ev))snd('buff',ev);}
-function nkTreeWind(ev){const S=NKV.trees.get(ev.id);if(S){S.wind=1;S.windT=0;}const o=PM3.get(ev.id);if(o)o.nkTLw=performance.now()/1000;}
+function nkTreeWind(ev){const S=NKV.trees.get(ev.id);if(S){S.wind=1;S.windT=0;}const o=PM3.get(ev.id);if(o){o.nkTLw=performance.now()/1000;o.caN='nk_tl_throw';o.caT=0;o.cpT=0;}}   // overhand throw anim (hit key = launch)
 function nkTreeGo(ev){let S=NKV.trees.get(ev.id);if(!S||S.st>=2){const T=nkTreeMake();scene.add(T.g);S={T,st:0,t:0,id:ev.id,P:new THREE.Vector3(),dir:new THREE.Vector3()};}
   NKV.trees.delete(ev.id);const key='f'+ev.id+'_'+Math.round(NKV.t*100);NKV.trees.set(key,S);
   S.st=2;S.t=0;S.P0=nkW(ev.x,ev.y,ev.h);S.P1=nkW(ev.x2,ev.y2,ev.h2);S.dist=S.P0.distanceTo(S.P1);S.sp=(ev.sp||900)*S3;S.dir.copy(S.P1).sub(S.P0).normalize();
@@ -635,32 +635,25 @@ function nkTreesView(dt){const now=performance.now()/1000;
     // life: roots wiggle, crown sparkles
     T.roots.forEach(R=>{R.g.rotation.set(.04*Math.sin(now*3+R.ph),0,.04*Math.cos(now*2.6+R.ph));});
     T.glows.forEach(G=>{G.s.material.opacity=.35+.35*Math.sin(now*4+G.ph);});}}
-// caster pose = JAVELIN THROW (user 2026-12-14 picked "ขว้างหอก": old pose had no impact / no life). Tree stays above-right.
-//  conjure (can walk): right hand up-back "holding" the tree, left arm points at the target, light breathing bob /
-//  wind-up (.42 s): step in on the left foot, deep crouch, torso coils fully back, right arm drawn out-back, left keeps aiming,
-//    lean back a touch, hang + tremble at the end / release (= tree launch frame): hips-shoulders-arm whip, right arm goes over the
-//    top and slashes down across the front, left arm tucks in, back foot drags, hold (hit-stop) then a slow settle.
-//  Never lean forward past ~.06 (user 2026-12-13: no falling lean; force = twist + crouch + braced legs).
-function nkTreePose(o,p,dt){const now=performance.now()/1000,ph=p.nk[4];
-  const c=o.nkTLc||now,wd=o.nkTLw,rl=o.nkTLr;
-  // silhouette from the game camera (behind): arms go UP / OUT to the sides, never straight back at the camera (hidden)
-  let aR=[-2.5,-.6],aL=[-1.6,.25],tw=-.1,lean=0,side=0,crouch=-.03,lf=-.2,lb=.15,foldR=.2,w=1;
-  if(ph===1){const k=nkOut(clamp((now-c)/.4,0,1)),b=Math.sin(now*3.1);
-    aR=[lerp(-.4,-2.5,k)+.06*b,lerp(-.1,-.6,k)];aL=[lerp(-.35,-1.6,k)-.04*b,lerp(.18,.25,k)];tw=-.1*k;crouch=(-.03+.02*b)*k;lf=-.2*k;lb=.15*k;foldR=.2*k;}
-  if(ph>=2&&wd&&(!rl||rl<wd)){const t=(now-wd)/NK.tlWind,e=nkOut(clamp(t/.7,0,1)),hang=clamp((t-.7)/.3,0,1),sh=hang>0?(Math.random()-.5)*.05*hang:0;   // coil: fast out, eases into the hang, tremble
-    aR=[lerp(-2.5,-2.25,e)+sh,lerp(-.6,-1.25,e)];aL=[lerp(-1.6,-1.75,e)+sh*.5,lerp(.25,.75,e)];   // right arm high and out (drawn up-back), left arm out front-left at the target
-    tw=lerp(-.1,.7,e)+.05*hang;lean=lerp(0,-.18,e);side=lerp(0,.16,e);crouch=lerp(-.03,-.22,e)-.03*hang;lf=lerp(-.2,-.8,e);lb=lerp(.15,.6,e);foldR=lerp(.2,.7,e);}
-  if(rl&&rl>=(wd||0)){const t=now-rl;   // whip over the top (accelerating), slash down across the body, hold, settle
-    if(t<.05){const e=(t/.05)**2;aR=[lerp(-2.25,-3.0,e),lerp(-1.25,-.3,e)];aL=[lerp(-1.75,-1.0,e),lerp(.75,.95,e)];tw=lerp(.75,.1,e);lean=lerp(-.18,-.05,e);side=lerp(.16,0,e);crouch=-.25;lf=-.8;lb=lerp(.6,.7,e);foldR=lerp(.7,.05,e);}
-    else if(t<.11){const e=nkOut((t-.05)/.06);aR=[lerp(-3.0,-.35,e),lerp(-.3,.95,e)];aL=[lerp(-1.0,.35,e),lerp(.95,.85,e)];tw=lerp(.1,-.7,e);lean=lerp(-.05,.06,e);side=lerp(0,-.14,e);crouch=lerp(-.25,-.3,e);lf=-.8;lb=lerp(.7,.95,e);foldR=0;}   // left arm whips back + out (counter-swing, reads from behind)
-    else if(t<.28){const e=nkSm((t-.11)/.17);aR=[lerp(-.35,-.45,e),lerp(.95,.85,e)];aL=[lerp(.35,.25,e),lerp(.85,.7,e)];tw=lerp(-.7,-.6,e);lean=.06;side=-.14;crouch=lerp(-.3,-.27,e);lf=-.8;lb=.95;}   // hold the follow-through
-    else{const e=nkSm((t-.28)/.5);aR=[lerp(-.45,-.4,e),lerp(.85,-.1,e)];aL=[lerp(.25,-.35,e),lerp(.7,.18,e)];tw=lerp(-.6,0,e);lean=lerp(.06,0,e);side=lerp(-.14,0,e);crouch=lerp(-.27,0,e);lf=lerp(-.8,0,e);lb=lerp(.95,0,e);w=1-e;if(t>.78)return;}}
-  o.armR.rotation.x=lerp(o.armR.rotation.x,aR[0],w);o.armR.rotation.z=lerp(o.armR.rotation.z,aR[1],w);
-  o.armL.rotation.x=lerp(o.armL.rotation.x,aL[0],w);o.armL.rotation.z=lerp(o.armL.rotation.z,aL[1],w);
-  o.natFaR=Math.max(o.natFaR||0,foldR*w);
-  o.b.rotation.y+=tw*w;o.b.rotation.x+=lean*w;o.b.rotation.z+=side*w;o.b.position.y+=crouch*w;
-  if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,lf,w);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,lb,w);}
-  o.b.updateWorldMatrix(true,true);}
+// caster pose. Conjure (can walk): right hand reaches up to the tree, left arm points at the target, light breathing bob.
+//  Wind-up + release = CANIM 'nk_tl_throw' (js/35 player, started on the wind event): a real overhand throw built on the praised
+//  Storm orb throw (user 2026-12-14: javelin pose "doesn't even look like throwing, unnatural"): arm cocks back behind the shoulder,
+//  body turned away, weight on the back leg, front leg steps, hang → whip over the top ('i' key = the tree launch frame), overshoot,
+//  brake, hold, settle. Lean kept small (no falling lean).
+Object.assign(CANIM,{nk_tl_throw:{d:1.15,st:0,nc:1,tr:[.3,.48],k:[
+  [.16,.62,-.62,-.5,-.1,-1.35,.55,.07,-.08,'o'],          // cock: arm back behind the shoulder, turned away, left arm at the target
+  [.31,.72,-.68,-.58,-.13,-1.45,.6,.08,-.11,'s'],         // hang (coiled)
+  [.365,-1.85,.28,.52,.1,-.2,.48,-.06,-.15,'i'],          // whip over the top = tree launch (.42 s after the wind event)
+  [.44,-1.4,.55,.6,.12,-.05,.42,-.07,-.17,'o'],           // overshoot across the body
+  [.55,-1.62,.42,.52,.1,-.12,.44,-.06,-.15,'s'],          // brake back
+  [.72,-1.6,.4,.5,.09,-.12,.44,-.06,-.14,'s'],            // hold
+  [1,-.5,-.2,.08,.02,-.3,.32,0,-.02,'s']],                // settle
+  j:[[.16,.35,.25,1.1,-.15,.25,.12,-.16],[.31,.45,.3,1.0,-.2,.3,.13,-.16],[.44,.6,.3,.6,-.45,.3,.16,-.12],[.72,.55,.28,.65,-.4,.26,.14,-.12],[1,.15,.15,.6,-.1,.1,.12,-.12]]}});
+function nkTreePose(o,p,dt){const ph=p.nk[4];if(ph!==1||(o.caN==='nk_tl_throw'))return;const now=performance.now()/1000,c=o.nkTLc||now;
+  const k=nkOut(clamp((now-c)/.4,0,1)),b=Math.sin(now*3.1);
+  o.armR.rotation.x=lerp(o.armR.rotation.x,-2.35+.06*b,k);o.armR.rotation.z=lerp(o.armR.rotation.z,-.45,k);
+  o.armL.rotation.x=lerp(o.armL.rotation.x,-1.45-.04*b,k);o.armL.rotation.z=lerp(o.armL.rotation.z,.2,k);
+  o.b.rotation.y+=-.12*k;o.b.position.y+=(-.03+.02*b)*k;o.b.updateWorldMatrix(true,true);}
 // =====================================================================
 //  Skill cast looks
 // =====================================================================

@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-14 — (Waiting for review, branch nature-round) Timber Lance: replaced the javelin pose with a natural overhand throw (arm cocks behind the shoulder, whips over the top as the tree launches).
 - 2026-12-14 — (Waiting for review, branch nature-round) Timber Lance: the Nature mage now throws the tree like a javelin — steps in, coils, whips the arm over the top with a heavy hit-stop.
 - 2026-12-14 — (Waiting for review, branch nature-round) Timber Lance: the Nature mage now casts with both arms out in front instead of raising one arm up to the tree.
 - 2026-12-14 — (Waiting for review, branch nature-round) Timber Lance's camera pulls much further out and up so you can see the target and the whole tree.
