@@ -18,7 +18,7 @@ function frostGlacier(p){
 //  curves on to the left. Rises start -> end very fast (`rise`); height ramps up to `hMax` a bit right of the middle, then lowers. Foes on the
 //  line take `dmg` and are pushed (inside the curve = in, toward us • outside = out). The spikes are G.walls posts (block walking for everyone +
 //  enemy shots, js/12) for `t` s. No ragdoll. View: js/72 (slash pose, impact frame, running tip) + js/23 (spikes).
-const FWALL=defSpell(1,{id:'glacierwall',v:{wind:0.22,r0:210,rF:235,a0:1.45,a1:-1.4,hMin:2.4,hMax:12,hEnd:4.5,peak:0.42,rise:0.18,dmg:15,push:350,t:4,band:50,post:14,postR:30},
+const FWALL=defSpell(1,{id:'glacierwall',v:{wind:0.76,r0:210,rF:235,a0:1.45,a1:-1.4,hMin:2.4,hMax:12,hEnd:4.5,peak:0.42,rise:0.18,dmg:15,push:350,t:4,band:50,post:14,postR:30},
   vn:{wind:'ฟันก่อนกำแพงขึ้น (วิ)',r0:'จุดเริ่ม ห่างจากตัว (ข้างขวา)',rF:'ห่างจากตัว ตรงหน้า',a0:'มุมจุดเริ่ม (rad, + = ขวา)',a1:'มุมปลาย (rad, - = ซ้าย)',hMin:'ความสูงตอนเริ่ม (ม.)',hMax:'ความสูงสุด (ม.)',hEnd:'ความสูงปลาย (ม.)',peak:'จุดสูงสุด (0-1 ตามแนว)',rise:'ไล่ขึ้นจากต้นถึงปลาย (วิ)',dmg:'ดาเมจ',push:'แรงผลัก',t:'กำแพงอยู่นาน (วิ)',band:'ระยะโดนจากแนวกำแพง',post:'ระยะห่างแท่ง',postR:'รัศมีแท่ง'},
   role:'control',n:'Glacier Wall',ic:'🧊',cd:12,
   d:'ฟันแรงไปข้างหน้า หนามน้ำแข็งพุ่งขึ้นเป็นแนวโค้งรอบตัว เริ่มข้างขวา (ห่าง 210) ผ่านหน้าเรา (ห่าง 235) หนาแน่นไม่มีช่อง แล้วโค้งไปทางซ้ายห่างออกไปเรื่อยๆ สูงสุด 12 ม. แถวกลางค่อนขวา • คนที่โดนแนวกำแพง 15 ดาเมจ + ถูกผลัก (ด้านในโค้ง = ดันเข้าหาเรา, ด้านนอก = ดันออก) • อยู่ 4 วิ เดินผ่านไม่ได้ กันกระสุนศัตรู',fx:'ไม่ทำให้ตัวปลิว',

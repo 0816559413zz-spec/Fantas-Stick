@@ -66,7 +66,7 @@ PYV:3 pyroBigBoom:11 pyroBall:17
 §18 Pyro two forms (user 2026-12-09 round 2, notes/pyro-tdm.md "Two forms…
 SPKA:27 sparkPick:28 sparkHome:42 pyroSpark:46 pyroTdmReset:47 pyroBasic:48 PHEAT:68 PHEAT_ON:69 pyroHeatLv:70 pyroHeatGain:71 pyroHeatTick:72 pyroHeatDmg:73 pyroHeatSpd:74 pyroDash:77 pyroPathEnd:97 updateFirePaths:102 pyroKindlePunch:128 pyroAimAt:134 pyroKindleVolley:137 pyroKindleCurve:140 KINDLE:142 DRAGONF:145 dragonfallDiveT:154 dragonfallDive:155 dragonfallTick:156 dragonfallBoom:172 LANCE:181 pyroLance:184 pyroLanceGrp:196 pyroLanceTick:199 FISTF:219 pyroFistReset:229 pyroFistEnd:230 pyroFistTick:234 pyroFistBasic:249 pyroFistFoesNear:260 pyroFistWhirl:262 pyroFistWhirlTick:265 pyroFistWhirlEnd:276 pyroFistStep:278 pyroFistLand:280 pyroFistFoe:282 pyroFistPunch:283 pyroFistSlam:288 pyroFistDash:293 pyroFistDashTick:297 pyroFistDashHit:303 RINGE:315 BLAZEF:323 SNAP:325 COLOS:332 pyroNova:335 pyroSnap:340 colossusTick:353 updateERings:372
 
-## js/07-frost-spells.js (64) — สายน้ำแข็ง — ความเย็น: สะสม 3 ชั้น = แข็ง • ปิดจบด้วยหอกน้ำแข็ง (ยิ่งเย็นยิ่งแรง ถ้าแข็ง …
+## js/07-frost-spells.js (64) — 
 FROSTF:4 GREND:6 frostGlacier:11 FWALL:21 fwallTick:27 fwallH:30 fwallR:32 fwallPt:33 fwallLen:34 fwallBuild:35 PERMA:45 CRYO:48 FAURA:55 MIRROR:57 mirrorStart:60
 
 ## js/08-storm.js (346) — 
@@ -510,12 +510,12 @@ PBLOB:75 PCEL:76 FLAME_STYLE:77 PTIME:78 NOISETEX:80 FLAMETEX_V1:86 FLAMETEX_V2:
 §250 เอฟเฟกต์รูปทรง: แฟลช / วงแหวน / โดม / รอยไหม้ / สายฟ้า / แสงชั่วคราว
 SHAPES_Q:251 SHAPES:251 FLASHL:251 LINES:251 LREQ:252 ringGeo:253 ringVGeo:254 arcGeo:255 domeGeo:256 fullGeo:257 discGeo:258 decalTex:259 FX:260 jag:280 SHB:294 _sbM:294 _sbQ:294 _sbE:294 _sbS:294 _sbC:294 SHB_GEO:295 _sbDecalMat:296 shbMat:297 shbMake:308 spawnShape:320 updateShapes:330 _cp:360 updateLights:361
 
-## js/31-camera.js (375) — 
+## js/31-camera.js (380) — 
 CAMDIP:2 _ssC:2 camDip:3
 §4 กล้องมุมหลังไหล่ (แบบ Hogwarts Legacy)
 yaw:5 pitch:5 lastPh:5 locked:5 CAMRS:6 SENS:7 saveSet:8 applySettings:9 camPos:18 camLook:18 overlayOpen:21 showPause:22 hidePause:24 MAPCAM:25 PLACE:27 placeKey:28 PLN:38 PLR:38 placeGeos:39 updatePlaceGhost:47 _aimD:71 rayTerr:73 CAMAIM:79 aimFromCrosshair:80 AIMZ:114 WBY:114 CAM_FRAMES:118 CAM_FRAME:139 CAM_TRACK:139 _camFocus:140 _camAnchor:140 _camWant:140 cameraFrame:141 camRoomK:179 _camOB:192 CAMSELF:193 camObsK:194 combatCam:207 combatCameraImpact:208 combatCameraCharge:212 combatCameraFrame:224 CAMFX:239 _cfx:240
 §241 Skill camera keyframes (user 2026-12-13: "play the cam, not just shak…
-CAMSEQ:246 CAMKEYS:247 _camEase:266 camSeq:267 camSeqTick:268 camFxTick:278 updateCamera:283 _tfC:361 _tfL:361 _tfD:361 _tfQ:361 _tfM:361 _tfUp:361 TF_CAMP:362 tfCamBlend:363 menuCamera:371
+CAMSEQ:246 CAMKEYS:247 _camEase:267 CAMJOLT:269 camJolt:270 camSeq:271 camSeqTick:272 camFxTick:282 updateCamera:287 _tfC:366 _tfL:366 _tfD:366 _tfQ:366 _tfM:366 _tfUp:366 TF_CAMP:367 tfCamBlend:368 menuCamera:376
 
 ## js/32-stage.js (319) — เวทีเมนู/ล็อบบี้: ห้องโถงมืด แท่นวงเวททอง เทียนลอย (ฉากแยกจากแผนที่)
 stage:2 STAGE:5 STAGE_Y:6 stageSpots:58 stageChar:74 POSES:81 stageIdle:87
@@ -592,8 +592,7 @@ bpOpen:53 bpOn:53 bpKey:53 bpShow:55 bpSync:57 hovEl:127
 §128 หน้าตั้งค่า
 setRow:129 setTog:130 setTab:131 XHC:132 XHN:132 setOpts:133 SET_ICO:135 SET_EN:138 gfxPanel:141 renderSettings:148 drawXhPrev:178 openSettings:179 closeSettings:181 lobbyJoinTeam:205 lobbySquad:210 modeIcon:243 modeTitle:244 renderLobby:245
 
-## js/41-debug.js (232) — เครื่องมือทดสอบสมดุล (ใช้ผ่านคอนโซล WD.bal / WD.dmgTest เท่านั้น ผู้เล่นปกติไม่เห็น)
-§5 บอทต่อสู้แบบง่ายๆ: เล็งนำเป้า เดินรักษาระยะ+ส่ายไปมา ร่ายคาถาทุกครั้ง…
+## js/41-debug.js (232) — 
 botBrain:6 _obsKeep:55 balArena:56 _balStash:59 balIsolate:60 balReset:63 balDuel:69 balTour:85 balTeamReset:100 balTeam:109 balCoop:137 balSpellTest:153
 §176 Service Worker (sw.js): เก็บไฟล์เกมไว้ในเครื่อง เปิดครั้งต่อไปเร็วขึ้…
 SWK:177 swSetup:178
@@ -1080,8 +1079,8 @@ ARSV:10 arsReady:11 arsBuild:12 arsHzBuild:63 arsHzView:73 arsAvalView:83 ARSDOT
 ## js/72-dash-pose.js (314) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 DJS:207 _djQ:210 _djQ2:210 _djV:210 _djAx:210 djTurn:211 djOrient:212 djUnspin:215 djStyle:216 dashPose:253 _zpP:294 zapMix:295 dpApply:304
 
-## js/72-glide-view.js (445) — 
-GLVW:12 FSWB:15 _fwsV:16 FSWN:17 FSW_GEO:18 FSW_GEOB:19 FSW_GEON:19 FSW_GEONA:19 fswGeoN:22 fswGeo:27 fswaveMesh:32 fswaveTick:46 _fwV:56 fswRoll:57 FWB:64 FSLM:69 fwSlamPh:73 fwSlamWeapon:74 fwSlamPose:76 FPI:93 fwPlungeIce:94 fw3ChargeView:115 _fwV3:129 _fwQ2:130 FW3S:133 fw3SmearView:134 FW3W:150 fw3Wind:151 fw3WindTick:156 FWE:162 fwEnhView:163 fwBuffView:185 PF_PITCH:204 GLP:205 _eb:207 _es:207 glideView:209 glPose:235 GLTR_N:263 glTrail:264 FLP:273 flgPose:275 FLEX:298 FLSR:301 flgSpinMesh:302 flgSpinRing:310 flgSwordAura:324 _flQ:332 _flY:332 _flD:332 _flA:332 _flS:332 flgThrownSword:333 FLGS:343 FLGS_K:343 flgEndSlash:344 flgSlashTick:346 FLGR:352 flgSwordLine:353 flgRibbon:356 flgRibbonTick:363 FDLF:370 fdLimbFx:371 flgWeapon:377 FWSL:384 fwsPose:385 FWRUN:394 FWSA:394 FWSA_K:394 fwallFx:395 fwSlashArcTick:401 fwRunTick:408 drawGlHud:416 GL_EV:419 glEfx:420 fswaveFloorMark:438 fswaveFromBlade:443
+## js/72-glide-view.js (456) — 
+GLVW:12 FSWB:15 _fwsV:16 FSWN:17 FSW_GEO:18 FSW_GEOB:19 FSW_GEON:19 FSW_GEONA:19 fswGeoN:22 fswGeo:27 fswaveMesh:32 fswaveTick:46 _fwV:56 fswRoll:57 FWB:64 FSLM:69 fwSlamPh:73 fwSlamWeapon:74 fwSlamPose:76 FPI:93 fwPlungeIce:94 fw3ChargeView:115 _fwV3:129 _fwQ2:130 FW3S:133 fw3SmearView:134 FW3W:150 fw3Wind:151 fw3WindTick:156 FWE:162 fwEnhView:163 fwBuffView:185 PF_PITCH:204 GLP:205 _eb:207 _es:207 glideView:209 glPose:235 GLTR_N:263 glTrail:264 FLP:273 flgPose:275 FLEX:298 FLSR:301 flgSpinMesh:302 flgSpinRing:310 flgSwordAura:324 _flQ:332 _flY:332 _flD:332 _flA:332 _flS:332 flgThrownSword:333 FLGS:343 FLGS_K:343 flgEndSlash:344 flgSlashTick:346 FLGR:352 flgSwordLine:353 flgRibbon:356 flgRibbonTick:363 FDLF:370 fdLimbFx:371 flgWeapon:377 FWSL:385 fwsPose:386 fwsGlow:399 FWRUN:405 FWSA:405 FWSA_K:405 fwallFx:406 fwSlashArcTick:412 fwRunTick:419 drawGlHud:427 GL_EV:430 glEfx:431 fswaveFloorMark:449 fswaveFromBlade:454
 
 ## js/72-loco.js (155) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
@@ -1195,4 +1194,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(143 files, 45944 lines)
+(143 files, 45960 lines)

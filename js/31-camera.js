@@ -251,7 +251,8 @@ const CAMKEYS={
   frostslamgo:[[0.14,{d:0.5,l:0.7,h:-0.2},'o'],[3,{d:0.5,l:0.7,h:-0.2},'l'],[3.4,{}]],   // plunge from high ground: camera rises and looks down while hanging/diving (held until the landing)
   frostslam:[[0.07,{d:-0.35,l:-0.25,f:-3},'o'],[0.2,{d:0.5,f:4},'o'],[0.95,{}]],   // landing: snap in, kick out
   permafrost:[[0.18,{l:-0.45,h:-0.15,f:6},'o'],[0.6,{l:-0.35,f:4}],[2.7,{l:-0.35,f:4},'l'],[3.3,{}]],   // low + wide while sliding
-  glacierwall:[[0.2,{d:-0.5,l:-0.45},'i'],[0.28,{s:0.07,d:0.4,l:-0.6,h:0.4,f:3},'o'],[0.44,{s:-0.05,d:1.5,l:-0.7,h:0.65,f:4},'io'],[1.1,{s:-0.03,d:1.5,l:-0.7,h:0.65,f:4},'l'],[1.9,{}]],   // crouch on the slash, then low angle swinging right→left with the rising wall
+  glacierwall:[[0.3,{d:1.4,l:0.9,h:0.2,f:2},'o'],[0.62,{s:0.05,d:2,l:1.4,h:0.3,f:3},'io'],[0.74,{s:0.09,d:1.7,l:1.35,h:0.3,f:1,r:2},'i'],[1.6,{s:0.09,d:1.7,l:1.35,h:0.3,f:1,r:2},'l'],[2.4,{}]],   // charge: pull out + rise (user 2026-12-13: higher, not top), creep in before the slash (tension); the hit = glacierwallhit
+  glacierwallhit:[[0.04,{s:0.16,d:1.25,l:1.1,h:0.3,f:-1,r:3},'o'],[0.16,{s:-0.22,d:2.5,l:1.55,h:0.4,f:7,r:-2},'o'],[0.6,{s:-0.28,d:2.35,l:1.5,h:0.4,f:5,r:-1}],[2.2,{},'io']],   // started by the fwall event (js/72, mine): punch in + sway with the sword, kick back + swing left after the wall, drift, then one long smooth glide home (user 2026-12-13: no dead hold, restore better)
   // Storm
   orbshot:[[0.06,{d:-0.3,f:-2},'o'],[0.18,{d:0.35,f:2},'o'],[0.6,{}]],
   overload:[[0.3,{d:-0.4,h:0.35,l:-0.35,f:-3}],[0.4,{d:1.4,h:0.2,f:6},'o'],[0.9,{d:1.2,f:3},'l'],[1.6,{}]],   // look up at the rising orb, blow out with the dome
@@ -264,6 +265,9 @@ const CAMKEYS={
   bouldershove:[[0.42,{d:-0.6,s:0.05,f:-3}],[0.58,{d:-0.75,s:0.05,f:-4},'l'],[0.7,{d:0.9,f:5},'o'],[1.35,{}]],   // lean in while the rocks merge, push out on the shove
 };
 const _camEase=(u,e)=>e==='l'?u:e==='i'?u*u:e==='o'?1-(1-u)*(1-u):_ssC(u);
+// vertical camera jolt (Glacier Wall round 3): up/down bumps that die out = something heavy came out of the ground (instead of the random shake)
+const CAMJOLT={a:0,t:0,dur:0.2,hz:16};
+function camJolt(a,dur){if(!SET.shake||globalThis.WARM_MUTE)return;if(a<CAMJOLT.a*(1-CAMJOLT.t/CAMJOLT.dur))return;CAMJOLT.a=a;CAMJOLT.t=0;CAMJOLT.dur=dur||0.2;}
 function camSeq(name){const K=CAMKEYS[name];if(!K||!SET.shake)return;CAMSEQ.from={...CAMSEQ.o};CAMSEQ.cur=K;CAMSEQ.t=0;CAMSEQ.name=name;}
 function camSeqTick(me,dt){
   // my skill casts: a slot's cooldown jumping up = that skill was used
@@ -347,6 +351,7 @@ function updateCamera(me,dt){
   }
   cam.position.copy(camPos);
   {const u=(performance.now()-CAMDIP.t0)/1000/CAMDIP.d;if(u>=0&&u<1){const k=u<0.2?_ssC(u/0.2):1-_ssC((u-0.2)/0.8);cam.position.y-=CAMDIP.a*k;camDipLook=CAMDIP.a*k*0.6;}else camDipLook=0;}   // camera dip (camDip)
+  if(CAMJOLT.a>0){CAMJOLT.t+=dt;const u=CAMJOLT.t/CAMJOLT.dur;if(u>=1)CAMJOLT.a=0;else cam.position.y-=CAMJOLT.a*(1-u)*(1-u)*Math.cos(u*CAMJOLT.dur*CAMJOLT.hz*Math.PI*2);}   // first bump = down
   if(shakeA>0)cam.position.add(new THREE.Vector3(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(shakeA*0.02));
   camLook.set(focus.x+fx*8*cp,focus.y+gyo-8*sp+1.2*sp-camDipLook,focus.z+fz*8*cp);
   cam.lookAt(camLook);

@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-13 — (Branch cam-standard) Glacier Wall charges longer (0.76 s) with a clearer pose and a glowing blade; the camera pulls out and up while charging, then jolts and sways with the slash and glides back smoothly.
 - 2026-12-13 — (Waiting for review, branch cam-standard) The camera now moves with every Frost, Storm and Earth skill — pushing in, pulling back, dropping low or swinging sideways — instead of only shaking.
 - 2026-12-13 — Fixed the long-standing moments where the game froze: a loading step took two of the spell lights out of the scene, which forced every surface to rebuild its shader mid-match. In a 12-player test the worst frame went from 16 s (test machine) to about 1 s.
 - 2026-12-13 — Capture sudden death: respawn takes 10 s instead of 6. Frost Glacier Wall deals 15 damage instead of 30 (it is meant for the wall, not damage).
