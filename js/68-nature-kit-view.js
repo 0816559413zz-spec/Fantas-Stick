@@ -561,7 +561,7 @@ function nkTreeGo(ev){let S=NKV.trees.get(ev.id);if(!S||S.st>=2){const T=nkTreeM
   S.from=S.T.g.position.clone();S.trail=trailNew({col:'#9dff8a',col2:'#1f8a3a',w:1.1,life:.35,k:1.5});S.trail2=trailNew({col:'#fff2b0',col2:'#5fd01c',w:.35,life:.22,k:2});
   const o=PM3.get(ev.id);if(o)o.nkTLr=performance.now()/1000;
   burst(ev.x,ev.y,'#b6ff9a',20,260,.4,2.2,{h:ev.h,g:2});FX.flashSprite(ev.x,ev.y,ev.h,'#d8ffb0',.25,4,.14,1.6);
-  if(nkNear(ev))snd('whoosh',ev);if(ev.id===NET.myId)shake(.08);
+  if(nkNear(ev))snd('whoosh',ev);if(ev.id===NET.myId){shake(.2);hitStop(.06);}   // javelin release = heavy (user 2026-12-14: no impact)
   foeWarn(ev.id,ev.x2,ev.y2,NK.tlR,Math.hypot(ev.x2-ev.x,ev.y2-ev.y)/(ev.sp||900)+.12);}   // enemy tree on its way: red ring where it lands
 function nkTreeBoomView(ev){let S=null,key=null;for(const [k,v] of NKV.trees)if(v.id===ev.id&&v.st===2){S=v;key=k;}
   const R=(ev.r||140)*S3,G0=ev.g!==undefined?ev.g:ev.h,P=nkW(ev.x,ev.y,ev.h),PG=nkW(ev.x,ev.y,G0),near=nkNear(ev);
@@ -635,24 +635,31 @@ function nkTreesView(dt){const now=performance.now()/1000;
     // life: roots wiggle, crown sparkles
     T.roots.forEach(R=>{R.g.rotation.set(.04*Math.sin(now*3+R.ph),0,.04*Math.cos(now*2.6+R.ph));});
     T.glows.forEach(G=>{G.s.material.opacity=.35+.35*Math.sin(now*4+G.ph);});}}
-// caster pose (user 2026-12-14: hold out FRONT, not the arm raised to the tree): conjure = both arms reach out front toward the aim,
-//  palms commanding (can walk) / wind-up: right arm pulls back to the shoulder (elbow bends), left arm stays pointed at the target,
-//  shoulders coil, crouch, braced legs / launch: right arm drives out to join the left (fast in), twist through, overshoot, settle.
-//  No forward lean of the whole body (force = twist + crouch + braced legs).
+// caster pose = JAVELIN THROW (user 2026-12-14 picked "ขว้างหอก": old pose had no impact / no life). Tree stays above-right.
+//  conjure (can walk): right hand up-back "holding" the tree, left arm points at the target, light breathing bob /
+//  wind-up (.42 s): step in on the left foot, deep crouch, torso coils fully back, right arm drawn out-back, left keeps aiming,
+//    lean back a touch, hang + tremble at the end / release (= tree launch frame): hips-shoulders-arm whip, right arm goes over the
+//    top and slashes down across the front, left arm tucks in, back foot drags, hold (hit-stop) then a slow settle.
+//  Never lean forward past ~.06 (user 2026-12-13: no falling lean; force = twist + crouch + braced legs).
 function nkTreePose(o,p,dt){const now=performance.now()/1000,ph=p.nk[4];
-  const c=o.nkTLc||now,wd=o.nkTLw,rl=o.nkTLr;let aR=[-1.45,.22],aL=[-1.5,-.2],tw=-.06,crouch=-.03,legs=.3,foldR=0,w=1;
-  if(ph===1){const k=nkOut(clamp((now-c)/.35,0,1)),b=.035*Math.sin(now*2.6);aR=[lerp(-.4,-1.45,k)+b,lerp(-.1,.22,k)];aL=[lerp(-.35,-1.5,k)-b,lerp(.18,-.2,k)];tw=-.06*k;crouch=-.03*k;legs=.3*k;}
-  if(ph>=2&&wd&&(!rl||rl<wd)){const e=nkSm(clamp((now-wd)/NK.tlWind,0,1)),sh=e>.75?(Math.random()-.5)*.03:0;   // draw back + coil, tremble at the end
-    aR=[lerp(-1.45,-1.15,e)+sh,lerp(.22,-.35,e)];aL=[lerp(-1.5,-1.55,e),lerp(-.2,-.05,e)];tw=lerp(-.06,.55,e);crouch=lerp(-.03,-.15,e);legs=lerp(.3,1,e);foldR=lerp(0,1,e);}
-  if(rl&&rl>=(wd||0)){const t=now-rl;   // drive through, overshoot, hold, settle
-    if(t<.08){const e=(t/.08)**2;aR=[lerp(-1.15,-1.6,e),lerp(-.35,.32,e)];aL=[lerp(-1.55,-1.45,e),lerp(-.05,-.3,e)];tw=lerp(.55,-.45,e);crouch=-.15-.04*e;legs=1;foldR=lerp(1,0,e);}
-    else if(t<.22){const e=nkSm((t-.08)/.14);aR=[lerp(-1.6,-1.5,e),.32];aL=[-1.45,-.3];tw=lerp(-.45,-.32,e);crouch=-.19+.03*e;legs=1;}
-    else{const e=nkSm((t-.22)/.4);aR=[lerp(-1.5,-.4,e),lerp(.32,-.1,e)];aL=[lerp(-1.45,-.35,e),lerp(-.3,.18,e)];tw=lerp(-.32,0,e);crouch=lerp(-.16,0,e);legs=1-e;w=1-e;if(t>.66)return;}}
+  const c=o.nkTLc||now,wd=o.nkTLw,rl=o.nkTLr;
+  // silhouette from the game camera (behind): arms go UP / OUT to the sides, never straight back at the camera (hidden)
+  let aR=[-2.5,-.6],aL=[-1.6,.25],tw=-.1,lean=0,side=0,crouch=-.03,lf=-.2,lb=.15,foldR=.2,w=1;
+  if(ph===1){const k=nkOut(clamp((now-c)/.4,0,1)),b=Math.sin(now*3.1);
+    aR=[lerp(-.4,-2.5,k)+.06*b,lerp(-.1,-.6,k)];aL=[lerp(-.35,-1.6,k)-.04*b,lerp(.18,.25,k)];tw=-.1*k;crouch=(-.03+.02*b)*k;lf=-.2*k;lb=.15*k;foldR=.2*k;}
+  if(ph>=2&&wd&&(!rl||rl<wd)){const t=(now-wd)/NK.tlWind,e=nkOut(clamp(t/.7,0,1)),hang=clamp((t-.7)/.3,0,1),sh=hang>0?(Math.random()-.5)*.05*hang:0;   // coil: fast out, eases into the hang, tremble
+    aR=[lerp(-2.5,-2.25,e)+sh,lerp(-.6,-1.25,e)];aL=[lerp(-1.6,-1.75,e)+sh*.5,lerp(.25,.75,e)];   // right arm high and out (drawn up-back), left arm out front-left at the target
+    tw=lerp(-.1,.7,e)+.05*hang;lean=lerp(0,-.18,e);side=lerp(0,.16,e);crouch=lerp(-.03,-.22,e)-.03*hang;lf=lerp(-.2,-.8,e);lb=lerp(.15,.6,e);foldR=lerp(.2,.7,e);}
+  if(rl&&rl>=(wd||0)){const t=now-rl;   // whip over the top (accelerating), slash down across the body, hold, settle
+    if(t<.05){const e=(t/.05)**2;aR=[lerp(-2.25,-3.0,e),lerp(-1.25,-.3,e)];aL=[lerp(-1.75,-1.0,e),lerp(.75,.95,e)];tw=lerp(.75,.1,e);lean=lerp(-.18,-.05,e);side=lerp(.16,0,e);crouch=-.25;lf=-.8;lb=lerp(.6,.7,e);foldR=lerp(.7,.05,e);}
+    else if(t<.11){const e=nkOut((t-.05)/.06);aR=[lerp(-3.0,-.35,e),lerp(-.3,.95,e)];aL=[lerp(-1.0,.35,e),lerp(.95,.85,e)];tw=lerp(.1,-.7,e);lean=lerp(-.05,.06,e);side=lerp(0,-.14,e);crouch=lerp(-.25,-.3,e);lf=-.8;lb=lerp(.7,.95,e);foldR=0;}   // left arm whips back + out (counter-swing, reads from behind)
+    else if(t<.28){const e=nkSm((t-.11)/.17);aR=[lerp(-.35,-.45,e),lerp(.95,.85,e)];aL=[lerp(.35,.25,e),lerp(.85,.7,e)];tw=lerp(-.7,-.6,e);lean=.06;side=-.14;crouch=lerp(-.3,-.27,e);lf=-.8;lb=.95;}   // hold the follow-through
+    else{const e=nkSm((t-.28)/.5);aR=[lerp(-.45,-.4,e),lerp(.85,-.1,e)];aL=[lerp(.25,-.35,e),lerp(.7,.18,e)];tw=lerp(-.6,0,e);lean=lerp(.06,0,e);side=lerp(-.14,0,e);crouch=lerp(-.27,0,e);lf=lerp(-.8,0,e);lb=lerp(.95,0,e);w=1-e;if(t>.78)return;}}
   o.armR.rotation.x=lerp(o.armR.rotation.x,aR[0],w);o.armR.rotation.z=lerp(o.armR.rotation.z,aR[1],w);
   o.armL.rotation.x=lerp(o.armL.rotation.x,aL[0],w);o.armL.rotation.z=lerp(o.armL.rotation.z,aL[1],w);
-  o.natFaR=Math.max(o.natFaR||0,foldR*w);   // right elbow bends as it draws back
-  o.b.rotation.y+=tw*w;o.b.position.y+=crouch*w;
-  if(legs>0&&o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,-.55,legs*w);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,.4,legs*w);}
+  o.natFaR=Math.max(o.natFaR||0,foldR*w);
+  o.b.rotation.y+=tw*w;o.b.rotation.x+=lean*w;o.b.rotation.z+=side*w;o.b.position.y+=crouch*w;
+  if(o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,lf,w);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,lb,w);}
   o.b.updateWorldMatrix(true,true);}
 // =====================================================================
 //  Skill cast looks

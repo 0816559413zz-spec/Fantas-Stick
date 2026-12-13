@@ -30,7 +30,8 @@ for(const id in C){if(ONLY&&id!==ONLY)continue;clip=id;n=0;const c=C[id];home(c.
   const CAM=q.get('cam');if(c.cam)HL.cam('top',{dist:24,look:[0,0,15]});else if(CAM)HL.cam(CAM,{dist:+(q.get('dist')||9),h:1.6,look:[0,2.2,1]});else HL.cam(null);   // cam=side|q34|front = look from outside
   HL.step(60);const hp0=foe.hp;
   const path=[];const rel=(x,y)=>{const dx=x-me.x,dy=y-me.y;return [+((dx*UX+dy*UY)/20).toFixed(2),+((-dx*UY+dy*UX)/20).toFixed(2)];};   // metres: forward, side
-  for(let f=0;f<c.T;f++){c.f(f);for(let k=0;k<3;k++){HL.step(1);if(id==='homing')for(const pr of WD.G.proj)if(pr.owner===me.id&&pr.type==='nkca')path.push(rel(pr.x,pr.y));}shot();if(f%20===0)await HL.sleep(0);}
+  const SUB=+(q.get('sub')||3),T=Math.round(c.T*3/SUB);   // sub=1 = 60 fps film (slow-motion check of fast poses)
+  for(let F=0;F<T;F++){const f=Math.floor(F*SUB/3);if(F*SUB%3<SUB)c.f(f);for(let k=0;k<SUB;k++){HL.step(1);if(id==='homing')for(const pr of WD.G.proj)if(pr.owner===me.id&&pr.type==='nkca')path.push(rel(pr.x,pr.y));}shot();if(f%20===0)await HL.sleep(0);}
   if(id==='homing')out.homingPath={path,foe:rel(foe.x,foe.y),aim:rel(foe.x-UY*26,foe.y+UX*26),hitR:+((foe.r||16)/20).toFixed(2)};
   out[id]={...(out[id]||{}),frames:n,foeDmg:hp0-foe.hp};I.fire=0;I.u=0;me.nkAimOv=null;HL.cam(null);HL.step(60);}
 return {out,images};
