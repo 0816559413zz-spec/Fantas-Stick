@@ -44,11 +44,18 @@ def tailor(pal, tint, bones, zb, lathe):
         ball((x,.835,.008),(.054,.084,.061),skin,hand)
         ball((x-.042*s,.85,.048),(.024,.046,.029),skin,hand,-s*.42)
 
-    tube([(.081,1.81),(.079,1.62)],skin,'neck',depth=1)
-    tube([(0,2.077),(.121,2.04),(.154,1.97),(.156,1.894),(.148,1.829),
-          (.118,1.765),(.071,1.732),(0,1.728)],skin,'head',depth=1.02,z=.012)
+    tube([(.063,1.795),(.07,1.62)],skin,'neck',depth=1)
+    # Keep the jaw just above the collar and scale the entire head as one unit.
+    head_scale = .73
+    def height(y):
+        return 1.714 + (y-1.728)*head_scale
+    def skull(profile):
+        return [(r*head_scale,height(y)) for r,y in profile]
+    tube(skull([(0,2.077),(.121,2.04),(.154,1.97),(.156,1.894),(.148,1.829),
+          (.118,1.765),(.071,1.732),(0,1.728)]),skin,'head',depth=1.02,z=.012*head_scale)
     def head(pos,scale,c,r=0):
-        ball(pos,scale,c,'head',r)
+        x,y,z = pos
+        ball((x*head_scale,height(y),z*head_scale),tuple(v*head_scale for v in scale),c,'head',r)
     for s in (-1,1):
         head((s*.151,1.862,0),(.029,.045,.029),skin)
         head((s*.165,1.825,.01),(.009,.012,.009),5)
@@ -65,7 +72,7 @@ def tailor(pal, tint, bones, zb, lathe):
             head((r*sin(a),y+.014*sin(5*a)+.044*cos(a),r*cos(a)-.015),(d,d*1.08,d),4 if i%4 else 15)
     for i in range(8):
         r=.032-i*.001
-        head((.025+.007*sin(i*2),1.931-.039*i,-.172-.012*i),(r,.034,r),5 if i==5 else 4)
+        head((.025+.007*sin(i*2),1.931-.046*i,-.172-.019*i),(r,.034,r),5 if i==5 else 4)
 
     # Draped left shoulder, with a diagonal inlaid stripe cut into the same grid.
     ball((.244,1.521,0),(.153,.084,.204),12,'chest',-.27)

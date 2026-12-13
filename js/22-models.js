@@ -17,7 +17,7 @@ function gltfLoader(){
 function loadModel(name){
   if(MODELS.cache.has(name))return MODELS.cache.get(name);
   const pr=modelManifest().then(m=>{
-    const e=COURT_STUDENT&&name==='char_student'?{file:'chars/court-student.glb',v:1}:m.models[name];if(!e)return null;
+    const e=COURT_STUDENT&&name==='char_student'?{file:'chars/court-student.glb',v:2}:m.models[name];if(!e)return null;
     return gltfLoader().then(L=>L.loadAsync('assets/'+e.file+'?v='+(e.v||m.v||0))).then(gltf=>{
       const sc=gltf.scene;let skinned=false;
       // ของจากไฟล์ใช้ร่วมกันทุกชิ้น → ทำเครื่องหมาย keep (disposeTree จะไม่ทิ้ง) • เปิดเงาให้ทุก mesh

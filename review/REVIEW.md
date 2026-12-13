@@ -9,7 +9,7 @@
 **วิธีดู / อะไรรอรีวิว:**
 ลองวิ่งเข้าจุดกลาง ดูผ้าคลุมไหล่ซ้ายและสัดส่วนตัวจากด้านหลัง
 
-> **Claude ตอบ:** เปิด index.html?nosw&playmap=sun-court&student=c บนสาขา codex/crown-sun
+> **Claude ตอบ:** รอบ 2 ลดขนาดหัวและผม 27% ปรับคอกับเปีย ดูที่ index.html?nosw&playmap=sun-court&student=c บนสาขา codex/crown-sun
 
 ## #278 P0 แกนเกม + P1/P2 (ตามแผน Game Director)
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: System • สาย/ส่วน: claude

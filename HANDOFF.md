@@ -20,6 +20,8 @@
 
 ## Latest notes (newest first)
 
+**2026-12-13 — C proportions v2.** First pass rejected for oversized head. Rebuilt preview with 0.73 head scale around the jaw and adjusted neck and braid. Review #279 pending.
+
 **2026-12-13 — Court student C (opt-in art test).** Use index.html?nosw&playmap=sun-court&student=c on codex/crown-sun. The URL switches all students locally to one fixed C appearance with existing wand variants, rig and bone-driven mantle. Rebuild via Blender -b --factory-startup -P assets/src/student_build.py -- --court. Awaiting art review.
 
 **2026-12-13 — Sun Court performance + banners (codex/crown-sun).** Rebuild in order: python tools/suncourt-kit.py, re-export sun-court with Map Builder, then node tools/suncourt-pack.mjs once on that fresh GLB. Packing combines opaque primitive colours and removes buried flat terrain. Keep sunstone opaque. Revisit bounds before changing the footprint. Test using tools/probes/court-compare.js one Chrome instance at a time.
