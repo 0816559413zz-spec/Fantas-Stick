@@ -8,7 +8,7 @@
 // Then a chain: every skill back to back with 0.5 s of walking between → worst pop at each hand-over.
 //   node tools/headless.js --game --url "index.html?nosw" --js tools/probes/cam-audit.js --w 960 --h 540 --timeout 900 --quiet
 const I=WD.INPUT,R={},T=WD.THREE,D=()=>WD.camDbg;
-for(const cls of ['frost','storm','earth']){
+for(const cls of (new URLSearchParams(location.search).get('cls')||'frost,storm,earth').split(',')){
   const P=WD.PATHS.findIndex(p=>p.id===cls);
   await HL.solo({kit:String(P),mode:'train'});
   for(let i=0;i<200&&WD.PRE&&WD.PRE.st!==2;i++){HL.step(1);await HL.sleep(30);}

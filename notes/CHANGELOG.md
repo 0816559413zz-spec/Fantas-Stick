@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-13 — (Waiting for review, branch nature-round) Nature: 200 HP like everyone, basic arrows fly about 50% farther, Thornrush now charges your bow by itself while you keep shooting and turns the next shot into a full-power arrow every second, and full-power arrows bend slightly toward an enemy you nearly hit. The camera now moves with each Nature skill.
 - 2026-12-13 — Fixed the remaining short freezes in fights: a Frost dying with the ice sword no longer stalls the game for half a second, and the new Frost, Storm and Earth skill effects are now prepared while the game loads instead of the first time they appear.
 - 2026-12-13 — (Branch cam-standard) Glacier Wall charges longer (0.76 s) with a clearer pose and a glowing blade; the camera pulls out and up while charging, then jolts and sways with the slash and glides back smoothly.
 - 2026-12-13 — (Waiting for review, branch cam-standard) The camera now moves with every Frost, Storm and Earth skill — pushing in, pulling back, dropping low or swinging sideways — instead of only shaking.

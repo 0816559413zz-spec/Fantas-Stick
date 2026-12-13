@@ -258,6 +258,12 @@ const CAMKEYS={
   overload:[[0.3,{d:-0.4,h:0.35,l:-0.35,f:-3}],[0.4,{d:1.4,h:0.2,f:6},'o'],[0.9,{d:1.2,f:3},'l'],[1.6,{}]],   // look up at the rising orb, blow out with the dome
   stormaura:[[0.15,{d:-0.8,l:-0.3,f:-3},'o'],[0.45,{d:0.9,l:0.3,f:4},'o'],[4.6,{d:0.6,f:2}],[5.3,{}]],   // charge in, burst out, stay a bit wide for the 1.8x run
   aimmode:[[0.05,{d:0.5,f:3},'o'],[0.55,{}]],   // shot recoil (the aim zoom itself is stormAimFrame)
+  // Nature (round 2026-12-13)
+  verdantdraw:[[0.15,{d:-0.55,s:0.04,f:-4},'o'],[0.7,{d:-0.55,s:0.04,f:-4},'l'],[1.2,{}]],   // next shot is a full draw: tighten like aiming
+  thornrush:[[0.12,{d:-0.4,f:-2},'o'],[0.36,{d:0.6,l:0.2,f:4},'o'],[5.4,{d:0.4,f:2}],[6.2,{}]],   // power-up: breathe in, burst out, stay a bit wide while it lasts
+  leafveil:[[0.18,{l:-0.35,h:-0.1,f:7},'o'],[2.5,{l:-0.3,f:6},'l'],[3.2,{}]],   // leaf sprint: low + wide = speed
+  timberlancego:[[0.08,{d:-0.3,f:-2},'i'],[0.24,{d:0.55,l:0.15,f:5},'o'],[0.95,{}]],   // started by the launch event (nktlgo, js/68): tree thrown = recoil (user 2026-12-07: no pull-back while conjuring)
+  nkfull:[[0.05,{d:0.35,f:2.5},'o'],[0.45,{}]],   // full-draw arrow released (nkshot f 2, mine)
   // Earth
   stonebarrage:[[0.2,{d:-0.5,l:-0.2,f:-2},'o'],[0.55,{d:0.3,f:2},'o'],[1.2,{}]],
   terraisle:[[0.35,{d:0.6,l:0.6}],[1.4,{d:0.6,l:0.6},'l'],[2.1,{}]],   // rise to see the spot and the isle coming up

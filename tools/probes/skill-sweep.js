@@ -10,7 +10,7 @@
 //   node tools/headless.js --game --url "index.html?nosw" --js tools/probes/skill-sweep.js --w 960 --h 540 --timeout 900 --quiet
 const T=WD.THREE,I=WD.INPUT,R={};
 const luma=()=>{const c=HL.snap(64),x=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let s=0;for(let i=0;i<x.length;i+=4)s+=0.299*x[i]+0.587*x[i+1]+0.114*x[i+2];return s/(x.length/4);};
-for(const cls of ['frost','storm','earth']){
+for(const cls of (new URLSearchParams(location.search).get('cls')||'frost,storm,earth').split(',')){
   const P=WD.PATHS.findIndex(p=>p.id===cls);
   await HL.solo({kit:String(P),mode:'train'});
   for(let i=0;i<200&&WD.PRE&&WD.PRE.st!==2;i++){HL.step(1);await HL.sleep(30);}

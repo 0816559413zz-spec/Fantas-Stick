@@ -107,7 +107,7 @@ function nkArrowWind(V,on,full,ts,dt){const A=V.arrow;if(!A)return;
   st.material.opacity=a*V.windK;st.material.rotation=ts*2.5;st.scale.setScalar(Math.max(.001,sz));st.visible=a>.01;}
 function nkBowPose(o,p,B,dt,now){
   if(!NKV.pre){NKV.pre=1;fxMeshLoad(NK_TREE_MODEL);nkTex();}
-  const N=p.nk||null,draw=N?N[0]/100:0,vd=N&&N[1]>0,tr=N&&N[2]>0,tl=N?N[4]:0;
+  const N=p.nk||null,au=N&&N[0]>=1000,draw=N?(au?N[0]-1000:N[0])/100:0,vd=N&&N[1]>0,tr=N&&N[2]>0,tl=N?N[4]:0;   // au = Thornrush self-charge (keeps shooting meanwhile)
   const V=o.nkv||(o.nkv={w:0,k:0,shotT:-9,full:0,trK:0,vdK:0,ext:null,arrow:null,str:0,rel:0,pt:0,shotF:0});
   V.pt+=((N&&N[7]?N[7]/100:0)-V.pt)*Math.min(1,dt*14);const pt=V.pt;
   V.swK=(V.swK||0)+(((performance.now()/1000-V.shotT)<.6?(V.sw||0):0)-(V.swK||0))*Math.min(1,dt*9);   // left/right swing per shot
@@ -291,7 +291,7 @@ function nkImpact(x,y,t,onTarget,H){const big=t==='nkca',mid=t==='nkcp',P=nkW(x,
   for(let i=0;i<(big?26:mid?10:5);i++){const a=Math.random()*6.283,sp=big?3+Math.random()*5:1.5+Math.random()*2.5;nkLeaf({p:P,v:_nkV1.set(Math.cos(a)*sp,1+Math.random()*(big?5:2.5),Math.sin(a)*sp),life:.6+Math.random()*.5,s:big?.8:.5,c:i%5===0?'gold':Math.random()<.5?'neon':'green',g:-4,dr:2,spin:12});}
   if(big)SHAPES_Q.push({k:'ringv',x,y,h:H,col:'#5dff7a',s1:1.8,life:.3});
   if(onTarget){snd('hit',{x,y,vol:big?1:.7});if(big)snd('impact',{x,y,vol:.6});}
-  if(near&&onTarget){if(big){shake(.22);hitStop(.06);}else if(mid)shake(.08);}}
+  if(onTarget&&nearMe(x,y,40)){if(big){shake(.22);hitStop(.06);}else if(mid)shake(.08);}}   // Impact Standard (P1-1): only the one hit, not everyone near
 // arrow sticking in the floor / a wall for a moment
 function nkLand(ev){const big=ev.f===2,P=nkW(ev.x,ev.y,ev.h),a=nkArrowModel(big?1.4:.9,'#8dff9e');a.position.copy(P);
   _nkV1.set(ev.vx||1,(ev.vh||-3)*20,ev.vy||0).normalize();a.lookAt(_nkV2.copy(P).add(_nkV1));a.translateZ(-(big?1.0:.65));scene.add(a);
@@ -350,7 +350,7 @@ function nkMarkBurst(ev){const key=(ev.te?'e':'p')+ev.tid,M=NKV.marks.get(key);i
     const crack=new THREE.Mesh(nkG('plane1',()=>new THREE.PlaneGeometry(1,1)),new THREE.MeshBasicMaterial({map:nkCrackTex(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,color:hdr('#7dff6a',1.5)}));
     crack.rotation.x=-Math.PI/2;crack.rotation.z=Math.random()*6.283;crack.position.copy(P).add(_nkV1.set(0,.05,0));crack.frustumCulled=false;scene.add(crack);
     nkFx(1.4,k=>{crack.scale.setScalar(R*1.6*nkOut(Math.min(1,k*7))+.01);crack.material.opacity=k<.35?1:1-(k-.35)/.65;},()=>nkDispose(crack));}
-  if(near){shake(.2);hitStop(.05);snd('impact',{...ev,vol:.7});}
+  {const im=impactMe(ev.id,ev.x,ev.y,20);if(im){shake(.2);hitStop(.05);}}if(near)snd('impact',{...ev,vol:.7});   // Impact Standard: marker owner + the target
   {const E=nkMarkSprites();E.g.position.copy(P).add(_nkV2.set(0,2.85,0));scene.add(E.g);E.sp.forEach(s=>{s.material.color.copy(hdr('#d8ffb0',2.4));s.material.opacity=1;s.material.blending=THREE.AdditiveBlending;});   // full emblem flashes, grows, fades
     nkFx(.45,k=>{E.g.scale.setScalar(1+1.2*nkOut(k));E.sp.forEach(s=>s.material.opacity=1-k);E.glow.material.opacity=0;},()=>nkDispose(E.g));}
   for(let i=0;i<22;i++){const a=Math.random()*6.283,s=2+Math.random()*4;nkLeaf({p:_nkV2.copy(P).add(_nkV3.set(0,1.2,0)),v:_nkV3.set(Math.cos(a)*s,1+Math.random()*4,Math.sin(a)*s),life:.8+Math.random()*.5,s:.8,c:i%4?'neon':'gold',g:-5,dr:1.5});}
@@ -362,7 +362,7 @@ function nkMarkBurst(ev){const key=(ev.te?'e':'p')+ev.tid,M=NKV.marks.get(key);i
   g.traverse(q=>q.frustumCulled=false);
   nkFx(1.35,(k,dt,t)=>{for(const S of spikes){const u=t-S.d,up=u<.12?nkBack(u/.12):u<1.05?1:1-(u-1.05)/.25;S.s.scale.set(1,Math.max(.001,up*S.h),1);S.s.children[0].rotation.z=S.s.children[1].rotation.z=.55+.25*Math.min(1,Math.max(0,u-.1)/.3);}
     mN.opacity=.9*(1-k);},()=>{nkDispose(g);mD.dispose();});
-  if(near){snd('break',ev);shake(.12);}}
+  if(near)snd('break',ev);if(impactMe(ev.id,ev.x,ev.y,20))shake(.12);}
 function nkNear(ev){const me=myPos();return !me||Math.hypot(ev.x-me.x,ev.y-me.y)<900;}
 // =====================================================================
 //  Leafveil (user 2026-12-08): green low-opacity sprint, Naruto-style run (one arm stretched back, the other guards at the chin, torso low),
@@ -541,14 +541,16 @@ function nkTreeGo(ev){let S=NKV.trees.get(ev.id);if(!S||S.st>=2){fxMeshLoad(NK_T
   S.from=S.T.g.position.clone();S.trail=trailNew({col:'#9dff8a',col2:'#1f8a3a',w:1.1,life:.35,k:1.5});S.trail2=trailNew({col:'#fff2b0',col2:'#5fd01c',w:.35,life:.22,k:2});
   const o=PM3.get(ev.id);if(o)o.nkTLr=performance.now()/1000;
   burst(ev.x,ev.y,'#b6ff9a',20,260,.4,2.2,{h:ev.h,g:2});FX.flashSprite(ev.x,ev.y,ev.h,'#d8ffb0',.25,4,.14,1.6);
-  if(nkNear(ev)){snd('whoosh',ev);shake(.08);}}
+  if(nkNear(ev))snd('whoosh',ev);if(ev.id===NET.myId){shake(.08);camSeq('timberlancego');}
+  foeWarn(ev.id,ev.x2,ev.y2,NK.tlR,Math.hypot(ev.x2-ev.x,ev.y2-ev.y)/(ev.sp||900)+.12);}   // enemy tree on its way: red ring where it lands
 function nkTreeBoomView(ev){let S=null,key=null;for(const [k,v] of NKV.trees)if(v.id===ev.id&&v.st===2){S=v;key=k;}
   const R=(ev.r||140)*S3,G0=ev.g!==undefined?ev.g:ev.h,P=nkW(ev.x,ev.y,ev.h),PG=nkW(ev.x,ev.y,G0),near=nkNear(ev);
   const dir=S?S.dir.clone():new THREE.Vector3(0,0,1);
   // the tree slams in: squash for a blink, then shatters
   if(S){NKV.trees.delete(key);trailStop(S.trail);trailStop(S.trail2);const T=S.T;T.g.position.copy(P);
     nkFx(.09,k=>{T.g.scale.set(1+.35*k,1-.45*k,1+.35*k);},()=>nkTreeDispose(T));}
-  if(near){hitStop(.09);shake(.6);snd('break',ev);snd('impact',ev);setTimeout(()=>snd('impact',{...ev,vol:.7}),60);}
+  {const im=impactMe(ev.id,ev.x,ev.y,ev.r||NK.tlR);if(im){hitStop(im===2?.09:.07);shake(im===2?.6:.45);}}   // Impact Standard: caster + people in the blast
+  if(near){snd('break',ev);snd('impact',ev);setTimeout(()=>snd('impact',{...ev,vol:.7}),60);}
   // flashes (green, not white) + short light pillar
   FX.flashSprite(ev.x,ev.y,ev.h,'#fff0b0',.12,5,.1,1.4);FX.flashSprite(ev.x,ev.y,ev.h,'#3dff6a',.7,14,.32,1.3);FX.flashSprite(ev.x,ev.y,G0+.5,'#3dcf4a',.25,R*1.2,.35,.9);
   // shockwave dome racing out to the full radius
@@ -653,9 +655,9 @@ function nkShotFx(ev){const o=PM3.get(ev.id),f=ev.f||0,near=nkNear(ev);
     nkLeaf({p:P,v,life:.3+Math.random()*.3,s:big?.6:.4,c:i%4===0?'gold':'neon',g:0,dr:4,spin:16});}
   if(big){burst(ev.x,ev.y,'#d8ffb0',24,420,.35,2.4,{h:ev.h,g:1});
     if(o){const F=o.g.position;smoke(simOf(F).x,simOf(F).y,simOf(F).h+.1,6,'#8a9a70',.8,5,140);}}
-  if(near){snd('whoosh',{...ev,vol:big?1:mid?.6:.5});if(big){snd('impact',{...ev,vol:.5});shake(.2);if(o&&o.isMe)hitStop(.05);}else if(mid)shake(.07);else if(o&&o.isMe)shake(.04);}}
+  if(near){snd('whoosh',{...ev,vol:big?1:mid?.6:.5});if(big)snd('impact',{...ev,vol:.5});}if(o&&o.isMe){if(big){shake(.2);hitStop(.05);if(!CAMSEQ.cur||CAMSEQ.name==='nkfull')camSeq('nkfull');}else shake(mid?.07:.04);}}   // Impact Standard: release kick only for the shooter
 // event router (efxFX js/25)
-const NK_EV=new Set(['nkshot','nkdraw','nkvd','nkvdx','nktr','nktrx','nklv','nklvx','nklvp','nktl','nktlw','nktlgo','nktlx','nktlc','nkmk','nkmkx','nkland']);
+const NK_EV=new Set(['nkshot','nkdraw','nkvd','nkvdx','nktr','nktrx','nktrf','nklv','nklvx','nklvp','nktl','nktlw','nktlgo','nktlx','nktlc','nkmk','nkmkx','nkland']);
 function nkEfx(ev){if(!NK_EV.has(ev.z))return false;
   switch(ev.z){
     case 'nkshot':nkShotFx(ev);break;
@@ -664,6 +666,7 @@ function nkEfx(ev){if(!NK_EV.has(ev.z))return false;
     case 'nkvdx':{const P=nkW(ev.x,ev.y,ev.h+1.5);for(let i=0;i<8;i++)nkLeaf({p:P,v:_nkV1.set((Math.random()-.5)*2,1,(Math.random()-.5)*2),life:.7,s:.5,c:'deep',g:-3,dr:1});break;}
     case 'nktr':nkTRFx(ev,1);break;
     case 'nktrx':nkTRFx(ev,0);break;
+    case 'nktrf':if(ev.id===NET.myId)snd('ring',{x:ev.x,y:ev.y,vol:.5});break;   // Thornrush self-charge full: next click is a full shot
     case 'nklv':nkVeilFx(ev,1);break;
     case 'nklvx':nkVeilFx(ev,0);break;
     case 'nklvp':nkVeilPass(ev);break;
