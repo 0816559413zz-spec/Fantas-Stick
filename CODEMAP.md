@@ -259,7 +259,7 @@ windUltCast:505 windUltTick:508 windUltSweep:533 windFloatZ:541 windShieldPitch:
 §552 สกิล (ผู้ใช้ 2026-11-08: รีดีไซน์ทั้งชุด — id เดิมไว้ให้ชุดสกิล/tune/…
 W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 
-## js/10-net.js (211) — เครือข่าย (PeerJS / WebRTC)
+## js/10-net.js (211) — 
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
 ## js/11-host.js (597) — ฝั่งโฮสต์: สถานะเกมทั้งหมดคำนวณที่นี่ (server-authoritative)
@@ -986,7 +986,7 @@ _natFx:3 natFxClear:4 natFxMake:5 T:6 S:6 O:6 seed:7 ease:8 outQ:8 inQ:8 phase:8
 §91 อนุภาค
 Pool:92 leafGeo:100 LEAF:101 SPK:102 DIRT:103 PUFF:104 CHIP:105 POOLS:106 leafCols:107 leaves:108 sparks:109 dirt:110 puff:111 chips:112 TrailRibbon:114 WHIP_N:125 WHIP_L:125 WHIP_LAG:125 Whip:126 CLIPS:189 tick:190 clip:191 drop:192 natFx:195
 
-## js/68-nature-kit-view.js (724) — Nature bow kit — view (host js/09-nature-kit.js). Snapshot p.nk = [draw 0..100, Verdant s…
+## js/68-nature-kit-view.js (720) — Nature bow kit — view (host js/09-nature-kit.js). Snapshot p.nk = [draw 0..100, Verdant s…
 NKV:13 NK_TREE_GLB:14 NK_TREE_H:14 _nkV1:15 _nkV2:15 _nkV3:15 _nkQ:15 _nkE:15 nkW:16 nkSm:17 nkOut:17 nkBack:17
 §19 textures + leaf pool
 nkTex:20 NK_LEAF_CAP:33 _nkLE:33 _nkLQ:33 _nkLS:33 _nkLM:33 nkLeafIM:34 nkLeaf:37 nkLeafTick:41 nkFx:52 nkFxTick:53 nkAddMat:55 nkGlow:56 nkDispose:57 nkPlayerObj:58
@@ -1005,9 +1005,9 @@ NKLV:378 NKTM:379 _nkTc:379 nkTintOf:380 nkTint:385 nkLvTex:390 nkRibbonMake:396
 §441 run pose: springs give anticipation (crouch, arm cocked forward), whi…
 nkSpring:442 NKRUN:443 _nkRq:444 _nkRe:444 nkRunPose:445
 §474 Timber Lance: tree model + float + flight + burst
-_nkTreeMat:476 nkPlaneCut:481 nkCutSet:486 NK_WC_TR:490 NK_WC_CR:490 nkWcPatch:491 nkSmoothN:501 nkTreeMat:505 _nkTreeGeo:508 nkTreeGeo:509 _nkInk:519 nkTreeInk:520 nkTreeLoad:523 nkTreeMake:524 NK_TREE_R:538 nkTreeReveal:539 nkTreeDispose:545 nkTreeAnchor:548 nkTreeStart:550 nkTreeWind:557 nkTreeGo:558 nkTreeBoomView:566 _nkCrack:599 nkCrackTex:600 NKG:607 _nkBark:608 nkRingWave:609 nkTreeCancel:611 nkTreesView:614 nkTreePose:641
-§657 Skill cast looks
-nkVDFx:659 nkTRFx:662 nkShotFx:668 NK_EV:684 nkEfx:685 NKHUD:710 drawNkCharge:711
+_nkTreeMat:476 nkPlaneCut:481 nkCutSet:486 NK_WC_TR:490 NK_WC_CR:490 nkWcPatch:491 nkSmoothN:501 nkTreeMat:505 _nkTreeGeo:508 nkTreeGeo:509 _nkInk:519 nkTreeInk:520 nkTreeLoad:523 nkTreeMake:524 NK_TREE_R:538 nkTreeReveal:539 nkTreeDispose:545 nkTreeAnchor:548 nkTreeStart:550 nkTreeWind:557 nkTreeGo:558 nkTreeBoomView:566 _nkCrack:599 nkCrackTex:600 NKG:607 _nkBark:608 nkRingWave:609 nkTreeCancel:611 nkTreesView:614 nkTreePose:639
+§653 Skill cast looks
+nkVDFx:655 nkTRFx:658 nkShotFx:664 NK_EV:680 nkEfx:681 NKHUD:706 drawNkCharge:707
 
 ## js/68-nature-view.js (1104) — 
 NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 natEase:7 natOut:8 natStd:9 natAdd:10 natMesh:11 natRing:12 natLeaf:16 natPlantM:19 natGlow:26 natArt:29 natureProjectileModel:31 natSet:37 natAnimate:38 natTube:39 natTrail:50 natSeed:68 natLotus:77 natBall:93 natPlantView:103 natStartStudy:113 natWearWall:131 natTreeGlow:154 natModelTick:174 natMarker:257 natMarks:268 natThorn:288 NAT_SHIELD_K:293 natShieldMake:294 natHandLight:367 natBarkWrap:369 natWrapProfile:371 natWrapShapes:372 NAT_WRAP:374 natSleeveRestore:387 natSleeveFit:393 natBarkStrips:425 natHandGearMake:490 natPlantHand:525 natHandGearTick:529 natureCharacter:555 natOutlineMat:585 natOutline:589 natLinks:601 syncNature:616 natureClear:635 natDome:644 natMuzzle:666 natSlam:676 natHook:693 natCoil:750 _nfQ:771 _nfT:771 _nfX:771 natWandTip:773 HOOK_HIT:776 natPullQ:776 natPullE:776 _nwQ:777 natForearmR:779 natEmpPose:783 natBigSlam:791 natRootWarn:798 natRootUp:802 natThornLine:823 natRest:839 natHookFoePose:844 natHookPose:860 natHookArm:876 natShock:878 natSprout:879 natHealRims:880 natWhipHit:882 natBallRange:883 natSummon:885 NAT_TREE_GREEN:893 NAT_TREE_RED:893 _natGlowRed:894 natFoe:895 natTreeTint:896 natTreeAura:897 natAuraDrop:907 NAT_HOLO:909 natHoloMake:910 natHolo:921 natHoloClear:924 natDirOf:925 natMoment:926 natureEvent:955 NTHUD:1023 drawNatureHud:1024 NPH:1043 NPH_IC:1044 natPortraitObj:1050 natPortrait:1051 natPlantHud:1063
@@ -1208,4 +1208,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(143 files, 46021 lines)
+(143 files, 46017 lines)

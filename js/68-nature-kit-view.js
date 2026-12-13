@@ -7,8 +7,8 @@
 //  • Arrows (makeProj/syncProj js/35): neon shaft + head + leaf fletching; full shot = big glowing arrow + leaf spiral.
 //  • Marks: leaf pips above the target; 3 = thorn roots burst out of the ground round it.
 //  • Leafveil: green low-opacity sprint form, glowing thread trail, Naruto run pose (nkRunPose, called from js/35 before rigSync).
-//  • Timber Lance: round watercolor tree (nature_tl_tree) held OUT FRONT like a lance, crown first (user 2026-12-14); the caster
-//    grips the trunk end with both hands, pulls in, drives it through; flies crown first, bursts (wood chips, leaves, ring, root spikes).
+//  • Timber Lance: the old Nature ult tree (fx mesh nature_ult_tree_branches_v1) at 1/6 size + leaves + glowing roots, floats
+//    above-right, tilts roots-first to the aim, flies, bursts (wood chips, leaves, ring, root spikes).
 // =====================================================================
 const NKV={lp:[],leaves:[],fx:[],trails:new Map(),marks:new Map(),trees:new Map(),t:0,tex:null};
 const NK_TREE_GLB='nature_tl_tree',NK_TREE_H=6;
@@ -544,9 +544,9 @@ function nkTreeReveal(T,k){T.rev=k;const H=NK_TREE_H,y0=-H*.47,y1=H*.56,y=lerp(y
   T.glows.forEach(G=>{G.s.visible=k>=.75;});}
 function nkTreeDispose(T){if(!T)return;if(T.g.parent)T.g.parent.remove(T.g);T.g.traverse(q=>{if(q.geometry&&!q.geometry.userData.keep)q.geometry.dispose();});for(const m of T.mats)m.dispose();
   T.g.traverse(q=>{if(q.isSprite)q.material.dispose();});}
-// tree anchor out front of the caster at chest height (matches host nkTreePos; g origin = tree middle, base at the hands)
+// tree anchor above-right of the caster (matches host nkTreePos)
 function nkTreeAnchor(o,v){const g=o.g,ry=g.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry),rx=-Math.cos(ry),rz=Math.sin(ry);
-  return v.set(g.position.x+rx*NK.tlSide*S3+fx*NK.tlFwd*S3,g.position.y+NK.tlUp,g.position.z+rz*NK.tlSide*S3+fz*NK.tlFwd*S3);}
+  return v.set(g.position.x+rx*NK.tlSide*S3+fx*.9,g.position.y+NK.tlUp,g.position.z+rz*NK.tlSide*S3+fz*.9);}
 function nkTreeStart(ev){const old=NKV.trees.get(ev.id);if(old&&old.st<2){nkTreeDispose(old.T);}
   nkTreeLoad();
   const T=nkTreeMake(),S={T,st:0,t:0,id:ev.id,wind:0,P:new THREE.Vector3(),dir:new THREE.Vector3(0,0,1),vel:null};scene.add(T.g);T.g.scale.setScalar(.001);
@@ -618,40 +618,36 @@ function nkTreesView(dt){const now=performance.now()/1000;
       T.g.scale.setScalar(1);const rk=Math.min(1,S.t/.85),re=1-Math.pow(1-rk,2.2);
       T.g.position.copy(S.P);T.g.position.y+=.12*Math.sin(now*2.3);
       // lies horizontal from the spawn: roots point where the caster faces (user 2026-12-07), slow roll on its own axis
-      const ry=o.g.rotation.y;_nkV2.set(Math.sin(ry),0,Math.cos(ry));_nkQ.setFromUnitVectors(_nkV3.set(0,1,0),_nkV2);
+      const ry=o.g.rotation.y;_nkV2.set(Math.sin(ry),0,Math.cos(ry));_nkQ.setFromUnitVectors(_nkV3.set(0,-1,0),_nkV2);
       if(S.t<dt*1.5)T.g.quaternion.copy(_nkQ);else T.g.quaternion.slerp(_nkQ,Math.min(1,dt*10));
       if(T.rev<1||re<1){nkTreeReveal(T,re);   // builds itself root -> crown, sparks fly off the growing edge
         if(re<1)for(let i=0;i<3;i++){T.edge.updateMatrixWorld(true);const a=Math.random()*6.283,r=T.er.scale.x;const P=new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r);T.edge.localToWorld(P);
           nkLeaf({p:P,v:_nkV1.set((Math.random()-.5)*3,(Math.random()-.5)*3,(Math.random()-.5)*3),life:.45,s:.45,c:i?'neon':'gold',g:0,dr:3,spin:14});}}
       if(S.wind){S.windT+=dt;const k=nkSm(S.windT/NK.tlWind);   // pull back a little, shake
-        T.g.position.addScaledVector(_nkV2,-.9*k);T.g.position.y+=.1*k;T.g.position.x+=(Math.random()-.5)*.08*k;T.g.position.y+=(Math.random()-.5)*.08*k;}
+        T.g.position.addScaledVector(_nkV2,-.6*k);T.g.position.y+=.2*k;T.g.position.x+=(Math.random()-.5)*.08*k;T.g.position.y+=(Math.random()-.5)*.08*k;}
       if(Math.random()<dt*3){const a=Math.random()*6.283;_nkV1.set(0,1.2+Math.random()*1.2,0).applyQuaternion(T.g.quaternion);nkLeaf({p:_nkV3.copy(T.g.position).add(_nkV1).add(_nkV2.set(Math.cos(a)*1.2,Math.sin(a)*1.2,(Math.random()-.5)*1.2)),v:_nkV2.set(0,-.4,0),life:1.4,s:.55,c:Math.random()<.5?'green':'deep',g:-.6,dr:.8,spin:4});}}
     else{const d=Math.min(S.dist,S.t*S.sp),P=_nkV1.copy(S.P0).addScaledVector(S.dir,d);
       const k=Math.min(1,S.t/.08);T.g.position.lerpVectors(S.from,P,k);if(T.rev<1)nkTreeReveal(T,1);
-      _nkQ.setFromUnitVectors(_nkV2.set(0,1,0),S.dir);T.g.quaternion.slerp(_nkQ,Math.min(1,dt*20));
+      _nkQ.setFromUnitVectors(_nkV2.set(0,-1,0),S.dir);T.g.quaternion.slerp(_nkQ,Math.min(1,dt*20));
       trailPoint(S.trail,T.g.position.x,T.g.position.y,T.g.position.z);_nkV3.copy(T.g.position).addScaledVector(S.dir,-1.2);trailPoint(S.trail2,_nkV3.x,_nkV3.y+.6,_nkV3.z);
       for(let i=0;i<3;i++){const a=Math.random()*6.283;nkLeaf({p:_nkV3.copy(T.g.position).addScaledVector(S.dir,-1.5-Math.random()*2).add(_nkV2.set(Math.cos(a),Math.random()-.5,Math.sin(a))),v:_nkV2.copy(S.dir).multiplyScalar(-2).add(_nkV3.set((Math.random()-.5)*2,Math.random(),(Math.random()-.5)*2)),life:.9,s:.6,c:i?'green':'neon',g:-2,dr:1,spin:9});}
       if(S.t>S.dist/S.sp+1.5){trailStop(S.trail);trailStop(S.trail2);nkTreeDispose(T);NKV.trees.delete(key);}}
     // life: roots wiggle, crown sparkles
     T.roots.forEach(R=>{R.g.rotation.set(.04*Math.sin(now*3+R.ph),0,.04*Math.cos(now*2.6+R.ph));});
     T.glows.forEach(G=>{G.s.material.opacity=.35+.35*Math.sin(now*4+G.ph);});}}
-// caster pose (user 2026-12-14: wield the tree OUT FRONT): both hands reach forward and hold the trunk end like a lance (can walk) /
-//  wind-up: pull it in to the chest, crouch, coil the shoulders back, front leg braced / launch: drive both arms through (fast in),
-//  twist through, overshoot, hold, settle. No forward lean of the whole body (force = twist + crouch + braced legs).
+// caster pose while conjuring (arm raised to the tree, can walk) / wind-up (twist back) / launch (thrust forward, overshoot, settle)
 function nkTreePose(o,p,dt){const now=performance.now()/1000,ph=p.nk[4];
-  const c=o.nkTLc||now,wd=o.nkTLw,rl=o.nkTLr;let aR=[-1.35,.28],aL=[-1.35,-.28],tw=-.08,crouch=-.03,legs=.35,fold=0,w=1;
-  if(ph===1){const k=nkOut(clamp((now-c)/.35,0,1)),b=.03*Math.sin(now*2.3);aR=[lerp(-.4,-1.35,k)+b,lerp(-.1,.28,k)];aL=[lerp(-.35,-1.35,k)+b,lerp(.18,-.28,k)];tw=-.08*k;crouch=-.03*k;legs=.35*k;fold=.15*k;}
-  if(ph>=2&&wd&&(!rl||rl<wd)){const e=nkSm(clamp((now-wd)/NK.tlWind,0,1)),sh=e>.75?(Math.random()-.5)*.03:0;   // pull in + coil, tremble at the end
-    aR=[lerp(-1.35,-.95,e)+sh,lerp(.28,.42,e)];aL=[lerp(-1.35,-.9,e)+sh,lerp(-.28,-.45,e)];tw=lerp(-.08,.5,e);crouch=lerp(-.03,-.16,e);legs=lerp(.35,1,e);fold=lerp(.15,.85,e);}
-  if(rl&&rl>=(wd||0)){const t=now-rl;   // drive through, overshoot, hold, settle
-    if(t<.08){const e=(t/.08)**2;aR=[lerp(-.95,-1.62,e),lerp(.42,.22,e)];aL=[lerp(-.9,-1.6,e),lerp(-.45,-.22,e)];tw=lerp(.5,-.42,e);crouch=-.16-.04*e;legs=1;fold=lerp(.85,0,e);}
-    else if(t<.22){const e=nkSm((t-.08)/.14);aR=[lerp(-1.62,-1.5,e),.22];aL=[lerp(-1.6,-1.48,e),-.22];tw=lerp(-.42,-.3,e);crouch=-.2+.03*e;legs=1;}
-    else{const e=nkSm((t-.22)/.4);aR=[lerp(-1.5,-.4,e),lerp(.22,-.1,e)];aL=[lerp(-1.48,-.35,e),lerp(-.22,.18,e)];tw=lerp(-.3,0,e);crouch=lerp(-.17,0,e);legs=1-e;w=1-e;if(t>.66)return;}}
+  const c=o.nkTLc||now,wd=o.nkTLw,rl=o.nkTLr;let aR=[-2.55,-.45],aL=[-.35,.18],tw=0,lean=0,crouch=0,legs=0,w=1;
+  if(ph===1){const k=nkOut((now-c)/.35);aR=[lerp(-.4,-2.4,k)+.05*Math.sin(now*7),-.85*k];aL=[-.35,.18];tw=-.12*k;}
+  if(ph>=2&&wd&&(!rl||rl<wd)){const k=(now-wd)/NK.tlWind,e=nkSm(k);aR=[lerp(-2.4,-2.9,e),lerp(-.85,-.45,e)];aL=[lerp(-.35,-1.35,e),lerp(.18,.55,e)];tw=lerp(-.12,.62,e);lean=lerp(0,-.16,e);crouch=-.1*e;legs=e;}
+  if(rl&&rl>=(wd||0)){const t=now-rl;   // release: accelerating thrust, overshoot, hold, settle
+    if(t<.09){const e=(t/.09)**2;aR=[lerp(-3.05,-1.25,e),lerp(-.05,.18,e)];aL=[lerp(-1.35,.5,e),lerp(.55,.4,e)];tw=lerp(.62,-.55,e);lean=lerp(-.16,.32,e);crouch=-.1-.06*e;legs=1;}
+    else if(t<.2){const e=nkSm((t-.09)/.11);aR=[lerp(-1.25,-1.4,e),.18];aL=[.5,.4];tw=lerp(-.55,-.4,e);lean=lerp(.32,.24,e);crouch=-.16;legs=1;}
+    else{const e=nkSm((t-.2)/.35);aR=[lerp(-1.4,-.4,e),lerp(.18,-.1,e)];aL=[lerp(.5,0,e),lerp(.4,.15,e)];tw=lerp(-.4,0,e);lean=lerp(.24,0,e);crouch=lerp(-.16,0,e);legs=1-e;w=1-e;if(t>.6)return;}}
   o.armR.rotation.x=lerp(o.armR.rotation.x,aR[0],w);o.armR.rotation.z=lerp(o.armR.rotation.z,aR[1],w);
   o.armL.rotation.x=lerp(o.armL.rotation.x,aL[0],w);o.armL.rotation.z=lerp(o.armL.rotation.z,aL[1],w);
-  o.natFaL=Math.max(o.natFaL||0,fold*w);o.natFaR=Math.max(o.natFaR||0,fold*w);   // elbows bend as it pulls in
-  o.b.rotation.y+=tw*w;o.b.position.y+=crouch*w;
-  if(legs>0&&o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,-.55,legs*w);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,.4,legs*w);}
+  o.b.rotation.y+=tw*w;o.b.rotation.x+=lean*w;o.b.position.y+=crouch*w;
+  if(legs>0&&o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,-.55,legs*w);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,.35,legs*w);}
   o.b.updateWorldMatrix(true,true);}
 // =====================================================================
 //  Skill cast looks

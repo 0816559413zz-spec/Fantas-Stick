@@ -17,7 +17,7 @@ const NK=PATHS[NATUREP].nk={hp:200,   // user 2026-12-13: 200 like everyone (was
   trAuto:1,                                                                       // Thornrush (user 2026-12-13): the draw charges by itself in 1 s while you keep shooting; charged = the next basic shot is a full draw, then it charges again
   hmCone:.055,hmTurn:.9,                                                          // charged arrows curve a little toward a foe within ~3° of the aim (user 2026-12-13: easier to hit), turn rad/s
   lvSpd:1.8,lvR:22,lvEnd:1,                                                       // Leafveil: speed x, pass-through reach (px beyond both radii), Marks added to each foe passed when it ends
-  tlFloat:1,tlWind:.42,tlRoot:.62,tlSp:2400,tlRange:900,tlR:140,tlDmg:40,tlStun:1,tlW:26,tlUp:1.25,tlSide:12,tlFwd:76,   // Timber Lance (user 2026-12-14: wielded OUT FRONT like a lance, crown first: middle 3.8 m ahead at chest height, a little right; was above-right 3.8 m up / 4 m side)
+  tlFloat:1,tlWind:.42,tlRoot:.62,tlSp:2400,tlRange:900,tlR:140,tlDmg:40,tlStun:1,tlW:26,tlUp:3.8,tlSide:80,   // Timber Lance (tree above-right: up m / side units)
   side:16,nockH:1.62,
   // Charge ease (2026-12-10, notes/NATURE-CHARGE-EASE.md; ease:false = old binary draw): the draw passes 3 stages, each one a real shot —
   //   stage 1 quick shot, stage 2 adds a Mark, stage 3 = the old full shot (pierce + push + Mark) • faster, flatter, wider arrows •
@@ -148,7 +148,7 @@ const NK_TLS=defSpell(NATUREP,{id:'timberlance',v:{dmg:40,r:140,stun:1},vn:{dmg:
   d:'เสกต้นไม้ลอยเหนือตัวทางขวา ~1 วิ (เดินได้) แล้วพุ่งตรงไปทางที่เล็ง ชนคน/พื้น/กำแพง = ระเบิดวง 7 ม. 40 ดาเมจ + สตัน 1 วิ (ไม่ปลิว) • ตอนท่าปล่อยเดินไม่ได้',fx:'ต้นไม้มีราก มีใบ พุ่งเอารากนำ',
   cast(p,S){if(p.nkTL)return false;nkVeilBreak(p);p.nkCh=null;p.nkVD=0;p.nkTL={ph:1,t:NK.tlFloat};
     emit({k:'efx',z:'nktl',x:NK_R(p.x),y:NK_R(p.y),h:NK_R1(p.z||0),T:NK.tlFloat,W:NK.tlWind,id:p.id});}});
-function nkTreePos(p){const a=p.ang,rx=-Math.sin(a),ry=Math.cos(a);return {x:p.x+rx*NK.tlSide+Math.cos(a)*NK.tlFwd,y:p.y+ry*NK.tlSide+Math.sin(a)*NK.tlFwd,h:(p.z||0)+NK.tlUp};}
+function nkTreePos(p){const a=p.ang,rx=-Math.sin(a),ry=Math.cos(a);return {x:p.x+rx*NK.tlSide+Math.cos(a)*18,y:p.y+ry*NK.tlSide+Math.sin(a)*18,h:(p.z||0)+NK.tlUp};}
 function nkTLTick(p,dt){const T=p.nkTL;T.t-=dt;
   if(p.stun>0||p.frz>0){p.nkTL=null;emit({k:'efx',z:'nktlc',x:NK_R(p.x),y:NK_R(p.y),h:NK_R1(p.z||0),id:p.id});return;}
   if(T.ph===1&&T.t<=0){T.ph=2;T.t=NK.tlWind;emit({k:'efx',z:'nktlw',x:NK_R(p.x),y:NK_R(p.y),h:NK_R1(p.z||0),T:NK.tlWind,id:p.id});return;}
