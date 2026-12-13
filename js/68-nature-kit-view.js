@@ -561,7 +561,7 @@ function nkTreeGo(ev){let S=NKV.trees.get(ev.id);if(!S||S.st>=2){const T=nkTreeM
   S.from=S.T.g.position.clone();S.trail=trailNew({col:'#9dff8a',col2:'#1f8a3a',w:1.1,life:.35,k:1.5});S.trail2=trailNew({col:'#fff2b0',col2:'#5fd01c',w:.35,life:.22,k:2});
   const o=PM3.get(ev.id);if(o)o.nkTLr=performance.now()/1000;
   burst(ev.x,ev.y,'#b6ff9a',20,260,.4,2.2,{h:ev.h,g:2});FX.flashSprite(ev.x,ev.y,ev.h,'#d8ffb0',.25,4,.14,1.6);
-  if(nkNear(ev))snd('whoosh',ev);if(ev.id===NET.myId){shake(.2);hitStop(.06);}   // javelin release = heavy (user 2026-12-14: no impact)
+  if(nkNear(ev))snd('whoosh',ev);if(ev.id===NET.myId){shake(.28);hitStop(.08);}if(o)nkRingWave(o.g.position.clone().add(_nkV1.set(0,.08,0)),2.6,.35,'#c8ff8a',.55);   // javelin release = heavy (user 2026-12-14: no impact)
   foeWarn(ev.id,ev.x2,ev.y2,NK.tlR,Math.hypot(ev.x2-ev.x,ev.y2-ev.y)/(ev.sp||900)+.12);}   // enemy tree on its way: red ring where it lands
 function nkTreeBoomView(ev){let S=null,key=null;for(const [k,v] of NKV.trees)if(v.id===ev.id&&v.st===2){S=v;key=k;}
   const R=(ev.r||140)*S3,G0=ev.g!==undefined?ev.g:ev.h,P=nkW(ev.x,ev.y,ev.h),PG=nkW(ev.x,ev.y,G0),near=nkNear(ev);
@@ -640,15 +640,15 @@ function nkTreesView(dt){const now=performance.now()/1000;
 //  Storm orb throw (user 2026-12-14: javelin pose "doesn't even look like throwing, unnatural"): arm cocks back behind the shoulder,
 //  body turned away, weight on the back leg, front leg steps, hang → whip over the top ('i' key = the tree launch frame), overshoot,
 //  brake, hold, settle. Lean kept small (no falling lean).
-Object.assign(CANIM,{nk_tl_throw:{d:1.15,st:0,nc:1,tr:[.3,.48],k:[
-  [.16,.62,-.62,-.5,-.1,-1.35,.55,.07,-.08,'o'],          // cock: arm back behind the shoulder, turned away, left arm at the target
-  [.31,.72,-.68,-.58,-.13,-1.45,.6,.08,-.11,'s'],         // hang (coiled)
-  [.365,-1.85,.28,.52,.1,-.2,.48,-.06,-.15,'i'],          // whip over the top = tree launch (.42 s after the wind event)
-  [.44,-1.4,.55,.6,.12,-.05,.42,-.07,-.17,'o'],           // overshoot across the body
-  [.55,-1.62,.42,.52,.1,-.12,.44,-.06,-.15,'s'],          // brake back
-  [.72,-1.6,.4,.5,.09,-.12,.44,-.06,-.14,'s'],            // hold
+Object.assign(CANIM,{nk_tl_throw:{d:1.2,st:0,nc:1,tr:[.29,.47],tm:[.22,.34],tmA:.035,k:[   // stronger (user 2026-12-14 "almost good, more force")
+  [.15,.85,-.72,-.6,-.14,-1.5,.62,.1,-.14,'o'],           // cock: arm far back behind the shoulder, turned away hard, sink
+  [.3,.95,-.78,-.62,-.16,-1.6,.66,.11,-.18,'s'],          // hang (coiled, tremble)
+  [.35,-2.0,.32,.6,.12,-.05,.52,-.08,-.2,'i'],            // whip over the top = tree launch (.42 s after the wind event)
+  [.42,-1.25,.75,.62,.14,.15,.46,-.1,-.24,'o'],           // big overshoot across the body, deep lunge
+  [.54,-1.55,.52,.55,.11,0,.46,-.08,-.2,'s'],             // brake back
+  [.72,-1.52,.5,.53,.1,0,.46,-.08,-.19,'s'],              // hold
   [1,-.5,-.2,.08,.02,-.3,.32,0,-.02,'s']],                // settle
-  j:[[.16,.35,.25,1.1,-.15,.25,.12,-.16],[.31,.45,.3,1.0,-.2,.3,.13,-.16],[.44,.6,.3,.6,-.45,.3,.16,-.12],[.72,.55,.28,.65,-.4,.26,.14,-.12],[1,.15,.15,.6,-.1,.1,.12,-.12]]}});
+  j:[[.15,.45,.3,1.2,-.2,.3,.13,-.18],[.3,.55,.35,1.1,-.28,.36,.14,-.18],[.42,.8,.35,.55,-.6,.38,.18,-.13],[.72,.7,.32,.6,-.52,.32,.15,-.12],[1,.15,.15,.6,-.1,.1,.12,-.12]]}});
 function nkTreePose(o,p,dt){const ph=p.nk[4];if(ph!==1||(o.caN==='nk_tl_throw'))return;const now=performance.now()/1000,c=o.nkTLc||now;
   const k=nkOut(clamp((now-c)/.4,0,1)),b=Math.sin(now*3.1);
   o.armR.rotation.x=lerp(o.armR.rotation.x,-2.35+.06*b,k);o.armR.rotation.z=lerp(o.armR.rotation.z,-.45,k);
