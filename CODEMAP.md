@@ -754,10 +754,10 @@ EBV:177 ebMats:178 ebBoulder:179 ebFuse:180 ebProjMesh:182 ebProjTick:183 _ebv:2
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
 
-## js/49-cloth.js (328) — 
-CLOTH:10 CLF:31 _clQ:32 _clQd:32 _clQi:32 _clAx:32 _clPv:32 _clT:32 CLOTH_LITE:34 CL_ROWS:35 CL_NC:35 CL_GAP:35 CL_IN:35 _clV:36 _clA:36 _clB:36 clPinK:38 clBind:40 cloakPanelGrid:42 cloakBodyIndices:56 stormCape:65 clothSetup:103 _clM:136 clTargets:137 clReset:149 clCapsuleState:153 clCapsuleUpdate:156 clCapsule:165 _clO:175 clWorld:176 clWorldHit:184 CLWALL:190 _clW:190 clStep:191 clWrapApply:205 clDraw:208 _clRank:231 clothTick:232 clRun:243
-§274 other players: low-res cloth on the batched body (student_all_batch)
-clLiteSetup:276 clLiteShow:303 clLiteTick:304 clLiteDraw:315 clOuterNormals:322
+## js/49-cloth.js (379) — ผ้าคลุม
+CLOTH:10 CLF:31 _clQ:32 _clQd:32 _clQi:32 _clAx:32 _clPv:32 _clT:32 CLOTH_LITE:34 CL_ROWS:35 CL_NC:35 CL_GAP:35 CL_IN:35 _clV:36 _clA:36 _clB:36 clPinK:38 clBind:40 courtCapeBind:43 courtCapeFit:51 courtCapeSurface:67 cloakPanelGrid:84 cloakBodyIndices:98 stormCape:107 clothSetup:145 _clM:181 clTargets:182 clReset:194 clCapsuleState:198 clCapsuleUpdate:201 clCapsule:210 _clO:220 clWorld:221 clWorldHit:229 CLWALL:235 _clW:235 clStep:236 clWrapApply:250 clDraw:253 _clRank:276 clothTick:277 clRun:288
+§319 other players: low-res cloth on the batched body (student_all_batch)
+clLiteSetup:321 clLiteShow:354 clLiteTick:355 clLiteDraw:366 clOuterNormals:373
 
 ## js/50-grass.js (445) — 
 AIR:10 AIR_MAP:17 AIR_NG:20 airGust:21 airGustOff:26 airEnv:27 airGs:28 airMark:30 airForMap:33 _airV:34 airAt:35 airGv:41 airTick:42

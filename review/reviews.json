@@ -1,5 +1,5 @@
 {
- "next": 280,
+ "next": 281,
  "items": [
   {
    "id": 247,
@@ -5685,6 +5685,20 @@
    "links": [],
    "feedback": "",
    "reply": "รอบ 2 ลดขนาดหัวและผม 27% ปรับคอกับเปีย ดูที่ index.html?nosw&playmap=sun-court&student=c บนสาขา codex/crown-sun"
+  },
+  {
+   "id": 280,
+   "title": "Sun Court • ผ้าคลุมพาดไหล่ซ้าย",
+   "text": "ตัวละครปกติ เปลี่ยนเฉพาะผ้าคลุม ดูชายผ้าตอนวิ่งและหยุด",
+   "kind": "Model",
+   "who": "codex",
+   "status": "wait",
+   "created": "2026-12-13T20:55:00",
+   "updated": "2026-12-13T20:55:00",
+   "imgs": [],
+   "links": [],
+   "feedback": "",
+   "reply": "เปิด index.html?nosw&playmap=sun-court บนสาขา codex/crown-sun"
   }
  ]
 }

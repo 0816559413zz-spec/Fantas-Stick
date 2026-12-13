@@ -20,6 +20,8 @@
 
 ## Latest notes (newest first)
 
+**2026-12-13 — Sun Court shoulder cape.** Same standard student and clips. js/49-cloth reshapes only the existing cloth grid on Sun Court, including the light simulation for other players. Open index.html?nosw&playmap=sun-court with normal cloth enabled. The earlier B body stays removed.
+
 **2026-12-13 — Sun Court back to normal student.** User rejected the distorted rigged B preview. Removed its asset, builder, and review entry. Both the plain map link and the old student=b link use chars/student.glb. Preserve the original rig for any future polish. The earlier isolated student=c test remains opt-in only.
 
 **2026-12-13 — C proportions v2.** First pass rejected for oversized head. Rebuilt preview with 0.73 head scale around the jaw and adjusted neck and braid. Review #279 pending.

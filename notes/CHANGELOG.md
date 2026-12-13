@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-13 — Sun Court previews an asymmetric navy mantle with a pale diagonal band on the regular student.
 - 2026-12-13 — Retired the Sun Court B preview after deformation issues. Its link now loads the normal student.
 - 2026-12-13 — Reduced Court student head and hair by 27% and refitted the neck.
 - 2026-12-13 — Opt-in student C for Sun Court with asymmetric mantle, cropped curls, braid and custom running cape motion.

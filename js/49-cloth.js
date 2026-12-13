@@ -39,6 +39,48 @@ function clPinK(y){return y>=1.59?1:y>=1.45?0.7:y>=1.25?0.35:y>=1.05?0.12:0.03;}
 // ตำแหน่งผ้าในโมเดลตอนยืนตรง (bind) ของแถว r (ทศนิยมได้ = แถวแทรก) คอลัมน์ j
 function clBind(rf,j){const r0=Math.min(CL_ROWS.length-2,Math.floor(rf)),k=rf-r0,a=CL_ROWS[r0],b=CL_ROWS[r0+1],rr=lerp(a[0],b[0],k),y=lerp(a[1],b[1],k),ph=-Math.PI+CL_GAP/2+(Math.PI*2-CL_GAP)*j/(CL_NC-1);   // มุม atan2(x,-z): ช่องเปิดอยู่ที่ ±π
   return [rr*Math.sin(ph),y,-rr*Math.cos(ph)];}
+// Sun Court: re-cut only the existing cloth grid. Its top edge wraps the left shoulder.
+function courtCapeBind(r,j){
+  const u=j/(CL_NC-1),t=r/(CL_ROWS.length-1),a=u*1.93-.16;
+  const open=1-(1-t)**4,fold=Math.sin(14*u+.9*t)*(.023+.025*t);
+  const x=lerp(.154+.263*Math.sin(a),-.065+.41*t+(.60+.10*Math.sin(t*Math.PI))*u,open);
+  const y=1.598-.05*u-.025*Math.cos(u*6.28)-t*(.92+.47*u);
+  const z=lerp(-.268*Math.cos(a),-.36-.35*t-.074*Math.sin(t*4)+fold,open);
+  return [x,y,z];
+}
+function courtCapeFit(g,ref,inside=false){
+  const {position:p,skinIndex:si,skinWeight:sw,color}=g.attributes;
+  for(let r=0;r<CL_ROWS.length;r++){
+    const shade=color&&new THREE.Color(r===5?0x9099ce:inside?0x343e73:0x202b56);
+    const mid=ref[Math.min(r,2)*CL_NC+14];
+    for(let j=0;j<CL_NC;j++){
+      const v=ref[r*CL_NC+j];if(v<0)continue;
+      const [x,y,z]=courtCapeBind(r,j);
+      p.setXYZ(v,x,y,z+(inside?CL_IN:0));
+      // Keep lower folds on the upper back weights so the old running flare does not lift the whole hem.
+      si.copyAt(v,si,mid);sw.copyAt(v,sw,mid);
+      if(color)shade.toArray(color.array,v*3);
+    }
+  }
+}
+let courtCapeStripe;
+function courtCapeSurface(mesh,rows,inside){
+  if(!courtCapeStripe){
+    const pix=new Uint8Array(256*4);
+    for(let i=0;i<256;i++)pix.set(i>=181&&i<200?[148,159,214,255]:[32,43,86,255],i*4);
+    courtCapeStripe=new THREE.DataTexture(pix,1,256);courtCapeStripe.colorSpace=THREE.SRGBColorSpace;
+    courtCapeStripe.magFilter=THREE.LinearFilter;courtCapeStripe.minFilter=THREE.LinearMipmapLinearFilter;
+    courtCapeStripe.generateMipmaps=true;courtCapeStripe.needsUpdate=true;courtCapeStripe.userData.keep=true;
+  }
+  const uv=new Float32Array(rows*CL_NC*2);
+  for(let r=0;r<rows;r++)for(let j=0;j<CL_NC;j++){
+    const i=(r*CL_NC+j)*2;uv[i]=j/(CL_NC-1);uv[i+1]=r/(rows-1)+.06*(.5-uv[i]);
+  }
+  mesh.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+  mesh.material=sMat({map:courtCapeStripe,color:inside?0xbcc1eb:0xffffff,roughness:.88});
+}
+
+
 function cloakPanelGrid(P,inset,ref){
   const mark=new Uint8Array(P.count);
   for(let i=0;i<P.count;i++){
@@ -89,8 +131,8 @@ function stormCape(o,hidden){
     const batched=mesh.name==='student_all_batch',mat=mesh.material.name;
     if(!batched&&mat!=='tint_cloak'&&mat!=='tint_house')return;
     const original=mesh.geometry,index=original.index,P=original.attributes.position;
-    const mark=cloakPanelGrid(P,mat==='tint_house'?CL_IN:0);
-    if(batched){const inner=cloakPanelGrid(P,CL_IN);for(let i=0;i<mark.length;i++)mark[i]|=inner[i];}
+    const mark=mesh.userData.courtPanel||cloakPanelGrid(P,mat==='tint_house'?CL_IN:0);
+    if(batched&&!mesh.userData.courtPanel){const inner=cloakPanelGrid(P,CL_IN);for(let i=0;i<mark.length;i++)mark[i]|=inner[i];}
     const keep=cloakBodyIndices(index,mark);
     if(keep.length===index.count)return;
     // โมเดลรวมของผู้เล่นอื่นมี geometry ของตัวเอง ส่วนโมเดล GLB เดิมใช้ร่วมกัน
@@ -109,10 +151,12 @@ function clothSetup(o){
   grid.set(inner,cloakPanelGrid(inner.geometry.attributes.position,CL_IN));
   if(ref.some(i=>i<0))return null;   // โมเดลเปลี่ยนรูปผ้า → ใช้ผ้าเดิมต่อไป
   for(const m of [outer,inner]){const g=m.geometry.clone();g.setIndex(cloakBodyIndices(g.index,grid.get(m)));m.geometry=g;}
+  const court=MAPID==='sun-court',bind=court?courtCapeBind:clBind;
+  if(court)courtCapeFit(outer.geometry,ref);
   // ตารางจำลอง: แถวของโมเดล + แถวแทรก (SUB) • แต่ละจุดจำว่าอยู่ระหว่างจุดโมเดลไหน (ไว้หาตำแหน่งเป้าตามกระดูก)
   const NR=(R0-1)*CLOTH.SUB+1,N=NR*CL_NC,rf=[],pk=new Float32Array(N);
   for(let r=0;r<NR;r++){const f=r/CLOTH.SUB;rf.push(f);for(let j=0;j<CL_NC;j++)pk[r*CL_NC+j]=clPinK(clBind(f,j)[1]);}
-  const E=[];const add=(a,b,k)=>{const A=clBind(rf[Math.floor(a/CL_NC)],a%CL_NC),B=clBind(rf[Math.floor(b/CL_NC)],b%CL_NC);E.push(a,b,Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]),k);};
+  const E=[];const add=(a,b,k)=>{const A=bind(rf[Math.floor(a/CL_NC)],a%CL_NC),B=bind(rf[Math.floor(b/CL_NC)],b%CL_NC);E.push(a,b,Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]),k);};
   for(let r=0;r<NR;r++)for(let j=0;j<CL_NC;j++){const a=r*CL_NC+j;
     if(j+1<CL_NC)add(a,a+1,1);if(r+1<NR)add(a,a+CL_NC,1);
     if(j+1<CL_NC&&r+1<NR){add(a,a+CL_NC+1,0.6);add(a+1,a+CL_NC,0.6);}
@@ -122,6 +166,7 @@ function clothSetup(o){
   const mk=(mat,flip)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*3),3));g.setIndex(flip?idx.slice().reverse():idx);
     const m=new THREE.Mesh(g,mat);m.frustumCulled=false;m.castShadow=outer.castShadow;m.receiveShadow=outer.receiveShadow;scene.add(m);return m;};
   const mo=mk(matTwin(outer.material,'rigid'),false),mi=mk(matTwin(inner.material,'rigid'),true);   // วัสดุแฝด: แผงในโมเดลเป็น skinned (js/22 matTwin)
+  if(court){courtCapeSurface(mo,NR,false);courtCapeSurface(mi,NR,true);}
   const B=n=>o.fileModel.getObjectByName(n);
   const C={o,outer,ref,rf,NR,N,pk,E:new Float64Array(E),mo,mi,P:new Float32Array(N*3),Q:new Float32Array(N*3),T:new Float32Array(N*3),Tm:new Float32Array(CL_ROWS.length*CL_NC*3),
     caps:[['hips','neck','TORSO'],['thigh_L','shin_L','LEG'],['shin_L','foot_L','LEG'],['thigh_R','shin_R','LEG'],['shin_R','foot_R','LEG'],['upper_arm_L','forearm_L','ARM'],['upper_arm_R','forearm_R','ARM'],['forearm_L','hand_L','FORE'],['forearm_R','hand_R','FORE']].map(([a,b,k])=>[B(a),B(b),k]).filter(c=>c[0]&&c[1]),
@@ -277,17 +322,23 @@ function clLiteSetup(o){
   let bm=null;o.fileModel.traverse(m=>{if(m.isSkinnedMesh&&m.name==='student_all_batch')bm=m;});if(!bm||!bm.geometry.index)return null;
   const BG=bm.geometry,Pa=BG.attributes.position,Ca=BG.attributes.color,R0=CL_ROWS.length,full=new Array(R0*CL_NC).fill(-1),iref=new Array(R0*CL_NC).fill(-1);
   const mark=cloakPanelGrid(Pa,0,full),mi=cloakPanelGrid(Pa,CL_IN,iref);for(let i=0;i<mark.length;i++)mark[i]|=mi[i];
-  if(full.some(i=>i<0)||iref[0]<0||!Ca)return null;
+  if(full.some(i=>i<0)||iref[0]<0||!Ca||(MAPID==='sun-court'&&iref.some(i=>i<0)))return null;
+  const court=MAPID==='sun-court',bind=court?courtCapeBind:clBind;
+  if(court){
+    bm.userData.courtPanel=mark;
+    courtCapeFit(BG,full);courtCapeFit(BG,iref,true);
+    for(const key of ['position','skinIndex','skinWeight','color'])BG.attributes[key].needsUpdate=true;
+  }
   const cols=CLOTH_LITE.COLS,NC=cols.length,NR=R0,N=NR*NC,ref=[],rf=[],pk=new Float32Array(N);
   for(let r=0;r<NR;r++){rf.push(r);for(let j=0;j<NC;j++){ref.push(full[r*CL_NC+cols[j]]);pk[r*NC+j]=clPinK(CL_ROWS[r][1]);}}
-  const E=[],bp=a=>clBind(Math.floor(a/NC),cols[a%NC]),add=(a,b,k)=>{const A=bp(a),B=bp(b);E.push(a,b,Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]),k);};
+  const E=[],bp=a=>bind(Math.floor(a/NC),cols[a%NC]),add=(a,b,k)=>{const A=bp(a),B=bp(b);E.push(a,b,Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]),k);};
   for(let r=0;r<NR;r++)for(let j=0;j<NC;j++){const a=r*NC+j;
     if(j+1<NC)add(a,a+1,1);if(r+1<NR)add(a,a+NC,1);
     if(j+1<NC&&r+1<NR){add(a,a+NC+1,0.6);add(a+1,a+NC,0.6);}}
   // one mesh: N outer verts (cloak colour) + N inner verts (house colour), vertex colours like the batch
   const idx=[];for(let r=0;r<NR-1;r++)for(let j=0;j<NC-1;j++){const a=r*NC+j,b=a+1,c=a+NC,d=c+1;idx.push(a,b,c,b,d,c,N+c,N+d,N+b,N+c,N+b,N+a);}
   const g=new THREE.BufferGeometry(),col=new Float32Array(N*6),ra=BG.attributes.aRough,me=BG.attributes.aMetal,R=new Float32Array(N*2),Mt=new Float32Array(N*2);
-  for(let n=0;n<N*2;n++){const v=n<N?ref[n]:iref[0];col[n*3]=Ca.getX(v);col[n*3+1]=Ca.getY(v);col[n*3+2]=Ca.getZ(v);R[n]=ra?ra.getX(v):1;Mt[n]=me?me.getX(v):0;}
+  for(let n=0;n<N*2;n++){const v=n<N?ref[n]:court?iref[Math.floor((n-N)/NC)*CL_NC+cols[n%NC]]:iref[0];col[n*3]=Ca.getX(v);col[n*3+1]=Ca.getY(v);col[n*3+2]=Ca.getZ(v);R[n]=ra?ra.getX(v):1;Mt[n]=me?me.getX(v):0;}
   g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*6),3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
   g.setAttribute('aRough',new THREE.BufferAttribute(R,1));g.setAttribute('aMetal',new THREE.BufferAttribute(Mt,1));g.setIndex(idx);
   const m=new THREE.Mesh(g,matTwin(bm.material,'rigid'));m.frustumCulled=false;m.castShadow=bm.castShadow;m.receiveShadow=bm.receiveShadow;m.visible=false;scene.add(m);
