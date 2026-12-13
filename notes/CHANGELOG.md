@@ -1,5 +1,7 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-13 — Sun Court has folded standards on projecting brass rails including the objective column. Packed shared stone materials and omitted hidden ground. Map payload 2.58 → 1.93 MB.
+
 - 2026-12-13 — Added a separate Capture preview, Crown Hall - Sun Court, with crown standards, stained glass, gold trim, painted flooring and soft shafts of light at the central point. Shared layout and spawn positions with Crown Hall.
 
 - 2026-12-13 — Fairer matches (branch `p0-core`, not live yet): stats and timers reset properly between matches, assists count in team modes, Capture has a 60-second sudden death on a tie then a draw, a player joining a full room takes a bot's place, AFK players no longer hold the point, Free For All spawns spread over the whole Hall Arena, the random map now picks from 7 maps, and Free For All ties go to fewer deaths then more damage.

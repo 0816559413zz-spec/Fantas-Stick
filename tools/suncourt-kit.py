@@ -23,14 +23,19 @@ def crest(d,x,y,s):
     d.polygon(pts([(0,.78),(.1,1.08),(.39,1.19),(.1,1.26),(0,1.64),(-.1,1.26),(-.39,1.19),(-.1,1.08)]),'#ffc059')
 
 def textile():
-    u,v,c=paint(512,1024,[21,39,76])
-    c+=((1-v)*17+np.cos(u*19)*6-12*np.exp(-u*9))[...,None]
+    u,v,c=paint(768,1536,[14,28,63])
+    c+=((1-v)*14+np.cos(u*22)*7-14*np.exp(-u*9))[...,None]
     im=finish(c); d=ImageDraw.Draw(im)
-    for m,col,t in [(17,'#c1884a',7),(30,'#f6c87a',2)]:
-        d.line([(m,0),(m,792),(256,1024-m),(512-m,792),(512-m,0)],col,t)
-    d.polygon([(30,22),(480,22),(256,158)],'#192340')
-    d.line([(24,28),(256,165),(488,28)],'#ac7d44',4)
-    crest(d,256,429,152)
+    for m,col,t in [(14,'#bf8032',20),(33,'#ffde87',6),(57,'#c39042',4)]:
+        d.line([(m,0),(m,1160),(384,1536-m-24),(768-m,1160),(768-m,0)],col,t)
+    d.polygon([(42,10),(726,10),(384,238)],'#121930')
+    d.line([(42,35),(384,244),(726,35)],'#f1ba6d',13)
+    for x in [95,384,673]:
+        d.polygon([(x,20),(x+17,55),(x,90),(x-17,55)],'#e7b054')
+    for x in [120,648]:
+        d.polygon([(x,862),(x+18,912),(x,962),(x-18,912)],'#ffd781')
+    crest(d,384,596,255)
+    d.line([(95,1000),(384,1286),(673,1000)],'#d39950',9)
     return im
 
 def glass():
@@ -79,7 +84,7 @@ def view(data):
 def mat(pic,em=0):
     k=len(doc['materials'])
     buf=io.BytesIO();alpha=pic.mode=='RGBA'
-    pic.save(buf,format='PNG' if alpha else 'JPEG',quality=91)
+    pic.save(buf,format='PNG' if alpha else 'JPEG',quality=96 if pic.width==768 else 91)
     doc['images'].append(dict(bufferView=view(buf.getvalue()),mimeType='image/png' if alpha else 'image/jpeg'))
     doc['textures'].append(dict(source=k))
     doc['materials'].append(dict(name='court'+str(k),doubleSided=True,emissiveTexture=dict(index=k),emissiveFactor=[em]*3,pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=.84,baseColorTexture=dict(index=k))))
@@ -98,14 +103,21 @@ def mesh(name,material,quads):
         n=np.cross(b-a,c-a);n=n/np.linalg.norm(n)
         for i in [0,1,2,0,2,3]:
             xyz.append(points[i]);uv.append(coords[i]);norm.append(n)
+    # Share matching vertices across the two triangles of a quad.
+    lookup={}
+    indices=[]
+    for p,n,t in zip(xyz,norm,uv):
+        key=(tuple(p),tuple(n),tuple(t))
+        indices.append(lookup.setdefault(key,len(lookup)))
+    xyz,norm,uv=zip(*lookup)
+    doc['accessors'].append(dict(bufferView=view(np.array(indices,dtype='<u2').tobytes()),componentType=5123,count=len(indices),type='SCALAR'))
     doc['scenes'][0]['nodes'].append(len(doc['nodes']))
     doc['nodes'].append(dict(name=name,mesh=len(doc['meshes'])))
-    doc['meshes'].append(dict(primitives=[dict(attributes=dict(POSITION=acc(xyz),NORMAL=acc(norm),TEXCOORD_0=acc(uv)),material=material)]))
+    doc['meshes'].append(dict(primitives=[dict(indices=len(doc['accessors'])-1,attributes=dict(POSITION=acc(xyz),NORMAL=acc(norm),TEXCOORD_0=acc(uv)),material=material)]))
 
 rect=[(0,1),(1,1),(1,0),(0,0)]
 mesh('sunstone',mat(pavement(),.23),[([(-18,0,13),(18,0,13),(18,0,-13),(-18,0,-13)],rect)])
 mesh('azure',mat(glass(),1.35),[([(-1.1,0,0),(1.1,0,0),(1.1,5,0),(-1.1,5,0)],rect)])
-mesh('pennant',mat(textile(),.32),[([(x,abs(x)*.9,0),(x+1.5,abs(x+1.5)*.9,0),(x+1.5,6,0),(x,6,0)],[(q,1-abs(q-.5)*.45),(q+.5,1-abs(q)*.45),(q+.5,0),(q,0)]) for x,q in [(-1.5,0),(0,.5)]])
 stone=mat(marble(),.21)
 u,v,c=paint(512,256,[172,96,29])
 c+=((np.sin(u*19)*.5+.5)*62+np.exp(-((v-.32)/.18)**2)*115)[...,None]*[1,1,.8]
@@ -115,16 +127,39 @@ def lathe(name,m,profile):
     mesh(name,m,[([p(i,r,y),p(i+1,r,y),p(i+1,R,Y),p(i,R,Y)],[(i/32,1-y/profile[-1][1]),((i+1)/32,1-y/profile[-1][1]),((i+1)/32,1-Y/profile[-1][1]),(i/32,1-Y/profile[-1][1])]) for (r,y),(R,Y) in zip(profile,profile[1:]) for i in range(32)])
 lathe('ivory',stone,[(1.316,0),(1.316,19)])
 lathe('arcade',stone,[(.509,0),(.509,3.72)])
-def royal():
-    pic=marble();d=ImageDraw.Draw(pic)
-    for x in [128,384]:
-        for r,col in [(83,'#bf7926'),(74,'#ffdf85'),(70,'#233360')]:
-            d.polygon([(x-r,285),(x,285-r*2),(x+r,285),(x+r,545),(x,545+2*r),(x-r,545)],col)
-        crest(d,x,372,45)
-    # Compensate for the cylinder's UV aspect.
-    pic=pic.resize((512,1376)).crop((0,135,512,1159))
-    return pic
-lathe('crown',mat(royal(),.45),[(1.117,0),(1.117,4.72)])
+# A textile sleeve over a projecting brass rail, with two wall brackets.
+def pennant():
+    def corner(i,j):
+        u=i/20
+        t=j/6
+        v=t*(1-abs(u-.5)*.45)
+        z=.14*t+.11*sin(7*pi*u+.7*t)*(.62+.6*t)+.07*sin(t*pi)
+        return (3*u-1.5+.13*t*t,6*(1-v),z),(u,v)
+    quads=[]
+    for i in range(20):
+        for j in range(6):
+            quads.append(list(zip(*(corner(i+x,j+y) for x,y in [(0,1),(1,1),(1,0),(0,0)]))))
+    mesh('velvet',mat(textile(),.23),quads)
+    rail=[]
+    def spindle(profile,origin,axis):
+        def p(t,r,a):
+            h,v=r*cos(a*pi/4),r*sin(a*pi/4)
+            xyz=(t,h,v) if axis=='x' else (h,v,t)
+            return tuple(a+b for a,b in zip(origin,xyz))
+        for (t,r),(s,R) in zip(profile,profile[1:]):
+            for i in range(8):
+                rail.append(([p(t,r,i),p(t,r,i+1),p(s,R,i+1),p(s,R,i)],rect))
+    right=[(1.57,.073),(1.59,.141),(1.69,.141),(1.73,.075),(1.87,.15),(2.07,.005)]
+    spindle([(-a,b) for a,b in right[::-1]]+right,(0,6,0),'x')
+    for x in [-.37,.37]:
+        spindle([(-.80,.10),(-.63,.10),(-.59,.063),(0,.063)],(x,6,0),'z')
+    mesh('finials',gold,rail)
+    children=doc['scenes'][0]['nodes'][-2:]
+    doc['scenes'][0]['nodes'][-2:]=[len(doc['nodes'])]
+    doc['nodes'].append(dict(name='pennant',children=children))
+
+pennant()
+lathe('crown',stone,[(1.117,0),(1.117,4.72)])
 lathe('band',gold,[(.92,0),(1,.04),(1,.09),(.96,.125),(.94,.18),(.94,.22)])
 # Soft shafts high above the playable lane. Fade before the camera can intersect.
 v,u=np.mgrid[:512,:256].astype('f')

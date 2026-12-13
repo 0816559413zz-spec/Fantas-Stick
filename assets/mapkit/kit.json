@@ -609,13 +609,13 @@
   {"id":"elfgate/ridge_b","name":"Rock Ridge 12x6x10 B (boundary) · Elf Gate","cat":"rock","src":"mapkit/elfgate.glb","node":"eg_ridge_b","col":1,"brk":0,"ns":1,"v":1796305438420,"cb":[[0,-2.3,12,7.4,11.8,0.22]]},
   {"id":"elfgate/stream_bank","name":"Stream Banks 22x4.4 (stones, reeds) · Elf Gate","cat":"plant","src":"mapkit/elfgate.glb","node":"eg_stream_bank","col":0,"brk":0,"ns":1,"v":1796305438420},
   {"id":"elfgate/signpost","name":"Leaf Signpost · Elf Gate","cat":"prop","src":"mapkit/elfgate.glb","node":"eg_signpost","col":0,"brk":0,"ns":0,"v":1796305438420},
-  {"id":"suncourt/ivory","name":"Sun Court ivory","cat":"prop","src":"mapkit/suncourt.glb","node":"ivory","col":0,"brk":0,"ns":1,"v":2},
-  {"id":"suncourt/arcade","name":"Sun Court arcade","cat":"prop","src":"mapkit/suncourt.glb","node":"arcade","col":0,"brk":0,"ns":1,"v":2},
-  {"id":"suncourt/crown","name":"Sun Court crown","cat":"prop","src":"mapkit/suncourt.glb","node":"crown","col":0,"brk":0,"ns":1,"v":2},
-  {"id":"suncourt/band","name":"Sun Court band","cat":"prop","src":"mapkit/suncourt.glb","node":"band","col":0,"brk":0,"ns":1,"v":2},
-  {"id":"suncourt/pennant","name":"Sun Court pennant","cat":"prop","src":"mapkit/suncourt.glb","node":"pennant","col":0,"brk":0,"ns":1,"v":2},
-  {"id":"suncourt/azure","name":"Sun Court azure","cat":"prop","src":"mapkit/suncourt.glb","node":"azure","col":0,"brk":0,"ns":1,"v":2},
-  {"id":"suncourt/sunstone","name":"Sun Court sunstone","cat":"prop","src":"mapkit/suncourt.glb","node":"sunstone","col":0,"brk":0,"ns":1,"v":2},
-  {"id":"suncourt/sunshaft","name":"Sun Court sunshaft","cat":"prop","src":"mapkit/suncourt.glb","node":"sunshaft","col":0,"brk":0,"ns":1,"v":2}
+  {"id":"suncourt/ivory","name":"Sun Court ivory","cat":"prop","src":"mapkit/suncourt.glb","node":"ivory","col":0,"brk":0,"ns":1,"v":3},
+  {"id":"suncourt/arcade","name":"Sun Court arcade","cat":"prop","src":"mapkit/suncourt.glb","node":"arcade","col":0,"brk":0,"ns":1,"v":3},
+  {"id":"suncourt/crown","name":"Sun Court crown","cat":"prop","src":"mapkit/suncourt.glb","node":"crown","col":0,"brk":0,"ns":1,"v":3},
+  {"id":"suncourt/band","name":"Sun Court band","cat":"prop","src":"mapkit/suncourt.glb","node":"band","col":0,"brk":0,"ns":1,"v":3},
+  {"id":"suncourt/pennant","name":"Sun Court pennant","cat":"prop","src":"mapkit/suncourt.glb","node":"pennant","col":0,"brk":0,"ns":1,"v":3},
+  {"id":"suncourt/azure","name":"Sun Court azure","cat":"prop","src":"mapkit/suncourt.glb","node":"azure","col":0,"brk":0,"ns":1,"v":3},
+  {"id":"suncourt/sunstone","name":"Sun Court sunstone","cat":"prop","src":"mapkit/suncourt.glb","node":"sunstone","col":0,"brk":0,"ns":1,"v":3},
+  {"id":"suncourt/sunshaft","name":"Sun Court sunshaft","cat":"prop","src":"mapkit/suncourt.glb","node":"sunshaft","col":0,"brk":0,"ns":1,"v":3}
  ]
 }

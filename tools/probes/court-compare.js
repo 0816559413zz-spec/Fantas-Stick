@@ -19,16 +19,18 @@ HL.freeze();for(let i=0;i<240&&G.ph!=='play';i++)WD.hostStep(1/60);
 if(G.map!==map||G.ph!=='play')throw Error(JSON.stringify({map:G.map,phase:G.ph,errors:HL.errs}));
 const p=HL.me();Object.assign(p,{x:912,y:900,z:0,ang:0});HL.aim(0,.014);HL.step(45);
 
-const images={}
-function save(name,w=1440){images[map+'-'+name]=HL.snap(w).toDataURL('image/jpeg',.96)}
+const images={},stats={};WD.gl.info.autoReset=false
+function save(name,w=1440){WD.gl.info.reset();images[map+'-'+name]=HL.snap(w).toDataURL('image/jpeg',.96);stats[name]=[WD.gl.info.render.calls,WD.gl.info.render.triangles]}
 save('gate')
 Object.assign(p,{x:1000,y:900,z:0,ang:0});HL.aim(0,-.055);HL.step(55)
 save('point')
 Object.assign(p,{x:1030,y:940,z:0,ang:-.28});HL.aim(-.28,.28);HL.step(55)
 save('arch')
-WD.camHook=cam=>{cam.position.set(-13,3.3,0);cam.lookAt(0,4.25,0)}
+WD.camHook=cam=>{cam.position.set(-2.6,9,2.8);cam.lookAt(-7,9,7)}
+HL.step(2);save('cloth')
+WD.camHook=cam=>{cam.position.set(-13,4.4,0);cam.lookAt(0,4.25,0)}
 HL.step(2);save('thumb',768)
-return {images,info:HL.info(),errors:HL.errs.slice(0,3)}
+return {images,stats,info:HL.info(),errors:HL.errs.slice(0,3)}
 }
 if(G.map!==map||G.ph!=='play')throw Error(JSON.stringify({map:G.map,phase:G.ph,errors:HL.errs}));
 const p=HL.me(),gl=WD.gl,ctx=gl.getContext(),ext=ctx.getExtension('WEBGL_debug_renderer_info')
@@ -43,4 +45,4 @@ const ts=[],counts=[],step=()=>new Promise(ok=>requestAnimationFrame(()=>ok(perf
 let t0=await step(),t=t0,start=G.time
 while(t-t0<15000){const next=await step();ts.push(next-t);t=next;counts.push(WD.plist().filter(p=>p.alive&&Math.hypot(p.x-1200,p.y-900)<340).length)}
 ts.sort((a,b)=>a-b)
-return {images:{[map+"-match"]:HL.snap(1280).toDataURL("image/jpeg",.94)},map,teams,sec:[start,G.time],gpu:ext&&ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL),res:[ctx.drawingBufferWidth,ctx.drawingBufferHeight],frames:ts.length,fps:ts.length*1000/(t-t0),p95:ts[Math.floor(ts.length*.95)],near:counts.reduce((a,b)=>a+b,0)/counts.length,err:HL.errs.slice(0,2)};
+return {map,teams,sec:[start,G.time],gpu:ext&&ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL),res:[ctx.drawingBufferWidth,ctx.drawingBufferHeight],frames:ts.length,fps:ts.length*1000/(t-t0),p95:ts[Math.floor(ts.length*.95)],near:counts.reduce((a,b)=>a+b,0)/counts.length,err:HL.errs.slice(0,2)};
