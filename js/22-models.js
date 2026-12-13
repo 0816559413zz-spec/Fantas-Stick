@@ -2,6 +2,7 @@
 // assets/manifest.json = {"v":1,"models":{"prop_crate":{"file":"props/crate.glb","v":1}}} (ไม่มีไฟล์/ไม่มีชื่อ = ใช้โมเดลจากโค้ดตามเดิม)
 // loadModel(name) → Promise<{scene,animations,skinned}|null> โหลดครั้งเดียวใช้ซ้ำ • modelOr(name,fallback) → Group โชว์ของสำรองก่อน แล้วสลับเป็นไฟล์เมื่อโหลดเสร็จ
 // GLTFLoader/Draco/Meshopt ถูก import ตอนมีโมเดลให้โหลดจริงเท่านั้น (เปิดหน้าเว็บไม่หนักขึ้น)
+const COURT_STUDENT=new URLSearchParams(location.search).get('student')==='c';
 const MODELS={man:null,manP:null,loaderP:null,lib:null,cache:new Map(),ready:new Map(),fail:new Set()};
 function modelManifest(){
   if(!MODELS.manP)MODELS.manP=fetch('assets/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)
@@ -16,7 +17,7 @@ function gltfLoader(){
 function loadModel(name){
   if(MODELS.cache.has(name))return MODELS.cache.get(name);
   const pr=modelManifest().then(m=>{
-    const e=m.models[name];if(!e)return null;
+    const e=COURT_STUDENT&&name==='char_student'?{file:'chars/court-student.glb',v:1}:m.models[name];if(!e)return null;
     return gltfLoader().then(L=>L.loadAsync('assets/'+e.file+'?v='+(e.v||m.v||0))).then(gltf=>{
       const sc=gltf.scene;let skinned=false;
       // ของจากไฟล์ใช้ร่วมกันทุกชิ้น → ทำเครื่องหมาย keep (disposeTree จะไม่ทิ้ง) • เปิดเงาให้ทุก mesh
@@ -88,7 +89,7 @@ function animTick(o,st,dt,lod){
 // สีตามหน้าตาผู้เล่น: วัสดุใน Blender ชื่อ tint_<ช่อง> จะถูกใส่สีให้ (โคลนวัสดุเฉพาะตัวนั้น)
 function lookTint(look){
   const H=HOUSES[look.h]||HOUSES[0];
-  return {house:H.c,house2:H.c2,hair:HAIRC[look.hr],skin:SKINC[look.sk],cloak:CLOAKC[look.cl],eyes:EYEC[look.ey],wand:WOODC[look.wd],core:WCOREC[look.wc]};
+  return {house:H.c,house2:H.c2,hair:HAIRC[look.hr],skin:SKINC[COURT_STUDENT?5:look.sk],cloak:CLOAKC[look.cl],eyes:EYEC[look.ey],wand:WOODC[look.wd],core:WCOREC[look.wc]};
 }
 function tintModel(root,tint){
   const done=new Map();
@@ -219,7 +220,7 @@ function gdParts(){if(GDX.skirt)return GDX;const K=o=>{o.userData.keep=true;retu
   GDX.blush=K(new THREE.CircleGeometry(0.03,16));GDX.blushM=K(new THREE.MeshBasicMaterial({name:'gd_blush',color:'#ff7a8a',transparent:true,opacity:0.35,depthWrite:false}));
   return GDX;}
 function lookGender(inst,look){
-  if(!look||look.gd!==1)return;const P=gdParts(),hips=inst.getObjectByName('hips'),head=inst.getObjectByName('head');
+  if(COURT_STUDENT||!look||look.gd!==1)return;const P=gdParts(),hips=inst.getObjectByName('hips'),head=inst.getObjectByName('head');
   const mk=(par,geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=false;m.name='gd_part';par.add(m);return m;};
   if(hips){const m=mk(hips,P.skirt,P.skirtM,0,-0.08,0);m.castShadow=true;}
   if(head)for(const s of [-1,1]){const ex=s*0.087,ey=0.165,ez=0.236;

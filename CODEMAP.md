@@ -391,12 +391,12 @@ FRV:2 _cryG:3 _spkG:3 _plateG:3 _hexG:3 _iceFxM:4 _frostM:4 iceFxM:5 frostM:6 IC
 §133 คลื่นดาบน้ำแข็ง (ผู้ใช้ 2026-11-11): เส้นเสี้ยวบางคม ขอบหน้าขาว หางเป…
 _fsl:135 FSL:135 frostSlashGeo:136 frostSlashGet:141 frostSlashPut:151 updateZV:152 WM3:228
 
-## js/22-models.js (367) — โมเดลจากไฟล์ (.glb จาก Blender) — ข้อตกลงฝั่งคนปั้นอยู่ใน guides/ASSE…
-MODELS:5 modelManifest:6 gltfLoader:11 loadModel:16 modelInst:31 modelOr:32 prefetchModels:44
-§46 Animation จากไฟล์ (Blender Actions) + โมเดลตัวละคร/ศัตรูจากไฟล์
-ANIM_ALT:49 makeAnimator:50 animResolve:55 animPlay:56 _animN:66 animLod:67 animTick:68 lookTint:89 tintModel:93 shareSkinSkeletons:108 batchStudentSkin:116 _palPx:135 palPixels:136 _s2l:139 mergeStudent:140 _matTw:175 matTwin:176 useFileModel:180 rigStage:206 fileVariants:208 GDX:211 gdParts:212 lookGender:221 fileBroom:230 _rq:234 _rq2:234 _rq3:234 rigBind:235 rigStd:246 rigSync:247 FILE_MODELS:260
-§262 VFX จากไฟล์ (รายละเอียดฝั่งคนทำอยู่ใน guides/ASSETS.md)
-VFXL:268 FLIPL:268 FLIPS:268 prefetchFx:269 playVfx:270 vfxSeq:316 flipTex:321 playFlip:329 fileFx:344 zoneFx:351 clearVfx:352 updateVfx:353
+## js/22-models.js (368) — โมเดลจากไฟล์ (.glb จาก Blender) — ข้อตกลงฝั่งคนปั้นอยู่ใน guides/ASSE…
+COURT_STUDENT:5 MODELS:6 modelManifest:7 gltfLoader:12 loadModel:17 modelInst:32 modelOr:33 prefetchModels:45
+§47 Animation จากไฟล์ (Blender Actions) + โมเดลตัวละคร/ศัตรูจากไฟล์
+ANIM_ALT:50 makeAnimator:51 animResolve:56 animPlay:57 _animN:67 animLod:68 animTick:69 lookTint:90 tintModel:94 shareSkinSkeletons:109 batchStudentSkin:117 _palPx:136 palPixels:137 _s2l:140 mergeStudent:141 _matTw:176 matTwin:177 useFileModel:181 rigStage:207 fileVariants:209 GDX:212 gdParts:213 lookGender:222 fileBroom:231 _rq:235 _rq2:235 _rq3:235 rigBind:236 rigStd:247 rigSync:248 FILE_MODELS:261
+§263 VFX จากไฟล์ (รายละเอียดฝั่งคนทำอยู่ใน guides/ASSETS.md)
+VFXL:269 FLIPL:269 FLIPS:269 prefetchFx:270 playVfx:271 vfxSeq:317 flipTex:322 playFlip:330 fileFx:345 zoneFx:352 clearVfx:353 updateVfx:354
 
 ## js/23-props-bld-view.js (317) — prop ฝั่งแสดงผล
 PROP_BATCH_TYPES:2 PROPV:3 propFallback:5 farCull:34 PROP_BATCH_SRC:35 _propMatrix:35 propBatchSource:36 propBatchMesh:51 propBatchWrite:58 propBatchAdd:62 propBatchRemove:74 syncProps:79

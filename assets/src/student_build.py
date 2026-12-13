@@ -10,12 +10,16 @@ import bpy
 from _kit import *
 
 reset()
+court = '--court' in sys.argv
 PI = math.pi
 
 # ---------- วัสดุ ----------
 PAL = ['#222228', '#0b0b0d', '#3b3b44', '#f2f0ec',     # 0 กางเกง 1 รองเท้า 2 เสื้อกันหนาว 3 เสื้อเชิ้ต/ตาขาว
        '#0a0806', '#e8c060', '#8a4a40', '#5a3a1c',     # 4 รูม่านตา 5 ทอง 6 ปาก 7 ไม้กวาด
        '#b08a50', '#2a2a30', '#c9a26a', '#ffffff']     # 8 ฟาง 9 พื้นรองเท้า 10 ฟางอ่อน
+if court:
+    PAL = ['#292838','#392931','#232338','#ddddea','#160f16','#daa758','#602f2b','#604229',
+           '#444469','#1c1620','#9c775e','#a09ab1','#1c2547','#323d68','#676793','#473139']
 pal = mat('student_pal', img=palette('student_pal', PAL + ['#ffffff'] * (16 - len(PAL))), rough=0.8)
 T = {k: mat('tint_' + k, rough=r, double=d) for k, r, d in
      (('skin', 0.7, False), ('hair', 0.55, True), ('cloak', 0.92, True), ('house', 0.8, True), ('house2', 0.8, False),
@@ -145,6 +149,9 @@ for (x, ln), bn in (((0.12, 0.5), 'scarf_1'), ((-0.11, 0.42), 'scarf_2')):
     body.box((0.125, 0.03, 0.04), trs3((x, 1.57 - ln + 0.012, 0.255), rot=(0, ry, 0)), pal, 5, bn)   # ชายครุย
 
 coll = bpy.context.scene.collection
+if court:
+    from court_student import tailor
+    body = tailor(pal, T, BN, zb, lathe)
 ob = body.build('char_student')
 rig = make_rig('student_rig', BONES)
 skin(ob, rig)
@@ -229,8 +236,9 @@ def hair_style(hs):
     return f
 
 
-rigid('hair_base', hair_base, 'head', [H])
-for hs in range(11):
+if not court:
+    rigid('hair_base', hair_base, 'head', [H])
+for hs in range(0 if court else 11):
     rigid('hair_%d' % hs, hair_style(hs), 'head', [H, T['house2']])
 
 
@@ -248,7 +256,7 @@ def tie(ti):
     return f
 
 
-for ti in range(3):
+for ti in range(0 if court else 3):
     rigid('tie_%d' % ti, tie(ti), 'chest', [T['house'], T['house2']])
 
 
@@ -332,6 +340,9 @@ def run(p, ph):
     add(p, 'hips', 'z', 9 * S_(ph)); add(p, 'spine', 'z', -11 * S_(ph))
     add(p, 'upper_arm_L', 'x', 48 * S_(ph) - 5); add(p, 'upper_arm_L', 'y', -10); add(p, 'forearm_L', 'x', -55)
     add(p, 'upper_arm_R', 'x', -28 * S_(ph) - 25); add(p, 'upper_arm_R', 'y', 8)
+    if court:
+        add(p, 'cloak_B', 'y', -16 + 5 * S_(ph - .65))
+        add(p, 'cloak_B', 'x', -24 - 3 * C_(2 * ph))
     add(p, 'cloak_B', 'x', 30 + 6 * C_(2 * ph)); add(p, 'cloak_L', 'x', 18 + 5 * S_(ph)); add(p, 'cloak_R', 'x', 18 - 5 * S_(ph))
     add(p, 'cloak_L', 'z', 6); add(p, 'cloak_R', 'z', -6)
     add(p, 'scarf_1', 'z', 12 * S_(2 * ph)); add(p, 'scarf_2', 'z', 10 * S_(2 * ph + 1)); add(p, 'scarf_1', 'x', -10); add(p, 'scarf_2', 'x', -8)
@@ -397,36 +408,39 @@ A.end(act, 16)
 A.rest()
 
 info = {'tris': tris(ob), 'parts': {o.name: tris(o) for o in parts if o.type == 'MESH'}, 'anims': A.made}
-size = export(parts, 'assets/chars/student.glb', anim=True)
+if court:
+    print('Court student', info, export(parts, 'assets/chars/court-student.glb', anim=True))
+else:
+    size = export(parts, 'assets/chars/student.glb', anim=True)
 
-# ---------- ไม้กวาด char_broom (origin = จุดนั่ง, หน้า = −Y, ตรงกับกลุ่ม broom ในโค้ด) ----------
-bm = MB([pal])   # ไม้ + ฟาง อยู่ใน palette เดียว
-rows = []                                  # ด้ามโค้งนิดๆ
-for i in range(13):
-    t = i / 12
-    zf = 1.42 - 2.5 * t                     # three z (หน้า +)
-    yc = 0.03 * math.sin(t * PI) - 0.02 * t
-    r = 0.036 + 0.016 * t
-    rows.append([V((r * math.sin(math.tau * j / 8), yc + r * math.cos(math.tau * j / 8), zf)) for j in range(9)])
-bm.grid((rows, True), trs3(), pal, 7)
-bm.grid(g_sphere(0.045, 8, 6), trs3((0, 0.0, 1.43)), pal, 7)
-for z in (-0.92, -1.02):
-    bm.grid(g_torus(0.075, 0.022, 6, 12), trs3((0, -0.02, z)), pal, 5)
-# ฟาง: กรวยบานด้านหลัง + ปลายแฉก
-rows = []
-for i in range(7):
-    t = i / 6
-    zf = -0.95 - 0.95 * t
-    r = 0.07 + 0.22 * math.sin(min(1, t * 1.2) * PI / 2) + 0.03 * t
-    rows.append([V(((r + (0.05 * t if j % 2 else -0.02 * t)) * math.sin(math.tau * j / 16), -0.02 + (r + (0.05 * t if j % 2 else -0.02 * t)) * math.cos(math.tau * j / 16) * 0.85, zf - (0.12 * t if j % 2 else 0))) for j in range(17)])
-rows.append([V((0, -0.02, -1.95)) for _ in range(17)])
-bm.grid((rows, True), trs3(), pal, 8, smooth=False)
-for k in range(10):                         # ฟางเส้นยื่นออกมา
-    a = k / 10 * math.tau
-    bm.grid(g_cyl(0.012, 0.004, 0.5, 4), trs3((math.sin(a) * 0.2, -0.02 + math.cos(a) * 0.17, -1.72), rot=(PI / 2 + 0.1 * math.cos(a), 0, 0)), pal, 10 if k % 2 else 8)
-bo = bm.build('char_broom')
-binfo = tris(bo)
-bsize = export([bo], 'assets/chars/broom.glb')
-bo.location.x = 2
-save_blend('assets/src/student.blend')
-print('RESULT', info, 'glb', size, 'broom', binfo, bsize)
+    # ---------- ไม้กวาด char_broom (origin = จุดนั่ง, หน้า = −Y, ตรงกับกลุ่ม broom ในโค้ด) ----------
+    bm = MB([pal])   # ไม้ + ฟาง อยู่ใน palette เดียว
+    rows = []                                  # ด้ามโค้งนิดๆ
+    for i in range(13):
+        t = i / 12
+        zf = 1.42 - 2.5 * t                     # three z (หน้า +)
+        yc = 0.03 * math.sin(t * PI) - 0.02 * t
+        r = 0.036 + 0.016 * t
+        rows.append([V((r * math.sin(math.tau * j / 8), yc + r * math.cos(math.tau * j / 8), zf)) for j in range(9)])
+    bm.grid((rows, True), trs3(), pal, 7)
+    bm.grid(g_sphere(0.045, 8, 6), trs3((0, 0.0, 1.43)), pal, 7)
+    for z in (-0.92, -1.02):
+        bm.grid(g_torus(0.075, 0.022, 6, 12), trs3((0, -0.02, z)), pal, 5)
+    # ฟาง: กรวยบานด้านหลัง + ปลายแฉก
+    rows = []
+    for i in range(7):
+        t = i / 6
+        zf = -0.95 - 0.95 * t
+        r = 0.07 + 0.22 * math.sin(min(1, t * 1.2) * PI / 2) + 0.03 * t
+        rows.append([V(((r + (0.05 * t if j % 2 else -0.02 * t)) * math.sin(math.tau * j / 16), -0.02 + (r + (0.05 * t if j % 2 else -0.02 * t)) * math.cos(math.tau * j / 16) * 0.85, zf - (0.12 * t if j % 2 else 0))) for j in range(17)])
+    rows.append([V((0, -0.02, -1.95)) for _ in range(17)])
+    bm.grid((rows, True), trs3(), pal, 8, smooth=False)
+    for k in range(10):                         # ฟางเส้นยื่นออกมา
+        a = k / 10 * math.tau
+        bm.grid(g_cyl(0.012, 0.004, 0.5, 4), trs3((math.sin(a) * 0.2, -0.02 + math.cos(a) * 0.17, -1.72), rot=(PI / 2 + 0.1 * math.cos(a), 0, 0)), pal, 10 if k % 2 else 8)
+    bo = bm.build('char_broom')
+    binfo = tris(bo)
+    bsize = export([bo], 'assets/chars/broom.glb')
+    bo.location.x = 2
+    save_blend('assets/src/student.blend')
+    print('RESULT', info, 'glb', size, 'broom', binfo, bsize)

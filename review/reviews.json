@@ -1,5 +1,5 @@
 {
- "next": 279,
+ "next": 280,
  "items": [
   {
    "id": 247,
@@ -5671,6 +5671,20 @@
    "links": [],
    "feedback": "",
    "reply": "วิธีดู: branch p0-core → เล่น Team PvP กับบอท Storm/Earth, Capture แล้วทำให้เสมอ • รายงานตัวเลขทั้งหมดใน notes/GAME-DIRECTOR-REVIEW-2026-12-13.md ภาคผนวก B/C"
+  },
+  {
+   "id": 279,
+   "title": "Sun Court • โมเดลนักเรียน C",
+   "text": "ลองวิ่งเข้าจุดกลาง ดูผ้าคลุมไหล่ซ้ายและสัดส่วนตัวจากด้านหลัง",
+   "kind": "Model",
+   "who": "codex",
+   "status": "wait",
+   "created": "2026-12-13T19:47:00",
+   "updated": "2026-12-13T19:47:00",
+   "imgs": [],
+   "links": [],
+   "feedback": "",
+   "reply": "เปิด index.html?nosw&playmap=sun-court&student=c บนสาขา codex/crown-sun"
   }
  ]
 }
