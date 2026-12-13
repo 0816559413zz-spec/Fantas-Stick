@@ -641,12 +641,12 @@ function nkTreesView(dt){const now=performance.now()/1000;
 //  body turned away, weight on the back leg, front leg steps, hang → flat SIDEARM whip round the front ('i' key = launch), overshoot,
 //  brake, hold, settle. Lean kept small (no falling lean).
 Object.assign(CANIM,{nk_tl_throw:{d:1.2,st:0,nc:1,tr:[.29,.5],tm:[.22,.34],tmA:.035,k:[   // SIDEARM sweep (user 2026-12-14: over-the-top swing going down looked odd -> swing from the side)
-  [.15,.25,-1.35,-.6,-.1,-1.5,.6,.12,-.14,'o'],           // cock: arm out to the right side at shoulder height, slightly back, turned away, sink
-  [.3,.35,-1.42,-.62,-.12,-1.6,.66,.13,-.18,'s'],         // hang (coiled, tremble)
-  [.35,-1.55,-.1,.55,.06,-.3,.5,-.05,-.2,'i'],            // flat whip round to the front = tree launch (.42 s after the wind event)
-  [.42,-1.42,.95,.62,.08,.2,.5,-.1,-.24,'o'],             // overshoot across to the left, deep lunge
-  [.54,-1.5,.72,.55,.07,0,.48,-.08,-.2,'s'],              // brake back
-  [.72,-1.48,.7,.53,.06,0,.48,-.08,-.19,'s'],             // hold
+  [.15,.1,-2.05,-.6,-.1,-1.5,.6,.12,-.14,'o'],            // cock: arm out to the right side, HIGH above the shoulder (user 2026-12-14: higher), slightly back, turned away, sink
+  [.3,.2,-2.12,-.62,-.12,-1.6,.66,.13,-.18,'s'],          // hang (coiled, tremble)
+  [.35,-2.15,-.15,.55,.06,-.3,.5,-.05,-.2,'i'],           // high sidearm whip round to the front (hand above the head line) = tree launch (.42 s after the wind event)
+  [.42,-1.95,.95,.62,.08,.2,.5,-.1,-.24,'o'],             // overshoot across to the left (still high), deep lunge
+  [.54,-2.0,.72,.55,.07,0,.48,-.08,-.2,'s'],              // brake back
+  [.72,-1.95,.7,.53,.06,0,.48,-.08,-.19,'s'],             // hold
   [1,-.5,-.2,.08,.02,-.3,.32,0,-.02,'s']],                // settle
   j:[[.15,.45,.3,1.2,-.2,.3,.13,-.18],[.3,.55,.35,1.1,-.28,.36,.14,-.18],[.42,.8,.35,.55,-.6,.38,.18,-.13],[.72,.7,.32,.6,-.52,.32,.15,-.12],[1,.15,.15,.6,-.1,.1,.12,-.12]]}});
 function nkTreePose(o,p,dt){const ph=p.nk[4];if(ph!==1||(o.caN==='nk_tl_throw'))return;const now=performance.now()/1000,c=o.nkTLc||now;
