@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-14 — (Waiting for review, branch nature-round) Timber Lance: the Nature mage now casts with both arms out in front instead of raising one arm up to the tree.
 - 2026-12-14 — (Waiting for review, branch nature-round) Timber Lance's camera pulls much further out and up so you can see the target and the whole tree.
 - 2026-12-13 — (Waiting for review, branch nature-round) Nature: Timber Lance now throws a round watercolor-painted tree, the camera pulls out and up for it, the other Nature camera moves were toned back to only Verdant Draw's over-the-shoulder aim, and the bow no longer shakes while Thornrush charges.
 - 2026-12-13 — (Waiting for review, branch nature-round) Nature: Timber Lance's tree grows from root to crown properly with fewer leaves that sit on the branches; the camera swings, tilts and kicks with every Nature skill and shot; the floating bow recoils on each shot, sways with your turns and twirls when a full shot is ready.

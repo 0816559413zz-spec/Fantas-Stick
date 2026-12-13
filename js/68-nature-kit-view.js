@@ -635,19 +635,24 @@ function nkTreesView(dt){const now=performance.now()/1000;
     // life: roots wiggle, crown sparkles
     T.roots.forEach(R=>{R.g.rotation.set(.04*Math.sin(now*3+R.ph),0,.04*Math.cos(now*2.6+R.ph));});
     T.glows.forEach(G=>{G.s.material.opacity=.35+.35*Math.sin(now*4+G.ph);});}}
-// caster pose while conjuring (arm raised to the tree, can walk) / wind-up (twist back) / launch (thrust forward, overshoot, settle)
+// caster pose (user 2026-12-14: hold out FRONT, not the arm raised to the tree): conjure = both arms reach out front toward the aim,
+//  palms commanding (can walk) / wind-up: right arm pulls back to the shoulder (elbow bends), left arm stays pointed at the target,
+//  shoulders coil, crouch, braced legs / launch: right arm drives out to join the left (fast in), twist through, overshoot, settle.
+//  No forward lean of the whole body (force = twist + crouch + braced legs).
 function nkTreePose(o,p,dt){const now=performance.now()/1000,ph=p.nk[4];
-  const c=o.nkTLc||now,wd=o.nkTLw,rl=o.nkTLr;let aR=[-2.55,-.45],aL=[-.35,.18],tw=0,lean=0,crouch=0,legs=0,w=1;
-  if(ph===1){const k=nkOut((now-c)/.35);aR=[lerp(-.4,-2.4,k)+.05*Math.sin(now*7),-.85*k];aL=[-.35,.18];tw=-.12*k;}
-  if(ph>=2&&wd&&(!rl||rl<wd)){const k=(now-wd)/NK.tlWind,e=nkSm(k);aR=[lerp(-2.4,-2.9,e),lerp(-.85,-.45,e)];aL=[lerp(-.35,-1.35,e),lerp(.18,.55,e)];tw=lerp(-.12,.62,e);lean=lerp(0,-.16,e);crouch=-.1*e;legs=e;}
-  if(rl&&rl>=(wd||0)){const t=now-rl;   // release: accelerating thrust, overshoot, hold, settle
-    if(t<.09){const e=(t/.09)**2;aR=[lerp(-3.05,-1.25,e),lerp(-.05,.18,e)];aL=[lerp(-1.35,.5,e),lerp(.55,.4,e)];tw=lerp(.62,-.55,e);lean=lerp(-.16,.32,e);crouch=-.1-.06*e;legs=1;}
-    else if(t<.2){const e=nkSm((t-.09)/.11);aR=[lerp(-1.25,-1.4,e),.18];aL=[.5,.4];tw=lerp(-.55,-.4,e);lean=lerp(.32,.24,e);crouch=-.16;legs=1;}
-    else{const e=nkSm((t-.2)/.35);aR=[lerp(-1.4,-.4,e),lerp(.18,-.1,e)];aL=[lerp(.5,0,e),lerp(.4,.15,e)];tw=lerp(-.4,0,e);lean=lerp(.24,0,e);crouch=lerp(-.16,0,e);legs=1-e;w=1-e;if(t>.6)return;}}
+  const c=o.nkTLc||now,wd=o.nkTLw,rl=o.nkTLr;let aR=[-1.45,.22],aL=[-1.5,-.2],tw=-.06,crouch=-.03,legs=.3,foldR=0,w=1;
+  if(ph===1){const k=nkOut(clamp((now-c)/.35,0,1)),b=.035*Math.sin(now*2.6);aR=[lerp(-.4,-1.45,k)+b,lerp(-.1,.22,k)];aL=[lerp(-.35,-1.5,k)-b,lerp(.18,-.2,k)];tw=-.06*k;crouch=-.03*k;legs=.3*k;}
+  if(ph>=2&&wd&&(!rl||rl<wd)){const e=nkSm(clamp((now-wd)/NK.tlWind,0,1)),sh=e>.75?(Math.random()-.5)*.03:0;   // draw back + coil, tremble at the end
+    aR=[lerp(-1.45,-1.15,e)+sh,lerp(.22,-.35,e)];aL=[lerp(-1.5,-1.55,e),lerp(-.2,-.05,e)];tw=lerp(-.06,.55,e);crouch=lerp(-.03,-.15,e);legs=lerp(.3,1,e);foldR=lerp(0,1,e);}
+  if(rl&&rl>=(wd||0)){const t=now-rl;   // drive through, overshoot, hold, settle
+    if(t<.08){const e=(t/.08)**2;aR=[lerp(-1.15,-1.6,e),lerp(-.35,.32,e)];aL=[lerp(-1.55,-1.45,e),lerp(-.05,-.3,e)];tw=lerp(.55,-.45,e);crouch=-.15-.04*e;legs=1;foldR=lerp(1,0,e);}
+    else if(t<.22){const e=nkSm((t-.08)/.14);aR=[lerp(-1.6,-1.5,e),.32];aL=[-1.45,-.3];tw=lerp(-.45,-.32,e);crouch=-.19+.03*e;legs=1;}
+    else{const e=nkSm((t-.22)/.4);aR=[lerp(-1.5,-.4,e),lerp(.32,-.1,e)];aL=[lerp(-1.45,-.35,e),lerp(-.3,.18,e)];tw=lerp(-.32,0,e);crouch=lerp(-.16,0,e);legs=1-e;w=1-e;if(t>.66)return;}}
   o.armR.rotation.x=lerp(o.armR.rotation.x,aR[0],w);o.armR.rotation.z=lerp(o.armR.rotation.z,aR[1],w);
   o.armL.rotation.x=lerp(o.armL.rotation.x,aL[0],w);o.armL.rotation.z=lerp(o.armL.rotation.z,aL[1],w);
-  o.b.rotation.y+=tw*w;o.b.rotation.x+=lean*w;o.b.position.y+=crouch*w;
-  if(legs>0&&o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,-.55,legs*w);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,.35,legs*w);}
+  o.natFaR=Math.max(o.natFaR||0,foldR*w);   // right elbow bends as it draws back
+  o.b.rotation.y+=tw*w;o.b.position.y+=crouch*w;
+  if(legs>0&&o.legs){o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,-.55,legs*w);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,.4,legs*w);}
   o.b.updateWorldMatrix(true,true);}
 // =====================================================================
 //  Skill cast looks
