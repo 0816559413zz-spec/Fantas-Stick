@@ -128,7 +128,7 @@ function hostMapNext(lobby){
   if(PLAYMAP&&MAPS[PLAYMAP]&&(G.mode!=='siege'||sgOk(PLAYMAP)))return PLAYMAP;   // ทดลองเล่นจาก Map Builder (ห้องฝึกก็ใช้แผนที่นี้)
   if(G.mode==='siege'&&sgOk(G.mapPick)&&G.mapPick!==MD.map)return G.mapPick;   // siege on a picked Map Builder siege map
   if(MD.map&&(G.mode==='siege'||!(G.mode!=='train'&&MAPS[G.mapPick]&&MAPS[G.mapPick].allModes)))return G.mode==='siege'&&(sgOk(MD.mapF)||lobby&&MD.mapF&&!FMAPS.fail.has(MD.mapF))?MD.mapF:MD.map;   // siege: Map Builder castle (fcs-file, MAP-STANDARD round 6) when loaded, else code fcs • บุกปราสาท = แผนที่ของโหมดเสมอ   // โหมดที่มีแผนที่ประจำ: เลือกแผนที่ allModes (เมือง) แทนได้
-  if(G.mode==='cap'){if(CAPPTS[G.mapPick]&&MAPS[G.mapPick])return G.mapPick;let ks=Object.keys(CAPPTS).filter(k=>MAPS[k]&&k!==G.lastMap);if(!ks.length)ks=Object.keys(CAPPTS).filter(k=>MAPS[k]);if(ks.length)return ks[Math.floor(Math.random()*ks.length)];}   // capture: only maps with a point
+  if(G.mode==='cap'){if(CAPPTS[G.mapPick]&&MAPS[G.mapPick])return G.mapPick;let ks=Object.keys(CAPPTS).filter(k=>!CAPPTS[k].manual&&MAPS[k]&&k!==G.lastMap);if(!ks.length)ks=Object.keys(CAPPTS).filter(k=>!CAPPTS[k].manual&&MAPS[k]);if(ks.length)return ks[Math.floor(Math.random()*ks.length)];}   // capture: only maps with a point
   if(G.mapPick&&MAPS[G.mapPick]&&!MAP_OFF.has(G.mapPick))return G.mapPick;
   const R=G.rndMap;if(R&&R.mode===G.mode&&R.last===G.lastMap&&MAPS[R.id]&&mapOkFor(R.id,G.mode))return R.id;   // random pick made once in the lobby, kept until it starts
   let ks=RANDOM_MAPS.filter(k=>k!==G.lastMap&&MAPS[k]&&mapOkFor(k,G.mode));if(!ks.length)ks=[MAPS[MAP_ONLY]?MAP_ONLY:'castle'];

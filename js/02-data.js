@@ -159,7 +159,7 @@ const MAPS={
 // แผนที่ที่ปิดไว้ชั่วคราว (ไฟล์ยังอยู่ครบ ไม่สุ่ม/เลือกไม่ได้) — ใส่ id ลงชุดนี้ • greathall เคยปิด 2026-10-27 (ข้ามโต๊ะไม่ได้) แก้แล้ว
 const MAP_OFF=new Set([]);
 // only map in play (user 2026-12-07: remove every map except the latest Hall Arena) — others stay on disk, hidden from picker/random
-const MAP_ONLY='hall-arena',MAP_PLAY=new Set([MAP_ONLY,'frostfang','sunken-ring','twin-bridges','hex-keep','lantern-canal','crystal-quarry','crown-hall','clock-spire']);   // 2026-12-09: + snow pass; 2026-12-10: + 4 two-floor TDM maps (notes/TDM-MAP-RESEARCH.md)
+const MAP_ONLY='hall-arena',MAP_PLAY=new Set([MAP_ONLY,'frostfang','sunken-ring','twin-bridges','hex-keep','lantern-canal','crystal-quarry','crown-hall','sun-court','clock-spire']);   // 2026-12-09: + snow pass; 2026-12-10: + 4 two-floor TDM maps (notes/TDM-MAP-RESEARCH.md)
 MAP_OFF.has=function(k){return !MAP_PLAY.has(k)||Set.prototype.has.call(this,k);};
 // test / demo maps (user 2026-11-26): kept loadable (Map Builder ▶ Play = ?playmap=<id>) but never in the map picker or the random pool.
 // Rule by id (MAP-STANDARD): *-demo, demo-*, tmp-*, test-*, tonelab • MAP_OFF gets them in regFileMap
@@ -213,7 +213,7 @@ function loadAllMapData(){return modelManifest().then(m=>Promise.all(Object.keys
 function mapReady(id){if(MAPS[id]||FMAPS.fail.has(id))return true;loadMapData(id);return false;}
 function modeMap(M){return M&&M.mapF&&MAPS[M.mapF]?M.mapF:M&&M.map;}   // a mode's fixed map: Map Builder version (mapF, e.g. siege fcs-file) once loaded, else the code map
 // Capture mode points (js/81-capture), map px • r = radius • lo/hi = height band (p.z, m) that counts • fy = ring base height (m)
-const CAPPTS={'crystal-quarry':{x:1400,y:1000,r:180,lo:-1,hi:9,fy:0.6},'crown-hall':{x:1200,y:900,r:160,lo:-1,hi:8,fy:0.6},'clock-spire':{x:1100,y:800,r:160,lo:3.5,hi:12,fy:4.4,up:[[740,800,944,800],[1460,800,1256,800]]}};   // up = stairs onto a raised point [bottom x,y, top x,y] (bots);
+const CAPPTS={'crystal-quarry':{x:1400,y:1000,r:180,lo:-1,hi:9,fy:0.6},'crown-hall':{x:1200,y:900,r:160,lo:-1,hi:8,fy:0.6},'sun-court':{x:1200,y:900,r:160,lo:-1,hi:8,fy:0.6,manual:true},'clock-spire':{x:1100,y:800,r:160,lo:3.5,hi:12,fy:4.4,up:[[740,800,944,800],[1460,800,1256,800]]}};   // up = stairs onto a raised point [bottom x,y, top x,y] (bots);
 function mapOkFor(id,mode){if(mode==='cap')return !!CAPPTS[id]&&(!MAP_OFF.has(id)||id===PLAYMAP);if(MAP_OFF.has(id)&&id!==PLAYMAP)return false;if(MAPS[id]&&MAPS[id].only&&MAPS[id].only!==mode)return false;/* only = แผนที่เฉพาะโหมด (ปราสาท First Castle Strike) */const f=MAPS[id]&&MAPS[id].fm;return !f||!f.modes||f.modes.includes(mode);}
 // ---------- ของประกอบฉากที่พังได้ / ใช้ได้ (prop) ----------
 // ตำแหน่งสุ่มแบบ seed จากชื่อแผนที่ → ทุกเครื่องคำนวณได้ตรงกันเอง ส่งในเน็ตแค่สถานะ (snapshot PB: 1 ตัวต่อชิ้น 0=ปกติ 1=พัง 2=ใช้แล้ว)

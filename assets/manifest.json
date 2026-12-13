@@ -604,6 +604,11 @@
    "file": "maps/clock-spire.glb",
    "data": "maps/clock-spire.json",
    "v": 5
+  },
+  "sun-court": {
+   "file": "maps/sun-court.glb",
+   "data": "maps/sun-court.json",
+   "v": 2
   }
  },
  "ptex": {}
