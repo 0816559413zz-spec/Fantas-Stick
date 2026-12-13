@@ -92,7 +92,7 @@ function botPickTarget(p){
     return best;
   }
   if(G.mode==='siege'&&G.sg)return sgBotTarget(p);   // บุกปราสาท: สนใจเฉพาะศัตรูที่เกี่ยวกับภารกิจ (js/15-siege)
-  for(const q of plist()){if(q===p||!q.alive||q.downed||q.team===p.team||q.gh)continue;if(nkVeiled(q)&&(q.x-p.x)**2+(q.y-p.y)**2>90*90)continue;/* Leafveil: bots only see it up close */if(!botInZone(zk,q.x,q.y,120))continue;
+  for(const q of plist()){if(q===p||!q.alive||q.downed||q.team===p.team||q.gh||q.awayT>0)continue;   /* awayT: disconnected, can't be hurt */if(nkVeiled(q)&&(q.x-p.x)**2+(q.y-p.y)**2>90*90)continue;/* Leafveil: bots only see it up close */if(!botInZone(zk,q.x,q.y,120))continue;
     let d=(q.x-p.x)**2+(q.y-p.y)**2;if(LN)d+=TDML_V.k*(tdmLat(LN,q.x,q.y)-A.lane*LN.w)**2;if(q.id===A.owner)d*=0.6;if(q===A.tg)d*=0.8;if(d<bd){bd=d;best=q;}}
   for(const o of G.nature||[])if(o.isM&&o.team!==p.team&&natureLive(o)&&G.time>=o.ready&&botInZone(zk,o.x,o.y,60)){
     const d=dist2(p,o)*1.35;if(d<bd){bd=d;best=o;}
@@ -106,7 +106,8 @@ function botPickTarget(p){
 //  ใช้กับบอทห้องฝึกที่มี p.ai เท่านั้น • botPlay ทำงานหลัง botBrain: ทิ้งการกดสกิลของ botBrain แล้วตัดสินใจเองตามสายนี้
 //  ตัวเลขระยะเป็น px (20 px = 1 ม.) — เป็นแค่ "ใช้ตอนไหน" ตามไกด์ ไม่ใช่ค่าบาลานซ์
 // =====================================================================
-const BOT_PB={0:1,1:1,2:1,6:1,8:1};   // ไฟ น้ำแข็ง สายฟ้า ดิน น้ำ • ลม/ธรรมชาติใช้ botClassPlan ร่วมกับบอทสมดุล
+const BOT_PB={0:1,1:1,8:1};   // P0 2026-12-13: Storm (2) + Earth (6) left — their botPlay blocks below were for the retired kits (stacks/Stand) and threw away every press of the current kit; they now use botBrain + botWant (js/15-botplay)
+//   // ไฟ น้ำแข็ง สายฟ้า ดิน น้ำ • ลม/ธรรมชาติใช้ botClassPlan ร่วมกับบอทสมดุล
 function botPlay(p,dt,tg,c0){
   const A=p.ai,inp=p.inp,t=G.time,pi=p.pathIdx;
   for(const k of SLOTK.concat(['x']))inp.c[k]=c0[k]|0;   // ทิ้งการกดของ botBrain
@@ -393,6 +394,12 @@ function lobbyBotSet(id,o){const p=G&&G.ph==='lobby'&&G.players[id];if(!p||!p.ai
   broadcastLobby();}
 function lobbyShuffle(){if(!G||G.ph!=='lobby'||!MODES[G.mode]?.team)return;const ps=plist().sort(()=>Math.random()-0.5);ps.forEach((p,i)=>{p.lteam=i%2;p.sq=undefined;});broadcastLobby();}
 // ตอนเริ่มแมตช์ (hostStart หลังวางจุดเกิด): ทีมตามโหมด + จุดกลับ = จุดเกิด + ล้างความจำเป้า/ทาง
-function lobbyBotsStart(){for(const p of lobbyBots()){p.ai.team=p.team;p.ai.home={x:p.x,y:p.y};p.ai.tg=null;p.nav=null;p.inp=emptyInput();}}
+// match start: waiting-room bots get a fresh brain. G.time restarts at 0, so every old timer (skT, thinkT, capture wait spot...) would
+//  otherwise point minutes into the new match and the bot would not cast skills (P0 2026-12-13). Keeps who it is (level, persona, owner).
+function botAiFresh(p){const o=p.ai||{},L=clamp(o.lv|0,0,2);
+  p.ai={lv:L,zone:o.zone,home:{x:p.x,y:p.y},owner:o.owner,team:p.team,thinkT:rnd(0,BOT_LV[L].react),skT:G.time+rnd(0,BOT_LV[L].gap+0.8),errX:0,errY:0,tg:null,dodT:0,ps:o.ps||botPersona(),lastSk:-9,blk:null};
+  for(const k of ['lb','side','aimOv','still','show','nocd'])if(o[k]!==undefined)p.ai[k]=o[k];
+  p.nav=null;p.bw=null;p.inp=emptyInput();}
+function lobbyBotsStart(){for(const p of lobbyBots())botAiFresh(p);}
 // ดีบัก (คอนโซล): WD.bot(path, lv, n, side) = เสกบอทจากชื่อเรา (side 'A'/'B' = บอทสังเวียน) • WD.bot() = ลบบอททั้งหมด
 function botDebug(path,lv,n,side){const me=G&&G.players[NET.myId];if(!me)return;if(path===undefined)return removeBots();trBotCmd(me,side?{c:'bot',p:path,lv,n,side}:{c:'bot',p:path,lv,n});return bots().map(q=>q.name);}

@@ -44,7 +44,8 @@ function botBrain(p,dt,tg0){
   });
   if(fireNova||(p.ultId!=='colossus'&&p.ult>=100&&d<(p.ultId==='mirrorlegion'?550:340)))press('x');
   // บอทสายฟ้า: เข้าประชิด ยิงลำค้าง (ปล่อยแว้บเพื่อฟาดสามเหลี่ยม) Dash ทะลุ เปิดโล่ตอนเลือดน้อย
-  if(p.pathIdx===2&&!p.wt){const w=d>(p.god>0?150:240)?1:0;inp.mx=Math.cos(ang)*w+Math.cos(ang+Math.PI/2)*st*0.5;inp.my=Math.sin(ang)*w+Math.sin(ang+Math.PI/2)*st*0.5;
+  // old stack Storm only (orb kit uses the generic range walk + BOT_RANGE[2])
+  if(p.pathIdx===2&&!p.wt&&!SORB_ON){const w=d>(p.god>0?150:240)?1:0;inp.mx=Math.cos(ang)*w+Math.cos(ang+Math.PI/2)*st*0.5;inp.my=Math.sin(ang)*w+Math.sin(ang+Math.PI/2)*st*0.5;
     inp.fire=d<(p.god>0?190:320)?(p.emp?(Math.floor(G.time*8)%2):1):0;
     if(!p.ai&&(p.dch||0)>=1&&d<260&&Math.random()<dt*0.8)press('sp');inp.sh=p.hp<p.maxHp*0.5&&!p.stS&&!(p.stCd>0)&&Math.random()<0.05;}
   // บอทสายไฟ: กดค้างลูกไฟเป็นระยะ / ยิงตอนเป็นร่างยักษ์

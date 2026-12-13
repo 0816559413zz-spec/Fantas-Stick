@@ -6,9 +6,9 @@
 //  Host: capInit / capTick / capNextRound (modeLogic case 'cap', js/14) • snapshot field cp (js/15-modes) •
 //  view: capSync (ring + beacon, called from js/36) + #capHud (DOM under the top bar) • bots: capBotThink (js/15-botnav).
 // =====================================================================
-const CAPR={unlock:20,capT:7,maxRate:2,per:1,decay:7,rounds:2,respawn:6,roundMax:420,rend:4};   // ⚠ starting values
+const CAPR={unlock:20,capT:7,maxRate:2,per:1,decay:7,rounds:2,respawn:6,roundMax:420,sdMax:60,rend:4};   // sdMax: sudden-death seconds after an equal-% time limit   // ⚠ starting values
 function capPt(id){return CAPPTS[id||G.map||MAPID]||null;}
-function capIn(p,k){return !!k&&p.alive&&!p.downed&&!p.gh&&Math.hypot(p.x-k.x,p.y-k.y)<k.r&&(p.z||0)>=k.lo&&(p.z||0)<=k.hi;}
+function capIn(p,k){return !!k&&p.alive&&!p.downed&&!p.gh&&!(p.awayT>0)&&Math.hypot(p.x-k.x,p.y-k.y)<k.r&&(p.z||0)>=k.lo&&(p.z||0)<=k.hi;}
 function capInit(){G.cp={o:-1,p:0,pt:-1,lk:CAPR.unlock,s:[0,0],n:[0,0],ot:0,st:0,rw:[0,0],rd:1,rt:0,w:-1};}
 function capTick(dt){
   const c=G.cp,k=capPt();if(!c||!k)return;
@@ -28,17 +28,22 @@ function capTick(dt){
     const foe=n[1-c.o]>0;c.s[c.o]=Math.min(foe?99:100,c.s[c.o]+CAPR.per*dt);c.ot=foe&&c.s[c.o]>=99?1:0;
     if(c.s[c.o]>=100){capRoundEnd(c.o);return;}
   }else c.ot=0;
-  if(c.rt>=CAPR.roundMax&&c.s[0]!==c.s[1]&&c.st!==2)capRoundEnd(c.s[0]>c.s[1]?0:1);   // safety: very long round = higher % wins
+  if(c.rt>=CAPR.roundMax&&c.st!==2){   // time limit: higher % wins • equal % = sudden death: first team alone on the point wins, after CAPR.sdMax s a draw (P0 2026-12-13, was: equal % never ended)
+    if(c.s[0]!==c.s[1]){capRoundEnd(c.s[0]>c.s[1]?0:1);return;}
+    if(!c.sd){c.sd=1;banner('เวลาหมด — sudden death: ทีมแรกที่ยืนบนจุดคนเดียวชนะ',3);}
+    if(only>=0){capRoundEnd(only);return;}
+    if(c.rt>=CAPR.roundMax+CAPR.sdMax){capRoundEnd(-1);return;}
+  }
 }
-function capRoundEnd(w){
-  const c=G.cp;c.rw[w]++;c.w=w;c.ot=0;
-  banner(`${TEAMN[w]} ชนะรอบที่ ${c.rd}`,3);emit({k:'capRound',x:0,y:0,t:w});
+function capRoundEnd(w){   // w = -1: draw round (sudden death ran out) — nobody gets the round
+  const c=G.cp;if(w>=0)c.rw[w]++;c.w=w;c.ot=0;c.sd=0;
+  banner(w>=0?`${TEAMN[w]} ชนะรอบที่ ${c.rd}`:`รอบที่ ${c.rd} เสมอ`,3);emit({k:'capRound',x:0,y:0,t:w});
   G.ph='rend';G.rendT=CAPR.rend;
 }
 function capNextRound(){
   const c=G.cp;
   if(c.rw.some(r=>r>=CAPR.rounds)){G.teamScore=c.rw.slice();endMatch();return;}
-  c.rd++;G.round=c.rd;Object.assign(c,{o:-1,p:0,pt:-1,lk:CAPR.unlock,s:[0,0],n:[0,0],ot:0,st:0,rt:0,w:-1});
+  c.rd++;G.round=c.rd;Object.assign(c,{o:-1,p:0,pt:-1,lk:CAPR.unlock,s:[0,0],n:[0,0],ot:0,st:0,rt:0,w:-1,sd:0});for(const q of plist())if(q.ai){q.ai.cpw=null;q.ai.cps=null;q.ai.cpUp=null;}
   clearField();
   for(const p of plist()){if(!p.alive){p.alive=true;p.respawn=0;}p.downed=0;p.hp=p.maxHp;}
   placeAll();G.ph='count';G.cdT=3;banner(`รอบที่ ${c.rd}`,2);
@@ -65,7 +70,8 @@ function capBotThink(p,dt){
   botWalk(p,dt,goal,direct);
 }
 function capWait(p,k){   // point locked: wait just outside it, on my side
-  const A=p.ai;if(!A.cpw){const sp=teamPts(p.team)[0]||{x:p.x,y:p.y},a=Math.atan2(sp.y-k.y,sp.x-k.x)+rnd(-0.6,0.6);A.cpw={x:k.x+Math.cos(a)*(k.r+60),y:k.y+Math.sin(a)*(k.r+60)};}
+  const A=p.ai;if(!A.cpw||A.cpwK!==k){const tp=teamPts(p.team),sp=tp&&tp[0]?{x:tp[0][0],y:tp[0][1]}:{x:p.x,y:p.y},a=Math.atan2(sp.y-k.y,sp.x-k.x)+rnd(-0.6,0.6);A.cpwK=k;   // teamPts gives [x,y] (was read as .x/.y = NaN, P0 2026-12-13)
+    A.cpw={x:k.x+Math.cos(a)*(k.r+60),y:k.y+Math.sin(a)*(k.r+60)};}
   return A.cpw;
 }
 function botPotSpot(p,max){   // nearest health pack that is up (js/54 G.potSpots)
@@ -98,7 +104,7 @@ function capBuildView(k){
   const lineM=new THREE.MeshBasicMaterial({color:hdr('#e9dcb4',1.4),transparent:true,opacity:0.5,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
   const ring=new THREE.Mesh(new THREE.TorusGeometry(R,0.035,6,128),lineM);ring.rotation.x=Math.PI/2;ring.position.y=1.9;g.add(ring);CPV.ring=ring;
   const arcM=new THREE.MeshBasicMaterial({color:hdr('#ffffff',2),transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
-  const arc=new THREE.Mesh(new THREE.RingGeometry(R-0.02,R+0.16,128,1,0,0.001),arcM);arc.rotation.x=-Math.PI/2;arc.position.y=1.92;g.add(arc);CPV.arc=arc;
+  const arc=new THREE.Mesh(new THREE.RingGeometry(R-0.02,R+0.16,128,1,Math.PI/2,Math.PI*2),arcM);arc.rotation.x=-Math.PI/2;arc.position.y=1.92;g.add(arc);CPV.arc=arc;CPV.pr=-1;
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.18,26,10,1,true),gradMat());beam.material.uniforms.a.value=0.65;beam.position.y=13;g.add(beam);CPV.beam=beam;
   const dia=new THREE.Mesh(new THREE.OctahedronGeometry(0.42,0),new THREE.MeshBasicMaterial({color:hdr('#f2e6c0',1.6),wireframe:true}));dia.position.y=6.5;g.add(dia);CPV.dia=dia;
   scene.add(g);CPV.g=g;CPV.map=MAPID;
@@ -112,7 +118,7 @@ function capSync(v,me,now,dt){
   const t=now/1000;CPV.cur.material.uniforms.c.value.set(col);CPV.cur.material.uniforms.t.value=t;CPV.cur.material.uniforms.a.value=c.lk>0?0.15:c.st?0.5+0.15*Math.sin(now/120):0.32;
   CPV.beam.material.uniforms.c.value.set(col);CPV.beam.material.uniforms.t.value=t;
   CPV.ring.material.color.copy(hdr(col,1.4));CPV.dia.material.color.copy(hdr(col,1.6));CPV.dia.rotation.y+=dt*(c.st?2.4:0.6);CPV.dia.position.y=6.5+Math.sin(t*1.4)*0.25;
-  const pr=c.p||0;if(Math.abs(pr-(CPV.pr||0))>0.004){CPV.pr=pr;const R=k.r/20;CPV.arc.geometry.dispose();CPV.arc.geometry=new THREE.RingGeometry(R-0.02,R+0.16,128,1,Math.PI/2,Math.max(0.001,pr*Math.PI*2));}
+  const pr=c.p||0;if(Math.abs(pr-(CPV.pr||0))>0.004){CPV.pr=pr;const R=k.r/20;CPV.arc.geometry.setDrawRange(0,Math.max(1,Math.round(pr*128))*6);}   // one full ring, drawRange = progress (was a new RingGeometry per 0.4%, P0 2026-12-13)
   CPV.arc.material.color.copy(hdr(tc(c.pt),2));CPV.arc.visible=pr>0.001;
   if(c.o!==CPV.o){if(CPV.o!==-2&&c.o>=0){sfx('parry');capFlash(c.o===my);}CPV.o=c.o;}
   capHud(c,my,me&&capIn({x:me.x,y:me.y,z:me.z,alive:me.al!==0,downed:me.dn},k));
@@ -124,13 +130,15 @@ function capHud(c,my,inZ){
   if(!c){if(CPH.el)CPH.el.hidden=true;return;}
   if(!CPH.el){const e=document.createElement('div');e.id='capHud';e.innerHTML=`<div class="cS a"><b></b><i><u></u></i></div><div class="cP"><svg viewBox="0 0 60 60"><polygon class="bg" points="30,4 53,17 53,43 30,56 7,43 7,17"/><polygon class="pg" points="30,4 53,17 53,43 30,56 7,43 7,17"/></svg><span></span></div><div class="cS b"><b></b><i><u></u></i></div><div class="cT"></div><div class="cR"></div>`;document.body.appendChild(e);CPH.el=e;CPH.q={a:e.querySelector('.a b'),au:e.querySelector('.a u'),b:e.querySelector('.b b'),bu:e.querySelector('.b u'),pg:e.querySelector('.pg'),bg:e.querySelector('.bg'),ic:e.querySelector('.cP span'),t:e.querySelector('.cT'),r:e.querySelector('.cR')};}
   const Q=CPH.q,e=CPH.el;e.hidden=!!(VIEW.cur&&VIEW.cur.ph==='over');
+  const key=[my,Math.round(c.s[0]*10),Math.round(c.s[1]*10),c.o,c.pt,c.st,Math.round((c.p||0)*300),Math.ceil(c.lk),c.ot,c.sd|0,inZ?1:0,c.rw[0],c.rw[1],c.rd,e.hidden?1:0].join();
+  if(key===CPH.k)return;CPH.k=key;   // write the DOM only when something shown changed (was every frame incl. innerHTML, P0 2026-12-13)
   const sa=Math.floor(c.s[my]),sb=Math.floor(c.s[1-my]);
   Q.a.textContent=sa+'%';Q.b.textContent=sb+'%';Q.au.style.width=c.s[my]+'%';Q.bu.style.width=c.s[1-my]+'%';
   const own=c.o<0?'n':c.o===my?'a':'b',cap=c.pt<0?'':c.pt===my?'a':'b';
   e.dataset.o=own;e.dataset.c=cap;e.dataset.st=c.lk>0?'lk':c.st===2?'ct':c.st===1?'cp':'';
   Q.pg.style.strokeDashoffset=String(158*(1-(c.p||0)));
   Q.ic.textContent=c.lk>0?Math.ceil(c.lk):'';
-  Q.t.textContent=c.lk>0?'จุดยึดจะเปิดใน '+Math.ceil(c.lk)+' วิ':c.ot?'ต่อเวลา':c.st===2?'กำลังแย่งจุด':c.st===1?(c.pt===my?'ทีมเรากำลังยึด':'ศัตรูกำลังยึด'):c.o<0?'ไปยึดจุด':c.o===my?(inZ?'ป้องกันจุด':'ทีมเรายึดจุดอยู่'):'ยึดจุดคืน';
+  Q.t.textContent=c.sd&&c.st!==2?'sudden death — ยืนบนจุดคนเดียวชนะ':c.lk>0?'จุดยึดจะเปิดใน '+Math.ceil(c.lk)+' วิ':c.ot?'ต่อเวลา':c.st===2?'กำลังแย่งจุด':c.st===1?(c.pt===my?'ทีมเรากำลังยึด':'ศัตรูกำลังยึด'):c.o<0?'ไปยึดจุด':c.o===my?(inZ?'ป้องกันจุด':'ทีมเรายึดจุดอยู่'):'ยึดจุดคืน';
   Q.r.innerHTML=[0,1,2].map(i=>`<i class="${i<c.rw[my]?'a':i>=3-c.rw[1-my]?'b':''}"></i>`).join('')+`<em>ROUND ${c.rd}</em>`;
 }
-Object.assign(WD,{capPt,capIn,CAPR});
+Object.assign(WD,{capPt,capIn,CAPR,capTick,capWait,lobbyBotAdd,botAiFresh,endMatch,hostMapNext,spawnPts,frostGuardSync,frostGuardGain,progAward});   // tests (PROG getter already in js/41) (tools/probes/p0-core.js)

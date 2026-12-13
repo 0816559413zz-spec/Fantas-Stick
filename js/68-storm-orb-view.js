@@ -414,7 +414,7 @@ function soStrike(x,y,g,R,mine){const F=natFx(),Rw=R*S3,G=soW(x,y,g+.05);
   ring(x,y,'#5ce9ff',R,.35,g+.12);SHAPES_Q.push({k:'decal',x,y,col:'#000000',s1:R/34,life:4,op:.5});
   soDebris(G,Rw,8,5);F.sparks(G,34,Rw*1.4,'#e9feff','#2bd6ff',{life:.9,size:1.4,g:.8});
   FX.flashLight(x,y,g+2,'#7fe8ff',7,Rw*3.6,.4);
-  soBig(x,y,mine,3.5);if(soNear(x,y,700))screenRadial(x,y,g+1,.3,.3);if(mine)hitStop(.03);}
+  soBig(x,y,mine,3.5);if(mine||nearMe(x,y,(R||120)+30))screenRadial(x,y,g+1,.3,.3);if(mine)hitStop(.03);}
 
 // ---------------- Relay Shot (no dome): very bright branches shocking out all round the orb ----------------
 function soRelayFx(x,y,h,g,R,mine){const F=natFx(),Rw=R*S3,P=soW(x,y,h);
@@ -424,7 +424,7 @@ function soRelayFx(x,y,h,g,R,mine){const F=natFx(),Rw=R*S3,P=soW(x,y,h);
   for(let i=0;i<6;i++){const an=rnd(0,6.283),rr=R*rnd(.3,.9),E=soW(x+Math.cos(an)*rr,y+Math.sin(an)*rr,g+.05);soBranch(P,E,10,Rw*.12,.34,.13,1,true);}
   soFlash(P,Rw*.45,'#9fdcff',.45,.7);soFlash(P,Rw*.18,'#ffffff',.18,1);
   FX.flashLight(x,y,h,'#bfe8ff',6,Rw*3.8,.8);F.sparks(P,40,Rw*1.3,'#ffffff','#7fd8ff',{life:.9,size:1.5,g:.4});
-  if(soNear(x,y,700)){screenFlash('#cfefff',.12,.12);screenRadial(x,y,h,.45,.35);}soBig(x,y,mine,4.5);if(mine)hitStop(.05);}
+  if(mine||nearMe(x,y,(R||120)+30)){screenFlash('#cfefff',.12,.12);screenRadial(x,y,h,.45,.35);}soBig(x,y,mine,4.5);if(mine)hitStop(.05);}
 
 // ---------------- Lightning Shield: 2 spinning deep-blue panels with crisp lightning + crawling arcs; orb zone dome ----------------
 const SO_SH_FS=`uniform float uT,uA,uRx,uRy,uDome,uHit,uSeed;uniform vec3 uC;varying vec2 vUv;
@@ -529,7 +529,7 @@ function stormOrbEfx(ev){if(!SO_EV.has(ev.z))return false;
     case 'sothw':soAct(o,'thw',ev.T||.14);skAnim({id:ev.id,s:'so_ba_throw'});break;
     case 'solnw':skAnim({id:ev.id,s:'so_ba_line'});soParkPulse(o);break;
     case 'soshw':soAct(o,'shw',ev.T||.35);if(near)snd('whoosh',{x,y,vol:.35});break;
-    case 'sotpw':if(o){const P1=soW(x,y,ev.h2??H+2.4);o.soTpP={t0:SO_NOW,T:ev.T||.5};o.caN=null;o.soTpW={P0:o.soV&&o.soV.has?o.soV.pos.clone():soW(x,y,H),P1,t0:SO_NOW,T:ev.T||.5};
+    case 'sotpw':foeWarn(ev.id,x,y,OVLD.v.r,ev.T||.25);if(o){const P1=soW(x,y,ev.h2??H+2.4);o.soTpP={t0:SO_NOW,T:ev.T||.5};o.caN=null;o.soTpW={P0:o.soV&&o.soV.has?o.soV.pos.clone():soW(x,y,H),P1,t0:SO_NOW,T:ev.T||.5};
         for(let i=0;i<16;i++){const d=new THREE.Vector3(rnd(-1,1),rnd(-.5,1),rnd(-1,1)).normalize().multiplyScalar(rnd(2,3.5));later(i*.025,()=>soBoltP(soJag(P1.clone().add(d),P1,6,.4),.07,.06,.12,i%2===0));}}
       FX.flashLight(x,y,H+1,'#3fd6ff',3,8,.5);if(near)snd('zap',{x,y,vol:.55});break;
     case 'sothrow':if(o){o.soFl={A:o.soV&&o.soV.has?o.soV.pos.clone():soW(x,y,H),B:soW(ev.x2,ev.y2,ev.h2),t0:SO_NOW,T:ev.T||.44,k:1};o.soAct=null;
@@ -544,14 +544,14 @@ function stormOrbEfx(ev){if(!SO_EV.has(ev.z))return false;
     case 'soboom':if(o)o.soFl=null;soStrike(x,y,ev.g??Math.max(0,H-1),ev.r||140,mine);if(near){snd('boom',{x,y,vol:.55});snd('zap',{x,y,vol:.7});}break;
     case 'sorecall':if(o){o.soFl=null;if(o.soV)o.soV.ret=1;}soFlash(soW(x,y,H),1.2,'#7fefff',.15,1);soOrbBurstFx(soW(x,y,H),1,4,.08,.07);if(near)snd('whoosh',{x,y,vol:.35});break;
     case 'sohome':if(o&&o.soV){o.soV.gl=.1;o.soV.ret=0;}soFlash(soW(x,y,H),.9,'#bff8ff',.12,1);break;
-    case 'sovwind':if(o){o.soOvW={P:soW(x,y,H),t0:SO_NOW,T:ev.T||.35};}{const P=soW(x,y,H);for(let i=0;i<14;i++){const d=new THREE.Vector3(rnd(-1,1),rnd(-.4,1),rnd(-1,1)).normalize().multiplyScalar(rnd(2,3.5));later(i*.018,()=>soBoltP(soJag(P.clone().add(d),P,6,.35),.06,.05,.12,i%2===0));}}
+    case 'sovwind':foeWarn(ev.id,x,y,OVLD.v.r,ev.T||.35);if(o){o.soOvW={P:soW(x,y,H),t0:SO_NOW,T:ev.T||.35};}{const P=soW(x,y,H);for(let i=0;i<14;i++){const d=new THREE.Vector3(rnd(-1,1),rnd(-.4,1),rnd(-1,1)).normalize().multiplyScalar(rnd(2,3.5));later(i*.018,()=>soBoltP(soJag(P.clone().add(d),P,6,.35),.06,.05,.12,i%2===0));}}
       FX.flashLight(x,y,H,'#3fd6ff',2.5,8,.35);if(near)snd('zap',{x,y,vol:.5});break;
     case 'sovboom':if(o)o.soOvW=null;soDome(x,y,H,ev.r||220,ev.tp);if(near){snd('boom',{x,y,vol:ev.tp?.95:.7});snd('zap',{x,y,vol:.7});}
       if(ev.tp){   // teleport arrival: very hard impact (impact frame, flash, radial blur, big shake, hit-stop) + sky bolts into the centre
-        if(soNear(x,y,800)){impactFrame(.85,x,y,H+1.2,.2);screenFlash('#e4fbff',.28,.12);screenRadial(x,y,H+1,.7,.45);}soBig(x,y,mine,9);if(mine)hitStop(.08);
+        if(impactMe(ev.id,x,y,ev.r||220)){impactFrame(.85,x,y,H+1.2,.2);screenFlash('#e4fbff',.28,.12);screenRadial(x,y,H+1,.7,.45);}soBig(x,y,mine,9);if(mine)hitStop(.08);
         const G=soW(x,y,H+.05);for(let i=0;i<3;i++)later(i*.05,()=>soBranch(G.clone().add(new THREE.Vector3(rnd(-2,2),16,rnd(-2,2))),G,14,1.6,.16,.45,2,true));
         later(.06,()=>ring(x,y,'#bff6ff',(ev.r||220)*1.35,.45,H+.15));}
-      else{soBig(x,y,mine,5);if(mine)hitStop(.04);if(soNear(x,y,700))screenRadial(x,y,H+1,.35,.3);}break;
+      else{soBig(x,y,mine,5);if(mine)hitStop(.04);if(impactMe(ev.id,x,y,ev.r||220))screenRadial(x,y,H+1,.35,.3);}break;
     case 'sotp':{const A=soW(x,y,H+1),B=soW(ev.x2,ev.y2,ev.h2+1);soGlitchAt(A,1);soGlitchAt(B,1);for(let i=0;i<3;i++)soBoltP(soJag(A,B,12,.6+i*.3),.16,i?.06:.18,.3,i===0);
       const s=soSprite(1,'#7fefff',.8);s.position.copy(A).lerp(B,.5);s.scale.set(A.distanceTo(B),.5,1);scene.add(s);F.clip(.2,t=>{s.material.opacity=.8*(1-t/.2);},()=>soDrop(s));
       if(o){o.soTpP=null;o.soTpW=null;o.soTpA=SO_NOW;if(o.soV){o.soV.gl=.2;o.soV.hist.length=0;}}if(near)snd('whoosh',{x,y,vol:.6});break;}

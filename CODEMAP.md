@@ -55,8 +55,8 @@ ROLE_N:262 takePoison:263
 §265 ความสามารถพื้นฐาน (คลิกซ้าย) ของแต่ละสาย: สะสมสถานะตั้งต้นให้เองทุกๆ …
 PBASIC:266
 
-## js/04-frost-mech.js (173) — สายน้ำแข็ง: ประชิด/ไกล (V) • ฟันดาบ/ขวาน • ไถลน้ำแข็ง • พื้นน้ำแข็ง/ภ…
-FROSTV:3 FROST_SWING3_HIT:9 frostContactTime:11 frostShieldPitch:12 frostBoom:17 meleeHit:24 mirrorPos:35 frostGuardGain:39 frostBasic:41 frostCutTick:67 frostSlam3:77 frostSlam:86 frostDash:92 addIce:97 pfIceProj:101 updateIces:105 frostWavePitch:122 frostWaveSolid:125 updateWaves:131 _stN:149 OBS_STEP:149 groundH:150 frostSlashWave:169
+## js/04-frost-mech.js (174) — สายน้ำแข็ง: ประชิด/ไกล (V) • ฟันดาบ/ขวาน • ไถลน้ำแข็ง • พื้นน้ำแข็ง/ภ…
+FROSTV:3 FROST_SWING3_HIT:9 frostContactTime:11 frostShieldPitch:12 frostBoom:17 meleeHit:24 mirrorPos:35 frostGuardGain:39 frostGuardSync:41 frostBasic:42 frostCutTick:68 frostSlam3:78 frostSlam:87 frostDash:93 addIce:98 pfIceProj:102 updateIces:106 frostWavePitch:123 frostWaveSolid:126 updateWaves:132 _stN:150 OBS_STEP:150 groundH:151 frostSlashWave:170
 
 ## js/05-terrain.js (45) — พื้นสูงต่ำ (แผนที่จากไฟล์ Blender — กติกาฝั่งคนปั้นใน guides/MAP-DESI…
 TERR:5 TSTEP:6 TSLOPE:6 terrT:7 floorAt:12 terrSolid:14 terrMove:21 updateGlaciers:30
@@ -156,19 +156,19 @@ lightSkillsTick:256 LIGHT_FORM_BASE:281 LIGHT_FORM_SCALE:282 LIGHT_FORM_PIVOT:28
 ## js/09-nature-ba.js (184) — 
 NATURE_BA_TEST:2 NATURE_WHIP:3 natureWhipEnabled:4 NAT_SLAM:8 NAT_LINE:8 natureEmpNear:9 natureEmpHit:10 natureWhipHit:19 natAimPitch:43 natureWhipBasic:44 NATURE_READY_YAW:68 NW_RINGS:69 NW_SIDES:69 nwCounterTurn:70 nwAimTurn:70 nwArmAim:70 nwRootAim:71 nwUp:71 nwPhase:72 nwEase:73 nwSwingAngle:74 nwRightRelease:80 natureWhipPose:83 natureWhipVisualMake:122 nwWandTipWorld:144 natureWhipWand:145 natureWhipView:165
 
-## js/09-nature-kit.js (177) — 
+## js/09-nature-kit.js (178) — 
 NK_ON:11 NK:12 NK_R:29 NK_R1:29 nkOn:30 nkHpFix:31 nkTR:33 nkDrawT:34 nkStart:36 nkStage:37 nkShoot:38
 §66 Mark: full draw / Verdant Draw only
 nkMark:67
 §75 basic attack + draw
 nkBasic:76
 §92 per tick (js/11 hasPath NATUREP)
-nkTick:93 nkReset:104 nkMove:105
-§106 skills
-NK_VD:108 NK_TRS:112 NK_LVS:116 nkVeilBreak:119 nkLvPass:123 nkVeiled:128 NK_TLS:130 nkTreePos:134 nkTLTick:135 nkTLGo:140 nkTreesTick:149 nkTreeBoom:161
-§166 basic attack hookup
-§170 snapshot p.nk = [draw 0..100 (+1000 = Thornrush draw), Verdant s×10, …
-nkSnap:171 nkAimPitch:174
+nkTick:93 nkLvCd:104 nkReset:105 nkMove:106
+§107 skills
+NK_VD:109 NK_TRS:113 NK_LVS:117 nkVeilBreak:120 nkLvPass:124 nkVeiled:129 NK_TLS:131 nkTreePos:135 nkTLTick:136 nkTLGo:141 nkTreesTick:150 nkTreeBoom:162
+§167 basic attack hookup
+§171 snapshot p.nk = [draw 0..100 (+1000 = Thornrush draw), Verdant s×10, …
+nkSnap:172 nkAimPitch:175
 
 ## js/09-nature.js (486) — 
 NATUREP:2 NAT:3 natureDist:5 natureItems:6 natureLive:7 naturePlants:8 natureY:9 natureHead:10 natureTreeReady:11 natureEmit:12 natureWallLocal:15 natureWallContains:21 natureWallPush:28 natureBurnWall:36 natureWallDamage:43 natureWallTick:48 natureTrace:57 natureSight:75 natureGround:76 natureAimPoint:82 naturePlace:89 naturePlant:97 natureCastPlant:107 natureLotusToggle:123 natureMovePlants:131 natureAimSpot:142 natureAimStart:143 natureAimDone:144 natureAimTick:148 natureWallBuild:159 natureCastWall:160 NAT_WALLS:167 natureWallUse:168 natureWallCharges:169 naturePoison:176 natureStatus:181 natureSpore:193 natureSendSpore:200 NAT_SHIELD_HIT:210 natureShield:211 natureHookCandidates:225 NAT_DASH:230 natureDashCharge:231 natureHookPick:233 natureDash:249 natureHookMove:265 natureBall:300 natureBallTick:308 natureTree:327 natureTreeReach:332 natureGuardian:337 natureGuard:343 natureDamage:352 natureEnd:358 natureTurret:364 naturePeaSplash:397 NAT_TREE:404 natureTreeTick:405 natureUpdate:414 natureReset:448 natureSnapP:453 natureLotusCooldown:466 natureSnapW:471
@@ -262,14 +262,14 @@ W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 ## js/10-net.js (211) — 
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
-## js/11-host.js (591) — 
-G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 freshStats:11 newPlayer:18 djOk:22 emptyInput:23 frameOk:25 addPlayer:26 initHostLobby:35 lobbyMsg:42 lobbyTeam:44 broadcastLobby:45 INPN:47 hostOnData:48 hostDrop:83 hostRemove:92 validate:108 hostMapNext:124 hostStart:136 PSTAMP:163 matchReset:165 hostToLobby:166 MIDJOIN:173 modeCap:174 midJoin:175 CHATT:191 chatRelay:192 emoHost:200 resetBody:202 fmap:209 spawnPts:210 teamPts:212 spSpread:214 placeAll:215 respawn:227
-§246 ลูปหลักฝั่งโฮสต์
-hostTick:247 angDiff:264 cH:266 vR:267 updatePlayer:269 hitProp:522 damagePropsIn:529 nearUseProp:530 useProp:531
-§537 Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md)
-SQ_NAMES:541 sqSize:542 sqCount:543 sqMembers:544 sqLeader:545 sqPut:546 sqFix:548 sqToast:562 sqCmd:564
-§585 Arcade loadout (Castle Strike, notes/arcade-strike.md)
-arcMode:587 kitFor:588 kitModeFix:591
+## js/11-host.js (597) — ฝั่งโฮสต์: สถานะเกมทั้งหมดคำนวณที่นี่ (server-authoritative)
+G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 SKBUF:11 freshStats:12 newPlayer:19 djOk:23 emptyInput:24 frameOk:26 addPlayer:27 initHostLobby:36 lobbyMsg:43 lobbyTeam:45 broadcastLobby:46 INPN:48 hostOnData:49 hostDrop:84 hostRemove:93 validate:109 hostMapNext:125 hostStart:137 PSTAMP:164 matchReset:166 hostToLobby:167 MIDJOIN:174 modeCap:175 midJoin:176 CHATT:195 chatRelay:196 emoHost:204 resetBody:206 fmap:213 spawnPts:214 teamPts:216 spSpread:218 placeAll:219 respawn:231
+§250 ลูปหลักฝั่งโฮสต์
+hostTick:251 angDiff:268 cH:270 vR:271 updatePlayer:273 hitProp:528 damagePropsIn:535 nearUseProp:536 useProp:537
+§543 Squads (Castle Strike arcade, user 2026-12-04, notes/arcade-strike.md)
+SQ_NAMES:547 sqSize:548 sqCount:549 sqMembers:550 sqLeader:551 sqPut:552 sqFix:554 sqToast:568 sqCmd:570
+§591 Arcade loadout (Castle Strike, notes/arcade-strike.md)
+arcMode:593 kitFor:594 kitModeFix:597
 
 ## js/12-buildings.js (476) — environment damage / rays / collision shared by breakable things
 BLDON:4 bldMoundH:5 damageEnv:7 bldRay:16 aimClip:21 aimLineH:29 aimRay3:30 projEl:57 bldPush:62 updateBldg:68
@@ -306,18 +306,18 @@ hostPick:2 clearField:10 modeLogic:11 endMatch:85 matchOver:112
 ## js/15-arena.js (71) — 
 AR_SIDE:7 AR_TEAM:7 AR_MAX:7 arPads:8 arOn:9 arState:10 arBusy:11 arReady:13 arNames:21 arenaTick:22 arStart:43 arEnd:51 arReset:57 arAddBots:64
 
-## js/15-bot.js (398) — 
-BOT_LV:8 BOT_SKIP:16 botKit:17 botPersona:24 BOT_TEAM:25 BOT_MAX:25 bots:26 humans:27 botInZone:29 spawnBot:36 OWNED_K:50 clearOwned:51 removeBots:52 TDML_V:57 TDML:58 tdmLanes:59 tdmLaneTick:70 tdmLat:77 tdmAlong:77 tdmLaneGoal:79 botPickTarget:86 BOT_PB:109 botPlay:110
-§235 บอทยืนนิ่ง (ห้องฝึก): หุ่นผู้เล่น = ไม่ทำอะไร • บอทโชว์สกิล (ai.show)…
-showName:236 showBot:237 stillBot:238 trShowCmd:253 aiBot:277 trBotCmd:355
-§364 บอทในห้องรอ (ผู้ใช้ 2026-10-31 "สร้างห้องเล่นกับบอทได้")
-BOT_MODES:368 lobbyBots:369 lobbyBotAdd:370 lobbyBotFill:379 lobbyBotCmd:384 lobbyBotAddTeam:389 lobbyBotSet:390 lobbyShuffle:394 lobbyBotsStart:396 botDebug:398
+## js/15-bot.js (405) — 
+BOT_LV:8 BOT_SKIP:16 botKit:17 botPersona:24 BOT_TEAM:25 BOT_MAX:25 bots:26 humans:27 botInZone:29 spawnBot:36 OWNED_K:50 clearOwned:51 removeBots:52 TDML_V:57 TDML:58 tdmLanes:59 tdmLaneTick:70 tdmLat:77 tdmAlong:77 tdmLaneGoal:79 botPickTarget:86 BOT_PB:109 botPlay:111
+§236 บอทยืนนิ่ง (ห้องฝึก): หุ่นผู้เล่น = ไม่ทำอะไร • บอทโชว์สกิล (ai.show)…
+showName:237 showBot:238 stillBot:239 trShowCmd:254 aiBot:278 trBotCmd:356
+§365 บอทในห้องรอ (ผู้ใช้ 2026-10-31 "สร้างห้องเล่นกับบอทได้")
+BOT_MODES:369 lobbyBots:370 lobbyBotAdd:371 lobbyBotFill:380 lobbyBotCmd:385 lobbyBotAddTeam:390 lobbyBotSet:391 lobbyShuffle:395 botAiFresh:399 lobbyBotsStart:403 botDebug:405
 
 ## js/15-botnav.js (178) — 
 NAV_MAPS:14 NAV_EYE:14 NAV:15 navOn:17 navSig:18 navEnsure:27 navBuild:33 navCell:56 navWalk:57 navRay:59 navFree:64 NAV_BRK:71 navBrkPen:72 navPath:80 _navFoe:98 botThink:101 BOT_ARC:108 botArcade:109 botThink0:118 botNav:132
 
-## js/15-botplay.js (321) — 
-BOT_RANGE:7 botMem:10 botWallBehind:12 _bspd:22 botSave:24 botFireCanNova:25 botFireCanSnap:29 botWant:42 botLightSupport:94 botClassPlanFor:118 botClassAim:119 botClassGround:124 botClassTarget:125 botClassLane:131 botClassPlan:134 botWindPlan:150 botNaturePlan:225 botCombo:295
+## js/15-botplay.js (338) — 
+BOT_RANGE:7 botMem:10 botWallBehind:12 _bspd:22 botSave:24 botFireCanNova:25 botFireCanSnap:29 botWant:42 botLightSupport:108 botClassPlanFor:132 botClassAim:133 botClassGround:138 botClassTarget:139 botClassLane:145 botClassPlan:148 botWindPlan:164 botNaturePlan:239 botCombo:309
 
 ## js/15-modes.js (441) — 
 sendPriv:5 TASKF:9 taskPts:10 raceRings:11 modeInit:17 spawnDummy:66 trainTick:71 TR_KEYS:90 trTeams:92 trCmd:106 hostEndTraining:139
@@ -630,25 +630,25 @@ _wpM:108 fileWeapon:109
 §117 Ice circle (Permafrost): ริบบิ้นแสงวนเป็นก้นหอยบนพื้น + ผลึกลอยหมุนรอ…
 SWIRL_FS:118 ICIRC:122 iceCircle:123 updateIceCircles:134
 
-## js/44-vfx-kit.js (443) — 
+## js/44-vfx-kit.js (451) — 
 §8 1) หางแสง
 TRMAX:11 TRPTS:11 TRAILS:11 _trL:12 trailLayer:13 trailNew:22 trailPoint:25 trailStop:28 _tv1:29 _tv2:29 _tv3:29 updateTrails:30
 §53 2) สูตรเอฟเฟกต์ = จานสี (ธาตุ) × แม่แบบ (ขนาด/ชนิด)
 VFXPAL:57 VFXTPL:74 VFXSIG:86 VFXSIGK:94 VFXR:96 _palCache:99 palOf:100 _pc:103
 §104 VFX level of detail (user 2026-11-24 "6v6 FPS drops a lot", guides/OP…
-VLOD:108 vlodPrep:110 vlod:113 playFx:116 nearMe:126 fxLayer:127
-§159 3) ผูกเอฟเฟกต์ซ้อนชั้นกับเหตุการณ์ของทุกสาย (เพิ่มทับของเดิม ไม่ลบหน้…
-EFXAUG:161 PJPAL:180 pjPal:182 ULTCOL:183 efxAug:184 VFXAUG_ON:191 fxAug:192
-§213 3b) สนามรบ (designs/battlefield.md ขั้น 1, แบบ C): ทุกสกิลทิ้งควัน/ฝุ…
-BF_EL:216 BF_CLS:216 BF_EXTRA:218 BF:221 BF_SKIP:222 bfAfter:223 bfPlay:247
-§251 3c) สนามรบ ขั้น 2: รอยค้างบนพื้น + ซากรก ๆ (หายเองหลัง BF_LIFE วิ, เด…
-BF_LIFE:255 BFM:256 BF_MK:257 BF_MKA:257 BF_MKR:257 bfMarkMesh:258 _bfQ:266 _bfQ2:266 _bfN:266 _bfUp:266 _bfS:266 _bfP:266 _bfMx:266 bfMark:268 bfAge:277 updateBfMarks:290 BFRS:295 bfRestPool:296 bfRestAdd:301 bfBinAdd:308 bfBinBuild:312 bfRest:317 bfScatter:323 _rockMat:331 bfCollapse:333 updateBfRest:340 bfClear:347
-§351 3d) สนามรบ ขั้น 5: บรรยากาศตามความพังรอบตัว (designs/battlefield.md)
-BFA:355 bfWreck:356 updateBfAir:361 bfRumble:384 updateBf:387
-§390 4) เอฟเฟกต์ทั้งจอ (ค่าไปที่ GradePass ใน js/27-world.js)
-SCR:391 impactFrame:394 screenFlash:395 screenRadial:396 screenKick:397 screenHurt:398 _scv:399 updateScreenFx:400
-§419 Double jump wave (user 2026-12-08): flat brush-stroke shockwave under…
-DJW:421 DJWV:421 DJW_FS:422 djWaveAt:432 djWave:433 updateDjWaves:440 updateVfxKit:443
+VLOD:108 vlodPrep:110 vlod:113 playFx:116 impactMe:129 foeWarn:132 nearMe:134 fxLayer:135
+§167 3) ผูกเอฟเฟกต์ซ้อนชั้นกับเหตุการณ์ของทุกสาย (เพิ่มทับของเดิม ไม่ลบหน้…
+EFXAUG:169 PJPAL:188 pjPal:190 ULTCOL:191 efxAug:192 VFXAUG_ON:199 fxAug:200
+§221 3b) สนามรบ (designs/battlefield.md ขั้น 1, แบบ C): ทุกสกิลทิ้งควัน/ฝุ…
+BF_EL:224 BF_CLS:224 BF_EXTRA:226 BF:229 BF_SKIP:230 bfAfter:231 bfPlay:255
+§259 3c) สนามรบ ขั้น 2: รอยค้างบนพื้น + ซากรก ๆ (หายเองหลัง BF_LIFE วิ, เด…
+BF_LIFE:263 BFM:264 BF_MK:265 BF_MKA:265 BF_MKR:265 bfMarkMesh:266 _bfQ:274 _bfQ2:274 _bfN:274 _bfUp:274 _bfS:274 _bfP:274 _bfMx:274 bfMark:276 bfAge:285 updateBfMarks:298 BFRS:303 bfRestPool:304 bfRestAdd:309 bfBinAdd:316 bfBinBuild:320 bfRest:325 bfScatter:331 _rockMat:339 bfCollapse:341 updateBfRest:348 bfClear:355
+§359 3d) สนามรบ ขั้น 5: บรรยากาศตามความพังรอบตัว (designs/battlefield.md)
+BFA:363 bfWreck:364 updateBfAir:369 bfRumble:392 updateBf:395
+§398 4) เอฟเฟกต์ทั้งจอ (ค่าไปที่ GradePass ใน js/27-world.js)
+SCR:399 impactFrame:402 screenFlash:403 screenRadial:404 screenKick:405 screenHurt:406 _scv:407 updateScreenFx:408
+§427 Double jump wave (user 2026-12-08): flat brush-stroke shockwave under…
+DJW:429 DJWV:429 DJW_FS:430 djWaveAt:440 djWave:441 updateDjWaves:448 updateVfxKit:451
 
 ## js/45-fx-runtime.js (437) — 
 FXR:9 FXDEG:10
@@ -736,17 +736,20 @@ ESURF_MUDB:1364 _eMudCG:1368 _eMudCM:1368 eMudCrest:1369 earthMudCone:1377 _sm:1
 §1478 Stone Mark v2 VFX (user 2026-12-07): spike line along the ground + bi…
 ESPK:1482 eSpikeGeo:1483 eSpikeMat:1486 eSpike:1487 eSpikeLineStart:1491 eSpikeLineEnd:1492 eSpikeBig:1493 _eWarmed:1500 eSpikeLines:1501 eIsleHud:1512
 
-## js/47-earth2-view.js (227) — 
+## js/47-earth2-view.js (228) — Earth kit v2 views (user 2026-12-08) for js/09-earth2:
 _ob:9 E2:10 E2S:11
 §12 animations
 §31 events
 earth2Efx:32
-§64 per-player view
-earth2View:65
-§66 Rock Ride
-RRV:67 rrBoard:68 rrPose:70 drawRrHud:114 k:115 on:115
-§117 Rock Spikes (standing spikes before the launch)
-RSPK:120 RSPK_TIP:122 rspGeo:123 rspMat:131 rspMesh:134 rspShard:137 rspClear:138 rspView:139 rspProjMesh:169 EBV:176 ebMats:177 ebBoulder:178 ebFuse:179 ebProjMesh:181 ebProjTick:182 _ebv:199 ebHandView:200 ebBuffView:210 ebEfx:212
+§65 per-player view
+earth2View:66
+§67 Rock Ride
+RRV:68 rrBoard:69 rrPose:71 drawRrHud:115 k:116 on:116
+§118 Rock Spikes (standing spikes before the launch)
+RSPK:121 RSPK_TIP:123 rspGeo:124 rspMat:132 rspMesh:135 rspShard:138 rspClear:139 rspView:140 rspProjMesh:170
+§174 Earth kit v3 views (user 2026-12-10): Stone Barrage buff • Boulder Sh…
+§176 boulder = 3 ring rocks fused into one lumpy rock (same look as the ri…
+EBV:177 ebMats:178 ebBoulder:179 ebFuse:180 ebProjMesh:182 ebProjTick:183 _ebv:200 ebHandView:201 ebBuffView:211 ebEfx:213
 
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
@@ -813,9 +816,8 @@ FFAV:131 MULTI:132 MULTI_TH:132 STREAK:133 pName:134 ffaKf:135 kfSound:150 KINDN
 ## js/55-podium.js (82) — โพเดียมธีมฮอกวอตส์ (ผู้ใช้ 2026-10-22 "podium but make it magician theme hogwart theme")
 POD:6 POD_X:7 POD_H:7 POD_C:7 podStart:8 podStop:29 podPose:37 renderPodium:49
 
-## js/56-progress.js (94) — เลเวล + สถิติ + ของปลดล็อค (ผู้ใช้ 2026-10-22: "more skin wand cloak unlock as lvl" → เลื…
-§7 var/function (ไม่ใช่ const): หน้าสร้างตัวละครอาจเปิดตอนโหลด (?nointro…
-LV_MAX:8 DEV_MAXLV:11 lvNeed:12 UNLOCKS:13 PROF_ITEMS:23 lvRewards:31 lvNextReward:32 PROG:33 progSave:34 lvOf:35 progLv:36 xpMax:37 wandKillNeed:39 lookLock:40 lookClampLocks:41 progXP:43 progAward:44 progBox:56 progOpen:64 progChip:76
+## js/56-progress.js (95) — 
+LV_MAX:8 DEV_MAXLV:11 lvNeed:12 UNLOCKS:13 PROF_ITEMS:23 lvRewards:31 lvNextReward:32 PROG:33 progSave:34 lvOf:35 progLv:36 xpMax:37 wandKillNeed:39 lookLock:40 lookClampLocks:41 progXP:43 progAward:44 progBox:57 progOpen:65 progChip:77
 
 ## js/57-tutorial.js (44) — 
 TUTTIPS:7 tutOpen:12 tutTry:31
@@ -1180,13 +1182,13 @@ MI:71 MI_TIPS:72 miEls:73 miName:74 miCover:76 miShow:78 miTick:91
 UIM_STRIP:103 uimStrip:104
 §110 button feel (user 2026-12-12: "menu buttons more responsive, better h…
 
-## js/81-capture.js (136) — 
-CAPR:9 capPt:10 capIn:11 capInit:12 capTick:13 capRoundEnd:33 capNextRound:38
-§46 bots: play the point (botThink0, js/15-botnav)
-capBotThink:47 capWait:67 botPotSpot:71 botWalk:74
-§88 view: ring + beacon at the point
-CPV:89 capClearView:90 capBuildView:91 capSync:106
-§120 HUD
-CPH:121 capFlash:122 capHud:123
+## js/81-capture.js (144) — Capture mode ("ยึดจุด"), overnight 2026-12-12. One point per map (CAPPTS in js/02-data), …
+CAPR:9 capPt:10 capIn:11 capInit:12 capTick:13 capRoundEnd:38 capNextRound:43
+§51 bots: play the point (botThink0, js/15-botnav)
+capBotThink:52 capWait:72 botPotSpot:77 botWalk:80
+§94 view: ring + beacon at the point
+CPV:95 capClearView:96 capBuildView:97 capSync:112
+§126 HUD
+CPH:127 capFlash:128 capHud:129
 
-(143 files, 45849 lines)
+(143 files, 45899 lines)

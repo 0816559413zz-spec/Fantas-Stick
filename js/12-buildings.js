@@ -313,7 +313,7 @@ function damage(t,amt,srcId,kind,noFlash=false,impact){
   t.hp-=amt;t.lastHit=srcId;t.dmgTaken=(t.dmgTaken||0)+real;t.cbT=G.time;if(src&&src!==t)src.cbT=G.time;
   if(G.balDmg&&src&&src!==t){const k=src.pathIdx+':'+kind+(src.z>1.5?':air':'');G.balDmg[k]=(G.balDmg[k]||0)+real;if(G.balWho){const w=G.balWho;w[k]=w[k]||{};const st=(new Error().stack||'').split('\n').slice(2,6).map(l=>(l.match(/at (\S+)/)||[])[1]).filter(f=>f&&!/aoeHit|damage|Array|forEach/.test(f)),id=st.slice(0,2).join('<');w[k][id]=(w[k][id]||0)+real;}}   // ดีบัก balance (WD.G.balDmg={})   // สรุปจบเกม: ดาเมจที่รับ
   if(G.mode==='ffa')ffaDmgLog(t,srcId,real,kind);   // assist + จอตอนตาย (js/54)
-  if(src&&src!==t){ultPts(src,real*ULTG.dmg);(t.uHit||(t.uHit={}))[src.id]=G.time;lifesteal(src,amt);src.dmgDealt+=amt;if(kind!=='burn')pyroHeatGain(src,real);}
+  if(src&&src!==t){ultPts(src,real*ULTG.dmg);(t.uHit||(t.uHit={}))[src.id]=G.time;lifesteal(src,real);src.dmgDealt+=real;   /* real = no overkill (P0 2026-12-13) */ if(kind!=='burn')pyroHeatGain(src,real);}
   emit({k:'hit',x:t.x,y:t.y,h:t.z+2.4,n:Math.round(amt),nf:noFlash?1:undefined,id:t.id,s:srcId||undefined,m:melee,ms:swing,mc:impact?.chase,ns:src&&src.baHit?1:undefined,b:kind==='burn'?1:undefined,kl:t.hp<=0?1:undefined,sx:src&&src!==t?Math.round(src.x):undefined,sy:src&&src!==t?Math.round(src.y):undefined,a:(kind==='aoe'||kind==='zone')?1:undefined,dir:(t.hp<=0||melee)?force:undefined,quietKill:t.hp<=0&&kind==='zone'?1:undefined});
   if(t.hp<=0){t.hp=0;playerDown(t,srcId);}
 }
@@ -335,7 +335,7 @@ function playerDown(t,srcId){
   const k=G.players[srcId]||G.players[t.lastHit];
   if(k&&k!==t&&['ffa','tdm','quid'].includes(G.mode))t.respawn=7.5;
   if(G.mode==='siege')t.respawn=12;   // Castle Strike: 12 s respawn for now (user 2026-12-03)   // กล้องตอนตาย 3+4 วิ + จอดำ แล้วค่อยเกิด (js/58)
-  if(k&&k!==t){ultPts(k,ULTG.kill);for(const id in (t.uHit||{}))if(id!==k.id&&G.time-t.uHit[id]<=ULTG.assistT){const q=G.players[id];if(q&&q.team!==t.team)ultPts(q,ULTG.assist);}}
+  if(k&&k!==t){ultPts(k,ULTG.kill);for(const id in (t.uHit||{}))if(id!==k.id&&G.time-t.uHit[id]<=ULTG.assistT){const q=G.players[id];if(q&&q.team!==t.team){ultPts(q,ULTG.assist);if(G.mode!=='ffa')q.assists=(q.assists|0)+1;}}}   // team modes count assists here (FFA: ffaKill, js/54) (P0 2026-12-13)
   t.uHit=null;
   if(k&&k!==t){k.kills++;darkKill(k);if(G.mode==='tdm')G.teamScore[k.team]++;feed('\u0001K|'+k.id+'|'+t.id+'|'+k.name+'|'+t.name);}   // kill line drawn by js/80 kfDom
   else feed('\u0001K||'+t.id+'||'+t.name);

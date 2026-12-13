@@ -57,7 +57,8 @@ function earth2Efx(ev){const x=ev.x,y=ev.y,H=ev.h||0,mine=ev.id===NET.myId,me=my
         PARTS.push({x:x+Math.cos(an)*12,y:y+Math.sin(an)*12,h:Math.max(0.15,gh+0.2),vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0,1.2),life:rnd(0.12,0.2),max:0.2,col:i%3?'#f3e2bd':'#fff6e0',size:rnd(3,5),g:0,drag:5,sh:2});}}
       burst(x,y,'#c9a878',body?14:8,90,0.7,4.5,{h:gh+0.3,vh:[3,7],g:2,smoke:true});   // dust column kicks up
       FX.flashLight(x,y,H+0.5,'#ffd79a',body?6:4,body?26:18,0.3);
-      if(body){hitStop(ev.id===NET.myId||d<60?0.07:0.04);ring(x,y,'#ffffff',body?95:0,0.14,Math.max(0.1,H));burst(x,y,'#ffe9b8',10,500,0.22,1.4,{h:H,vh:[1,4],g:4,hit:1});if(d<700)screenKick(0.8);}
+      if(body){if(ev.id===NET.myId||d<60)hitStop(0.07);   // Impact Standard: rock-shot body hit = hit-stop for the thrower + the one hit only (was 0.04 for everyone)
+      ring(x,y,'#ffffff',body?95:0,0.14,Math.max(0.1,H));burst(x,y,'#ffe9b8',10,500,0.22,1.4,{h:H,vh:[1,4],g:4,hit:1});if(d<700)screenKick(ev.id===NET.myId||d<60?0.8:0.2);}
       if(d<500)shake(body?0.32:0.22);else if(d<900)shake(0.12);if(body&&ev.id===NET.myId)camDip(0.35,0.25);break;}
     default:return false;}
   return true;}
@@ -221,7 +222,7 @@ function ebEfx(ev){const x=ev.x,y=ev.y,H=ev.h||0,mine=ev.id===NET.myId,me=myPos(
       eChunks(x+c*14,y+s*14,H,8,320,6,0.18);burst(x+c*12,y+s*12,'#ffe2a0',6,300,0.16,1,{h:H,vh:[-0.4,0.6],g:0});FX.flashLight(x+c*14,y+s*14,H,'#ffc98a',1.6,6,0.14);
       if(near){snd('whoosh',{x,y,vol:0.8});snd('boom',{x,y,vol:0.45});snd('break',{x,y,vol:0.4});}if(mine){shake(0.36);screenKick(0.9);hitStop(0.05);}else if(d<500)shake(0.12);break;}
     case 'ebhit':{const body=!!ev.n;burst(x,y,ECOL.dust,32,320,0.7,4,{h:H,vh:[0.5,3.5],g:5,smoke:true});eChunks(x,y,H,18,320,8,0.26);ring(x,y,'#d9bf8a',80,0.32,Math.max(0.1,H-0.8));{const gh=groundH(x,y,H);if(H-gh<2.5)dfCracks(x,y,gh+0.05,55,'#8f7452',0.7);}
-      if(body){ring(x,y,'#ffffff',80,0.14,Math.max(0.1,H));burst(x,y,'#ffe9b8',10,420,0.22,1.4,{h:H,vh:[1,3],g:3,hit:1});hitStop(mine?0.06:0.03);}
+      if(body){ring(x,y,'#ffffff',80,0.14,Math.max(0.1,H));burst(x,y,'#ffe9b8',10,420,0.22,1.4,{h:H,vh:[1,3],g:3,hit:1});if(mine||impactMe(ev.id,x,y,60))hitStop(mine?0.06:0.05);}   // Impact Standard: shover + the one hit only (was every client, any distance)
       if(near)snd('boom',{x,y,vol:body?0.7:0.5});if(d<500)shake(body?0.28:0.18);break;}
     default:return false;}
   return true;}

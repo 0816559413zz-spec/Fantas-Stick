@@ -123,6 +123,14 @@ function playFx(name,x,y,h,o){o=o||{};if(x===undefined||y===undefined||isNaN(x))
   // เอฟเฟกต์ทั้งจอ: ระเบิดใหญ่ใกล้เรา = สีเหลื่อมแว้บ
   if(tpl==='big'&&nearMe(x,y,700))screenKick(0.35*Math.min(1.5,s));
 }
+// Impact Standard (notes/GAME-DIRECTOR-REVIEW-2026-12-13 P1-1, Q1 default): screen-space impact (impact frame, screen flash/radial,
+//  hit-stop) only for the people in the hit — 2 = I cast it • 1 = I'm an enemy of the caster inside r (+1.5 m) of the blast (likely hit) •
+//  0 = bystander / ally: world-space light, particles, sound and a small shake only (team fights stay readable, no stutter from others' hits)
+function impactMe(id,x,y,r){if(id===NET.myId)return 2;const V=VIEW.cur,me=myPos();if(!V||!me||me.al===0)return 0;const c=V.P.find(p=>p.id===id);if(c&&c.tm===me.tm)return 0;return Math.hypot(me.x-x,me.y-y)<=(r||0)+30?1:0;}
+// Friend/foe telegraph (review P1-2, Q2 default): an ENEMY area skill winding up gets a thin red ground ring for its wind-up time
+//  (allies and my own casts get none) — reuses the 'warnr' ring the dungeon monsters already use (js/26 'tele')
+function foeWarn(id,x,y,r,t){if(id===NET.myId)return;const V=VIEW.cur,me=myPos();if(!V||!me)return;const c=V.P.find(p=>p.id===id);if(!c||c.tm===me.tm)return;
+  SHAPES_Q.push({k:'warnr',x,y,col:'#ff5a3c',s1:r*S3,life:t});}
 function nearMe(x,y,d){const me=myPos();return !me||Math.hypot(x-me.x,y-me.y)<d;}
 function fxLayer(L,x,y,h,s,o,P,m){
   P=P||VFXPAL.arcane;m=m||1;const col=_pc(L.col,P),c2=_pc(L.c2,P),N=k=>Math.max(1,Math.round(k*m*Math.min(2,s)));

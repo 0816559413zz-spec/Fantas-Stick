@@ -48,7 +48,8 @@ function progAward(r){
   const kind=vicKind(r),before=DEV_MAXLV?progLv():lvOf(PROG.xp),gain=progXP(r,me,kind);
   PROG.xp+=gain;PROG.games++;if(kind==='win')PROG.wins++;else if(kind==='draw')PROG.draws++;else PROG.losses++;
   PROG.kills+=me.k||0;PROG.deaths+=me.d||0;PROG.assists+=me.as||0;PROG.dmg+=me.dmg||0;PROG.bestK=Math.max(PROG.bestK,me.k||0);PROG.bestD=Math.max(PROG.bestD,me.dmg||0);
-  const pth=getKit(NET.myId).path;PROG.paths[pth]=(PROG.paths[pth]||0)+1;PROG.pk=PROG.pk||{};PROG.pk[pth]=(PROG.pk[pth]||0)+(me.k||0);   // ฆ่าต่อธาตุ → ไม้ธาตุPROG.modes[r.mode]=(PROG.modes[r.mode]||0)+1;
+  const pth=getKit(NET.myId).path;PROG.paths[pth]=(PROG.paths[pth]||0)+1;PROG.pk=PROG.pk||{};PROG.pk[pth]=(PROG.pk[pth]||0)+(me.k||0);   // ฆ่าต่อธาตุ → ไม้ธาตุ
+  PROG.modes=PROG.modes||{};PROG.modes[r.mode]=(PROG.modes[r.mode]||0)+1;
   progSave();const after=DEV_MAXLV?progLv():lvOf(PROG.xp);
   return {gain,before,after,unl:UNLOCKS.filter(u=>u.lv>before.L&&u.lv<=after.L).concat(WANDN.map((w,i)=>w&&w.el&&pkBefore<w.kills&&(PROG.pk[pth]||0)>=w.kills&&PATHS[pth]&&PATHS[pth].id===w.el?{n:'ไม้: '+w.n}:null).filter(Boolean))};
 }

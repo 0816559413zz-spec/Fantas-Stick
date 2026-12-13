@@ -377,7 +377,7 @@ const DARK_WARD=defSpell(DARKP,{id:'darkward',n:'Ward Drain',ic:'◉',role:'cont
     darkQueue(p,.42,()=>{
       for(const t of foesOf(p.team))if(!t.isE&&!t.isM&&Math.hypot(t.x-x,t.y-y)<=S.v.r){
         t.darkDrain=G.time+S.v.duration;
-        t.shieldE=Math.min(t.shieldE,100*(1-S.v.drain));
+        t.shieldE=Math.min(t.shieldE,100*(1-S.v.drain));frostGuardSync(t);
         if(t.dark)t.dark.shield=Math.min(t.dark.shield,DARK_V.shieldTime*(1-S.v.drain));
         darkEvent(p,'darkwardhit',{x:t.x,y:t.y,h:cH(t),target:t.id,duration:S.v.duration});
       }

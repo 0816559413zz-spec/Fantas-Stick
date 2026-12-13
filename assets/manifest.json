@@ -558,12 +558,12 @@
   "hall-arena": {
    "file": "maps/hall-arena.glb",
    "data": "maps/hall-arena.json",
-   "v": 26
+   "v": 27
   },
   "frostfang": {
    "file": "maps/frostfang.glb",
    "data": "maps/frostfang.json",
-   "v": 16
+   "v": 17
   },
   "ironkeep": {
    "file": "maps/ironkeep.glb",
@@ -578,22 +578,22 @@
   "twin-bridges": {
    "file": "maps/twin-bridges.glb",
    "data": "maps/twin-bridges.json",
-   "v": 20
+   "v": 21
   },
   "hex-keep": {
    "file": "maps/hex-keep.glb",
    "data": "maps/hex-keep.json",
-   "v": 15
+   "v": 16
   },
   "lantern-canal": {
    "file": "maps/lantern-canal.glb",
    "data": "maps/lantern-canal.json",
-   "v": 13
+   "v": 14
   },
   "crystal-quarry": {
    "file": "maps/crystal-quarry.glb",
    "data": "maps/crystal-quarry.json",
-   "v": 2
+   "v": 3
   },
   "crown-hall": {
    "file": "maps/crown-hall.glb",
@@ -603,7 +603,7 @@
   "clock-spire": {
    "file": "maps/clock-spire.glb",
    "data": "maps/clock-spire.json",
-   "v": 4
+   "v": 5
   }
  },
  "ptex": {}

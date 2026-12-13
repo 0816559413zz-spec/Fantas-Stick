@@ -393,7 +393,7 @@ function fwsPose(o,dt){const S=FWSL,T=o.fwsT=(o.fwsT||0)+dt;if(T>S.T){o.fwsT=und
 //  far end, small shards stuck in the floor inside the curve (sketch) for the wall's life
 const FWRUN=[],FWSA=[],FWSA_K={ro:3.8,ri:1.0,draw:0.1,life:0.4,h:1.15};   // FWSA = the wide slash arc in front (right -> left), drawn with the Lunge spin-slash shader
 function fwallFx(ev,near,mine){const x=ev.x,y=ev.y,H=ev.h||0,V=FWALL.v,pk=fwallPt(x,y,ev.a,V.peak);
-  if(near||mine){impactFrame(mine?1:0.7,pk.x,pk.y,H+V.hMax*0.5,0.09,ev.id);screenRadial(pk.x,pk.y,H+V.hMax*0.4,0.6,0.22);if(near)snd('break',{x,y,vol:1});shake(mine?1.4:0.6);if(mine)hitStop(0.08);}   // user 2026-12-09: stronger impact (longer frame, radial kick, hit-stop)
+  if(near||mine){if(mine||impactMe(ev.id,x,y,V.rF+V.band)){impactFrame(mine?1:0.7,pk.x,pk.y,H+V.hMax*0.5,0.09,ev.id);screenRadial(pk.x,pk.y,H+V.hMax*0.4,0.6,0.22);}if(near)snd('break',{x,y,vol:1});shake(mine?1.4:0.6);if(mine)hitStop(0.08);}   // Impact Standard: no screen impact for bystanders   // user 2026-12-09: stronger impact (longer frame, radial kick, hit-stop)
   const deb=[];{const mat=fwIceMat(),up=new THREE.Vector3(0,1,0);for(let i=0;i<9;i++){const s=Math.random(),q=fwallPt(x,y,ev.a,s),k=rnd(0.35,0.85),px=x+(q.x-x)*k,py=y+(q.y-y)*k;
     const m=new THREE.Mesh(FWV.geos?FWV.geos[i%8]:fwShardGeo(i+1),mat),h=rnd(0.35,1.1),wd=rnd(0.12,0.22),ob=Math.atan2(py-y,px-x),lo=rnd(0.5,1.0);
     m.position.set(tx(px),GY(px,py)-0.05,tz(py));m.quaternion.setFromUnitVectors(up,new THREE.Vector3(Math.cos(ob)*Math.sin(lo),Math.cos(lo),Math.sin(ob)*Math.sin(lo)).normalize());m.scale.set(0.001,0.001,0.001);m.userData={h,wd,dl:s*V.rise*0.8};scene.add(m);deb.push(m);}}

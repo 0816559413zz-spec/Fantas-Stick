@@ -1,5 +1,8 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-13 — Fairer matches (branch `p0-core`, not live yet): stats and timers reset properly between matches, assists count in team modes, Capture has a 60-second sudden death on a tie then a draw, a player joining a full room takes a bot's place, AFK players no longer hold the point, Free For All spawns spread over the whole Hall Arena, the random map now picks from 7 maps, and Free For All ties go to fewer deaths then more damage.
+- 2026-12-13 — Bots now use every Storm and Earth skill (before, both classes only used basic attacks).
+- 2026-12-13 — Skill presses made a moment before a skill is ready are kept for 0.18 s instead of lost. Big screen effects (white impact frame, screen flash, hit-stop) now only hit the caster and the players caught in the blast, not everyone watching. Enemy Storm Overload and Frost sky-plunge show a thin red ring on the ground before they land.
 - 2026-12-12 — Online fixes after a two-player test: a new player's spell book or character screen no longer stays over the match when the host starts, friends who join now see jump pads, health packs, gates and wind on the map, and joining from an invite link no longer drops you once at match start.
 - 2026-12-12 — Castle Siege is gone from the mode cards.
 - 2026-12-12 — New waiting room: players stand on the stage as the team list, name plates under them, click a ghost slot to add a bot, and hover the bottom bar for room settings.

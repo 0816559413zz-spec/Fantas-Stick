@@ -4,7 +4,7 @@
 //  botCombo = ท่าต่อเนื่องหลังกด (คลิกดิ่ง / ยืนยัน / กดซ้ำบีบกำแพง / สลับดาบ-ไกล / ทิศกระโดดหนี) — เรียกท้าย aiBot (หลังเช็คจังหวะเว้นสกิล)
 //  BOT_RANGE = ระยะที่ชอบยืนต่อสาย [ใกล้สุด, ไกลสุด] — ตัวเลขตั้งต้น ให้ทีมเกมเพลย์ปรับ
 // =====================================================================
-const BOT_RANGE={0:[340,580],1:[0,95],2:[0,240],3:[105,205],6:[300,520],7:[275,480]};
+const BOT_RANGE={0:[340,580],1:[0,95],2:[190,360],3:[105,205],6:[240,420],7:[275,480]};   // 2 = Storm orb (throw 400), 6 = Earth rocks (~460) (P0 2026-12-13)
 BOT_RANGE[LIGHTP]=[240,470];   // Light: ยืนในระยะลำแสง (600) เผื่อเป้าวิ่งหนี
 // ความจำบอทเรื่องท่าต่อเนื่อง (ต่อตัว)
 function botMem(p){return p.bp||(p.bp={away:0,clk:0,wall:null,v:0});}
@@ -73,6 +73,20 @@ function botWant(p,id,tg,d){
     case 'rocksurf':return d>80&&d<300;
     case 'tectoniccrush':return d>110&&d<330&&(tg.mudT>0||stuck||Math.random()<0.3);
     case 'dustburst':return d<480;
+    // ---- Storm orb kit (js/09-storm-orb, P0 2026-12-13: bots used 0 of these 4): orb with me = Orb Shot parks it near the target •
+    //      parked orb = Overload teleports + bursts there (also an escape when low) • Aura when crowded • Aim Mode = laser, relay through the orb ----
+    case 'orbshot':return soState(p).m===0&&d>150&&d<OSHOT.v.range*0.95;   // m 3 = parked: pressing would only pull it home
+    case 'overload':{const so=soState(p),nf=(x,y,r)=>plist().filter(q=>q.team!==p.team&&q.alive&&!q.downed&&!(q.awayT>0)&&Math.hypot(q.x-x,q.y-y)<r).length;
+      if(so.m===3)return nf(so.x,so.y,OVLD.v.r*0.9)>0||hp<0.35&&Math.hypot(so.x-p.x,so.y-p.y)>300&&!nf(so.x,so.y,320);
+      return so.m===0&&d<OVLD.v.r*0.85;}
+    case 'stormaura':{const n=plist().filter(q=>q.team!==p.team&&q.alive&&!q.downed&&Math.hypot(q.x-p.x,q.y-p.y)<SAURA.v.r).length;
+      if(hp<0.3&&d<400){M.away=1.2;return true;}return n>=2||d<SAURA.v.r*0.8;}
+    case 'aimmode':{if(p.soAim)return false;const so=p.so;return soOut(p)&&Math.hypot(tg.x-so.x,tg.y-so.y)<AIMM.v.relayR||d>420&&d<AIMM.v.range*0.8;}
+    // ---- Earth BA kit (js/09-earth, js/09-earth2, P0 2026-12-13: bots only used Rock Ride) ----
+    case 'stonebarrage':return d<440&&((p.erk|0)<5||tg.hp<tg.maxHp*0.6);
+    case 'bouldershove':return (p.erk|0)>=EBS.v.need&&d<EBS.v.range*0.8&&(d<400||botWallBehind(p,tg,260));
+    case 'terraisle':{const mine=p.isle&&(G.eso||[]).some(q=>q.id===p.isle);if(mine)return false;
+      if(hp<0.5&&d<320||d>260&&d<520){if(p.ai)p.ai.aimOv={x:p.x+Math.cos(p.ang)*30,y:p.y+Math.sin(p.ang)*30};return true;}return false;}   // high ground under my feet
     // ---- แสง: กดลำแสงค้าง เก็บคริสตัลไว้ยิงแรง • Bond เฉพาะมีเพื่อนร่วมทีม (1v1 ไม่ส่งคริสตัลไปปริซึม ลำจะอ่อน) ----
     case 'crystalbond':{if(p.lgA)return false;const al=plist().filter(q=>q!==p&&q.team===p.team&&q.alive&&!q.downed&&Math.hypot(q.x-p.x,q.y-p.y)<LTV.linkR*0.9).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
       if(!al)return false;if(p.ai)p.ai.aimOv={x:al.x,y:al.y};return true;}
@@ -315,6 +329,9 @@ function botCombo(p,dt,tg){
   if(p.wwAim){const a=Math.atan2(tg.y-p.y,tg.x-p.x);inp.ax=tg.x;inp.ay=tg.y;
     if(M.wall==='place'){inp.gx=tg.x+Math.cos(a)*110;inp.gy=tg.y+Math.sin(a)*110;inp.fire=0;inp.sh=M.clk;}
     else{inp.sh=0;click();}}
+  // Storm Aim Mode: aim at the parked orb when the target stands near it (relay shot), else at the target, release after a short aim
+  if(p.soAim&&!p.soAim.shot){const so=p.so,rel=soOut(p)&&Math.hypot(tg.x-so.x,tg.y-so.y)<AIMM.v.relayR;inp.ax=rel?so.x:tg.x;inp.ay=rel?so.y:tg.y;
+    M.am=(M.am||0)+dt;if(M.am>0.55){const i=p.kitIds.indexOf('aimmode');if(i>=0)press(SLOTK[i]);M.am=0;}}else M.am=0;
   // น้ำแข็ง: ไกล = สลับไปโหมดไกล (V) • เข้าใกล้ = กลับมาถือดาบ
   if(p.pathIdx===1&&!(p.fmCd>0)&&!(p.ffT>0)&&!(p.mirror>0)&&!(p.cryo>0)){M.v-=dt;
     if(M.v<=0&&(p.fmode!==1&&d>700||p.fmode===1&&d<380)){press('v');M.v=2.5;}}

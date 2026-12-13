@@ -1,0 +1,13 @@
+{
+ "saved": "2026-12-13T04:00:37.860Z",
+ "quick": false,
+ "num": {
+  "cpu95_hall-arena": 29.4,
+  "cpu50_hall-arena": 13.1,
+  "cpu95_crown-hall": 25.3,
+  "cpu50_crown-hall": 12.2,
+  "ttk_frost": 4.55,
+  "ttk_storm": 7.42,
+  "ttk_earth": 5.47
+ }
+}

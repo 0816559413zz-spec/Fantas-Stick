@@ -8,11 +8,12 @@ function banner(text,t=2.5){G.banner={text,t};}
 function plist(){return G.order.map(id=>G.players[id]).filter(Boolean);}
 function cleanName(n){n=String(n||'').trim().slice(0,16);return n||'พ่อมด';}
 
+const SKBUF=/[?&]nobuf/.test(location.search)?0:0.18;   // skill press buffer seconds (js/11 input, review P1-3); ?nobuf = off (A/B test)
 function freshStats(){
   return {lst:0,emp:0,orbs:0,orbBlk:0,dch:3,stS:null,stCd:0,god:0,sdome:null,sdW:0,stMarkAim:null,stPulse:0,stAllyMark:null,slnT:0,sorb:null,beam:0,hp:PLAY.hp,maxHp:PLAY.hp,alive:true,downed:false,revive:0,respawn:0,vx:0,vy:0,ang:0,z:0,vz:0,jumpAir:false,airPose:0,fly:false,flyCd:0,root:0,
     cd:{basic:0,q:0,e:0,r:0,f:0,dodge:0},cdMax:{basic:1,q:1,e:1,r:1,f:1,dodge:1},
     shieldOn:false,shieldE:100,shieldT:0,shieldBroken:0,dash:0,dashX:0,dashY:0,inv:0,stun:0,burn:0,bt:0,burnSrc:null,
-    ult:0,kills:0,deaths:0,dmgDealt:0,dmgTaken:0,lastHit:null,bo:null,picked:true,taken:[],dfall:null,
+    ult:0,kills:0,deaths:0,assists:0,dmgDealt:0,dmgTaken:0,lastHit:null,bo:null,picked:true,taken:[],dfall:null,
     buffs:{dmg:1,cdr:1,spd:1,life:0,shReg:1,ult:1}};
 }
 function newPlayer(id,name,color,lk){
@@ -143,7 +144,7 @@ function hostStart(){
   G.lastMap=G.map;
   SGPH=1;SGTR=0;SGLT=0;setMapVars(G.map);AREA=mapArea(G.map,G.mode);   // SGPH = เฟสบุกปราสาท (js/02-fcs) — เริ่มเฟส 1 ก่อนวางจุดเกิด
   PROPON=!PROP_OFF_MODES.includes(G.mode);BLDON=PROPON;
-  Object.assign(G,{ph:'count',cdT:3,time:0,proj:[],en:[],feed:[],pid:0,eid:0,wave:0,round:1,rw:{},teamScore:[0,0],
+  Object.assign(G,{ph:'count',cdT:3,time:0,endT:0,proj:[],en:[],feed:[],pid:0,eid:0,wave:0,round:1,rw:{},teamScore:[0,0],
     timer:(G.mode==='ffa'||G.mode==='tdm')?480:G.mode==='quid'?360:0,result:null,banner:null,queue:[],slines:[],sorbs:[],fpaths:[],tcells:[],sballs:[],sdomes:[],pwaves:[],plances:[],waveMarks:new Map(),impWin:null,snitchBy:null,raceEnd:undefined});
   plist().forEach((p,i)=>{
     matchReset(p);Object.assign(p,freshStats());
@@ -160,7 +161,7 @@ function hostStart(){
 }
 // Per-player timers are absolute G.time stamps and G.time restarts at 0 every match (above): stamps from the last match leaked into the new one
 //  (user 2026-12-08: Dash cooldown ~400 s after an 8-min match, stuck Dash flip / skill poses after a restart). Clear them + every class state at match start.
-const PSTAMP=['ldg','ldgCd','landT','landK','padCd','jpT','safe','aimAt','bArcT','baHaste','cbT','chargeAt','darkDrain','darkReveal','eFlip','eKickCd','eLand','eLaunchCd','efsN','erRc','erRlEnd','erkFast','erkShot','esm','esmPost','erPend',
+const PSTAMP=['skBuf','ldg','ldgCd','landT','landK','padCd','jpT','safe','aimAt','bArcT','baHaste','cbT','chargeAt','darkDrain','darkReveal','eFlip','eKickCd','eLand','eLaunchCd','efsN','erRc','erRlEnd','erkFast','erkShot','esm','esmPost','erPend',
   'fheatT','firedAt','focusUntil','healAt','lgEmp','lgGd','lgLance','modeAt','natureCoilEnd','natureSlamAt','natureWhip','natureWrap','pullAt','recoverUntil','rootAt','rootSelf','spT','spTm','stoneT','switchAt','turnAt','wfBankEnd','wfOrbUntil','mudD','mudT','boost','ultSlash','brnX'];
 function matchReset(p){if(p.pathIdx!==undefined){try{pathReset(p);}catch(e){console.error('matchReset',e);}}dash2Reset(p);for(const k of PSTAMP)delete p[k];}
 function hostToLobby(){G.ph='lobby';G.proj=[];G.en=[];devSpecRestore();   // Dev spectator: host rejoins (js/77)
@@ -178,7 +179,10 @@ function midJoin(conn,id,d,tok,reject){
     NET.conns.set(id,conn);const p=addPlayer(id,name,null,look,kit,String(d.ld||'').slice(0,30));p.tok=tok;p.fr=frameOk(d.fr);Object.assign(p,freshStats());
     const MD=MODES[G.mode];
     if(G.mode==='coop'||G.mode==='train')p.team=0;
-    else if(MD.team){const ps=plist().filter(q=>q!==p),a=ps.filter(q=>q.team===0).length;p.team=p.lteam=a<=ps.length-a?0:1;}
+    else if(MD.team){   // smaller team • room/team full: take a bot's place (was: always joined → 7v6 in a bot-filled 6v6, P0 2026-12-13)
+      const ps=plist().filter(q=>q!==p),n=[0,1].map(t=>ps.filter(q=>q.team===t).length),tm=MD.tmax||Math.ceil(modeCap()/2);let t=n[0]<=n[1]?0:1;
+      if(n[t]>=tm||ps.length>=modeCap()){const b=ps.filter(q=>q.ai&&!q.ai.still).sort((x,y)=>n[y.team]-n[x.team])[0];if(b){t=b.team;feed('🤖 '+b.name+' ออก ให้ '+p.name+' เข้าแทน');removeBots(q=>q===b);}}
+      p.team=p.lteam=t;}
     else p.team=10+G.order.length+Math.floor(Math.random()*900);
     respawn(p);p.inv=2;
     conn.send({t:'welcome',id});toast(p.name+' เข้าห้องกลางเกม');feed('✨ '+p.name+' เข้าร่วมกลางเกม');broadcastLobby();return;
@@ -207,7 +211,7 @@ function resetBody(p,x,y){
   p.ang=Math.atan2(MH/2-y,MW/2-x);
 }
 function fmap(){const M=MAPS[MAPID];if(M&&M.fm&&M.fmFor&&G&&G.mode==='siege')return Object.assign({},M.fm,M.fmFor(G.mode));return M&&(M.fm||(M.fmFor&&G?M.fmFor(G.mode):null));}   // file map + siege: per-phase spawns over the file data   // fmFor = แผนที่จากโค้ดที่มีจุดเกิด/ห่วง/ภารกิจต่อโหมด (city)
-function spawnPts(){const f=fmap(),sp=f&&f.spawns.filter(s=>s.t===undefined);if(sp&&sp.length)return sp.map(s=>[s.x,s.y]);return SPAWNF.map(f=>[f[0]*MW,f[1]*MH]);}
+function spawnPts(){const f=fmap(),sp=f&&f.spawns.filter(s=>s.t===undefined);if(sp&&sp.length>=6)return sp.map(s=>[s.x,s.y]);if(f&&f.spawns.length)return f.spawns.map(s=>[s.x,s.y]);return SPAWNF.map(f=>[f[0]*MW,f[1]*MH]);}   // < 6 free-for-all points (Hall Arena had 1): use every spawn incl. team ones, respawn picks the one farthest from others (P0 2026-12-13)
 // จุดเกิดของทีม t จากไฟล์แผนที่ (ไม่มี = แบ่งจุดเกิดทั่วไปซ้าย/ขวา) — คืน null ถ้าแผนที่ไม่มีจุดเกิดจากไฟล์
 function teamPts(t){const f=fmap();if(!f||!f.spawns.length)return null;let a=f.spawns.filter(s=>s.t===t);if(!a.length){a=f.spawns.filter(s=>t?s.x>MW/2:s.x<=MW/2);if(!a.length)a=f.spawns;}return a.map(s=>[s.x,s.y]);}
 // จุดเกิดซ้ำ (คนมากกว่าจุดเกิด เช่น 12 คน): ขยับออกเป็นวงรอบจุดเดิม ไม่ให้ยืนทับกัน
@@ -511,11 +515,13 @@ function updatePlayer(p,dt,acting){
     else if(B.tick)B.tick(p,inp,dt,setCd);
     else if(inp.fire&&p.cd.basic<=0){darkReveal(p);shoot(p,B.type,{sp:B.id});setCd('basic',0.35);}
   }
-  if(p.shieldOn)return;
-  if(pr.q)castSlot(p,0);
-  if(pr.e)castSlot(p,1);
-  if(pr.r)castSlot(p,2);
-  if(pr.f)castSlot(p,3);
+  // skill input buffer (review P1-3, 2026-12-13): a Q/E/R/F press that lands while the character is busy (other skill, shield, wind-up)
+  //  is kept SKBUF s and cast as soon as it can be — was dropped, so players mashed. Dash press = changed mind, clears it.
+  const sk=[pr.q,pr.e,pr.r,pr.f];if(pr.sp)p.skBuf=null;
+  const keep=i=>{if((p.cd[SLOTK[i]]||0)<=SKBUF)p.skBuf={i,t:G.time};};
+  if(p.shieldOn){for(let i=0;i<4;i++)if(sk[i])keep(i);return;}
+  for(let i=0;i<4;i++)if(sk[i]){if(castSlot(p,i))p.skBuf=null;else keep(i);}
+  if(p.skBuf&&!sk[p.skBuf.i]){if(G.time-p.skBuf.t>SKBUF||!p.alive)p.skBuf=null;else if(castSlot(p,p.skBuf.i))p.skBuf=null;}
   if(pr.x)castUlt(p);
 }
 

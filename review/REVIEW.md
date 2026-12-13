@@ -3,17 +3,30 @@
 > เขียนอัตโนมัติจาก `review.html` (ผ่าน `tools/serve.py`) — อย่าแก้ไฟล์นี้ตรง ๆ, แก้ `review/reviews.json` แล้วรัน `python tools/serve.py --review-md`.
 > **Claude:** ทำเฉพาะหัวข้อสถานะ **✏️ ขอแก้** — อ่านความเห็นผู้ใช้ (`ความเห็นผู้ใช้`) + เปิดรูปด้วย Read → แก้ → ตั้ง `status:"wait"` + เขียน `reply` (ไทยสั้น ๆ ว่าแก้อะไร) เพื่อส่งกลับให้ผู้ใช้รีวิวใหม่. อย่าตั้ง `ok` เอง (ผู้ใช้เป็นคนกดผ่าน). งานที่ **⏳ รอ** = รอผู้ใช้ ไม่ต้องทำอะไร
 
-## #277 Waiting room v3: stage = player list
+## #278 P0 แกนเกม + P1/P2 (ตามแผน Game Director)
+- สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: System • สาย/ส่วน: claude
+
+**วิธีดู / อะไรรอรีวิว:**
+ระบบ: จบแมตช์แล้วค่ารีเซ็ตครบ (เดิมแมตช์ถัดไปจบทันทีได้), assist นับในโหมดทีม, คนเข้ากลางเกมแทนบอทเมื่อห้องเต็ม, คน AFK ไม่ยึดจุด, Capture เสมอ = sudden death 60 วิ แล้วเสมอ, สุ่มแผนที่ได้ 7 แผนที่, FFA เกิดกระจายทั้ง Hall Arena • บอท Storm/Earth ใช้สกิลครบ (เดิมตีธรรมดาอย่างเดียว) • กดสกิลก่อนพร้อม 0.18 วิ ไม่หาย • จอขาว/สั่น/หยุดภาพ เฉพาะคนใช้ + คนโดน • Overload/Frost พุ่งลง ของศัตรูมีวงแดงบนพื้น • ภาพ = ท่าที่ตัววัดบอกว่าเอนตัวเกิน (ยังไม่แก้ รอคุย)
+
+- รูป: `img/p0_1213_lean_frostlunge.jpg`
+- รูป: `img/p0_1213_lean_stormaura.jpg`
+- รูป: `img/p0_1213_lean_rockride.jpg`
+- รูป: `img/p0_1213_lean_permafrost.jpg`
+
+> **Claude ตอบ:** วิธีดู: branch p0-core → เล่น Team PvP กับบอท Storm/Earth, Capture แล้วทำให้เสมอ • รายงานตัวเลขทั้งหมดใน notes/GAME-DIRECTOR-REVIEW-2026-12-13.md ภาคผนวก B/C
+
+## #277 ห้องรอ v3: ฉาก = รายชื่อผู้เล่น
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: UI • สาย/ส่วน: claude
 
 **วิธีดู / อะไรรอรีวิว:**
-Full-screen stage. Blue left / red right in two rows (back row on pedestals), you stand front-centre of your team. Name plate under each character (back row: above head); hover a bot plate = level / class / swap team / remove. Empty slot = ghost silhouette, click + to add a bot there. Guest ready = battle pose. Join = light burst. Bottom bar = loadout | add bot, fill, shuffle, room settings | map + start. Hover the bottom = room settings drawer (mode, map pictures, bots, voice, other).
+ฉากเต็มจอ • ทีมฟ้าซ้าย ทีมแดงขวา ยืน 2 แถว (แถวหลังยืนบนแท่น) เรายืนหน้าสุดของทีม • ป้ายชื่อใต้เท้าแต่ละตัว (แถวหลังอยู่เหนือหัว) ชี้ป้ายบอท = ปุ่มระดับ / เปลี่ยนธาตุ / ย้ายทีม / ลบ • ช่องว่าง = เงาคนโปร่ง กด + เพิ่มบอทตรงนั้น • เพื่อนกดพร้อม = ท่าพร้อมสู้ • เข้าห้อง = แสงระเบิด • แถบล่าง: ชุดคาถา | เพิ่มบอท เติมบอท สุ่มทีม ตั้งค่าห้อง | แผนที่ + เริ่มเกม • เอาเมาส์ไว้แถบล่าง = เมนูตั้งค่าห้องเลื่อนขึ้น (โหมด, รูปแผนที่, บอท, เสียง, อื่น ๆ)
 
 - รูป: `img/on1212_lob3_tdm.jpg`
 - รูป: `img/on1212_lob3_drawer.jpg`
 - รูป: `img/on1212_lob3_ffa.jpg`
 
-> **Claude ตอบ:** How to view: branch capture-mode, then open Team PvP or Free For All and add bots. Hover the bottom of the screen.
+> **Claude ตอบ:** วิธีดู: branch capture-mode → เปิด Team PvP หรือ Free For All แล้วเพิ่มบอท → เอาเมาส์ไว้แถบล่าง
 
 ## #276 ตรวจท่าสายฟ้า/น้ำแข็ง/ดิน + บอท
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Check • สาย/ส่วน: overnight

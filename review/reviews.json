@@ -1,5 +1,5 @@
 {
- "next": 278,
+ "next": 279,
  "items": [
   {
    "id": 247,
@@ -5652,6 +5652,25 @@
    "links": [],
    "feedback": "",
    "reply": "วิธีดู: branch capture-mode → เปิด Team PvP หรือ Free For All แล้วเพิ่มบอท → เอาเมาส์ไว้แถบล่าง"
+  },
+  {
+   "id": 278,
+   "title": "P0 แกนเกม + P1/P2 (ตามแผน Game Director)",
+   "text": "ระบบ: จบแมตช์แล้วค่ารีเซ็ตครบ (เดิมแมตช์ถัดไปจบทันทีได้), assist นับในโหมดทีม, คนเข้ากลางเกมแทนบอทเมื่อห้องเต็ม, คน AFK ไม่ยึดจุด, Capture เสมอ = sudden death 60 วิ แล้วเสมอ, สุ่มแผนที่ได้ 7 แผนที่, FFA เกิดกระจายทั้ง Hall Arena • บอท Storm/Earth ใช้สกิลครบ (เดิมตีธรรมดาอย่างเดียว) • กดสกิลก่อนพร้อม 0.18 วิ ไม่หาย • จอขาว/สั่น/หยุดภาพ เฉพาะคนใช้ + คนโดน • Overload/Frost พุ่งลง ของศัตรูมีวงแดงบนพื้น • ภาพ = ท่าที่ตัววัดบอกว่าเอนตัวเกิน (ยังไม่แก้ รอคุย)",
+   "kind": "System",
+   "who": "claude",
+   "status": "wait",
+   "created": "2026-12-13T13:00:00",
+   "updated": "2026-12-13T13:00:00",
+   "imgs": [
+    "img/p0_1213_lean_frostlunge.jpg",
+    "img/p0_1213_lean_stormaura.jpg",
+    "img/p0_1213_lean_rockride.jpg",
+    "img/p0_1213_lean_permafrost.jpg"
+   ],
+   "links": [],
+   "feedback": "",
+   "reply": "วิธีดู: branch p0-core → เล่น Team PvP กับบอท Storm/Earth, Capture แล้วทำให้เสมอ • รายงานตัวเลขทั้งหมดใน notes/GAME-DIRECTOR-REVIEW-2026-12-13.md ภาคผนวก B/C"
   }
  ]
 }

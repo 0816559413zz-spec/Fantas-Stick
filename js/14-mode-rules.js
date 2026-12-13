@@ -87,7 +87,7 @@ function endMatch(){
   if(G.ph==='over'||G.endT>0)return;   // กำลังสโลว์ก่อนจบอยู่แล้ว
   const ps=plist();let title='จบเกม',sub='';let win=[],draw=false;   // win = id ผู้ชนะ (ลูกข่ายใช้เลือก VICTORY / DEFEAT)
   const teamIds=t=>ps.filter(p=>p.team===t).map(p=>p.id);
-  const byK=[...ps].sort((a,b)=>b.kills-a.kills);
+  const byK=[...ps].sort((a,b)=>b.kills-a.kills||(a.deaths|0)-(b.deaths|0)||(b.dmgDealt||0)-(a.dmgDealt||0));   // ties: fewer deaths, then more damage (was join order, P0 2026-12-13)
   if(G.mode==='coop'){title='จบการผจญภัยในดันเจียน';sub=`ทีมของคุณไปถึงชั้น ${G.wave}`;}
   else if(G.mode==='train'){title='จบการฝึก';sub='ไปลองฝีมือจริงในโหมดอื่นกันเลย!';}
   else if(G.mode==='quid'){const [a,b]=G.qs;if(a===b)draw=true;else win=teamIds(a>b?0:1);title=a===b?'เสมอ!':`🏆 ${TEAMN[a>b?0:1]} ชนะควิดดิช!`;sub=`${TEAMN[0]} ${a} — ${b} ${TEAMN[1]}`+(G.snitchBy?`  •  ✨ ${G.snitchBy} จับลูกบอลทองได้`:'');}

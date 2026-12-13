@@ -38,6 +38,7 @@ function mirrorPos(p,s){const c=Math.cos(p.ang),sn=Math.sin(p.ang);return {x:p.x
 //  every guard hit and every tick (projectile blocks go through js/12 without calling here)
 function frostGuardGain(p){if(p.pathIdx!==1)return;const seg=Math.ceil(p.shieldE/(100/FROST_GUARD.phases)-1e-3);
   if(p.fgSeg!==undefined&&seg<p.fgSeg&&!p.frEnh&&!(p.fgReady>G.time)){p.frEnh=1;p.fgReady=G.time+FROST_GUARD.cd;emit({k:'efx',z:'fgenh',x:Math.round(p.x),y:Math.round(p.y),h:p.z,id:p.id});}p.fgSeg=seg;}
+function frostGuardSync(p){if(p.pathIdx===1)p.fgSeg=Math.ceil(p.shieldE/(100/FROST_GUARD.phases)-1e-3);}   // gauge lowered by an enemy drain (not a blocked hit): no enhance (P0 2026-12-13)
 function frostBasic(p,inp,dt,setCd){
   frostGuardGain(p);
   if(p.cryo>0||p.grT>0||p.slam)return;
