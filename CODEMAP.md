@@ -392,7 +392,7 @@ FRV:2 _cryG:3 _spkG:3 _plateG:3 _hexG:3 _iceFxM:4 _frostM:4 iceFxM:5 frostM:6 IC
 _fsl:135 FSL:135 frostSlashGeo:136 frostSlashGet:141 frostSlashPut:151 updateZV:152 WM3:228
 
 ## js/22-models.js (383) — โมเดลจากไฟล์ (.glb จาก Blender) — ข้อตกลงฝั่งคนปั้นอยู่ใน guides/ASSE…
-studentBPreview:5 MODELS:6 modelManifest:7 gltfLoader:12 loadModel:17 modelInst:33 modelOr:34 prefetchModels:46
+classicStudent:5 MODELS:6 modelManifest:7 gltfLoader:12 loadModel:17 modelInst:33 modelOr:34 prefetchModels:46
 §48 Animation จากไฟล์ (Blender Actions) + โมเดลตัวละคร/ศัตรูจากไฟล์
 ANIM_ALT:51 makeAnimator:52 animResolve:57 animPlay:58 _animN:68 animLod:69 animTick:70 lookTint:99 tintModel:103 shareSkinSkeletons:118 batchStudentSkin:126 _palPx:145 palPixels:146 _s2l:149 mergeStudent:150 _matTw:185 matTwin:186 useFileModel:190 rigStage:222 fileVariants:224 GDX:227 gdParts:228 lookGender:237 fileBroom:246 _rq:250 _rq2:250 _rq3:250 rigBind:251 rigStd:262 rigSync:263 FILE_MODELS:276
 §278 VFX จากไฟล์ (รายละเอียดฝั่งคนทำอยู่ใน guides/ASSETS.md)
