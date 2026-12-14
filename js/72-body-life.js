@@ -47,7 +47,7 @@ function blSpr(S,key,t,K,dt,spd){const c=S.s[key]||(S.s[key]={x:t,v:0});const w=
 function blLocal(o,n,out){const b=stBone(o,n);if(!b)return null;b.getWorldPosition(out);o.g.worldToLocal(out);return out;}
 function blPose(o,p,v,dt,now){
   if(window.BL_NOCAPE&&o.fileModel)stormCape(o,true);   // ?nocape: robe hidden to check the legs (debug captures)
-  if(!BL.on||!o.fileModel||o.rag||!p.al||p.dn||window.BL_OFF){o.bl=null;o.gaitW=0;return;}
+  if(!BL.on||!o.fileModel||o.rag||!p.al||p.dn||window.BL_OFF){o.bl=null;o.gaitW=o.gaitB=0;return;}
   let S=o.bl;if(!S||S.m!==o.fileModel)S=o.bl={m:o.fileModel,b:{},s:{},vy:0,pz:o.zs||0,yaw:null,tr:0,fp:{},hz:{}};
   const d=clamp(dt,1e-3,.05),P=blProf(o),A=P.amp,sp=P.spd;
   // ---- signals
@@ -71,7 +71,7 @@ function blPose(o,p,v,dt,now){
   const mvx=v.lvx||0,mvz=v.lvz||0,mv=Math.hypot(mvx,mvz),ux=mv>.3?mvx/mv:0,uz=mv>.3?mvz/mv:1;
   const ft=(n,key)=>{const f=blLocal(o,n,_blV);if(!f)return {y:0,along:0,vy:0};const q=S.fp[key]||(S.fp[key]={x:f.x,y:f.y,z:f.z});
     const r={y:f.y,along:((f.x-q.x)*ux+(f.z-q.z)*uz)/d,vy:(f.y-q.y)/d,z:f.z};q.x=f.x;q.y=f.y;q.z=f.z;return r;};
-  const gw=o.gaitW=gaitPose(o,p,v,dt,S,P),ow=1-gw;   // procedural gait owns the legs while moving on the ground
+  o.gaitB=0;const gw=o.gaitW=gaitPose(o,p,v,dt,S,P),ow=1-gw;   // procedural gait owns the legs while moving on the ground
   const soak=blSoak(o,p,S,vy,d,gw);if(soak>0)o.gaitW=1;   // soak: planted feet must not lag in the pose smoother either
   const FL=ft('foot_L','L'),FR=ft('foot_R','R');
   const gnd=air||dash?0:1,step=clamp((FR.z-FL.z)/.6,-1,1)*run*gnd,lift=clamp((FL.y-FR.y)/.25,-1,1)*run*gnd;
@@ -117,15 +117,7 @@ function blPose(o,p,v,dt,now){
   blAdd(o,'thigh_L',(-thighA*sL)*ow+strL,0,0);blAdd(o,'thigh_R',(-thighA*sR)*ow+strR,0,0);   // swing thigh drives forward
   blAdd(o,'shin_L',kneeA*sL*ow+ikL,0,0);blAdd(o,'shin_R',kneeA*sR*ow+ikR,0,0);   // swing knee folds
   blAdd(o,'foot_L',tL*ow,0,0);blAdd(o,'foot_R',tR*ow,0,0);
-  // arms: free hand follows the real run (mocap), wand hand only a small pump (keeps the aim) • chest counter-turn + lean from the mocap
-  if(gw>.01&&S.gt){const T=S.gt,ph=T.ph,off=o.wandL?'R':'L',bz=busy?.3:1;
-    blAdd(o,'chest',(T.cp||0)*G_CH.lean*up,(T.cy||0)*G_CH.turn*up,(T.cr||0)*up);
-    blAdd(o,'head',-(T.cp||0)*G_CH.lean*up*(S.hk??1),-(T.cy||0)*G_CH.turn*up*(S.hk??1),-(T.cr||0)*up*(S.hk??1));   // head keeps facing the path
-    if(GAIT.mocap&&S.armRest){const m=mrRow(ph),j=off==='L'?9:15,F=new THREE.Vector3(0,0,1);
-      const ua=new THREE.Vector3(m[j+2],m[j+1],m[j]).normalize(),fa=new THREE.Vector3(m[j+5],m[j+4],m[j+3]).normalize();
-      gtAim(o,'upper_arm_'+off,S.armRest,ua,F,gw*bz);gtAim(o,'forearm_'+off,S.armRest,fa,F,gw*bz);}
-    const wd=o.wandL?'L':'R',h=gtCurve(o.wandL?ph:ph+.5)[0],k=GAIT.arm*GAIT.armWand*gw*A*bz;
-    blAdd(o,'upper_arm_'+wd,h*k,0,0);blAdd(o,'forearm_'+wd,-GAIT.elbow*GAIT.armWand*gw*A*bz,0,0);}
+  if(gw>.01&&S.gt)gtUpper(o,S,S.gt,gw,busy,A);
 }
 // keep the head's side tilt near zero in the body frame (the run clip + chest roll would rock it)
 function blHeadLevel(o,w){if(w<.01)return;const h=stBone(o,'head');if(!h)return;h.updateWorldMatrix(true,false);
@@ -183,11 +175,12 @@ function mrAng(u){const m=mrRow(u),hy=Math.atan2(m[27],-m[29]);return [hy,-Math.
 const MR_MEAN=(()=>{const M=[0,0,0,0,0];for(let i=0;i<32;i++){const a=mrAng(i/32);for(let j=0;j<5;j++)M[j]+=a[j]/32;}return M;})();
 // sprint angle curves per leg cycle (u 0 = contact): [hip flexion +forward, knee flexion] in degrees, from running biomechanics
 // (contact ~35/15, toe-off ~-20/15 at 25%, heel up ~110 knee at 50%, knee drive ~50 hip at 70%, reach + paw back)
-const GAIT_K=[[0,32,14],[.25,-22,14],[.38,-18,65],[.52,8,112],[.68,48,105],[.82,55,45],[.93,40,16],[1,32,14]].map(k=>[k[0],k[1]*Math.PI/180,k[2]*Math.PI/180]);
+// designed sprint (user 2026-12-14 round 6: own key poses, nothing kept from the clip) • contact → down → toe-off → heel kick → passing → knee drive → reach → paw back
+const GAIT_K=[[0,24,16],[.07,6,34],[.15,-30,16],[.3,-34,92],[.45,10,128],[.6,58,104],[.75,56,48],[.9,36,18],[1,24,16]].map(k=>[k[0],k[1]*Math.PI/180,k[2]*Math.PI/180]);
 const _gc=[0,0,0];
 function gtCurve(u){u=((u%1)+1)%1;const K=GAIT_K;let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const a=K[i],b=K[i+1],t=(u-a[0])/(b[0]-a[0]),e=(1-Math.cos(Math.PI*t))/2;return [lerp(a[1],b[1],e),lerp(a[2],b[2],e)];}
-const GAIT={on:true,cadW:[1.8,.1],cadR:[2.6,.07],duty:[.62,.4],toeOff:.25,toePush:.55,ampW:.45,
-  bobW:.02,bobR:.018,flyR:.03,heelStrike:.3,swingToe:.35,hipYaw:.07,hipRoll:.025,runAt:[2.6,6.5],wK:7,clipOff:.25,mocap:true,moScale:1,moBob:.8,moRoll:.6,arm:1.1,armWand:.25,elbow:.35,elbowSw:.6};
+const GAIT={on:true,cadW:[1.8,.1],cadR:[2.6,.07],duty:[.62,.4],toeOff:.15,toePush:.55,ampW:.45,
+  bobW:.02,bobR:.026,flyR:.04,heelStrike:.3,swingToe:.35,hipYaw:.07,hipRoll:.025,runAt:[2.6,6.5],wK:7,clipOff:.25,mocap:false,moScale:1,moBob:.8,moRoll:.6,arm:1.1,armWand:.25,elbow:.35,elbowSw:.6};
 const _gH=new THREE.Vector3(),_gK=new THREE.Vector3(),_gA=new THREE.Vector3(),_gT=new THREE.Vector3(),_gD=new THREE.Vector3(),_gP=new THREE.Vector3(),
   _gF=new THREE.Vector3(),_gR=new THREE.Vector3(),_gQ=new THREE.Quaternion(),_gQ2=new THREE.Quaternion(),_gU=new THREE.Vector3(),_gV=new THREE.Vector3();
 // rotate a bone so its world direction `from` turns onto `to` (guarded like blAdd)
@@ -216,10 +209,10 @@ function gaitPose(o,p,v,dt,S,P){
   const names=[['thigh_L','shin_L','foot_L'],['thigh_R','shin_R','foot_R']];
   if(!air&&sp<.2&&T.w<.05){const fA=gtPos(o,'foot_L',_gA);if(fA){const h=fA.y-gp.y;T.ah=T.ah==null?h:lerp(T.ah,h,.1);}
     for(let i=0;i<2;i++){const f=stBone(o,names[i][2]);if(f){f.getWorldQuaternion(_gQ2);const r=_gQ.clone().invert().multiply(_gQ2);T.fr[i]=T.fr[i]?T.fr[i].slerp(r,.1):r;}}
-    S.legRest=gtRest(o,names,S.legRest);S.armRest=gtRest(o,[['upper_arm_L','forearm_L','hand_L'],['upper_arm_R','forearm_R','hand_R']],S.armRest);}
+    S.legRest=gtRest(o,names,S.legRest);S.armRest=gtRest(o,[['upper_arm_L','forearm_L','hand_L'],['upper_arm_R','forearm_R','hand_R']],S.armRest);S.bodyRest=gtRest(o,[['hips','spine','chest'],['chest','neck','head']],S.bodyRest);}
   if(T.w<.01){T.ph=0;T.ft[0].st=T.ft[1].st=null;T.bob=T.hy=T.hr=0;return 0;}
   if(o.b&&T.bob){o.b.position.y+=T.bob;S.byAdd=(S.byAp!=null?S.byAdd:0)+T.bob;S.byAp=o.b.position.y;}
-  blAdd(o,'hips',0,T.hy||0,T.hr||0);
+  if(!G.mocap&&S.bodyRest)gtAimE(o,'hips',S.bodyRest,0,T.hy||0,T.hr||0,1,T.w);else blAdd(o,'hips',0,T.hy||0,T.hr||0);
   const ah=T.ah??.09,w=T.w*T.w*(3-2*T.w);
   const runK=clamp((sp-G.runAt[0])/(G.runAt[1]-G.runAt[0]),0,1);
   // leg length from the bones
@@ -270,10 +263,35 @@ function gaitPose(o,p,v,dt,S,P){
   // pelvis: the swinging leg's hip turns forward, the stance side carries the weight (hip drops on the swing side)
   if(MO){const k=w*P.amp*clamp(sp/4,.4,1),A=mrAng(T.ph),M=MR_MEAN;   // cycle mean removed: only the swing, no constant twist / lean to one side
     T.hy=(A[0]-M[0])*k;T.hr=(A[1]-M[1])*k*G.moRoll;T.cy=(A[2]-M[2])*k;T.cr=(A[3]-M[3])*k*G.moRoll;T.cp=A[4]*k*runK;}   // shoulders counter the hips, spine lean
-  else{const c=Math.cos(T.ph*Math.PI*2);T.hy=G.hipYaw*c*w*clamp(sp/4,.4,1)*P.amp;T.hr=G.hipRoll*Math.sin(T.ph*Math.PI*4)*w*(1-.5*runK)*P.amp;T.cy=T.cr=T.cp=0;}
+  else{const dh=(gtCurve(T.ph)[0]-gtCurve(T.ph+.5)[0])/1.5;T.dh=dh;   // + = left thigh ahead
+    T.hy=-GRUN.hipYaw*dh*w*P.amp;T.hr=GRUN.hipRoll*Math.sin(T.ph*Math.PI*4)*w*P.amp;T.cy=T.cr=T.cp=0;}
   return w;
 }
 
+// ---- designed upper body for the run (absolute, body frame) • all angles in degrees
+const GRUN={hipYaw:.17,hipRoll:.03,lean:3,chestLean:5,chestYaw:8,
+  armFree:{swing:44,fwd:6,out:9,elbow:88,elbowBack:22},   // free arm pumps opposite its leg
+  armTrail:{side:'R',back:78,out:14,elbow:10,sway:5}};   // user 2026-12-14: right arm held behind (wand pointing back), not in front
+const _gRE=new THREE.Euler(),_gRQ=new THREE.Quaternion(),_gRV=new THREE.Vector3(),_gRF=new THREE.Vector3(),_gRD=Math.PI/180;
+// aim a bone from euler angles in the body frame (up=1: bone points up at 0, else down) • twist from the standing rest frame
+function gtAimE(o,n,rest,x,y,z,up,wt){if(!rest||!rest[n])return;_gRE.set(x,y,z,up?'YXZ':'ZXY');_gRQ.setFromEuler(_gRE);
+  _gRV.set(0,up?1:-1,0).applyQuaternion(_gRQ);_gRF.set(0,0,1).applyQuaternion(_gRQ);gtAim(o,n,rest,_gRV.clone(),_gRF.clone(),wt);}
+// limb: forward swing s (deg, + = forward), outward tilt (deg) on side sd
+function gtLimb(o,n,rest,s,out,sd,wt){gtAimE(o,n,rest,-s*_gRD,0,(sd==='L'?1:-1)*out*_gRD,0,wt);}
+function gtUpper(o,S,T,gw,busy,A){
+  const hd=stBone(o,'head'),hq=hd&&hd.getWorldQuaternion(new THREE.Quaternion());   // head keeps what the aim pose gave it
+  const dh=T.dh||0,w=gw,R=S.bodyRest;
+  if(R){gtAimE(o,'spine',R,GRUN.lean*_gRD,GRUN.chestYaw*.4*dh*_gRD,0,1,w);gtAimE(o,'chest',R,(GRUN.lean+GRUN.chestLean)*_gRD,GRUN.chestYaw*dh*_gRD,0,1,w);
+    gtAimE(o,'neck',R,(GRUN.lean*.5)*_gRD,0,0,1,w);}
+  if(hq)gtWorldQ(o,'head',hq);
+  if(!S.armRest)return;
+  const F=GRUN.armFree,Tr=GRUN.armTrail,tr=Tr.side,fr=tr==='R'?'L':'R';
+  // free arm: forward when its own leg is back (opposition)
+  const sg=fr==='L'?-1:1,sw=F.fwd+F.swing*sg*dh,back=clamp(-sw/F.swing,0,1),wf=w*(busy?.3:1);
+  gtLimb(o,'upper_arm_'+fr,S.armRest,sw,F.out,fr,wf);gtLimb(o,'forearm_'+fr,S.armRest,sw+F.elbow-F.elbowBack*back,F.out*.5,fr,wf);
+  // trailing arm: straight back, small sway with the step
+  if(!busy){const b=-Tr.back+Tr.sway*(tr==='R'?dh:-dh);gtLimb(o,'upper_arm_'+tr,S.armRest,b,Tr.out,tr,w);gtLimb(o,'forearm_'+tr,S.armRest,b+Tr.elbow,Tr.out,tr,w);}
+  o.gaitB=busy?0:w;}
 // 2-bone IK on one leg (names [thigh, shin, foot]): ankle onto T (world), knee bends toward pole (world dir)
 // rest frame of thigh / shin in the body frame (rotation + bone axis), taken while standing: IK keeps each bone's twist from it
 function gtRest(o,names,old){const gi=o.g.getWorldQuaternion(new THREE.Quaternion()).invert(),R=old||{};

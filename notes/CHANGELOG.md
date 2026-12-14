@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-14 — New run pose designed from scratch: long sprint stride, left arm pumps, right arm with the wand held behind the body.
 - 2026-12-14 — The run now uses motion capture of a real runner (CMU mocap): legs, hips, chest lean and the free arm move like a real person. Landing from a jump bends the knees more clearly.
 - 2026-12-14 — Run round 4: legs no longer twist when seen from behind, the free arm pumps with the stride, and landings show a clearer knee bend (also when landing into a run).
 - 2026-12-14 — Run round 3 on the new Student B model: less body rocking and no side-to-side leg twist. Landing from a jump now gives a small, quick knee bend from the impact.

@@ -380,8 +380,8 @@ function poseSmoothEnd(o,dt){const m=o.fileModel,t=performance.now();
     if(S.yaw==null||o.d2s||o.djs||Math.abs(dy)<.02)S.yaw=y;else{const u=clamp(Math.abs(dy)/PSM.bigY,0,1),k=lerp(PSM.ky[0],PSM.ky[1],u*u*(3-2*u));S.yaw+=dy*(1-Math.exp(-k*d));o.g.rotation.y=S.yaw;}}
   const cast=o.cpT>0&&!o.caN;   // casting: the arms reach the aim fast (user 2026-12-07: shots left while the arm still pointed out to the side)
   for(const e of S.l){const n=e.n;e.t.copy(n.quaternion);
-    if(e.leg===undefined)e.leg=n===o.b||/thigh|shin|foot|hips/i.test(n.name||'');
-    const ang=e.d.angleTo(e.t),u=clamp(ang/PSM.big,0,1),gk=e.leg?o.gaitW||0:0,k=o.psmSnap?PSM.snap:lerp(Math.max(lerp(PSM.kq[0],PSM.kq[1],u*u*(3-2*u)),cast&&e.arm?PSM.kArm:0),PSM.snap,gk);   // procedural gait: planted feet must not lag (js/72-body-life)
+    if(e.leg===undefined){e.leg=n===o.b||/thigh|shin|foot|hips/i.test(n.name||'');e.ub=/spine|chest|neck|upper_arm|forearm/i.test(n.name||'');}
+    const ang=e.d.angleTo(e.t),u=clamp(ang/PSM.big,0,1),gk=e.leg?o.gaitW||0:e.ub?o.gaitB||0:0,k=o.psmSnap?PSM.snap:lerp(Math.max(lerp(PSM.kq[0],PSM.kq[1],u*u*(3-2*u)),cast&&e.arm?PSM.kArm:0),PSM.snap,gk);   // procedural gait: planted feet must not lag (js/72-body-life)
     e.d.slerp(e.t,1-Math.exp(-k*d));n.quaternion.copy(e.d);
     if(e.pos){e.tp.copy(n.position);const dist=e.dp.distanceTo(e.tp),v=clamp(dist/PSM.bigP,0,1),kp=lerp(PSM.kp[0],PSM.kp[1],v*v*(3-2*v));
       e.dp.lerp(e.tp,1-Math.exp(-(o.psmSnap?PSM.snap:lerp(kp,PSM.snap,e.leg?o.gaitW||0:0))*d));n.position.copy(e.dp);}}}
