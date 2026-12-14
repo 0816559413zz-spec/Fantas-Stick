@@ -77,20 +77,28 @@ function animTick(o,st,dt,lod){
   };
   shot('cast',st.castT>0);shot('attack',!!st.atk);shot('hit',st.hitT>0);
   if(A.lockT<=0){
+    const nat=A.acts.jump_loop&&typeof MOCAP!=='undefined'&&MOCAP.on?MOCAP:null;   // Student B mocap: steps match ground speed (MOCAP.nat, js/72-loco)
+    const mx=nat&&MOCAP.dir&&A.acts.mx_run_f,loco=mx&&!st.fly&&!st.air&&st.sp>0.6&&!(A.landT>0);
+    if(mx){mocapLocoTick(A,st,dt,loco);if(loco)animPlay(A,'mx_idle');}   // 4-direction walk/run blend under idle (js/72-loco)
     if(st.fly)animPlay(A,'fly');
+    else if(nat&&mocapJumpClip(A,st,dt)){}
+    else if(loco){}   // take-off / air / landing (js/72-loco)
+    else if(nat&&st.sp>nat.runAt){const c=mocapRunClip(st);animPlay(A,c,{speed:clamp(st.sp/nat.nat[c],.6,nat.maxRate[c])});}   // forward sprint / side + back jog (js/72-loco)
+    else if(nat&&st.sp>0.6)animPlay(A,'walk',{speed:clamp(st.sp/nat.nat.walk,.8,2.4)});
     else if(st.sp>4.5)animPlay(A,'run',{speed:clamp(st.sp/7,0.7,1.6)});
     else if(st.sp>0.6)animPlay(A,'walk',{speed:clamp(st.sp/3.5,0.6,1.6)});
-    else animPlay(A,'idle');
+    else animPlay(A,mx?'mx_idle':'idle');
     if(st.rev&&A.cur&&A.curName!==animResolve(A,'idle'))A.cur.timeScale=-Math.abs(A.cur.timeScale);   // backpedal: walk/run clip backwards (js/72-loco)
   }
   if(lod>1){A.acc=(A.acc||0)+dt;if(A.skip===undefined)A.skip=_animN++;if(++A.skip%lod)return;dt=A.acc;A.acc=0;}
   else if(A.acc){dt+=A.acc;A.acc=0;}
   A.mixer.update(dt);
   if(o.splitCoat){
-    const c=o.splitCoat, speed=Math.min(1,st.sp/6);
-    c.t+=dt*(4+speed*8);
+    // tails trail back with speed and flap once per step (gait phase o.walk), not a stiff horizontal flag (user 2026-12-14)
+    const c=o.splitCoat, speed=Math.min(1,(st.csp??st.sp)/7);
+    c.t+=dt*(3+speed*4);
     for(let i=0;i<2;i++){
-      const target=.06+speed*(.72+.15*Math.sin(c.t+i*Math.PI))+.025*Math.sin(c.t*.7+i);
+      const target=.05+speed*(.4+.1*Math.sin((o.walk||0)*2+i*Math.PI))+.025*Math.sin(c.t*.7+i);
       c.w[i]+=(target-c.w[i])*(1-Math.exp(-dt*10));
     }
   }

@@ -1,5 +1,11 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-14 — Student moves with Mixamo's wizard locomotion set: real separate animations for forward, backward, left and right, blended by direction, plus a new jump.
+- 2026-12-14 — Student: wand hand held higher and wider while running, leans back when running backward.
+- 2026-12-14 — Student: bigger running strides, own look for running backward and sideways, wand lines up with the arm, livelier jump, more scarf and coat motion.
+- 2026-12-14 — Student runs upright, wand hand trails behind pointing back, scarf flutters, coat follows the legs, new idle and jump take-off/landing.
+- 2026-12-14 — Student character now runs and jumps with real motion-capture animations (free Quaternius library) instead of hand-made poses.
+- 2026-12-14 — New run and jump for the student character (feet no longer slide, wand trails behind), shorter-looking neck, higher shoulders, slimmer tapered arms.
 - 2026-12-14 — Nature: charged arrows are wrapped in a green leaf-wind sheath and are easier to hit; the sheath's widest ring shows the hit size (0.6 / 0.8 / 1.0 m by charge level).
 - 2026-12-14 — Fixed the new student character disappearing (only the wand left) at some camera angles.
 - 2026-12-14 — Student B is the default character model. Add `?student=classic` to preview the original model.

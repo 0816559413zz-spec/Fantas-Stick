@@ -14,3 +14,6 @@ assets/vrm/
 
 # HUD Editor: deleted designs (restore by hand)
 huddesign/_deleted/
+
+# Mixamo raw downloads: keep local (licence allows use in games, not sharing the raw files)
+assets/source/mixamo/

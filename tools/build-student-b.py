@@ -73,39 +73,39 @@ for s,S in [(1,'L'),(-1,'R')]:
     loft([(.052,.084),(.028,.092),(.012,.087),(.011,0)],'302b34','foot_'+S,x,.052,1.81)
     x=s*.33
     arm=blend('upper_arm_'+S,'forearm_'+S,1.11,1.25)
-    oval(s*.302,1.496,0,.122,.105,.112,ink,'upper_arm_'+S)
-    loft([(1.56,.065),(1.5,.097),(1.38,.087),(1.25,.082),(1.2,.079),(1.18,.081),(1.14,.079),(1.09,.078),(.95,.072),(.91,.075),(.91,.001)],ink,arm,x)
-    loft([(.976,.074),(.966,.08),(.91,.08),(.902,.065)],trim,'forearm_'+S,x)
-    oval(x,.856,.014,.067,.089,.071,skin,'hand_'+S)
-    oval(x-s*.053,.867,.05,.031,.047,.033,skin,'hand_'+S)
+    oval(s*.305,1.52,0,.122,.1,.115,ink,'upper_arm_'+S)
+    loft([(1.575,.065),(1.52,.106),(1.42,.098),(1.3,.086),(1.22,.08),(1.18,.081),(1.13,.079),(1.06,.073),(.98,.066),(.94,.065),(.94,.001)],ink,arm,x)
+    loft([(.985,.073),(.975,.08),(.925,.08),(.917,.064)],trim,'forearm_'+S,x)
+    oval(x,.862,.014,.068,.09,.072,skin,'hand_'+S)
+    oval(x-s*.054,.872,.05,.032,.047,.034,skin,'hand_'+S)
 def body(y):
     return blend('chest','spine',1.19,1.44)(y) if y>1.16 else blend('spine','hips',.94,1.14)(y)
-loft([(1.61,.075),(1.57,.228),(1.51,.306),(1.4,.268),(1.26,.232),(1.18,.211),(1.1,.206),(1.01,.225),(.94,.246),(.88,.248),(.85,.214),(.84,.001)],ink,body,ratio=.759,N=20)
+loft([(1.64,.085),(1.615,.215),(1.585,.29),(1.53,.318),(1.44,.282),(1.4,.268),(1.26,.232),(1.18,.211),(1.1,.206),(1.01,.225),(.94,.246),(.88,.248),(.85,.214),(.84,.001)],ink,body,ratio=.759,N=20)
 loft([(1.113,.214),(1.105,.222),(1.038,.234),(1.031,.23)],sole,body,ratio=.81,N=24)
 for y,r,c in [(1.073,.052,'a78154'),(1.073,.036,sole)]:oval(0,y,.181 if c!=sole else .189,r,r*.82,.013,c,body(y),8)
-oval(0,1.636,0,.093,.106,.096,skin,'neck')
+oval(0,1.655,0,.093,.075,.096,skin,'neck')
 # scarf collar with alternating woven blocks
 for k in range(10):
-    for i,(y,r) in enumerate([(1.688,.145),(1.68,.186),(1.647,.207),(1.561,.211),(1.546,.198),(1.554,.149)]):
+    for i,(y,r) in enumerate([(1.672,.142),(1.668,.172),(1.645,.2),(1.6,.212),(1.588,.2),(1.592,.15)]):
         for j in range(4):
             a=(k+j/3-.5)*pi/5
             v=vertex((sin(a)*r,y+.016*sin(a),cos(a)*r),red if k%2==0 else gold,'chest')
             if i and j:quad(v-5,v-1,v,v-4)
 for i in range(5):
-    y=1.59-i*.083
+    y=1.6-i*.083
     for j in range(2):
         for k in range(2):
-            v=vertex((.006+.142*k-.019*(i+j),y-j*.083,.239-.008*(i+j)),red if i%2==0 else gold,body(y-j*.083))
+            v=vertex((.006+.142*k-.019*(i+j),y-j*.083,.262-.011*(i+j)),red if i%2==0 else gold,(lambda f:{'chest':1-f,'scarf_1':f})(min(1,(i+j)/4)*.9))   # tail hangs from scarf_1 (flutters in js/72-loco)
     quad(v-3,v-1,v,v-2)
 # compact face and swept, layered hair
-oval(0,1.838,0,.183,.194,.176,skin,'head',20)
+oval(0,1.806,0,.183,.194,.176,skin,'head',20)
 for s in (-1,1):
-    oval(.179*s,1.824,-.004,.026,.043,.031,skin,'head')
-    oval(.067*s,1.835,.163,.016,.022,.01,'241922','head')
-    oval(.068*s,1.878,.159,.035,.006,.01,hair,'head',8,.13*s)
-oval(0,1.774,.165,.023,.004,.005,'663d35','head')
-oval(0,1.913,-.039,.201,.172,.175,hair,'head',14)
-for x,y,z,r,t,c in [(-.073,1.993,.073,.139,.32,'2e262c'),(.061,1.995,.089,.143,.29,'352b32'),(-.1,1.955,.119,.096,.39,'30272c'),(.146,1.936,.05,.062,-.68,'271f26')]:
+    oval(.179*s,1.792,-.004,.026,.043,.031,skin,'head')
+    oval(.067*s,1.803,.163,.016,.022,.01,'241922','head')
+    oval(.068*s,1.846,.159,.035,.006,.01,hair,'head',8,.13*s)
+oval(0,1.742,.165,.023,.004,.005,'663d35','head')
+oval(0,1.881,-.039,.201,.172,.175,hair,'head',14)
+for x,y,z,r,t,c in [(-.073,1.961,.073,.139,.32,'2e262c'),(.061,1.963,.089,.143,.29,'352b32'),(-.1,1.923,.119,.096,.39,'30272c'),(.146,1.904,.05,.062,-.68,'271f26')]:
     oval(x,y,z,r,.071,.079,c,'head',10,t)
 end('Duelist')
 # Separate left and right panels with red reverse and rolled hems
@@ -117,13 +117,14 @@ for side,s in enumerate([1,-1]):
             for j in range(13):
                 a=j/12
                 phi=.02+.31*t+(1.71-.24*t)*a
-                r=.222+.337*t-.006*inner
+                r=.222+.25*t-.006*inner
                 x=s*r*sin(phi)
                 y=1.04-t*(.76-.13*a-.07*sin(a*pi))
                 z=-r*.84*cos(phi)-t*.18+.044*t*sin(2*pi*a)
                 d=[(0,0,0)]*2
                 d[side]=(s*t*.113,t*t*(.39+.06*a),-t*.52)
-                v=vertex((x,y,z),red if inner else ink,'hips',d)
+                tw=.75*t*t   # hem follows its own leg a little (user 2026-12-14: coat stiff while running)
+                v=vertex((x,y,z),red if inner else ink,{'hips':1-tw,('thigh_L' if s==1 else 'thigh_R'):tw},d)
                 if i and j:quad(v-14,v-1,v,v-13,(s==1)!=bool(inner))
 end('SplitCoat',True)
 # All primitives in a glTF mesh need equal target counts. Put coat on its own node.
@@ -135,3 +136,16 @@ g['buffers'][0]['byteLength']=len(data)
 out=json.dumps(g,separators=(',',':')).encode()
 out+=b' '*(-len(out)%4)
 (folder/'student-b.glb').write_bytes(struct.pack('<4sIII4s',b'glTF',2,28+len(out)+len(data),len(out),b'JSON')+out+struct.pack('<I4s',len(data),b'BIN\0')+data)
+# mocap walk/run/jump from Quaternius Universal Animation Library (CC0, assets/source/ual) retargeted onto this rig (user 2026-12-14)
+import subprocess,sys
+subprocess.run([sys.executable,str(Path(__file__).parent/'retarget-ual.py'),str(folder.parent/'source'/'ual'/'AnimationLibrary_Godot_Standard.glb'),
+  str(folder/'student-b.glb'),str(folder/'student-b.glb'),'Walk_Loop=walk','Sprint_Loop=run','Jump_Start=jump_start','Jump_Loop=jump_loop','Jump_Land=jump_land','Idle_Loop=idle','Jog_Fwd_Loop=jog'],check=True)
+# UAL2 (CC0, assets/source/ual2): livelier ninja jump
+subprocess.run([sys.executable,str(Path(__file__).parent/'retarget-ual.py'),str(folder.parent/'source'/'ual2'/'UAL2_Standard.glb'),
+  str(folder/'student-b.glb'),str(folder/'student-b.glb'),'NinjaJump_Start=njump_start','NinjaJump_Idle_Loop=njump_loop','NinjaJump_Land=njump_land'],check=True)
+# Mixamo Magic Locomotion Pack (user 2026-12-14: 4-direction walk/run + jump; FBX -> GLB by tools/mixamo-fbx2glb.py)
+MX=folder.parent/'source'/'mixamo'/'glb'
+for f,n in [('standing_idle','mx_idle'),('Standing_Walk_Forward','mx_walk_f'),('Standing_Walk_Back','mx_walk_b'),('Standing_Walk_Left','mx_walk_l'),('Standing_Walk_Right','mx_walk_r'),
+  ('Standing_Run_Forward','mx_run_f'),('Standing_Run_Back','mx_run_b'),('Standing_Run_Left','mx_run_l'),('Standing_Run_Right','mx_run_r'),('Standing_Sprint_Forward','mx_sprint'),
+  ('Standing_Jump_Running','mx_jump_start'),('Standing_Jump_Running_Landing','mx_jump_land'),('Standing_Jump','mx_jump_stand')]:
+    subprocess.run([sys.executable,str(Path(__file__).parent/'retarget-ual.py'),str(MX/(f+'.glb')),str(folder/'student-b.glb'),str(folder/'student-b.glb'),f.replace('_',' ')+'='+n],check=True)

@@ -391,12 +391,12 @@ FRV:2 _cryG:3 _spkG:3 _plateG:3 _hexG:3 _iceFxM:4 _frostM:4 iceFxM:5 frostM:6 IC
 §133 คลื่นดาบน้ำแข็ง (ผู้ใช้ 2026-11-11): เส้นเสี้ยวบางคม ขอบหน้าขาว หางเป…
 _fsl:135 FSL:135 frostSlashGeo:136 frostSlashGet:141 frostSlashPut:151 updateZV:152 WM3:228
 
-## js/22-models.js (385) — โมเดลจากไฟล์ (.glb จาก Blender) — ข้อตกลงฝั่งคนปั้นอยู่ใน guides/ASSE…
+## js/22-models.js (393) — โมเดลจากไฟล์ (.glb จาก Blender) — ข้อตกลงฝั่งคนปั้นอยู่ใน guides/ASSE…
 classicStudent:5 MODELS:6 modelManifest:7 gltfLoader:12 loadModel:17 modelInst:33 modelOr:34 prefetchModels:46
 §48 Animation จากไฟล์ (Blender Actions) + โมเดลตัวละคร/ศัตรูจากไฟล์
-ANIM_ALT:51 makeAnimator:52 animResolve:57 animPlay:58 _animN:68 animLod:69 animTick:70 lookTint:99 tintModel:103 shareSkinSkeletons:118 batchStudentSkin:126 _palPx:145 palPixels:146 _s2l:149 mergeStudent:150 _matTw:185 matTwin:186 useFileModel:190 rigStage:224 fileVariants:226 GDX:229 gdParts:230 lookGender:239 fileBroom:248 _rq:252 _rq2:252 _rq3:252 rigBind:253 rigStd:264 rigSync:265 FILE_MODELS:278
-§280 VFX จากไฟล์ (รายละเอียดฝั่งคนทำอยู่ใน guides/ASSETS.md)
-VFXL:286 FLIPL:286 FLIPS:286 prefetchFx:287 playVfx:288 vfxSeq:334 flipTex:339 playFlip:347 fileFx:362 zoneFx:369 clearVfx:370 updateVfx:371
+ANIM_ALT:51 makeAnimator:52 animResolve:57 animPlay:58 _animN:68 animLod:69 animTick:70 lookTint:107 tintModel:111 shareSkinSkeletons:126 batchStudentSkin:134 _palPx:153 palPixels:154 _s2l:157 mergeStudent:158 _matTw:193 matTwin:194 useFileModel:198 rigStage:232 fileVariants:234 GDX:237 gdParts:238 lookGender:247 fileBroom:256 _rq:260 _rq2:260 _rq3:260 rigBind:261 rigStd:272 rigSync:273 FILE_MODELS:286
+§288 VFX จากไฟล์ (รายละเอียดฝั่งคนทำอยู่ใน guides/ASSETS.md)
+VFXL:294 FLIPL:294 FLIPS:294 prefetchFx:295 playVfx:296 vfxSeq:342 flipTex:347 playFlip:355 fileFx:370 zoneFx:377 clearVfx:378 updateVfx:379
 
 ## js/23-props-bld-view.js (317) — prop ฝั่งแสดงผล
 PROP_BATCH_TYPES:2 PROPV:3 propFallback:5 farCull:34 PROP_BATCH_SRC:35 _propMatrix:35 propBatchSource:36 propBatchMesh:51 propBatchWrite:58 propBatchAdd:62 propBatchRemove:74 syncProps:79
@@ -536,13 +536,13 @@ iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
 makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 FW12:146 FW3R:147 FW3:148 _io3:150 fwSwing:151 FWL_N:172 fwLink:173 fwMat:176 SLIDE_POSE:179 SLIDE_LEAN:179 _slQ:181 frostSlideHead:182 SLHL:191 slHeadRestore:192 _slAx:193 frostWandLink:194 frostFX:202 frostChopImpact:439
 
-## js/35-sync.js (1597) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
+## js/35-sync.js (1600) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
 CPOSE_T:7 _ce:7 _cs:7 _cb:7 _caJ:9 _caJ0:9 CTWIST:12 counterArm:13 FARM:17 freeArmSpring:18 freeElbow:21 AMP_B:22 AMP_S:22 CP_BEND:23 CPOSE:25 _cpT:34 _cpR:34 CP_STEP:35 CPCOL:36 castStyle:37 castStart:38
 §40 ท่าร่ายสกิล / อัลติ / โล่ (ผู้ใช้ 2026-10-22: "เกือบทุกสกิลควรมีการเห…
 CANIM:45 SKFEET:101 SKANIM:103 skAnim:145
 §146 Storm skill animations, 3 to pick per skill (user 2026-11-25): bigger…
-STORM_ANIM_V:164 STORM_ANIM_PICK:195 _caT:196 _caR:196 CASPIN:198 CAFLIP:198 caSpinRestore:199 skillPose:200 _g2:246 wandTwoHand:247 characterPoseMix:254 characterStance:255 JUMP_LEGS:262 jumpLegPose:271 jumpCloakTurn:307 jumpCloakEuler:307 jumpCloakPose:308 readyBaseR:327 readyBaseL:327 castBaseR:328 castBaseL:328 jumpElbowPivot:329 clearJumpArms:330 jumpArmPose:336 _caEQ:345 _caEX:345 caElbowL:346 _caRQ:351 caElbowR:352 HEAD_DOWN:362 readyHeadTurn:363 readyHeadParent:363 readyHeadEuler:363
+STORM_ANIM_V:164 STORM_ANIM_PICK:195 _caT:196 _caR:196 CASPIN:198 CAFLIP:198 caSpinRestore:199 skillPose:200 _g2:246 wandTwoHand:247 characterPoseMix:254 characterStance:255 JUMP_LEGS:262 jumpLegPose:272 jumpCloakTurn:308 jumpCloakEuler:308 jumpCloakPose:309 readyBaseR:328 readyBaseL:328 castBaseR:329 castBaseL:329 jumpElbowPivot:330 clearJumpArms:331 jumpArmPose:337 _caEQ:345 _caEX:345 caElbowL:346 _caRQ:351 caElbowR:352 HEAD_DOWN:362 readyHeadTurn:363 readyHeadParent:363 readyHeadEuler:363
 §364 Pose smoother (user 2026-12-07: every class, every move smoother, no …
 PSM:369 poseSmoothBegin:370 poseSmoothEnd:373 readyHeadPose:387 readyAllowed:403
 §408 Class stances (designs/class-stances.md, user 2026-11-24)
@@ -550,11 +550,11 @@ STANCE_STYLE:415 STANCES:416 STANCE_PICK:445 stanceOf:446 _stQ:447 _stX:447 _stZ
 §489 Class look (always-on small VFX that tell the class, STANCES[..].fx)
 stBone:491 stLoc:492 stArmPt:493 ST_TEX:496 stTex:497 ST_MAT:505 stMat:506 stMatNew:510 stRibbon:524 stRibbonSet:526 FIRE_TONGUES:527 ST_ARC:530 _stArG:533 stArcBatch:535 stArcWrite:556 stArcFinish:566
 §574 Storm gold hands (user 2026-11-25)
-ST_GOLD:576 _stGT:577 stGoldMat:581 _sgGA:583 _sgGB:583 _sgGC:583 _sgY:583 stTube:584 stormGold:585 _stArA:611 _stArB:611 _stArC:611 _stArD:611 _stArE:611 ST_GEO:612 FCOAT:617 fireCoatMat:618 fireCoatMesh:637 _fcA:642 _fcB:642 _fcD:642 _fcN:642 _fcM:642 _fcUp:642 fireCoatBend:643 stBuild:652 _stF:690 _stH:690 stCyc:691 stanceFX:692 classStance:820 natureReadyEuler:842 natureReadyArm:842 readyStance:843 jumpShoulders:886 CBLOCK:902 CBLOCK_PATH:903 blockPose:904 poseMirror:912 CAIM:920 _caA:920 _caB:920 _caP:920 _caQ:920 _caU:920 armYawAim:921 castPose:927 lateSkillPose:933 castPose0:934 clearCharacterCast:965 hitRecoilPose:970 syncPlayers:979 syncEnemies:1191 projGeo:1231 tailGeo:1232 _t1:1233 makeProj:1234 _a:1260 _b:1260 PJFX:1262 syncProj:1263 _awT:1375 animateWorld:1376
-§1417 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
-_v:1418 toScreen:1419 BURNC:1427 burnNum:1428 NAMETAG:1442 nameTag:1443 _hsO:1449 _hsQ:1449 _hsLo:1449 _hsHi:1449 hudSight:1450 SIGHT:1464 sightA:1465 drawLabels:1469 TEXTAG:1506 textTag:1507 drawTexts:1511 HITM:1523 DIRI:1523 drawXh:1525 drawCrosshair:1535
-§1573 red rim on opponents (user 2026-12-09: hard to tell who is on the oth…
-FOE_ALL:1575 foeOlMat:1576 foeOlPatch:1580 foeOlMake:1584 foeOutline:1586
+ST_GOLD:576 _stGT:577 stGoldMat:581 _sgGA:583 _sgGB:583 _sgGC:583 _sgY:583 stTube:584 stormGold:585 _stArA:611 _stArB:611 _stArC:611 _stArD:611 _stArE:611 ST_GEO:612 FCOAT:617 fireCoatMat:618 fireCoatMesh:637 _fcA:642 _fcB:642 _fcD:642 _fcN:642 _fcM:642 _fcUp:642 fireCoatBend:643 stBuild:652 _stF:690 _stH:690 stCyc:691 stanceFX:692 classStance:820 natureReadyEuler:842 natureReadyArm:842 readyStance:843 jumpShoulders:886 CBLOCK:902 CBLOCK_PATH:903 blockPose:904 poseMirror:912 CAIM:920 _caA:920 _caB:920 _caP:920 _caQ:920 _caU:920 armYawAim:921 castPose:927 lateSkillPose:933 castPose0:934 clearCharacterCast:965 hitRecoilPose:970 syncPlayers:979 syncEnemies:1194 projGeo:1234 tailGeo:1235 _t1:1236 makeProj:1237 _a:1263 _b:1263 PJFX:1265 syncProj:1266 _awT:1378 animateWorld:1379
+§1420 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
+_v:1421 toScreen:1422 BURNC:1430 burnNum:1431 NAMETAG:1445 nameTag:1446 _hsO:1452 _hsQ:1452 _hsLo:1452 _hsHi:1452 hudSight:1453 SIGHT:1467 sightA:1468 drawLabels:1472 TEXTAG:1509 textTag:1510 drawTexts:1514 HITM:1526 DIRI:1526 drawXh:1528 drawCrosshair:1538
+§1576 red rim on opponents (user 2026-12-09: hard to tell who is on the oth…
+FOE_ALL:1578 foeOlMat:1579 foeOlPatch:1583 foeOlMake:1587 foeOutline:1589
 
 ## js/36-modes-view.js (175) — 
 ROLE:4 KC:4 roleShowT:4 onPriv:5 MO:10 BREATHS:11 PFTR:11 clearModeObjs:12 ITEMC:21 healTex:22 makeItem:23 syncModeObjs:39
@@ -1078,12 +1078,16 @@ DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 
 ## js/72-glide-view.js (456) — 
 GLVW:12 FSWB:15 _fwsV:16 FSWN:17 FSW_GEO:18 FSW_GEOB:19 FSW_GEON:19 FSW_GEONA:19 fswGeoN:22 fswGeo:27 fswaveMesh:32 fswaveTick:46 _fwV:56 fswRoll:57 FWB:64 FSLM:69 fwSlamPh:73 fwSlamWeapon:74 fwSlamPose:76 FPI:93 fwPlungeIce:94 fw3ChargeView:115 _fwV3:129 _fwQ2:130 FW3S:133 fw3SmearView:134 FW3W:150 fw3Wind:151 fw3WindTick:156 FWE:162 fwEnhView:163 fwBuffView:185 PF_PITCH:204 GLP:205 _eb:207 _es:207 glideView:209 glPose:235 GLTR_N:263 glTrail:264 FLP:273 flgPose:275 FLEX:298 FLSR:301 flgSpinMesh:302 flgSpinRing:310 flgSwordAura:324 _flQ:332 _flY:332 _flD:332 _flA:332 _flS:332 flgThrownSword:333 FLGS:343 FLGS_K:343 flgEndSlash:344 flgSlashTick:346 FLGR:352 flgSwordLine:353 flgRibbon:356 flgRibbonTick:363 FDLF:370 fdLimbFx:371 flgWeapon:377 FWSL:385 fwsPose:386 fwsGlow:399 FWRUN:405 FWSA:405 FWSA_K:405 fwallFx:406 fwSlashArcTick:412 fwRunTick:419 drawGlHud:427 GL_EV:430 glEfx:431 fswaveFloorMark:449 fswaveFromBlade:454
 
-## js/72-loco.js (155) — 
+## js/72-loco.js (332) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
-§99 ledge grab poses (snapshot lgd = [phase, progress, wall normal angle,…
-LDGP:100 ledgePose:101
-§134 weapon on the back while hanging / pulling up (user 2026-12-06)
-LGEAR:137 _lgrM:138 _lgrM2:138 _lgrP:138 _lgrQa:138 _lgrS:138 _lgrP2:138 _lgrQ2:138 _lgrE:138 _lgrQ3:138 lgPlace:139 ledgeGearAll:149
+§100 ledge grab poses (snapshot lgd = [phase, progress, wall normal angle,…
+LDGP:101 ledgePose:102
+§135 weapon on the back while hanging / pulling up (user 2026-12-06)
+LGEAR:138 _lgrM:139 _lgrM2:139 _lgrP:139 _lgrQa:139 _lgrS:139 _lgrP2:139 _lgrQ2:139 _lgrE:139 _lgrQ3:139 lgPlace:140 ledgeGearAll:150
+§158 Gait (user 2026-12-14 "walk very bad, redo, don't follow the old pose…
+GAIT:164 _gKey:169 gaitRate:171 _gfQ:173 _gfX:173 gaitFeet:174 gaitPose:178 gaitHandLate:208 _ghV:216
+§219 Mocap locomotion (user 2026-12-14: hand-made gait 'so bad' → real moc…
+MOCAP:225 _mcQ:238 _mcQ2:238 _mcQ3:238 _mcI:238 _mcV:238 _mcA:238 _mcB:238 _mcC:238 mocapBones:240 mocapAir:246 mocapCasting:247 mocapSnap:249 _mcM:259 mcAim:260 mcPos:264 mcBody:265 mocapApply:267 mcWandEnds:299 mocapTip:303 mocapLocoTick:312 mocapRunClip:325 mocapJumpClip:326
 
 ## js/73-tune.js (141) — 
 TUNE:8 tuneNum:9 tuneBuild:15
@@ -1190,4 +1194,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(143 files, 46090 lines)
+(143 files, 46278 lines)
