@@ -976,6 +976,61 @@ function hitRecoilPose(o,dt){
   o.b.rotation.x+=Math.sin(a)*w;
   o.b.rotation.z-=Math.cos(a)*w;
 }
+const classicStudentRun=new URLSearchParams(location.search).get('studentRun')==='classic';
+
+function studentRunFoot(phase){
+  const stanceEnd=.43;
+  const stride=.46;
+  if(phase<stanceEnd){
+    const t=phase/stanceEnd;
+    // Hold the foot low as the body passes over it. Lift the heel at toe-off.
+    return [lerp(stride,-stride,t),.07+.075*_cs(clamp((t-.74)/.26,0,1))];
+  }
+  const swing=(phase-stanceEnd)/(1-stanceEnd);
+  return [lerp(-stride,stride,_cs(swing)),lerp(.145,.07,swing)+.23*Math.sin(Math.PI*swing)];
+}
+
+function studentRunPose(o,p,v,dt,free,hover){
+  const forward=v.lvz>v.sp*.78;
+  const moving=o.splitCoat&&!classicStudentRun&&free&&!hover&&forward&&v.sp>4.5&&
+    p.al&&!p.st&&!p.dn&&!p.sh&&!p.fl&&!p.ja&&!p.ds&&!p.df&&!p.d2&&!p.flg&&
+    !o.dp&&!o.d2s&&!o.djs&&!o.ldp&&!o.glP&&!o.kdP&&!o.nkLv&&!p.so&&
+    (p.z||0)<=groundH(p.x,p.y,p.z)+.08;
+  if(!moving){o.studentRun=null;return null;}
+
+  const run=o.studentRun||(o.studentRun={phase:0,knees:[0,0]});
+  run.phase=(run.phase+dt*clamp(1.45+v.sp*.031,1.58,1.91))%1;
+  const swing=Math.sin(run.phase*Math.PI*2);
+  const weight=Math.cos(run.phase*Math.PI*4);
+  o.b.position.y=-.082-.032*weight;
+  o.b.rotation.x=.19;
+  o.b.rotation.y=.055*swing;
+  o.b.rotation.z=.028*swing;
+  o.armR.rotation.set(.77+.075*swing,0,-.17);
+  o.armL.rotation.set(-.32-.62*swing,0,.17);
+
+  const hipHeight=.86+o.b.position.y;
+  const thigh=.39,shin=.38;
+  for(let side=0;side<2;side++){
+    const [fore,aY]=studentRunFoot((run.phase+side*.5)%1);
+    const down=hipHeight-aY;
+    const distance=Math.min(Math.hypot(fore,down),thigh+shin-.005);
+    const hipAngle=Math.acos(clamp((thigh*thigh+distance*distance-shin*shin)/(2*thigh*distance),-1,1));
+    const knee=Math.PI-Math.acos(clamp((thigh*thigh+shin*shin-distance*distance)/(2*thigh*shin),-1,1));
+    o.legs[side].rotation.set(-Math.atan2(fore,down)-hipAngle,0,side?.07:-.07);
+    run.knees[side]=knee;
+  }
+  return run;
+}
+
+function studentRunKnees(o,run){
+  // Cancel the run clip's shin curl before applying the authored contact pose.
+  const bones=o.studentRunShins;
+  if(!bones)return;
+  for(const shin of bones)if(shin)shin.bone.quaternion.copy(shin.rest);
+  dpKnees(o,run.knees[0],run.knees[1]);
+}
+
 function syncPlayers(P,mode,now,dt){
   if(TF_TAILS.length||TF_POPS.length)tfTails(dt);   // Thunder Flash bar tails linger then fade (js/20)
   const seen=new Set(),myP=P.find(q=>q.id===NET.myId),meGhost=!!(myP&&myP.gh);
@@ -1124,6 +1179,8 @@ function syncPlayers(P,mode,now,dt){
       else if(sharedCast&&!p.sh)ready=1-o.castPoseWeight;
       else if(armsFree||o.bkw>.005)ready=1-(o.bkw||0);
     }
+    const studentRun=studentRunPose(o,p,v,dt,armsFree&&!casting&&!activeWhip,hoverPose);
+    if(studentRun)ready=0;
     const rightReady=ready*(activeWhip?1-whipWeight:1);
     o.readyWeight=rightReady;
     o.stSpine=o.stK=null;o.stHead=o.stHroll=0;
@@ -1140,8 +1197,9 @@ function syncPlayers(P,mode,now,dt){
       if(ready&&o.stSpine)stanceSpine(o,ready);else stanceSpineOff(o);
       lcSpineLate(o);   // loco spine counter-turn on top of the stance spine (js/72-loco)
       armYawAim(o,o.armR,p.a||0,o.castPoseWeight>0.01&&!o.caN?o.castPoseWeight*CAIM.w:0);   // shot pose: casting arm swings onto the aim line, after every class pose (user 2026-12-07: some poses still pointed out to the side)
-      rigSync(o,dt,false,Math.max(jumpWeight,ready,o.lkW||0),Math.max(jumpArmWeight,ready,o.ldp?1:0));windForearm(o);stormBowForearm(o);earthFistForearm(o);natForearmR(o);
-      if(o.glP)dpKnees(o,o.glP.kr,o.glP.kl);   // glide / lunge pose knees (js/72-glide-view)
+      rigSync(o,dt,false,Math.max(jumpWeight,ready,o.lkW||0,studentRun?1:0),Math.max(jumpArmWeight,ready,o.ldp||studentRun?1:0));windForearm(o);stormBowForearm(o);earthFistForearm(o);natForearmR(o);
+      if(studentRun)studentRunKnees(o,studentRun);
+      else if(o.glP)dpKnees(o,o.glP.kr,o.glP.kl);   // glide / lunge pose knees (js/72-glide-view)
       else if(o.ldp){}   // ledge pose set its own knees (js/72-loco)
       else if(domeKnee)dpKnees(o,0,domeKnee);
       else if(o.nkLv&&o.nkLvKn)dpKnees(o,o.nkLvKn[0],o.nkLvKn[1]);
@@ -1159,8 +1217,8 @@ function syncPlayers(P,mode,now,dt){
         const right=sharedCast&&o.caJ&&!activeWhip?o.caJR+(o.readyElbowR||0)*rightReady:lerp(.35*walkBend,o.readyElbowR||0,rightReady);
         const airElbow=o.jumpLegs?.p[8]||0;
         const lowArm=nature?ready*(1-jumpArmWeight)*clamp(v.sp/6,0,1):0;
-        caElbowL(o,lerp(left,airElbow,jumpArmWeight),lowArm);
-        caElbowR(o,lerp(right,airElbow,jumpArmWeight));
+        caElbowL(o,studentRun ? 1.02:lerp(left,airElbow,jumpArmWeight),lowArm);
+        caElbowR(o,studentRun ? .34:lerp(right,airElbow,jumpArmWeight));
       }
       if(jumpArmWeight)jumpShoulders(o,jumpArmWeight);
       if(ready)readyHeadPose(o,ready,isMe,nature?activeWhip:null);

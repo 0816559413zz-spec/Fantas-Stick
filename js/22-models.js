@@ -88,9 +88,12 @@ function animTick(o,st,dt,lod){
   A.mixer.update(dt);
   if(o.splitCoat){
     const c=o.splitCoat, speed=Math.min(1,st.sp/6);
+    const phase=o.studentRun?o.studentRun.phase*Math.PI*2:c.t;
     c.t+=dt*(4+speed*8);
     for(let i=0;i<2;i++){
-      const target=.06+speed*(.72+.15*Math.sin(c.t+i*Math.PI))+.025*Math.sin(c.t*.7+i);
+      const target=o.studentRun
+        ?.1+speed*(.44+.16*Math.sin(phase-1+i*Math.PI))
+        :.06+speed*(.72+.15*Math.sin(c.t+i*Math.PI))+.025*Math.sin(c.t*.7+i);
       c.w[i]+=(target-c.w[i])*(1-Math.exp(-dt*10));
     }
   }
@@ -209,7 +212,11 @@ function useFileModel(o,name,tint,look){
     if(r.animations.length)o.anim=makeAnimator(inst,r.animations);
     if(look){rigBind(o,inst);fileBroom(o);
       if(coat){
-        o.splitCoat=coat?.morphTargetInfluences?{w:coat.morphTargetInfluences,t:0}:null;
+        o.splitCoat=coat.morphTargetInfluences?{w:coat.morphTargetInfluences,t:0}:null;
+        o.studentRunShins=['shin_R','shin_L'].map(name=>{
+          const bone=inst.getObjectByName(name);
+          return bone?{bone,rest:bone.quaternion.clone()}:null;
+        });
         inst.traverse(m=>{if(m.isSkinnedMesh)m.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),2.6);});
       }
     }
