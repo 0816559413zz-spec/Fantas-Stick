@@ -366,7 +366,7 @@ const readyHeadTurn=new THREE.Quaternion(),readyHeadParent=new THREE.Quaternion(
 // Small per-frame changes pass almost straight through (stiff), big jumps (a pose ending, a skill snapping in/out) blend over
 // ~0.1-0.2 s. Next frame poseSmoothBegin puts back the exact target each system wrote, so lerp-from-current code and
 // equality checks (ready head, elbows, arms-free) behave exactly as before. Ragdoll / no file model = off.
-const PSM={snap:400,kArm:0,kq:[70,11],kp:[60,12],big:.55,bigP:.25,ky:[60,14],bigY:1};
+const PSM={snap:400,kArm:0,kq:[70,11],kp:[60,12],big:.55,bigP:.25,ky:[60,14],bigY:1,kMocap:400};
 function poseSmoothBegin(o){const S=o.psm;if(!S)return;
   if(S.yaw!=null&&o.g.rotation.y===S.yaw)o.g.rotation.y=S.yawT;   // facing: hand back last frame's target too
   for(const e of S.l){const n=e.n;if(n.quaternion.equals(e.d))n.quaternion.copy(e.t);if(e.pos&&n.position.equals(e.dp))n.position.copy(e.tp);}}
@@ -380,7 +380,7 @@ function poseSmoothEnd(o,dt){const m=o.fileModel,t=performance.now();
     if(S.yaw==null||o.d2s||o.djs||Math.abs(dy)<.02)S.yaw=y;else{const u=clamp(Math.abs(dy)/PSM.bigY,0,1),k=lerp(PSM.ky[0],PSM.ky[1],u*u*(3-2*u));S.yaw+=dy*(1-Math.exp(-k*d));o.g.rotation.y=S.yaw;}}
   const cast=o.cpT>0&&!o.caN;   // casting: the arms reach the aim fast (user 2026-12-07: shots left while the arm still pointed out to the side)
   for(const e of S.l){const n=e.n;e.t.copy(n.quaternion);
-    const ang=e.d.angleTo(e.t),u=clamp(ang/PSM.big,0,1),k=o.psmSnap?PSM.snap:Math.max(lerp(PSM.kq[0],PSM.kq[1],u*u*(3-2*u)),cast&&e.arm?PSM.kArm:0);
+    const ang=e.d.angleTo(e.t),u=clamp(ang/PSM.big,0,1),k=o.psmSnap?PSM.snap:Math.max(lerp(PSM.kq[0],PSM.kq[1],u*u*(3-2*u)),cast&&e.arm?PSM.kArm:0,(o.mcW||0)*PSM.kMocap);   // mocap clip: no smoothing lag (it damped the stride ~30%, user 2026-12-14 'timid')
     e.d.slerp(e.t,1-Math.exp(-k*d));n.quaternion.copy(e.d);
     if(e.pos){e.tp.copy(n.position);const dist=e.dp.distanceTo(e.tp),v=clamp(dist/PSM.bigP,0,1),kp=lerp(PSM.kp[0],PSM.kp[1],v*v*(3-2*v));
       e.dp.lerp(e.tp,1-Math.exp(-(o.psmSnap?PSM.snap:kp)*d));n.position.copy(e.dp);}}}
@@ -1022,7 +1022,7 @@ function syncPlayers(P,mode,now,dt){
     o.b.position.set(0,0,0);o.b.rotation.set(0,0,0);   // one-frame pose offsets must not build up (body drifted back / stayed tilted)
     if(o.darkGear?.visible||nature||o.natureWhipView?.vine.visible)o.armR.rotation.y=0;   // BA wand twist is applied fresh each frame
     const hoverPose=(posePath===LIGHTP||!!p.lt?.[0]&&!!p.lt[4])&&!p.fl&&!p.dn;   // Light always floats: no walk cycle on the legs (user 2026-11-25)
-    if(o.anim)animTick(o,{air:!p.fl&&!p.dn&&mocapAir(p),csp:v.sp,rev:!!(o.lc&&o.lc.back),down:!!p.dn,fly:!!p.fl,sp:o.rig&&GAIT.on||hoverPose||p.wn&&p.wn[5]>=1||(p.fr&&p.fr[3]&1)||(p.ea&&p.ea[4])||p.gl&&p.gl[0]>0||p.flg||(p.z||0)>groundH(p.x,p.y,p.z)+0.35?0:v.sp,castT:o.castT,hitT:o.hitT},dt,isMe?1:!detail&&!o.castT&&!o.hitT&&!p.ds?3:animLod(g));
+    if(o.anim)animTick(o,{air:!p.fl&&!p.dn&&mocapAir(p),csp:v.sp,rev:!!(o.lc&&o.lc.back),side:Math.abs(o.lc?.side||0),down:!!p.dn,fly:!!p.fl,sp:o.rig&&GAIT.on||hoverPose||p.wn&&p.wn[5]>=1||(p.fr&&p.fr[3]&1)||(p.ea&&p.ea[4])||p.gl&&p.gl[0]>0||p.flg||(p.z||0)>groundH(p.x,p.y,p.z)+0.35?0:v.sp,castT:o.castT,hitT:o.hitT},dt,isMe?1:!detail&&!o.castT&&!o.hitT&&!p.ds?3:animLod(g));
     if(!o.fileModel)updateCloth(o.cloak,v.lvx,v.lvz,v.sp*(p.fl?1.4:1),now,dt);   // มีโมเดลไฟล์ = ผ้าคลุมโค้ดซ่อนอยู่ (ผ้าจริงคือ js/49)
     o.bsp=v.sp;broomView(o,p,dt,now);cardViewWard(p,o,now);o.cocoon.visible=!!p.rt;   // ไม้กวาด: เอียงเลี้ยว + อนิเมชันเรียก/เก็บ (js/69)
     if(p.rt)o.cocoon.rotation.y=now/400;

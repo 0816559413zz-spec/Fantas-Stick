@@ -66,9 +66,10 @@ function locoPose(o,p,v,dt,now,isMe){
   let want=null;
   if(moving){const rel=Math.atan2(s,f);   // + = to the left (local +x = left)
     S.back=S.back?(Math.abs(rel)>LOCO.backOut?1:0):(Math.abs(rel)>LOCO.backIn?1:0);
-    const legRel=S.back?_lcW(rel-Math.PI):rel;want=gy+clamp(legRel,-LOCO.hipMax,LOCO.hipMax);
+    S.side=Math.sin(rel)*(S.back?.6:1);const hm=o.mcW>.5?MOCAP.hipMax:LOCO.hipMax;   // mocap: hips turn further toward a side run
+    const legRel=S.back?_lcW(rel-Math.PI):rel;want=gy+clamp(legRel,-hm,hm);
     S.fy+=_lcW(want-S.fy)*Math.min(1,dt*LOCO.hipK*(0.5+run));S.step=0;}
-  else{S.back=0;const d=_lcW(S.fy-gy);
+  else{S.back=0;S.side=0;const d=_lcW(S.fy-gy);
     if(busy||air){S.fy+=_lcW(gy-S.fy)*Math.min(1,dt*8);}
     else if(S.step>0||Math.abs(d)>LOCO.turnStep){if(S.step<=0){S.step=1e-3;S.stepL=d>0?1:0;}S.step+=dt;S.fy+=_lcW(gy-S.fy)*Math.min(1,dt*LOCO.stepK);if(Math.abs(_lcW(S.fy-gy))<0.06||S.step>0.4)S.step=0;}}
   let hip=clamp(_lcW(S.fy-gy),-LOCO.turnStep-0.2,LOCO.turnStep+0.2);if(air)hip*=LOCO.airHip;if(busy)hip=0;
@@ -222,10 +223,13 @@ if(window.WD)Object.assign(window.WD,{GAIT});
 // so casts keep their arms; standing casts keep their legs too. Then (user round 2): back kept straight (no hunch), head level,
 // wand hand trails behind with the wand pointing straight back while moving, scarf tail flutters. Code limbs re-synced from bones.
 const MOCAP={on:true,lower:['hips','thigh_L','shin_L','foot_L','thigh_R','shin_R','foot_R'],upper:['spine','chest','neck','head','upper_arm_L','forearm_L','hand_L','upper_arm_R','forearm_R','hand_R'],k:12,
-  nat:{run:5.9,walk:1.0},runAt:2.5,straight:.85,
+  nat:{run:5.9,jog:4.4,walk:1.0},maxRate:{run:2,jog:2.1},runAt:2.5,straight:.85,
+  // direction looks (user 2026-12-14: 'back and sideways use the same pose'): side + back = jog clip, hips turned, body leans into the side / back
+  sideAt:.62,hipMax:1.3,sideRoll:.2,backLean:.12,sideLean:.06,
+  jumpSet:'njump',
   // wand arm while moving, directions in the body frame [forward, up, right] (upper arm, forearm, wand)
-  wArm:[-.42,-.86,.22],wFore:[-.72,-.6,.12],wWand:[-.94,.34,0],wSwing:.12,
-  scarf:{lift:.55,side:.35,flut:.25,hz:9},
+  wArm:[-.42,-.86,.22],wFore:[-.75,-.6,.1],wWand:null,wSwing:.12,   // wWand null = wand continues the forearm line
+  scarf:{lift:1.1,side:.5,flut:.45,hz:9},
   jump:{startAt:.12,toLoop:.55,landAt:0,landHold:.42,landRun:.16}};
 const _mcQ=new THREE.Quaternion(),_mcQ2=new THREE.Quaternion(),_mcQ3=new THREE.Quaternion(),_mcI=new THREE.Quaternion(),_mcV=new THREE.Vector3(),_mcA=new THREE.Vector3(),_mcB=new THREE.Vector3(),_mcC=new THREE.Vector3(),
   _mcF=new THREE.Vector3(),_mcR=new THREE.Vector3(),_mcU=new THREE.Vector3(0,1,0),_mcW=new THREE.Vector3();
@@ -272,8 +276,10 @@ function mocapApply(o,ready,isMe,now){
     if(wk>.01&&!o.wandL){const sw=MOCAP.wSwing*Math.sin(o.walk||0);
       mcAim(stBone(o,'upper_arm_R'),mcPos(o,'forearm_R',_mcA).sub(mcPos(o,'upper_arm_R',_mcB)),mcBody(_mcC,MOCAP.wArm).addScaledVector(_mcF,sw),wk);
       mcAim(stBone(o,'forearm_R'),mcPos(o,'hand_R',_mcA).sub(mcPos(o,'forearm_R',_mcB)),mcBody(_mcC,MOCAP.wFore),wk);
-      const E=mcWandEnds(o);if(E)mcAim(stBone(o,'hand_R'),E.tip.sub(E.grip),mcBody(_mcC,MOCAP.wWand),wk);}
+      const E=mcWandEnds(o);if(E)mcAim(stBone(o,'hand_R'),E.tip.sub(E.grip),MOCAP.wWand?mcBody(_mcC,MOCAP.wWand):mcPos(o,'hand_R',_mcC).sub(mcPos(o,'forearm_R',_mcB)),wk);}
   }
+  {const L=o.lc,mv=(o.mcMv||0)*mu;if(L&&mv>.01){const sd=L.side||0;   // lean into a side run, lean back on a backpedal
+    B.rotation.z+=-MOCAP.sideRoll*sd*mv;B.rotation.x+=(L.back?-MOCAP.backLean:MOCAP.sideLean*Math.abs(sd))*mv;B.updateWorldMatrix(true,true);}}
   lcBoneYaw(o,'spine',o.lcSpY||0);   // chest keeps aiming while the hips turn to the move
   // scarf tail flutters with speed
   if(S.scarf){const sc=MOCAP.scarf,r=o.mcMv||0,t=now/1000;S.scarf.b.updateWorldMatrix(true,false);
@@ -298,10 +304,11 @@ function mocapTip(o,on){
   o.tip.parent.updateWorldMatrix(true,false);o.tip.position.copy(o.tip.parent.worldToLocal(E.tip));
 }
 // jump clips: take-off (crouch skipped, the game jumps at once) → air loop → landing (short when running)
-function mocapJumpClip(A,st,dt){const J=MOCAP.jump;
-  if(st.air&&!A.wasAir){animPlay(A,'jump_start',{once:true,restart:true,fade:.06});A.acts.jump_start.time=J.startAt;A.jT=0;}
-  if(!st.air&&A.wasAir&&A.acts.jump_land){animPlay(A,'jump_land',{once:true,restart:true,fade:.06});A.acts.jump_land.time=J.landAt;A.landT=st.sp>MOCAP.runAt?J.landRun:J.landHold;}
+function mocapRunClip(st){return st.rev||st.side>MOCAP.sideAt?'jog':'run';}
+function mocapJumpClip(A,st,dt){const J=MOCAP.jump,n=MOCAP.jumpSet&&A.acts[MOCAP.jumpSet+'_loop']?MOCAP.jumpSet:'jump',S=n+'_start',Lp=n+'_loop',Ld=n+'_land';
+  if(st.air&&!A.wasAir){animPlay(A,S,{once:true,restart:true,fade:.06});A.acts[S].time=J.startAt;A.jT=0;}
+  if(!st.air&&A.wasAir&&A.acts[Ld]){animPlay(A,Ld,{once:true,restart:true,fade:.06});A.acts[Ld].time=J.landAt;A.landT=st.sp>MOCAP.runAt?J.landRun:J.landHold;}
   A.wasAir=!!st.air;A.landT=Math.max(0,(A.landT||0)-dt);
-  if(st.air){A.jT=(A.jT||0)+dt;if(A.curName!=='jump_start'||A.jT>J.toLoop)animPlay(A,'jump_loop',{fade:.25});return true;}
+  if(st.air){A.jT=(A.jT||0)+dt;if(A.curName!==S||A.jT>J.toLoop)animPlay(A,Lp,{fade:.25});return true;}
   return A.landT>0;}
 if(window.WD)Object.assign(window.WD,{MOCAP});

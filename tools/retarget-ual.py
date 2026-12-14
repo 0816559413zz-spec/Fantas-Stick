@@ -14,18 +14,27 @@ for S in 'LR':
 CHILD={'upper_arm':'forearm','forearm':'hand','thigh':'shin','shin':'foot'}
 gs,ds=U.load(SRC);gt,dt=U.load(TIN)
 Ps,Pt=U.parents(gs),U.parents(gt);Ts,Rs=U.rest(gs);Tt,Rt=U.rest(gt)
-ns={n['name']:i for i,n in enumerate(gs['nodes'])};nt={n.get('name',''):i for i,n in enumerate(gt['nodes'])}
+ns={n['name']:i for i,n in enumerate(gs['nodes'])};
+if 'pelvis' in ns and 'DEF-hips' not in ns:   # UAL2 uses Unreal-style bone names
+    MAP={'hips':'pelvis','spine':'spine_01','chest':'spine_03','neck':'neck_01','head':'Head'}
+    for S in 'LR':
+        for a2,b2 in [('upper_arm','upperarm'),('forearm','lowerarm'),('hand','hand'),('thigh','thigh'),('shin','calf'),('foot','foot')]:MAP[f'{a2}_{S}']=f'{b2}_{S.lower()}'
+nt={n.get('name',''):i for i,n in enumerate(gt['nodes'])}
 Cs,Ct={},{}
 W0s={k:U.world(gs,Ps,Ts,Rs,ns[v],Cs) for k,v in MAP.items()}
 W0t={k:U.world(gt,Pt,Tt,Rt,nt[k],Ct) for k in MAP}
+# facing: rotate the source frame onto the target frame (UAL2 faces another way than UAL1)
+def fwd(W):
+    l=W['thigh_L'][1]-W['thigh_R'][1];f=np.cross(l,[0,1,0]);f[1]=0;return f/np.linalg.norm(f)
+F=U.qbetween(fwd(W0s),fwd(W0t));Fi=U.qinv(F)
 A={}
 for k in MAP:
     base,side=(k[:-2],k[-1]) if k[-2]=='_' else (k,'')
     ch=CHILD.get(base)
     if base=='hand':ch=None
     if ch:
-        dT=W0t[f'{ch}_{side}'][1]-W0t[k][1];dS=W0s[f'{ch}_{side}'][1]-W0s[k][1];A[k]=U.qbetween(dT,dS)
-    else:A[k]=np.array([0,0,0,1.])
+        dT=W0t[f'{ch}_{side}'][1]-W0t[k][1];dS=W0s[f'{ch}_{side}'][1]-W0s[k][1];A[k]=U.qmul(U.qbetween(U.qrot(Fi,dT),dS),Fi)
+    else:A[k]=Fi
 for S in 'LR':A[f'hand_{S}']=A[f'forearm_{S}']
 hs=W0t['hips'][1][1]/W0s['hips'][1][1]
 # target bones in hierarchy order (parents first)
@@ -60,11 +69,11 @@ for cname,newname in CLIPS.items():
             pq=Wt[par] if par in Wt else (U.world(gt,Pt,Tt,Rt,par,{})[0] if par is not None else np.array([0,0,0,1.]))
             if name in MAP:
                 qs=U.world(gs,Ps,T,R,ns[MAP[name]],C)[0]
-                w=U.qmul(U.qmul(U.qmul(qs,U.qinv(W0s[name][0])),A[name]),W0t[name][0])
+                w=U.qmul(F,U.qmul(U.qmul(U.qmul(qs,U.qinv(W0s[name][0])),A[name]),W0t[name][0]))
                 loc=U.qmul(U.qinv(pq),w);loc/=np.linalg.norm(loc)
             else:loc=Rt[i];w=U.qmul(pq,loc)
             Wt[i]=w;outR[i].append(loc)
-        hp=U.world(gs,Ps,T,R,ns['DEF-hips'],C)[1]-W0s['hips'][1];hp[2]=0 if 'RM' not in cname else hp[2]
+        hp=U.qrot(F,U.world(gs,Ps,T,R,ns[MAP['hips']],C)[1]-W0s['hips'][1]);hp[2]=0 if 'RM' not in cname else hp[2]
         par=Pt.get(nt['hips']);pq=U.world(gt,Pt,Tt,Rt,par,{})[0] if par is not None else np.array([0,0,0,1.])
         outT.append(Tt[nt['hips']]+U.qrot(U.qinv(pq),hp*hs))
     ti=add(times,'SCALAR');an=dict(name=newname,channels=[],samplers=[])

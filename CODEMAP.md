@@ -1082,16 +1082,16 @@ DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 
 ## js/72-glide-view.js (456) — 
 GLVW:12 FSWB:15 _fwsV:16 FSWN:17 FSW_GEO:18 FSW_GEOB:19 FSW_GEON:19 FSW_GEONA:19 fswGeoN:22 fswGeo:27 fswaveMesh:32 fswaveTick:46 _fwV:56 fswRoll:57 FWB:64 FSLM:69 fwSlamPh:73 fwSlamWeapon:74 fwSlamPose:76 FPI:93 fwPlungeIce:94 fw3ChargeView:115 _fwV3:129 _fwQ2:130 FW3S:133 fw3SmearView:134 FW3W:150 fw3Wind:151 fw3WindTick:156 FWE:162 fwEnhView:163 fwBuffView:185 PF_PITCH:204 GLP:205 _eb:207 _es:207 glideView:209 glPose:235 GLTR_N:263 glTrail:264 FLP:273 flgPose:275 FLEX:298 FLSR:301 flgSpinMesh:302 flgSpinRing:310 flgSwordAura:324 _flQ:332 _flY:332 _flD:332 _flA:332 _flS:332 flgThrownSword:333 FLGS:343 FLGS_K:343 flgEndSlash:344 flgSlashTick:346 FLGR:352 flgSwordLine:353 flgRibbon:356 flgRibbonTick:363 FDLF:370 fdLimbFx:371 flgWeapon:377 FWSL:385 fwsPose:386 fwsGlow:399 FWRUN:405 FWSA:405 FWSA_K:405 fwallFx:406 fwSlashArcTick:412 fwRunTick:419 drawGlHud:427 GL_EV:430 glEfx:431 fswaveFloorMark:449 fswaveFromBlade:454
 
-## js/72-loco.js (307) — Locomotion feel (smooth-movement round, user 2026-12-06, designs/movement-smooth.md "Loco…
+## js/72-loco.js (314) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
-§99 ledge grab poses (snapshot lgd = [phase, progress, wall normal angle,…
-LDGP:100 ledgePose:101
-§134 weapon on the back while hanging / pulling up (user 2026-12-06)
-LGEAR:137 _lgrM:138 _lgrM2:138 _lgrP:138 _lgrQa:138 _lgrS:138 _lgrP2:138 _lgrQ2:138 _lgrE:138 _lgrQ3:138 lgPlace:139 ledgeGearAll:149
-§157 Gait (user 2026-12-14 "walk very bad, redo, don't follow the old pose…
-GAIT:163 _gKey:168 gaitRate:170 _gfQ:172 _gfX:172 gaitFeet:173 gaitPose:177 gaitHandLate:207 _ghV:215
-§218 Mocap locomotion (user 2026-12-14: hand-made gait 'so bad' → real moc…
-MOCAP:224 _mcQ:230 _mcQ2:230 _mcQ3:230 _mcI:230 _mcV:230 _mcA:230 _mcB:230 _mcC:230 mocapBones:232 mocapAir:238 mocapCasting:239 mocapSnap:241 _mcM:251 mcAim:252 mcPos:256 mcBody:257 mocapApply:259 mcWandEnds:289 mocapTip:293 mocapJumpClip:301
+§100 ledge grab poses (snapshot lgd = [phase, progress, wall normal angle,…
+LDGP:101 ledgePose:102
+§135 weapon on the back while hanging / pulling up (user 2026-12-06)
+LGEAR:138 _lgrM:139 _lgrM2:139 _lgrP:139 _lgrQa:139 _lgrS:139 _lgrP2:139 _lgrQ2:139 _lgrE:139 _lgrQ3:139 lgPlace:140 ledgeGearAll:150
+§158 Gait (user 2026-12-14 "walk very bad, redo, don't follow the old pose…
+GAIT:164 _gKey:169 gaitRate:171 _gfQ:173 _gfX:173 gaitFeet:174 gaitPose:178 gaitHandLate:208 _ghV:216
+§219 Mocap locomotion (user 2026-12-14: hand-made gait 'so bad' → real moc…
+MOCAP:225 _mcQ:234 _mcQ2:234 _mcQ3:234 _mcI:234 _mcV:234 _mcA:234 _mcB:234 _mcC:234 mocapBones:236 mocapAir:242 mocapCasting:243 mocapSnap:245 _mcM:255 mcAim:256 mcPos:260 mcBody:261 mocapApply:263 mcWandEnds:295 mocapTip:299 mocapRunClip:307 mocapJumpClip:308
 
 ## js/73-tune.js (141) — 
 TUNE:8 tuneNum:9 tuneBuild:15
@@ -1198,4 +1198,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(143 files, 46200 lines)
+(143 files, 46207 lines)

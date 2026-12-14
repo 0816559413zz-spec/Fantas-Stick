@@ -123,7 +123,7 @@ for side,s in enumerate([1,-1]):
                 z=-r*.84*cos(phi)-t*.18+.044*t*sin(2*pi*a)
                 d=[(0,0,0)]*2
                 d[side]=(s*t*.113,t*t*(.39+.06*a),-t*.52)
-                tw=.5*t*t   # hem follows its own leg a little (user 2026-12-14: coat stiff while running)
+                tw=.75*t*t   # hem follows its own leg a little (user 2026-12-14: coat stiff while running)
                 v=vertex((x,y,z),red if inner else ink,{'hips':1-tw,('thigh_L' if s==1 else 'thigh_R'):tw},d)
                 if i and j:quad(v-14,v-1,v,v-13,(s==1)!=bool(inner))
 end('SplitCoat',True)
@@ -139,4 +139,7 @@ out+=b' '*(-len(out)%4)
 # mocap walk/run/jump from Quaternius Universal Animation Library (CC0, assets/source/ual) retargeted onto this rig (user 2026-12-14)
 import subprocess,sys
 subprocess.run([sys.executable,str(Path(__file__).parent/'retarget-ual.py'),str(folder.parent/'source'/'ual'/'AnimationLibrary_Godot_Standard.glb'),
-  str(folder/'student-b.glb'),str(folder/'student-b.glb'),'Walk_Loop=walk','Sprint_Loop=run','Jump_Start=jump_start','Jump_Loop=jump_loop','Jump_Land=jump_land','Idle_Loop=idle'],check=True)
+  str(folder/'student-b.glb'),str(folder/'student-b.glb'),'Walk_Loop=walk','Sprint_Loop=run','Jump_Start=jump_start','Jump_Loop=jump_loop','Jump_Land=jump_land','Idle_Loop=idle','Jog_Fwd_Loop=jog'],check=True)
+# UAL2 (CC0, assets/source/ual2): livelier ninja jump
+subprocess.run([sys.executable,str(Path(__file__).parent/'retarget-ual.py'),str(folder.parent/'source'/'ual2'/'UAL2_Standard.glb'),
+  str(folder/'student-b.glb'),str(folder/'student-b.glb'),'NinjaJump_Start=njump_start','NinjaJump_Idle_Loop=njump_loop','NinjaJump_Land=njump_land'],check=True)

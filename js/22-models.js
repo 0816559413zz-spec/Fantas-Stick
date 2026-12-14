@@ -80,7 +80,7 @@ function animTick(o,st,dt,lod){
     const nat=A.acts.jump_loop&&typeof MOCAP!=='undefined'&&MOCAP.on?MOCAP:null;   // Student B mocap: steps match ground speed (MOCAP.nat, js/72-loco)
     if(st.fly)animPlay(A,'fly');
     else if(nat&&mocapJumpClip(A,st,dt)){}   // take-off / air / landing (js/72-loco)
-    else if(nat&&st.sp>nat.runAt)animPlay(A,'run',{speed:clamp(st.sp/nat.nat.run,.6,2)});
+    else if(nat&&st.sp>nat.runAt){const c=mocapRunClip(st);animPlay(A,c,{speed:clamp(st.sp/nat.nat[c],.6,nat.maxRate[c])});}   // forward sprint / side + back jog (js/72-loco)
     else if(nat&&st.sp>0.6)animPlay(A,'walk',{speed:clamp(st.sp/nat.nat.walk,.8,2.4)});
     else if(st.sp>4.5)animPlay(A,'run',{speed:clamp(st.sp/7,0.7,1.6)});
     else if(st.sp>0.6)animPlay(A,'walk',{speed:clamp(st.sp/3.5,0.6,1.6)});
