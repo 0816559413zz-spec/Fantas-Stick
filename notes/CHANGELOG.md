@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-14 — Whole-body movement round 2: the head no longer spins or wobbles in flips and rolls; legs take longer strides, the knee folds as the leg swings through, the body sinks a little on wide steps, and standing still puts the weight on one leg.
 - 2026-12-14 — Characters move with the whole body: the chest breathes and counter-swings in the run, the head leads into turns and stays level, the neck pushes forward at speed, wrists drag behind the hands, toes push off, the upper body lags on starts and compresses on landings, and rolls / flips tuck the chin, hands and toes. Each class has its own weight and tempo.
 - 2026-12-14 — Timber Lance: the sidearm swing now goes at head height (arm higher).
 - 2026-12-14 — (Waiting for review, branch nature-round) Timber Lance: the throw is now a flat sidearm swing instead of over the top.

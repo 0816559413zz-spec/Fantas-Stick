@@ -391,12 +391,12 @@ FRV:2 _cryG:3 _spkG:3 _plateG:3 _hexG:3 _iceFxM:4 _frostM:4 iceFxM:5 frostM:6 IC
 §133 คลื่นดาบน้ำแข็ง (ผู้ใช้ 2026-11-11): เส้นเสี้ยวบางคม ขอบหน้าขาว หางเป…
 _fsl:135 FSL:135 frostSlashGeo:136 frostSlashGet:141 frostSlashPut:151 updateZV:152 WM3:228
 
-## js/22-models.js (367) — โมเดลจากไฟล์ (.glb จาก Blender) — ข้อตกลงฝั่งคนปั้นอยู่ใน guides/ASSE…
-MODELS:5 modelManifest:6 gltfLoader:11 loadModel:16 modelInst:31 modelOr:32 prefetchModels:44
-§46 Animation จากไฟล์ (Blender Actions) + โมเดลตัวละคร/ศัตรูจากไฟล์
-ANIM_ALT:49 makeAnimator:50 animResolve:55 animPlay:56 _animN:66 animLod:67 animTick:68 lookTint:89 tintModel:93 shareSkinSkeletons:108 batchStudentSkin:116 _palPx:135 palPixels:136 _s2l:139 mergeStudent:140 _matTw:175 matTwin:176 useFileModel:180 rigStage:206 fileVariants:208 GDX:211 gdParts:212 lookGender:221 fileBroom:230 _rq:234 _rq2:234 _rq3:234 rigBind:235 rigStd:246 rigSync:247 FILE_MODELS:260
-§262 VFX จากไฟล์ (รายละเอียดฝั่งคนทำอยู่ใน guides/ASSETS.md)
-VFXL:268 FLIPL:268 FLIPS:268 prefetchFx:269 playVfx:270 vfxSeq:316 flipTex:321 playFlip:329 fileFx:344 zoneFx:351 clearVfx:352 updateVfx:353
+## js/22-models.js (383) — โมเดลจากไฟล์ (.glb จาก Blender) — ข้อตกลงฝั่งคนปั้นอยู่ใน guides/ASSE…
+studentBPreview:5 MODELS:6 modelManifest:7 gltfLoader:12 loadModel:17 modelInst:33 modelOr:34 prefetchModels:46
+§48 Animation จากไฟล์ (Blender Actions) + โมเดลตัวละคร/ศัตรูจากไฟล์
+ANIM_ALT:51 makeAnimator:52 animResolve:57 animPlay:58 _animN:68 animLod:69 animTick:70 lookTint:99 tintModel:103 shareSkinSkeletons:118 batchStudentSkin:126 _palPx:145 palPixels:146 _s2l:149 mergeStudent:150 _matTw:185 matTwin:186 useFileModel:190 rigStage:222 fileVariants:224 GDX:227 gdParts:228 lookGender:237 fileBroom:246 _rq:250 _rq2:250 _rq3:250 rigBind:251 rigStd:262 rigSync:263 FILE_MODELS:276
+§278 VFX จากไฟล์ (รายละเอียดฝั่งคนทำอยู่ใน guides/ASSETS.md)
+VFXL:284 FLIPL:284 FLIPS:284 prefetchFx:285 playVfx:286 vfxSeq:332 flipTex:337 playFlip:345 fileFx:360 zoneFx:367 clearVfx:368 updateVfx:369
 
 ## js/23-props-bld-view.js (317) — prop ฝั่งแสดงผล
 PROP_BATCH_TYPES:2 PROPV:3 propFallback:5 farCull:34 PROP_BATCH_SRC:35 _propMatrix:35 propBatchSource:36 propBatchMesh:51 propBatchWrite:58 propBatchAdd:62 propBatchRemove:74 syncProps:79
@@ -1072,8 +1072,8 @@ PERF:9 perfNetSample:11 perfNetSend:14 perfNetReceive:20 perfNetFrame:25 FRZ:40 
 ## js/72-arena-view.js (146) — 
 ARSV:10 arsReady:11 arsBuild:12 arsHzBuild:63 arsHzView:73 arsAvalView:83 ARSDOT:95 ARSSTR:95 arsStreak:96 arsDot:100 arsGateView:103 arsWindView:116 arsView:128 arsFx:137
 
-## js/72-body-life.js (100) — 
-BL:10 BLP:19 blProf:27 _blQ:28 _blP:28 _blA:28 _blG:28 _blV:28 _blW:28 blBegin:31 blBone:32 blAdd:34 blSpr:42 blLocal:45 blPose:46 blHeadLevel:97
+## js/72-body-life.js (118) — 
+BL:10 BLP:21 blProf:29 _blQ:30 _blP:30 _blA:30 _blG:30 _blV:30 _blW:30 blBegin:33 blBone:34 blAdd:36 blSpr:44 blLocal:47 blPose:48 blHeadLevel:115
 
 ## js/72-dash-pose.js (314) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 DJS:207 _djQ:210 _djQ2:210 _djV:210 _djAx:210 djTurn:211 djOrient:212 djUnspin:215 djStyle:216 dashPose:253 _zpP:294 zapMix:295 dpApply:304
@@ -1193,4 +1193,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(144 files, 46124 lines)
+(144 files, 46158 lines)
