@@ -149,3 +149,10 @@ for f,n in [('standing_idle','mx_idle'),('Standing_Walk_Forward','mx_walk_f'),('
   ('Standing_Run_Forward','mx_run_f'),('Standing_Run_Back','mx_run_b'),('Standing_Run_Left','mx_run_l'),('Standing_Run_Right','mx_run_r'),('Standing_Sprint_Forward','mx_sprint'),
   ('Standing_Jump_Running','mx_jump_start'),('Standing_Jump_Running_Landing','mx_jump_land'),('Standing_Jump','mx_jump_stand')]:
     subprocess.run([sys.executable,str(Path(__file__).parent/'retarget-ual.py'),str(MX/(f+'.glb')),str(folder/'student-b.glb'),str(folder/'student-b.glb'),f.replace('_',' ')+'='+n],check=True)
+# Mixamo Pro Magic Pack + Quick Roll To Run (user 2026-12-14: casts, hits, turns, idles, roll); converted into assets/source/mixamo/glb2
+MX2=folder.parent/'source'/'mixamo'/'glb2'
+for f,n in [('Standing_1H_Magic_Attack_01','mx_atk1'),('Standing_1H_Magic_Attack_02','mx_atk2'),('Standing_1H_Magic_Attack_03','mx_atk3'),('standing_1H_cast_spell_01','mx_cast1'),
+  ('Standing_React_Small_From_Front','mx_hit_f'),('Standing_React_Large_From_Front','mx_hit_big'),('Standing_React_Small_From_Back','mx_hit_b'),('Standing_React_Small_From_Left','mx_hit_l'),('Standing_React_Small_From_Right','mx_hit_r'),
+  ('standing_idle_02','mx_idle2'),('Standing_Idle_03','mx_idle3'),('Standing_Idle_04','mx_idle4'),('Standing_Turn_Left_90','mx_turn_l'),('Standing_Turn_Right_90','mx_turn_r'),('Quick_Roll_To_Run','mx_roll')]:
+    if (MX2/(f+'.glb')).exists():
+        subprocess.run([sys.executable,str(Path(__file__).parent/'retarget-ual.py'),str(MX2/(f+'.glb')),str(folder/'student-b.glb'),str(folder/'student-b.glb'),f.replace('_',' ')+'='+n],check=True)

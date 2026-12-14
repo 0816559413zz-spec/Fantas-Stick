@@ -141,6 +141,7 @@ function dash2Roll(o,p,dt,S,on){
   const x=(u-R.r0)/(R.r1-R.r0),turn=x<=0?0:x>=1?1:R.lin*x+(1-R.lin)*(1-Math.cos(Math.PI*x))/2,ang=Math.PI*2*turn,roll=x>0&&x<1;
   o.clWrap=u<0.2?0:u<0.36?_rlS((u-0.2)/0.14):u<0.74?1:u<0.92?1-_rlS((u-0.74)/0.18):0;if(S.t>S.dur)o.clWrap=0;   // robe pulled in around the tucked legs (js/49 draw)
   o.dp=null;o.bz=1;if(R.rigid&&x>0.05&&x<0.9)o.clRigid=2;if(o.ring)o.ring.visible=false;
+  if(MOCAP.dir&&o.anim?.acts.mx_roll){o.dp=null;return true;}   // Mixamo roll clip drives the body (js/72-loco mocapRollClip)
   const Ar=o.armR.rotation,Al=o.armL.rotation;
   Ar.x=T[8];Ar.y=0;Ar.z=T[9];Al.x=T[10];Al.y=0;Al.z=T[11];o.legs[0].rotation.set(T[2],0,T[4]);o.legs[1].rotation.set(T[3],0,T[5]);
   o.b.rotation.x=T[0];o.b.position.y+=T[1];S.kr=T[6];S.kl=T[7];

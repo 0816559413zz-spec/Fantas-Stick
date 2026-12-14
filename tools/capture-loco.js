@@ -23,6 +23,11 @@ const clip=(name,n,fn)=>{const fr=[];let zMax=0,z0=p.z;for(let i=0;i<n;i++){fn(i
   fr.forEach((c,i)=>{images['motion_'+PRE+'_'+name+'_'+String(i).padStart(3,'0')]=c.toDataURL('image/jpeg',.84);});log[name]={n,peak:Math.round(zMax*100)/100,end:[Math.round(p.x),Math.round(p.y),Math.round(p.z*100)/100]};};
 const S=Math.PI/2;
 // walking in the corridor x=17 m (sim 340), heading south (yaw +pi/2)
+// Mixamo layers (not in the default list): standing shots, shots while running, a hit, long idle
+if(ONLY.includes('shoot')){place(340,380,0,S);follow(3.2,-2.4,1.4);clip('shoot',44,i=>{I.fire=(i>=4&&i<6)||(i>=22&&i<24)?1:0;});I.fire=0;}
+if(ONLY.includes('runshoot')){place(340,300,0,S);follow(4.2,0,1.2);clip('runshoot',44,i=>{key(i<36?1:0,0,0,0);I.fire=(i>=10&&i<12)||(i>=24&&i<26)?1:0;});I.fire=0;}
+if(ONLY.includes('hit')){place(340,380,0,S);follow(3.2,-2.4,1.4);clip('hit',30,i=>{if(i===4||i===18)HL.o().hitT=0.25;});}
+if(ONLY.includes('idle')){place(340,380,0,S);follow(3.2,-2.4,1.4);HL.step(500);clip('idle',40,i=>{HL.step(6);});}
 if(ONLY.includes('walk')){place(340,300,0,S);follow(4.2,0,1.2);clip('walk',50,i=>key(i<34?1:0,0,0,0));}
 if(ONLY.includes('strafe')){place(340,300,0,0);follow(0.01,4.5,1.6);WD.camHook&&0;clip('strafe',44,i=>key(0,0,0,i<32?1:0));}
 if(ONLY.includes('back')){place(340,460,0,S);follow(4.2,0,1.2);clip('back',44,i=>key(0,i<32?1:0,0,0));}

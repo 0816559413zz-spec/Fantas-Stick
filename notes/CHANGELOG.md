@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-14 — Student: Mixamo wizard attack swings for basic shots (also while running), hit reaction, real dodge roll, stepping turn in place and idle variations.
 - 2026-12-14 — Student moves with Mixamo's wizard locomotion set: real separate animations for forward, backward, left and right, blended by direction, plus a new jump.
 - 2026-12-14 — Student: wand hand held higher and wider while running, leans back when running backward.
 - 2026-12-14 — Student: bigger running strides, own look for running backward and sideways, wand lines up with the arm, livelier jump, more scarf and coat motion.

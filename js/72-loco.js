@@ -231,6 +231,9 @@ const MOCAP={on:true,lower:['hips','thigh_L','shin_L','foot_L','thigh_R','shin_R
     walk:[{c:'mx_walk_f',d:'f',nat:1.8},{c:'mx_walk_b',d:'b',nat:1.9},{c:'mx_walk_l',d:'l',nat:1.9},{c:'mx_walk_r',d:'r',nat:1.9}],
     run:[{c:'mx_sprint',d:'f',nat:5.4},{c:'mx_run_b',d:'b',nat:4.9},{c:'mx_run_l',d:'l',nat:5.4},{c:'mx_run_r',d:'r',nat:5.4}]},
   mxJump:{startAt:.25,landAt:.35,landHold:.4,landRun:.18},
+  // layers over the main mix (user 2026-12-14: Mixamo casts, hits, turns, idles, roll). atk: [clip, release time]; play from release-lead
+  atk:[['mx_atk1',.82],['mx_atk2',.52],['mx_atk3',.82]],atkLead:.16,atkHold:.42,atkRate:1.35,
+  hit:{f:'mx_hit_big',from:.03,to:.7,rate:1.25},turn:{from:.3,to:1.35,rate:2.6},roll:{from:.1,to:1.2},idleVar:['mx_idle2','mx_idle3','mx_idle4'],idleEvery:9,
   // wand arm while moving, directions in the body frame [forward, up, right] (upper arm, forearm, wand)
   wArm:[-.42,-.5,.62],wFore:[-.72,-.12,.5],wWand:null,wSwing:.12,   // wWand null = wand continues the forearm line
   scarf:{lift:1.1,side:.5,flut:.45,hz:9},
@@ -248,10 +251,10 @@ function mocapCasting(o){return !!(o.caN||o.caJ||o.castT>0||o.cpT>0||o.castPoseW
 // weight + snapshot; called right after locoPose (js/35)
 function mocapSnap(o,p,v,dt){
   if(!MOCAP.on||!o.rig||!o.fileModel||!o.anim||!o.anim.acts.jump_loop){o.mcW=0;return;}
-  const air=mocapAir(p),busy=!!(o.d2s||o.djs||p.ds||p.lgd||o.glP||o.ldp||o.dp||o.rag||o.nkLv&&o.nkLv.w>.02||p.ea&&(p.ea[1]||p.ea[4])||p.gl&&p.gl[0]>0||p.flg||o.caN==='pf_spin'||p.wn&&p.wn[5]>=1||p.fr&&(p.fr[3]&1));
+  const air=mocapAir(p),busy=!!(o.d2s&&!(MOCAP.dir&&o.d2s.roll&&o.anim?.acts.mx_roll)||o.djs||p.ds||p.lgd||o.glP||o.ldp||o.dp||o.rag||o.nkLv&&o.nkLv.w>.02||p.ea&&(p.ea[1]||p.ea[4])||p.gl&&p.gl[0]>0||p.flg||o.caN==='pf_spin'||p.wn&&p.wn[5]>=1||p.fr&&(p.fr[3]&1));
   const on=p.al&&!p.fl&&!p.dn&&!p.st&&!p.gh&&!busy&&o.posePath!==LIGHTP&&!(p.lt?.[0]&&p.lt[4]);
   const mv=clamp((v.sp-.5)/2,0,1);o.mcMv=mv;
-  const want=on?(air?1:Math.max(mv,mocapCasting(o)?0:1)):0;   // standing casts keep their own legs
+  const sk=!!(o.caN||o.caJ),want=on?(air?1:MOCAP.dir?(sk?mv:1):Math.max(mv,mocapCasting(o)?0:1)):0;   // standing skill poses keep their own legs; basic shots use the clip layer
   o.mcW=(o.mcW||0)+(want-(o.mcW||0))*Math.min(1,dt*MOCAP.k);if(o.mcW<.004)o.mcW=0;
   const S=mocapBones(o);if(o.mcW)for(const x of S.b)x.q.copy(x.b.quaternion);
 }
@@ -266,7 +269,7 @@ function mcBody(out,v){return out.set(0,0,0).addScaledVector(_mcF,v[0]).addScale
 // put the clip pose back over every code layer (after readyHeadPose, js/35)
 function mocapApply(o,ready,isMe,now){
   const m=o.mcW||0;if(!m){mocapTip(o,false);return;}
-  const S=mocapBones(o),mu=m*clamp(ready,0,1);
+  const S=mocapBones(o),mu=m*clamp(Math.max(ready,MOCAP.dir?(o.anim?.up?.w||0):0),0,1);   // the cast/hit layer owns the arms while it plays
   for(const x of S.b){const w=x.up?mu:m;if(w>.001)x.b.quaternion.slerp(x.q,w);}
   const B=o.b;B.rotation.x*=1-mu;B.rotation.y*=1-mu;B.rotation.z*=1-mu;B.position.multiplyScalar(1-mu);
   B.updateWorldMatrix(true,true);
@@ -322,6 +325,35 @@ function mocapLocoTick(A,st,dt,on){
   for(const set of [M.walk,M.run])for(const k of set){const a=L.acts[k.c];if(!a)continue;a.time=L.ph*a.getClip().duration;a.setEffectiveWeight(L.w*k.w);}
   if(A.cur&&A.curName==='mx_idle')A.cur.setEffectiveWeight(1-L.w);
 }
+// ---- Mixamo layers: upper body (cast / hit) and legs only (turn in place), each its own mixer on the same rig ----
+const MX_UP=['spine','chest','neck','head','upper_arm_L','forearm_L','hand_L','upper_arm_R','forearm_R','hand_R'],MX_LEG=['thigh_L','shin_L','foot_L','thigh_R','shin_R','foot_R'];
+function mxLayer(A,key,bones,names){let L=A[key];if(L)return L;const root=A.mixer.getRoot(),mixer=new THREE.AnimationMixer(root),acts={};
+  for(const n of names){const a0=A.acts[n];if(!a0)continue;const c=a0.getClip(),tr=c.tracks.filter(t=>bones.includes(t.name.split('.')[0]));acts[n]=mixer.clipAction(new THREE.AnimationClip(n+'_'+key,c.duration,tr));}
+  return A[key]={mixer,acts,w:0,cur:null,end:0,b:bones.map(n=>root.getObjectByName(n)).filter(Boolean),q:bones.map(()=>new THREE.Quaternion())};}
+function mxLayerPlay(L,n,from,to,rate){const a=L.acts[n];if(!a)return;if(L.cur&&L.cur!==a)L.cur.stop();a.reset();a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.timeScale=rate;a.play();a.time=from;L.cur=a;L.end=to;}
+function mxLayerStep(L,dt,kIn,kOut){if(!L||!L.cur&&L.w<.002)return;
+  const live=L.cur&&L.cur.time<L.end;L.w+=((live?1:0)-L.w)*Math.min(1,dt*(live?kIn:kOut));
+  if(L.w<.004&&!live){L.w=0;if(L.cur){L.cur.stop();L.cur=null;}return;}
+  for(let i=0;i<L.b.length;i++)L.q[i].copy(L.b[i].quaternion);L.mixer.update(dt);
+  for(let i=0;i<L.b.length;i++)L.b[i].quaternion.copy(L.q[i].slerp(L.b[i].quaternion,L.w));}
+// triggers (before the main mixer update)
+function mocapLayers(o,A,st,dt){
+  const U=mxLayer(A,'up',MX_UP,[...MOCAP.atk.map(a=>a[0]),MOCAP.hit.f]);
+  if(st.castN!==A.mxCastN){if(A.mxCastN!==undefined&&st.castT>0){const k=(A.mxAtkI=((A.mxAtkI|0)+1)%MOCAP.atk.length),[n,rel]=MOCAP.atk[k];
+      mxLayerPlay(U,n,Math.max(0,rel-MOCAP.atkLead),rel+MOCAP.atkHold,MOCAP.atkRate);}A.mxCastN=st.castN;}
+  if(st.hitT>0&&!A.mxHit&&!(U.cur&&U.w>.5&&U.cur.getClip().name.startsWith('mx_atk'))){const H=MOCAP.hit;mxLayerPlay(U,H.f,H.from,H.to,H.rate);}A.mxHit=st.hitT>0;
+  const T=mxLayer(A,'leg',MX_LEG,['mx_turn_l','mx_turn_r']);
+  if(st.turn&&!A.mxTurn){const t=MOCAP.turn;mxLayerPlay(T,st.turn>0?'mx_turn_l':'mx_turn_r',t.from,t.to,t.rate);}A.mxTurn=st.turn;
+}
+function mocapLayersAfter(A,dt){mxLayerStep(A.up,dt,22,7);mxLayerStep(A.leg,dt,16,8);}
+function mocapRollClip(A,st){
+  if(!st.roll||!A.acts.mx_roll){A.mxRoll=0;return false;}
+  const R=MOCAP.roll;if(!A.mxRoll){A.mxRoll=1;animPlay(A,'mx_roll',{once:true,restart:true,fade:.06,speed:(R.to-R.from)/Math.max(.3,st.rollDur+.3)});A.acts.mx_roll.time=R.from;}
+  return true;}
+function mocapIdle(A,dt){const V=MOCAP.idleVar;A.idT=(A.idT||0)+dt;
+  if(V.includes(A.curName)){const a=A.cur;if(a.time>=a.getClip().duration-.6){animPlay(A,'mx_idle',{fade:.6});A.idT=0;}return;}
+  if(A.curName!=='mx_idle'){animPlay(A,'mx_idle',{fade:.3});A.idT=0;return;}
+  if(A.idT>MOCAP.idleEvery){A.idT=0;const n=V[(A.idI=((A.idI|0)+1)%V.length)];if(A.acts[n])animPlay(A,n,{once:true,fade:.6});}}
 function mocapRunClip(st){return st.rev||st.side>MOCAP.sideAt?'jog':'run';}
 function mocapJumpClip(A,st,dt){const J=MOCAP.jumpSet==='mx_jump'?MOCAP.mxJump:MOCAP.jump,n=MOCAP.jumpSet&&A.acts[MOCAP.jumpSet+'_loop']?MOCAP.jumpSet:'jump',S=n+'_start',Lp=n+'_loop',Ld=n+'_land';
   if(st.air&&!A.wasAir){animPlay(A,S,{once:true,restart:true,fade:.06});A.acts[S].time=J.startAt;A.jT=0;}
