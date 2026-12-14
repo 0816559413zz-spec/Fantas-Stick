@@ -143,3 +143,9 @@ subprocess.run([sys.executable,str(Path(__file__).parent/'retarget-ual.py'),str(
 # UAL2 (CC0, assets/source/ual2): livelier ninja jump
 subprocess.run([sys.executable,str(Path(__file__).parent/'retarget-ual.py'),str(folder.parent/'source'/'ual2'/'UAL2_Standard.glb'),
   str(folder/'student-b.glb'),str(folder/'student-b.glb'),'NinjaJump_Start=njump_start','NinjaJump_Idle_Loop=njump_loop','NinjaJump_Land=njump_land'],check=True)
+# Mixamo Magic Locomotion Pack (user 2026-12-14: 4-direction walk/run + jump; FBX -> GLB by tools/mixamo-fbx2glb.py)
+MX=folder.parent/'source'/'mixamo'/'glb'
+for f,n in [('standing_idle','mx_idle'),('Standing_Walk_Forward','mx_walk_f'),('Standing_Walk_Back','mx_walk_b'),('Standing_Walk_Left','mx_walk_l'),('Standing_Walk_Right','mx_walk_r'),
+  ('Standing_Run_Forward','mx_run_f'),('Standing_Run_Back','mx_run_b'),('Standing_Run_Left','mx_run_l'),('Standing_Run_Right','mx_run_r'),('Standing_Sprint_Forward','mx_sprint'),
+  ('Standing_Jump_Running','mx_jump_start'),('Standing_Jump_Running_Landing','mx_jump_land'),('Standing_Jump','mx_jump_stand')]:
+    subprocess.run([sys.executable,str(Path(__file__).parent/'retarget-ual.py'),str(MX/(f+'.glb')),str(folder/'student-b.glb'),str(folder/'student-b.glb'),f.replace('_',' ')+'='+n],check=True)

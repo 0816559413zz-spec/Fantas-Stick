@@ -226,7 +226,11 @@ const MOCAP={on:true,lower:['hips','thigh_L','shin_L','foot_L','thigh_R','shin_R
   nat:{run:5.9,jog:4.4,walk:1.0},maxRate:{run:2,jog:2.1},runAt:2.5,straight:.85,
   // direction looks (user 2026-12-14: 'back and sideways use the same pose'): side + back = jog clip, hips turned, body leans into the side / back
   sideAt:.62,hipMax:1.3,sideRoll:.2,backLean:.45,sideLean:.06,
-  jumpSet:'njump',
+  jumpSet:'mx_jump',dir:true,   // dir: Mixamo Magic Locomotion 4-direction blend (mocapLocoTick); false = old single-clip path
+  loco:{k:10,walkTo:[2.6,5.2],maxRate:2.4,   // nat = ground speed where the clip plays at 1x (root speed × ~1.8: game runs ~5 body heights/s, full foot match would look frantic)
+    walk:[{c:'mx_walk_f',d:'f',nat:1.8},{c:'mx_walk_b',d:'b',nat:1.9},{c:'mx_walk_l',d:'l',nat:1.9},{c:'mx_walk_r',d:'r',nat:1.9}],
+    run:[{c:'mx_sprint',d:'f',nat:5.4},{c:'mx_run_b',d:'b',nat:4.9},{c:'mx_run_l',d:'l',nat:5.4},{c:'mx_run_r',d:'r',nat:5.4}]},
+  mxJump:{startAt:.25,landAt:.35,landHold:.4,landRun:.18},
   // wand arm while moving, directions in the body frame [forward, up, right] (upper arm, forearm, wand)
   wArm:[-.42,-.5,.62],wFore:[-.72,-.12,.5],wWand:null,wSwing:.12,   // wWand null = wand continues the forearm line
   scarf:{lift:1.1,side:.5,flut:.45,hz:9},
@@ -267,7 +271,7 @@ function mocapApply(o,ready,isMe,now){
   const B=o.b;B.rotation.x*=1-mu;B.rotation.y*=1-mu;B.rotation.z*=1-mu;B.position.multiplyScalar(1-mu);
   B.updateWorldMatrix(true,true);
   o.fileModel.getWorldQuaternion(_mcQ2);_mcF.set(0,0,1).applyQuaternion(_mcQ2);_mcR.set(-1,0,0).applyQuaternion(_mcQ2);_mcF.y=0;_mcF.normalize();_mcR.y=0;_mcR.normalize();   // model space: face +z, right -x
-  if(mu>.01){
+  if(mu>.01&&!MOCAP.dir){   // old single-clip fixes; the 4-direction clips keep their own body
     // straight back: spine, chest and neck line up with the pelvis (the sprint clip curls the back)
     const up=mcPos(o,'spine',_mcW).sub(mcPos(o,'hips',_mcV)).normalize().clone();
     for(const [a,b] of [['spine','chest'],['chest','neck'],['neck','head']])mcAim(stBone(o,a),mcPos(o,b,_mcA).sub(mcPos(o,a,_mcB)),_mcC.copy(up),MOCAP.straight*mu);
@@ -280,7 +284,7 @@ function mocapApply(o,ready,isMe,now){
   }
   {const L=o.lc,mv=(o.mcMv||0)*mu;if(L&&mv>.01){const sd=L.side||0;   // lean into a side run, lean back on a backpedal
     B.rotation.z+=-MOCAP.sideRoll*sd*mv;B.rotation.x+=(L.back?-MOCAP.backLean:MOCAP.sideLean*Math.abs(sd))*mv;B.updateWorldMatrix(true,true);}}
-  lcBoneYaw(o,'spine',o.lcSpY||0);   // chest keeps aiming while the hips turn to the move
+  if(!MOCAP.dir)lcBoneYaw(o,'spine',o.lcSpY||0);   // chest keeps aiming while the hips turn to the move
   // scarf tail flutters with speed
   if(S.scarf){const sc=MOCAP.scarf,r=o.mcMv||0,t=now/1000;S.scarf.b.updateWorldMatrix(true,false);
     _mcA.copy(S.scarf.d).applyQuaternion(S.scarf.b.getWorldQuaternion(_mcQ2));
@@ -304,11 +308,25 @@ function mocapTip(o,on){
   o.tip.parent.updateWorldMatrix(true,false);o.tip.position.copy(o.tip.parent.worldToLocal(E.tip));
 }
 // jump clips: take-off (crouch skipped, the game jumps at once) → air loop → landing (short when running)
+// 4-direction locomotion: f/b/l/r walk + run clips play together, weights from the local move direction, one shared step phase
+function mocapLocoTick(A,st,dt,on){
+  const M=MOCAP.loco,L=A.lo||(A.lo={w:0,ph:0,acts:{}});
+  for(const k of [...M.walk,...M.run])if(!L.acts[k.c]&&A.acts[k.c]){const a=A.acts[k.c];a.reset();a.setLoop(THREE.LoopRepeat,Infinity);a.enabled=true;a.timeScale=0;a.setEffectiveWeight(0);a.play();L.acts[k.c]=a;}
+  L.w+=((on?1:0)-L.w)*Math.min(1,dt*M.k);
+  const x=st.lx||0,z=st.lz||0,n=Math.abs(x)+Math.abs(z);
+  if(n>.05)L.d={f:Math.max(0,z)/n,b:Math.max(0,-z)/n,l:Math.max(0,x)/n,r:Math.max(0,-x)/n};
+  const d=L.d||{f:1,b:0,l:0,r:0},rw=clamp((st.sp-M.walkTo[0])/(M.walkTo[1]-M.walkTo[0]),0,1);
+  let rate=0;
+  for(const [set,sw] of [[M.walk,1-rw],[M.run,rw]])for(const k of set){const a=L.acts[k.c];k.w=a?sw*d[k.d]:0;if(a)rate+=k.w*Math.min(M.maxRate,st.sp/k.nat)/a.getClip().duration;}
+  if(on)L.ph=(L.ph+dt*rate)%1;
+  for(const set of [M.walk,M.run])for(const k of set){const a=L.acts[k.c];if(!a)continue;a.time=L.ph*a.getClip().duration;a.setEffectiveWeight(L.w*k.w);}
+  if(A.cur&&A.curName==='mx_idle')A.cur.setEffectiveWeight(1-L.w);
+}
 function mocapRunClip(st){return st.rev||st.side>MOCAP.sideAt?'jog':'run';}
-function mocapJumpClip(A,st,dt){const J=MOCAP.jump,n=MOCAP.jumpSet&&A.acts[MOCAP.jumpSet+'_loop']?MOCAP.jumpSet:'jump',S=n+'_start',Lp=n+'_loop',Ld=n+'_land';
+function mocapJumpClip(A,st,dt){const J=MOCAP.jumpSet==='mx_jump'?MOCAP.mxJump:MOCAP.jump,n=MOCAP.jumpSet&&A.acts[MOCAP.jumpSet+'_loop']?MOCAP.jumpSet:'jump',S=n+'_start',Lp=n+'_loop',Ld=n+'_land';
   if(st.air&&!A.wasAir){animPlay(A,S,{once:true,restart:true,fade:.06});A.acts[S].time=J.startAt;A.jT=0;}
   if(!st.air&&A.wasAir&&A.acts[Ld]){animPlay(A,Ld,{once:true,restart:true,fade:.06});A.acts[Ld].time=J.landAt;A.landT=st.sp>MOCAP.runAt?J.landRun:J.landHold;}
   A.wasAir=!!st.air;A.landT=Math.max(0,(A.landT||0)-dt);
-  if(st.air){A.jT=(A.jT||0)+dt;if(A.curName!==S||A.jT>J.toLoop)animPlay(A,Lp,{fade:.25});return true;}
+  if(st.air){A.jT=(A.jT||0)+dt;if(A.acts[Lp]&&(A.curName!==S||A.jT>J.toLoop))animPlay(A,Lp,{fade:.25});else if(!A.acts[Lp]&&A.curName!==S)animPlay(A,S,{once:true,fade:.1});return true;}
   return A.landT>0;}
 if(window.WD)Object.assign(window.WD,{MOCAP});

@@ -15,7 +15,11 @@ CHILD={'upper_arm':'forearm','forearm':'hand','thigh':'shin','shin':'foot'}
 gs,ds=U.load(SRC);gt,dt=U.load(TIN)
 Ps,Pt=U.parents(gs),U.parents(gt);Ts,Rs=U.rest(gs);Tt,Rt=U.rest(gt)
 ns={n['name']:i for i,n in enumerate(gs['nodes'])};
-if 'pelvis' in ns and 'DEF-hips' not in ns:   # UAL2 uses Unreal-style bone names
+if 'mixamorig:Hips' in ns:   # Mixamo (converted by tools/mixamo-fbx2glb.py)
+    MAP={'hips':'mixamorig:Hips','spine':'mixamorig:Spine','chest':'mixamorig:Spine2','neck':'mixamorig:Neck','head':'mixamorig:Head'}
+    for S,M in [('L','Left'),('R','Right')]:
+        for a2,b2 in [('upper_arm','Arm'),('forearm','ForeArm'),('hand','Hand'),('thigh','UpLeg'),('shin','Leg'),('foot','Foot')]:MAP[f'{a2}_{S}']=f'mixamorig:{M}{b2}'
+elif 'pelvis' in ns and 'DEF-hips' not in ns:   # UAL2 uses Unreal-style bone names
     MAP={'hips':'pelvis','spine':'spine_01','chest':'spine_03','neck':'neck_01','head':'Head'}
     for S in 'LR':
         for a2,b2 in [('upper_arm','upperarm'),('forearm','lowerarm'),('hand','hand'),('thigh','thigh'),('shin','calf'),('foot','foot')]:MAP[f'{a2}_{S}']=f'{b2}_{S.lower()}'
@@ -73,9 +77,17 @@ for cname,newname in CLIPS.items():
                 loc=U.qmul(U.qinv(pq),w);loc/=np.linalg.norm(loc)
             else:loc=Rt[i];w=U.qmul(pq,loc)
             Wt[i]=w;outR[i].append(loc)
-        hp=U.qrot(F,U.world(gs,Ps,T,R,ns[MAP['hips']],C)[1]-W0s['hips'][1]);hp[2]=0 if 'RM' not in cname else hp[2]
+        hp=U.qrot(F,U.world(gs,Ps,T,R,ns[MAP['hips']],C)[1]-W0s['hips'][1])
         par=Pt.get(nt['hips']);pq=U.world(gt,Pt,Tt,Rt,par,{})[0] if par is not None else np.array([0,0,0,1.])
-        outT.append(Tt[nt['hips']]+U.qrot(U.qinv(pq),hp*hs))
+        outT.append(hp*hs)   # world offset (y up); to the hips' parent space below
+    oT=np.array(outT)
+    if 'RM' not in cname:   # root motion out: remove the straight-line ground drift, centre the sway (world x/z)
+        drift=oT[-1]-oT[0];drift[1]=0
+        print('  root speed',round(float(np.linalg.norm(drift))/max(dur,1e-3),2),'u/s')
+        for k in range(len(oT)):oT[k]-=drift*k/(len(oT)-1)
+        oT[:,[0,2]]-=oT[:,[0,2]].mean(0)
+    par=Pt.get(nt['hips']);pq=U.world(gt,Pt,Tt,Rt,par,{})[0] if par is not None else np.array([0,0,0,1.])
+    outT=[Tt[nt['hips']]+U.qrot(U.qinv(pq),h) for h in oT]
     ti=add(times,'SCALAR');an=dict(name=newname,channels=[],samplers=[])
     for i in order:
         q=np.array(outR[i])
