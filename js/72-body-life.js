@@ -117,10 +117,15 @@ function blPose(o,p,v,dt,now){
   blAdd(o,'thigh_L',(-thighA*sL)*ow+strL,0,0);blAdd(o,'thigh_R',(-thighA*sR)*ow+strR,0,0);   // swing thigh drives forward
   blAdd(o,'shin_L',kneeA*sL*ow+ikL,0,0);blAdd(o,'shin_R',kneeA*sR*ow+ikR,0,0);   // swing knee folds
   blAdd(o,'foot_L',tL*ow,0,0);blAdd(o,'foot_R',tR*ow,0,0);
-  // arms pump with the gait (opposite leg): free hand full swing with a bent elbow, wand hand a little (keeps the aim)
-  if(gw>.01&&S.gt){const ph=S.gt.ph,hL=gtCurve(ph)[0],hR=gtCurve(ph+.5)[0],off=o.wandL?'R':'L',k=GAIT.arm*gw*A*(busy?.3:1);
-    for(const [sd,h] of [['L',hL],['R',hR]]){const a=sd===off?1:GAIT.armWand;blAdd(o,'upper_arm_'+sd,h*k*a,0,0);
-      blAdd(o,'forearm_'+sd,-(GAIT.elbow+Math.max(0,-h)*GAIT.elbowSw)*gw*a*A*(busy?.3:1),0,0);}}
+  // arms: free hand follows the real run (mocap), wand hand only a small pump (keeps the aim) • chest counter-turn + lean from the mocap
+  if(gw>.01&&S.gt){const T=S.gt,ph=T.ph,off=o.wandL?'R':'L',bz=busy?.3:1;
+    blAdd(o,'chest',(T.cp||0)*G_CH.lean*up,(T.cy||0)*G_CH.turn*up,(T.cr||0)*up);
+    blAdd(o,'head',-(T.cp||0)*G_CH.lean*up*(S.hk??1),-(T.cy||0)*G_CH.turn*up*(S.hk??1),-(T.cr||0)*up*(S.hk??1));   // head keeps facing the path
+    if(GAIT.mocap&&S.armRest){const m=mrRow(ph),j=off==='L'?9:15,F=new THREE.Vector3(0,0,1);
+      const ua=new THREE.Vector3(m[j+2],m[j+1],m[j]).normalize(),fa=new THREE.Vector3(m[j+5],m[j+4],m[j+3]).normalize();
+      gtAim(o,'upper_arm_'+off,S.armRest,ua,F,gw*bz);gtAim(o,'forearm_'+off,S.armRest,fa,F,gw*bz);}
+    const wd=o.wandL?'L':'R',h=gtCurve(o.wandL?ph:ph+.5)[0],k=GAIT.arm*GAIT.armWand*gw*A*bz;
+    blAdd(o,'upper_arm_'+wd,h*k,0,0);blAdd(o,'forearm_'+wd,-GAIT.elbow*GAIT.armWand*gw*A*bz,0,0);}
 }
 // keep the head's side tilt near zero in the body frame (the run clip + chest roll would rock it)
 function blHeadLevel(o,w){if(w<.01)return;const h=stBone(o,'head');if(!h)return;h.updateWorldMatrix(true,false);
@@ -135,13 +140,54 @@ if(typeof location!=='undefined'&&/[?&]bloff\b/.test(location.search))window.BL_
 //   knees bend toward the facing. Body bobs (walk: high at mid-stance, run: dips on contact, rises in flight).
 //   The clip plays idle while the gait owns the legs (o.gaitW, read by animTick in js/35); arms sync through o.walk.
 // =====================================================================
+// ---- real run (motion capture) — replaces the hand-made curves below while GAIT.mocap is on (user 2026-12-14)
+// CMU mocap 35_22 (run, free to use: mocap.cs.cmu.edu) - one left-leg cycle from left contact, 32 samples, lengths / leg length
+// frame: [fwd, up, left] | row: ankleL(3) kneeL(3) toeL(3) upperArmL(3) forearmL(3) upperArmR(3) forearmR(3) spine(3) shoulderLine L-to-R(3) hipLine L-to-R(3) hipBob
+const G_CH={lean:.8,turn:1};   // how much of the mocap chest lean / shoulder turn to use
+const MOCAP_RUN={src:"CMU 35_22",steps:2.892,duty:0.250,legsPerSec:4.11,k:[[0.141,-0.917,-0.038,0.25,-0.413,-0.017,0.135,-0.06,-0.021,-0.222,-0.243,0.019,0.212,-0.1,-0.016,-0.092,-0.337,-0.017,0.195,0.082,0.099,0.193,0.981,-0.023,0.108,-0.073,-0.991,0.051,0.064,-0.997,0.045],
+  [0.206,-0.937,-0.054,0.235,-0.422,-0.022,0.143,-0.037,-0.021,-0.225,-0.242,0.011,0.215,-0.095,-0.008,-0.092,-0.336,-0.025,0.193,0.076,0.108,0.19,0.982,-0.02,0.115,-0.069,-0.991,0.045,0.069,-0.997,0.045],
+  [0.246,-0.942,-0.071,0.223,-0.428,-0.027,0.146,-0.026,-0.018,-0.222,-0.245,0.005,0.218,-0.088,-0.004,-0.096,-0.335,-0.03,0.194,0.065,0.113,0.186,0.982,-0.018,0.118,-0.066,-0.991,0.044,0.072,-0.996,0.038],
+  [0.25,-0.944,-0.088,0.216,-0.431,-0.032,0.147,-0.023,-0.015,-0.217,-0.249,0.001,0.222,-0.076,-0.003,-0.099,-0.334,-0.032,0.196,0.052,0.116,0.185,0.983,-0.011,0.119,-0.057,-0.991,0.051,0.072,-0.996,0.027],
+  [0.154,-0.94,-0.055,0.221,-0.429,-0.008,0.142,-0.036,-0.029,-0.206,-0.257,-0.02,0.225,-0.067,0.008,-0.142,-0.317,-0.039,0.192,0.01,0.132,0.242,0.97,0.04,0.196,-0.036,-0.98,0.17,0.038,-0.985,0.001],
+  [0.072,-0.925,-0.067,0.216,-0.432,-0.011,0.143,-0.038,-0.018,-0.183,-0.275,-0.008,0.231,-0.042,-0.005,-0.148,-0.315,-0.036,0.196,-0.014,0.127,0.252,0.966,0.052,0.177,-0.025,-0.984,0.174,0.033,-0.984,-0.019],
+  [-0.009,-0.915,-0.084,0.192,-0.443,-0.021,0.143,-0.041,-0.002,-0.154,-0.292,0.005,0.233,-0.015,-0.022,-0.156,-0.311,-0.033,0.197,-0.038,0.12,0.266,0.962,0.067,0.157,-0.01,-0.988,0.172,-0.007,-0.985,-0.039],
+  [-0.091,-0.911,-0.094,0.15,-0.458,-0.032,0.142,-0.046,0.009,-0.117,-0.308,0.016,0.232,0.011,-0.038,-0.165,-0.306,-0.035,0.195,-0.059,0.114,0.274,0.958,0.081,0.136,0,-0.991,0.15,-0.045,-0.988,-0.048],
+  [-0.169,-0.903,-0.094,0.107,-0.47,-0.038,0.139,-0.052,0.01,-0.086,-0.318,0.023,0.227,0.038,-0.047,-0.178,-0.299,-0.039,0.195,-0.069,0.108,0.292,0.952,0.09,0.109,0,-0.994,0.114,-0.045,-0.992,-0.051],
+  [-0.247,-0.892,-0.093,0.058,-0.478,-0.04,0.135,-0.063,0.008,-0.064,-0.323,0.024,0.22,0.063,-0.054,-0.189,-0.291,-0.043,0.197,-0.071,0.104,0.309,0.947,0.091,0.072,-0.005,-0.997,0.096,-0.029,-0.995,-0.045],
+  [-0.319,-0.879,-0.097,0.006,-0.481,-0.045,0.126,-0.08,-0.001,-0.051,-0.325,0.025,0.21,0.085,-0.062,-0.198,-0.285,-0.045,0.2,-0.071,0.097,0.312,0.946,0.087,0.011,-0.017,-1,0.104,-0.054,-0.993,-0.032],
+  [-0.385,-0.864,-0.088,-0.043,-0.479,-0.042,0.111,-0.098,-0.015,-0.045,-0.326,0.031,0.199,0.101,-0.072,-0.209,-0.278,-0.04,0.206,-0.069,0.086,0.306,0.948,0.083,-0.033,-0.019,-0.999,0.086,-0.032,-0.996,-0.015],
+  [-0.444,-0.848,-0.081,-0.092,-0.473,-0.04,0.086,-0.118,-0.03,-0.043,-0.325,0.037,0.191,0.109,-0.082,-0.217,-0.272,-0.031,0.21,-0.072,0.073,0.3,0.951,0.074,-0.071,-0.024,-0.997,0.032,-0.021,-0.999,0.005],
+  [-0.49,-0.836,-0.071,-0.134,-0.463,-0.039,0.044,-0.136,-0.042,-0.043,-0.325,0.042,0.19,0.112,-0.081,-0.225,-0.267,-0.019,0.213,-0.074,0.06,0.287,0.956,0.056,-0.105,-0.031,-0.994,-0.007,-0.017,-1,0.021],
+  [-0.53,-0.817,-0.057,-0.164,-0.453,-0.037,0.017,-0.141,-0.045,-0.047,-0.323,0.048,0.188,0.109,-0.088,-0.23,-0.263,-0.008,0.216,-0.075,0.046,0.273,0.961,0.035,-0.133,-0.04,-0.99,-0.013,-0.008,-1,0.035],
+  [-0.566,-0.791,-0.049,-0.182,-0.446,-0.037,-0.002,-0.142,-0.046,-0.053,-0.322,0.053,0.189,0.096,-0.101,-0.233,-0.261,0.003,0.219,-0.074,0.035,0.27,0.963,0.021,-0.158,-0.047,-0.986,-0.027,-0.021,-0.999,0.044],
+  [-0.601,-0.754,-0.04,-0.188,-0.444,-0.038,-0.014,-0.14,-0.05,-0.061,-0.32,0.057,0.192,0.082,-0.107,-0.233,-0.261,0.013,0.221,-0.072,0.025,0.274,0.962,0.018,-0.172,-0.054,-0.984,-0.028,-0.056,-0.998,0.048],
+  [-0.617,-0.712,-0.023,-0.171,-0.45,-0.037,-0.029,-0.139,-0.046,-0.072,-0.317,0.058,0.197,0.065,-0.11,-0.23,-0.263,0.022,0.222,-0.071,0.018,0.284,0.959,0.015,-0.179,-0.062,-0.982,-0.034,-0.048,-0.998,0.047],
+  [-0.627,-0.659,-0.011,-0.152,-0.457,-0.036,-0.045,-0.135,-0.046,-0.081,-0.315,0.058,0.202,0.043,-0.112,-0.225,-0.266,0.028,0.223,-0.069,0.013,0.283,0.959,0.002,-0.185,-0.069,-0.98,-0.027,-0.038,-0.999,0.04],
+  [-0.621,-0.603,0.003,-0.124,-0.466,-0.032,-0.064,-0.128,-0.04,-0.092,-0.312,0.057,0.206,0.019,-0.111,-0.215,-0.274,0.031,0.224,-0.066,0.011,0.288,0.958,-0.007,-0.187,-0.073,-0.98,-0.055,-0.021,-0.998,0.026],
+  [-0.593,-0.555,0.014,-0.083,-0.476,-0.019,-0.082,-0.12,-0.033,-0.102,-0.309,0.057,0.208,-0.006,-0.109,-0.203,-0.283,0.032,0.225,-0.061,0.011,0.288,0.958,-0.012,-0.186,-0.078,-0.979,-0.083,0.005,-0.997,0.007],
+  [-0.556,-0.511,0.015,-0.04,-0.481,-0.003,-0.09,-0.115,-0.027,-0.112,-0.305,0.057,0.208,-0.031,-0.105,-0.187,-0.294,0.032,0.226,-0.055,0.015,0.294,0.956,-0.018,-0.182,-0.077,-0.98,-0.099,-0.004,-0.995,-0.014],
+  [-0.505,-0.479,0.026,0.012,-0.482,0.027,-0.091,-0.116,-0.023,-0.124,-0.301,0.058,0.206,-0.051,-0.1,-0.165,-0.307,0.03,0.228,-0.043,0.022,0.306,0.952,-0.021,-0.174,-0.079,-0.982,-0.11,0.035,-0.993,-0.031],
+  [-0.446,-0.465,0.036,0.07,-0.475,0.053,-0.081,-0.122,-0.025,-0.139,-0.293,0.06,0.203,-0.07,-0.096,-0.137,-0.321,0.026,0.23,-0.026,0.031,0.317,0.948,-0.024,-0.165,-0.081,-0.983,-0.105,0.08,-0.991,-0.044],
+  [-0.388,-0.473,0.041,0.128,-0.461,0.069,-0.065,-0.132,-0.025,-0.157,-0.284,0.062,0.199,-0.085,-0.091,-0.118,-0.328,0.025,0.23,-0.004,0.037,0.307,0.952,-0.016,-0.155,-0.087,-0.984,-0.096,0.086,-0.992,-0.051],
+  [-0.327,-0.503,0.038,0.185,-0.441,0.067,-0.04,-0.142,-0.022,-0.17,-0.275,0.066,0.197,-0.092,-0.088,-0.103,-0.333,0.026,0.229,0.018,0.042,0.303,0.953,-0.012,-0.125,-0.096,-0.988,-0.037,0.076,-0.996,-0.049],
+  [-0.266,-0.549,0.038,0.233,-0.418,0.067,-0.008,-0.148,-0.02,-0.181,-0.268,0.068,0.197,-0.096,-0.085,-0.097,-0.335,0.028,0.225,0.042,0.046,0.298,0.955,0,-0.072,-0.099,-0.992,0.004,0.081,-0.997,-0.041],
+  [-0.209,-0.609,0.03,0.263,-0.401,0.053,0.026,-0.146,-0.015,-0.191,-0.261,0.066,0.199,-0.098,-0.078,-0.095,-0.336,0.027,0.219,0.061,0.052,0.272,0.962,-0.003,-0.022,-0.096,-0.995,0.019,0.084,-0.996,-0.028],
+  [-0.152,-0.681,0.02,0.277,-0.394,0.037,0.057,-0.137,-0.013,-0.201,-0.256,0.059,0.202,-0.1,-0.066,-0.094,-0.336,0.023,0.213,0.075,0.059,0.258,0.966,-0.01,0.017,-0.092,-0.996,0.023,0.087,-0.996,-0.008],
+  [-0.09,-0.754,0.005,0.279,-0.394,0.018,0.083,-0.124,-0.012,-0.209,-0.251,0.048,0.205,-0.102,-0.051,-0.094,-0.337,0.016,0.207,0.083,0.068,0.237,0.971,-0.014,0.046,-0.088,-0.995,0.042,0.072,-0.997,0.01],
+  [-0.008,-0.825,-0.008,0.278,-0.395,0.005,0.106,-0.104,-0.013,-0.216,-0.247,0.036,0.209,-0.102,-0.036,-0.092,-0.337,0.006,0.203,0.085,0.077,0.222,0.975,-0.016,0.069,-0.086,-0.994,0.06,0.069,-0.996,0.025],
+  [0.063,-0.881,-0.025,0.263,-0.405,-0.009,0.124,-0.081,-0.016,-0.221,-0.244,0.026,0.21,-0.102,-0.024,-0.092,-0.338,-0.006,0.199,0.085,0.088,0.196,0.98,-0.024,0.093,-0.079,-0.993,0.053,0.057,-0.997,0.038]]};
+const _mr=new Array(31).fill(0);
+function mrRow(u){const K=MOCAP_RUN.k,n=K.length;u=((u%1)+1)%1*n;const i=Math.floor(u),t=u-i,a=K[i],b=K[(i+1)%n];for(let j=0;j<31;j++)_mr[j]=a[j]+(b[j]-a[j])*t;return _mr;}
+// pelvis yaw, pelvis roll, chest yaw (vs pelvis), chest roll, spine lean at phase u
+function mrAng(u){const m=mrRow(u),hy=Math.atan2(m[27],-m[29]);return [hy,-Math.atan2(m[28],-m[29]),Math.atan2(m[24],-m[26])-hy,-Math.atan2(m[25],-m[26]),Math.atan2(m[21],m[22])];}
+const MR_MEAN=(()=>{const M=[0,0,0,0,0];for(let i=0;i<32;i++){const a=mrAng(i/32);for(let j=0;j<5;j++)M[j]+=a[j]/32;}return M;})();
 // sprint angle curves per leg cycle (u 0 = contact): [hip flexion +forward, knee flexion] in degrees, from running biomechanics
 // (contact ~35/15, toe-off ~-20/15 at 25%, heel up ~110 knee at 50%, knee drive ~50 hip at 70%, reach + paw back)
 const GAIT_K=[[0,32,14],[.25,-22,14],[.38,-18,65],[.52,8,112],[.68,48,105],[.82,55,45],[.93,40,16],[1,32,14]].map(k=>[k[0],k[1]*Math.PI/180,k[2]*Math.PI/180]);
-const _gc=[0,0];
+const _gc=[0,0,0];
 function gtCurve(u){u=((u%1)+1)%1;const K=GAIT_K;let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const a=K[i],b=K[i+1],t=(u-a[0])/(b[0]-a[0]),e=(1-Math.cos(Math.PI*t))/2;return [lerp(a[1],b[1],e),lerp(a[2],b[2],e)];}
 const GAIT={on:true,cadW:[1.8,.1],cadR:[2.6,.07],duty:[.62,.4],toeOff:.25,toePush:.55,ampW:.45,
-  bobW:.02,bobR:.018,flyR:.03,heelStrike:.3,swingToe:.35,hipYaw:.07,hipRoll:.025,runAt:[2.6,6.5],wK:7,clipOff:.25,arm:1.1,armWand:.25,elbow:.35,elbowSw:.6};
+  bobW:.02,bobR:.018,flyR:.03,heelStrike:.3,swingToe:.35,hipYaw:.07,hipRoll:.025,runAt:[2.6,6.5],wK:7,clipOff:.25,mocap:true,moScale:1,moBob:.8,moRoll:.6,arm:1.1,armWand:.25,elbow:.35,elbowSw:.6};
 const _gH=new THREE.Vector3(),_gK=new THREE.Vector3(),_gA=new THREE.Vector3(),_gT=new THREE.Vector3(),_gD=new THREE.Vector3(),_gP=new THREE.Vector3(),
   _gF=new THREE.Vector3(),_gR=new THREE.Vector3(),_gQ=new THREE.Quaternion(),_gQ2=new THREE.Quaternion(),_gU=new THREE.Vector3(),_gV=new THREE.Vector3();
 // rotate a bone so its world direction `from` turns onto `to` (guarded like blAdd)
@@ -170,7 +216,7 @@ function gaitPose(o,p,v,dt,S,P){
   const names=[['thigh_L','shin_L','foot_L'],['thigh_R','shin_R','foot_R']];
   if(!air&&sp<.2&&T.w<.05){const fA=gtPos(o,'foot_L',_gA);if(fA){const h=fA.y-gp.y;T.ah=T.ah==null?h:lerp(T.ah,h,.1);}
     for(let i=0;i<2;i++){const f=stBone(o,names[i][2]);if(f){f.getWorldQuaternion(_gQ2);const r=_gQ.clone().invert().multiply(_gQ2);T.fr[i]=T.fr[i]?T.fr[i].slerp(r,.1):r;}}
-    S.legRest=gtRest(o,names,S.legRest);}
+    S.legRest=gtRest(o,names,S.legRest);S.armRest=gtRest(o,[['upper_arm_L','forearm_L','hand_L'],['upper_arm_R','forearm_R','hand_R']],S.armRest);}
   if(T.w<.01){T.ph=0;T.ft[0].st=T.ft[1].st=null;T.bob=T.hy=T.hr=0;return 0;}
   if(o.b&&T.bob){o.b.position.y+=T.bob;S.byAdd=(S.byAp!=null?S.byAdd:0)+T.bob;S.byAp=o.b.position.y;}
   blAdd(o,'hips',0,T.hy||0,T.hr||0);
@@ -182,8 +228,10 @@ function gaitPose(o,p,v,dt,S,P){
   // reference: real running ~2.7-3 steps/s, short contact + long flight, stance knee ~40°, swing heel to about knee height (user 2026-12-14: no fast short choppy steps)
   const _h0=gtPos(o,'thigh_L',_gP),hh=Math.max(.1,_h0.y-(gp.y+ah));
   const amp=lerp(G.ampW,1,runK)*P.amp;
-  const fk=(u,out)=>{const k=gtCurve(u),h=k[0]*amp,n=k[1]*lerp(.6,1,runK)*P.amp;out[0]=la*Math.sin(h)+lb*Math.sin(h-n);out[1]=-(la*Math.cos(h)+lb*Math.cos(h-n));return out;};
-  const c0=fk(0,[0,0]),c1=fk(G.toeOff,[0,0]),cFw=c0[0],cBk=c1[0];   // where the foot lands / leaves, ahead of / behind the hip
+  const MO=G.mocap,u0=MO?mrRow(0)[1]:0;
+  const fk=(u,out,side=1)=>{if(MO){const m=mrRow(u),Lm=L*G.moScale;out[0]=m[0]*Lm*amp;out[1]=(u0+(m[1]-u0)*amp*P.amp)*Lm;out[2]=m[2]*Lm*side;return out;}
+    const k=gtCurve(u),h=k[0]*amp,n=k[1]*lerp(.6,1,runK)*P.amp;out[0]=la*Math.sin(h)+lb*Math.sin(h-n);out[1]=-(la*Math.cos(h)+lb*Math.cos(h-n));out[2]=0;return out;};
+  const c0=fk(0,[0,0,0]),c1=fk(MO?MOCAP_RUN.duty:G.toeOff,[0,0,0]),cFw=c0[0],cBk=c1[0];   // where the foot lands / leaves, ahead of / behind the hip
   const cad=lerp(G.cadW[0]+G.cadW[1]*sp,G.cadR[0]+G.cadR[1]*sp,runK);let Tc=2/Math.max(.5,cad);
   // stance share = time the hip needs to pass over the planted foot; walk keeps one foot down (floor), run gets flight instead of faster steps
   const dMax=lerp(G.duty[0],G.duty[1],runK),dMin=lerp(.5,.08,runK),span=Math.max(.05,cFw-cBk);let duty=span/(Math.max(.3,sp)*Tc);
@@ -198,7 +246,7 @@ function gaitPose(o,p,v,dt,S,P){
   // body bob per step: walk rises over the planted leg, run dips on contact and floats in the flight
   {const s2=(T.ph%.5)/.5,c=Math.min(.95,2*duty);
     const run=s2<c?-G.bobR*Math.sin(Math.PI*s2/c):G.flyR*Math.sin(Math.PI*(s2-c)/(1-c));
-    T.bobT=lerp(G.bobW*Math.cos(Math.PI*2*s2)*-1,run,runK);}
+    T.bobT=lerp(G.bobW*Math.cos(Math.PI*2*s2)*-1,MO?mrRow(T.ph)[30]*L*G.moScale*G.moBob:run,runK);}
   let bob=T.bobT||0;
   for(let i=0;i<2;i++){const F=T.ft[i],N=names[i],ph=(T.ph+i*.5)%1,st=ph<duty;
     const H=gtPos(o,N[0],_gH);if(!H)continue;
@@ -206,8 +254,8 @@ function gaitPose(o,p,v,dt,S,P){
     if(st){if(F.st!==true){const r=lerp(cFw,cBk,ph/duty);F.pl.set(hx+ux*r,gp.y+ah,hz+uz*r);}   // touchdown: plant ahead of the hip, locked in the world
       _gT.copy(F.pl);_gT.y=gp.y+ah;}
     else{// swing: real sprint hip / knee angle curves (toe-off → heel up → knee drive → reach → paw back)
-      const s=(ph-duty)/(1-duty),c=fk(G.toeOff+(1-G.toeOff)*s,_gc);
-      _gT.set(hx+ux*c[0],Math.max(gp.y+ah,H.y+c[1]),hz+uz*c[0]);}
+      const s=(ph-duty)/(1-duty),tO=MO?MOCAP_RUN.duty:G.toeOff,c=fk(tO+(1-tO)*s,_gc,i?-1:1);   // swing: mocap ankle path (left = +x when facing +z; right leg mirrored)
+      _gT.set(hx+ux*c[0]+uz*c[2],Math.max(gp.y+ah,H.y+c[1]),hz+uz*c[0]-ux*c[2]);}
     F.st=st;
     // blend with the pose's own foot
     const A0=gtPos(o,N[2],_gA);_gT.lerp(A0,1-w);
@@ -220,7 +268,9 @@ function gaitPose(o,p,v,dt,S,P){
   }
   T.bob=bob*w*P.amp;   // applied next frame before the IK (pelvis first)
   // pelvis: the swinging leg's hip turns forward, the stance side carries the weight (hip drops on the swing side)
-  const c=Math.cos(T.ph*Math.PI*2);T.hy=G.hipYaw*c*w*clamp(sp/4,.4,1)*P.amp;T.hr=G.hipRoll*Math.sin(T.ph*Math.PI*4)*w*(1-.5*runK)*P.amp;
+  if(MO){const k=w*P.amp*clamp(sp/4,.4,1),A=mrAng(T.ph),M=MR_MEAN;   // cycle mean removed: only the swing, no constant twist / lean to one side
+    T.hy=(A[0]-M[0])*k;T.hr=(A[1]-M[1])*k*G.moRoll;T.cy=(A[2]-M[2])*k;T.cr=(A[3]-M[3])*k*G.moRoll;T.cp=A[4]*k*runK;}   // shoulders counter the hips, spine lean
+  else{const c=Math.cos(T.ph*Math.PI*2);T.hy=G.hipYaw*c*w*clamp(sp/4,.4,1)*P.amp;T.hr=G.hipRoll*Math.sin(T.ph*Math.PI*4)*w*(1-.5*runK)*P.amp;T.cy=T.cr=T.cp=0;}
   return w;
 }
 
@@ -234,9 +284,9 @@ function gtRest(o,names,old){const gi=o.g.getWorldQuaternion(new THREE.Quaternio
 const _gM1=new THREE.Matrix4(),_gM2=new THREE.Matrix4(),_gBx=new THREE.Vector3(),_gBz=new THREE.Vector3();
 function gtBasis(a,f,M){_gBz.copy(f).addScaledVector(a,-f.dot(a));if(_gBz.lengthSq()<1e-6)_gBz.set(0,0,1).addScaledVector(a,-a.z);_gBz.normalize();_gBx.crossVectors(a,_gBz);return M.makeBasis(_gBx,a,_gBz);}
 // aim one bone (body frame axis a1) with its front facing f1, twist from rest — no drifting roll
-function gtAim(o,n,rest,a1,f1){const r=rest&&rest[n];if(!r)return false;const F0=_gP.set(0,0,1);
+function gtAim(o,n,rest,a1,f1,wt=1){const r=rest&&rest[n];if(!r)return false;const F0=_gP.set(0,0,1);
   gtBasis(r.a,F0,_gM1);gtBasis(a1,f1,_gM2);const R=new THREE.Quaternion().setFromRotationMatrix(_gM2.multiply(_gM1.transpose()));
-  const wq=o.g.getWorldQuaternion(new THREE.Quaternion()).multiply(R.multiply(r.q));gtWorldQ(o,n,wq);return true;}
+  let wq=o.g.getWorldQuaternion(new THREE.Quaternion()).multiply(R.multiply(r.q));if(wt<1){const b=stBone(o,n).getWorldQuaternion(new THREE.Quaternion());wq=b.slerp(wq,wt);}gtWorldQ(o,n,wq);return true;}
 function gtIK(o,N,H,T,la,lb,pole){
   const Tt=T.clone();_gD.copy(Tt).sub(H);let dd=_gD.length();dd=clamp(dd,Math.abs(la-lb)+1e-3,(la+lb)*.999);_gD.normalize();
   const ca=clamp((la*la+dd*dd-lb*lb)/(2*la*dd),-1,1),sa=Math.sqrt(1-ca*ca);

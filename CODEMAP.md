@@ -1072,8 +1072,10 @@ PERF:9 perfNetSample:11 perfNetSend:14 perfNetReceive:20 perfNetFrame:25 FRZ:40 
 ## js/72-arena-view.js (146) — 
 ARSV:10 arsReady:11 arsBuild:12 arsHzBuild:63 arsHzView:73 arsAvalView:83 ARSDOT:95 ARSSTR:95 arsStreak:96 arsDot:100 arsGateView:103 arsWindView:116 arsView:128 arsFx:137
 
-## js/72-body-life.js (267) — 
-BL:10 BLP:21 blProf:29 _blQ:30 _blP:30 _blA:30 _blG:30 _blV:30 _blW:30 blBegin:33 blBone:34 blAdd:36 blSpr:44 blLocal:47 blPose:48 blHeadLevel:126 GAIT_K:140 _gc:141 gtCurve:142 GAIT:143 _gH:145 _gK:145 _gA:145 _gT:145 _gD:145 _gP:145 gtTurn:148 gtWorldQ:152 gtPos:154 gaitPose:156 gtRest:229 _gM1:234 _gM2:234 _gBx:234 _gBz:234 gtBasis:235 gtAim:237 gtIK:240 SOAK:253 blSoak:254
+## js/72-body-life.js (317) — 
+BL:10 BLP:21 blProf:29 _blQ:30 _blP:30 _blA:30 _blG:30 _blV:30 _blW:30 blBegin:33 blBone:34 blAdd:36 blSpr:44 blLocal:47 blPose:48 blHeadLevel:131
+§143 real run (motion capture) — replaces the hand-made curves below while…
+G_CH:146 MOCAP_RUN:147 _mr:179 mrRow:180 mrAng:182 MR_MEAN:183 GAIT_K:186 _gc:187 gtCurve:188 GAIT:189 _gH:191 _gK:191 _gA:191 _gT:191 _gD:191 _gP:191 gtTurn:194 gtWorldQ:198 gtPos:200 gaitPose:202 gtRest:279 _gM1:284 _gM2:284 _gBx:284 _gBz:284 gtBasis:285 gtAim:287 gtIK:290 SOAK:303 blSoak:304
 
 ## js/72-dash-pose.js (314) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 DJS:207 _djQ:210 _djQ2:210 _djV:210 _djAx:210 djTurn:211 djOrient:212 djUnspin:215 djStyle:216 dashPose:253 _zpP:294 zapMix:295 dpApply:304
@@ -1193,4 +1195,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(144 files, 46310 lines)
+(144 files, 46360 lines)
