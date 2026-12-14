@@ -42,8 +42,9 @@ if(ONLY.includes('ba'))for(const k of (q.get('skk')||'1').split(',')){WD.setKit(
   if(k==='3'){place(220,540,0,0);HL.step(10);clip('ba'+k+'t',72,i=>{WD.INPUT.fire=(i>=3&&i<6)||(i>=25&&i<28)||(i>=47&&i<50)?1:0;});}WD.INPUT.fire=0;HL.step(20);}
 // skills of one class: &only=skills&skk=1,2 (path ids) • each slot cast standing, 3/4 front camera, 52 frames
 if(ONLY.includes('skills'))for(const k of (q.get('skk')||'1').split(',')){WD.setKit(p,k);if(WD.KITS)WD.KITS[p.id]=k;HL.step(30);
-  for(let s=0;s<4;s++){place(220,540,0,0);for(const c in p.cd)p.cd[c]=0;follow(2.6,-2.6,1.4,1.1);HL.step(10);
-    clip('sk'+k+'_'+s,52,i=>{if(i===3){try{WD.castSlot(p,s);}catch(e){}}});}}
+  const SN=+(q.get('skn')||52);
+  for(let s=0;s<4;s++){WD.setKit(p,k);HL.step(50);place(220,540,0,0);for(const c in p.cd)p.cd[c]=0;follow(2.6,-2.6,1.4,1.1);HL.step(10);
+    clip('sk'+k+'_'+s,SN,i=>{if(i===3){try{WD.castSlot(p,s);}catch(e){}}});}}
 if(ONLY.includes('runshoot')){place(340,300,0,S);follow(4.2,0,1.2);clip('runshoot',44,i=>{key(i<36?1:0,0,0,0);I.fire=(i>=10&&i<12)||(i>=24&&i<26)?1:0;});I.fire=0;}
 if(ONLY.includes('hit')){place(340,380,0,S);follow(3.2,-2.4,1.4);clip('hit',30,i=>{if(i===4||i===18)HL.o().hitT=0.25;});}
 if(ONLY.includes('idle')){place(340,380,0,S);follow(3.2,-2.4,1.4);HL.step(500);clip('idle',40,i=>{HL.step(6);});}

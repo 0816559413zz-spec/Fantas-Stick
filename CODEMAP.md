@@ -13,7 +13,7 @@ CITY_MID:140 CITY_C2:140 cityModeData:141 mapArea:157 AREA:158 areaClamp:160
 ## js/02-citytest.js (28) — แมพทดสอบเมืองใหญ่ (กล่องเทา) — ใช้วัดความลื่นของเครื่องยนต์ก่อนสร้างเ…
 CITY_N:4 CITY_B:4 CITY_ROAD:4 genCityTest:5 cityTestProps:19
 
-## js/02-data.js (415) — 
+## js/02-data.js (415) — ค่าคงที่ของเกม
 W:4 H:4 PR:4 PILLARS:6 SPAWNF:7 mulberry:9 genForest:10 genPitch:27 genHogsmeade:36
 §54 แผนที่โล่ง 3 แบบ (ผู้ใช้: ป่ามืดไม่สนุก อยากได้ที่โล่งๆ)
 genMeadow:55 genLake:61 genRuins:66
@@ -592,7 +592,8 @@ bpOpen:53 bpOn:53 bpKey:53 bpShow:55 bpSync:57 hovEl:127
 §128 หน้าตั้งค่า
 setRow:129 setTog:130 setTab:131 XHC:132 XHN:132 setOpts:133 SET_ICO:135 SET_EN:138 gfxPanel:141 renderSettings:148 drawXhPrev:178 openSettings:179 closeSettings:181 lobbyJoinTeam:205 lobbySquad:210 modeIcon:243 modeTitle:244 renderLobby:245
 
-## js/41-debug.js (232) — 
+## js/41-debug.js (232) — เครื่องมือทดสอบสมดุล (ใช้ผ่านคอนโซล WD.bal / WD.dmgTest เท่านั้น ผู้เล่นปกติไม่เห็น)
+§5 บอทต่อสู้แบบง่ายๆ: เล็งนำเป้า เดินรักษาระยะ+ส่ายไปมา ร่ายคาถาทุกครั้ง…
 botBrain:6 _obsKeep:55 balArena:56 _balStash:59 balIsolate:60 balReset:63 balDuel:69 balTour:85 balTeamReset:100 balTeam:109 balCoop:137 balSpellTest:153
 §176 Service Worker (sw.js): เก็บไฟล์เกมไว้ในเครื่อง เปิดครั้งต่อไปเร็วขึ้…
 SWK:177 swSetup:178
@@ -1082,7 +1083,7 @@ DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 
 ## js/72-glide-view.js (456) — 
 GLVW:12 FSWB:15 _fwsV:16 FSWN:17 FSW_GEO:18 FSW_GEOB:19 FSW_GEON:19 FSW_GEONA:19 fswGeoN:22 fswGeo:27 fswaveMesh:32 fswaveTick:46 _fwV:56 fswRoll:57 FWB:64 FSLM:69 fwSlamPh:73 fwSlamWeapon:74 fwSlamPose:76 FPI:93 fwPlungeIce:94 fw3ChargeView:115 _fwV3:129 _fwQ2:130 FW3S:133 fw3SmearView:134 FW3W:150 fw3Wind:151 fw3WindTick:156 FWE:162 fwEnhView:163 fwBuffView:185 PF_PITCH:204 GLP:205 _eb:207 _es:207 glideView:209 glPose:235 GLTR_N:263 glTrail:264 FLP:273 flgPose:275 FLEX:298 FLSR:301 flgSpinMesh:302 flgSpinRing:310 flgSwordAura:324 _flQ:332 _flY:332 _flD:332 _flA:332 _flS:332 flgThrownSword:333 FLGS:343 FLGS_K:343 flgEndSlash:344 flgSlashTick:346 FLGR:352 flgSwordLine:353 flgRibbon:356 flgRibbonTick:363 FDLF:370 fdLimbFx:371 flgWeapon:377 FWSL:385 fwsPose:386 fwsGlow:399 FWRUN:405 FWSA:405 FWSA_K:405 fwallFx:406 fwSlashArcTick:412 fwRunTick:419 drawGlHud:427 GL_EV:430 glEfx:431 fswaveFloorMark:449 fswaveFromBlade:454
 
-## js/72-loco.js (424) — 
+## js/72-loco.js (459) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
 §100 ledge grab poses (snapshot lgd = [phase, progress, wall normal angle,…
 LDGP:101 ledgePose:102
@@ -1091,9 +1092,9 @@ LGEAR:138 _lgrM:139 _lgrM2:139 _lgrP:139 _lgrQa:139 _lgrS:139 _lgrP2:139 _lgrQ2:
 §158 Gait (user 2026-12-14 "walk very bad, redo, don't follow the old pose…
 GAIT:164 _gKey:169 gaitRate:171 _gfQ:173 _gfX:173 gaitFeet:174 gaitPose:178 gaitHandLate:208 _ghV:216
 §219 Mocap locomotion (user 2026-12-14: hand-made gait 'so bad' → real moc…
-MOCAP:225 _mcQ:250 _mcQ2:250 _mcQ3:250 _mcI:250 _mcV:250 _mcA:250 _mcB:250 _mcC:250 mocapBones:252 mocapAir:258 mocapCasting:259 mocapSnap:261 _mcM:271 mcAim:272 mcPos:276 mcBody:277 mocapApply:279 mcWandEnds:312 mocapTipLate:317 mocapTip:319 mocapLocoTick:328
-§341 Mixamo layers: upper body (cast / hit) and legs only (turn in place),…
-MX_UP:342 MX_LEG:342 mxLayer:343 mxStop:347 mxLayerPlay:348 mxLayerStep:349 mocapLayers:355 mocapLayersAfter:364 MX_ALL:366 mxEase:367 mxEaseStep:368 mocapShotHold:371 mocapRollOn:373 mocapRollOut:378 mocapIdle:379 mocapAimShot:384 B_upd:402 mcBody3:403 mcAimSafeL:405 AIM_STEP:411 mcAimSafe:412 mcAimReset:416 mocapRunClip:417 mocapJumpClip:418
+MOCAP:225 _mcQ:268 _mcQ2:268 _mcQ3:268 _mcI:268 _mcV:268 _mcA:268 _mcB:268 _mcC:268 mocapBones:270 mocapAir:276 mocapCasting:277 mocapSnap:279 _mcM:289 mcAim:290 mcPos:294 mcBody:295 mocapApply:297 mcWandEnds:331 mocapTipLate:336 mocapTip:338 mocapLocoTick:347
+§360 Mixamo layers: upper body (cast / hit) and legs only (turn in place),…
+MX_UP:361 MX_LEG:361 mxLayer:362 mxStop:366 mxLayerPlay:367 mxLayerStep:368 MX_SKC:374 mxClip:375 mxShot:377 mxSkillRel:381 mocapSkillOn:382 mocapLayers:383 mocapLayersAfter:399 MX_ALL:401 mxEase:402 mxEaseStep:403 mocapShotHold:406 mocapRollOn:408 mocapRollOut:413 mocapIdle:414 mocapAimShot:419 B_upd:437 mcBody3:438 mcAimSafeL:440 AIM_STEP:446 mcAimSafe:447 mcAimReset:451 mocapRunClip:452 mocapJumpClip:453
 
 ## js/73-tune.js (141) — 
 TUNE:8 tuneNum:9 tuneBuild:15
@@ -1200,4 +1201,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(143 files, 46327 lines)
+(143 files, 46362 lines)

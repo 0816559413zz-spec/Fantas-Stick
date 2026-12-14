@@ -242,10 +242,12 @@ const MOCAP={on:true,lower:['hips','thigh_L','shin_L','foot_L','thigh_R','shin_R
     ebuff:{c:'mx_area1',at:1.27,rate:1.3,hold:.4,legs:1},
     islecast:{c:'mx_area2',at:1.82,rate:1.5,hold:.4,legs:1},
     bouldershove:{c:'mx_atk2h1',at:1.13,rate:1.1,hold:.5,legs:1},
+    nk_tl_throw:{c:'mx_area1',at:1.27,rate:1.15,hold:.5,legs:1},   // Timber Lance sidearm sweep = the clip's sideways sweep
   },
   // Frost melee: the wand steers the floating sword, one clip per combo beat (o.swC 0/1/2), strike on the beat's contact time
   // Nature short casts (o.nkCast.k, js/68-nature-kit-view NK_CP): Thornrush = both arms up, Leaf Veil = gather then open
   nkSk:{tr:{c:'mx_area2',at:1.82,rate:1.6,hold:.3,legs:1,rel:.3},lv:{c:'mx_area1',at:1.27,rate:1.5,hold:.3,legs:1,rel:.38}},
+  fwall:{c:'mx_area1',at:1.27,rate:1.1,hold:.4,legs:1},
   frostSw:[{c:'mx_atk1',at:.81,rate:1.6,hold:.25},{c:'mx_atk3',at:.81,rate:1.6,hold:.25},{c:'mx_atk2h1',at:1.13,rate:1.05,hold:.45,legs:1}],
   mxJump:{startAt:.25,landAt:.35,landHold:.4,landRun:.18},
   // layers over the main mix (user 2026-12-14: Mixamo casts, hits, turns, idles, roll). atk: [clip, release time]; play from release-lead
@@ -276,7 +278,7 @@ function mocapCasting(o){return !!(o.caN||o.caJ||o.castT>0||o.cpT>0||o.castPoseW
 // weight + snapshot; called right after locoPose (js/35)
 function mocapSnap(o,p,v,dt){
   if(!MOCAP.on||!o.rig||!o.fileModel||!o.anim||!o.anim.acts.jump_loop){o.mcW=0;return;}
-  const air=mocapAir(p),busy=!!(o.d2s&&!(MOCAP.dir&&o.d2s.roll&&o.anim?.acts.mx_roll)||o.djs||p.ds||p.lgd||o.glP||o.ldp||o.dp||o.rag||o.nkLv&&o.nkLv.w>.02||p.ea&&(p.ea[1]||p.ea[4])||p.gl&&p.gl[0]>0||p.flg||o.caN==='pf_spin'||p.wn&&p.wn[5]>=1||p.fr&&(p.fr[3]&1));
+  const air=mocapAir(p),busy=!!(o.d2s&&!(MOCAP.dir&&o.d2s.roll&&o.anim?.acts.mx_roll)||o.djs||p.ds||p.lgd||o.glP&&!(MOCAP.dir&&o.fwsT!==undefined&&o.anim?.acts.mx_area1)||o.ldp||o.dp||o.rag||o.nkLv&&o.nkLv.w>.02||p.ea&&(p.ea[1]||p.ea[4])||p.gl&&p.gl[0]>0||p.flg||o.caN==='pf_spin'||p.wn&&p.wn[5]>=1||p.fr&&(p.fr[3]&1));
   const on=p.al&&!p.fl&&!p.dn&&!p.st&&!p.gh&&!busy&&o.posePath!==LIGHTP&&!(p.lt?.[0]&&p.lt[4]);
   const mv=clamp((v.sp-.5)/2,0,1);o.mcMv=mv;
   const sk=!!(o.caN||o.caJ)&&!mocapSkillOn(o),want=on?(air?1:MOCAP.dir?(sk?mv:1):Math.max(mv,mocapCasting(o)?0:1)):0;   // standing skill poses keep their own legs; basic shots use the clip layer
@@ -369,7 +371,7 @@ function mxLayerStep(L,dt,kIn,kOut,sc=1){if(!L||!L.cur&&L.w<.002)return;
   for(let i=0;i<L.b.length;i++)L.q[i].copy(L.b[i].quaternion);L.mixer.update(dt);
   const w=L.w*sc;for(let i=0;i<L.b.length;i++)L.b[i].quaternion.copy(L.q[i].slerp(L.b[i].quaternion,w));}
 // triggers (before the main mixer update)
-const MX_SKC=()=>[...new Set([...Object.values(MOCAP.sk),...Object.values(MOCAP.nkSk),...MOCAP.frostSw].map(e=>e.c).filter(Boolean))];
+const MX_SKC=()=>[...new Set([...Object.values(MOCAP.sk),...Object.values(MOCAP.nkSk),...MOCAP.frostSw,MOCAP.fwall].map(e=>e.c).filter(Boolean))];
 function mxClip(A,U,SL,E,rel){const r=E.rate||1;if(U.w>.05)mxEase(A,.1);const from=Math.max(0,E.at-rel*r),to=E.at+(E.hold||.3)*r;mxLayerPlay(U,E.c,from,to,r);U.shot=false;U.rel=0;if(E.legs)mxLayerPlay(SL,E.c,from,to,r);}
 // random wand shot, never one of the last two; lead = clip seconds before the release
 function mxShot(A,U,rate,lead){const N=MOCAP.atk.length,h=A.mxAtkH||(A.mxAtkH=[]);let k;do k=Math.floor(Math.random()*N);while(h.includes(k)&&N>2);h.push(k);if(h.length>2)h.shift();
@@ -386,6 +388,8 @@ function mocapLayers(o,A,st,dt){
     if(fresh){const rel=E.rel??mxSkillRel(o.caN),r=E.rate||1;
       if(E.shot)mxShot(A,U,MOCAP.atkRate*(E.rate||1),Math.min(MOCAP.atkLead*1.6,rel*MOCAP.atkRate*r));
       else mxClip(A,U,SL,E,rel);}}
+  // Glacier Wall slash (js/72-glide-view fwsPose): the clip's wide sweep lands on the slash moment
+  {const on=MOCAP.dir&&o.fwsT!==undefined;if(on&&!A.mxFws)mxClip(A,U,SL,MOCAP.fwall,FWSL.wind-(o.fwsT||0));A.mxFws=on;}
   if(MOCAP.dir&&o.nkCast&&o.nkCast!==A.mxNk){A.mxNk=o.nkCast;const E=MOCAP.nkSk[o.nkCast.k];if(E&&A.acts[E.c])mxClip(A,U,SL,E,E.rel);}
   if(MOCAP.dir&&o.fw&&o.swN!==A.mxSwN){if(A.mxSwN!==undefined&&o.swT>0&&o.fMel){const E=MOCAP.frostSw[o.swC&3];if(E&&A.acts[E.c])mxClip(A,U,SL,E,frostContactTime(o.swC&3,!!(o.swC&4)));}A.mxSwN=o.swN;}
   if(st.hitT>0&&!A.mxHit&&!(U.cur&&U.w>.5&&U.shot)){const H=MOCAP.hit;if(U.w>.05)mxEase(A,.1);mxLayerPlay(U,H.f,H.from,H.to,H.rate);U.shot=false;}A.mxHit=st.hitT>0;

@@ -34,7 +34,7 @@ function natBowView(o,p,dt,now){
   if(!o.nb){o.nb=nbMake();for(const O of o.nb.orbs){nbOrbReset(O);O.t=Math.random()*O.T;}}
   const B=o.nb,arm=o.tip.parent;if(B.g.parent!==o.g)o.g.add(B.g);
   // idle: upright in the wand hand, pushed out past the robe, face turned to the camera behind (a real bow plane is edge-on from there)
-  if(!B.hide)B.hide=arm.children.filter(c=>(c.isGroup||c===o.tip)&&c.visible);for(const h of B.hide)h.visible=false;   // bow replaces the wand
+  if(!B.hide){B.hide=arm.children.filter(c=>(c.isGroup||c===o.tip)&&c.visible);const hf=o.fileModel&&o.fileModel.getObjectByName('hand_R');if(hf)B.hide.push(...hf.children.filter(c=>/^wand_/.test(c.name)&&c.visible));}   // file models (Student B): their own wand toofor(const h of B.hide)h.visible=false;   // bow replaces the wand
   arm.updateWorldMatrix(true,false);_nbS.set(0,-.62,0);arm.localToWorld(_nbS);o.g.worldToLocal(_nbS);
   const sd=Math.sign(_nbS.x)||1,H=NB_HOLD;B.g.visible=true;
   B.g.position.set(_nbS.x+sd*H.pos[0],_nbS.y+H.pos[1],_nbS.z+H.pos[2]);B.g.rotation.set(H.rot[0],H.rot[1],H.rot[2]*sd);B.g.scale.set(H.s*(H.dx||1),H.s,H.s);

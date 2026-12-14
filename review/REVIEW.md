@@ -3,6 +3,17 @@
 > เขียนอัตโนมัติจาก `review.html` (ผ่าน `tools/serve.py`) — อย่าแก้ไฟล์นี้ตรง ๆ, แก้ `review/reviews.json` แล้วรัน `python tools/serve.py --review-md`.
 > **Claude:** ทำเฉพาะหัวข้อสถานะ **✏️ ขอแก้** — อ่านความเห็นผู้ใช้ (`ความเห็นผู้ใช้`) + เปิดรูปด้วย Read → แก้ → ตั้ง `status:"wait"` + เขียน `reply` (ไทยสั้น ๆ ว่าแก้อะไร) เพื่อส่งกลับให้ผู้ใช้รีวิวใหม่. อย่าตั้ง `ok` เอง (ผู้ใช้เป็นคนกดผ่าน). งานที่ **⏳ รอ** = รอผู้ใช้ ไม่ต้องทำอะไร
 
+## #283 Student B ท่าสกิล Mixamo: Storm / Earth / Frost / Nature (2026-12-15)
+- สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Animation • สาย/ส่วน: claude
+
+**วิธีดู / อะไรรอรีวิว:**
+ตามที่สั่ง (ทำสกิลทุกคลาสให้ดีแบบท่ายิง) • ใช้คลิป Mixamo จริงแทนท่าโค้ด: Storm ยิงปกติ = ท่ายิงสุ่ม 8 แบบ, Orb Shot = 2H ฟาดใหญ่, Aim = ยกไม้เล็ง • Earth ขว้างหิน = ท่ายิงสุ่ม, Stone Barrage = กวาดต่ำ (area 1), Terra Isle = ยกสองมือ (area 2), Boulder Shove = 2H ฟาด • Frost ดาบ 3 จังหวะ = ฟัน/ฟัน/ยกสับ (ไม้บังคับดาบลอย), Frostforge = ร่าย 2 มือ, Glacier Wall = กวาดกว้าง • Nature Thornrush/Leaf Veil = ร่าย 2 มือ, Timber Lance ขว้าง = กวาดข้าง • ยังเป็นท่าเดิม: ท่าง้างธนู Nature (Mixamo ชุดที่มีไม่มีท่าธนู), Frost Lunge / Permafrost slide, Storm Overload วาร์ป, Storm Aura วิ่งนารูโตะ, Earth Rock Ride • ท่าไหนชอบท่าเดิมมากกว่า บอกชื่อสกิล เอาคืนได้ทีละสกิล • ดู: branch student-b-move เปิดเกม Student B เลือกคลาสแล้วกดสกิล / วิดีโอ shots/sb_skills_*.mp4
+
+- รูป: `img/studentb_1215_storm.jpg`
+- รูป: `img/studentb_1215_earth.jpg`
+- รูป: `img/studentb_1215_frost.jpg`
+- รูป: `img/studentb_1215_nature.jpg`
+
 ## #282 Student B ท่าเคลื่อนไหวพื้นฐานใหม่ + แก้โมเดล (2026-12-14)
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Animation • สาย/ส่วน: claude
 
