@@ -250,7 +250,7 @@ function gtIK(o,N,H,T,la,lb,pole){
   const K1=gtPos(o,N[1],_gP).clone(),A1=gtPos(o,N[2],_gA).clone();gtTurn(o,N[1],A1.sub(K1),Tt.sub(K1));}
 // landing soak (user 2026-12-14: a small, quick give from the impact — not a deep squat): body drops, feet stay planted (IK),
 // knees take it, chest tips a little • scaled by fall speed • head is held by blPose
-const SOAK={drop:.15,min:.45,vRef:11,down:.08,up:.34,chest:.2};   // user 2026-12-14: round 1 (.085) was not visible
+const SOAK={drop:.24,min:.55,vRef:11,down:.09,up:.42,chest:.32};   // user 2026-12-14: round 1 (.085) was not visible
 function blSoak(o,p,S,vy,d,gw){
   // impact = the drawn body stops falling (the model eases down after the sim lands, so the sim contact is too early)
   if(vy<-1)S.fallV=Math.min(S.fallV??0,vy);else{if((S.fallV??0)<-3)S.sk={t:0,a:clamp(-S.fallV/SOAK.vRef,SOAK.min,1)};S.fallV=0;}
