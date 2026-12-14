@@ -90,6 +90,7 @@ function locoPose(o,p,v,dt,now,isMe){
       if(v.sp>3)L.t+=dt*0.8;   // running out of it: shorter soak
       o.b.position.y-=0.34*q;o.b.rotation.x+=0.28*q;o.legs[0].rotation.x-=0.62*q;o.legs[1].rotation.x-=0.3*q;o.legs[0].rotation.z-=0.1*q;o.legs[1].rotation.z+=0.1*q;
       kr+=1.25*q;kl+=0.95*q;o.armL.rotation.z+=0.45*q;lw=Math.min(1,q*4);dip=q;}}
+  o.lcDip=dip;   // landing soak amount (js/72-body-life keeps the head from nodding with it)
   o.lkAdd=kr||kl?[kr,kl]:null;o.lkW=Math.max(lw,S.step>0?0.8:0);
   if(isMe){LOCO.cam.roll=S.roll*LOCO.camRoll;LOCO.cam.dip=dip;}
   // robe hem kicks toward the walk direction with each step (cloth sim js/49 reads o.clKick, world accel) so the move direction reads through the long robe

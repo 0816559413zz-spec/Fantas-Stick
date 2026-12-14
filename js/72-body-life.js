@@ -87,7 +87,7 @@ function blPose(o,p,v,dt,now){
   const chR=blSpr(S,'chR',(BL.stepRoll*step+BL.shift*-.6*sh*idle)*A,BL.k.chest,d,sp);
   const chY=blSpr(S,'chY',(-BL.stepYaw*step-tY*.25)*A,BL.k.chest,d,sp);
   const nkP=blSpr(S,'nkP',(BL.runNeck*run*gnd+BL.breathNeck*breath*idle+kick*.4+P.neck+BL.tuckNeck*tuck)*A,BL.k.neck,d,sp);
-  const hdP=blSpr(S,'hdP',(BL.runHead*run*gnd+kick*.25-vk*.6+BL.tuckHead*tuck)*A,BL.k.head,d,sp);   // landing: head counters the chest dip (stays on the target, no floppy neck)
+  const hdP=blSpr(S,'hdP',(BL.runHead*run*gnd+kick*.25+BL.tuckHead*tuck)*A,BL.k.head,d,sp);   // landing: head counters the chest dip (stays on the target, no floppy neck)
   const hdY=blSpr(S,'hdY',(tY-chY*.8*calm)*A,BL.k.head,d,sp);   // head leads turns and cancels the chest counter-turn (eyes stay on the path)
   const hpR=blSpr(S,'hpR',(BL.hipDrop*lift+BL.shift*sh*idle)*A,BL.k.hips,d,sp);
   const hv=(n,key)=>{const h=blLocal(o,n,_blV);if(!h)return 0;const z0=S.hz[key]??h.z;S.hz[key]=h.z;return (h.z-z0)/d;};
@@ -105,7 +105,11 @@ function blPose(o,p,v,dt,now){
   blAdd(o,'hips',0,0,hpR);
   blAdd(o,'chest',chP*up,chY*up,(chR-hpR*.8)*up);   // chest counters the hip drop (opposition)
   blAdd(o,'neck',nkP*up,0,0);
-  blAdd(o,'head',hdP*up,hdY*up,0);
+  // head: the aim pose (readyHeadPose) already holds it; on the ground it cancels the chest + neck adds so it never nods with
+  // landings / steps (user 2026-12-14: head dropping from inertia looked limp) • in flips / tucks it follows the body (tuck)
+  const hdHold=-(chP+nkP)+.05*run*gnd*A;
+  const hk=dash||tuck>.05?0:1;S.hk=(S.hk??1)+(hk-(S.hk??1))*Math.min(1,d*(hk?6:20));   // hold in the air too, only flips / dashes let it go
+  blAdd(o,'head',lerp(hdP,hdHold,S.hk)*up,hdY*up,0);
   blHeadLevel(o,BL.headLevel*calm*(busy?.3:1));   // eyes stay level on the ground (off in the air / flips: the body frame turns over)
   blAdd(o,'hand_R',wR*up,0,0);blAdd(o,'hand_L',wL*up,0,0);
   const strL=-G.stride*run*clamp(FL.z/.4,-1,1)*A*gnd*ow,strR=-G.stride*run*clamp(FR.z/.4,-1,1)*A*gnd*ow;   // longer stride: push the clip's leg swing further out
@@ -126,8 +130,13 @@ if(typeof location!=='undefined'&&/[?&]bloff\b/.test(location.search))window.BL_
 //   knees bend toward the facing. Body bobs (walk: high at mid-stance, run: dips on contact, rises in flight).
 //   The clip plays idle while the gait owns the legs (o.gaitW, read by animTick in js/35); arms sync through o.walk.
 // =====================================================================
-const GAIT={on:true,cadW:[1.7,.12],cadR:[2.5,.17],duty:[.62,.33],reach:1.05,liftW:.1,liftR:.34,heel:.45,
-  bobW:.03,bobR:.055,flyR:.045,toeOff:.55,heelStrike:.3,swingToe:.35,hipYaw:.2,hipRoll:.07,runAt:[2.6,6.5],wK:7,clipOff:.25};
+// sprint angle curves per leg cycle (u 0 = contact): [hip flexion +forward, knee flexion] in degrees, from running biomechanics
+// (contact ~35/15, toe-off ~-20/15 at 25%, heel up ~110 knee at 50%, knee drive ~50 hip at 70%, reach + paw back)
+const GAIT_K=[[0,32,14],[.25,-22,14],[.38,-18,65],[.52,8,112],[.68,48,105],[.82,55,45],[.93,40,16],[1,32,14]].map(k=>[k[0],k[1]*Math.PI/180,k[2]*Math.PI/180]);
+const _gc=[0,0];
+function gtCurve(u){u=((u%1)+1)%1;const K=GAIT_K;let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const a=K[i],b=K[i+1],t=(u-a[0])/(b[0]-a[0]),e=(1-Math.cos(Math.PI*t))/2;return [lerp(a[1],b[1],e),lerp(a[2],b[2],e)];}
+const GAIT={on:true,cadW:[1.8,.1],cadR:[2.6,.07],duty:[.62,.4],toeOff:.25,toePush:.55,ampW:.45,
+  bobW:.025,bobR:.04,flyR:.06,heelStrike:.3,swingToe:.35,hipYaw:.2,hipRoll:.07,runAt:[2.6,6.5],wK:7,clipOff:.25};
 const _gH=new THREE.Vector3(),_gK=new THREE.Vector3(),_gA=new THREE.Vector3(),_gT=new THREE.Vector3(),_gD=new THREE.Vector3(),_gP=new THREE.Vector3(),
   _gF=new THREE.Vector3(),_gR=new THREE.Vector3(),_gQ=new THREE.Quaternion(),_gQ2=new THREE.Quaternion(),_gU=new THREE.Vector3(),_gV=new THREE.Vector3();
 // rotate a bone so its world direction `from` turns onto `to` (guarded like blAdd)
@@ -164,28 +173,35 @@ function gaitPose(o,p,v,dt,S,P){
   // leg length from the bones
   const th=gtPos(o,'thigh_L',_gH),sh=gtPos(o,'shin_L',_gK),an=gtPos(o,'foot_L',_gA);if(!th||!sh||!an)return 0;
   const la=th.distanceTo(sh),lb=sh.distanceTo(an),L=la+lb;
-  // cadence (steps / s) → cycle time; stance share; never ask for more reach than the leg has
-  const cad=lerp(G.cadW[0]+G.cadW[1]*sp,G.cadR[0]+G.cadR[1]*sp,runK);let Tc=2/Math.max(.5,cad);const duty=lerp(G.duty[0],G.duty[1],runK);
-  if(sp*Tc*duty>G.reach*L)Tc=G.reach*L/(sp*duty);
+  // reference: real running ~2.7-3 steps/s, short contact + long flight, stance knee ~40°, swing heel to about knee height (user 2026-12-14: no fast short choppy steps)
+  const _h0=gtPos(o,'thigh_L',_gP),hh=Math.max(.1,_h0.y-(gp.y+ah));
+  const amp=lerp(G.ampW,1,runK)*P.amp;
+  const fk=(u,out)=>{const k=gtCurve(u),h=k[0]*amp,n=k[1]*lerp(.6,1,runK)*P.amp;out[0]=la*Math.sin(h)+lb*Math.sin(h-n);out[1]=-(la*Math.cos(h)+lb*Math.cos(h-n));return out;};
+  const c0=fk(0,[0,0]),c1=fk(G.toeOff,[0,0]),cFw=c0[0],cBk=c1[0];   // where the foot lands / leaves, ahead of / behind the hip
+  const cad=lerp(G.cadW[0]+G.cadW[1]*sp,G.cadR[0]+G.cadR[1]*sp,runK);let Tc=2/Math.max(.5,cad);
+  // stance share = time the hip needs to pass over the planted foot; walk keeps one foot down (floor), run gets flight instead of faster steps
+  const dMax=lerp(G.duty[0],G.duty[1],runK),dMin=lerp(.5,.08,runK),span=Math.max(.05,cFw-cBk);let duty=span/(Math.max(.3,sp)*Tc);
+  if(duty<dMin){Tc=span/(Math.max(.3,sp)*dMin);duty=dMin;}duty=Math.min(duty,dMax);
   T.ph=(T.ph+d/Tc)%1;
   o.walk=T.ph*Math.PI*2;   // step sounds / old rig follow the same step clock
   // arms: hold the walk / run clip on the gait clock (clip: left foot lands at 25% of the cycle, measured)
   const AN=o.anim;if(AN&&AN.cur&&/walk|run/.test(AN.curName||'')){const du=AN.cur.getClip().duration;AN.cur.time=((T.ph+G.clipOff)%1)*du;}
-  const lift=lerp(G.liftW,G.liftR,runK)*clamp(sp/3,.35,1)*P.amp;
+  
   _gF.set(0,0,1).applyQuaternion(_gQ);_gF.y=0;_gF.normalize();if(o.lc&&o.lc.hy)_gF.applyAxisAngle(_blY,o.lc.hy);   // knee pole = facing (+ loco hip turn toward the move)
-  let bob=0;
+  const ux=sp>.05?T.vx/sp:_gF.x,uz=sp>.05?T.vz/sp:_gF.z;
+  // body bob per step: walk rises over the planted leg, run dips on contact and floats in the flight
+  {const s2=(T.ph%.5)/.5,c=Math.min(.95,2*duty);
+    const run=s2<c?-G.bobR*Math.sin(Math.PI*s2/c):G.flyR*Math.sin(Math.PI*(s2-c)/(1-c));
+    T.bobT=lerp(G.bobW*Math.cos(Math.PI*2*s2)*-1,run,runK);}
+  let bob=T.bobT||0;
   for(let i=0;i<2;i++){const F=T.ft[i],N=names[i],ph=(T.ph+i*.5)%1,st=ph<duty;
     const H=gtPos(o,N[0],_gH);if(!H)continue;
     const hx=H.x,hz=H.z;   // hip over the ground
-    if(st){if(F.st!==true){F.pl.set(hx+T.vx*(Tc*duty*(.5-ph)),gp.y+ah,hz+T.vz*(Tc*duty*(.5-ph)));}   // touchdown: plant where the leg reaches (ahead of the hip)
-      _gT.copy(F.pl);_gT.y=gp.y+ah;
-      const s=ph/duty;bob+=lerp(G.bobW*Math.sin(Math.PI*s),-G.bobR*Math.sin(Math.PI*s),runK);}
-    else{if(F.st!==false)F.lf.copy(F.st===true?F.pl:gtPos(o,N[2],_gP));
-      const s=(ph-duty)/(1-duty),e=s*s*(3-2*s);
-      const ahead=(1-ph)*Tc+Tc*duty*.5;_gP.set(hx+T.vx*ahead,0,hz+T.vz*ahead);
-      _gT.set(lerp(F.lf.x,_gP.x,e),gp.y+ah+lift*Math.pow(Math.sin(Math.PI*s),lerp(1,.6,runK)),lerp(F.lf.z,_gP.z,e));
-      _gT.y+=Math.sin(Math.PI*Math.min(1,s*1.6))*G.heel*runK*lift;   // run: heel snaps up early in the swing (knee folds tight under the hip)
-      if(runK>.2)bob+=G.flyR*runK*Math.max(0,Math.sin(Math.PI*s))*.5;}
+    if(st){if(F.st!==true){const r=lerp(cFw,cBk,ph/duty);F.pl.set(hx+ux*r,gp.y+ah,hz+uz*r);}   // touchdown: plant ahead of the hip, locked in the world
+      _gT.copy(F.pl);_gT.y=gp.y+ah;}
+    else{// swing: real sprint hip / knee angle curves (toe-off → heel up → knee drive → reach → paw back)
+      const s=(ph-duty)/(1-duty),c=fk(G.toeOff+(1-G.toeOff)*s,_gc);
+      _gT.set(hx+ux*c[0],Math.max(gp.y+ah,H.y+c[1]),hz+uz*c[0]);}
     F.st=st;
     // blend with the pose's own foot
     const A0=gtPos(o,N[2],_gA);_gT.lerp(A0,1-w);
@@ -198,11 +214,11 @@ function gaitPose(o,p,v,dt,S,P){
     const K1=gtPos(o,N[1],_gP).clone(),A1=gtPos(o,N[2],_gA);gtTurn(o,N[1],A1.clone().sub(K1),_gT.clone().sub(K1));
     // foot: back to its standing rotation in the body frame, then toe-off / swing point / heel strike
     if(T.fr[i]){const s2=st?ph/duty:(ph-duty)/(1-duty);
-      const pit=(st?-G.toeOff*clamp((s2-.55)/.45,0,1)**2:-G.swingToe*Math.sin(Math.PI*Math.min(1,s2*1.3))+G.heelStrike*clamp((s2-.75)/.25,0,1))*w*(.6+.4*runK);
+      const pit=(st?-G.toePush*clamp((s2-.55)/.45,0,1)**2:-G.swingToe*Math.sin(Math.PI*Math.min(1,s2*1.3))+G.heelStrike*clamp((s2-.75)/.25,0,1))*w*(.6+.4*runK);
       o.g.getWorldQuaternion(_gQ);_gQ.multiply(T.fr[i]);const f=stBone(o,N[2]);const cur=f.getWorldQuaternion(new THREE.Quaternion());cur.slerp(_gQ,w);gtWorldQ(o,N[2],cur);
       if(Math.abs(pit)>1e-3)blAdd(o,N[2],-pit,0,0);}
   }
-  T.bob=bob*w*P.amp;
+  T.bob=bob*w*P.amp;   // applied next frame before the IK (pelvis first)
   // pelvis: the swinging leg's hip turns forward, the stance side carries the weight (hip drops on the swing side)
   const c=Math.cos(T.ph*Math.PI*2);T.hy=G.hipYaw*c*w*clamp(sp/4,.4,1)*P.amp;T.hr=G.hipRoll*Math.sin(T.ph*Math.PI*4)*w*(1-.5*runK)*P.amp;
   return w;

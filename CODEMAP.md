@@ -1072,10 +1072,8 @@ PERF:9 perfNetSample:11 perfNetSend:14 perfNetReceive:20 perfNetFrame:25 FRZ:40 
 ## js/72-arena-view.js (146) — 
 ARSV:10 arsReady:11 arsBuild:12 arsHzBuild:63 arsHzView:73 arsAvalView:83 ARSDOT:95 ARSSTR:95 arsStreak:96 arsDot:100 arsGateView:103 arsWindView:116 arsView:128 arsFx:137
 
-## js/72-body-life.js (209) — Body life (user 2026-12-14 "whole body, not just arms + torso", notes/ANIMATION-DIRECTION…
-BL:10 BLP:21 blProf:29 _blQ:30 _blP:30 _blA:30 _blG:30 _blV:30 _blW:30 blBegin:33 blBone:34 blAdd:36 blSpr:44 blLocal:47 blPose:48 blHeadLevel:117
-§122 Procedural gait (user 2026-12-14 "make the whole run set new") — repl…
-GAIT:129 _gH:131 _gK:131 _gA:131 _gT:131 _gD:131 _gP:131 gtTurn:134 gtWorldQ:138 gtPos:140 gaitPose:142
+## js/72-body-life.js (225) — 
+BL:10 BLP:21 blProf:29 _blQ:30 _blP:30 _blA:30 _blG:30 _blV:30 _blW:30 blBegin:33 blBone:34 blAdd:36 blSpr:44 blLocal:47 blPose:48 blHeadLevel:121 GAIT_K:135 _gc:136 gtCurve:137 GAIT:138 _gH:140 _gK:140 _gA:140 _gT:140 _gD:140 _gP:140 gtTurn:143 gtWorldQ:147 gtPos:149 gaitPose:151
 
 ## js/72-dash-pose.js (314) — 
 DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 dpStyle:51 DPDBG:58 SPINV:61 SPINB:61 ROLLV:61 spinEase:62 D2V:68 D2SP:68 D2R:71 _d2Q:77 _d2K:77 _d2V:77 _d2W:77 _d2C:77 D2CB:77 d2Limbs:78 d2Ease:79 dash2Flip:83 _rlS:123 _rlB:124 _rlR:124 _rlW:124 _rlT:124 _rlPose:125 dash2Roll:126 DJF:166 djFlip:167 DJS:207 _djQ:210 _djQ2:210 _djV:210 _djAx:210 djTurn:211 djOrient:212 djUnspin:215 djStyle:216 dashPose:253 _zpP:294 zapMix:295 dpApply:304
@@ -1083,12 +1081,12 @@ DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 
 ## js/72-glide-view.js (456) — 
 GLVW:12 FSWB:15 _fwsV:16 FSWN:17 FSW_GEO:18 FSW_GEOB:19 FSW_GEON:19 FSW_GEONA:19 fswGeoN:22 fswGeo:27 fswaveMesh:32 fswaveTick:46 _fwV:56 fswRoll:57 FWB:64 FSLM:69 fwSlamPh:73 fwSlamWeapon:74 fwSlamPose:76 FPI:93 fwPlungeIce:94 fw3ChargeView:115 _fwV3:129 _fwQ2:130 FW3S:133 fw3SmearView:134 FW3W:150 fw3Wind:151 fw3WindTick:156 FWE:162 fwEnhView:163 fwBuffView:185 PF_PITCH:204 GLP:205 _eb:207 _es:207 glideView:209 glPose:235 GLTR_N:263 glTrail:264 FLP:273 flgPose:275 FLEX:298 FLSR:301 flgSpinMesh:302 flgSpinRing:310 flgSwordAura:324 _flQ:332 _flY:332 _flD:332 _flA:332 _flS:332 flgThrownSword:333 FLGS:343 FLGS_K:343 flgEndSlash:344 flgSlashTick:346 FLGR:352 flgSwordLine:353 flgRibbon:356 flgRibbonTick:363 FDLF:370 fdLimbFx:371 flgWeapon:377 FWSL:385 fwsPose:386 fwsGlow:399 FWRUN:405 FWSA:405 FWSA_K:405 fwallFx:406 fwSlashArcTick:412 fwRunTick:419 drawGlHud:427 GL_EV:430 glEfx:431 fswaveFloorMark:449 fswaveFromBlade:454
 
-## js/72-loco.js (155) — 
+## js/72-loco.js (156) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
-§99 ledge grab poses (snapshot lgd = [phase, progress, wall normal angle,…
-LDGP:100 ledgePose:101
-§134 weapon on the back while hanging / pulling up (user 2026-12-06)
-LGEAR:137 _lgrM:138 _lgrM2:138 _lgrP:138 _lgrQa:138 _lgrS:138 _lgrP2:138 _lgrQ2:138 _lgrE:138 _lgrQ3:138 lgPlace:139 ledgeGearAll:149
+§100 ledge grab poses (snapshot lgd = [phase, progress, wall normal angle,…
+LDGP:101 ledgePose:102
+§135 weapon on the back while hanging / pulling up (user 2026-12-06)
+LGEAR:138 _lgrM:139 _lgrM2:139 _lgrP:139 _lgrQa:139 _lgrS:139 _lgrP2:139 _lgrQ2:139 _lgrE:139 _lgrQ3:139 lgPlace:140 ledgeGearAll:150
 
 ## js/73-tune.js (141) — 
 TUNE:8 tuneNum:9 tuneBuild:15
@@ -1195,4 +1193,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(144 files, 46250 lines)
+(144 files, 46267 lines)
