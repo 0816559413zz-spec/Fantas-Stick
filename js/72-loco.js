@@ -88,7 +88,8 @@ function locoPose(o,p,v,dt,now,isMe){
   if(S.land){const L=S.land;L.t+=dt;const u=L.t/L.dur;
     if(u>=1||busy)S.land=null;else{const c=u<0.18?_ce(u/0.18):1-_cs((u-0.18)/0.82),q=L.k*c;
       if(v.sp>3)L.t+=dt*0.8;   // running out of it: shorter soak
-      o.b.position.y-=0.34*q;o.b.rotation.x+=0.28*q;o.legs[0].rotation.x-=0.62*q;o.legs[1].rotation.x-=0.3*q;o.legs[0].rotation.z-=0.1*q;o.legs[1].rotation.z+=0.1*q;
+      if(!o.bl){o.b.position.y-=0.34*q;o.b.rotation.x+=0.28*q;}   // body-life (js/72-body-life blSoak) does the drop with planted feet
+      o.legs[0].rotation.x-=0.62*q;o.legs[1].rotation.x-=0.3*q;o.legs[0].rotation.z-=0.1*q;o.legs[1].rotation.z+=0.1*q;
       kr+=1.25*q;kl+=0.95*q;o.armL.rotation.z+=0.45*q;lw=Math.min(1,q*4);dip=q;}}
   o.lcDip=dip;   // landing soak amount (js/72-body-life keeps the head from nodding with it)
   o.lkAdd=kr||kl?[kr,kl]:null;o.lkW=Math.max(lw,S.step>0?0.8:0);

@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-14 — Run round 3 on the new Student B model: less body rocking and no side-to-side leg twist. Landing from a jump now gives a small, quick knee bend from the impact.
 - 2026-12-14 — Run round 2: longer, sprinter-style strides based on real running leg angles (fewer, bigger steps with a real flight phase). The head stays still when you land.
 - 2026-12-14 — New run: the legs are now animated by the game itself. Feet stay planted on the ground while they carry the weight, the back heel kicks up and the knee drives through, and the body bobs with each step. The head no longer flops on landing.
 - 2026-12-14 — Optional Student B preview (`?student=B`) with a tailored uniform and split coat. Four three-angle motion studies in review #283.

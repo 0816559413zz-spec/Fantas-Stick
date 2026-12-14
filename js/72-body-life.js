@@ -9,7 +9,7 @@
 // =====================================================================
 const BL={on:true,
   breath:.06,breathNeck:.035,shift:.06,shiftT:6.5,idleKnee:.16,   // idle: chest breath, slow weight shift (hips side roll + the free knee bends)
-  runNeck:.22,runHead:-.16,stepRoll:.12,hipDrop:.14,stepYaw:.24, // run: neck forward, eyes level, shoulder dip, hip drop, chest counter-turn
+  runNeck:.22,runHead:-.16,stepRoll:.05,hipDrop:.06,stepYaw:.1, // run: neck forward, eyes level, shoulder dip, hip drop, chest counter-turn
   accPitch:.035,accMax:.4,vyPitch:.03,vyMax:.35,turnYaw:.08,turnMax:.3,turnRoll:.05,
   wrist:.32,wristMax:.7,toe:.45,toeMax:.55,headLevel:.7,
   tuckNeck:.55,tuckHead:.35,tuckHand:.75,tuckToe:.6,
@@ -72,6 +72,7 @@ function blPose(o,p,v,dt,now){
   const ft=(n,key)=>{const f=blLocal(o,n,_blV);if(!f)return {y:0,along:0,vy:0};const q=S.fp[key]||(S.fp[key]={x:f.x,y:f.y,z:f.z});
     const r={y:f.y,along:((f.x-q.x)*ux+(f.z-q.z)*uz)/d,vy:(f.y-q.y)/d,z:f.z};q.x=f.x;q.y=f.y;q.z=f.z;return r;};
   const gw=o.gaitW=gaitPose(o,p,v,dt,S,P),ow=1-gw;   // procedural gait owns the legs while moving on the ground
+  const soak=blSoak(o,p,S,vy,d,gw);if(soak>0)o.gaitW=1;   // soak: planted feet must not lag in the pose smoother either
   const FL=ft('foot_L','L'),FR=ft('foot_R','R');
   const gnd=air||dash?0:1,step=clamp((FR.z-FL.z)/.6,-1,1)*run*gnd,lift=clamp((FL.y-FR.y)/.25,-1,1)*run*gnd;
   // swing weight per leg: the foot travelling forward faster than the body = in the air, folding through
@@ -83,7 +84,7 @@ function blPose(o,p,v,dt,now){
   const kick=clamp(-af*BL.accPitch,-BL.accMax,BL.accMax)*(dash?0:1);
   const vk=clamp(-ay*.004*P.land,-BL.vyMax,BL.vyMax)*(air?0:1)+clamp(vy*BL.vyPitch,-.2,.2)*(air&&!dash?1:0);
   const tY=clamp(S.tr*BL.turnYaw,-BL.turnMax,BL.turnMax)*calm;
-  const chP=blSpr(S,'chP',(BL.breath*-breath*idle+kick*.6+vk*.9+run*.06)*A,BL.k.chest,d,sp);
+  const chP=blSpr(S,'chP',(BL.breath*-breath*idle+kick*.6+vk*.4+run*.06)*A,BL.k.chest,d,sp)+SOAK.chest*soak;
   const chR=blSpr(S,'chR',(BL.stepRoll*step+BL.shift*-.6*sh*idle)*A,BL.k.chest,d,sp);
   const chY=blSpr(S,'chY',(-BL.stepYaw*step-tY*.25)*A,BL.k.chest,d,sp);
   const nkP=blSpr(S,'nkP',(BL.runNeck*run*gnd+BL.breathNeck*breath*idle+kick*.4+P.neck+BL.tuckNeck*tuck)*A,BL.k.neck,d,sp);
@@ -136,7 +137,7 @@ const GAIT_K=[[0,32,14],[.25,-22,14],[.38,-18,65],[.52,8,112],[.68,48,105],[.82,
 const _gc=[0,0];
 function gtCurve(u){u=((u%1)+1)%1;const K=GAIT_K;let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const a=K[i],b=K[i+1],t=(u-a[0])/(b[0]-a[0]),e=(1-Math.cos(Math.PI*t))/2;return [lerp(a[1],b[1],e),lerp(a[2],b[2],e)];}
 const GAIT={on:true,cadW:[1.8,.1],cadR:[2.6,.07],duty:[.62,.4],toeOff:.25,toePush:.55,ampW:.45,
-  bobW:.025,bobR:.04,flyR:.06,heelStrike:.3,swingToe:.35,hipYaw:.2,hipRoll:.07,runAt:[2.6,6.5],wK:7,clipOff:.25};
+  bobW:.02,bobR:.018,flyR:.03,heelStrike:.3,swingToe:.35,hipYaw:.07,hipRoll:.025,runAt:[2.6,6.5],wK:7,clipOff:.25};
 const _gH=new THREE.Vector3(),_gK=new THREE.Vector3(),_gA=new THREE.Vector3(),_gT=new THREE.Vector3(),_gD=new THREE.Vector3(),_gP=new THREE.Vector3(),
   _gF=new THREE.Vector3(),_gR=new THREE.Vector3(),_gQ=new THREE.Quaternion(),_gQ2=new THREE.Quaternion(),_gU=new THREE.Vector3(),_gV=new THREE.Vector3();
 // rotate a bone so its world direction `from` turns onto `to` (guarded like blAdd)
@@ -205,13 +206,7 @@ function gaitPose(o,p,v,dt,S,P){
     F.st=st;
     // blend with the pose's own foot
     const A0=gtPos(o,N[2],_gA);_gT.lerp(A0,1-w);
-    // 2-bone IK: hip H, thigh la, shin lb, target _gT, knee toward the facing
-    _gD.copy(_gT).sub(H);let dd=_gD.length();dd=clamp(dd,Math.abs(la-lb)+1e-3,(la+lb)*.999);_gD.normalize();
-    const ca=clamp((la*la+dd*dd-lb*lb)/(2*la*dd),-1,1),sa=Math.sqrt(1-ca*ca);
-    _gR.copy(_gF).addScaledVector(_gD,-_gF.dot(_gD));if(_gR.lengthSq()<1e-6)_gR.set(0,0,1);_gR.normalize();
-    const Kd=_gK.copy(H).addScaledVector(_gD,la*ca).addScaledVector(_gR,la*sa);
-    const K0=gtPos(o,N[1],_gP);gtTurn(o,N[0],_gU.copy(K0).sub(H).clone(),Kd.clone().sub(H));
-    const K1=gtPos(o,N[1],_gP).clone(),A1=gtPos(o,N[2],_gA);gtTurn(o,N[1],A1.clone().sub(K1),_gT.clone().sub(K1));
+    gtIK(o,N,H,_gT,la,lb,_gF);
     // foot: back to its standing rotation in the body frame, then toe-off / swing point / heel strike
     if(T.fr[i]){const s2=st?ph/duty:(ph-duty)/(1-duty);
       const pit=(st?-G.toePush*clamp((s2-.55)/.45,0,1)**2:-G.swingToe*Math.sin(Math.PI*Math.min(1,s2*1.3))+G.heelStrike*clamp((s2-.75)/.25,0,1))*w*(.6+.4*runK);
@@ -222,4 +217,30 @@ function gaitPose(o,p,v,dt,S,P){
   // pelvis: the swinging leg's hip turns forward, the stance side carries the weight (hip drops on the swing side)
   const c=Math.cos(T.ph*Math.PI*2);T.hy=G.hipYaw*c*w*clamp(sp/4,.4,1)*P.amp;T.hr=G.hipRoll*Math.sin(T.ph*Math.PI*4)*w*(1-.5*runK)*P.amp;
   return w;
+}
+
+// 2-bone IK on one leg (names [thigh, shin, foot]): ankle onto T (world), knee bends toward pole (world dir)
+function gtIK(o,N,H,T,la,lb,pole){
+  const Tt=T.clone();_gD.copy(Tt).sub(H);let dd=_gD.length();dd=clamp(dd,Math.abs(la-lb)+1e-3,(la+lb)*.999);_gD.normalize();
+  const ca=clamp((la*la+dd*dd-lb*lb)/(2*la*dd),-1,1),sa=Math.sqrt(1-ca*ca);
+  _gR.copy(pole).addScaledVector(_gD,-pole.dot(_gD));if(_gR.lengthSq()<1e-6)_gR.set(0,0,1);_gR.normalize();
+  const Kd=_gK.copy(H).addScaledVector(_gD,la*ca).addScaledVector(_gR,la*sa).clone();
+  const K0=gtPos(o,N[1],_gP).clone();gtTurn(o,N[0],K0.sub(H),Kd.sub(H));
+  const K1=gtPos(o,N[1],_gP).clone(),A1=gtPos(o,N[2],_gA).clone();gtTurn(o,N[1],A1.sub(K1),Tt.sub(K1));}
+// landing soak (user 2026-12-14: a small, quick give from the impact — not a deep squat): body drops, feet stay planted (IK),
+// knees take it, chest tips a little • scaled by fall speed • head is held by blPose
+const SOAK={drop:.085,min:.35,vRef:11,down:.07,up:.3,chest:.12};
+function blSoak(o,p,S,vy,d,gw){
+  // impact = the drawn body stops falling (the model eases down after the sim lands, so the sim contact is too early)
+  if(vy<-1)S.fallV=Math.min(S.fallV??0,vy);else{if((S.fallV??0)<-3)S.sk={t:0,a:clamp(-S.fallV/SOAK.vRef,SOAK.min,1)};S.fallV=0;}
+  const K=S.sk;if(!K)return 0;K.t+=d;const T=SOAK.down+SOAK.up;if(K.t>=T){S.sk=null;return 0;}
+  const c=K.t<SOAK.down?Math.sin(Math.PI/2*K.t/SOAK.down):.5+.5*Math.cos(Math.PI*(K.t-SOAK.down)/SOAK.up),q=K.a*c;
+  if(o.b&&q>1e-3){
+    const names=[['thigh_L','shin_L','foot_L'],['thigh_R','shin_R','foot_R']],keep=names.map(N=>{const f=gtPos(o,N[2],new THREE.Vector3());return f&&f.clone();});
+    const add=-SOAK.drop*q*(1-gw);o.b.position.y+=add;S.byAdd=(S.byAp!=null?S.byAdd:0)+add;S.byAp=o.b.position.y;
+    o.g.getWorldQuaternion(_gQ);_gF.set(0,0,1).applyQuaternion(_gQ);_gF.y=0;_gF.normalize();
+    for(let i=0;i<2;i++){const N=names[i],H=gtPos(o,N[0],new THREE.Vector3()),Kn=gtPos(o,N[1],new THREE.Vector3()),A=gtPos(o,N[2],new THREE.Vector3());if(!H||!keep[i])continue;
+      const gy=o.g.position.y+(S.gt&&S.gt.ah!=null?S.gt.ah:.09);if(keep[i].y<gy)keep[i].y=gy;   // never push a foot under the floor
+      gtIK(o,N,H,keep[i],H.distanceTo(Kn),Kn.distanceTo(A),_gF);}}
+  return q;
 }
