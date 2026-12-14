@@ -96,7 +96,7 @@ function animTick(o,st,dt,lod){
   if(lod>1){A.acc=(A.acc||0)+dt;if(A.skip===undefined)A.skip=_animN++;if(++A.skip%lod)return;dt=A.acc;A.acc=0;}
   else if(A.acc){dt+=A.acc;A.acc=0;}
   A.mixer.update(dt);
-  if(mxL)mocapLayersAfter(A,dt);   // upper-body cast/hit + legs-only turn layers over the main mix
+  if(mxL)mocapLayersAfter(A,dt,o);   // upper-body cast/hit + legs-only turn layers over the main mix
   if(o.splitCoat){
     // tails trail back with speed and flap once per step (gait phase o.walk), not a stiff horizontal flag (user 2026-12-14)
     const c=o.splitCoat, speed=Math.min(1,(st.csp??st.sp)/7);
