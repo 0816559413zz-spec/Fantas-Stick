@@ -5735,7 +5735,7 @@
    "text": "เทียบซ้ายก่อน ขวาหลัง จากด้านข้างและด้านหลัง ระยะวิ่งและความเร็วเกมเท่ากัน",
    "kind": "Animation",
    "who": "ทุกคลาส",
-   "status": "wait",
+   "status": "change",
    "created": "2026-12-14T12:00:00",
    "updated": "2026-12-14T12:00:00",
    "imgs": [],
@@ -5743,7 +5743,7 @@
     "review-vids/2026-12-14/studentB_run_compare_side.gif",
     "review-vids/2026-12-14/studentB_run_compare_rear.gif"
    ],
-   "feedback": "",
+   "feedback": "รอบนี้ยังไม่ผ่าน ให้ Claude ทำท่าวิ่งต่อจากโจทย์เดิม",
    "reply": "ท่าวิ่งไปข้างหน้าบนพื้น ใช้ ?studentRun=classic เพื่อเทียบรุ่นเดิม"
   }
  ]
