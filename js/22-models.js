@@ -2,6 +2,7 @@
 // assets/manifest.json = {"v":1,"models":{"prop_crate":{"file":"props/crate.glb","v":1}}} (ไม่มีไฟล์/ไม่มีชื่อ = ใช้โมเดลจากโค้ดตามเดิม)
 // loadModel(name) → Promise<{scene,animations,skinned}|null> โหลดครั้งเดียวใช้ซ้ำ • modelOr(name,fallback) → Group โชว์ของสำรองก่อน แล้วสลับเป็นไฟล์เมื่อโหลดเสร็จ
 // GLTFLoader/Draco/Meshopt ถูก import ตอนมีโมเดลให้โหลดจริงเท่านั้น (เปิดหน้าเว็บไม่หนักขึ้น)
+const studentBPreview=new URLSearchParams(location.search).get('student')==='B';
 const MODELS={man:null,manP:null,loaderP:null,lib:null,cache:new Map(),ready:new Map(),fail:new Set()};
 function modelManifest(){
   if(!MODELS.manP)MODELS.manP=fetch('assets/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)
@@ -16,7 +17,8 @@ function gltfLoader(){
 function loadModel(name){
   if(MODELS.cache.has(name))return MODELS.cache.get(name);
   const pr=modelManifest().then(m=>{
-    const e=m.models[name];if(!e)return null;
+    const e=name==='char_student'&&studentBPreview
+      ?{file:'chars/student-b.glb',v:1}:m.models[name];if(!e)return null;
     return gltfLoader().then(L=>L.loadAsync('assets/'+e.file+'?v='+(e.v||m.v||0))).then(gltf=>{
       const sc=gltf.scene;let skinned=false;
       // ของจากไฟล์ใช้ร่วมกันทุกชิ้น → ทำเครื่องหมาย keep (disposeTree จะไม่ทิ้ง) • เปิดเงาให้ทุก mesh
@@ -84,6 +86,14 @@ function animTick(o,st,dt,lod){
   if(lod>1){A.acc=(A.acc||0)+dt;if(A.skip===undefined)A.skip=_animN++;if(++A.skip%lod)return;dt=A.acc;A.acc=0;}
   else if(A.acc){dt+=A.acc;A.acc=0;}
   A.mixer.update(dt);
+  if(o.splitCoat){
+    const c=o.splitCoat, speed=Math.min(1,st.sp/6);
+    c.t+=dt*(4+speed*8);
+    for(let i=0;i<2;i++){
+      const target=.06+speed*(.72+.15*Math.sin(c.t+i*Math.PI))+.025*Math.sin(c.t*.7+i);
+      c.w[i]+=(target-c.w[i])*(1-Math.exp(-dt*10));
+    }
+  }
 }
 // สีตามหน้าตาผู้เล่น: วัสดุใน Blender ชื่อ tint_<ช่อง> จะถูกใส่สีให้ (โคลนวัสดุเฉพาะตัวนั้น)
 function lookTint(look){
@@ -182,7 +192,7 @@ function useFileModel(o,name,tint,look){
     if(!r||o.fileModel||!o.g.parent)return;
     const inst=modelInst(name);if(!inst)return;
     if(tint)tintModel(inst,tint);
-    if(look){fileVariants(inst,look);if(name==='char_student')lookGender(inst,look);const off=[];inst.traverse(m=>{if(!m.visible&&/^(hair|tie|wand)_\d+$/.test(m.name))off.push(m);});for(const m of off)m.parent.remove(m);}   // ทรงที่ไม่ได้เลือก: ถอดทิ้ง (ซ่อนไว้ three ก็ยังคำนวณทุกเฟรม)
+    if(look){fileVariants(inst,look);if(name==='char_student'&&!studentBPreview)lookGender(inst,look);const off=[];inst.traverse(m=>{if(!m.visible&&/^(hair|tie|wand)_\d+$/.test(m.name))off.push(m);});for(const m of off)m.parent.remove(m);}   // ทรงที่ไม่ได้เลือก: ถอดทิ้ง (ซ่อนไว้ three ก็ยังคำนวณทุกเฟรม)
     if(name==='char_student'&&!new URLSearchParams(location.search).has('unbatchedStudent')){shareSkinSkeletons(inst);if(!(o.bat&&mergeStudent(inst)))batchStudentSkin(inst);}
     if(name==='char_student')inst.traverse(m=>{if(m.isMesh&&/^(tie_|wand_|hair_base|char_student_7$)/.test(m.name))m.castShadow=false;});
     if(name==='char_student')inst.traverse(m=>{if(m.isMesh&&!m.isSkinnedMesh)m.material=matTwin(m.material,'rigid');});   // ผม/เนคไท/ไม้ (ไม่ skinned) ใช้วัสดุแฝด: วัสดุเดียวกันอาจเป็น skinned ในตัวเราหรือคนอื่น (student_pal ใช้ร่วมทุกคน) → ไม่สลับทุกเฟรม   // ชิ้นเล็กไม่ทอดเงา: เงาแทบไม่เห็น แต่ต้องวาดใน shadow pass ทุกคน (OPTIMIZE §G)
@@ -196,7 +206,13 @@ function useFileModel(o,name,tint,look){
       for(const m of drop){m.parent.remove(m);disposeTree(m);}}
     (look?o.b:o.g).add(inst);o.fileModel=inst;
     if(r.animations.length)o.anim=makeAnimator(inst,r.animations);
-    if(look){rigBind(o,inst);fileBroom(o);}
+    if(look){rigBind(o,inst);fileBroom(o);
+      if(studentBPreview){
+        const coat=inst.getObjectByName('SplitCoat');
+        o.splitCoat=coat?.morphTargetInfluences?{w:coat.morphTargetInfluences,t:0}:null;
+        if(coat)inst.traverse(m=>{if(m.isSkinnedMesh)m.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),2.6);});
+      }
+    }
     if(o.ghost)setGhost(o,true);
     gl.shadowMap.needsUpdate=true;
   };

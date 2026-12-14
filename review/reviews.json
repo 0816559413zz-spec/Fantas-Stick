@@ -1,5 +1,5 @@
 {
- "next": 283,
+ "next": 284,
  "items": [
   {
    "id": 247,
@@ -5748,6 +5748,25 @@
    ],
    "feedback": "",
    "reply": "GIF ก่อน/หลัง (run_legs = ซ่อนเสื้อคลุมให้เห็นขา) • ปิดเพื่อเทียบ: ?bloff • ซ่อนเสื้อคลุม: ?nocape"
+  },
+  {
+   "id": 283,
+   "title": "โมเดล B ทดลองทรงสูง เสื้อคลุมสองชาย",
+   "text": "เปิด index.html?student=B เพื่อลองในเกม ใช้โครงเดิมและชุดทดลองสีเดียว ดู GIF จากหน้าเฉียง ข้าง และหลัง ท่าเอื้อมเป็นตัวอย่างเฉพาะคลิป",
+   "kind": "Animation",
+   "who": "ทุกคลาส",
+   "status": "wait",
+   "created": "2026-12-14T13:00:00",
+   "updated": "2026-12-14T13:00:00",
+   "imgs": [],
+   "links": [
+    "review-vids/2026-12-14/studentB_walk.gif",
+    "review-vids/2026-12-14/studentB_run.gif",
+    "review-vids/2026-12-14/studentB_jump.gif",
+    "review-vids/2026-12-14/studentB_twist.gif"
+   ],
+   "feedback": "",
+   "reply": "ทรงสูงตาม B แรก ชายกว้างขึ้น ลบ ?student=B เพื่อกลับชุดเดิม"
   }
  ]
 }
