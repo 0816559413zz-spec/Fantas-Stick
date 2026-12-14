@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-15 — Student: calmer run cadence, head moves with the body, shots twist the chest and the free hand varies each shot.
 - 2026-12-15 — Student has a new head shape: egg-shaped with a chin, plus bangs and side locks (no more perfectly round head).
 - 2026-12-14 — Student: the glowing orb now stays exactly on the wand tip in every move.
 - 2026-12-14 — Student: 8 different shot poses (left hand joins some), the ball now leaves from the wand tip, arm reaches further forward; fixed arm flips during shots and a leg pop mid-roll.

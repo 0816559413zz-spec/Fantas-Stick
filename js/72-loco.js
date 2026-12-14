@@ -229,7 +229,8 @@ const MOCAP={on:true,lower:['hips','thigh_L','shin_L','foot_L','thigh_R','shin_R
   jumpSet:'mx_jump',dir:true,   // dir: Mixamo Magic Locomotion 4-direction blend (mocapLocoTick); false = old single-clip path
   loco:{k:10,walkTo:[2.6,5.2],maxRate:2.4,   // nat = ground speed where the clip plays at 1x (root speed × ~1.8: game runs ~5 body heights/s, full foot match would look frantic)
     walk:[{c:'mx_walk_f',d:'f',nat:1.8},{c:'mx_walk_b',d:'b',nat:1.9},{c:'mx_walk_l',d:'l',nat:1.9},{c:'mx_walk_r',d:'r',nat:1.9}],
-    run:[{c:'mx_sprint',d:'f',nat:5.4},{c:'mx_run_b',d:'b',nat:4.9},{c:'mx_run_l',d:'l',nat:5.4},{c:'mx_run_r',d:'r',nat:5.4}]},
+    run:[{c:'mx_sprint',d:'f',nat:7.4},{c:'mx_run_b',d:'b',nat:6.6},{c:'mx_run_l',d:'l',nat:7.2},{c:'mx_run_r',d:'r',nat:7.2}]},   // user 2026-12-15: running looked shaky = cadence too high (1.8x clip speed); now ~1.3x
+  headFree:.6,shotTwistSign:1,
   mxJump:{startAt:.25,landAt:.35,landHold:.4,landRun:.18},
   // layers over the main mix (user 2026-12-14: Mixamo casts, hits, turns, idles, roll). atk: [clip, release time]; play from release-lead
   // basic shots (user 2026-12-14: many shot poses, ball from the wand tip, low one lower, arm further forward, left hand varies — up to the face with a twist)
@@ -237,7 +238,10 @@ const MOCAP={on:true,lower:['hips','thigh_L','shin_L','foot_L','thigh_R','shin_R
   atk:[{c:'mx_atk2',rel:.52,sw:[[.06,0],[0,0]]},{c:'mx_atk1',rel:.81,sw:[[.42,.08],[-.75,-.1]]},{c:'mx_atk3',rel:.81,sw:[[.36,.38],[-.45,-.34]]},
     {c:'mx_atk2h5',rel:.64,sw:[[-.1,.2],[-.62,-.05]]},{c:'mx_atk2h1',rel:1.13,sw:[[.3,-.3],[-.2,.15]]},{c:'mx_atk2h2',rel:1.27,sw:[[.15,.25],[-.1,-.1]]},
     {c:'mx_atk2h4',rel:.92,sw:[[.1,-.2],[0,.1]]},{c:'mx_cast2h',rel:.65,sw:[[-.2,0],[-.55,0]]}],atkLead:.16,atkHold:.42,atkRate:1.35,
-  aimShot:{pre:.24,rise:.26,k:1,hand:.75,swingT:.26,swU:.3,swF:.7},
+  aimShot:{pre:.24,rise:.26,k:1,hand:.75,swingT:.26,swU:.3,swF:.7,twist:.32,lk:.85},
+  // free (left) hand per shot, body frame [forward, up, right] for upper arm / forearm; null = keep the clip's own left hand
+  // user 2026-12-15: the left hand should not end in the same place every time; it counters the reaching right arm
+  leftHand:[{u:[-.55,-.55,-.65],f:[-.7,-.2,-.7]},{u:[.1,-.25,-.95],f:[.2,.55,-.8]},{u:[.55,-.5,-.45],f:[.2,.85,.45]},{u:[-.2,-.85,-.5],f:[.35,-.6,-.2]},null],
   hit:{f:'mx_hit_big',from:.03,to:.7,rate:1.25},turn:{from:.3,to:1.35,rate:2.6},roll:{from:.12,to:1.15,rate:2.4},idleVar:['mx_idle2','mx_idle3','mx_idle4'],idleEvery:9,   // roll rate: user 2026-12-14 'roll too long'
   // wand arm while moving, directions in the body frame [forward, up, right] (upper arm, forearm, wand)
   wArm:[-.42,-.5,.62],wFore:[-.72,-.12,.5],wWand:null,wSwing:.12,   // wWand null = wand continues the forearm line
@@ -302,7 +306,7 @@ function mocapApply(o,ready,isMe,now){
   B.updateWorldMatrix(true,true);
   const qbi=B.getWorldQuaternion(_mcQ).invert();
   for(const k of o.rig)if(k.leg||mu>.001)k.c.quaternion.copy(_mcQ2.copy(qbi).multiply(k.bone.getWorldQuaternion(_rq3))).multiply(k.irel);
-  if(mu>.01){o.stHead=0;o.stHroll=0;readyHeadPose(o,mu,isMe,null);}   // head level, looks where we aim
+  if(mu>.01){o.stHead=0;o.stHroll=0;readyHeadPose(o,mu*(1-MOCAP.headFree*(o.mcMv||0)),isMe,null);}   // head looks where we aim; while moving it keeps part of the clip's bob and sway (user 2026-12-15: a fully locked head looked fixed and odd)
   mocapTip(o,mu>.05);
 }
 function mcWandEnds(o){const h=stBone(o,'hand_R'),w=h&&h.children.find(c=>/^wand_/.test(c.name)&&c.visible),g=w&&(w.geometry||(w.getObjectByProperty('isMesh',true)||{}).geometry);if(!g)return null;
@@ -352,7 +356,7 @@ function mocapLayers(o,A,st,dt){
   const U=mxLayer(A,'up',MX_UP,[...MOCAP.atk.map(a=>a.c),MOCAP.hit.f]);
   if(st.castN!==A.mxCastN){if(A.mxCastN!==undefined&&st.castT>0){   // random shot, never one of the last two
       const N=MOCAP.atk.length,h=A.mxAtkH||(A.mxAtkH=[]);let k;do k=Math.floor(Math.random()*N);while(h.includes(k)&&N>2);h.push(k);if(h.length>2)h.shift();
-      const E=MOCAP.atk[k];if(U.w>.05)mxEase(A,.1);mxLayerPlay(U,E.c,Math.max(0,E.rel-MOCAP.atkLead),E.rel+MOCAP.atkHold,MOCAP.atkRate);U.rel=E.rel;U.sw=E.sw;U.shot=true;}A.mxCastN=st.castN;}
+      const E=MOCAP.atk[k];if(U.w>.05)mxEase(A,.1);mxLayerPlay(U,E.c,Math.max(0,E.rel-MOCAP.atkLead),E.rel+MOCAP.atkHold,MOCAP.atkRate);U.rel=E.rel;U.sw=E.sw;U.shot=true;const LH=MOCAP.leftHand;U.lh=LH[Math.floor(Math.random()*LH.length)];U.tw=.7+.6*Math.random();}A.mxCastN=st.castN;}
   if(st.hitT>0&&!A.mxHit&&!(U.cur&&U.w>.5&&U.shot)){const H=MOCAP.hit;if(U.w>.05)mxEase(A,.1);mxLayerPlay(U,H.f,H.from,H.to,H.rate);U.shot=false;}A.mxHit=st.hitT>0;
   const T=mxLayer(A,'leg',MX_LEG,['mx_turn_l','mx_turn_r']);
   if(st.turn&&!A.mxTurn){const t=MOCAP.turn;mxLayerPlay(T,st.turn>0?'mx_turn_l':'mx_turn_r',t.from,t.to,t.rate);}A.mxTurn=st.turn;
@@ -384,11 +388,24 @@ function mocapAimShot(o,isMe){const U=o.anim?.up,a=U&&U.cur;if(!a||!U.rel||!U.sh
   let up=0,rt=0;const sw=U.sw;if(sw){const u=_cs(clamp((a.time-(U.rel-S.pre))/S.swingT,0,1));up=sw[0][0]+(sw[1][0]-sw[0][0])*u;rt=sw[0][1]+(sw[1][1]-sw[0][1])*u;}
   // the swing bends mostly at the elbow and wrist: the upper arm stays reaching toward the aim (user 2026-12-14: arm further forward)
   const aimT=(f,out)=>out.copy(D).addScaledVector(_mcU,up*f).addScaledVector(_mcR,rt*f).normalize();
+  // chest turns so the wand shoulder leads the reach (sign measured: + = right shoulder forward)
+  {const c=stBone(o,'chest');if(c){c.parent.updateWorldMatrix(true,false);_mcM.copy(c.parent.matrixWorld).invert();_mcV.copy(_mcU).transformDirection(_mcM);
+    _mcQ.setFromAxisAngle(_mcV,MOCAP.shotTwistSign*S.twist*(U.tw||1)*k);c.quaternion.premultiply(_mcQ);c.updateWorldMatrix(false,true);}}
+  // free hand counters the reach
+  if(U.lh&&!o.wandL){const lk=k*S.lk,L=U.lh;
+    mcAimSafeL(stBone(o,'upper_arm_L'),mcPos(o,'forearm_L',_mcA).sub(mcPos(o,'upper_arm_L',_mcB)),mcBody3(_mcC,L.u),lk);
+    mcAimSafeL(stBone(o,'forearm_L'),mcPos(o,'hand_L',_mcA).sub(mcPos(o,'forearm_L',_mcB)),mcBody3(_mcC,L.f),lk);}
   mcAimSafe(stBone(o,'upper_arm_R'),mcPos(o,'forearm_R',_mcA).sub(mcPos(o,'upper_arm_R',_mcB)),aimT(S.swU,_mcC).addScaledVector(_mcU,-.06),k);
   mcAimSafe(stBone(o,'forearm_R'),mcPos(o,'hand_R',_mcA).sub(mcPos(o,'forearm_R',_mcB)),aimT(S.swF,_mcC),k);
   const E=mcWandEnds(o);if(E){const f=E.tip.sub(E.grip).normalize(),t=aimT(1,_mcC);mcAimSafe(stBone(o,'hand_R'),f,t,k*S.hand*_cs(clamp((f.dot(t)+.5)/.7,0,1)));}   // wrist only part way, and not at all while the wand points back (a near-180 turn flipped the hand)
   B_upd(o);}
 function B_upd(o){o.b.updateWorldMatrix(true,true);}
+function mcBody3(out,v){return out.set(0,0,0).addScaledVector(_mcF,v[0]).addScaledVector(_mcU,v[1]).addScaledVector(_mcR,v[2]).normalize();}
+// left arm version: near-opposite turns go round the left side
+function mcAimSafeL(b,from,to,k){from.normalize();to.normalize();const s=_cs(clamp((.1-from.dot(to))/.7,0,1));if(s>0)to.addScaledVector(_mcR,-.9*s).normalize();
+  if(from.lengthSq()<1e-8)return;b.parent.updateWorldMatrix(true,false);_mcM.copy(b.parent.matrixWorld).invert();from.transformDirection(_mcM);to.transformDirection(_mcM);
+  _mcQ.setFromUnitVectors(from,to);if(k<1)_mcQ.slerp(_mcI,1-k);const P=b.userData.aimQ||(b.userData.aimQ=new THREE.Quaternion());P.rotateTowards(_mcQ,AIM_STEP);
+  b.quaternion.premultiply(P);b.updateWorldMatrix(false,true);}
 // aim that never flips: a near-opposite turn goes round the outside (body right)
 // + the correction itself turns at most AIM_STEP per frame (a near-180 shortest turn can swap sides between frames = arm flip)
 const AIM_STEP=.45;
@@ -396,7 +413,7 @@ function mcAimSafe(b,from,to,k){from.normalize();to.normalize();const s=_cs(clam
   if(from.lengthSq()<1e-8)return;b.parent.updateWorldMatrix(true,false);_mcM.copy(b.parent.matrixWorld).invert();from.transformDirection(_mcM);to.transformDirection(_mcM);
   _mcQ.setFromUnitVectors(from,to);if(k<1)_mcQ.slerp(_mcI,1-k);const P=b.userData.aimQ||(b.userData.aimQ=new THREE.Quaternion());P.rotateTowards(_mcQ,AIM_STEP);
   b.quaternion.premultiply(P);b.updateWorldMatrix(false,true);}
-function mcAimReset(o){for(const n of ['upper_arm_R','forearm_R','hand_R']){const b=stBone(o,n);if(b&&b.userData.aimQ)b.userData.aimQ.identity();}}
+function mcAimReset(o){for(const n of ['upper_arm_R','forearm_R','hand_R','upper_arm_L','forearm_L']){const b=stBone(o,n);if(b&&b.userData.aimQ)b.userData.aimQ.identity();}}
 function mocapRunClip(st){return st.rev||st.side>MOCAP.sideAt?'jog':'run';}
 function mocapJumpClip(A,st,dt){const J=MOCAP.jumpSet==='mx_jump'?MOCAP.mxJump:MOCAP.jump,n=MOCAP.jumpSet&&A.acts[MOCAP.jumpSet+'_loop']?MOCAP.jumpSet:'jump',S=n+'_start',Lp=n+'_loop',Ld=n+'_land';
   if(st.air&&!A.wasAir){animPlay(A,S,{once:true,restart:true,fade:.06});A.acts[S].time=J.startAt;A.jT=0;}
