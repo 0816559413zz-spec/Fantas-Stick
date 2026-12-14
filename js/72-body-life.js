@@ -47,7 +47,7 @@ function blSpr(S,key,t,K,dt,spd){const c=S.s[key]||(S.s[key]={x:t,v:0});const w=
 function blLocal(o,n,out){const b=stBone(o,n);if(!b)return null;b.getWorldPosition(out);o.g.worldToLocal(out);return out;}
 function blPose(o,p,v,dt,now){
   if(window.BL_NOCAPE&&o.fileModel)stormCape(o,true);   // ?nocape: robe hidden to check the legs (debug captures)
-  if(!BL.on||!o.fileModel||o.rag||!p.al||p.dn||window.BL_OFF){o.bl=null;return;}
+  if(!BL.on||!o.fileModel||o.rag||!p.al||p.dn||window.BL_OFF){o.bl=null;o.gaitW=0;return;}
   let S=o.bl;if(!S||S.m!==o.fileModel)S=o.bl={m:o.fileModel,b:{},s:{},vy:0,pz:o.zs||0,yaw:null,tr:0,fp:{},hz:{}};
   const d=clamp(dt,1e-3,.05),P=blProf(o),A=P.amp,sp=P.spd;
   // ---- signals
@@ -62,7 +62,8 @@ function blPose(o,p,v,dt,now){
     if(S.yaw!=null){let dy=yw-S.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));S.tr+=(clamp(dy/d,-6,6)-S.tr)*Math.min(1,d*8);}S.yaw=yw;}
   else{S.yaw=null;S.tr*=Math.max(0,1-d*10);}
   const af=o.lc?o.lc.af||0:0;   // forward acceleration (js/72-loco, smoothed)
-  const busy=o.cpT>0||!!o.caN||o.castPoseWeight>.05||!!o.glP||!!o.kdP||!!o.ldp,up=busy?BL.castKeep:1,calm=dash||air||tuck>.05?0:1;
+  const busy=o.cpT>0||!!o.caN||o.castPoseWeight>.05||!!o.glP||!!o.kdP||!!o.ldp,up=busy?BL.castKeep:1;
+  S.calm=(S.calm??1)+(((dash||air||tuck>.05)?0:1)-(S.calm??1))*Math.min(1,d*((dash||air||tuck>.05)?20:4));const calm=S.calm;
   const idle=(1-stride)*(1-tuck)*(air?0:1);
   const bt=(now*.001/3.4+(o.blPh??=Math.random()))%1,breath=Math.sin(bt*Math.PI*2);
   const sh=Math.sin(now*.001*Math.PI*2/BL.shiftT+(o.blPh*6.28));
@@ -70,6 +71,7 @@ function blPose(o,p,v,dt,now){
   const mvx=v.lvx||0,mvz=v.lvz||0,mv=Math.hypot(mvx,mvz),ux=mv>.3?mvx/mv:0,uz=mv>.3?mvz/mv:1;
   const ft=(n,key)=>{const f=blLocal(o,n,_blV);if(!f)return {y:0,along:0,vy:0};const q=S.fp[key]||(S.fp[key]={x:f.x,y:f.y,z:f.z});
     const r={y:f.y,along:((f.x-q.x)*ux+(f.z-q.z)*uz)/d,vy:(f.y-q.y)/d,z:f.z};q.x=f.x;q.y=f.y;q.z=f.z;return r;};
+  const gw=o.gaitW=gaitPose(o,p,v,dt,S,P),ow=1-gw;   // procedural gait owns the legs while moving on the ground
   const FL=ft('foot_L','L'),FR=ft('foot_R','R');
   const gnd=air||dash?0:1,step=clamp((FR.z-FL.z)/.6,-1,1)*run*gnd,lift=clamp((FL.y-FR.y)/.25,-1,1)*run*gnd;
   // swing weight per leg: the foot travelling forward faster than the body = in the air, folding through
@@ -84,8 +86,8 @@ function blPose(o,p,v,dt,now){
   const chP=blSpr(S,'chP',(BL.breath*-breath*idle+kick*.6+vk*.9+run*.06)*A,BL.k.chest,d,sp);
   const chR=blSpr(S,'chR',(BL.stepRoll*step+BL.shift*-.6*sh*idle)*A,BL.k.chest,d,sp);
   const chY=blSpr(S,'chY',(-BL.stepYaw*step-tY*.25)*A,BL.k.chest,d,sp);
-  const nkP=blSpr(S,'nkP',(BL.runNeck*run*gnd+BL.breathNeck*breath*idle+kick*.4+vk*.5+P.neck+BL.tuckNeck*tuck)*A,BL.k.neck,d,sp);
-  const hdP=blSpr(S,'hdP',(BL.runHead*run*gnd+kick*.25+vk*.3+BL.tuckHead*tuck)*A,BL.k.head,d,sp);
+  const nkP=blSpr(S,'nkP',(BL.runNeck*run*gnd+BL.breathNeck*breath*idle+kick*.4+P.neck+BL.tuckNeck*tuck)*A,BL.k.neck,d,sp);
+  const hdP=blSpr(S,'hdP',(BL.runHead*run*gnd+kick*.25-vk*.6+BL.tuckHead*tuck)*A,BL.k.head,d,sp);   // landing: head counters the chest dip (stays on the target, no floppy neck)
   const hdY=blSpr(S,'hdY',(tY-chY*.8*calm)*A,BL.k.head,d,sp);   // head leads turns and cancels the chest counter-turn (eyes stay on the path)
   const hpR=blSpr(S,'hpR',(BL.hipDrop*lift+BL.shift*sh*idle)*A,BL.k.hips,d,sp);
   const hv=(n,key)=>{const h=blLocal(o,n,_blV);if(!h)return 0;const z0=S.hz[key]??h.z;S.hz[key]=h.z;return (h.z-z0)/d;};
@@ -97,8 +99,8 @@ function blPose(o,p,v,dt,now){
   // idle contrapposto: weight on one leg, the other knee softens (follows the slow shift)
   const ik=BL.idleKnee*idle*A,ikL=ik*Math.max(0,sh),ikR=ik*Math.max(0,-sh);
   // body drops when the legs open (long stride keeps both feet near the ground instead of floating)
-  {const spread=Math.min(1,Math.abs(FR.z-FL.z)/.9),add=-(G.drop*run*spread*spread+G.dropRun*run)*A*gnd;
-    if(o.b&&Math.abs(add)>1e-4){o.b.position.y+=add;S.byAdd=add;S.byAp=o.b.position.y;}}
+  {const spread=Math.min(1,Math.abs(FR.z-FL.z)/.9),add=-(G.drop*run*spread*spread+G.dropRun*run)*A*gnd*ow;
+    if(o.b&&Math.abs(add)>1e-4){o.b.position.y+=add;S.byAdd=(S.byAp!=null?S.byAdd:0)+add;S.byAp=o.b.position.y;}}
   // ---- write (parents first)
   blAdd(o,'hips',0,0,hpR);
   blAdd(o,'chest',chP*up,chY*up,(chR-hpR*.8)*up);   // chest counters the hip drop (opposition)
@@ -106,13 +108,102 @@ function blPose(o,p,v,dt,now){
   blAdd(o,'head',hdP*up,hdY*up,0);
   blHeadLevel(o,BL.headLevel*calm*(busy?.3:1));   // eyes stay level on the ground (off in the air / flips: the body frame turns over)
   blAdd(o,'hand_R',wR*up,0,0);blAdd(o,'hand_L',wL*up,0,0);
-  const strL=-G.stride*run*clamp(FL.z/.4,-1,1)*A*gnd,strR=-G.stride*run*clamp(FR.z/.4,-1,1)*A*gnd;   // longer stride: push the clip's leg swing further out
-  blAdd(o,'thigh_L',-thighA*sL+strL,0,0);blAdd(o,'thigh_R',-thighA*sR+strR,0,0);   // swing thigh drives forward
-  blAdd(o,'shin_L',kneeA*sL+ikL,0,0);blAdd(o,'shin_R',kneeA*sR+ikR,0,0);   // swing knee folds
-  blAdd(o,'foot_L',tL,0,0);blAdd(o,'foot_R',tR,0,0);
+  const strL=-G.stride*run*clamp(FL.z/.4,-1,1)*A*gnd*ow,strR=-G.stride*run*clamp(FR.z/.4,-1,1)*A*gnd*ow;   // longer stride: push the clip's leg swing further out
+  blAdd(o,'thigh_L',(-thighA*sL)*ow+strL,0,0);blAdd(o,'thigh_R',(-thighA*sR)*ow+strR,0,0);   // swing thigh drives forward
+  blAdd(o,'shin_L',kneeA*sL*ow+ikL,0,0);blAdd(o,'shin_R',kneeA*sR*ow+ikR,0,0);   // swing knee folds
+  blAdd(o,'foot_L',tL*ow,0,0);blAdd(o,'foot_R',tR*ow,0,0);
 }
 // keep the head's side tilt near zero in the body frame (the run clip + chest roll would rock it)
 function blHeadLevel(o,w){if(w<.01)return;const h=stBone(o,'head');if(!h)return;h.updateWorldMatrix(true,false);
   h.getWorldQuaternion(_blQ);o.g.getWorldQuaternion(_blG);_blQ.premultiply(_blG.invert());_blA.copy(_blY).applyQuaternion(_blQ);
   const side=Math.atan2(_blA.x,Math.hypot(_blA.y,_blA.z));if(Math.abs(side)>.003)blAdd(o,'head',0,0,side*w);}
 if(typeof location!=='undefined'&&/[?&]bloff\b/.test(location.search))window.BL_OFF=1;if(typeof location!=='undefined'&&/[?&]nocape\b/.test(location.search))window.BL_NOCAPE=1;   // ?bloff = layer off (before / after captures)
+// =====================================================================
+//  Procedural gait (user 2026-12-14 "make the whole run set new") — replaces the clip's walk / run legs
+//   Each foot has a real cycle: stance = planted on the ground (locked in the world, no sliding) → toe-off → swing arc
+//   (heel up behind, knee folds, reaches forward) → heel strike ahead of the hip. Cadence and stance share follow speed
+//   (walk = long double support, run = short contact + flight). 2-bone IK (thigh, shin) puts each ankle on its target,
+//   knees bend toward the facing. Body bobs (walk: high at mid-stance, run: dips on contact, rises in flight).
+//   The clip plays idle while the gait owns the legs (o.gaitW, read by animTick in js/35); arms sync through o.walk.
+// =====================================================================
+const GAIT={on:true,cadW:[1.7,.12],cadR:[2.5,.17],duty:[.62,.33],reach:1.05,liftW:.1,liftR:.34,heel:.45,
+  bobW:.03,bobR:.055,flyR:.045,toeOff:.55,heelStrike:.3,swingToe:.35,hipYaw:.2,hipRoll:.07,runAt:[2.6,6.5],wK:7,clipOff:.25};
+const _gH=new THREE.Vector3(),_gK=new THREE.Vector3(),_gA=new THREE.Vector3(),_gT=new THREE.Vector3(),_gD=new THREE.Vector3(),_gP=new THREE.Vector3(),
+  _gF=new THREE.Vector3(),_gR=new THREE.Vector3(),_gQ=new THREE.Quaternion(),_gQ2=new THREE.Quaternion(),_gU=new THREE.Vector3(),_gV=new THREE.Vector3();
+// rotate a bone so its world direction `from` turns onto `to` (guarded like blAdd)
+function gtTurn(o,n,from,to){const k=blBone(o,n);if(!k)return;const b=k.b,q=b.quaternion;if(!k.on){k.base.copy(q);k.on=true;}
+  _gU.copy(from).normalize();_gV.copy(to).normalize();if(_gU.dot(_gV)>.99999)return;
+  _gQ.setFromUnitVectors(_gU,_gV);b.parent.getWorldQuaternion(_gQ2);q.premultiply(_gQ2.clone().invert().multiply(_gQ).multiply(_gQ2));k.ap.copy(q);}
+// set a bone's world rotation (guarded)
+function gtWorldQ(o,n,wq){const k=blBone(o,n);if(!k)return;const b=k.b,q=b.quaternion;if(!k.on){k.base.copy(q);k.on=true;}
+  b.parent.getWorldQuaternion(_gQ2);q.copy(_gQ2.invert().multiply(wq));k.ap.copy(q);}
+function gtPos(o,n,out){const b=stBone(o,n);if(!b)return null;b.getWorldPosition(out);return out;}
+// returns gait weight (0 = off) • call after the poses wrote the legs, before the body-life upper layer reads the feet
+function gaitPose(o,p,v,dt,S,P){
+  const G=GAIT,d=clamp(dt,1e-3,.05);let T=S.gt;
+  const gp=o.g.position;
+  if(!T)T=S.gt={ph:0,w:0,ft:[{st:null,pl:new THREE.Vector3(),lf:new THREE.Vector3()},{st:null,pl:new THREE.Vector3(),lf:new THREE.Vector3()}],
+    vx:0,vz:0,px:gp.x,pz:gp.z,ah:null,fr:[null,null],bob:0};
+  // world velocity (smoothed) from the drawn position
+  const vx=(gp.x-T.px)/d,vz=(gp.z-T.pz)/d;T.px=gp.x;T.pz=gp.z;const kv=Math.min(1,d*14);T.vx+=(clamp(vx,-25,25)-T.vx)*kv;T.vz+=(clamp(vz,-25,25)-T.vz)*kv;
+  const sp=Math.hypot(T.vx,T.vz);
+  const air=(p.z||0)>groundH(p.x,p.y,p.z)+.2;
+  const blocked=!G.on||air||!!(o.d2s||o.djs||p.ds||o.caN||o.glP||o.kdP||o.ldp||p.lgd||p.fl||p.fr||p.st||o.tfl||(p.ea&&(p.ea[1]||p.ea[4]))||p.gl&&p.gl[0]>0||p.flg||p.wn&&p.wn[5]>=1);
+  const want=blocked?0:clamp((sp-.25)/.9,0,1);
+  T.w+=(want-T.w)*Math.min(1,d*(want>T.w?G.wK:G.wK*1.6));
+  // rest references while standing (ankle height, foot rotation in the body frame)
+  o.g.getWorldQuaternion(_gQ);
+  const names=[['thigh_L','shin_L','foot_L'],['thigh_R','shin_R','foot_R']];
+  if(!air&&sp<.2&&T.w<.05){const fA=gtPos(o,'foot_L',_gA);if(fA){const h=fA.y-gp.y;T.ah=T.ah==null?h:lerp(T.ah,h,.1);}
+    for(let i=0;i<2;i++){const f=stBone(o,names[i][2]);if(f){f.getWorldQuaternion(_gQ2);const r=_gQ.clone().invert().multiply(_gQ2);T.fr[i]=T.fr[i]?T.fr[i].slerp(r,.1):r;}}}
+  if(T.w<.01){T.ph=0;T.ft[0].st=T.ft[1].st=null;T.bob=T.hy=T.hr=0;return 0;}
+  if(o.b&&T.bob){o.b.position.y+=T.bob;S.byAdd=(S.byAp!=null?S.byAdd:0)+T.bob;S.byAp=o.b.position.y;}
+  blAdd(o,'hips',0,T.hy||0,T.hr||0);
+  const ah=T.ah??.09,w=T.w*T.w*(3-2*T.w);
+  const runK=clamp((sp-G.runAt[0])/(G.runAt[1]-G.runAt[0]),0,1);
+  // leg length from the bones
+  const th=gtPos(o,'thigh_L',_gH),sh=gtPos(o,'shin_L',_gK),an=gtPos(o,'foot_L',_gA);if(!th||!sh||!an)return 0;
+  const la=th.distanceTo(sh),lb=sh.distanceTo(an),L=la+lb;
+  // cadence (steps / s) → cycle time; stance share; never ask for more reach than the leg has
+  const cad=lerp(G.cadW[0]+G.cadW[1]*sp,G.cadR[0]+G.cadR[1]*sp,runK);let Tc=2/Math.max(.5,cad);const duty=lerp(G.duty[0],G.duty[1],runK);
+  if(sp*Tc*duty>G.reach*L)Tc=G.reach*L/(sp*duty);
+  T.ph=(T.ph+d/Tc)%1;
+  o.walk=T.ph*Math.PI*2;   // step sounds / old rig follow the same step clock
+  // arms: hold the walk / run clip on the gait clock (clip: left foot lands at 25% of the cycle, measured)
+  const AN=o.anim;if(AN&&AN.cur&&/walk|run/.test(AN.curName||'')){const du=AN.cur.getClip().duration;AN.cur.time=((T.ph+G.clipOff)%1)*du;}
+  const lift=lerp(G.liftW,G.liftR,runK)*clamp(sp/3,.35,1)*P.amp;
+  _gF.set(0,0,1).applyQuaternion(_gQ);_gF.y=0;_gF.normalize();if(o.lc&&o.lc.hy)_gF.applyAxisAngle(_blY,o.lc.hy);   // knee pole = facing (+ loco hip turn toward the move)
+  let bob=0;
+  for(let i=0;i<2;i++){const F=T.ft[i],N=names[i],ph=(T.ph+i*.5)%1,st=ph<duty;
+    const H=gtPos(o,N[0],_gH);if(!H)continue;
+    const hx=H.x,hz=H.z;   // hip over the ground
+    if(st){if(F.st!==true){F.pl.set(hx+T.vx*(Tc*duty*(.5-ph)),gp.y+ah,hz+T.vz*(Tc*duty*(.5-ph)));}   // touchdown: plant where the leg reaches (ahead of the hip)
+      _gT.copy(F.pl);_gT.y=gp.y+ah;
+      const s=ph/duty;bob+=lerp(G.bobW*Math.sin(Math.PI*s),-G.bobR*Math.sin(Math.PI*s),runK);}
+    else{if(F.st!==false)F.lf.copy(F.st===true?F.pl:gtPos(o,N[2],_gP));
+      const s=(ph-duty)/(1-duty),e=s*s*(3-2*s);
+      const ahead=(1-ph)*Tc+Tc*duty*.5;_gP.set(hx+T.vx*ahead,0,hz+T.vz*ahead);
+      _gT.set(lerp(F.lf.x,_gP.x,e),gp.y+ah+lift*Math.pow(Math.sin(Math.PI*s),lerp(1,.6,runK)),lerp(F.lf.z,_gP.z,e));
+      _gT.y+=Math.sin(Math.PI*Math.min(1,s*1.6))*G.heel*runK*lift;   // run: heel snaps up early in the swing (knee folds tight under the hip)
+      if(runK>.2)bob+=G.flyR*runK*Math.max(0,Math.sin(Math.PI*s))*.5;}
+    F.st=st;
+    // blend with the pose's own foot
+    const A0=gtPos(o,N[2],_gA);_gT.lerp(A0,1-w);
+    // 2-bone IK: hip H, thigh la, shin lb, target _gT, knee toward the facing
+    _gD.copy(_gT).sub(H);let dd=_gD.length();dd=clamp(dd,Math.abs(la-lb)+1e-3,(la+lb)*.999);_gD.normalize();
+    const ca=clamp((la*la+dd*dd-lb*lb)/(2*la*dd),-1,1),sa=Math.sqrt(1-ca*ca);
+    _gR.copy(_gF).addScaledVector(_gD,-_gF.dot(_gD));if(_gR.lengthSq()<1e-6)_gR.set(0,0,1);_gR.normalize();
+    const Kd=_gK.copy(H).addScaledVector(_gD,la*ca).addScaledVector(_gR,la*sa);
+    const K0=gtPos(o,N[1],_gP);gtTurn(o,N[0],_gU.copy(K0).sub(H).clone(),Kd.clone().sub(H));
+    const K1=gtPos(o,N[1],_gP).clone(),A1=gtPos(o,N[2],_gA);gtTurn(o,N[1],A1.clone().sub(K1),_gT.clone().sub(K1));
+    // foot: back to its standing rotation in the body frame, then toe-off / swing point / heel strike
+    if(T.fr[i]){const s2=st?ph/duty:(ph-duty)/(1-duty);
+      const pit=(st?-G.toeOff*clamp((s2-.55)/.45,0,1)**2:-G.swingToe*Math.sin(Math.PI*Math.min(1,s2*1.3))+G.heelStrike*clamp((s2-.75)/.25,0,1))*w*(.6+.4*runK);
+      o.g.getWorldQuaternion(_gQ);_gQ.multiply(T.fr[i]);const f=stBone(o,N[2]);const cur=f.getWorldQuaternion(new THREE.Quaternion());cur.slerp(_gQ,w);gtWorldQ(o,N[2],cur);
+      if(Math.abs(pit)>1e-3)blAdd(o,N[2],-pit,0,0);}
+  }
+  T.bob=bob*w*P.amp;
+  // pelvis: the swinging leg's hip turns forward, the stance side carries the weight (hip drops on the swing side)
+  const c=Math.cos(T.ph*Math.PI*2);T.hy=G.hipYaw*c*w*clamp(sp/4,.4,1)*P.amp;T.hr=G.hipRoll*Math.sin(T.ph*Math.PI*4)*w*(1-.5*runK)*P.amp;
+  return w;
+}

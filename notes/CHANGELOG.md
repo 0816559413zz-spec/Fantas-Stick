@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-14 — New run: the legs are now animated by the game itself. Feet stay planted on the ground while they carry the weight, the back heel kicks up and the knee drives through, and the body bobs with each step. The head no longer flops on landing.
 - 2026-12-14 — Optional Student B preview (`?student=B`) with a tailored uniform and split coat. Four three-angle motion studies in review #283.
 
 - 2026-12-14 — Whole-body movement round 2: the head no longer spins or wobbles in flips and rolls; legs take longer strides, the knee folds as the leg swings through, the body sinks a little on wide steps, and standing still puts the weight on one leg.
