@@ -233,8 +233,10 @@ const MOCAP={on:true,lower:['hips','thigh_L','shin_L','foot_L','thigh_R','shin_R
   mxJump:{startAt:.25,landAt:.35,landHold:.4,landRun:.18},
   // layers over the main mix (user 2026-12-14: Mixamo casts, hits, turns, idles, roll). atk: [clip, release time]; play from release-lead
   atk:[['mx_atk1',.82],['mx_atk2',.52],['mx_atk3',.82]],atkLead:.16,atkHold:.42,atkRate:1.35,
-  aimShot:{pre:.1,rise:.08,k:.92},   // user 2026-12-14: shot reaches forward toward the aim: wand arm turned onto the aim line from just before release
-  hit:{f:'mx_hit_big',from:.03,to:.7,rate:1.25},turn:{from:.3,to:1.35,rate:2.6},roll:{from:.1,to:1.2},idleVar:['mx_idle2','mx_idle3','mx_idle4'],idleEvery:9,
+  aimShot:{pre:.1,rise:.08,k:.92,swingT:.26},
+  // per clip swing of the aim line during the strike, body frame [up, right] start -> end (user 2026-12-14: some shots swing down / across, still pointing forward)
+  atkSwing:{mx_atk1:[[.42,.08],[-.48,-.1]],mx_atk2:[[.06,0],[0,0]],mx_atk3:[[.36,.38],[-.34,-.34]]},   // user 2026-12-14: shot reaches forward toward the aim: wand arm turned onto the aim line from just before release
+  hit:{f:'mx_hit_big',from:.03,to:.7,rate:1.25},turn:{from:.3,to:1.35,rate:2.6},roll:{from:.12,to:1.15,rate:2.4},idleVar:['mx_idle2','mx_idle3','mx_idle4'],idleEvery:9,   // roll rate: user 2026-12-14 'roll too long'
   // wand arm while moving, directions in the body frame [forward, up, right] (upper arm, forearm, wand)
   wArm:[-.42,-.5,.62],wFore:[-.72,-.12,.5],wWand:null,wSwing:.12,   // wWand null = wand continues the forearm line
   scarf:{lift:1.1,side:.5,flut:.45,hz:9},
@@ -350,7 +352,7 @@ function mocapLayers(o,A,st,dt){
 function mocapLayersAfter(A,dt){mxLayerStep(A.up,dt,22,7);mxLayerStep(A.leg,dt,16,8);}
 function mocapRollClip(A,st){
   if(!st.roll||!A.acts.mx_roll){A.mxRoll=0;return false;}
-  const R=MOCAP.roll;if(!A.mxRoll){A.mxRoll=1;animPlay(A,'mx_roll',{once:true,restart:true,fade:.06,speed:(R.to-R.from)/Math.max(.3,st.rollDur+.3)});A.acts.mx_roll.time=R.from;}
+  const R=MOCAP.roll;if(!A.mxRoll){A.mxRoll=1;animPlay(A,'mx_roll',{once:true,restart:true,fade:.06,speed:R.rate});A.acts.mx_roll.time=R.from;}
   return true;}
 function mocapIdle(A,dt){const V=MOCAP.idleVar;A.idT=(A.idT||0)+dt;
   if(V.includes(A.curName)){const a=A.cur;if(a.time>=a.getClip().duration-.6){animPlay(A,'mx_idle',{fade:.6});A.idT=0;}return;}
@@ -360,7 +362,8 @@ function mocapIdle(A,dt){const V=MOCAP.idleVar;A.idT=(A.idT||0)+dt;
 function mocapAimShot(o,isMe){const U=o.anim?.up,a=U&&U.cur;if(!a||!U.rel||!a.getClip().name.startsWith('mx_atk')||U.w<.02)return;
   const S=MOCAP.aimShot,k=U.w*S.k*clamp((a.time-(U.rel-S.pre))/S.rise,0,1);if(k<.01)return;
   const me=isMe&&!WD.camHook,D=_mcW;if(me){cam.getWorldDirection(D);}else D.copy(_mcF);   // capture tools move the camera (WD.camHook): use the body forward there
-  if(me){D.y+=.06;}D.normalize();   // camera ray sits a little low of the crosshair target over the shoulder
+  if(me){D.y+=.06;}D.normalize();
+  const sw=MOCAP.atkSwing[a.getClip().name.replace(/_up$/,'')];if(sw){const u=_cs(clamp((a.time-(U.rel-S.pre))/S.swingT,0,1)),up=sw[0][0]+(sw[1][0]-sw[0][0])*u,rt=sw[0][1]+(sw[1][1]-sw[0][1])*u;D.addScaledVector(_mcU,up).addScaledVector(_mcR,rt).normalize();}   // camera ray sits a little low of the crosshair target over the shoulder
   mcAim(stBone(o,'upper_arm_R'),mcPos(o,'forearm_R',_mcA).sub(mcPos(o,'upper_arm_R',_mcB)),_mcC.copy(D).addScaledVector(_mcU,-.25),k);
   mcAim(stBone(o,'forearm_R'),mcPos(o,'hand_R',_mcA).sub(mcPos(o,'forearm_R',_mcB)),_mcC.copy(D),k);
   const E=mcWandEnds(o);if(E)mcAim(stBone(o,'hand_R'),E.tip.sub(E.grip),_mcC.copy(D),k);

@@ -1082,7 +1082,7 @@ DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 
 ## js/72-glide-view.js (456) — 
 GLVW:12 FSWB:15 _fwsV:16 FSWN:17 FSW_GEO:18 FSW_GEOB:19 FSW_GEON:19 FSW_GEONA:19 fswGeoN:22 fswGeo:27 fswaveMesh:32 fswaveTick:46 _fwV:56 fswRoll:57 FWB:64 FSLM:69 fwSlamPh:73 fwSlamWeapon:74 fwSlamPose:76 FPI:93 fwPlungeIce:94 fw3ChargeView:115 _fwV3:129 _fwQ2:130 FW3S:133 fw3SmearView:134 FW3W:150 fw3Wind:151 fw3WindTick:156 FWE:162 fwEnhView:163 fwBuffView:185 PF_PITCH:204 GLP:205 _eb:207 _es:207 glideView:209 glPose:235 GLTR_N:263 glTrail:264 FLP:273 flgPose:275 FLEX:298 FLSR:301 flgSpinMesh:302 flgSpinRing:310 flgSwordAura:324 _flQ:332 _flY:332 _flD:332 _flA:332 _flS:332 flgThrownSword:333 FLGS:343 FLGS_K:343 flgEndSlash:344 flgSlashTick:346 FLGR:352 flgSwordLine:353 flgRibbon:356 flgRibbonTick:363 FDLF:370 fdLimbFx:371 flgWeapon:377 FWSL:385 fwsPose:386 fwsGlow:399 FWRUN:405 FWSA:405 FWSA_K:405 fwallFx:406 fwSlashArcTick:412 fwRunTick:419 drawGlHud:427 GL_EV:430 glEfx:431 fswaveFloorMark:449 fswaveFromBlade:454
 
-## js/72-loco.js (376) — Locomotion feel (smooth-movement round, user 2026-12-06, designs/movement-smooth.md "Loco…
+## js/72-loco.js (379) — 
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
 §100 ledge grab poses (snapshot lgd = [phase, progress, wall normal angle,…
 LDGP:101 ledgePose:102
@@ -1091,9 +1091,9 @@ LGEAR:138 _lgrM:139 _lgrM2:139 _lgrP:139 _lgrQa:139 _lgrS:139 _lgrP2:139 _lgrQ2:
 §158 Gait (user 2026-12-14 "walk very bad, redo, don't follow the old pose…
 GAIT:164 _gKey:169 gaitRate:171 _gfQ:173 _gfX:173 gaitFeet:174 gaitPose:178 gaitHandLate:208 _ghV:216
 §219 Mocap locomotion (user 2026-12-14: hand-made gait 'so bad' → real moc…
-MOCAP:225 _mcQ:242 _mcQ2:242 _mcQ3:242 _mcI:242 _mcV:242 _mcA:242 _mcB:242 _mcC:242 mocapBones:244 mocapAir:250 mocapCasting:251 mocapSnap:253 _mcM:263 mcAim:264 mcPos:268 mcBody:269 mocapApply:271 mcWandEnds:304 mocapTip:308 mocapLocoTick:317
-§330 Mixamo layers: upper body (cast / hit) and legs only (turn in place),…
-MX_UP:331 MX_LEG:331 mxLayer:332 mxLayerPlay:335 mxLayerStep:336 mocapLayers:342 mocapLayersAfter:350 mocapRollClip:351 mocapIdle:355 mocapAimShot:360 B_upd:368 mocapRunClip:369 mocapJumpClip:370
+MOCAP:225 _mcQ:244 _mcQ2:244 _mcQ3:244 _mcI:244 _mcV:244 _mcA:244 _mcB:244 _mcC:244 mocapBones:246 mocapAir:252 mocapCasting:253 mocapSnap:255 _mcM:265 mcAim:266 mcPos:270 mcBody:271 mocapApply:273 mcWandEnds:306 mocapTip:310 mocapLocoTick:319
+§332 Mixamo layers: upper body (cast / hit) and legs only (turn in place),…
+MX_UP:333 MX_LEG:333 mxLayer:334 mxLayerPlay:337 mxLayerStep:338 mocapLayers:344 mocapLayersAfter:352 mocapRollClip:353 mocapIdle:357 mocapAimShot:362 B_upd:371 mocapRunClip:372 mocapJumpClip:373
 
 ## js/73-tune.js (141) — 
 TUNE:8 tuneNum:9 tuneBuild:15
@@ -1200,4 +1200,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(143 files, 46277 lines)
+(143 files, 46280 lines)

@@ -25,6 +25,7 @@ const S=Math.PI/2;
 // walking in the corridor x=17 m (sim 340), heading south (yaw +pi/2)
 // Mixamo layers (not in the default list): standing shots, shots while running, a hit, long idle
 if(ONLY.includes('shoot')){place(340,380,0,S);follow(3.2,-2.4,1.4);clip('shoot',44,i=>{I.fire=(i>=4&&i<6)||(i>=22&&i<24)?1:0;});I.fire=0;}
+if(ONLY.includes('shootside')){place(340,380,0,S);follow(4.2,0,1.3);clip('shootside',60,i=>{I.fire=[4,24,44].includes(i)||[5,25,45].includes(i)?1:0;});I.fire=0;}
 if(ONLY.includes('runshoot')){place(340,300,0,S);follow(4.2,0,1.2);clip('runshoot',44,i=>{key(i<36?1:0,0,0,0);I.fire=(i>=10&&i<12)||(i>=24&&i<26)?1:0;});I.fire=0;}
 if(ONLY.includes('hit')){place(340,380,0,S);follow(3.2,-2.4,1.4);clip('hit',30,i=>{if(i===4||i===18)HL.o().hitT=0.25;});}
 if(ONLY.includes('idle')){place(340,380,0,S);follow(3.2,-2.4,1.4);HL.step(500);clip('idle',40,i=>{HL.step(6);});}
