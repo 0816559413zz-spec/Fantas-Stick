@@ -1166,7 +1166,7 @@ function syncPlayers(P,mode,now,dt){
       }
       if(jumpArmWeight)jumpShoulders(o,jumpArmWeight);
       if(ready)readyHeadPose(o,ready,isMe,nature?activeWhip:null);
-      mocapApply(o,ready);   // walk / run / jump = mocap clip over the code layers (js/72-loco)
+      mocapApply(o,ready,isMe,now);   // walk / run / jump = mocap clip over the code layers (js/72-loco)
     }
     jumpCloakPose(o,(o.clTuck||0)+(jumpWeight?(o.jumpLegs.p[6]*jumpWeight):0));o.clTuck=0;   // clTuck: roll / flip wrap the robe in (js/72)
     if(activeWhip||o.natureWhipView)natureWhipView(o,activeWhip);

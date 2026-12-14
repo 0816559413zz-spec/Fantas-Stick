@@ -216,46 +216,92 @@ const _ghV=new THREE.Vector3();
 if(window.WD)Object.assign(window.WD,{GAIT});
 
 // ---------- Mocap locomotion (user 2026-12-14: hand-made gait 'so bad' → real mocap, picked Sprint) ----------
-// Student B carries Quaternius Universal Animation Library clips (CC0, tools/retarget-ual.py): walk / run (Sprint) / jump_*.
-// While moving or airborne the clip owns the body: the clip pose is saved right after locoPose (hip turn toward the move
+// Student B carries Quaternius Universal Animation Library clips (CC0, tools/retarget-ual.py): idle / walk / run (Sprint) / jump_*.
+// The clip owns the body (standing, moving, airborne): its pose is saved right after locoPose (hip turn toward the move
 // direction included) and put back after every stance / knee / elbow / head layer. Upper body only with the ready weight,
-// so casts while running keep their arms. Code limbs are re-synced from the bones (gear on them follows), glow tip sits on the wand.
+// so casts keep their arms; standing casts keep their legs too. Then (user round 2): back kept straight (no hunch), head level,
+// wand hand trails behind with the wand pointing straight back while moving, scarf tail flutters. Code limbs re-synced from bones.
 const MOCAP={on:true,lower:['hips','thigh_L','shin_L','foot_L','thigh_R','shin_R','foot_R'],upper:['spine','chest','neck','head','upper_arm_L','forearm_L','hand_L','upper_arm_R','forearm_R','hand_R'],k:12,
-  nat:{run:5.9,walk:1.0},runAt:2.5};
-const _mcQ=new THREE.Quaternion(),_mcQ2=new THREE.Quaternion(),_mcV=new THREE.Vector3();
+  nat:{run:5.9,walk:1.0},runAt:2.5,straight:.85,
+  // wand arm while moving, directions in the body frame [forward, up, right] (upper arm, forearm, wand)
+  wArm:[-.42,-.86,.22],wFore:[-.72,-.6,.12],wWand:[-.94,.34,0],wSwing:.12,
+  scarf:{lift:.55,side:.35,flut:.25,hz:9},
+  jump:{startAt:.12,toLoop:.55,landAt:0,landHold:.42,landRun:.16}};
+const _mcQ=new THREE.Quaternion(),_mcQ2=new THREE.Quaternion(),_mcQ3=new THREE.Quaternion(),_mcI=new THREE.Quaternion(),_mcV=new THREE.Vector3(),_mcA=new THREE.Vector3(),_mcB=new THREE.Vector3(),_mcC=new THREE.Vector3(),
+  _mcF=new THREE.Vector3(),_mcR=new THREE.Vector3(),_mcU=new THREE.Vector3(0,1,0),_mcW=new THREE.Vector3();
 function mocapBones(o){let S=o.mcS;if(S&&S.m===o.fileModel)return S;const m=o.fileModel;
   S=o.mcS={m,b:[...MOCAP.lower,...MOCAP.upper].map(n=>({b:m.getObjectByName(n),q:new THREE.Quaternion(),up:MOCAP.upper.includes(n)})).filter(x=>x.b)};
-  if(!m.getObjectByName('run')&&!(o.anim&&o.anim.acts.jump_loop))S.none=true;return S;}
+  // scarf tail: its hanging direction in scarf_1's own frame (bind pose = world down)
+  const sb=m.getObjectByName('scarf_1');let sk=null;m.traverse(x=>{if(!sk&&x.isSkinnedMesh)sk=x.skeleton;});
+  if(sb&&sk){const k=sk.bones.indexOf(sb);if(k>=0){sk.boneInverses[k].decompose(_mcA,_mcQ,_mcB);S.scarf={b:sb,d:new THREE.Vector3(0,-1,0).applyQuaternion(_mcQ)};}}
+  return S;}
 function mocapAir(p){return (p.z||0)>groundH(p.x,p.y,p.z)+.35;}
+function mocapCasting(o){return !!(o.caN||o.caJ||o.castT>0||o.cpT>0||o.castPoseWeight>.01);}
 // weight + snapshot; called right after locoPose (js/35)
 function mocapSnap(o,p,v,dt){
   if(!MOCAP.on||!o.rig||!o.fileModel||!o.anim||!o.anim.acts.jump_loop){o.mcW=0;return;}
   const air=mocapAir(p),busy=!!(o.d2s||o.djs||p.ds||p.lgd||o.glP||o.ldp||o.dp||o.rag||o.nkLv&&o.nkLv.w>.02||p.ea&&(p.ea[1]||p.ea[4])||p.gl&&p.gl[0]>0||p.flg||o.caN==='pf_spin'||p.wn&&p.wn[5]>=1||p.fr&&(p.fr[3]&1));
   const on=p.al&&!p.fl&&!p.dn&&!p.st&&!p.gh&&!busy&&o.posePath!==LIGHTP&&!(p.lt?.[0]&&p.lt[4]);
-  const want=on?(air?1:clamp((v.sp-.5)/2,0,1)):0;
+  const mv=clamp((v.sp-.5)/2,0,1);o.mcMv=mv;
+  const want=on?(air?1:Math.max(mv,mocapCasting(o)?0:1)):0;   // standing casts keep their own legs
   o.mcW=(o.mcW||0)+(want-(o.mcW||0))*Math.min(1,dt*MOCAP.k);if(o.mcW<.004)o.mcW=0;
   const S=mocapBones(o);if(o.mcW)for(const x of S.b)x.q.copy(x.b.quaternion);
 }
+// turn bone b so world direction `from` (from its pivot) becomes `to`, by k
+const _mcM=new THREE.Matrix4();
+function mcAim(b,from,to,k){if(k<.002||from.lengthSq()<1e-8)return;
+  // in the parent's space (the model is mirrored: world-quaternion math tipped bones the wrong way)
+  b.parent.updateWorldMatrix(true,false);_mcM.copy(b.parent.matrixWorld).invert();from.transformDirection(_mcM);to.transformDirection(_mcM);
+  _mcQ.setFromUnitVectors(from,to);if(k<1)_mcQ.slerp(_mcI,1-k);b.quaternion.premultiply(_mcQ);b.updateWorldMatrix(false,true);}
+function mcPos(o,n,out){return stBone(o,n).getWorldPosition(out);}
+function mcBody(out,v){return out.set(0,0,0).addScaledVector(_mcF,v[0]).addScaledVector(_mcU,v[1]).addScaledVector(_mcR,v[2]);}
 // put the clip pose back over every code layer (after readyHeadPose, js/35)
-function mocapApply(o,ready){
+function mocapApply(o,ready,isMe,now){
   const m=o.mcW||0;if(!m){mocapTip(o,false);return;}
   const S=mocapBones(o),mu=m*clamp(ready,0,1);
   for(const x of S.b){const w=x.up?mu:m;if(w>.001)x.b.quaternion.slerp(x.q,w);}
   const B=o.b;B.rotation.x*=1-mu;B.rotation.y*=1-mu;B.rotation.z*=1-mu;B.position.multiplyScalar(1-mu);
+  B.updateWorldMatrix(true,true);
+  o.fileModel.getWorldQuaternion(_mcQ2);_mcF.set(0,0,1).applyQuaternion(_mcQ2);_mcR.set(-1,0,0).applyQuaternion(_mcQ2);_mcF.y=0;_mcF.normalize();_mcR.y=0;_mcR.normalize();   // model space: face +z, right -x
+  if(mu>.01){
+    // straight back: spine, chest and neck line up with the pelvis (the sprint clip curls the back)
+    const up=mcPos(o,'spine',_mcW).sub(mcPos(o,'hips',_mcV)).normalize().clone();
+    for(const [a,b] of [['spine','chest'],['chest','neck'],['neck','head']])mcAim(stBone(o,a),mcPos(o,b,_mcA).sub(mcPos(o,a,_mcB)),_mcC.copy(up),MOCAP.straight*mu);
+    // wand hand trails behind while moving: upper arm back, forearm back, wand straight back
+    const wk=mu*(o.mcMv||0);
+    if(wk>.01&&!o.wandL){const sw=MOCAP.wSwing*Math.sin(o.walk||0);
+      mcAim(stBone(o,'upper_arm_R'),mcPos(o,'forearm_R',_mcA).sub(mcPos(o,'upper_arm_R',_mcB)),mcBody(_mcC,MOCAP.wArm).addScaledVector(_mcF,sw),wk);
+      mcAim(stBone(o,'forearm_R'),mcPos(o,'hand_R',_mcA).sub(mcPos(o,'forearm_R',_mcB)),mcBody(_mcC,MOCAP.wFore),wk);
+      const E=mcWandEnds(o);if(E)mcAim(stBone(o,'hand_R'),E.tip.sub(E.grip),mcBody(_mcC,MOCAP.wWand),wk);}
+  }
   lcBoneYaw(o,'spine',o.lcSpY||0);   // chest keeps aiming while the hips turn to the move
+  // scarf tail flutters with speed
+  if(S.scarf){const sc=MOCAP.scarf,r=o.mcMv||0,t=now/1000;S.scarf.b.updateWorldMatrix(true,false);
+    _mcA.copy(S.scarf.d).applyQuaternion(S.scarf.b.getWorldQuaternion(_mcQ2));
+    _mcC.set(0,-1,0).addScaledVector(_mcF,sc.lift*r*.6).addScaledVector(_mcR,-sc.side*r).addScaledVector(_mcU,sc.lift*r*.5).addScaledVector(_mcR,sc.flut*r*Math.sin(t*sc.hz*6.283/6));
+    mcAim(S.scarf.b,_mcA,_mcC,m);}
   B.updateWorldMatrix(true,true);
   const qbi=B.getWorldQuaternion(_mcQ).invert();
   for(const k of o.rig)if(k.leg||mu>.001)k.c.quaternion.copy(_mcQ2.copy(qbi).multiply(k.bone.getWorldQuaternion(_rq3))).multiply(k.irel);
+  if(mu>.01){o.stHead=0;o.stHroll=0;readyHeadPose(o,mu,isMe,null);}   // head level, looks where we aim
   mocapTip(o,mu>.05);
 }
+function mcWandEnds(o){const h=stBone(o,'hand_R'),w=h&&h.children.find(c=>/^wand_/.test(c.name)&&c.visible),g=w&&(w.geometry||(w.getObjectByProperty('isMesh',true)||{}).geometry);if(!g)return null;
+  if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox,cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2;w.updateWorldMatrix(true,false);
+  return {w,grip:new THREE.Vector3(cx,bb.max.y,cz).applyMatrix4(w.matrixWorld),tip:new THREE.Vector3(cx,bb.min.y,cz).applyMatrix4(w.matrixWorld)};}
 // glow tip lives on the code arm (straight, no elbow/wrist): move it onto the real wand tip while the clip bends the arm
 function mocapTip(o,on){
   if(!o.tip||o.wandL)return;
   if(!on){if(o.mcTip){o.tip.position.copy(o.mcTip);o.mcTip=null;}return;}
-  const h=stBone(o,'hand_R'),w=h&&h.children.find(c=>/^wand_/.test(c.name)&&c.visible),g=w&&(w.geometry||(w.getObjectByProperty('isMesh',true)||{}).geometry);if(!g)return;
-  if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox;h.updateWorldMatrix(true,true);
+  stBone(o,'hand_R')?.updateWorldMatrix(true,true);const E=mcWandEnds(o);if(!E)return;
   if(!o.mcTip)o.mcTip=o.tip.position.clone();
-  _mcV.set((bb.min.x+bb.max.x)/2,bb.min.y,(bb.min.z+bb.max.z)/2).applyMatrix4(w.matrixWorld);
-  o.tip.parent.updateWorldMatrix(true,false);o.tip.position.copy(o.tip.parent.worldToLocal(_mcV));
+  o.tip.parent.updateWorldMatrix(true,false);o.tip.position.copy(o.tip.parent.worldToLocal(E.tip));
 }
+// jump clips: take-off (crouch skipped, the game jumps at once) → air loop → landing (short when running)
+function mocapJumpClip(A,st,dt){const J=MOCAP.jump;
+  if(st.air&&!A.wasAir){animPlay(A,'jump_start',{once:true,restart:true,fade:.06});A.acts.jump_start.time=J.startAt;A.jT=0;}
+  if(!st.air&&A.wasAir&&A.acts.jump_land){animPlay(A,'jump_land',{once:true,restart:true,fade:.06});A.acts.jump_land.time=J.landAt;A.landT=st.sp>MOCAP.runAt?J.landRun:J.landHold;}
+  A.wasAir=!!st.air;A.landT=Math.max(0,(A.landT||0)-dt);
+  if(st.air){A.jT=(A.jT||0)+dt;if(A.curName!=='jump_start'||A.jT>J.toLoop)animPlay(A,'jump_loop',{fade:.25});return true;}
+  return A.landT>0;}
 if(window.WD)Object.assign(window.WD,{MOCAP});

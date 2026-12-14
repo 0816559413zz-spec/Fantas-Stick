@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-14 — Student runs upright, wand hand trails behind pointing back, scarf flutters, coat follows the legs, new idle and jump take-off/landing.
 - 2026-12-14 — Student character now runs and jumps with real motion-capture animations (free Quaternius library) instead of hand-made poses.
 - 2026-12-14 — New run and jump for the student character (feet no longer slide, wand trails behind), shorter-looking neck, higher shoulders, slimmer tapered arms.
 - 2026-12-14 — Fixed the new student character disappearing (only the wand left) at some camera angles.

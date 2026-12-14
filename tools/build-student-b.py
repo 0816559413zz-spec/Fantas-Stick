@@ -95,7 +95,7 @@ for i in range(5):
     y=1.6-i*.083
     for j in range(2):
         for k in range(2):
-            v=vertex((.006+.142*k-.019*(i+j),y-j*.083,.262-.011*(i+j)),red if i%2==0 else gold,body(y-j*.083))
+            v=vertex((.006+.142*k-.019*(i+j),y-j*.083,.262-.011*(i+j)),red if i%2==0 else gold,(lambda f:{'chest':1-f,'scarf_1':f})(min(1,(i+j)/4)*.9))   # tail hangs from scarf_1 (flutters in js/72-loco)
     quad(v-3,v-1,v,v-2)
 # compact face and swept, layered hair
 oval(0,1.806,0,.183,.194,.176,skin,'head',20)
@@ -123,7 +123,8 @@ for side,s in enumerate([1,-1]):
                 z=-r*.84*cos(phi)-t*.18+.044*t*sin(2*pi*a)
                 d=[(0,0,0)]*2
                 d[side]=(s*t*.113,t*t*(.39+.06*a),-t*.52)
-                v=vertex((x,y,z),red if inner else ink,'hips',d)
+                tw=.5*t*t   # hem follows its own leg a little (user 2026-12-14: coat stiff while running)
+                v=vertex((x,y,z),red if inner else ink,{'hips':1-tw,('thigh_L' if s==1 else 'thigh_R'):tw},d)
                 if i and j:quad(v-14,v-1,v,v-13,(s==1)!=bool(inner))
 end('SplitCoat',True)
 # All primitives in a glTF mesh need equal target counts. Put coat on its own node.
@@ -138,4 +139,4 @@ out+=b' '*(-len(out)%4)
 # mocap walk/run/jump from Quaternius Universal Animation Library (CC0, assets/source/ual) retargeted onto this rig (user 2026-12-14)
 import subprocess,sys
 subprocess.run([sys.executable,str(Path(__file__).parent/'retarget-ual.py'),str(folder.parent/'source'/'ual'/'AnimationLibrary_Godot_Standard.glb'),
-  str(folder/'student-b.glb'),str(folder/'student-b.glb'),'Walk_Loop=walk','Sprint_Loop=run','Jump_Start=jump_start','Jump_Loop=jump_loop','Jump_Land=jump_land'],check=True)
+  str(folder/'student-b.glb'),str(folder/'student-b.glb'),'Walk_Loop=walk','Sprint_Loop=run','Jump_Start=jump_start','Jump_Loop=jump_loop','Jump_Land=jump_land','Idle_Loop=idle'],check=True)
