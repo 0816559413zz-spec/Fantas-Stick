@@ -7,6 +7,7 @@ await HL.sleep(300);HL.freeze();for(let i=0;i<400&&WD.G.ph!=='play';i++)HL.step(
 for(let i=0;i<300&&!(HL.o()&&HL.o().fileModel);i++){HL.step(1);await HL.sleep(20);}
 if(WD.G.en)for(const e of WD.G.en){e.x=-9999;e.y=-9999;}   // training dummies out of the shots
 const p=HL.me(),I=WD.INPUT,T=WD.THREE,images={},log={};if(q.has('kit')){const k=q.get('kit');WD.setKit(p,k==='dark'?String(WD.DARKP):k);HL.step(20);}   // setKit rebuilds the model: the cloth sim (js/49) does not follow it, so the default kit shows the real robe
+if(q.has('warm'))await HL.sleep(+q.get('warm')*1000);   // let async shader compiles finish (else the model pops in during the first clip)
 const key=(u,d,l,r)=>{I.u=u;I.d=d;I.l=l;I.r=r;};
 const press=k=>{I.c[k]=(I.c[k]|0)+1;};
 const W2=(x,y)=>[(x-WD.MW/2)/20,(y-WD.MH/2)/20];   // sim px → world x,z
@@ -18,7 +19,7 @@ const follow=(side,back,up,look=1.0)=>{const yaw=WD.yaw0;const fx=Math.cos(yaw),
   WD.camHook=c=>{const o=HL.o();if(!o)return;const P=simP();c.position.set(P.x+cam.rx*cam.side-cam.fx*cam.back,P.y+cam.up,P.z+cam.rz*cam.side-cam.fz*cam.back);c.lookAt(P.x,P.y+cam.look,P.z);};};
 const place=(x,y,z,yaw)=>{key(0,0,0,0);p.x=x;p.y=y;p.z=z||0;p.vz=0;p.vx=p.vy=0;p.mvx=p.mvy=0;p.ldg=null;p.ldgCd=0;p.dash=0;p.d2f=0;p.d2n=0;p.d2cd=0;p.cd.dodge=0;
   HL.aim(yaw,0.02);WD.yaw0=yaw;HL.step(40);};
-const clip=(name,n,fn)=>{const fr=[];let zMax=0,z0=p.z;for(let i=0;i<n;i++){fn(i);HL.step(2);zMax=Math.max(zMax,p.z-z0);fr.push(HL.snap(440));}
+const clip=(name,n,fn)=>{const fr=[];let zMax=0,z0=p.z;for(let i=0;i<n;i++){fn(i);HL.step(2);zMax=Math.max(zMax,p.z-z0);fr.push(HL.snap(+(q.get('res')||440)));}
   fr.forEach((c,i)=>{images['motion_'+PRE+'_'+name+'_'+String(i).padStart(3,'0')]=c.toDataURL('image/jpeg',.84);});log[name]={n,peak:Math.round(zMax*100)/100,end:[Math.round(p.x),Math.round(p.y),Math.round(p.z*100)/100]};};
 const S=Math.PI/2;
 // walking in the corridor x=17 m (sim 340), heading south (yaw +pi/2)

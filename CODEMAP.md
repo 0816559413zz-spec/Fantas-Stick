@@ -262,7 +262,7 @@ W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 ## js/10-net.js (211) — 
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
-## js/11-host.js (597) —
+## js/11-host.js (597) — ฝั่งโฮสต์: สถานะเกมทั้งหมดคำนวณที่นี่ (server-authoritative)
 G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 SKBUF:11 freshStats:12 newPlayer:19 djOk:23 emptyInput:24 frameOk:26 addPlayer:27 initHostLobby:36 lobbyMsg:43 lobbyTeam:45 broadcastLobby:46 INPN:48 hostOnData:49 hostDrop:84 hostRemove:93 validate:109 hostMapNext:125 hostStart:137 PSTAMP:164 matchReset:166 hostToLobby:167 MIDJOIN:174 modeCap:175 midJoin:176 CHATT:195 chatRelay:196 emoHost:204 resetBody:206 fmap:213 spawnPts:214 teamPts:216 spSpread:218 placeAll:219 respawn:231
 §250 ลูปหลักฝั่งโฮสต์
 hostTick:251 angDiff:268 cH:270 vR:271 updatePlayer:273 hitProp:528 damagePropsIn:535 nearUseProp:536 useProp:537
@@ -319,7 +319,8 @@ NAV_MAPS:14 NAV_EYE:14 NAV:15 navOn:17 navSig:18 navEnsure:27 navBuild:33 navCel
 ## js/15-botplay.js (338) — 
 BOT_RANGE:7 botMem:10 botWallBehind:12 _bspd:22 botSave:24 botFireCanNova:25 botFireCanSnap:29 botWant:42 botLightSupport:108 botClassPlanFor:132 botClassAim:133 botClassGround:138 botClassTarget:139 botClassLane:145 botClassPlan:148 botWindPlan:164 botNaturePlan:239 botCombo:309
 
-## js/15-modes.js (441) —
+## js/15-modes.js (441) — โหมดพิเศษ: ควิดดิช / แข่งไม้กวาด / แบทเทิลรอยัล / หาลอร์ดโวลเดอมอร์ / ห้องฝึก
+§4 ส่งข้อความลับถึงผู้เล่นคนเดียว (เช่น บทบาทในโหมดหาลอร์ดโวลเดอมอร์)
 sendPriv:5 TASKF:9 taskPts:10 raceRings:11 modeInit:17 spawnDummy:66 trainTick:71 TR_KEYS:90 trTeams:92 trCmd:106 hostEndTraining:139
 §141 ควิดดิช
 quidThrow:142 quidDrop:148 quidArea:154 quidTick:155 snitchTick:191
@@ -391,12 +392,12 @@ FRV:2 _cryG:3 _spkG:3 _plateG:3 _hexG:3 _iceFxM:4 _frostM:4 iceFxM:5 frostM:6 IC
 §133 คลื่นดาบน้ำแข็ง (ผู้ใช้ 2026-11-11): เส้นเสี้ยวบางคม ขอบหน้าขาว หางเป…
 _fsl:135 FSL:135 frostSlashGeo:136 frostSlashGet:141 frostSlashPut:151 updateZV:152 WM3:228
 
-## js/22-models.js (383) — โมเดลจากไฟล์ (.glb จาก Blender) — ข้อตกลงฝั่งคนปั้นอยู่ใน guides/ASSE…
+## js/22-models.js (385) — โมเดลจากไฟล์ (.glb จาก Blender) — ข้อตกลงฝั่งคนปั้นอยู่ใน guides/ASSE…
 classicStudent:5 MODELS:6 modelManifest:7 gltfLoader:12 loadModel:17 modelInst:33 modelOr:34 prefetchModels:46
 §48 Animation จากไฟล์ (Blender Actions) + โมเดลตัวละคร/ศัตรูจากไฟล์
-ANIM_ALT:51 makeAnimator:52 animResolve:57 animPlay:58 _animN:68 animLod:69 animTick:70 lookTint:99 tintModel:103 shareSkinSkeletons:118 batchStudentSkin:126 _palPx:145 palPixels:146 _s2l:149 mergeStudent:150 _matTw:185 matTwin:186 useFileModel:190 rigStage:222 fileVariants:224 GDX:227 gdParts:228 lookGender:237 fileBroom:246 _rq:250 _rq2:250 _rq3:250 rigBind:251 rigStd:262 rigSync:263 FILE_MODELS:276
-§278 VFX จากไฟล์ (รายละเอียดฝั่งคนทำอยู่ใน guides/ASSETS.md)
-VFXL:284 FLIPL:284 FLIPS:284 prefetchFx:285 playVfx:286 vfxSeq:332 flipTex:337 playFlip:345 fileFx:360 zoneFx:367 clearVfx:368 updateVfx:369
+ANIM_ALT:51 makeAnimator:52 animResolve:57 animPlay:58 _animN:68 animLod:69 animTick:70 lookTint:99 tintModel:103 shareSkinSkeletons:118 batchStudentSkin:126 _palPx:145 palPixels:146 _s2l:149 mergeStudent:150 _matTw:185 matTwin:186 useFileModel:190 rigStage:224 fileVariants:226 GDX:229 gdParts:230 lookGender:239 fileBroom:248 _rq:252 _rq2:252 _rq3:252 rigBind:253 rigStd:264 rigSync:265 FILE_MODELS:278
+§280 VFX จากไฟล์ (รายละเอียดฝั่งคนทำอยู่ใน guides/ASSETS.md)
+VFXL:286 FLIPL:286 FLIPS:286 prefetchFx:287 playVfx:288 vfxSeq:334 flipTex:339 playFlip:347 fileFx:362 zoneFx:369 clearVfx:370 updateVfx:371
 
 ## js/23-props-bld-view.js (317) — prop ฝั่งแสดงผล
 PROP_BATCH_TYPES:2 PROPV:3 propFallback:5 farCull:34 PROP_BATCH_SRC:35 _propMatrix:35 propBatchSource:36 propBatchMesh:51 propBatchWrite:58 propBatchAdd:62 propBatchRemove:74 syncProps:79
@@ -738,7 +739,7 @@ ESURF_MUDB:1364 _eMudCG:1368 _eMudCM:1368 eMudCrest:1369 earthMudCone:1377 _sm:1
 §1478 Stone Mark v2 VFX (user 2026-12-07): spike line along the ground + bi…
 ESPK:1482 eSpikeGeo:1483 eSpikeMat:1486 eSpike:1487 eSpikeLineStart:1491 eSpikeLineEnd:1492 eSpikeBig:1493 _eWarmed:1500 eSpikeLines:1501 eIsleHud:1512
 
-## js/47-earth2-view.js (228) —
+## js/47-earth2-view.js (228) — Earth kit v2 views (user 2026-12-08) for js/09-earth2:
 _ob:9 E2:10 E2S:11
 §12 animations
 §31 events
@@ -748,7 +749,10 @@ earth2View:66
 §67 Rock Ride
 RRV:68 rrBoard:69 rrPose:71 drawRrHud:115 k:116 on:116
 §118 Rock Spikes (standing spikes before the launch)
-RSPK:121 RSPK_TIP:123 rspGeo:124 rspMat:132 rspMesh:135 rspShard:138 rspClear:139 rspView:140 rspProjMesh:170 EBV:177 ebMats:178 ebBoulder:179 ebFuse:180 ebProjMesh:182 ebProjTick:183 _ebv:200 ebHandView:201 ebBuffView:211 ebEfx:213
+RSPK:121 RSPK_TIP:123 rspGeo:124 rspMat:132 rspMesh:135 rspShard:138 rspClear:139 rspView:140 rspProjMesh:170
+§174 Earth kit v3 views (user 2026-12-10): Stone Barrage buff • Boulder Sh…
+§176 boulder = 3 ring rocks fused into one lumpy rock (same look as the ri…
+EBV:177 ebMats:178 ebBoulder:179 ebFuse:180 ebProjMesh:182 ebProjTick:183 _ebv:200 ebHandView:201 ebBuffView:211 ebEfx:213
 
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
@@ -812,7 +816,7 @@ POT3:81 potBottle:82 potMesh:91 syncPots:108 potFx:125
 §130 ภาพ: ป้ายตอนฆ่า / จอตอนตาย / อันดับ / มงกุฎค่าหัว
 FFAV:131 MULTI:132 MULTI_TH:132 STREAK:133 pName:134 ffaKf:135 kfSound:150 KINDN:151 drawFFA:152
 
-## js/55-podium.js (82) —
+## js/55-podium.js (82) — โพเดียมธีมฮอกวอตส์ (ผู้ใช้ 2026-10-22 "podium but make it magician theme hogwart theme")
 POD:6 POD_X:7 POD_H:7 POD_C:7 podStart:8 podStop:29 podPose:37 renderPodium:49
 
 ## js/56-progress.js (95) — 
@@ -821,13 +825,13 @@ LV_MAX:8 DEV_MAXLV:11 lvNeed:12 UNLOCKS:13 PROF_ITEMS:23 lvRewards:31 lvNextRewa
 ## js/57-tutorial.js (44) — 
 TUTTIPS:7 tutOpen:12 tutTry:31
 
-## js/58-deathcam.js (60) —
+## js/58-deathcam.js (60) — กล้องตอนตาย (ผู้ใช้ 2026-10-22): "when ded make cam focus on person who kill u at ur ded …
 DCAM_T1:10 DCAM_T2:10 DCAM_FADE:10 DCAM:11 dcamDie:12 _dcP:19 _dcL:19 dcamCam:20 drawDeathCam:47
 
-## js/59-podroom.js (151) —
+## js/59-podroom.js (151) — ห้องโถงใหญ่ฮอกวอตส์สำหรับโพเดียม (ผู้ใช้ 2026-10-22 "design me a new lobby for background…
 PODS:9 PODR:11 podRoomBuild:12 podRoomTick:142
 
-## js/60-menu3d.js (397) —
+## js/60-menu3d.js (397) — เมนูแรก = ลานดวลเวทใต้ดาว ที่ "เดินได้" (ผู้ใช้ 2026-10-22, รอบ 2: "redesign the menu by …
 MENUS:14 MN:17 MN_FOV:19 MN_R:19 _mv:20 _mcp:20 _mcl:20 mnCrest:21 mnTone:25 mnHit:30 mnBuild:32 MNPOP:223 mnToast:243
 §244 สั่งพ่อมด
 mnGo:245 mnWalkTo:248 mnUse:249 mnClose:254
@@ -1181,7 +1185,7 @@ MI:71 MI_TIPS:72 miEls:73 miName:74 miCover:76 miShow:78 miTick:91
 UIM_STRIP:103 uimStrip:104
 §110 button feel (user 2026-12-12: "menu buttons more responsive, better h…
 
-## js/81-capture.js (144) —
+## js/81-capture.js (144) — Capture mode ("ยึดจุด"), overnight 2026-12-12. One point per map (CAPPTS in js/02-data), …
 CAPR:9 capPt:10 capIn:11 capInit:12 capTick:13 capRoundEnd:38 capNextRound:43
 §51 bots: play the point (botThink0, js/15-botnav)
 capBotThink:52 capWait:72 botPotSpot:77 botWalk:80
@@ -1190,4 +1194,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(143 files, 46038 lines)
+(143 files, 46040 lines)

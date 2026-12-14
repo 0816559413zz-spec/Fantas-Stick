@@ -210,7 +210,9 @@ function useFileModel(o,name,tint,look){
     if(look){rigBind(o,inst);fileBroom(o);
       if(coat){
         o.splitCoat=coat?.morphTargetInfluences?{w:coat.morphTargetInfluences,t:0}:null;
-        inst.traverse(m=>{if(m.isSkinnedMesh)m.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),2.6);});
+        // no frustum culling on Student B's skinned body/coat: the fixed (0,1,0) r2.6 sphere (and a computed one) culled the body or
+        //  the split coat near the screen edge (2026-12-14: body vanished while walking past a pillar, only the wand left)
+        inst.traverse(m=>{if(m.isSkinnedMesh)m.frustumCulled=false;});
       }
     }
     if(o.ghost)setGhost(o,true);
