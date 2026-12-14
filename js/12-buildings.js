@@ -438,7 +438,7 @@ function projStep(pr,dt,ps){
         pr.dead=true;emit({k:'block',x:pr.x,y:pr.y,h:pr.h,id:p.id});break;
       }
       if((p.x-pr.x)**2+(p.y-pr.y)**2>(PR+(pr.hw||pr.r))**2)continue;
-      if(Math.abs(pr.h-cH(p))>vR(p)+pr.r/20)continue;
+      if(Math.abs(pr.h-cH(p))>vR(p)+(pr.hv??pr.r/20))continue;   // hv = own up/down hit reach in m (Nature draw arrows)
       if(p.inv>0)continue;
       if(p.pathIdx!==DARKP&&p.shieldOn&&shieldFaces(p,pr.x-pr.vx*0.05,pr.y-pr.vy*0.05,pr.h)){
         if(G.time-p.shieldT<0.28){

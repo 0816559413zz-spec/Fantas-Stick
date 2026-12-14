@@ -262,7 +262,7 @@ W_WL:554 W_DR:560 W_VX:566 W_VO:572 W_FW:578 W_UL:588
 ## js/10-net.js (211) — 
 PREFIX:4 NET:5 RC:9 TURN_SERVERS:12 ICE:13 PEER_OPT:14 TURN_URL:16 ICE_READY:18 JN:22 LAG:24 lagDo:25 hostSend:26 LOBBY:27 genCode:28 sendAll:29 NETD_KEYS:33 NETD:33 netDeltaReset:34 netDelta:35 NET_MAX:49 _netTE:49 netSendSnap:50 NET_QMAX:70 NETU:72 netUndelta:73 setStatus:79 hostGame:81 hostPeer:90 netConnect:110 joinWatch:121 joinFail:136 netLost:142 joinGame:157 joinPeer:168 clientOnData:183 leave:199 leaveRoom:201
 
-## js/11-host.js (597) — ฝั่งโฮสต์: สถานะเกมทั้งหมดคำนวณที่นี่ (server-authoritative)
+## js/11-host.js (597) — 
 G:4 EVL:4 EVN:4 hostLast:4 tickN:4 emit:5 feed:6 banner:7 plist:8 cleanName:9 SKBUF:11 freshStats:12 newPlayer:19 djOk:23 emptyInput:24 frameOk:26 addPlayer:27 initHostLobby:36 lobbyMsg:43 lobbyTeam:45 broadcastLobby:46 INPN:48 hostOnData:49 hostDrop:84 hostRemove:93 validate:109 hostMapNext:125 hostStart:137 PSTAMP:164 matchReset:166 hostToLobby:167 MIDJOIN:174 modeCap:175 midJoin:176 CHATT:195 chatRelay:196 emoHost:204 resetBody:206 fmap:213 spawnPts:214 teamPts:216 spSpread:218 placeAll:219 respawn:231
 §250 ลูปหลักฝั่งโฮสต์
 hostTick:251 angDiff:268 cH:270 vR:271 updatePlayer:273 hitProp:528 damagePropsIn:535 nearUseProp:536 useProp:537
@@ -319,8 +319,7 @@ NAV_MAPS:14 NAV_EYE:14 NAV:15 navOn:17 navSig:18 navEnsure:27 navBuild:33 navCel
 ## js/15-botplay.js (338) — 
 BOT_RANGE:7 botMem:10 botWallBehind:12 _bspd:22 botSave:24 botFireCanNova:25 botFireCanSnap:29 botWant:42 botLightSupport:108 botClassPlanFor:132 botClassAim:133 botClassGround:138 botClassTarget:139 botClassLane:145 botClassPlan:148 botWindPlan:164 botNaturePlan:239 botCombo:309
 
-## js/15-modes.js (441) — โหมดพิเศษ: ควิดดิช / แข่งไม้กวาด / แบทเทิลรอยัล / หาลอร์ดโวลเดอมอร์ / ห้องฝึก
-§4 ส่งข้อความลับถึงผู้เล่นคนเดียว (เช่น บทบาทในโหมดหาลอร์ดโวลเดอมอร์)
+## js/15-modes.js (441) — 
 sendPriv:5 TASKF:9 taskPts:10 raceRings:11 modeInit:17 spawnDummy:66 trainTick:71 TR_KEYS:90 trTeams:92 trCmd:106 hostEndTraining:139
 §141 ควิดดิช
 quidThrow:142 quidDrop:148 quidArea:154 quidTick:155 snitchTick:191
@@ -739,7 +738,7 @@ ESURF_MUDB:1364 _eMudCG:1368 _eMudCM:1368 eMudCrest:1369 earthMudCone:1377 _sm:1
 §1478 Stone Mark v2 VFX (user 2026-12-07): spike line along the ground + bi…
 ESPK:1482 eSpikeGeo:1483 eSpikeMat:1486 eSpike:1487 eSpikeLineStart:1491 eSpikeLineEnd:1492 eSpikeBig:1493 _eWarmed:1500 eSpikeLines:1501 eIsleHud:1512
 
-## js/47-earth2-view.js (228) — Earth kit v2 views (user 2026-12-08) for js/09-earth2:
+## js/47-earth2-view.js (228) — 
 _ob:9 E2:10 E2S:11
 §12 animations
 §31 events
@@ -749,10 +748,7 @@ earth2View:66
 §67 Rock Ride
 RRV:68 rrBoard:69 rrPose:71 drawRrHud:115 k:116 on:116
 §118 Rock Spikes (standing spikes before the launch)
-RSPK:121 RSPK_TIP:123 rspGeo:124 rspMat:132 rspMesh:135 rspShard:138 rspClear:139 rspView:140 rspProjMesh:170
-§174 Earth kit v3 views (user 2026-12-10): Stone Barrage buff • Boulder Sh…
-§176 boulder = 3 ring rocks fused into one lumpy rock (same look as the ri…
-EBV:177 ebMats:178 ebBoulder:179 ebFuse:180 ebProjMesh:182 ebProjTick:183 _ebv:200 ebHandView:201 ebBuffView:211 ebEfx:213
+RSPK:121 RSPK_TIP:123 rspGeo:124 rspMat:132 rspMesh:135 rspShard:138 rspClear:139 rspView:140 rspProjMesh:170 EBV:177 ebMats:178 ebBoulder:179 ebFuse:180 ebProjMesh:182 ebProjTick:183 _ebv:200 ebHandView:201 ebBuffView:211 ebEfx:213
 
 ## js/48-ragdoll.js (429) — 
 RAG:10 RAGJ:23 RAGB:29 RAGS:33 RAGMIN:37 RAGHINGE:39 _rv1:40 _rv2:40 _rv3:40 _rqa:40 _rqb:40 _rm:40 _ragFw:41 ragBones:42 ragBasis:49 ragTargets:57 ragStart:63 ragBack:96 ragFloor:97 ragStep:98 ragPose:170 ragWrite:185 ragRestore:197 ragEnd:201 ragTick:203 ragHideDead:250 clearDeathFades:259 deathClipMat:269 deathSlashSplit:276 DD_ALPHA:330 deathDissolve:331 deathVisualSync:405
@@ -816,7 +812,7 @@ POT3:81 potBottle:82 potMesh:91 syncPots:108 potFx:125
 §130 ภาพ: ป้ายตอนฆ่า / จอตอนตาย / อันดับ / มงกุฎค่าหัว
 FFAV:131 MULTI:132 MULTI_TH:132 STREAK:133 pName:134 ffaKf:135 kfSound:150 KINDN:151 drawFFA:152
 
-## js/55-podium.js (82) — โพเดียมธีมฮอกวอตส์ (ผู้ใช้ 2026-10-22 "podium but make it magician theme hogwart theme")
+## js/55-podium.js (82) — 
 POD:6 POD_X:7 POD_H:7 POD_C:7 podStart:8 podStop:29 podPose:37 renderPodium:49
 
 ## js/56-progress.js (95) — 
@@ -825,13 +821,13 @@ LV_MAX:8 DEV_MAXLV:11 lvNeed:12 UNLOCKS:13 PROF_ITEMS:23 lvRewards:31 lvNextRewa
 ## js/57-tutorial.js (44) — 
 TUTTIPS:7 tutOpen:12 tutTry:31
 
-## js/58-deathcam.js (60) — กล้องตอนตาย (ผู้ใช้ 2026-10-22): "when ded make cam focus on person who kill u at ur ded …
+## js/58-deathcam.js (60) — 
 DCAM_T1:10 DCAM_T2:10 DCAM_FADE:10 DCAM:11 dcamDie:12 _dcP:19 _dcL:19 dcamCam:20 drawDeathCam:47
 
-## js/59-podroom.js (151) — ห้องโถงใหญ่ฮอกวอตส์สำหรับโพเดียม (ผู้ใช้ 2026-10-22 "design me a new lobby for background…
+## js/59-podroom.js (151) — 
 PODS:9 PODR:11 podRoomBuild:12 podRoomTick:142
 
-## js/60-menu3d.js (397) — เมนูแรก = ลานดวลเวทใต้ดาว ที่ "เดินได้" (ผู้ใช้ 2026-10-22, รอบ 2: "redesign the menu by …
+## js/60-menu3d.js (397) — 
 MENUS:14 MN:17 MN_FOV:19 MN_R:19 _mv:20 _mcp:20 _mcl:20 mnCrest:21 mnTone:25 mnHit:30 mnBuild:32 MNPOP:223 mnToast:243
 §244 สั่งพ่อมด
 mnGo:245 mnWalkTo:248 mnUse:249 mnClose:254
@@ -986,14 +982,14 @@ _natFx:3 natFxClear:4 natFxMake:5 T:6 S:6 O:6 seed:7 ease:8 outQ:8 inQ:8 phase:8
 §91 อนุภาค
 Pool:92 leafGeo:100 LEAF:101 SPK:102 DIRT:103 PUFF:104 CHIP:105 POOLS:106 leafCols:107 leaves:108 sparks:109 dirt:110 puff:111 chips:112 TrailRibbon:114 WHIP_N:125 WHIP_L:125 WHIP_LAG:125 Whip:126 CLIPS:189 tick:190 clip:191 drop:192 natFx:195
 
-## js/68-nature-kit-view.js (725) — 
+## js/68-nature-kit-view.js (775) — 
 NKV:13 NK_TREE_GLB:14 NK_TREE_H:14 _nkV1:15 _nkV2:15 _nkV3:15 _nkQ:15 _nkE:15 nkW:16 nkSm:17 nkOut:17 nkBack:17
 §19 textures + leaf pool
 nkTex:20 NK_LEAF_CAP:33 _nkLE:33 _nkLQ:33 _nkLS:33 _nkLM:33 nkLeafIM:34 nkLeaf:37 nkLeafTick:41 nkFx:52 nkFxTick:53 nkAddMat:55 nkGlow:56 nkDispose:57 nkPlayerObj:58
 §59 per-frame global tick (from js/20 next to stormOrbGlobalTick)
-nkGlobalTick:60 _nkPq:70 _nkPq2:70 _nkPe:70 _nkPy:70 NKP:71 NK_TUNE:72 _nkV7:73 _nkQ5:73 _nkV4:73 _nkV5:73 _nkV6:73 _nkQ2:73 _nkQ3:73 _nkQ4:73 nkVines:75 _nkWT:85 _nkST:85 nkWindTex:86 nkStarTex:91 nkArrowWind:95 nkBowPose:108 _nkSY:234 _nkSA:234 _nkSB:234 _nkSC:234 _nkSG:234 _nkSO:234 nkStringLook:235 NK_CP:244 nkCastPose:248 nkCastStart:253 nkArrowTip:254 nkArrowFit:256 nkFullFlash:257 nkThornForm:261 nkArrowModel:277 nkArrowMesh:284 nkArrowTick:289 nkImpact:292 nkLand:303 NK_MARK_W:310 NK_MARK_H:310 nkMarkPaths:311 nkMarkTex:321 nkMarkSprites:325 nkTargetPos:331 nkMarkSet:332 nkMarksTick:339 nkMarkBurst:348 nkNear:373 NKLV:378 NKTM:379 _nkTc:379 nkTintOf:380 nkTint:385 nkLvTex:390 nkRibbonMake:396 nkTrailFor:402 nkTrailFill:403 nkTrailsTick:411 nkVeilView:423 nkVeilFx:432 nkVeilPass:438
-§441 run pose: springs give anticipation (crouch, arm cocked forward), whi…
-nkSpring:442 NKRUN:443 _nkRq:444 _nkRe:444 nkRunPose:445 _nkTreeMat:476 nkPlaneCut:481 nkCutSet:486 NK_WC_TR:490 NK_WC_CR:490 nkWcPatch:491 nkSmoothN:501 nkTreeMat:505 _nkTreeGeo:508 nkTreeGeo:509 _nkInk:519 nkTreeInk:520 nkTreeLoad:523 nkTreeMake:524 NK_TREE_R:538 nkTreeReveal:539 nkTreeDispose:545 nkTreeAnchor:548 nkTreeStart:550 nkTreeWind:557 nkTreeGo:558 nkTreeBoomView:566 _nkCrack:599 nkCrackTex:600 NKG:607 _nkBark:608 nkRingWave:609 nkTreeCancel:611 nkTreesView:614 nkTreePose:652 nkVDFx:660 nkTRFx:663 nkShotFx:669 NK_EV:685 nkEfx:686 NKHUD:711 drawNkCharge:712
+nkGlobalTick:60 _nkPq:70 _nkPq2:70 _nkPe:70 _nkPy:70 NKP:71 NK_TUNE:72 _nkV7:73 _nkQ5:73 _nkV4:73 _nkV5:73 _nkV6:73 _nkQ2:73 _nkQ3:73 _nkQ4:73 nkVines:75 _nkWT:85 _nkST:85 nkWindTex:86 nkStarTex:91 nkArrowWind:95 nkBowPose:108 _nkSY:234 _nkSA:234 _nkSB:234 _nkSC:234 _nkSG:234 _nkSO:234 nkStringLook:235 NK_CP:244 nkCastPose:248 nkCastStart:253 nkArrowTip:254 nkArrowFit:256 nkFullFlash:257 nkThornForm:261 nkArrowModel:277 NKSH:285 nkShRp:286 nkShPt:287 nkShMats:288 nkSheathMake:318 _nkShV:326 nkSheathTick:327 nkArrowMesh:333 nkArrowTick:339 nkImpact:342 nkLand:353 NK_MARK_W:360 NK_MARK_H:360 nkMarkPaths:361 nkMarkTex:371 nkMarkSprites:375 nkTargetPos:381 nkMarkSet:382 nkMarksTick:389 nkMarkBurst:398 nkNear:423 NKLV:428 NKTM:429 _nkTc:429 nkTintOf:430 nkTint:435 nkLvTex:440 nkRibbonMake:446 nkTrailFor:452 nkTrailFill:453 nkTrailsTick:461 nkVeilView:473 nkVeilFx:482 nkVeilPass:488
+§491 run pose: springs give anticipation (crouch, arm cocked forward), whi…
+nkSpring:492 NKRUN:493 _nkRq:494 _nkRe:494 nkRunPose:495 _nkTreeMat:526 nkPlaneCut:531 nkCutSet:536 NK_WC_TR:540 NK_WC_CR:540 nkWcPatch:541 nkSmoothN:551 nkTreeMat:555 _nkTreeGeo:558 nkTreeGeo:559 _nkInk:569 nkTreeInk:570 nkTreeLoad:573 nkTreeMake:574 NK_TREE_R:588 nkTreeReveal:589 nkTreeDispose:595 nkTreeAnchor:598 nkTreeStart:600 nkTreeWind:607 nkTreeGo:608 nkTreeBoomView:616 _nkCrack:649 nkCrackTex:650 NKG:657 _nkBark:658 nkRingWave:659 nkTreeCancel:661 nkTreesView:664 nkTreePose:702 nkVDFx:710 nkTRFx:713 nkShotFx:719 NK_EV:735 nkEfx:736 NKHUD:761 drawNkCharge:762
 
 ## js/68-nature-view.js (1104) — 
 NAT_VIEW:2 NAT_MARKS:2 NAT_MOTION:2 natV:3 natWorld:4 natPhase:5 natSmooth:6 natEase:7 natOut:8 natStd:9 natAdd:10 natMesh:11 natRing:12 natLeaf:16 natPlantM:19 natGlow:26 natArt:29 natureProjectileModel:31 natSet:37 natAnimate:38 natTube:39 natTrail:50 natSeed:68 natLotus:77 natBall:93 natPlantView:103 natStartStudy:113 natWearWall:131 natTreeGlow:154 natModelTick:174 natMarker:257 natMarks:268 natThorn:288 NAT_SHIELD_K:293 natShieldMake:294 natHandLight:367 natBarkWrap:369 natWrapProfile:371 natWrapShapes:372 NAT_WRAP:374 natSleeveRestore:387 natSleeveFit:393 natBarkStrips:425 natHandGearMake:490 natPlantHand:525 natHandGearTick:529 natureCharacter:555 natOutlineMat:585 natOutline:589 natLinks:601 syncNature:616 natureClear:635 natDome:644 natMuzzle:666 natSlam:676 natHook:693 natCoil:750 _nfQ:771 _nfT:771 _nfX:771 natWandTip:773 HOOK_HIT:776 natPullQ:776 natPullE:776 _nwQ:777 natForearmR:779 natEmpPose:783 natBigSlam:791 natRootWarn:798 natRootUp:802 natThornLine:823 natRest:839 natHookFoePose:844 natHookPose:860 natHookArm:876 natShock:878 natSprout:879 natHealRims:880 natWhipHit:882 natBallRange:883 natSummon:885 NAT_TREE_GREEN:893 NAT_TREE_RED:893 _natGlowRed:894 natFoe:895 natTreeTint:896 natTreeAura:897 natAuraDrop:907 NAT_HOLO:909 natHoloMake:910 natHolo:921 natHoloClear:924 natDirOf:925 natMoment:926 natureEvent:955 NTHUD:1023 drawNatureHud:1024 NPH:1043 NPH_IC:1044 natPortraitObj:1050 natPortrait:1051 natPlantHud:1063
@@ -1185,7 +1181,7 @@ MI:71 MI_TIPS:72 miEls:73 miName:74 miCover:76 miShow:78 miTick:91
 UIM_STRIP:103 uimStrip:104
 §110 button feel (user 2026-12-12: "menu buttons more responsive, better h…
 
-## js/81-capture.js (144) — Capture mode ("ยึดจุด"), overnight 2026-12-12. One point per map (CAPPTS in js/02-data), …
+## js/81-capture.js (144) — 
 CAPR:9 capPt:10 capIn:11 capInit:12 capTick:13 capRoundEnd:38 capNextRound:43
 §51 bots: play the point (botThink0, js/15-botnav)
 capBotThink:52 capWait:72 botPotSpot:77 botWalk:80
@@ -1194,4 +1190,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(143 files, 46040 lines)
+(143 files, 46090 lines)
