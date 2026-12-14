@@ -153,3 +153,64 @@ function ledgeGearAll(dt){
     if(o.darkSwordRoot&&o.darkWeapon)lgPlace(o,o.darkSwordRoot,o.darkWeapon,LGEAR.dark,w);}
 }
 if(window.WD)Object.assign(window.WD,{LOCO,LDGP,CAMFX,LGEAR});
+
+// ---------- Gait (user 2026-12-14 "walk very bad, redo, don't follow the old pose") ----------
+// One procedural walk → run for player models (rig): replaces the GLB walk/run clips (idle clip plays under it, js/35 animTick)
+// and the class stances while moving. Steps follow the ground speed (no skating): cadence rises with speed, long strides +
+// a flight phase at full run. Wand hand trails behind (wand pointing back-down), free hand swings against its leg.
+// Phase = o.walk (2π per stride, right foot strikes at 0, left at π: footstep sounds js/37 keep working).
+// Leg keys [u, thigh pitch (- = forward), knee bend, foot pitch (+ = toes down)], u 0 = this foot strikes the ground.
+const GAIT={on:true,top:9.75,hz:[.95,2.05],
+  run:[[0,-.6,.2,-.15],[.12,-.1,.48,0],[.27,.66,.3,.5],[.4,.5,1.5,.35],[.58,-.5,1.95,.05],[.76,-.98,1.1,-.12],[.9,-.76,.36,-.2],[1,-.6,.2,-.15]],
+  walk:[[0,-.36,.06,-.18],[.3,0,.14,0],[.56,.3,.2,.32],[.68,.22,.64,.28],[.84,-.22,.5,0],[.94,-.36,.12,-.16],[1,-.36,.06,-.18]],
+  lean:[.05,.2],bob:[.016,.05],sink:.035,spread:.05,armF:[.32,.85],armBase:[.06,-.05],elF:[.32,1.45],
+  wandX:[.3,1.05],wandSw:.08,wandZ:-.22,wandEl:[.1,.05],wandHand:[.45,.95],spine:[.04,.1],chest:[.03,.08],twist:[.06,.14],head:.06,blendK:10};
+function _gKey(K,u,c){u=((u%1)+1)%1;let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const A=K[i],B=K[i+1],f=(u-A[0])/Math.max(1e-4,B[0]-A[0]);
+  const s=f*f*(3-2*f);return A[c]+(B[c]-A[c])*s;}
+function gaitRate(v){const r=clamp(v.sp/GAIT.top,0,1);return 6.2832*lerp(GAIT.hz[0],GAIT.hz[1],Math.pow(r,.8));}
+// foot pitch on the model (additive like dpKnees: the clip rewrites the bone each frame, guard undoes our last add if it did not)
+const _gfQ=new THREE.Quaternion(),_gfX=new THREE.Vector3(1,0,0);
+function gaitFeet(o,fr,fl){const m=o.fileModel;if(!m)return;let K=o.gfB;if(!K||K.m!==m){K=o.gfB=['foot_R','foot_L'].map(n=>{const b=m.getObjectByName(n);return b?{b,base:new THREE.Quaternion(),ap:new THREE.Quaternion(),on:false}:null;});K.m=m;}
+  for(let i=0;i<2;i++){const k=K[i];if(!k)continue;const q=k.b.quaternion,a=i?fl:fr;if(k.on&&q.equals(k.ap))q.copy(k.base);
+    if(Math.abs(a)<.003){k.on=false;continue;}k.base.copy(q);q.multiply(_gfQ.setFromAxisAngle(_gfX,a));k.ap.copy(q);k.on=true;}}
+// called from syncPlayers (js/35) right after readyStance: legs/body always, arms only with the ready weight (casts own the arms)
+function gaitPose(o,p,v,dt,ready){
+  const air=(p.z||0)>groundH(p.x,p.y,p.z)+.35,busy=!!(o.d2s||o.djs||p.ds||p.lgd||o.glP||o.ldp||o.dp||o.rag||o.nkLv&&o.nkLv.w>.02||p.ea&&(p.ea[1]||p.ea[4])||p.gl&&p.gl[0]>0||p.flg||o.caN==='pf_spin');
+  const on=GAIT.on&&o.rig&&o.fileModel&&p.al&&!p.fl&&!p.dn&&!p.st&&!air&&!busy&&!o.jumpLegs?.phase;   // landing (phase 0) blends into the run instead of freezing the legs
+  const want=on?clamp((v.sp-.5)/2.2,0,1):0;o.gW=(o.gW||0)+(want-(o.gW||0))*Math.min(1,dt*GAIT.blendK);
+  gaitFeet(o,0,0);
+  if(o.gW<.004||!on&&o.gW<.5){if(!on)o.gW=Math.max(0,o.gW-dt*6);o.gaitK=null;if(o.gW<.004)o.gW=0;return;}
+  const w=o.gW,r=clamp(v.sp/GAIT.top,0,1),u=o.walk/6.2832,L=(k,c)=>lerp(_gKey(GAIT.walk,k,c),_gKey(GAIT.run,k,c),r),M=a=>lerp(a[0],a[1],r);
+  const lean=M(GAIT.lean)*clamp(.35+v.lvz/GAIT.top,0,1)+.5*(o.lc?.lean||0)*0;   // lean only into forward running
+  const tR=L(u,1),tL=L(u+.5,1),kR=L(u,2),kL=L(u+.5,2);
+  const B=o.b;B.rotation.x=lerp(B.rotation.x,lean,w);B.rotation.y=lerp(B.rotation.y,0,w);
+  const sw=Math.sin(u*6.2832);B.rotation.z=lerp(B.rotation.z,.025*sw*(1-r),w);B.position.x=lerp(B.position.x,0,w);
+  // body is lowest at mid stance of each foot, highest in the flight between
+  const bob=-M(GAIT.bob)*Math.cos(12.566*(u-.12));B.position.y=lerp(B.position.y,-GAIT.sink*r+bob,w);
+  o.legs[0].rotation.x=lerp(o.legs[0].rotation.x,tR-lean,w);o.legs[1].rotation.x=lerp(o.legs[1].rotation.x,tL-lean,w);
+  o.legs[0].rotation.z=lerp(o.legs[0].rotation.z,-GAIT.spread*(1-r*.6),w);o.legs[1].rotation.z=lerp(o.legs[1].rotation.z,GAIT.spread*(1-r*.6),w);
+  o.gaitK=[kR,kL];o.gaitF=[L(u,3),L(u+.5,3)];
+  o.stSpine=[lerp(o.stSpine?.[0]||0,M(GAIT.spine),w),lerp(o.stSpine?.[1]||0,M(GAIT.chest),w)];
+  o.stRoll=lerp(o.stRoll||0,0,w);o.stHead=lerp(o.stHead||0,GAIT.head*r,w);o.stHroll=lerp(o.stHroll||0,0,w);
+  o.stK=null;
+  const aw=w*ready;if(aw<.004)return;
+  // free hand swings against its own leg (forward when that leg is back), bends more as it runs
+  const armSw=-Math.sin((u+.5)*6.2832-.35);   // left leg forward at u+.5 ≈ .75 → left arm back
+  const A=o.armL.rotation;A.x=lerp(A.x,M(GAIT.armBase)-M(GAIT.armF)*armSw,aw);A.y=lerp(A.y,0,aw);A.z=lerp(A.z,.1+.06*r,aw);
+  o.readyElbowL=lerp(o.readyElbowL||0,M(GAIT.elF)+.18*r*Math.max(0,-armSw),aw);
+  // wand hand trails behind: arm back and a little out, wand points back-down, small counter swing
+  const W=o.armR.rotation;W.x=lerp(W.x,M(GAIT.wandX)+GAIT.wandSw*armSw,aw);W.y=lerp(W.y,0,aw);W.z=lerp(W.z,GAIT.wandZ,aw);
+  o.readyElbowR=lerp(o.readyElbowR||0,M(GAIT.wandEl),aw);
+  o.gaitHand=M(GAIT.wandHand)*aw;   // wrist cocks back so the wand points behind (applied after rigSync, gaitHandLate)
+}
+// wand wrist (user 2026-12-14: wand points back and higher while running) — additive on hand_R, same guard as gaitFeet
+function gaitHandLate(o){const m=o.fileModel;if(!m)return;let k=o.ghB;if(!k||k.m!==m){const b=m.getObjectByName('hand_R');k=o.ghB=b?{m,b,base:new THREE.Quaternion(),ap:new THREE.Quaternion(),on:false}:{m};}
+  if(!k.b)return;const q=k.b.quaternion,a=o.gW&&!o.caN&&!(o.castT>0)?(o.gaitHand||0):0;if(k.on&&q.equals(k.ap))q.copy(k.base);
+  if(Math.abs(a)<.003){k.on=false;if(o.tip&&o.ghTip){o.tip.position.copy(o.ghTip);o.ghTip=null;}return;}k.base.copy(q);q.multiply(_gfQ.setFromAxisAngle(_gfX,a));k.ap.copy(q);k.on=true;
+  // the glowing tip lives on the code arm (no wrist): put it on the real wand tip while the wrist is cocked
+  const w=o.tip&&!o.wandL&&k.b.children.find(c=>/^wand_/.test(c.name)&&c.visible),g=w&&(w.geometry||(w.getObjectByProperty('isMesh',true)||{}).geometry);if(!g)return;
+  if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox;k.b.updateWorldMatrix(true,true);
+  if(!o.ghTip)o.ghTip=o.tip.position.clone();const tp=_ghV.set((bb.min.x+bb.max.x)/2,bb.min.y,(bb.min.z+bb.max.z)/2).applyMatrix4(w.matrixWorld);
+  o.tip.parent.updateWorldMatrix(true,false);o.tip.position.copy(o.tip.parent.worldToLocal(tp));}
+const _ghV=new THREE.Vector3();
+if(window.WD)Object.assign(window.WD,{GAIT});

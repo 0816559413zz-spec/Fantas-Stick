@@ -13,7 +13,7 @@ const press=k=>{I.c[k]=(I.c[k]|0)+1;};
 const W2=(x,y)=>[(x-WD.MW/2)/20,(y-WD.MH/2)/20];   // sim px → world x,z
 // camera: fixed world direction (set at clip start) that follows the character
 let cam=null,OFF=null;
-const simP=()=>{const o=HL.o();if(!OFF&&o){OFF=[o.g.position.x-p.x/20,o.g.position.z-p.y/20];}return {x:p.x/20+OFF[0],y:o.zs??o.g.position.y,z:p.y/20+OFF[1]};};   // follow the sim, not the spinning model
+const simP=()=>{const o=HL.o();if(!OFF&&o){OFF=[o.g.position.x-p.x/20,o.g.position.z-p.y/20];}return {x:p.x/20+OFF[0],y:q.has('fixy')?(cam&&cam.y0!==undefined?cam.y0:(cam&&(cam.y0=o.zs))):o.zs??o.g.position.y,z:p.y/20+OFF[1]};};   // &fixy: camera height stays (jumps read as jumps)   // follow the sim, not the spinning model
 const follow=(side,back,up,look=1.0)=>{const yaw=WD.yaw0;const fx=Math.cos(yaw),fz=Math.sin(yaw),rx=-fz,rz=fx;   // sim yaw → world dir (x,z)
   cam={side,back,up,look,fx,fz,rx,rz};
   WD.camHook=c=>{const o=HL.o();if(!o)return;const P=simP();c.position.set(P.x+cam.rx*cam.side-cam.fx*cam.back,P.y+cam.up,P.z+cam.rz*cam.side-cam.fz*cam.back);c.lookAt(P.x,P.y+cam.look,P.z);};};

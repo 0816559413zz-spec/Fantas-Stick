@@ -260,13 +260,14 @@ function characterStance(o,P,feet,w){
 }
 // Lower-body layer after casting poses. The arms, wand and torso stay with the skill.
 const JUMP_LEGS={
-  // Thigh pitch R/L, spread R/L, knee bend R/L, cloak lift, arm pitch, elbow bend, shoulder lift, arm spread.
-  push: [-.27,.29,-.13,.11,.28,.16,.40,-1.04,1.62,.075,.38],
-  tuck: [-.92,.36,-.43,.39,.64,.42,.98,-.07,1.53,.16,1.48],
-  crest:[-.68,.22,-.39,.35,.48,.40,.79,-.07,1.53,.15,1.43],
-  fall: [-.46,.16,-.34,.30,.36,.34,.54],
-  reach:[-.20,.05,-.18,.16,.15,.21,.31,-.04,.75,.025,.41],
-  land: [-.43,-.28,-.12,.11,.54,.57,.15,-.07,.61,0,.20]
+  // Thigh pitch R/L, spread R/L, knee bend R/L, cloak lift, free arm pitch, elbow bend, shoulder lift, free arm spread, wand arm pitch, wand arm spread, body lean.
+  // redesign (user 2026-12-14 "jump bad"): lead knee drives up, back leg folds under, free hand swings up for balance, wand hand trails back like the run
+  push: [-.45,.32,-.05,.05,.35,.55,.075,-.9,.5,.02,.25,.35,-.22,.12],
+  tuck: [-1.15,.25,-.06,.08,1.55,1.25,.16,-1.35,.7,.03,.4,.55,-.3,.18],
+  crest:[-.85,0,-.06,.08,1.05,1.45,.15,-1.0,.6,.03,.55,.5,-.3,.1],
+  fall: [-.5,.08,-.06,.08,.55,.85,.3,-.7,.5,.02,.7,.45,-.35,.02],
+  reach:[-.38,-.12,-.07,.07,.28,.4,.16,-.55,.45,.01,.6,.35,-.3,-.02],
+  land: [-.4,-.25,-.1,.1,.6,.62,.15,-.35,.55,0,.35,.3,-.25,.15]
 };
 function jumpLegPose(o,p,dt,locked,phase,hover){
   if(locked||o.nkLv&&o.nkLv.w>.02||p.dn||p.fl||p.st||p.gh||p.ds||p.df||p.hv||p.co||o.dp||o.glB||o.djs||o.wsl||o.rag){o.jumpLegs=null;return 0;}
@@ -335,11 +336,10 @@ function clearJumpArms(o){
 }
 function jumpArmPose(o,weight){
   if(!weight||!o.rig)return;
-  for(const [arm,side] of [[o.armR,-1],[o.armL,1]]){
-    const r=arm.rotation;
-    r.x=lerp(r.x,o.jumpLegs.p[7],weight);
-    r.z=lerp(r.z,side*o.jumpLegs.p[10],weight);
-  }
+  const P=o.jumpLegs.p,L=o.armL.rotation,W=o.armR.rotation;
+  L.x=lerp(L.x,P[7],weight);L.z=lerp(L.z,P[10],weight);   // free hand balances
+  W.x=lerp(W.x,P[11],weight);W.z=lerp(W.z,P[12],weight);  // wand hand trails back
+  o.b.rotation.x=lerp(o.b.rotation.x,P[13],weight);
 }
 // Free-arm elbow bend. Restore the base bone pose before layering it again.
 const _caEQ=new THREE.Quaternion(),_caEX=new THREE.Vector3(1,0,0);
@@ -1022,7 +1022,7 @@ function syncPlayers(P,mode,now,dt){
     o.b.position.set(0,0,0);o.b.rotation.set(0,0,0);   // one-frame pose offsets must not build up (body drifted back / stayed tilted)
     if(o.darkGear?.visible||nature||o.natureWhipView?.vine.visible)o.armR.rotation.y=0;   // BA wand twist is applied fresh each frame
     const hoverPose=(posePath===LIGHTP||!!p.lt?.[0]&&!!p.lt[4])&&!p.fl&&!p.dn;   // Light always floats: no walk cycle on the legs (user 2026-11-25)
-    if(o.anim)animTick(o,{rev:!!(o.lc&&o.lc.back),down:!!p.dn,fly:!!p.fl,sp:hoverPose||p.wn&&p.wn[5]>=1||(p.fr&&p.fr[3]&1)||(p.ea&&p.ea[4])||p.gl&&p.gl[0]>0||p.flg||(p.z||0)>groundH(p.x,p.y,p.z)+0.35?0:v.sp,castT:o.castT,hitT:o.hitT},dt,isMe?1:!detail&&!o.castT&&!o.hitT&&!p.ds?3:animLod(g));
+    if(o.anim)animTick(o,{csp:v.sp,rev:!!(o.lc&&o.lc.back),down:!!p.dn,fly:!!p.fl,sp:o.rig&&GAIT.on||hoverPose||p.wn&&p.wn[5]>=1||(p.fr&&p.fr[3]&1)||(p.ea&&p.ea[4])||p.gl&&p.gl[0]>0||p.flg||(p.z||0)>groundH(p.x,p.y,p.z)+0.35?0:v.sp,castT:o.castT,hitT:o.hitT},dt,isMe?1:!detail&&!o.castT&&!o.hitT&&!p.ds?3:animLod(g));
     if(!o.fileModel)updateCloth(o.cloak,v.lvx,v.lvz,v.sp*(p.fl?1.4:1),now,dt);   // มีโมเดลไฟล์ = ผ้าคลุมโค้ดซ่อนอยู่ (ผ้าจริงคือ js/49)
     o.bsp=v.sp;broomView(o,p,dt,now);cardViewWard(p,o,now);o.cocoon.visible=!!p.rt;   // ไม้กวาด: เอียงเลี้ยว + อนิเมชันเรียก/เก็บ (js/69)
     if(p.rt)o.cocoon.rotation.y=now/400;
@@ -1041,7 +1041,7 @@ function syncPlayers(P,mode,now,dt){
       o.broom.rotation.x=-0.1+Math.sin(now/300)*0.04;o.broom.rotation.z=clamp(-v.lvx*0.02,-0.4,0.4);
       if(detail&&Math.random()<0.8){const ha=o.fhS!==undefined?o.fhS:p.a,bx=p.x-Math.cos(ha)*30,by=p.y-Math.sin(ha)*30;PARTS.push({x:bx+rnd(-4,4),y:by+rnd(-4,4),h:(p.z||0)+0.8+rnd(-0.1,0.1),vx:rnd(-20,20),vy:rnd(-20,20),vh:rnd(-0.3,0.3),life:0.6,max:0.6,col:Math.random()<0.5?'#ffe9a8':'#ffffff',size:1.6,g:0.5});}
     }else{
-      const wfly=hoverPose||p.wn&&p.wn[5]>=1||!!(p.ea&&p.ea[4])||!!(p.gl&&p.gl[0]>0)||!!p.flg||(p.z||0)>groundH(p.x,p.y,p.z)+0.35;if(!wfly)o.walk+=dt*Math.min(v.sp,10)*(nature?.64:.68);   // บิน Featherwing: ไม่ก้าวขา ไม่มีเสียงเท้า
+      const wfly=hoverPose||p.wn&&p.wn[5]>=1||!!(p.ea&&p.ea[4])||!!(p.gl&&p.gl[0]>0)||!!p.flg||(p.z||0)>groundH(p.x,p.y,p.z)+0.35;if(!wfly)o.walk+=o.rig&&GAIT.on?gaitRate(v)*(o.lc?.back?-1:1)*Math.min(1,v.sp/1.5)*dt:dt*Math.min(v.sp,10)*(nature?.64:.68);   // gait (js/72-loco): cadence from speed, backwards when backpedalling   // บิน Featherwing: ไม่ก้าวขา ไม่มีเสียงเท้า
       const sw=wfly?0:Math.sin(o.walk)*Math.min(1,v.sp/5);
       if(p.dn){o.b.rotation.x=-1.4;o.b.position.y=0.4;}
       else{o.b.rotation.x=p.ds?0.4:wfly?0:Math.min(0.12,v.sp*0.01);o.b.position.y=wfly?0:Math.abs(Math.cos(o.walk))*0.05*Math.min(1,v.sp/5);}
@@ -1128,6 +1128,7 @@ function syncPlayers(P,mode,now,dt){
     o.readyWeight=rightReady;
     o.stSpine=o.stK=null;o.stHead=o.stHroll=0;
     if(ready)readyStance(o,v,now,ready,nature,activeWhip,whipWeight);
+    gaitPose(o,p,v,dt,ready);   // walk / run (js/72-loco): legs + body, arms with the ready weight
     const jumpWeight=jumpLegPose(o,p,dt,domeKnee,airPhase,hover);
     const liftOff=airPhase===1?_cs(clamp((o.jumpLegs?.time||0)/.105,0,1)):1;
     const jumpArmWeight=p.sh||activeWhip?0:jumpWeight*ready*liftOff;
@@ -1140,13 +1141,14 @@ function syncPlayers(P,mode,now,dt){
       if(ready&&o.stSpine)stanceSpine(o,ready);else stanceSpineOff(o);
       lcSpineLate(o);   // loco spine counter-turn on top of the stance spine (js/72-loco)
       armYawAim(o,o.armR,p.a||0,o.castPoseWeight>0.01&&!o.caN?o.castPoseWeight*CAIM.w:0);   // shot pose: casting arm swings onto the aim line, after every class pose (user 2026-12-07: some poses still pointed out to the side)
-      rigSync(o,dt,false,Math.max(jumpWeight,ready,o.lkW||0),Math.max(jumpArmWeight,ready,o.ldp?1:0));windForearm(o);stormBowForearm(o);earthFistForearm(o);natForearmR(o);
+      rigSync(o,dt,false,Math.max(jumpWeight,ready,o.lkW||0,o.gW||0),Math.max(jumpArmWeight,ready,o.ldp?1:0));windForearm(o);gaitHandLate(o);stormBowForearm(o);earthFistForearm(o);natForearmR(o);
       if(o.glP)dpKnees(o,o.glP.kr,o.glP.kl);   // glide / lunge pose knees (js/72-glide-view)
       else if(o.ldp){}   // ledge pose set its own knees (js/72-loco)
       else if(domeKnee)dpKnees(o,0,domeKnee);
       else if(o.nkLv&&o.nkLvKn)dpKnees(o,o.nkLvKn[0],o.nkLvKn[1]);
-      else if(jumpWeight||o.caJ||ready){
-        const kneeR=(o.caJ?.[0]||0)+(o.stK?o.stK[0]:.18)*ready,kneeL=(o.caJ?.[1]||0)+(o.stK?o.stK[1]:.13)*ready;
+      else if(jumpWeight||o.caJ||ready||o.gW){
+        let kneeR=(o.caJ?.[0]||0)+(o.stK?o.stK[0]:.18)*ready,kneeL=(o.caJ?.[1]||0)+(o.stK?o.stK[1]:.13)*ready;
+        if(o.gW&&o.gaitK){kneeR=lerp(kneeR,o.gaitK[0],o.gW);kneeL=lerp(kneeL,o.gaitK[1],o.gW);gaitFeet(o,o.gaitF[0]*o.gW,o.gaitF[1]*o.gW);}
         dpKnees(o,lerp(kneeR,o.jumpLegs?.p[4]||0,jumpWeight),lerp(kneeL,o.jumpLegs?.p[5]||0,jumpWeight));
       }
       if(o.kdP&&o.kdP.k>.01)dpKnees(o,o.kdP.kr*o.kdP.k,o.kdP.kl*o.kdP.k);   // Kindle hover (js/33)

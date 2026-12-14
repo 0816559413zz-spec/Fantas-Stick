@@ -87,10 +87,11 @@ function animTick(o,st,dt,lod){
   else if(A.acc){dt+=A.acc;A.acc=0;}
   A.mixer.update(dt);
   if(o.splitCoat){
-    const c=o.splitCoat, speed=Math.min(1,st.sp/6);
-    c.t+=dt*(4+speed*8);
+    // tails trail back with speed and flap once per step (gait phase o.walk), not a stiff horizontal flag (user 2026-12-14)
+    const c=o.splitCoat, speed=Math.min(1,(st.csp??st.sp)/7);
+    c.t+=dt*(3+speed*4);
     for(let i=0;i<2;i++){
-      const target=.06+speed*(.72+.15*Math.sin(c.t+i*Math.PI))+.025*Math.sin(c.t*.7+i);
+      const target=.05+speed*(.4+.1*Math.sin((o.walk||0)*2+i*Math.PI))+.025*Math.sin(c.t*.7+i);
       c.w[i]+=(target-c.w[i])*(1-Math.exp(-dt*10));
     }
   }
