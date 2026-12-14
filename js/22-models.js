@@ -79,10 +79,10 @@ function animTick(o,st,dt,lod){
   if(mxL)mocapLayers(o,A,st,dt);else{shot('cast',st.castT>0);shot('attack',!!st.atk);shot('hit',st.hitT>0);}
   if(A.lockT<=0){
     const nat=A.acts.jump_loop&&typeof MOCAP!=='undefined'&&MOCAP.on?MOCAP:null;   // Student B mocap: steps match ground speed (MOCAP.nat, js/72-loco)
-    const mx=nat&&MOCAP.dir&&A.acts.mx_run_f,loco=mx&&!st.fly&&!st.air&&!st.roll&&st.sp>0.6&&!(A.landT>0);
+    const mx=nat&&MOCAP.dir&&A.acts.mx_run_f,rollOn=mx&&mocapRollOn(A,st),loco=mx&&!st.fly&&!st.air&&!rollOn&&st.sp>0.6&&!(A.landT>0);
     if(mx){mocapLocoTick(A,st,dt,loco);if(loco)animPlay(A,'mx_idle');}   // 4-direction walk/run blend under idle (js/72-loco)
     if(st.fly)animPlay(A,'fly');
-    else if(mx&&mocapRollClip(A,st)){}   // dash roll = Mixamo roll clip
+    else if(rollOn){}   // dash roll = Mixamo roll clip
     else if(nat&&mocapJumpClip(A,st,dt)){}
     else if(loco){}   // take-off / air / landing (js/72-loco)
     else if(nat&&st.sp>nat.runAt){const c=mocapRunClip(st);animPlay(A,c,{speed:clamp(st.sp/nat.nat[c],.6,nat.maxRate[c])});}   // forward sprint / side + back jog (js/72-loco)

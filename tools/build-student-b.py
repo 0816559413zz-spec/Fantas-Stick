@@ -152,6 +152,7 @@ for f,n in [('standing_idle','mx_idle'),('Standing_Walk_Forward','mx_walk_f'),('
 # Mixamo Pro Magic Pack + Quick Roll To Run (user 2026-12-14: casts, hits, turns, idles, roll); converted into assets/source/mixamo/glb2
 MX2=folder.parent/'source'/'mixamo'/'glb2'
 for f,n in [('Standing_1H_Magic_Attack_01','mx_atk1'),('Standing_1H_Magic_Attack_02','mx_atk2'),('Standing_1H_Magic_Attack_03','mx_atk3'),('standing_1H_cast_spell_01','mx_cast1'),
+  ('Standing_2H_Magic_Attack_01','mx_atk2h1'),('Standing_2H_Magic_Attack_02','mx_atk2h2'),('Standing_2H_Magic_Attack_03','mx_atk2h3'),('Standing_2H_Magic_Attack_04','mx_atk2h4'),('Standing_2H_Magic_Attack_05','mx_atk2h5'),('Standing_2H_Cast_Spell_01','mx_cast2h'),
   ('Standing_React_Small_From_Front','mx_hit_f'),('Standing_React_Large_From_Front','mx_hit_big'),('Standing_React_Small_From_Back','mx_hit_b'),('Standing_React_Small_From_Left','mx_hit_l'),('Standing_React_Small_From_Right','mx_hit_r'),
   ('standing_idle_02','mx_idle2'),('Standing_Idle_03','mx_idle3'),('Standing_Idle_04','mx_idle4'),('Standing_Turn_Left_90','mx_turn_l'),('Standing_Turn_Right_90','mx_turn_r'),('Quick_Roll_To_Run','mx_roll')]:
     if (MX2/(f+'.glb')).exists():
