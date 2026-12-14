@@ -98,15 +98,53 @@ for i in range(5):
             v=vertex((.006+.142*k-.019*(i+j),y-j*.083,.262-.011*(i+j)),red if i%2==0 else gold,(lambda f:{'chest':1-f,'scarf_1':f})(min(1,(i+j)/4)*.9))   # tail hangs from scarf_1 (flutters in js/72-loco)
     quad(v-3,v-1,v,v-2)
 # compact face and swept, layered hair
-oval(0,1.806,0,.183,.194,.176,skin,'head',20)
+# head shape (user 2026-12-14: the round head looks odd). HEADV=<key> picks a preview variant; '' = current round head
+import os
+HEADV=os.environ.get('HEADV','fringe')   # user 2026-12-15 picked E: egg head + bangs
+def headpt(dx,dy,dz,rx,ry,rz,sq=2,jaw=1,chinZ=0,back=0,top=1,**_):
+    n=(abs(dx)**sq+abs(dy)**sq+abs(dz)**sq)**(1/sq);dx,dy,dz=dx/n,dy/n,dz/n
+    x,y,z=dx*rx,dy*ry,dz*rz
+    if dy<0:kk=1-(1-jaw)*(-dy)**1.4;x*=kk;z*=kk;z+=chinZ*(-dy)
+    else:x*=1+(top-1)*dy
+    if dz<0:z+=back*dz*max(0,1-abs(dy+.1)*1.6)
+    return x,y,z
+def frontz(x,y,P):   # face surface depth at (x, y-from-centre): densest sample of the front half
+    best=None
+    for i in range(60):
+        for k in range(60):
+            th=pi*i/59;ph=-pi/2+pi*k/59;p=headpt(sin(th)*sin(ph),cos(th),sin(th)*cos(ph),**P)
+            d=(p[0]-x)**2+(p[1]-y)**2
+            if p[2]>0 and (best is None or d<best[0]):best=(d,p[2])
+    return best[1]
+def headmesh(cx,cy,cz,c,b,rx,ry,rz,sq=2,jaw=1,chinZ=0,back=0,top=1,NU=24,NV=18):
+    ids=[]
+    for i in range(NV+1):
+        th=pi*i/NV;row=[]
+        for k in range(NU):
+            ph=2*pi*k/NU;dx,dy,dz=sin(th)*sin(ph),cos(th),sin(th)*cos(ph)
+            x,y,z=headpt(dx,dy,dz,rx,ry,rz,sq,jaw,chinZ,back,top)
+            row.append(vertex((cx+x,cy+y,cz+z),c,b))
+        ids.append(row)
+    for i in range(NV):
+        for k in range(NU):quad(ids[i][k],ids[i+1][k],ids[i+1][(k+1)%NU],ids[i][(k+1)%NU])
+HEADS={'':None,'round':None,'egg':dict(rx=.178,ry=.206,rz=.18,jaw=.7,chinZ=.03,back=.03),'box':dict(rx=.178,ry=.19,rz=.174,sq=4,jaw=.88,chinZ=.01),
+  'chibi':dict(rx=.2,ry=.2,rz=.19,top=1.06,jaw=.6,chinZ=.035,back=.02),'fringe':dict(rx=.178,ry=.206,rz=.18,jaw=.7,chinZ=.03,back=.03)}
+BASEH=dict(rx=.183,ry=.194,rz=.176)
+HP=HEADS.get(HEADV)
+fz=(lambda x,y:frontz(x,y-1.806,HP)-frontz(x,y-1.806,BASEH)) if HP else (lambda x,y:0)   # face features ride on the new surface
+if HP:headmesh(0,1.806,0,skin,'head',**HP)
+else:oval(0,1.806,0,.183,.194,.176,skin,'head',20)
 for s in (-1,1):
     oval(.179*s,1.792,-.004,.026,.043,.031,skin,'head')
-    oval(.067*s,1.803,.163,.016,.022,.01,'241922','head')
-    oval(.068*s,1.846,.159,.035,.006,.01,hair,'head',8,.13*s)
-oval(0,1.742,.165,.023,.004,.005,'663d35','head')
+    oval(.067*s,1.803,.163+fz(.067,1.803),.016,.022,.01,'241922','head')
+    oval(.068*s,1.846,.159+fz(.068,1.846),.035,.006,.01,hair,'head',8,.13*s)
+oval(0,1.742,.165+fz(0,1.742),.023,.004,.005,'663d35','head')
 oval(0,1.881,-.039,.201,.172,.175,hair,'head',14)
 for x,y,z,r,t,c in [(-.073,1.961,.073,.139,.32,'2e262c'),(.061,1.963,.089,.143,.29,'352b32'),(-.1,1.923,.119,.096,.39,'30272c'),(.146,1.904,.05,.062,-.68,'271f26')]:
     oval(x,y,z,r,.071,.079,c,'head',10,t)
+if HEADV=='fringe':   # bangs + side locks break the round outline
+    for x,t,l in [(-.12,.5,.05),(-.06,.25,.058),(0,-.05,.062),(.06,-.3,.058),(.12,-.55,.05)]:oval(x,1.928,.15+fz(x,1.9)*.5,.045,l,.03,hair,'head',8,t)
+    for s_ in (-1,1):oval(.168*s_,1.82,.04,.03,.085,.05,hair,'head',8)
 end('Duelist')
 # Separate left and right panels with red reverse and rolled hems
 begin()
@@ -136,6 +174,7 @@ g['buffers'][0]['byteLength']=len(data)
 out=json.dumps(g,separators=(',',':')).encode()
 out+=b' '*(-len(out)%4)
 (folder/'student-b.glb').write_bytes(struct.pack('<4sIII4s',b'glTF',2,28+len(out)+len(data),len(out),b'JSON')+out+struct.pack('<I4s',len(data),b'BIN\0')+data)
+if os.environ.get('PREVIEW'):sys.exit(0) if (sys:=__import__('sys')) else 0   # head previews: mesh only, no clips
 # mocap walk/run/jump from Quaternius Universal Animation Library (CC0, assets/source/ual) retargeted onto this rig (user 2026-12-14)
 import subprocess,sys
 subprocess.run([sys.executable,str(Path(__file__).parent/'retarget-ual.py'),str(folder.parent/'source'/'ual'/'AnimationLibrary_Godot_Standard.glb'),

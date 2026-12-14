@@ -32,6 +32,10 @@ if(q.has('clips'))for(const n of q.get('clips').split(',')){place(340,380,0,S);f
   clip('c_'+n,Math.ceil(d*30),i=>{});}
 if(ONLY.includes('shootside')){place(340,380,0,S);follow(4.2,0,1.3);clip('shootside',184,i=>{I.fire=i%23===3?1:0;});I.fire=0;}
 if(ONLY.includes('shoot8')){place(340,380,0,S);follow(3.6,-1.6,1.4);clip('shoot8',184,i=>{I.fire=i%23===3?1:0;});I.fire=0;}
+// front / back views: run + 2 shots, stop, 2 standing shots (user 2026-12-14)
+for(const [nm,bk] of [['povf',-4.2],['povb',4.2]])if(ONLY.includes(nm)){place(220,540,0,0);follow(1.7,bk,1.5,1.1);clip(nm,110,i=>{key(i<56?1:0,0,0,0);I.fire=[14,36,72,94].includes(i)?1:0;});I.fire=0;}
+// head close-ups: front, 3/4, side, back (stills)
+if(ONLY.includes('heads')){place(220,540,0,0);HL.step(60);for(const [nm,sd,bk] of [['f',.01,-1.5],['q',.95,-1.15],['s',1.5,0],['b',.01,1.5]]){follow(sd,bk,1.78,1.76);clip('head_'+nm,1,i=>{});}}
 if(ONLY.includes('runshoot')){place(340,300,0,S);follow(4.2,0,1.2);clip('runshoot',44,i=>{key(i<36?1:0,0,0,0);I.fire=(i>=10&&i<12)||(i>=24&&i<26)?1:0;});I.fire=0;}
 if(ONLY.includes('hit')){place(340,380,0,S);follow(3.2,-2.4,1.4);clip('hit',30,i=>{if(i===4||i===18)HL.o().hitT=0.25;});}
 if(ONLY.includes('idle')){place(340,380,0,S);follow(3.2,-2.4,1.4);HL.step(500);clip('idle',40,i=>{HL.step(6);});}
