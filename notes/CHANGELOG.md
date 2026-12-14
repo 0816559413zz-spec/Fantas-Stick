@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-14 — Student: the glowing orb now stays exactly on the wand tip in every move.
 - 2026-12-14 — Student: 8 different shot poses (left hand joins some), the ball now leaves from the wand tip, arm reaches further forward; fixed arm flips during shots and a leg pop mid-roll.
 - 2026-12-14 — Student's dodge roll is much quicker; basic shots now swing down or diagonally while still ending toward the aim.
 - 2026-12-14 — Student's basic shot now thrusts the wand out toward where you aim.

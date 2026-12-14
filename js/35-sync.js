@@ -1178,6 +1178,7 @@ function syncPlayers(P,mode,now,dt){
     if(o.wandLM!==o.fileModel){o.wandL=false;o.wandLM=o.fileModel;}stanceWand(o,stanceOf(o)?.wandL);stanceWandTip(o,stanceOf(o),dt);
     if(o.lateFxPose){o.lateFxPose();o.lateFxPose=null;}   // poses written by FX updates (e.g. Ward Drain caster) go through the smoother too
     poseSmoothEnd(o,dt);   // no pose pops: body + every bone eases toward this frame's pose (user 2026-12-07)
+    if(MOCAP.dir)mocapTipLate(o);   // orb sits on the shown wand tip every frame (user 2026-12-14: follow the wand at once)
     o.tip.getWorldPosition(o.tipW||(o.tipW=new THREE.Vector3()));o.tipWT=performance.now();
     frostWandLink(o,now);
     if(detail&&o.wspk&&!p.ds&&!p.d2)wandSparks(o,dt);   // no wand sparks while dashing (user 2026-12-07)

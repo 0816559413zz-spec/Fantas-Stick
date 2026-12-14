@@ -309,6 +309,9 @@ function mcWandEnds(o){const h=stBone(o,'hand_R'),w=h&&h.children.find(c=>/^wand
   if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox,cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2;w.updateWorldMatrix(true,false);
   return {w,grip:new THREE.Vector3(cx,bb.max.y,cz).applyMatrix4(w.matrixWorld),tip:new THREE.Vector3(cx,bb.min.y,cz).applyMatrix4(w.matrixWorld)};}
 // glow tip lives on the code arm (straight, no elbow/wrist): move it onto the real wand tip while the clip bends the arm
+// last word on the orb: after every pose layer, put it on the wand tip as shown (else it sat on the code arm's old spot whenever the clip layer was off)
+function mocapTipLate(o){if(!o.tip||o.wandL||!o.fileModel||!o.anim?.acts.mx_run_f)return;const h=stBone(o,'hand_R');if(!h)return;h.updateWorldMatrix(true,true);const E=mcWandEnds(o);if(!E)return;
+  o.tip.parent.updateWorldMatrix(true,false);o.tip.position.copy(o.tip.parent.worldToLocal(E.tip));o.tip.updateWorldMatrix(false,false);}
 function mocapTip(o,on){
   if(!o.tip||o.wandL)return;
   if(!on){if(o.mcTip){o.tip.position.copy(o.mcTip);o.mcTip=null;}return;}
