@@ -13,12 +13,13 @@ const W2=(x,y)=>[(x-WD.MW/2)/20,(y-WD.MH/2)/20];   // sim px → world x,z
 // camera: fixed world direction (set at clip start) that follows the character
 let cam=null,OFF=null;
 const simP=()=>{const o=HL.o();if(!OFF&&o){OFF=[o.g.position.x-p.x/20,o.g.position.z-p.y/20];}return {x:p.x/20+OFF[0],y:o.zs??o.g.position.y,z:p.y/20+OFF[1]};};   // follow the sim, not the spinning model
-const follow=(side,back,up,look=1.0)=>{const yaw=WD.yaw0;const fx=Math.cos(yaw),fz=Math.sin(yaw),rx=-fz,rz=fx;   // sim yaw → world dir (x,z)
+const CZ=+(q.get('cz')||1),PX=+(q.get('px')||440);   // &cz=0.6 = camera closer (scale), &px=640 = bigger frames
+const follow=(side,back,up,look=1.0)=>{side*=CZ;back*=CZ;up=1+(up-1)*CZ;const yaw=WD.yaw0;const fx=Math.cos(yaw),fz=Math.sin(yaw),rx=-fz,rz=fx;   // sim yaw → world dir (x,z)
   cam={side,back,up,look,fx,fz,rx,rz};
   WD.camHook=c=>{const o=HL.o();if(!o)return;const P=simP();c.position.set(P.x+cam.rx*cam.side-cam.fx*cam.back,P.y+cam.up,P.z+cam.rz*cam.side-cam.fz*cam.back);c.lookAt(P.x,P.y+cam.look,P.z);};};
 const place=(x,y,z,yaw)=>{key(0,0,0,0);p.x=x;p.y=y;p.z=z||0;p.vz=0;p.vx=p.vy=0;p.mvx=p.mvy=0;p.ldg=null;p.ldgCd=0;p.dash=0;p.d2f=0;p.d2n=0;p.d2cd=0;p.cd.dodge=0;
   HL.aim(yaw,0.02);WD.yaw0=yaw;HL.step(40);};
-const clip=(name,n,fn)=>{const fr=[];let zMax=0,z0=p.z;for(let i=0;i<n;i++){fn(i);HL.step(2);zMax=Math.max(zMax,p.z-z0);fr.push(HL.snap(440));}
+const clip=(name,n,fn)=>{const fr=[];let zMax=0,z0=p.z;for(let i=0;i<n;i++){fn(i);HL.step(2);zMax=Math.max(zMax,p.z-z0);fr.push(HL.snap(PX));}
   fr.forEach((c,i)=>{images['motion_'+PRE+'_'+name+'_'+String(i).padStart(3,'0')]=c.toDataURL('image/jpeg',.84);});log[name]={n,peak:Math.round(zMax*100)/100,end:[Math.round(p.x),Math.round(p.y),Math.round(p.z*100)/100]};};
 const S=Math.PI/2;
 // walking in the corridor x=17 m (sim 340), heading south (yaw +pi/2)

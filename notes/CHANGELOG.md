@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-14 — Characters move with the whole body: the chest breathes and counter-swings in the run, the head leads into turns and stays level, the neck pushes forward at speed, wrists drag behind the hands, toes push off, the upper body lags on starts and compresses on landings, and rolls / flips tuck the chin, hands and toes. Each class has its own weight and tempo.
 - 2026-12-14 — Timber Lance: the sidearm swing now goes at head height (arm higher).
 - 2026-12-14 — (Waiting for review, branch nature-round) Timber Lance: the throw is now a flat sidearm swing instead of over the top.
 - 2026-12-14 — Nature update is live: 200 HP, farther BA, self-charging Thornrush, homing charged arrows, watercolor Timber Lance tree with a heavier overhand throw, calmer camera.

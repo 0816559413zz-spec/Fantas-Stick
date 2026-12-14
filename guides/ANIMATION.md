@@ -38,6 +38,7 @@ rips to the target), the big result on the release.
   small stagger (right foot forward) and spread. Poses with an authored `SKFEET` keep their thighs, still get knees/elbow.
 - Stand **staggered and a bit wide**, not feet parallel (user 2026-11-24).
 - Skill → pose name: `SKANIM` in `js/35-sync.js`.
+- **Body life layer** (`js/72-body-life.js`, 2026-12-14): runs last on every character and adds chest / neck / head / wrist / foot / hip motion through springs (hips stiff → hands soft = automatic overlap). Tune amounts in `BL`, per-class weight and tempo in `BLP`. During casts it keeps only `BL.castKeep` on the upper body, so authored skill poses still lead. `?bloff` turns it off.
 - **Free arm is alive** (user 2026-11-30): never leave the free (left) arm on one fixed value through a cast. Key a wind-up reach (forward/up toward the target) and a pull-back on the strike (counter to the wand). The shared spring `freeArmSpring` (`FARM`) adds lag + overshoot and `freeElbow` bends the elbow; check range with `tools/probe-larm-skills.js` (free-arm key range < 0.6 rad while the wand arm swings > 1.5 = stiff).
 - **Shared ready stance** (`readyStance` in `js/35-sync.js`): torso at 40° with the right shoulder and foot leading,
   left foot back, and soft knees. Keep the right elbow low with the wand grip near the chin. The free arm follows

@@ -984,6 +984,7 @@ function syncPlayers(P,mode,now,dt){
     let o=PM3.get(p.id);
     if(!o){o=makeStudent(getLook(p.id),p.id);PM3.set(p.id,o);o.bat=p.id!==NET.myId;{const L=getLook(p.id);useFileModel(o,'char_student',lookTint(L),L);}}
     poseSmoothBegin(o);   // give every pose system back the exact pose it wrote last frame (js/35 pose smoother)
+    blBegin(o);   // body-life layer (js/72-body-life): undo last frame's add before any pose code reads the bones
     const posePath=getKit(p.id).path,nature=posePath===NATUREP;
     // ทำก่อนทางแยกคนตาย: ช่วง ragdoll ไม่เดินนาฬิกาท่าร่าย มิฉะนั้นจะเล่นท่าเดิมต่อเมื่อเกิดใหม่
     if(!p.al||p.dn)o.readyWeight=0;
@@ -1174,6 +1175,7 @@ function syncPlayers(P,mode,now,dt){
     windPalmLate(o,p,dt,now);
     if(o.wandLM!==o.fileModel){o.wandL=false;o.wandLM=o.fileModel;}stanceWand(o,stanceOf(o)?.wandL);stanceWandTip(o,stanceOf(o),dt);
     if(o.lateFxPose){o.lateFxPose();o.lateFxPose=null;}   // poses written by FX updates (e.g. Ward Drain caster) go through the smoother too
+    o.blPath=posePath;blPose(o,p,v,dt,now);   // whole-body life: chest / neck / head / wrists / feet + spring overlap (js/72-body-life)
     poseSmoothEnd(o,dt);   // no pose pops: body + every bone eases toward this frame's pose (user 2026-12-07)
     o.tip.getWorldPosition(o.tipW||(o.tipW=new THREE.Vector3()));o.tipWT=performance.now();
     frostWandLink(o,now);
