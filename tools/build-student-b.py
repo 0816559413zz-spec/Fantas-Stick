@@ -1,0 +1,137 @@
+"""Build only student-b.glb. Preserve student rig, wand variants and actions."""
+import json, math, struct
+from pathlib import Path
+import numpy as np
+folder=Path(__file__).resolve().parents[1]/'assets'/'chars'
+src=(folder/'student.glb').read_bytes()
+n=struct.unpack_from('<I',src,12)[0]
+g=json.loads(src[20:20+n])
+data=bytearray(src[28+n:])
+bones=[g['nodes'][i]['name'] for i in g['skins'][0]['joints']]
+for node in g['nodes']:
+    if node.get('name','').startswith(('hair_','tie_')):
+        node.pop('mesh',None)
+def attr(a,kind='VEC3',dtype='<f4'):
+    a=np.asarray(a,dtype=dtype)
+    while len(data)%4:data.append(0)
+    view=len(g['bufferViews'])
+    g['bufferViews'].append(dict(buffer=0,byteOffset=len(data),byteLength=a.nbytes))
+    data.extend(a.tobytes())
+    ac=dict(bufferView=view,componentType=5126 if dtype=='<f4' else 5123,type=kind,count=len(a))
+    if kind=='VEC3':ac.update(min=a.min(axis=0).tolist(),max=a.max(axis=0).tolist())
+    g['accessors'].append(ac)
+    return len(g['accessors'])-1
+sin,cos,pi=math.sin,math.cos,math.pi
+ink='242231'; trim='393445'; pants='34313e'; sole='15141e'; skin='f8c9a1'; hair='221c23'; red='ab2631'; gold='ffb537'
+parts=[]
+def begin():
+    global pos,cols,joints,weights,faces,deltas
+    pos,cols,joints,weights,faces,deltas=[],[],[],[],[],[[],[]]
+def vertex(pt,color,bone,delta=None):
+    pos.append(pt)
+    cols.append([(int(color[i:i+2],16)/255)**2.2 for i in [0,2,4]])
+    w={bone:1} if isinstance(bone,str) else bone
+    joints.append(([bones.index(k) for k in w]+[0]*4)[:4])
+    weights.append((list(w.values())+[0]*4)[:4])
+    for side in range(2):deltas[side].append(delta[side] if delta else (0,0,0))
+    return len(pos)-1
+def quad(a,b,c,d,reverse=False):
+    for f in [(a,b,c),(a,c,d)]:faces.append(f[::-1] if reverse else f)
+def loft(rows,c,b,x=0,z=0,ratio=1,N=14,tilt=0):
+    # horizontal rings, top down
+    for i,(y,r) in enumerate(rows):
+        for k in range(N):
+            a=2*pi*k/N
+            p=vertex((x+r*sin(a),y+tilt*r*sin(a),z+r*ratio*cos(a)),c,b(y) if callable(b) else b)
+            if i:
+                q=p+1 if k<N-1 else p+1-N
+                quad(p-N,p,q,q-N)
+def oval(x,y,z,rx,ry,rz,c,b,N=12,tilt=0):
+    loft([(y+ry*cos(pi*k/8),rx*max(.001,sin(pi*k/8))) for k in range(9)],c,b,x,z,rz/rx,N,tilt)
+def blend(a,b,lo,hi):
+    def w(y):
+        t=max(0,min(1,(y-lo)/(hi-lo)))
+        return {a:t,b:1-t}
+    return w
+def end(name,tail=False):
+    xyz=np.array(pos); f=np.array(faces)
+    normals=np.zeros_like(xyz,dtype=float)
+    u=np.cross(xyz[f[:,1]]-xyz[f[:,0]],xyz[f[:,2]]-xyz[f[:,0]])
+    for k in range(3):np.add.at(normals,f[:,k],u)
+    normals/=np.maximum(1e-10,np.linalg.norm(normals,axis=1)[:,None])
+    m=len(g['materials'])
+    g['materials'].append(dict(name=name,doubleSided=not tail,pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=.86)))
+    p=dict(material=m,indices=attr(f.ravel(),'SCALAR','<u2'),attributes=dict(POSITION=attr(pos),NORMAL=attr(normals),COLOR_0=attr(cols),JOINTS_0=attr(joints,'VEC4','<u2'),WEIGHTS_0=attr(weights,'VEC4')))
+    if tail:p['targets']=[dict(POSITION=attr(d)) for d in deltas]
+    parts.append(p)
+begin()
+for s,S in [(1,'L'),(-1,'R')]:
+    x=s*.12
+    leg=blend('thigh_'+S,'shin_'+S,.40,.54)
+    loft([(1,.01),(.93,.104),(.79,.107),(.6,.095),(.52,.089),(.47,.088),(.42,.087),(.34,.088),(.15,.075),(.11,.078),(.1,.04)],pants,leg,x)
+    oval(x,.077,.051,.09,.076,.162,sole,'foot_'+S)
+    loft([(.052,.084),(.028,.092),(.012,.087),(.011,0)],'302b34','foot_'+S,x,.052,1.81)
+    x=s*.33
+    arm=blend('upper_arm_'+S,'forearm_'+S,1.11,1.25)
+    oval(s*.302,1.496,0,.122,.105,.112,ink,'upper_arm_'+S)
+    loft([(1.56,.065),(1.5,.097),(1.38,.087),(1.25,.082),(1.2,.079),(1.18,.081),(1.14,.079),(1.09,.078),(.95,.072),(.91,.075),(.91,.001)],ink,arm,x)
+    loft([(.976,.074),(.966,.08),(.91,.08),(.902,.065)],trim,'forearm_'+S,x)
+    oval(x,.856,.014,.067,.089,.071,skin,'hand_'+S)
+    oval(x-s*.053,.867,.05,.031,.047,.033,skin,'hand_'+S)
+def body(y):
+    return blend('chest','spine',1.19,1.44)(y) if y>1.16 else blend('spine','hips',.94,1.14)(y)
+loft([(1.61,.075),(1.57,.228),(1.51,.306),(1.4,.268),(1.26,.232),(1.18,.211),(1.1,.206),(1.01,.225),(.94,.246),(.88,.248),(.85,.214),(.84,.001)],ink,body,ratio=.759,N=20)
+loft([(1.113,.214),(1.105,.222),(1.038,.234),(1.031,.23)],sole,body,ratio=.81,N=24)
+for y,r,c in [(1.073,.052,'a78154'),(1.073,.036,sole)]:oval(0,y,.181 if c!=sole else .189,r,r*.82,.013,c,body(y),8)
+oval(0,1.636,0,.093,.106,.096,skin,'neck')
+# scarf collar with alternating woven blocks
+for k in range(10):
+    for i,(y,r) in enumerate([(1.688,.145),(1.68,.186),(1.647,.207),(1.561,.211),(1.546,.198),(1.554,.149)]):
+        for j in range(4):
+            a=(k+j/3-.5)*pi/5
+            v=vertex((sin(a)*r,y+.016*sin(a),cos(a)*r),red if k%2==0 else gold,'chest')
+            if i and j:quad(v-5,v-1,v,v-4)
+for i in range(5):
+    y=1.59-i*.083
+    for j in range(2):
+        for k in range(2):
+            v=vertex((.006+.142*k-.019*(i+j),y-j*.083,.239-.008*(i+j)),red if i%2==0 else gold,body(y-j*.083))
+    quad(v-3,v-1,v,v-2)
+# compact face and swept, layered hair
+oval(0,1.838,0,.183,.194,.176,skin,'head',20)
+for s in (-1,1):
+    oval(.179*s,1.824,-.004,.026,.043,.031,skin,'head')
+    oval(.067*s,1.835,.163,.016,.022,.01,'241922','head')
+    oval(.068*s,1.878,.159,.035,.006,.01,hair,'head',8,.13*s)
+oval(0,1.774,.165,.023,.004,.005,'663d35','head')
+oval(0,1.913,-.039,.201,.172,.175,hair,'head',14)
+for x,y,z,r,t,c in [(-.073,1.993,.073,.139,.32,'2e262c'),(.061,1.995,.089,.143,.29,'352b32'),(-.1,1.955,.119,.096,.39,'30272c'),(.146,1.936,.05,.062,-.68,'271f26')]:
+    oval(x,y,z,r,.071,.079,c,'head',10,t)
+end('Duelist')
+# Separate left and right panels with red reverse and rolled hems
+begin()
+for side,s in enumerate([1,-1]):
+    for inner in [0,1]:
+        for i in range(13):
+            t=i/12
+            for j in range(13):
+                a=j/12
+                phi=.02+.31*t+(1.71-.24*t)*a
+                r=.222+.337*t-.006*inner
+                x=s*r*sin(phi)
+                y=1.04-t*(.76-.13*a-.07*sin(a*pi))
+                z=-r*.84*cos(phi)-t*.18+.044*t*sin(2*pi*a)
+                d=[(0,0,0)]*2
+                d[side]=(s*t*.113,t*t*(.39+.06*a),-t*.52)
+                v=vertex((x,y,z),red if inner else ink,'hips',d)
+                if i and j:quad(v-14,v-1,v,v-13,(s==1)!=bool(inner))
+end('SplitCoat',True)
+# All primitives in a glTF mesh need equal target counts. Put coat on its own node.
+g['meshes'][0]['primitives']=[parts[0]]
+g['meshes'].append(dict(name='SplitCoat',primitives=[parts[1]],weights=[0,0]))
+g['nodes'][-1]['children'].append(len(g['nodes']))
+g['nodes'].append(dict(name='SplitCoat',skin=0,mesh=len(g['meshes'])-1))
+g['buffers'][0]['byteLength']=len(data)
+out=json.dumps(g,separators=(',',':')).encode()
+out+=b' '*(-len(out)%4)
+(folder/'student-b.glb').write_bytes(struct.pack('<4sIII4s',b'glTF',2,28+len(out)+len(data),len(out),b'JSON')+out+struct.pack('<I4s',len(data),b'BIN\0')+data)

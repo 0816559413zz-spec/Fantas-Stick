@@ -1,5 +1,7 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-14 — Student B is the default character model. Add `?student=classic` to preview the original model.
+
 - 2026-12-14 — Timber Lance: the sidearm swing now goes at head height (arm higher).
 - 2026-12-14 — (Waiting for review, branch nature-round) Timber Lance: the throw is now a flat sidearm swing instead of over the top.
 - 2026-12-14 — Nature update is live: 200 HP, farther BA, self-charging Thornrush, homing charged arrows, watercolor Timber Lance tree with a heavier overhand throw, calmer camera.
