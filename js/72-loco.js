@@ -225,10 +225,10 @@ if(window.WD)Object.assign(window.WD,{GAIT});
 const MOCAP={on:true,lower:['hips','thigh_L','shin_L','foot_L','thigh_R','shin_R','foot_R'],upper:['spine','chest','neck','head','upper_arm_L','forearm_L','hand_L','upper_arm_R','forearm_R','hand_R'],k:12,
   nat:{run:5.9,jog:4.4,walk:1.0},maxRate:{run:2,jog:2.1},runAt:2.5,straight:.85,
   // direction looks (user 2026-12-14: 'back and sideways use the same pose'): side + back = jog clip, hips turned, body leans into the side / back
-  sideAt:.62,hipMax:1.3,sideRoll:.2,backLean:.12,sideLean:.06,
+  sideAt:.62,hipMax:1.3,sideRoll:.2,backLean:.45,sideLean:.06,
   jumpSet:'njump',
   // wand arm while moving, directions in the body frame [forward, up, right] (upper arm, forearm, wand)
-  wArm:[-.42,-.86,.22],wFore:[-.75,-.6,.1],wWand:null,wSwing:.12,   // wWand null = wand continues the forearm line
+  wArm:[-.42,-.5,.62],wFore:[-.72,-.12,.5],wWand:null,wSwing:.12,   // wWand null = wand continues the forearm line
   scarf:{lift:1.1,side:.5,flut:.45,hz:9},
   jump:{startAt:.12,toLoop:.55,landAt:0,landHold:.42,landRun:.16}};
 const _mcQ=new THREE.Quaternion(),_mcQ2=new THREE.Quaternion(),_mcQ3=new THREE.Quaternion(),_mcI=new THREE.Quaternion(),_mcV=new THREE.Vector3(),_mcA=new THREE.Vector3(),_mcB=new THREE.Vector3(),_mcC=new THREE.Vector3(),
