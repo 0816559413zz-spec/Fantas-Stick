@@ -135,3 +135,7 @@ g['buffers'][0]['byteLength']=len(data)
 out=json.dumps(g,separators=(',',':')).encode()
 out+=b' '*(-len(out)%4)
 (folder/'student-b.glb').write_bytes(struct.pack('<4sIII4s',b'glTF',2,28+len(out)+len(data),len(out),b'JSON')+out+struct.pack('<I4s',len(data),b'BIN\0')+data)
+# mocap walk/run/jump from Quaternius Universal Animation Library (CC0, assets/source/ual) retargeted onto this rig (user 2026-12-14)
+import subprocess,sys
+subprocess.run([sys.executable,str(Path(__file__).parent/'retarget-ual.py'),str(folder.parent/'source'/'ual'/'AnimationLibrary_Godot_Standard.glb'),
+  str(folder/'student-b.glb'),str(folder/'student-b.glb'),'Walk_Loop=walk','Sprint_Loop=run','Jump_Start=jump_start','Jump_Loop=jump_loop','Jump_Land=jump_land'],check=True)

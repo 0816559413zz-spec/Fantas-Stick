@@ -160,7 +160,7 @@ if(window.WD)Object.assign(window.WD,{LOCO,LDGP,CAMFX,LGEAR});
 // a flight phase at full run. Wand hand trails behind (wand pointing back-down), free hand swings against its leg.
 // Phase = o.walk (2π per stride, right foot strikes at 0, left at π: footstep sounds js/37 keep working).
 // Leg keys [u, thigh pitch (- = forward), knee bend, foot pitch (+ = toes down)], u 0 = this foot strikes the ground.
-const GAIT={on:true,top:9.75,hz:[.95,2.05],
+const GAIT={on:false,top:9.75,hz:[.95,2.05],
   run:[[0,-.6,.2,-.15],[.12,-.1,.48,0],[.27,.66,.3,.5],[.4,.5,1.5,.35],[.58,-.5,1.95,.05],[.76,-.98,1.1,-.12],[.9,-.76,.36,-.2],[1,-.6,.2,-.15]],
   walk:[[0,-.36,.06,-.18],[.3,0,.14,0],[.56,.3,.2,.32],[.68,.22,.64,.28],[.84,-.22,.5,0],[.94,-.36,.12,-.16],[1,-.36,.06,-.18]],
   lean:[.05,.2],bob:[.016,.05],sink:.035,spread:.05,armF:[.32,.85],armBase:[.06,-.05],elF:[.32,1.45],
@@ -214,3 +214,48 @@ function gaitHandLate(o){const m=o.fileModel;if(!m)return;let k=o.ghB;if(!k||k.m
   o.tip.parent.updateWorldMatrix(true,false);o.tip.position.copy(o.tip.parent.worldToLocal(tp));}
 const _ghV=new THREE.Vector3();
 if(window.WD)Object.assign(window.WD,{GAIT});
+
+// ---------- Mocap locomotion (user 2026-12-14: hand-made gait 'so bad' → real mocap, picked Sprint) ----------
+// Student B carries Quaternius Universal Animation Library clips (CC0, tools/retarget-ual.py): walk / run (Sprint) / jump_*.
+// While moving or airborne the clip owns the body: the clip pose is saved right after locoPose (hip turn toward the move
+// direction included) and put back after every stance / knee / elbow / head layer. Upper body only with the ready weight,
+// so casts while running keep their arms. Code limbs are re-synced from the bones (gear on them follows), glow tip sits on the wand.
+const MOCAP={on:true,lower:['hips','thigh_L','shin_L','foot_L','thigh_R','shin_R','foot_R'],upper:['spine','chest','neck','head','upper_arm_L','forearm_L','hand_L','upper_arm_R','forearm_R','hand_R'],k:12,
+  nat:{run:5.9,walk:1.0},runAt:2.5};
+const _mcQ=new THREE.Quaternion(),_mcQ2=new THREE.Quaternion(),_mcV=new THREE.Vector3();
+function mocapBones(o){let S=o.mcS;if(S&&S.m===o.fileModel)return S;const m=o.fileModel;
+  S=o.mcS={m,b:[...MOCAP.lower,...MOCAP.upper].map(n=>({b:m.getObjectByName(n),q:new THREE.Quaternion(),up:MOCAP.upper.includes(n)})).filter(x=>x.b)};
+  if(!m.getObjectByName('run')&&!(o.anim&&o.anim.acts.jump_loop))S.none=true;return S;}
+function mocapAir(p){return (p.z||0)>groundH(p.x,p.y,p.z)+.35;}
+// weight + snapshot; called right after locoPose (js/35)
+function mocapSnap(o,p,v,dt){
+  if(!MOCAP.on||!o.rig||!o.fileModel||!o.anim||!o.anim.acts.jump_loop){o.mcW=0;return;}
+  const air=mocapAir(p),busy=!!(o.d2s||o.djs||p.ds||p.lgd||o.glP||o.ldp||o.dp||o.rag||o.nkLv&&o.nkLv.w>.02||p.ea&&(p.ea[1]||p.ea[4])||p.gl&&p.gl[0]>0||p.flg||o.caN==='pf_spin'||p.wn&&p.wn[5]>=1||p.fr&&(p.fr[3]&1));
+  const on=p.al&&!p.fl&&!p.dn&&!p.st&&!p.gh&&!busy&&o.posePath!==LIGHTP&&!(p.lt?.[0]&&p.lt[4]);
+  const want=on?(air?1:clamp((v.sp-.5)/2,0,1)):0;
+  o.mcW=(o.mcW||0)+(want-(o.mcW||0))*Math.min(1,dt*MOCAP.k);if(o.mcW<.004)o.mcW=0;
+  const S=mocapBones(o);if(o.mcW)for(const x of S.b)x.q.copy(x.b.quaternion);
+}
+// put the clip pose back over every code layer (after readyHeadPose, js/35)
+function mocapApply(o,ready){
+  const m=o.mcW||0;if(!m){mocapTip(o,false);return;}
+  const S=mocapBones(o),mu=m*clamp(ready,0,1);
+  for(const x of S.b){const w=x.up?mu:m;if(w>.001)x.b.quaternion.slerp(x.q,w);}
+  const B=o.b;B.rotation.x*=1-mu;B.rotation.y*=1-mu;B.rotation.z*=1-mu;B.position.multiplyScalar(1-mu);
+  lcBoneYaw(o,'spine',o.lcSpY||0);   // chest keeps aiming while the hips turn to the move
+  B.updateWorldMatrix(true,true);
+  const qbi=B.getWorldQuaternion(_mcQ).invert();
+  for(const k of o.rig)if(k.leg||mu>.001)k.c.quaternion.copy(_mcQ2.copy(qbi).multiply(k.bone.getWorldQuaternion(_rq3))).multiply(k.irel);
+  mocapTip(o,mu>.05);
+}
+// glow tip lives on the code arm (straight, no elbow/wrist): move it onto the real wand tip while the clip bends the arm
+function mocapTip(o,on){
+  if(!o.tip||o.wandL)return;
+  if(!on){if(o.mcTip){o.tip.position.copy(o.mcTip);o.mcTip=null;}return;}
+  const h=stBone(o,'hand_R'),w=h&&h.children.find(c=>/^wand_/.test(c.name)&&c.visible),g=w&&(w.geometry||(w.getObjectByProperty('isMesh',true)||{}).geometry);if(!g)return;
+  if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox;h.updateWorldMatrix(true,true);
+  if(!o.mcTip)o.mcTip=o.tip.position.clone();
+  _mcV.set((bb.min.x+bb.max.x)/2,bb.min.y,(bb.min.z+bb.max.z)/2).applyMatrix4(w.matrixWorld);
+  o.tip.parent.updateWorldMatrix(true,false);o.tip.position.copy(o.tip.parent.worldToLocal(_mcV));
+}
+if(window.WD)Object.assign(window.WD,{MOCAP});
