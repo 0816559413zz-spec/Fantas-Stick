@@ -1,6 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
-- 2026-12-14 (test branch) — Nature: charged arrows are wrapped in a green leaf-wind sheath and are easier to hit; the sheath's widest ring shows the hit size (0.6 / 0.8 / 1.0 m by charge level).
+- 2026-12-14 — Nature: charged arrows are wrapped in a green leaf-wind sheath and are easier to hit; the sheath's widest ring shows the hit size (0.6 / 0.8 / 1.0 m by charge level).
 - 2026-12-14 — Fixed the new student character disappearing (only the wand left) at some camera angles.
 - 2026-12-14 — Student B is the default character model. Add `?student=classic` to preview the original model.
 
