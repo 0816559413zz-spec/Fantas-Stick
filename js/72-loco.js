@@ -233,6 +233,7 @@ const MOCAP={on:true,lower:['hips','thigh_L','shin_L','foot_L','thigh_R','shin_R
   mxJump:{startAt:.25,landAt:.35,landHold:.4,landRun:.18},
   // layers over the main mix (user 2026-12-14: Mixamo casts, hits, turns, idles, roll). atk: [clip, release time]; play from release-lead
   atk:[['mx_atk1',.82],['mx_atk2',.52],['mx_atk3',.82]],atkLead:.16,atkHold:.42,atkRate:1.35,
+  aimShot:{pre:.1,rise:.08,k:.92},   // user 2026-12-14: shot reaches forward toward the aim: wand arm turned onto the aim line from just before release
   hit:{f:'mx_hit_big',from:.03,to:.7,rate:1.25},turn:{from:.3,to:1.35,rate:2.6},roll:{from:.1,to:1.2},idleVar:['mx_idle2','mx_idle3','mx_idle4'],idleEvery:9,
   // wand arm while moving, directions in the body frame [forward, up, right] (upper arm, forearm, wand)
   wArm:[-.42,-.5,.62],wFore:[-.72,-.12,.5],wWand:null,wSwing:.12,   // wWand null = wand continues the forearm line
@@ -287,6 +288,7 @@ function mocapApply(o,ready,isMe,now){
   }
   {const L=o.lc,mv=(o.mcMv||0)*mu;if(L&&mv>.01){const sd=L.side||0;   // lean into a side run, lean back on a backpedal
     B.rotation.z+=-MOCAP.sideRoll*sd*mv;B.rotation.x+=(L.back?-MOCAP.backLean:MOCAP.sideLean*Math.abs(sd))*mv;B.updateWorldMatrix(true,true);}}
+  if(MOCAP.dir)mocapAimShot(o,isMe);
   if(!MOCAP.dir)lcBoneYaw(o,'spine',o.lcSpY||0);   // chest keeps aiming while the hips turn to the move
   // scarf tail flutters with speed
   if(S.scarf){const sc=MOCAP.scarf,r=o.mcMv||0,t=now/1000;S.scarf.b.updateWorldMatrix(true,false);
@@ -340,7 +342,7 @@ function mxLayerStep(L,dt,kIn,kOut){if(!L||!L.cur&&L.w<.002)return;
 function mocapLayers(o,A,st,dt){
   const U=mxLayer(A,'up',MX_UP,[...MOCAP.atk.map(a=>a[0]),MOCAP.hit.f]);
   if(st.castN!==A.mxCastN){if(A.mxCastN!==undefined&&st.castT>0){const k=(A.mxAtkI=((A.mxAtkI|0)+1)%MOCAP.atk.length),[n,rel]=MOCAP.atk[k];
-      mxLayerPlay(U,n,Math.max(0,rel-MOCAP.atkLead),rel+MOCAP.atkHold,MOCAP.atkRate);}A.mxCastN=st.castN;}
+      mxLayerPlay(U,n,Math.max(0,rel-MOCAP.atkLead),rel+MOCAP.atkHold,MOCAP.atkRate);U.rel=rel;}A.mxCastN=st.castN;}
   if(st.hitT>0&&!A.mxHit&&!(U.cur&&U.w>.5&&U.cur.getClip().name.startsWith('mx_atk'))){const H=MOCAP.hit;mxLayerPlay(U,H.f,H.from,H.to,H.rate);}A.mxHit=st.hitT>0;
   const T=mxLayer(A,'leg',MX_LEG,['mx_turn_l','mx_turn_r']);
   if(st.turn&&!A.mxTurn){const t=MOCAP.turn;mxLayerPlay(T,st.turn>0?'mx_turn_l':'mx_turn_r',t.from,t.to,t.rate);}A.mxTurn=st.turn;
@@ -354,6 +356,16 @@ function mocapIdle(A,dt){const V=MOCAP.idleVar;A.idT=(A.idT||0)+dt;
   if(V.includes(A.curName)){const a=A.cur;if(a.time>=a.getClip().duration-.6){animPlay(A,'mx_idle',{fade:.6});A.idT=0;}return;}
   if(A.curName!=='mx_idle'){animPlay(A,'mx_idle',{fade:.3});A.idT=0;return;}
   if(A.idT>MOCAP.idleEvery){A.idT=0;const n=V[(A.idI=((A.idI|0)+1)%V.length)];if(A.acts[n])animPlay(A,n,{once:true,fade:.6});}}
+// basic shot: from just before the clip's release, upper arm / forearm / wand turn onto the aim line (camera ray for me, body forward for others)
+function mocapAimShot(o,isMe){const U=o.anim?.up,a=U&&U.cur;if(!a||!U.rel||!a.getClip().name.startsWith('mx_atk')||U.w<.02)return;
+  const S=MOCAP.aimShot,k=U.w*S.k*clamp((a.time-(U.rel-S.pre))/S.rise,0,1);if(k<.01)return;
+  const me=isMe&&!WD.camHook,D=_mcW;if(me){cam.getWorldDirection(D);}else D.copy(_mcF);   // capture tools move the camera (WD.camHook): use the body forward there
+  if(me){D.y+=.06;}D.normalize();   // camera ray sits a little low of the crosshair target over the shoulder
+  mcAim(stBone(o,'upper_arm_R'),mcPos(o,'forearm_R',_mcA).sub(mcPos(o,'upper_arm_R',_mcB)),_mcC.copy(D).addScaledVector(_mcU,-.25),k);
+  mcAim(stBone(o,'forearm_R'),mcPos(o,'hand_R',_mcA).sub(mcPos(o,'forearm_R',_mcB)),_mcC.copy(D),k);
+  const E=mcWandEnds(o);if(E)mcAim(stBone(o,'hand_R'),E.tip.sub(E.grip),_mcC.copy(D),k);
+  B_upd(o);}
+function B_upd(o){o.b.updateWorldMatrix(true,true);}
 function mocapRunClip(st){return st.rev||st.side>MOCAP.sideAt?'jog':'run';}
 function mocapJumpClip(A,st,dt){const J=MOCAP.jumpSet==='mx_jump'?MOCAP.mxJump:MOCAP.jump,n=MOCAP.jumpSet&&A.acts[MOCAP.jumpSet+'_loop']?MOCAP.jumpSet:'jump',S=n+'_start',Lp=n+'_loop',Ld=n+'_land';
   if(st.air&&!A.wasAir){animPlay(A,S,{once:true,restart:true,fade:.06});A.acts[S].time=J.startAt;A.jT=0;}
