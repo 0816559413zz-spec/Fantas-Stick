@@ -50,7 +50,7 @@ function pyroTdmReset(p){p.chg=0;p.slW=0;pyroFistReset(p);hotArmReset(p);}
 // is punched out and is always used last (full chain 25 -> 25 -> 40). Special punch: 0.4 s charge standing still (pulled back,
 // side-on), then a long wide fist (5 m, 2x wide) that pushes back (no ragdoll). Normal punches: 2.5 m, no ragdoll.
 // Stacks will come from a mid-range skill (not designed yet): until then every life starts with 3 (startFull).
-const HOTARM={v:{dmg:25,dmg3:40,max:3,gap:0.35,hitT:0.1,reach:50,w:12,reach3:100,w3:24,charge:0.4,push3:320,startFull:1}};
+const HOTARM={v:{dmg:25,dmg3:40,max:3,gap:0.35,hitT:0.1,reach:60,w:12,reach3:120,w3:24,lunge:24,lungeT:.12,charge:0.4,push3:320,startFull:1}};
 function hotArmReset(p){const V=HOTARM.v;p.haN=V.startFull?V.max:0;p.haSp=V.startFull?1:0;p.haC=0;p.haHit=0;p.haK=0;p.haNext=0;p.haPrv=false;}
 function hotArmGain(p,n){if(p.pathIdx!==0)return;const V=HOTARM.v;p.haN=Math.min(V.max,(p.haN|0)+(n||1));if(p.haN>=V.max)p.haSp=1;}
 function hotArmInput(p,inp){const e=inp.sh&&!p.haPrv;p.haPrv=!!inp.sh;const V=HOTARM.v;
@@ -67,7 +67,7 @@ function hotArmHit(p,big){const V=HOTARM.v,R=big?V.reach3:V.reach,W=big?V.w3:V.w
 function hotArmTick(p,dt){if(!(p.haC>0||p.haHit>0))return;
   if(!p.alive||p.downed||p.stun>0||p.frz>0){p.haC=0;p.haHit=0;return;}
   if(p.haHit>0){p.haHit-=dt;if(p.haHit<=0){p.haHit=0;hotArmHit(p,0);}}
-  if(p.haC>0){p.haC-=dt;if(p.haC<=0){p.haC=0;p.haNext=G.time+HOTARM.v.gap;emit({k:'sk',id:p.id,s:'ha_3'});hotArmHit(p,1);}}}   // respawn / match start: no lance wind-up or fist form carried over
+  if(p.haC>0){p.haC-=dt;if(p.haC<=0){p.haC=0;p.haNext=G.time+HOTARM.v.gap;emit({k:'sk',id:p.id,s:'ha_3'});hotArmHit(p,1);pyroFistStep(p,HOTARM.v.lunge,HOTARM.v.lungeT);}}}   // special punch drives the body ~1.2 m forward (user 2026-12-15: needs follow-through)   // respawn / match start: no lance wind-up or fist form carried over
 function pyroBasic(p,inp,dt,setCd){
   const prev=p.bfPrev;p.bfPrev=inp.fire;hotArmInput(p,inp);if(p.haC>0){p.chg=0;return;}
   if(p.dfall){if(p.dfall.ph===2&&inp.fire&&!prev)dragonfallDive(p);p.chg=0;return;}

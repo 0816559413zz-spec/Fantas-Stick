@@ -243,7 +243,6 @@ const MOCAP={on:true,lower:['hips','thigh_L','shin_L','foot_L','thigh_R','shin_R
     islecast:{c:'mx_area2',at:1.82,rate:1.5,hold:.4,legs:1},
     bouldershove:{c:'mx_atk2h1',at:1.13,rate:1.1,hold:.5,legs:1},
     ha_1:{c:'ha_jab',at:.22,rate:1.5,hold:.18,rel:.1},   // Fire Hot Arm punch 1: left jab (UAL CC0)
-    ha_2:{c:'ha_hook',at:.33,rate:1.2,hold:.15,rel:.1},   // punch 2: left hook (UAL2 Melee_Hook mirrored)
     nk_tl_throw:{c:'mx_area1',at:1.27,rate:1.15,hold:.5,legs:1},   // Timber Lance sidearm sweep = the clip's sideways sweep
   },
   // Frost melee: the wand steers the floating sword, one clip per combo beat (o.swC 0/1/2), strike on the beat's contact time

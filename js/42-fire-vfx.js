@@ -519,24 +519,51 @@ if(window.WD)Object.assign(window.WD,{fireSeqLoad,fireSeqVol,fireSeqAt,fireSeqLi
 // efx hafist: a fire fist shoots from the left hand along the facing (b=0: 2.5 m, b=1 special: 5 m, 2x wide), then breaks apart
 function hotArmHand(ev,out){const o=PM3.get(ev.id),h=o&&o.fileModel&&o.fileModel.getObjectByName('hand_L');
   if(h)return h.getWorldPosition(out);return out.set(tx(ev.x),GY(ev.x,ev.y)+(ev.h||0)+1.2,tz(ev.y));}
-function hotArmFistFX(ev){const big=!!ev.b,a=ev.a||0,d=new THREE.Vector3(Math.cos(a),0,Math.sin(a)),L=big?5:2.5,W=big?2:1,T=big?0.2:0.13;
-  const P0=hotArmHand(ev,new THREE.Vector3());P0.addScaledVector(d,big?0.35:0.15);
-  const g=new THREE.Group(),fist=makeFireBall({flow:[0,0,-1]}),tail=makeFireTail({speed:9,heat:0.2,int:1.4});
-  g.add(fist);g.add(tail);tail.quaternion.setFromUnitVectors(_wzZ,d.clone().negate());const mats=[...fist.userData.mats,tail.userData.mat];
-  if(big){shockRing(P0.clone().addScaledVector(d,0.5),d,0.25,1.5,0.24);shockRing(P0.clone().addScaledVector(d,1.6),d,0.2,1.2,0.22,0.05);}
-  else shockRing(P0.clone().addScaledVector(d,0.25),d,0.2,1.4,0.2);
-  const end=P0.clone().addScaledVector(d,L);let burst=false;
-  fireTemp(g,mats,T+0.16,(v)=>{const u=Math.min(1,v.age/T),e=1-(1-u)*(1-u),s=0.62*W*(0.35+0.65*e);
-    g.position.copy(P0).addScaledVector(d,L*e);fist.scale.set(s,s,s*1.25);tail.position.set(0,0,0);tail.scale.set(s*0.7,s*0.7,Math.max(0.2,L*e*0.9));
-    const f=Math.max(0,(v.age-T)/0.16);for(const m of mats)if(m.uniforms.uOp)m.uniforms.uOp.value=1-f;if(tail.userData.mat.uniforms.uDis)tail.userData.mat.uniforms.uDis.value=f*0.9;
-    if(u>=1&&!burst){burst=true;const q=simOf(end);fireBlast(q.x,q.y,q.h,big?1.5:0.85,big?0.32:0.24);
-      for(let i=0;i<(big?26:12);i++){const an=a+rnd(-0.9,0.9),sp=rnd(140,big?420:280);flame(q.x,q.y,q.h,{vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-0.5,2.5),life:rnd(0.18,0.3),size:rnd(7,big?14:10),g:0,drag:5});}
-      for(let i=0;i<(big?18:8);i++){const an=a+rnd(-1.4,1.4),sp=rnd(200,450);PARTS.push({x:q.x,y:q.y,h:q.h,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-1,3),life:rnd(0.2,0.36),max:0.36,col:i%2?'#ffd27a':'#fff0b0',size:2,g:4,drag:1.5});}
-      FX.flashLight(q.x,q.y,q.h,'#ff8a3a',big?4.2:2.6,big?12:8,0.16);}
-    if(Math.random()<0.9){const q=simOf(g.position);flame(q.x,q.y,q.h,{vx:rnd(-30,30),vy:rnd(-30,30),vh:rnd(0,1),life:0.18,size:rnd(5,big?10:7),g:-1,drag:4});}});
-  for(let i=0;i<4;i++){const o=new THREE.Vector3(rnd(-0.4,0.4)*W,rnd(-0.35,0.35)*W,rnd(-0.4,0.4)*W);o.addScaledVector(d,-o.dot(d));   // speed lines along the punch
-    wzLine(P0.clone().add(o),P0.clone().add(o).addScaledVector(d,L*0.8),rnd(0.01,0.018),i%2?'#ffd27a':'#fff2c0',0,0.14);}
+function hotArmFistFX(ev){const big=!!ev.b,a=ev.a||0,d=new THREE.Vector3(Math.cos(a),0,Math.sin(a)),L=big?6:3,T=big?0.2:0.14;
+  const P0=hotArmHand(ev,new THREE.Vector3());P0.addScaledVector(d,0.2);
+  if(big){const o=PM3.get(ev.id),B=o?o.g.position:new THREE.Vector3(tx(ev.x),GY(ev.x,ev.y)+(ev.h||0),tz(ev.y));P0.set(B.x,B.y+1.25,B.z).addScaledVector(d,1.6);}   // special: the hand is still drawn back on the release tick and the body lunges ~1.2 m: start ahead of where it lands
+  if(big)hotArmConeFX(P0,d,L,a);
+  else{const g=new THREE.Group(),fist=makeFireBall({flow:[0,0,-1]}),tail=makeFireTail({speed:9,heat:0.2,int:1.4});   // normal: a big fire fist flies 3 m
+    g.add(fist);g.add(tail);tail.quaternion.setFromUnitVectors(_wzZ,d.clone().negate());const mats=[...fist.userData.mats,tail.userData.mat];
+    shockRing(P0.clone().addScaledVector(d,0.25),d,0.25,1.6,0.2);
+    let burst=false;const end=P0.clone().addScaledVector(d,L);
+    fireTemp(g,mats,T+0.16,(v)=>{const u=Math.min(1,v.age/T),e=1-(1-u)*(1-u),sc=0.9*(0.45+0.55*e);
+      g.position.copy(P0).addScaledVector(d,L*e);fist.scale.set(sc,sc,sc*1.25);tail.scale.set(sc*0.7,sc*0.7,Math.max(0.2,L*e*0.8));
+      const f=Math.max(0,(v.age-T)/0.16);for(const m of mats)if(m.uniforms.uOp)m.uniforms.uOp.value=1-f;
+      if(u>=1&&!burst){burst=true;const q=simOf(end);fireBlast(q.x,q.y,q.h,1.0,0.24);
+        for(let i=0;i<14;i++){const an=a+rnd(-0.9,0.9),sp=rnd(140,300);flame(q.x,q.y,q.h,{vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-0.5,2.5),life:rnd(0.18,0.3),size:rnd(8,12),g:0,drag:5});}
+        FX.flashLight(q.x,q.y,q.h,'#ff8a3a',2.8,9,0.16);}
+      if(Math.random()<0.9){const q=simOf(g.position);flame(q.x,q.y,q.h,{vx:rnd(-30,30),vy:rnd(-30,30),vh:rnd(0,1),life:0.18,size:rnd(6,9),g:-1,drag:4});}});
+    for(let i=0;i<3;i++){const o=new THREE.Vector3(rnd(-0.35,0.35),rnd(-0.3,0.3),rnd(-0.35,0.35));o.addScaledVector(d,-o.dot(d));
+      wzLine(P0.clone().add(o),P0.clone().add(o).addScaledVector(d,L*0.8),rnd(0.01,0.016),i%2?'#ffd27a':'#fff2c0',0,0.12);}}
   {const q=simOf(P0);FX.flashLight(q.x,q.y,q.h,'#ffb050',big?3:2,8,0.12);}}
+// special punch (user 2026-12-15: no flat cone sheets): a stream of real 3D fire balls rolls out of the fist one after another,
+//  each one bigger the further it gets (spreads a little), fading as it goes; embers along the way, a burst on the far end
+function hotArmConeFX(P0,d,L,a){const N=7,T=0.22,g=new THREE.Group(),mats=[],balls=[];
+  for(let i=0;i<N;i++){const b=makeFireBall({flow:[0,0,-1]});b.visible=false;g.add(b);mats.push(...b.userData.mats);
+    const sd=new THREE.Vector3(rnd(-1,1),rnd(-0.6,0.6),rnd(-1,1));sd.addScaledVector(d,-sd.dot(d));balls.push({b,t0:i*0.03,sd,sp:rnd(0.9,1.1)});}
+  shockRing(P0.clone().addScaledVector(d,0.3),d,0.25,1.1,0.22);
+  let burst=false;const end=P0.clone().addScaledVector(d,L);
+  fireTemp(g,mats,T+0.4,(v)=>{
+    for(const B of balls){const t=v.age-B.t0;if(t<0)continue;const u=Math.min(1,t/T*B.sp),e=1-(1-u)*(1-u),f=Math.max(0,(t-T*0.7)/0.3);
+      B.b.visible=f<1;const r=(0.35+0.75*e)*(1-0.4*f);B.b.position.copy(P0).addScaledVector(d,L*e).addScaledVector(B.sd,0.35*e);B.b.scale.set(r,r,r*1.3);
+      for(const m of B.b.userData.mats)if(m.uniforms.uOp)m.uniforms.uOp.value=1-f;}
+    if(!burst&&v.age>=T){burst=true;const q=simOf(end);fireBlast(q.x,q.y,q.h,1.2,0.3);
+      for(let i=0;i<22;i++){const an=a+rnd(-0.7,0.7),sp=rnd(160,420);flame(q.x,q.y,q.h,{vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-0.5,2.5),life:rnd(0.2,0.32),size:rnd(9,14),g:0,drag:5});}
+      for(let i=0;i<14;i++){const an=a+rnd(-1.2,1.2),sp=rnd(200,450);PARTS.push({x:q.x,y:q.y,h:q.h,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-1,3),life:rnd(0.2,0.36),max:0.36,col:i%2?'#ffd27a':'#fff0b0',size:2,g:4,drag:1.5});}
+      FX.flashLight(q.x,q.y,q.h,'#ff8a3a',4,12,0.18);}
+    if(v.age<T+0.15)for(let i=0;i<3;i++){const k=rnd(0.1,1)*Math.min(1,v.age/T),Q=P0.clone().addScaledVector(d,L*k),q=simOf(Q),sp=rnd(80,220),an=a+rnd(-0.5,0.5);
+      flame(q.x,q.y,q.h+rnd(-0.4,0.4)*k,{vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0,1.5),life:0.24,size:rnd(9,14)*(0.6+0.6*k),g:-1,drag:3});}});}
+// Hot Arm stacks on the HUD (user 2026-12-15): three slanted bars under the crosshair; the special stack (bar 1) is white-gold and taller,
+//  flashes while charging. ha bits: 0-3 count, 4 special, 8 charging (js/15 snapshot)
+function drawHotArmHud(x,y,ha){const n=ha&3,sp=!!(ha&4),ch=!!(ha&8),t=performance.now()/1000,y0=y+30;
+  for(let i=0;i<3;i++){const spec=i===0&&(sp||ch),lit=ch?i===0:i<n,w=spec?9:7,h=spec?16:12,px=x+(i-1)*14;
+    cx.save();cx.translate(px,y0);cx.transform(1,0,-0.3,1,0,0);
+    cx.fillStyle='rgba(0,0,0,0.5)';cx.fillRect(-w/2-1.5,-h/2-1.5,w+3,h+3);
+    if(lit){const g=cx.createLinearGradient(0,h/2,0,-h/2);if(spec){g.addColorStop(0,'#ffb347');g.addColorStop(1,'#fff6d0');}else{g.addColorStop(0,'#d8401a');g.addColorStop(1,'#ffb347');}
+      cx.globalAlpha=ch?0.6+0.4*Math.sin(t*30):1;cx.fillStyle=g;cx.shadowColor=spec?'#ffe9a0':'#ff7a2a';cx.shadowBlur=spec?10:6;cx.fillRect(-w/2,-h/2,w,h);}
+    else{cx.fillStyle='rgba(255,140,60,0.15)';cx.fillRect(-w/2,-h/2,w,h);}
+    cx.restore();}}
 // efx hach: special punch charge (ev.t s): fire is pulled into the left hand, the hand ball swells (the ball itself: hotArmGlow)
 function hotArmChargeFX(ev){const T=Math.max(0.1,ev.t||0.4),g=new THREE.Group(),P=new THREE.Vector3();
   fireTemp(g,[],T,(v)=>{hotArmHand(ev,P);const k=Math.min(1,v.age/T);
