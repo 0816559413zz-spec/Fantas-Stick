@@ -34,6 +34,9 @@ Started 2026-12-15 (user). Design only: nothing is built yet.
 
 ## Status
 
+Open work for Hot Arm: see `notes/FIRE-V2-HOTARM-NEXT.md`.
+
+
 - 2026-12-15 round 1 built on branch `fire-v2` (BA + Hot Arm). Review #284. Numbers still proposals where marked: BA range/speed unchanged, start every life with 3 stacks, gap 0.35 s, push ~2.6 m.
 - 2026-12-15 round 3: charge 0.7 s (user), reach 3 m / 6 m, special lunges ~1.2 m, stacks on the HUD.
 - 2026-12-15 round 4: charge 0.55 s (user), punches straight with a hold, charge VFX = gathering particles + circles.
