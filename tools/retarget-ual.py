@@ -58,6 +58,14 @@ def add(arr,kind):
     if kind=='SCALAR':ac.update(min=[float(a.min())],max=[float(a.max())])
     gt['accessors'].append(ac);return len(gt['accessors'])-1
 anims={a['name']:a for a in gs['animations']}
+# MIRROR=1 (env): bake the clip mirrored (a right-hand punch becomes a left-hand one; user 2026-12-15 Fire Hot Arm = left arm)
+import os
+MIRROR=os.environ.get('MIRROR')=='1'
+def WU(name,T,R,C):qs=U.world(gs,Ps,T,R,ns[MAP[name]],C)[0];return U.qmul(F,U.qmul(U.qmul(U.qmul(qs,U.qinv(W0s[name][0])),A[name]),W0t[name][0]))
+def OPP(n):return n[:-1]+('R' if n[-1]=='L' else 'L') if n[-2:] in('_L','_R') else n
+_lat=W0t['thigh_L'][1]-W0t['thigh_R'][1];_lat[1]=0;_lat=_lat/np.linalg.norm(_lat)
+def MQ(q):   # mirror a rotation across the plane whose normal is the body's side axis
+    v=np.array(q[:3]);v=v-2*np.dot(v,_lat)*_lat;return np.array([-v[0],-v[1],-v[2],q[3]])
 gt['animations']=[a for a in gt.get('animations',[]) if a['name'] not in CLIPS.values()]
 for cname,newname in CLIPS.items():
     tracks,dur=U.sample(gs,ds,anims[cname]);fps=30;N=max(2,int(round(dur*fps))+1);times=np.linspace(0,dur,N)
@@ -72,13 +80,15 @@ for cname,newname in CLIPS.items():
             name=rev[i];par=Pt.get(i)
             pq=Wt[par] if par in Wt else (U.world(gt,Pt,Tt,Rt,par,{})[0] if par is not None else np.array([0,0,0,1.]))
             if name in MAP:
-                qs=U.world(gs,Ps,T,R,ns[MAP[name]],C)[0]
-                w=U.qmul(F,U.qmul(U.qmul(U.qmul(qs,U.qinv(W0s[name][0])),A[name]),W0t[name][0]))
+                w=WU(name,T,R,C)
+                if MIRROR:   # left/right swapped: the other side's rest-relative turn, mirrored across the body's side plane
+                    op=OPP(name);w=U.qmul(MQ(U.qmul(WU(op,T,R,C),U.qinv(W0t[op][0]))),W0t[name][0])
                 loc=U.qmul(U.qinv(pq),w);loc/=np.linalg.norm(loc)
             else:loc=Rt[i];w=U.qmul(pq,loc)
             Wt[i]=w;outR[i].append(loc)
         hp=U.qrot(F,U.world(gs,Ps,T,R,ns[MAP['hips']],C)[1]-W0s['hips'][1])
         par=Pt.get(nt['hips']);pq=U.world(gt,Pt,Tt,Rt,par,{})[0] if par is not None else np.array([0,0,0,1.])
+        if MIRROR:hp=hp-2*np.dot(hp,_lat)*_lat
         outT.append(hp*hs)   # world offset (y up); to the hips' parent space below
     oT=np.array(outT)
     if 'RM' not in cname:   # root motion out: remove the straight-line ground drift, centre the sway (world x/z)

@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-15 — Fire (new kit, round 1): weaker, slower basic fireball with no burning; right click Hot Arm fire punches with stacks, the third (special) one charges and hits much harder.
 - 2026-12-15 — Docs: Castle Strike is no longer a design target in this repo.
 - 2026-12-15 — Student: Storm, Earth, Frost and Nature skills use real motion-capture casts (big two-hand slams, sweeps, Frost sword combo), the Nature bow hides the wand.
 - 2026-12-15 — Student: calmer run cadence, head moves with the body, shots twist the chest and the free hand varies each shot.

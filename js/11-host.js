@@ -287,6 +287,7 @@ function updatePlayer(p,dt,acting){
   p.regen=p.alive&&!p.downed&&p.hp<p.maxHp&&G.time-(p.cbT??-99)>=REGEN.wait;
   if(p.regen)p.hp=Math.min(p.maxHp,p.hp+REGEN.rate*dt);
   if(p.snapT>0&&p.alive&&!p.downed){p.snapT-=dt;if(p.snapT<=0)pyroSnap(p);}
+  hotArmTick(p,dt);
   if(p.slW>0){if(!p.alive||p.downed||p.stun>0||p.frz>0)p.slW=0;else{p.slW-=dt;if(p.slW<=0)pyroLance(p);}}   // Searing Lance wind-up (js/06)
   pyroFistTick(p,dt);   // Flame Fist: summon / fist form / ground punch / dash punch (js/06)
   if(p.mlCast>0){if(!p.alive||p.downed)p.mlCast=0;else{p.mlCast-=dt;if(p.mlCast<=0)mirrorStart(p);}}   // Mirror Legion ร่าย 1 วิ
@@ -422,12 +423,12 @@ function updatePlayer(p,dt,acting){
   const ml=Math.hypot(mx,my);if(ml){mx/=ml;my/=ml;}
   if(p.wr?.ph==='aim'){mx*=0.35;my*=0.35;}   // อัลติดินลอยอยู่: ขยับได้นิดหน่อยทุกทิศ (ผู้ใช้ 2026-11-15) — ตัวค้างท่ารอเหวี่ยงไม้ (js/09 earthWrath จำกัดรัศมี)
   const mawBrace=p.dark?.ultUntil>G.time&&p.dark.ultReleaseAt<=G.time;
-  if(!canAct||p.root>0||p.dchgOn||p.cryo>0||mawBrace||p.dark?.waltzUntil>G.time||p.jpT>0){mx=my=0;}   // jpT = jump pad / void throw-back flight (js/09-arena-sys)
+  if(!canAct||p.root>0||p.dchgOn||p.haC>0||p.cryo>0||mawBrace||p.dark?.waltzUntil>G.time||p.jpT>0){mx=my=0;}   // jpT = jump pad / void throw-back flight (js/09-arena-sys)
   else if(p.fear>0){const fa=Math.atan2(p.y-p.fearY,p.x-p.fearX);mx=Math.cos(fa);my=Math.sin(fa);}
   const shieldSlows=p.shieldOn&&p.pathIdx!==WATERP&&p.pathIdx!==DARKP;
   const markWalk=!p.fly&&p.dark?.markWindUntil>G.time?0.5:1;
   const spd=(p.fly?(p.wfo?W_FW.fastSpd:PLAY.fly)*p.buffs.spd:PLAY.walk*markWalk*p.buffs.spd*(shieldSlows?PLAY.shSlow:1))*(p.boost>0?1.45:1)*moveMul(p)*(p.wr||p.aug||p.ecb?earthSpd(p):1)*(p.wdr||p.wfw||p.wgs?windSpd(p):1)*(p.wsk||p.wab||p.wmsT>0?waterSpd(p):1)*(p.dfall?(p.dfall.ph===2?0.45:0):p.sdome?(p.sdome.ph===2?0.45:0):(p.kindle>0&&p.hover>0)?0.35:p.breath>0?0.7:(p.snapT>0||p.colos>0||p.grT>0)?0.5:1)*(p.slideT>0?1.8:1+(p.iceB||0))*(p.lgBeam?LTV.baMove:1)*(darkFlow(p)?1.25:1)*(p.landT>G.time?p.landK:1);
-  p.wSpd=(p.jpT>0||p.dash>0||p.slideT>0||p.slip>0||!canAct||p.root>0||p.dchgOn||p.cryo>0||p.fear>0||p.gh||p.fly)?0:Math.round(spd);   // ความเร็วเดินตอนนี้ → ลูกข่ายใช้ทำนายตัวเอง (0 = อย่าทำนาย)
+  p.wSpd=(p.jpT>0||p.dash>0||p.slideT>0||p.slip>0||!canAct||p.root>0||p.dchgOn||p.haC>0||p.cryo>0||p.fear>0||p.gh||p.fly)?0:Math.round(spd);   // ความเร็วเดินตอนนี้ → ลูกข่ายใช้ทำนายตัวเอง (0 = อย่าทำนาย)
   if(p.natureHook&&!canAct)p.natureHook=null;
   if(p.natureHook&&natureHookMove(p,dt)){p.wSpd=0;p.vx=p.vy=0;}
   else if(mawBrace){p.mvx=p.mvy=0;}

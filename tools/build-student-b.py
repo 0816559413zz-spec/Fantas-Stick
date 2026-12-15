@@ -182,6 +182,11 @@ subprocess.run([sys.executable,str(Path(__file__).parent/'retarget-ual.py'),str(
 # UAL2 (CC0, assets/source/ual2): livelier ninja jump
 subprocess.run([sys.executable,str(Path(__file__).parent/'retarget-ual.py'),str(folder.parent/'source'/'ual2'/'UAL2_Standard.glb'),
   str(folder/'student-b.glb'),str(folder/'student-b.glb'),'NinjaJump_Start=njump_start','NinjaJump_Idle_Loop=njump_loop','NinjaJump_Land=njump_land'],check=True)
+# Fire Hot Arm punches (user 2026-12-15, left arm): UAL jab as is, cross + hook mirrored to the left hand (MIRROR=1)
+_R=str(Path(__file__).parent/'retarget-ual.py');_G=str(folder/'student-b.glb');_U1=str(folder.parent/'source'/'ual'/'AnimationLibrary_Godot_Standard.glb');_U2=str(folder.parent/'source'/'ual2'/'UAL2_Standard.glb')
+subprocess.run([sys.executable,_R,_U1,_G,_G,'Punch_Jab=ha_jab'],check=True)
+subprocess.run([sys.executable,_R,_U1,_G,_G,'Punch_Cross=ha_cross'],check=True,env={**__import__('os').environ,'MIRROR':'1'})
+subprocess.run([sys.executable,_R,_U2,_G,_G,'Melee_Hook=ha_hook'],check=True,env={**__import__('os').environ,'MIRROR':'1'})
 # Mixamo Magic Locomotion Pack (user 2026-12-14: 4-direction walk/run + jump; FBX -> GLB by tools/mixamo-fbx2glb.py)
 MX=folder.parent/'source'/'mixamo'/'glb'
 for f,n in [('standing_idle','mx_idle'),('Standing_Walk_Forward','mx_walk_f'),('Standing_Walk_Back','mx_walk_b'),('Standing_Walk_Left','mx_walk_l'),('Standing_Walk_Right','mx_walk_r'),

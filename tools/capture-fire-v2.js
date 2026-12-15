@@ -1,0 +1,35 @@
+// Fire v2 capture (user 2026-12-15, designs/fire-v2.md): basic fireball (7 dmg / 0.7 s) and Hot Arm (right click: 25/25/40, special charge).
+// Run: node tools/headless.js --game --url "index.html?nosw&part=12" --js tools/capture-fire-v2.js --timeout 300 --quiet
+WD.SHR.on=false;
+const P=WD.PATHS.findIndex(x=>x.id==='pyro');await HL.solo({kit:String(P)});HL.step(30);const G=WD.G,me=HL.me(),I=WD.INPUT;if(G.tr)G.tr.god=0;
+me.kitIds=['kindle','flamefist','firedash','ringofembers'];
+const c=Math.cos(me.ang),s=Math.sin(me.ang);
+const foes=[0,1,2].map(i=>{const f=WD.spawnBot(0,0,me.x+c*(200+i*30)+(-s)*(i-1)*60,me.y+s*(200+i*30)+c*(i-1)*60);if(f.ai)f.ai.still=1;f.inv=0;return f;});
+HL.step(10);for(const f of foes){f.hp=f.maxHp=1000;}
+for(let i=0;i<10;i++){await HL.sleep(200);HL.step(1);}
+{const C=CanvasRenderingContext2D.prototype;let sk=0;const mt=C.measureText;C.measureText=function(t){if(String(t).includes('บังคับกล้อง'))sk=1;return mt.call(this,t);};for(const k of ['fill','stroke','fillText','fillRect','strokeText']){const f=C[k];C[k]=function(...x){if(sk)return;return f.apply(this,x);};}const cr=C.clearRect;C.clearRect=function(...x){sk=0;return cr.apply(this,x);};}
+const out={},cnt={};let tag='pspark';
+const shot=()=>{const g=WD.gl.domElement,W=g.width,H=g.height,cw=W*.7,ch=H*.7,sx=W*.15,sy=H*.08;const cv=document.createElement('canvas');cv.width=560;cv.height=560*ch/cw;cv.getContext('2d').drawImage(g,sx,sy,cw,ch,0,0,cv.width,cv.height);cnt[tag]=(cnt[tag]||0);out['motion_'+tag+'_'+String(cnt[tag]++).padStart(3,'0')]=cv.toDataURL('image/jpeg',.85);};
+let cx=me.x,cy=me.y,side=1,camK=1,sideCam=0;
+WD.camHook=(cam)=>{if(!sideCam){cx+=(me.x-cx)*0.25;cy+=(me.y-cy)*0.25;}const fx=WD.tx(cx),fz=WD.tz(cy),gy=WD.groundH(cx,cy,me.z);if(sideCam){cam.position.set(fx+s*sideCam*10,gy+1.8+(me.z-gy)*0.5,fz-c*sideCam*10);cam.lookAt(fx+c*1.5,gy+1.1+(me.z-gy)*0.5,fz+s*1.5);return;}cam.position.set(fx-c*6*camK+s*9*side*camK,gy+3.2*camK+(me.z-gy)*0.6,fz-s*6*camK-c*9*side*camK);cam.lookAt(fx+c*4*camK,gy+1+(me.z-gy)*0.6,fz+s*4);};
+const LK={};for(const k of ['ax','ay','ah','gx','gy']){LK['_'+k]=I[k];Object.defineProperty(I,k,{configurable:true,get(){return k in LK?LK[k]:LK['_'+k];},set(v){LK['_'+k]=v;}});}   // camera aim overwrites INPUT every frame: lock it
+const f0=foes[1],aimAt=(x,y,h)=>{LK.ax=x;LK.ay=y;LK.ah=h;LK.gx=x;LK.gy=y;};
+const reset=()=>{for(const f of foes){f.hp=f.maxHp;f.brn=0;f.brnN=0;}for(const k in me.cd)me.cd[k]=0;I.fire=0;I.sh=0;};
+const place=(f,d,l)=>{f.x=me.x+c*d+(-s)*l;f.y=me.y+s*d+c*l;};
+const res={},PART=new URLSearchParams(location.search).get('part')||'12',on=n=>PART.includes(String(n));
+// 1) basic fireball: hold left click 3 s at a foe 8 m away
+if(on(1)){
+tag='fv2ba';reset();place(foes[0],900,-700);place(foes[1],160,0);place(foes[2],900,700);HL.step(6);aimAt(f0.x,f0.y,(f0.z||0)+1.2);
+I.fire=1;for(let i=0;i<90;i++){HL.step(2);shot();}I.fire=0;for(let i=0;i<10;i++){HL.step(2);shot();}
+res.ba={dmg:1000-Math.round(f0.hp),burn:f0.brn|0};
+}
+// 2) Hot Arm: three right clicks at a foe 1.5 m away (25, 25, then the special 40 with a 0.4 s charge and a push)
+if(on(2)){
+tag='fv2ha';reset();WD.hotArmReset(me);place(foes[0],900,-700);place(foes[1],32,0);place(foes[2],900,700);HL.step(6);aimAt(f0.x,f0.y,(f0.z||0)+1.2);
+sideCam=0.5;cx=me.x+c*12;cy=me.y+s*12;const log=[];const st=()=>({hp:Math.round(f0.hp),d:Math.round(Math.hypot(f0.x-me.x,f0.y-me.y)),n:me.haN,sp:me.haSp});
+for(let i=0;i<4;i++){HL.step(2);shot();}
+for(let k=0;k<3;k++){I.sh=1;HL.step(2);shot();I.sh=0;for(let i=0;i<(k<2?12:26);i++){HL.step(2);shot();}log.push(st());}
+for(let i=0;i<8;i++){HL.step(2);shot();}
+res.ha=log;
+}
+return {res,images:out};

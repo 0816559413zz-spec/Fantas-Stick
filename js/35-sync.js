@@ -120,6 +120,16 @@ Object.assign(CANIM,{
   pf_up:{d:.4,st:1,nc:1,k:[[.18,-.7,-.3,.4,.3,.45,.3,0,-.3,'s'],[.38,-.6,-.3,-.6,.32,-2.35,-.08,.05,-.12,'o'],[.66,-.6,-.3,-.55,.3,-2.3,-.08,.05,-.12,'s'],[1,-.75,-.2,-.05,.08,-.9,.3,0,-.04,'s']]},   // lunge in: low, then drive the left fist up-forward
   pf_down:{d:.4,st:1,nc:1,k:[[.18,-2.95,.05,-.35,.05,-.8,.4,0,-.05,'s'],[.38,-1.15,.12,.6,.62,-.7,.4,-.04,-.32,'o'],[.66,-1.2,.12,.55,.58,-.7,.4,-.04,-.3,'s'],[1,-.85,-.2,.05,.08,-.85,.3,0,-.05,'s']]},   // lunge in: right fist from overhead drives down-forward
   pf_spin:{d:1,st:1,nc:1,fl:[.07,.53,1],k:[[.06,-1.4,-.5,0,.1,-1.4,.5,0,-.22,'s'],[.15,-2.95,-.18,0,-.25,-2.95,.18,0,.04,'s'],[.52,-2.95,-.18,0,-.2,-2.95,.18,0,.04,'s'],[.6,-.8,-.15,-.3,.43,-.3,.55,0,-.26,'s'],[.84,-.8,-.15,-.28,.39,-.3,.55,0,-.23,'s'],[1,-.75,-.2,0,.1,-.85,.3,0,-.05,'s']]}});
+// Fire v2 Hot Arm (user 2026-12-15, designs/fire-v2.md): punches 1-2 = Mixamo-style clips (js/72 MOCAP.sk, left hand);
+//  these code poses are the fallback for models without them. ha_ch = 0.4 s charge: body pulled back and turned side-on, left fist
+//  drawn back; ha_3 = the special punch: arm thrown out full length, body twisted as far left as it goes
+Object.assign(CANIM,{
+  ha_1:{d:.3,st:0,nc:1,k:[[.2,-.75,-.2,.25,.05,-.8,.4,0,-.05,'s'],[.36,-.8,-.25,-.45,.18,-1.6,-.12,.03,-.08,'o'],[.62,-.8,-.25,-.42,.16,-1.56,-.1,.03,-.08,'s'],[1,-.75,-.2,-.05,.08,-.9,.3,0,-.05,'s']]},
+  ha_2:{d:.34,st:0,nc:1,k:[[.2,-.7,-.25,.4,.1,-.5,.9,0,-.08,'s'],[.38,-.8,-.3,-.65,.22,-1.45,-.5,.05,-.1,'o'],[.64,-.8,-.3,-.6,.2,-1.4,-.45,.05,-.1,'s'],[1,-.75,-.2,-.05,.08,-.9,.3,0,-.05,'s']]},
+  ha_ch:{d:.52,st:0,nc:1,j:[[.35,.32,.22,1.3,-.2,.12,.12,-.1],[1,.36,.24,1.35,-.22,.14,.12,-.1]],k:[[.35,-.6,-.35,.95,-.12,.5,.5,-.05,-.03,'s'],[1,-.6,-.35,1.02,-.14,.58,.55,-.06,-.04,'s']]},
+  ha_3:{d:.7,st:0,nc:1,j:[[.1,.3,.12,.05,-.22,.1,.12,-.1],[.62,.3,.12,.05,-.22,.1,.12,-.1],[1,.2,.15,.6,-.12,.08,.12,-.12]],k:[[.1,-.55,-.4,-1.1,.12,-1.62,-.18,.06,-.03,'o'],[.62,-.55,-.4,-1.05,.1,-1.6,-.16,.06,-.03,'s'],[1,-.75,-.2,-.05,.05,-.9,.3,0,-.02,'s']]}});
+Object.assign(SKANIM,{ha_1:'ha_1',ha_2:'ha_2',ha_ch:'ha_ch',ha_3:'ha_3'});
+Object.assign(SKFEET,{ha_ch:[0.3,-0.35,0.1,-0.1],ha_3:[-0.4,0.35,0.1,-0.1]});
 Object.assign(SKANIM,{pf_whirl:'pf_jab1',flamefist:'pf_summon',pf_up:'pf_up',pf_down:'pf_down',pf_spin:'pf_spin',pf_jab1:'pf_jab1',pf_jab2:'pf_jab2',pf_slam:'pf_slam',pf_dash:'pf_dash',pf_kp1:'pf_jab1',pf_kp2:'pf_jab2'});
 // Storm orb kit (js/09-storm-orb, 2026-12-05): BA flick / lightning line, overhand Orb Shot, both arms up for Overload, Aim Mode raise + laser recoil
 Object.assign(CANIM,{
@@ -652,6 +662,7 @@ function fireCoatBend(m,shoulder,elbow,hand){const {RS,RG}=FCOAT,P=m.geometry.at
 function stBuild(o,kind){
   const g=new THREE.Group();g.name='Class look '+kind;g.userData={kind,parts:{}};const P=g.userData.parts;
   const add=(m,list)=>{m.renderOrder=3;m.frustumCulled=false;g.add(m);(P[list]||(P[list]=[])).push(m);return m;};
+  if(kind==='fireArm'||kind==='fireTorch')for(let i=0;i<3;i++)add(new THREE.Sprite(new THREE.SpriteMaterial({map:stTex('soft'),color:'#ff9a3a',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})),'pip');   // Hot Arm stacks (Fire v2)
   if(kind==='fireArm'){add(fireCoatMesh(),'coat');   // no separate hand orb (user 2026-11-30): the coat itself covers the hand
     for(let i=0;i<4;i++)add(new THREE.Sprite(new THREE.SpriteMaterial({map:stTex('soft'),color:'#ffb347',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})),'ember');}
   else if(kind==='fireTorch'){const torch=true,n=9;   // user 2026-11-25: the whole arm under fire (sleeve hidden), flames short
@@ -703,6 +714,16 @@ function stanceFX(o,p,now,dt,detail){
   if(!kind)return;const g=o.stLk||(o.stLk=stBuild(o,kind)),P=g.userData.parts,t=now/1000;g.visible=true;
   const B=S.br||{T:3.5},ph=(o.readyBreath||0)*6.283;
   const fwd=_stF.set(0,0,1).applyQuaternion(o.b.quaternion);fwd.y=0;fwd.normalize();   // facing in o.g space
+  // Fire v2 Hot Arm (user 2026-12-15): the left arm burns only while it holds stacks; one ember orbits the fist per stack,
+  //  the special stack (3 gained) is a bigger white-gold one; while charging the fist swells
+  if(P.pip&&p.ha!==undefined){const n=p.ha&3,sp=!!(p.ha&4),ch=!!(p.ha&8),on=n>0||ch;
+    for(const k in P)if(k!=='pip')P[k].forEach(m=>m.visible=on);
+    const h=stLoc(o,'hand_L',_stH);P.pip.forEach((m,i)=>{const big=ch?i===0:sp&&i===n-1,vis=ch?i===0:i<n;m.visible=!!(h&&vis);if(!m.visible)return;
+      const q=t*(big?3:5)+i*2.094,r=big?(ch?0:.16):.2;m.position.set(h.x+Math.cos(q)*r,h.y+.05+Math.sin(t*4+i)*.05,h.z+Math.sin(q)*r);
+      const s=ch?.55+.35*Math.min(1,(o.haChT=(o.haChT||0)+.016)/.4):big?.34+.05*Math.sin(t*9):.16+.03*Math.sin(t*7+i);m.scale.setScalar(s);
+      m.material.color.set(big?'#fff0b8':'#ff9a3a');m.material.opacity=big?1:.85;});
+    if(!ch)o.haChT=0;
+    if(!on)return;}
   if(kind==='fireArm'){const shoulder=stLoc(o,'upper_arm_L',_stV2),elbow=stLoc(o,'forearm_L',_stV3),h=stLoc(o,'hand_L',_stH);
     if(!shoulder||!elbow||!h){g.visible=false;return;}
     fireCoatBend(P.coat[0],shoulder,elbow,h);FCOAT.mat.uniforms.uT.value=t%120;   // small time = no float precision loss in the noise

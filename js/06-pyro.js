@@ -1,6 +1,6 @@
 // ---------- สายไฟ: ร่างปกติ (ระยะกลาง) / ร่างหมัดไฟ (ระยะใกล้, Flame Fist) • ไม่มีโล่ ----------
 // ตัวเลขทั้งหมดของสายไฟอยู่ใน PYV (ยิงปกติ/พุ่ง) และ v:{...} ของแต่ละสกิล — ปรับได้ในเครื่องมือ tune.html / F8 (js/73-tune.js)
-const PYV=PATHS[0].v={sparkDmg:8,sparkCd:0.3,chargeT:1.6,ballDmg:20,ballCd:0.5,
+const PYV=PATHS[0].v={sparkDmg:7,sparkCd:0.7,chargeT:1.6,ballDmg:20,ballCd:0.5,
   dashT:4,dashD0:150,dashD1:950,dashSp:2000,dashCd:3,pathT:3,pathW:15,pathDps:8};
 PATHS[0].vn={sparkDmg:'ลูกไฟ • ดาเมจ',sparkCd:'ลูกไฟ • เว้นยิง (วิ)',
   chargeT:'ลูกไฟชาร์จ • เวลาชาร์จ (วิ)',ballDmg:'ลูกไฟชาร์จ • ดาเมจ',ballCd:'ลูกไฟชาร์จ • เว้นยิง (วิ)',
@@ -44,9 +44,32 @@ function sparkHome(pr,dt){const tx=pr.shx,ty=pr.shy;if(Math.hypot(tx-pr.x,ty-pr.
   const na=a+clamp(df,-SPKA.turn*dt,SPKA.turn*dt);pr.vx=Math.cos(na)*sp;pr.vy=Math.sin(na)*sp;
   const dist=Math.max(30,Math.hypot(tx-pr.x,ty-pr.y)),want=clamp((pr.shh-pr.h)/(dist/sp),-sp/5,sp/5);pr.vh+=clamp(want-pr.vh,-SPKA.vturn*dt*sp/20,SPKA.vturn*dt*sp/20);}
 function pyroSpark(p){const pr=shoot(p,'spark',{sp:'b_pyro',dmg:PYV.sparkDmg,hand:1});sparkPick(p,pr);return pr;}
-function pyroTdmReset(p){p.chg=0;p.slW=0;pyroFistReset(p);}   // respawn / match start: no lance wind-up or fist form carried over
+function pyroTdmReset(p){p.chg=0;p.slW=0;pyroFistReset(p);hotArmReset(p);}
+// ---------- Fire v2 (user 2026-12-15, designs/fire-v2.md): right click = Hot Arm ----------
+// Left arm punches a big fire fist forward. 1 stack per punch, max 3. Reaching 3 turns the first stack SPECIAL: it stays until it
+// is punched out and is always used last (full chain 25 -> 25 -> 40). Special punch: 0.4 s charge standing still (pulled back,
+// side-on), then a long wide fist (5 m, 2x wide) that pushes back (no ragdoll). Normal punches: 2.5 m, no ragdoll.
+// Stacks will come from a mid-range skill (not designed yet): until then every life starts with 3 (startFull).
+const HOTARM={v:{dmg:25,dmg3:40,max:3,gap:0.35,hitT:0.1,reach:50,w:12,reach3:100,w3:24,charge:0.4,push3:320,startFull:1}};
+function hotArmReset(p){const V=HOTARM.v;p.haN=V.startFull?V.max:0;p.haSp=V.startFull?1:0;p.haC=0;p.haHit=0;p.haK=0;p.haNext=0;p.haPrv=false;}
+function hotArmGain(p,n){if(p.pathIdx!==0)return;const V=HOTARM.v;p.haN=Math.min(V.max,(p.haN|0)+(n||1));if(p.haN>=V.max)p.haSp=1;}
+function hotArmInput(p,inp){const e=inp.sh&&!p.haPrv;p.haPrv=!!inp.sh;const V=HOTARM.v;
+  if(!e||p.haC>0||p.haHit>0||G.time<(p.haNext||0)||!(p.haN>0)||!p.alive||p.downed||p.stun>0||p.frz>0||p.pfist>0||p.pfW>0||p.slW>0||p.dfall||p.dchgOn)return;
+  if(p.haN===1&&p.haSp){p.haC=V.charge;p.haSp=0;p.haN=0;p.shieldOn=false;emit({k:'sk',id:p.id,s:'ha_ch'});
+    emit({k:'efx',z:'hach',x:Math.round(p.x),y:Math.round(p.y),h:Math.round((p.z||0)*10)/10,t:V.charge,id:p.id});return;}
+  p.haN--;p.haK=(p.haK|0)%2+1;p.haHit=V.hitT;p.haNext=G.time+V.gap;emit({k:'sk',id:p.id,s:'ha_'+p.haK});}
+// fist hit: a box along the facing (length reach, half width w) from the chest
+function hotArmHit(p,big){const V=HOTARM.v,R=big?V.reach3:V.reach,W=big?V.w3:V.w,ca=Math.cos(p.ang),sa=Math.sin(p.ang),z=p.z||0;
+  emit({k:'efx',z:'hafist',x:Math.round(p.x),y:Math.round(p.y),h:Math.round(z*10)/10,a:Math.round(p.ang*1000)/1000,b:big?1:0,id:p.id});
+  for(const t of foesOf(p.team)){if(t.dead||t.alive===false||t.downed)continue;const dx=t.x-p.x,dy=t.y-p.y,f=dx*ca+dy*sa,s=Math.abs(-dx*sa+dy*ca),r=t.r||PR;
+    if(f<-r||f>R+r||s>W+r)continue;const th=t.isE?(t.h||0):(t.z||0);if(th-z>2.5||z-th>2.5)continue;if(aimClip(p.x,p.y,z+1.2,{x:t.x,y:t.y},0).hit)continue;
+    aoeHit(p,t,big?V.dmg3:V.dmg,big?(u=>knock(u,p.x,p.y,V.push3)):null);}}
+function hotArmTick(p,dt){if(!(p.haC>0||p.haHit>0))return;
+  if(!p.alive||p.downed||p.stun>0||p.frz>0){p.haC=0;p.haHit=0;return;}
+  if(p.haHit>0){p.haHit-=dt;if(p.haHit<=0){p.haHit=0;hotArmHit(p,0);}}
+  if(p.haC>0){p.haC-=dt;if(p.haC<=0){p.haC=0;p.haNext=G.time+HOTARM.v.gap;emit({k:'sk',id:p.id,s:'ha_3'});hotArmHit(p,1);}}}   // respawn / match start: no lance wind-up or fist form carried over
 function pyroBasic(p,inp,dt,setCd){
-  const prev=p.bfPrev;p.bfPrev=inp.fire;
+  const prev=p.bfPrev;p.bfPrev=inp.fire;hotArmInput(p,inp);if(p.haC>0){p.chg=0;return;}
   if(p.dfall){if(p.dfall.ph===2&&inp.fire&&!prev)dragonfallDive(p);p.chg=0;return;}
   if(p.snapT>0||p.stun>0||p.frz>0||p.slW>0||p.pfW>0){p.chg=0;return;}
   if(inp.fire&&!prev){
