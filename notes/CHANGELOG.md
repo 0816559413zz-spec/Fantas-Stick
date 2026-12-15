@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-15 — Fire Hot Arm round 5: punches twist back then snap round hard and fast with the legs driving; the charge and special punch sit really low in a strong wide stance.
 - 2026-12-15 — Fire Hot Arm round 4: punches fire straight out and hold, no shaking; quicker 0.55 s charge, lower stance that leans toward the fist with the head on the target; charging gathers particles and circles of light into the fist.
 - 2026-12-15 — Fire Hot Arm round 3: longer 0.7 s charge in a low kamehameha-style stance, punches step in with the legs and hit harder, the special punch lunges with a straight arm.
 - 2026-12-15 — Fire Hot Arm round 2: new punch and charge poses, bigger and longer fire, the special punch is a real fire stream and lunges forward, stacks shown as bars under the crosshair.

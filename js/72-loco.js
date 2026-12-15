@@ -452,15 +452,16 @@ function mcAimSafe(b,from,to,k){from.normalize();to.normalize();const s=_cs(clam
 //  barely moves the file model's feet, so the feet are placed directly. Per pose: feet [toward the foe, sideways] m from the hips
 //  (R, L), knee push toward the foe, hips drop (m). Two-bone IK: thigh aims at the knee, shin at the foot.
 const HA_LEGS={
-  ha_1:{R:[-.3,.12],L:[.32,-.1],drop:.05,lean:0},   // straight: small stagger, left foot in front
-  ha_2:{R:[-.32,.13],L:[.3,-.12],drop:.06,lean:0},
-  ha_ch:{R:[.82,.03],L:[-.56,-.03],drop:.32,lean:.32},   // charge: very low, front (right) knee deep over the foot, back leg long; feet set so the hips sit over the back leg, body leans back toward the fist
-  ha_3:{R:[-.62,.06],L:[.62,-.04],drop:.2,lean:-.15}};   // release: lunge, left foot far forward, lean into the punch
+  ha_1:{R:[-.46,.15],L:[.48,-.08],drop:.06,lean:-.12},   // punches: long stagger, left foot driven in, back leg pushing, hips low, leaning into it
+  ha_2:{R:[-.48,.16],L:[.46,-.1],drop:.06,lean:-.14},
+  ha_ch:{R:[.95,.04],L:[-.72,-.04],drop:.17,lean:.34},   // charge (ref): very low, front shin upright with the knee over the foot, back leg long and straight
+  ha_3:{R:[-.78,.07],L:[.8,-.04],drop:.17,lean:-.2}};   // release: long lunge
 const _hlH=new THREE.Vector3(),_hlF=new THREE.Vector3(),_hlK=new THREE.Vector3(),_hlD=new THREE.Vector3(),_hlP=new THREE.Vector3(),_hlT=new THREE.Vector3(),_hlS=new THREE.Vector3();
 function hotArmLegs(o,p){const hips=o.fileModel&&stBone(o,'hips');if(!hips)return;
-  if(o.haDrop){hips.position.y+=o.haDrop;o.haDrop=0;}   // undo last frame's drop (nothing else resets the hips while a code pose holds)
+  // (no undo needed: the hips position is rewritten every frame before this)   // undo last frame's drop (nothing else resets the hips while a code pose holds)
   const E=o.caN&&HA_LEGS[o.caN],w=E?clamp(o.castPoseWeight||0,0,1):0;if(w<.01){o.fileModel.updateMatrixWorld(true);return;}const a=p.ang||0;_hlT.set(Math.cos(a),0,Math.sin(a));_hlS.set(-_hlT.z,0,_hlT.x);
-  o.haDrop=E.drop*w/(hips.parent?hips.parent.getWorldScale(_hlD).y:1);hips.position.y-=o.haDrop;o.fileModel.updateMatrixWorld(true);
+  {hips.parent.updateWorldMatrix(true,false);const W=hips.getWorldPosition(_hlD);W.y-=E.drop*w;const Lp=hips.parent.worldToLocal(W);   // world-down drop in the parent's space (the armature is rotated / scaled)
+    o.haDrop=Lp.sub(hips.position).clone();hips.position.add(o.haDrop);}o.fileModel.updateMatrixWorld(true);
   const gy=o.g.position.y+.07;
   for(const [sd,F] of [['R',E.R],['L',E.L]]){const th=stBone(o,'thigh_'+sd),sh=stBone(o,'shin_'+sd),ft=stBone(o,'foot_'+sd);if(!th||!sh||!ft)continue;
     mcPos(o,'thigh_'+sd,_hlH);const A=mcPos(o,'shin_'+sd,_hlK).distanceTo(_hlH),B=mcPos(o,'foot_'+sd,_hlF).distanceTo(_hlK);
