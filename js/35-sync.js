@@ -1022,7 +1022,7 @@ function syncPlayers(P,mode,now,dt){
     o.b.position.set(0,0,0);o.b.rotation.set(0,0,0);   // one-frame pose offsets must not build up (body drifted back / stayed tilted)
     if(o.darkGear?.visible||nature||o.natureWhipView?.vine.visible)o.armR.rotation.y=0;   // BA wand twist is applied fresh each frame
     const hoverPose=(posePath===LIGHTP||!!p.lt?.[0]&&!!p.lt[4])&&!p.fl&&!p.dn;   // Light always floats: no walk cycle on the legs (user 2026-11-25)
-    if(o.anim)animTick(o,{air:!p.fl&&!p.dn&&mocapAir(p),csp:v.sp,rev:!!(o.lc&&o.lc.back),side:Math.abs(o.lc?.side||0),lx:v.lvx,lz:v.lvz,down:!!p.dn,fly:!!p.fl,sp:o.rig&&GAIT.on||hoverPose||p.wn&&p.wn[5]>=1||(p.fr&&p.fr[3]&1)||(p.ea&&p.ea[4])||p.gl&&p.gl[0]>0||p.flg||(p.z||0)>groundH(p.x,p.y,p.z)+0.35?0:v.sp,castT:o.castT,hitT:o.hitT},dt,isMe?1:!detail&&!o.castT&&!o.hitT&&!p.ds?3:animLod(g));
+    if(o.anim)animTick(o,{air:!p.fl&&!p.dn&&mocapAir(p),csp:v.sp,castN:o.castN|0,roll:!!(o.d2s&&o.d2s.roll&&o.d2s.t<o.d2s.dur),rollDur:o.d2s?.dur||.42,turn:o.lc&&o.lc.step>0&&!(v.sp>.25)&&!(p.mvx||p.mvy)?(o.lc.stepL?-1:1):0,rev:!!(o.lc&&o.lc.back),side:Math.abs(o.lc?.side||0),lx:v.lvx,lz:v.lvz,down:!!p.dn,fly:!!p.fl,sp:o.rig&&GAIT.on||hoverPose||p.wn&&p.wn[5]>=1||(p.fr&&p.fr[3]&1)||(p.ea&&p.ea[4])||p.gl&&p.gl[0]>0||p.flg||(p.z||0)>groundH(p.x,p.y,p.z)+0.35?0:v.sp,castT:o.castT,hitT:o.hitT},dt,isMe?1:!detail&&!o.castT&&!o.hitT&&!p.ds?3:animLod(g));
     if(!o.fileModel)updateCloth(o.cloak,v.lvx,v.lvz,v.sp*(p.fl?1.4:1),now,dt);   // มีโมเดลไฟล์ = ผ้าคลุมโค้ดซ่อนอยู่ (ผ้าจริงคือ js/49)
     o.bsp=v.sp;broomView(o,p,dt,now);cardViewWard(p,o,now);o.cocoon.visible=!!p.rt;   // ไม้กวาด: เอียงเลี้ยว + อนิเมชันเรียก/เก็บ (js/69)
     if(p.rt)o.cocoon.rotation.y=now/400;
@@ -1178,6 +1178,7 @@ function syncPlayers(P,mode,now,dt){
     if(o.wandLM!==o.fileModel){o.wandL=false;o.wandLM=o.fileModel;}stanceWand(o,stanceOf(o)?.wandL);stanceWandTip(o,stanceOf(o),dt);
     if(o.lateFxPose){o.lateFxPose();o.lateFxPose=null;}   // poses written by FX updates (e.g. Ward Drain caster) go through the smoother too
     poseSmoothEnd(o,dt);   // no pose pops: body + every bone eases toward this frame's pose (user 2026-12-07)
+    if(MOCAP.dir)mocapTipLate(o);   // orb sits on the shown wand tip every frame (user 2026-12-14: follow the wand at once)
     o.tip.getWorldPosition(o.tipW||(o.tipW=new THREE.Vector3()));o.tipWT=performance.now();
     frostWandLink(o,now);
     if(detail&&o.wspk&&!p.ds&&!p.d2)wandSparks(o,dt);   // no wand sparks while dashing (user 2026-12-07)
@@ -1271,7 +1272,7 @@ function syncProj(v,now){
     let o=JM3.get(j.id);
     if(!o){o=makeProj(col,j.t,!!j.lf);o.pt=j.t;JM3.set(j.id,o);if(j.t==='swave')stormWaveMake(o,j);else if(j.t==='fswave'){fswaveMesh(o,j);if(j.bg)fswaveFromBlade(o,j,v,now);}
       if(j.t==='pfire'||j.t==='pfireb'||j.t==='spark'){let bo=null,bd=60;for(const q of (v.P||[])){const d=Math.hypot(q.x-j.x,q.y-j.y);if(d<bd){bd=d;bo=q;}}const so=bo&&PM3.get(bo.id);   // ลูกไฟ/Kindle เริ่มที่ปลายไม้จริง (ผู้ใช้ 2026-11-14) แล้วค่อยเข้ารางจริง
-        if(so&&so.tipW&&performance.now()-(so.tipWT||0)<200){const q=simOf(so.tipW),h0=j.h!==undefined?j.h:1.35;o.wOff=[q.x-j.x,q.y-j.y,(q.h-GY(q.x,q.y))-h0];o.wT0=now;}}
+        if(so&&so.tipW&&performance.now()-(so.tipWT||0)<200){const q=simOf(so.tipW),h0=j.h!==undefined?j.h:1.35;o.wOff=[q.x-j.x,q.y-j.y,(q.h-GY(q.x,q.y))-h0];o.wT0=now;o.wSo=so;o.wB=now;}}
       if(PJFX[j.t])o.fx=fxPlay(PJFX[j.t][0],{x:j.x,y:j.y,h:j.h!==undefined?j.h:1.35,a:Math.atan2(j.vy,j.vx)});
       {const bp=pjPal(j.t);if(BF.on&&(bp==='fire'||bp==='ice')&&j.t!=='icicle'&&j.t!=='iceboulder')o.bt=fxPlay('env/bf_'+bp+'_trail',{x:j.x,y:j.y,h:j.h!==undefined?j.h:1.35,s:(j.t==='iceboulder'||j.t==='pfireb')?1.8:1});}   // สนามรบ: หางควัน/ไอเย็น (js/44 BF)
       if(j.t==='wcage')o.tr=trailNew({col:'#dff6ff',col2:'#2a8ad8',w:0.3,life:0.4,k:1.4});   // ลูกขังน้ำ: หางน้ำตามหลัง (ผู้ใช้ 2026-11-15)
@@ -1282,6 +1283,7 @@ function syncProj(v,now){
       else if(!o.fx&&j.t!=='swave'&&j.t!=='fswave'&&j.t!=='iceboulder'&&j.t!=='icicle'){const P=palOf(pjPal(j.t),col),big=j.t==='iceboulder'||j.t==='pfireb';o.tr=trailNew({col:P.hi,col2:P.deep,w:big?0.32:vt==='fire'?0.2:0.11,life:big?0.28:0.17,k:1.7});}}   // หางแสงทุกกระสุน (สีตามธาตุ)
     if(o.col!==col){o.halo.material=glowMat(col,0.9);o.inner.material.color.copy(hdr(col,2.2));o.tail.material.color.copy(hdr(col,1.6));o.col=col;}
     let x=j.x+j.vx*ex,y=j.y+j.vy*ex,H=(j.h!==undefined?j.h:1.35)+(j.vh||0)*ex;
+    if(o.wSo&&now-o.wB<300&&typeof mocapShotHold==='function'&&mocapShotHold(o.wSo)){const q=simOf(o.wSo.tipW);o.wOff=[q.x-x,q.y-y,(q.h-GY(q.x,q.y))-H];o.wT0=now;}else o.wSo=null;   // Student B: ball stays on the wand tip until the shot clip releases (js/72-loco)
     if(o.wOff){if(o.wT0==null)o.wT0=now;const k=clamp((now-o.wT0)/160,0,1),w=(1-k)*(1-k);x+=o.wOff[0]*w;y+=o.wOff[1]*w;H+=o.wOff[2]*w;if(k>=1)o.wOff=null;}
     const X=tx(x),Z=tz(y);o.lpA=[x,y,H];
     if(o.fx){o.fx.x=x;o.fx.y=y;o.fx.h=H;o.fx.a=Math.atan2(j.vy,j.vx);}

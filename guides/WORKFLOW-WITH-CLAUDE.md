@@ -13,11 +13,11 @@ User-defined rules for all Claude sessions in this repo (language, style, scope)
 
 | Working on | Also check (docs) |
 |---|---|
-| Skill / class | `guides/CLASS-GUIDE.md`, `guides/SKILL-DESIGN.md`, `guides/RAGDOLL-STANDARD.md` (knock-up), `guides/ANIMATION.md` (poses: bend joints + timing), `notes/PROJECT-DESIGN-DIRECTION.md`; VFX (`VFX-STUDIO-CLAUDE.md`, `guides/FX-FORMAT.md`); balance (`tune.html` / `assets/tune.json`); map/environment interaction (`guides/Destruction.md`, `designs/element-surfaces.md`, `designs/element-environment-ideas.md`); role in Castle Strike (`designs/castle-gameplay-concept.md`) |
+| Skill / class | `guides/CLASS-GUIDE.md`, `guides/SKILL-DESIGN.md`, `guides/RAGDOLL-STANDARD.md` (knock-up), `guides/ANIMATION.md` (poses: bend joints + timing), `notes/PROJECT-DESIGN-DIRECTION.md`; VFX (`VFX-STUDIO-CLAUDE.md`, `guides/FX-FORMAT.md`); balance (`tune.html` / `assets/tune.json`); map/environment interaction (`guides/Destruction.md`, `designs/element-surfaces.md`, `designs/element-environment-ideas.md`) |
 | VFX | `VFX-STUDIO-CLAUDE.md`, `guides/FX-FORMAT.md`, `guides/VFX.md`; owning skill's design doc in `designs/`; `guides/OPTIMIZE.md` (cost); `guides/PRELOAD-STANDARD.md` §2 (no mid-fight shaders) |
 | Balance / numbers | `assets/tune.json`, the skill/class doc, `review/REVIEW.md` (approved values) |
-| Castle Strike mode | `designs/castle-gameplay-concept.md`, `notes/PROJECT-DESIGN-DIRECTION.md`, `maps/firstcastlestrike.md`, map guides; class roles; Dev Mode (`HANDOFF.md`) |
-| Map / Map Builder | `guides/MAP-STANDARD.md` (standard + fcs migration plan), `guides/MAP-DESIGN.md`, `MAP-BUILDER.md`, `MAP-FORMAT.md`, `maps/MAPS.md`; destruction + environment docs; Castle Strike concept |
+| ~~Castle Strike mode~~ | Removed from this repo (user 2026-12-15). Old notes are history only. |
+| Map / Map Builder | `guides/MAP-STANDARD.md` (standard + fcs migration plan), `guides/MAP-DESIGN.md`, `MAP-BUILDER.md`, `MAP-FORMAT.md`, `maps/MAPS.md`; destruction + environment docs |
 | Environment interaction / destruction | `guides/Destruction.md`, `designs/element-surfaces.md`, `designs/battlefield.md`; skills that hit terrain; map docs |
 | Bug fix | `bugs/BUGS.md` entry + the code area only |
 | Tool UI | `guides/TOOL-UI-RULES.md`, `hub/tools.json` |

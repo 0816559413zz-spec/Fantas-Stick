@@ -1,5 +1,14 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-15 — Docs: Castle Strike is no longer a design target in this repo.
+- 2026-12-15 — Student: Storm, Earth, Frost and Nature skills use real motion-capture casts (big two-hand slams, sweeps, Frost sword combo), the Nature bow hides the wand.
+- 2026-12-15 — Student: calmer run cadence, head moves with the body, shots twist the chest and the free hand varies each shot.
+- 2026-12-15 — Student has a new head shape: egg-shaped with a chin, plus bangs and side locks (no more perfectly round head).
+- 2026-12-14 — Student: the glowing orb now stays exactly on the wand tip in every move.
+- 2026-12-14 — Student: 8 different shot poses (left hand joins some), the ball now leaves from the wand tip, arm reaches further forward; fixed arm flips during shots and a leg pop mid-roll.
+- 2026-12-14 — Student's dodge roll is much quicker; basic shots now swing down or diagonally while still ending toward the aim.
+- 2026-12-14 — Student's basic shot now thrusts the wand out toward where you aim.
+- 2026-12-14 — Student: Mixamo wizard attack swings for basic shots (also while running), hit reaction, real dodge roll, stepping turn in place and idle variations.
 - 2026-12-14 — Student moves with Mixamo's wizard locomotion set: real separate animations for forward, backward, left and right, blended by direction, plus a new jump.
 - 2026-12-14 — Student: wand hand held higher and wider while running, leans back when running backward.
 - 2026-12-14 — Student: bigger running strides, own look for running backward and sideways, wand lines up with the arm, livelier jump, more scarf and coat motion.

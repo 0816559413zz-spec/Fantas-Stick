@@ -323,7 +323,7 @@ Stand แตก = ท่าหลายอย่างหาย ต้องค�
 |---|---|
 | ตัวเลขจริงของแต่ละท่า | `designs/pyro.md` `frost.md` `storm.md` `earth.md` `water.md` `wind.md` `nature.md` หรือคำอธิบายในเกม |
 | หลักการออกแบบท่า | `guides/SKILL-DESIGN.md` |
-| ทิศทางโปรเจกต์ โหมด ปราสาท | `notes/PROJECT-DESIGN-DIRECTION.md`, `designs/castle-gameplay-concept.md` |
+| ทิศทางโปรเจกต์ โหมด | `notes/PROJECT-DESIGN-DIRECTION.md` (Castle Strike เลิกแล้ว 2026-12-15) |
 | รูปแบบเอฟเฟกต์ | `guides/FX-FORMAT.md`, `VFX-STUDIO-CLAUDE.md` |
 
 

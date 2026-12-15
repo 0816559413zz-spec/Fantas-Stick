@@ -75,24 +75,28 @@ function animTick(o,st,dt,lod){
     if(on&&!A.latch[k]){A.latch[k]=1;const n=animPlay(A,k,{once:true,restart:true,fade:0.08});if(n)A.lockT=A.acts[n].getClip().duration*0.9;}
     else if(!on)A.latch[k]=0;
   };
-  shot('cast',st.castT>0);shot('attack',!!st.atk);shot('hit',st.hitT>0);
+  const mxL=A.acts.mx_run_f&&typeof MOCAP!=='undefined'&&MOCAP.on&&MOCAP.dir;   // Student B Mixamo: cast / hit play as an upper-body layer (mocapLayers, js/72-loco)
+  if(mxL)mocapLayers(o,A,st,dt);else{shot('cast',st.castT>0);shot('attack',!!st.atk);shot('hit',st.hitT>0);}
   if(A.lockT<=0){
     const nat=A.acts.jump_loop&&typeof MOCAP!=='undefined'&&MOCAP.on?MOCAP:null;   // Student B mocap: steps match ground speed (MOCAP.nat, js/72-loco)
-    const mx=nat&&MOCAP.dir&&A.acts.mx_run_f,loco=mx&&!st.fly&&!st.air&&st.sp>0.6&&!(A.landT>0);
+    const mx=nat&&MOCAP.dir&&A.acts.mx_run_f,rollOn=mx&&mocapRollOn(A,st),loco=mx&&!st.fly&&!st.air&&!rollOn&&st.sp>0.6&&!(A.landT>0);
     if(mx){mocapLocoTick(A,st,dt,loco);if(loco)animPlay(A,'mx_idle');}   // 4-direction walk/run blend under idle (js/72-loco)
     if(st.fly)animPlay(A,'fly');
+    else if(rollOn){}   // dash roll = Mixamo roll clip
     else if(nat&&mocapJumpClip(A,st,dt)){}
     else if(loco){}   // take-off / air / landing (js/72-loco)
     else if(nat&&st.sp>nat.runAt){const c=mocapRunClip(st);animPlay(A,c,{speed:clamp(st.sp/nat.nat[c],.6,nat.maxRate[c])});}   // forward sprint / side + back jog (js/72-loco)
     else if(nat&&st.sp>0.6)animPlay(A,'walk',{speed:clamp(st.sp/nat.nat.walk,.8,2.4)});
     else if(st.sp>4.5)animPlay(A,'run',{speed:clamp(st.sp/7,0.7,1.6)});
     else if(st.sp>0.6)animPlay(A,'walk',{speed:clamp(st.sp/3.5,0.6,1.6)});
-    else animPlay(A,mx?'mx_idle':'idle');
+    else if(mx)mocapIdle(A,dt);   // idle + an occasional idle variation
+    else animPlay(A,'idle');
     if(st.rev&&A.cur&&A.curName!==animResolve(A,'idle'))A.cur.timeScale=-Math.abs(A.cur.timeScale);   // backpedal: walk/run clip backwards (js/72-loco)
   }
   if(lod>1){A.acc=(A.acc||0)+dt;if(A.skip===undefined)A.skip=_animN++;if(++A.skip%lod)return;dt=A.acc;A.acc=0;}
   else if(A.acc){dt+=A.acc;A.acc=0;}
   A.mixer.update(dt);
+  if(mxL)mocapLayersAfter(A,dt,o);   // upper-body cast/hit + legs-only turn layers over the main mix
   if(o.splitCoat){
     // tails trail back with speed and flap once per step (gait phase o.walk), not a stiff horizontal flag (user 2026-12-14)
     const c=o.splitCoat, speed=Math.min(1,(st.csp??st.sp)/7);
