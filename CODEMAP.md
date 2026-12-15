@@ -543,25 +543,25 @@ iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
 makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 FW12:146 FW3R:147 FW3:148 _io3:150 fwSwing:151 FWL_N:172 fwLink:173 fwMat:176 SLIDE_POSE:179 SLIDE_LEAN:179 _slQ:181 frostSlideHead:182 SLHL:191 slHeadRestore:192 _slAx:193 frostWandLink:194 frostFX:202 frostChopImpact:439
 
-## js/35-sync.js (1617) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
+## js/35-sync.js (1619) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
 CPOSE_T:7 _ce:7 _cs:7 _cb:7 _caJ:9 _caJ0:9 CTWIST:12 counterArm:13 FARM:17 freeArmSpring:18 freeElbow:21 AMP_B:22 AMP_S:22 CP_BEND:23 CPOSE:25 _cpT:34 _cpR:34 CP_STEP:35 CPCOL:36 castStyle:37 castStart:38
 §40 ท่าร่ายสกิล / อัลติ / โล่ (ผู้ใช้ 2026-10-22: "เกือบทุกสกิลควรมีการเห…
-CANIM:45 SKFEET:101 SKANIM:103 skAnim:158
-§159 Storm skill animations, 3 to pick per skill (user 2026-11-25): bigger…
-STORM_ANIM_V:177 STORM_ANIM_PICK:208 _caT:209 _caR:209 CASPIN:211 CAFLIP:211 caSpinRestore:212 skillPose:213 _g2:259 wandTwoHand:260 characterPoseMix:267 characterStance:268 JUMP_LEGS:275 jumpLegPose:285 jumpCloakTurn:321 jumpCloakEuler:321 jumpCloakPose:322 readyBaseR:341 readyBaseL:341 castBaseR:342 castBaseL:342 jumpElbowPivot:343 clearJumpArms:344 jumpArmPose:350 _caEQ:358 _caEX:358 caElbowL:359 _caRQ:364 caElbowR:365 HEAD_DOWN:375 readyHeadTurn:376 readyHeadParent:376 readyHeadEuler:376
-§377 Pose smoother (user 2026-12-07: every class, every move smoother, no …
-PSM:382 poseSmoothBegin:383 poseSmoothEnd:386 readyHeadPose:400 readyAllowed:416
-§421 Class stances (designs/class-stances.md, user 2026-11-24)
-STANCE_STYLE:428 STANCES:429 STANCE_PICK:458 stanceOf:459 _stQ:460 _stX:460 _stZ:460 stanceSpine:462 stanceSpineOff:466 STANCE_WAND:468 stanceWand:469 _swA:481 _swB:481 _swD:481 _swQ:481 _swQ2:481 _swP:481 _swE:484 _swH:484 stanceWandTip:485 _stV:501 _stV2:501 _stV3:501
-§502 Class look (always-on small VFX that tell the class, STANCES[..].fx)
-stBone:504 stLoc:505 stArmPt:506 ST_TEX:509 stTex:510 ST_MAT:518 stMat:519 stMatNew:523 stRibbon:537 stRibbonSet:539 FIRE_TONGUES:540 ST_ARC:543 _stArG:546 stArcBatch:548 stArcWrite:569 stArcFinish:579
-§587 Storm gold hands (user 2026-11-25)
-ST_GOLD:589 _stGT:590 stGoldMat:594 _sgGA:596 _sgGB:596 _sgGC:596 _sgY:596 stTube:597 stormGold:598 _stArA:624 _stArB:624 _stArC:624 _stArD:624 _stArE:624 ST_GEO:625 FCOAT:630 fireCoatMat:631 fireCoatMesh:650 _fcA:655 _fcB:655 _fcD:655 _fcN:655 _fcM:655 _fcUp:655 fireCoatBend:656 stBuild:665 _stF:703 _stH:703 stCyc:704 stanceFX:705 classStance:833 natureReadyEuler:855 natureReadyArm:855 readyStance:856 jumpShoulders:899 CBLOCK:915 CBLOCK_PATH:916 blockPose:917 poseMirror:925 CAIM:933 _caA:933 _caB:933 _caP:933 _caQ:933 _caU:933 armYawAim:934 castPose:940 lateSkillPose:946 castPose0:947 clearCharacterCast:978 hitRecoilPose:983 syncPlayers:992 syncEnemies:1209 projGeo:1249 tailGeo:1250 _t1:1251 makeProj:1252 _a:1278 _b:1278 PJFX:1280 syncProj:1281 _awT:1394 animateWorld:1395
-§1436 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
-_v:1437 toScreen:1438 BURNC:1446 burnNum:1447 NAMETAG:1461 nameTag:1462 _hsO:1468 _hsQ:1468 _hsLo:1468 _hsHi:1468 hudSight:1469 SIGHT:1483 sightA:1484 drawLabels:1488 TEXTAG:1525 textTag:1526 drawTexts:1530 HITM:1542 DIRI:1542 drawXh:1544 drawCrosshair:1554
-§1593 red rim on opponents (user 2026-12-09: hard to tell who is on the oth…
-FOE_ALL:1595 foeOlMat:1596 foeOlPatch:1600 foeOlMake:1604 foeOutline:1606
+CANIM:45 SKFEET:101 SKANIM:103 skAnim:160
+§161 Storm skill animations, 3 to pick per skill (user 2026-11-25): bigger…
+STORM_ANIM_V:179 STORM_ANIM_PICK:210 _caT:211 _caR:211 CASPIN:213 CAFLIP:213 caSpinRestore:214 skillPose:215 _g2:261 wandTwoHand:262 characterPoseMix:269 characterStance:270 JUMP_LEGS:277 jumpLegPose:287 jumpCloakTurn:323 jumpCloakEuler:323 jumpCloakPose:324 readyBaseR:343 readyBaseL:343 castBaseR:344 castBaseL:344 jumpElbowPivot:345 clearJumpArms:346 jumpArmPose:352 _caEQ:360 _caEX:360 caElbowL:361 _caRQ:366 caElbowR:367 HEAD_DOWN:377 readyHeadTurn:378 readyHeadParent:378 readyHeadEuler:378
+§379 Pose smoother (user 2026-12-07: every class, every move smoother, no …
+PSM:384 poseSmoothBegin:385 poseSmoothEnd:388 readyHeadPose:402 readyAllowed:418
+§423 Class stances (designs/class-stances.md, user 2026-11-24)
+STANCE_STYLE:430 STANCES:431 STANCE_PICK:460 stanceOf:461 _stQ:462 _stX:462 _stZ:462 stanceSpine:464 stanceSpineOff:468 STANCE_WAND:470 stanceWand:471 _swA:483 _swB:483 _swD:483 _swQ:483 _swQ2:483 _swP:483 _swE:486 _swH:486 stanceWandTip:487 _stV:503 _stV2:503 _stV3:503
+§504 Class look (always-on small VFX that tell the class, STANCES[..].fx)
+stBone:506 stLoc:507 stArmPt:508 ST_TEX:511 stTex:512 ST_MAT:520 stMat:521 stMatNew:525 stRibbon:539 stRibbonSet:541 FIRE_TONGUES:542 ST_ARC:545 _stArG:548 stArcBatch:550 stArcWrite:571 stArcFinish:581
+§589 Storm gold hands (user 2026-11-25)
+ST_GOLD:591 _stGT:592 stGoldMat:596 _sgGA:598 _sgGB:598 _sgGC:598 _sgY:598 stTube:599 stormGold:600 _stArA:626 _stArB:626 _stArC:626 _stArD:626 _stArE:626 ST_GEO:627 FCOAT:632 fireCoatMat:633 fireCoatMesh:652 _fcA:657 _fcB:657 _fcD:657 _fcN:657 _fcM:657 _fcUp:657 fireCoatBend:658 stBuild:667 _stF:705 _stH:705 stCyc:706 stanceFX:707 classStance:835 natureReadyEuler:857 natureReadyArm:857 readyStance:858 jumpShoulders:901 CBLOCK:917 CBLOCK_PATH:918 blockPose:919 poseMirror:927 CAIM:935 _caA:935 _caB:935 _caP:935 _caQ:935 _caU:935 armYawAim:936 castPose:942 lateSkillPose:948 castPose0:949 clearCharacterCast:980 hitRecoilPose:985 syncPlayers:994 syncEnemies:1211 projGeo:1251 tailGeo:1252 _t1:1253 makeProj:1254 _a:1280 _b:1280 PJFX:1282 syncProj:1283 _awT:1396 animateWorld:1397
+§1438 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
+_v:1439 toScreen:1440 BURNC:1448 burnNum:1449 NAMETAG:1463 nameTag:1464 _hsO:1470 _hsQ:1470 _hsLo:1470 _hsHi:1470 hudSight:1471 SIGHT:1485 sightA:1486 drawLabels:1490 TEXTAG:1527 textTag:1528 drawTexts:1532 HITM:1544 DIRI:1544 drawXh:1546 drawCrosshair:1556
+§1595 red rim on opponents (user 2026-12-09: hard to tell who is on the oth…
+FOE_ALL:1597 foeOlMat:1598 foeOlPatch:1602 foeOlMake:1606 foeOutline:1608
 
 ## js/36-modes-view.js (175) — 
 ROLE:4 KC:4 roleShowT:4 onPriv:5 MO:10 BREATHS:11 PFTR:11 clearModeObjs:12 ITEMC:21 healTex:22 makeItem:23 syncModeObjs:39
@@ -606,7 +606,7 @@ SWK:177 swSetup:178
 §197 เช็คการ์ดจอตอนเปิดเกม
 GPUC:200 gpuCheck:201
 
-## js/42-fire-vfx.js (573) — ไฟแบบใหม่ (2026-10-19): shader ไฟเคลื่อนไหวจริง (noise ไหล) ใช้กับลูก…
+## js/42-fire-vfx.js (581) — ไฟแบบใหม่ (2026-10-19): shader ไฟเคลื่อนไหวจริง (noise ไหล) ใช้กับลูก…
 FIRE_U:4 FIRE_GLSL:5 fireMat:27
 §62 ชิ้นงานสำเร็จรูป
 _fbGeo:63 _fbGeo2:63 makeFireBall:65 _ftGeo:73 makeFireTail:74 makeFireWall:77 FIREV:85 fireBlast:86 fireTemp:91 updateFireV:92
@@ -627,7 +627,7 @@ NOISE3D:410 FIRE3D:419 _fvIdx:424 fireVol:425 fireVolTemp:470
 §471 ไฟ 3 มิติที่ bake จาก Blender ทั้งก้อน (วิธี 1 — ผู้เล่นเลือก 2026-10…
 FSEQ:475 fireSeqLoad:476 fireSeqReady:480 fireSeqVol:481 fireSeqAt:503 _sqA:510 _sqB:510 _sqX:510 _sqY:510 _sqZ:510 _sqM:510 fireSeqLine:511
 §518 Fire v2 Hot Arm (user 2026-12-15, designs/fire-v2.md)
-hotArmHand:520 hotArmFistFX:522 hotArmConeFX:543 drawHotArmHud:560 hotArmChargeFX:569
+hotArmHand:520 hotArmFistFX:522 hotArmConeFX:543 drawHotArmHud:560 _haRing:569 hotArmChargeFX:570
 
 ## js/43-frost-vfx.js (145) — 
 FROST_U:6
@@ -1088,7 +1088,7 @@ DPOSE:12 DPT:38 _dpQ:39 _dpX:39 _dpP:39 STANCE_STORM_ZAP:40 dpMix:41 dpKnees:43 
 ## js/72-glide-view.js (456) — 
 GLVW:12 FSWB:15 _fwsV:16 FSWN:17 FSW_GEO:18 FSW_GEOB:19 FSW_GEON:19 FSW_GEONA:19 fswGeoN:22 fswGeo:27 fswaveMesh:32 fswaveTick:46 _fwV:56 fswRoll:57 FWB:64 FSLM:69 fwSlamPh:73 fwSlamWeapon:74 fwSlamPose:76 FPI:93 fwPlungeIce:94 fw3ChargeView:115 _fwV3:129 _fwQ2:130 FW3S:133 fw3SmearView:134 FW3W:150 fw3Wind:151 fw3WindTick:156 FWE:162 fwEnhView:163 fwBuffView:185 PF_PITCH:204 GLP:205 _eb:207 _es:207 glideView:209 glPose:235 GLTR_N:263 glTrail:264 FLP:273 flgPose:275 FLEX:298 FLSR:301 flgSpinMesh:302 flgSpinRing:310 flgSwordAura:324 _flQ:332 _flY:332 _flD:332 _flA:332 _flS:332 flgThrownSword:333 FLGS:343 FLGS_K:343 flgEndSlash:344 flgSlashTick:346 FLGR:352 flgSwordLine:353 flgRibbon:356 flgRibbonTick:363 FDLF:370 fdLimbFx:371 flgWeapon:377 FWSL:385 fwsPose:386 fwsGlow:399 FWRUN:405 FWSA:405 FWSA_K:405 fwallFx:406 fwSlashArcTick:412 fwRunTick:419 drawGlHud:427 GL_EV:430 glEfx:431 fswaveFloorMark:449 fswaveFromBlade:454
 
-## js/72-loco.js (483) — Locomotion feel (smooth-movement round, user 2026-12-06, designs/movement-smooth.md "Loco…
+## js/72-loco.js (489) — Locomotion feel (smooth-movement round, user 2026-12-06, designs/movement-smooth.md "Loco…
 LOCO:11 _lcQ:14 _lcY:14 _lcP:14 _lcA:14 _lcW:15 lcBoneYaw:17 locoOff:30 _lcU:36 _lcF:36 _lcQ2:36 _lcQ3:36 _lcQ4:36 lcUpright:37 lcSpineLate:44 locoPose:46
 §100 ledge grab poses (snapshot lgd = [phase, progress, wall normal angle,…
 LDGP:101 ledgePose:102
@@ -1099,7 +1099,7 @@ GAIT:164 _gKey:169 gaitRate:171 _gfQ:173 _gfX:173 gaitFeet:174 gaitPose:178 gait
 §219 Mocap locomotion (user 2026-12-14: hand-made gait 'so bad' → real moc…
 MOCAP:225 _mcQ:268 _mcQ2:268 _mcQ3:268 _mcI:268 _mcV:268 _mcA:268 _mcB:268 _mcC:268 mocapBones:270 mocapAir:276 mocapCasting:277 mocapSnap:279 _mcM:289 mcAim:290 mcPos:294 mcBody:295 mocapApply:297 mcWandEnds:331 mocapTipLate:336 mocapTip:338 mocapLocoTick:347
 §360 Mixamo layers: upper body (cast / hit) and legs only (turn in place),…
-MX_UP:361 MX_LEG:361 mxLayer:362 mxStop:366 mxLayerPlay:367 mxLayerStep:368 MX_SKC:374 mxClip:375 mxShot:377 mxSkillRel:381 mocapSkillOn:382 mocapLayers:383 mocapLayersAfter:399 MX_ALL:401 mxEase:402 mxEaseStep:403 mocapShotHold:406 mocapRollOn:408 mocapRollOut:413 mocapIdle:414 mocapAimShot:419 B_upd:437 mcBody3:438 mcAimSafeL:440 AIM_STEP:446 mcAimSafe:447 HA_LEGS:454 _hlH:459 _hlF:459 _hlK:459 _hlD:459 _hlP:459 _hlT:459 _hlS:459 hotArmLegs:460 mcAimReset:475 mocapRunClip:476 mocapJumpClip:477
+MX_UP:361 MX_LEG:361 mxLayer:362 mxStop:366 mxLayerPlay:367 mxLayerStep:368 MX_SKC:374 mxClip:375 mxShot:377 mxSkillRel:381 mocapSkillOn:382 mocapLayers:383 mocapLayersAfter:399 MX_ALL:401 mxEase:402 mxEaseStep:403 mocapShotHold:406 mocapRollOn:408 mocapRollOut:413 mocapIdle:414 mocapAimShot:419 B_upd:437 mcBody3:438 mcAimSafeL:440 AIM_STEP:446 mcAimSafe:447 HA_LEGS:454 _hlH:459 _hlF:459 _hlK:459 _hlD:459 _hlP:459 _hlT:459 _hlS:459 hotArmLegs:460 mcAimReset:481 mocapRunClip:482 mocapJumpClip:483
 
 ## js/73-tune.js (141) — 
 TUNE:8 tuneNum:9 tuneBuild:15
@@ -1206,4 +1206,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(143 files, 46483 lines)
+(143 files, 46499 lines)

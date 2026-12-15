@@ -452,10 +452,10 @@ function mcAimSafe(b,from,to,k){from.normalize();to.normalize();const s=_cs(clam
 //  barely moves the file model's feet, so the feet are placed directly. Per pose: feet [toward the foe, sideways] m from the hips
 //  (R, L), knee push toward the foe, hips drop (m). Two-bone IK: thigh aims at the knee, shin at the foot.
 const HA_LEGS={
-  ha_1:{R:[-.32,.12],L:[.36,-.1],drop:.07},   // straight: left foot steps in, back leg pushes
-  ha_2:{R:[-.36,.14],L:[.32,-.14],drop:.09},   // hook: wider, lower
-  ha_ch:{R:[.6,.04],L:[-.62,-.04],drop:.2},   // charge: side-on, right foot far toward the foe (knee bent), left leg stretched back
-  ha_3:{R:[-.62,.06],L:[.62,-.04],drop:.18}};   // release: lunge, left foot far forward, right leg stretched back
+  ha_1:{R:[-.3,.12],L:[.32,-.1],drop:.05,lean:0},   // straight: small stagger, left foot in front
+  ha_2:{R:[-.32,.13],L:[.3,-.12],drop:.06,lean:0},
+  ha_ch:{R:[.82,.03],L:[-.56,-.03],drop:.32,lean:.32},   // charge: very low, front (right) knee deep over the foot, back leg long; feet set so the hips sit over the back leg, body leans back toward the fist
+  ha_3:{R:[-.62,.06],L:[.62,-.04],drop:.2,lean:-.15}};   // release: lunge, left foot far forward, lean into the punch
 const _hlH=new THREE.Vector3(),_hlF=new THREE.Vector3(),_hlK=new THREE.Vector3(),_hlD=new THREE.Vector3(),_hlP=new THREE.Vector3(),_hlT=new THREE.Vector3(),_hlS=new THREE.Vector3();
 function hotArmLegs(o,p){const hips=o.fileModel&&stBone(o,'hips');if(!hips)return;
   if(o.haDrop){hips.position.y+=o.haDrop;o.haDrop=0;}   // undo last frame's drop (nothing else resets the hips while a code pose holds)
@@ -471,6 +471,12 @@ function hotArmLegs(o,p){const hips=o.fileModel&&stBone(o,'hips');if(!hips)retur
     _hlK.copy(_hlH).addScaledVector(_hlD,x).addScaledVector(pole,h);
     mcAim(th,mcPos(o,'shin_'+sd,_mcA).sub(mcPos(o,'thigh_'+sd,_mcB)),_mcC.subVectors(_hlK,_hlH),w);
     mcAim(sh,mcPos(o,'foot_'+sd,_mcA).sub(mcPos(o,'shin_'+sd,_mcB)),_mcC.subVectors(_hlF,_hlK),w);}
+  // lean the spine toward the back (+) or into the punch (-): rotate it about the sideways axis
+  if(E.lean){const v=mcPos(o,'chest',_mcA).sub(mcPos(o,'spine',_mcB)),t=v.clone().applyAxisAngle(_hlS,E.lean);mcAim(stBone(o,'spine'),v,t,w);}
+  // head looks at the foe whatever the chest does (user: where is the head looking)
+  {const nk=stBone(o,'neck'),hd=stBone(o,'head');if(nk&&hd){const L=mcPos(o,'upper_arm_L',_mcA),R=mcPos(o,'upper_arm_R',_mcB),f=_hlD.subVectors(L,R).cross(_mcU);f.y=0;f.normalize();
+    const an=Math.atan2(f.x*_hlT.z-f.z*_hlT.x,f.dot(_hlT));   // signed turn chest facing -> foe (about +y)
+    const ry=(b,k)=>{const v=_hlP.copy(f),t=v.clone().applyAxisAngle(_mcU,-an*k);mcAim(b,v,t,w);};ry(nk,.4);ry(hd,.6);}}
   B_upd(o);}
 function mcAimReset(o){for(const n of ['upper_arm_R','forearm_R','hand_R','upper_arm_L','forearm_L']){const b=stBone(o,n);if(b&&b.userData.aimQ)b.userData.aimQ.identity();}}
 function mocapRunClip(st){return st.rev||st.side>MOCAP.sideAt?'jog':'run';}

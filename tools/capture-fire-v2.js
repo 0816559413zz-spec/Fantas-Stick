@@ -35,7 +35,7 @@ hud('3sp');
 const feet=()=>{const o=HL.o(),T=WD.THREE,b=n=>o.fileModel.getObjectByName(n).getWorldPosition(new T.Vector3());const hp=b('hips'),t=new T.Vector3(WD.tx(f0.x)-hp.x,0,WD.tz(f0.y)-hp.z).normalize(),sd=new T.Vector3(-t.z,0,t.x),r={};
   for(const n of ['foot_L','foot_R']){const v=b(n).sub(hp);r[n]=[+v.dot(t).toFixed(2),+v.dot(sd).toFixed(2)];}r.hipY=+hp.y.toFixed(2);r.mcW=+(o.mcW||0).toFixed(2);r.l0=[+o.legs[0].rotation.x.toFixed(2),+o.legs[0].rotation.z.toFixed(2)];r.l1=[+o.legs[1].rotation.x.toFixed(2),+o.legs[1].rotation.z.toFixed(2)];r.caN=o.caN;return r;};   // feet: [toward foe, sideways] m from the hips
 const T3=WD.THREE,arm=()=>{const o=HL.o(),b=n=>o.fileModel.getObjectByName(n).getWorldPosition(new T3.Vector3());const sh=b('upper_arm_L'),h=b('hand_L'),v=h.clone().sub(sh);v.y=0;const t=new T3.Vector3(WD.tx(f0.x),0,WD.tz(f0.y)).sub(new T3.Vector3(sh.x,0,sh.z));return {deg:Math.round(v.angleTo(t)*57.3*Math.sign(v.x*t.z-v.z*t.x||1)),reach:+h.distanceTo(sh).toFixed(2)};};
-for(let k=0;k<3;k++){I.sh=1;HL.step(2);shot();I.sh=0;for(let i=0;i<(k<2?12:36);i++){HL.step(2);shot();if(k<2&&i===4){log.push(arm());log.push(feet());}if(k===2&&i===18)log.push(feet());if(k===2&&i===25){log.push(arm());log.push(feet());}if(k===2&&i===5)hud('ch');}log.push(st());if(k<2)hud('n'+(2-k));}
+for(let k=0;k<3;k++){I.sh=1;HL.step(2);shot();I.sh=0;for(let i=0;i<(k<2?12:36);i++){HL.step(2);shot();if(k<2&&i===4){log.push(arm());log.push(feet());}if(k===2&&i===12)log.push(feet());if(k===2&&i===21){log.push(arm());log.push(feet());}if(k===2&&i===8)hud('ch');}log.push(st());if(k<2)hud('n'+(2-k));}
 for(let i=0;i<8;i++){HL.step(2);shot();}
 res.ha=log;
 }

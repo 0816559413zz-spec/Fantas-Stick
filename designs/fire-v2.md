@@ -22,7 +22,7 @@ Started 2026-12-15 (user). Design only: nothing is built yet.
 - **Special stack:** when the stacks reach **3 (full)**, the first stack turns **special** (looks different from the other two). It stays special until it is punched out, with no time limit. It is always used **last**, so a full chain goes 25 → 25 → 40. Starting from 2 stacks (no special stack) every punch is a normal 25.
 - **Punches 1 and 2 (normal):** quick punches, each with its **own animation** (not the same move twice), with a smaller body twist. Fire fist ~2.5 m. No ragdoll.
 - **Punch 3 (special stack):**
-  - **0.7 s charge, standing still**: the body **pulls back** and stays **turned sideways** the whole charge, the left hand charges up with fire.
+  - **0.55 s charge, standing still**: the body **pulls back** and stays **turned sideways** the whole charge, the left hand charges up with fire.
   - Then the arm punches **fully out**, with the body **twisted as far as it goes** toward the punch.
   - **40 damage**, fire fist **5 m long, 2× wider**, more impact.
   - **No ragdoll**: the enemy is **pushed back** (proposed 2–3 m, still standing).
@@ -36,3 +36,4 @@ Started 2026-12-15 (user). Design only: nothing is built yet.
 
 - 2026-12-15 round 1 built on branch `fire-v2` (BA + Hot Arm). Review #284. Numbers still proposals where marked: BA range/speed unchanged, start every life with 3 stacks, gap 0.35 s, push ~2.6 m.
 - 2026-12-15 round 3: charge 0.7 s (user), reach 3 m / 6 m, special lunges ~1.2 m, stacks on the HUD.
+- 2026-12-15 round 4: charge 0.55 s (user), punches straight with a hold, charge VFX = gathering particles + circles.

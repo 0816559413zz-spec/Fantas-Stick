@@ -124,13 +124,15 @@ Object.assign(CANIM,{
 //  these code poses are the fallback for models without them. ha_ch = 0.4 s charge: body pulled back and turned side-on, left fist
 //  drawn back; ha_3 = the special punch: arm thrown out full length, body twisted as far left as it goes
 Object.assign(CANIM,{
-  ha_1:{d:.34,st:0,nc:1,j:[[.16,.3,.25,.9,-.2,.1,.12,-.12],[.32,.3,.25,.06,-.2,.1,.12,-.12],[.6,.3,.25,.06,-.2,.1,.12,-.12],[1,.2,.15,.6,-.12,.08,.12,-.12]],k:[[.16,-.75,-.25,.5,-.03,-.95,.4,-.03,-.04,'s'],[.32,-.85,-.3,-.8,.24,-1.4,.8,.06,-.08,'o'],[.6,-.85,-.3,-.75,.22,-1.4,.75,.06,-.08,'s'],[1,-.75,-.2,-.05,.05,-.9,.3,0,-.02,'s']]},   // straight: shoulder pulled back, then the whole body drives the left fist out
-  ha_2:{d:.38,st:0,nc:1,j:[[.2,.3,.25,.35,-.2,.12,.12,-.1],[.45,.35,.2,.3,-.22,.1,.12,-.1],[1,.2,.15,.6,-.12,.08,.12,-.12]],
-    k:[[.22,-.7,-.3,.75,.02,-1.35,1.4,-.05,-.05,'s'],[.42,-.85,-.3,-.95,.22,-1.45,-.4,.08,-.09,'o'],[.66,-.8,-.3,-.7,.15,-1.42,-.3,.06,-.05,'s'],[1,-.75,-.2,-.05,.05,-.9,.3,0,-.02,'s']]},   // wide hook: left arm out to the side, then swept round across the body
-  ha_ch:{d:.85,st:0,nc:1,tm:[.25,1],tmA:.025,tmL:1,j:[[.3,.75,.6,1.7,-.45,.32,.22,-.2],[1,.8,.65,1.75,-.48,.34,.24,-.2]],
-    k:[[.3,-.55,-.35,1.45,-.06,.35,.45,-.09,-.08,'s'],[1,-.55,-.35,1.5,-.07,.4,.5,-.1,-.09,'s']]},   // kamehameha, one hand: fully side-on, low wide stance, body rocked toward the cupped left fist at the hip, trembling
-  ha_3:{d:.7,st:0,nc:1,j:[[.1,.55,.1,.02,-.4,.2,.2,-.16],[.62,.55,.1,.02,-.4,.2,.2,-.16],[1,.2,.15,.6,-.12,.08,.12,-.12]],
-    k:[[.1,-.5,-.45,-1.55,.22,-1.0,1.6,.16,-.08,'o'],[.62,-.5,-.45,-1.5,.2,-1.0,1.6,.15,-.08,'s'],[1,-.75,-.2,-.05,.05,-.9,.3,0,-.02,'s']]}});   // max twist left, body stretched toward the foe, arm straight out from the left shoulder at the target
+  // round 4 (user 2026-12-15): punches go straight out, fast; stop and hold a moment; no wind-up, no overshoot / wobble
+  ha_1:{d:.45,st:0,nc:1,j:[[.2,.25,.2,.05,-.15,.08,.12,-.12],[.72,.25,.2,.05,-.15,.08,.12,-.12],[1,.2,.15,.6,-.12,.08,.12,-.12]],
+    k:[[.2,-.8,-.25,-.35,.06,-1.55,.35,0,-.03,'i'],[.72,-.8,-.25,-.35,.06,-1.55,.35,0,-.03,'s'],[1,-.75,-.2,-.05,.03,-.9,.3,0,-.02,'s']]},
+  ha_2:{d:.45,st:0,nc:1,j:[[.2,.3,.25,.05,-.18,.1,.12,-.12],[.72,.3,.25,.05,-.18,.1,.12,-.12],[1,.2,.15,.6,-.12,.08,.12,-.12]],
+    k:[[.2,-.85,-.3,-.5,.1,-1.5,.5,.02,-.05,'i'],[.72,-.85,-.3,-.5,.1,-1.5,.5,.02,-.05,'s'],[1,-.75,-.2,-.05,.03,-.9,.3,0,-.02,'s']]},
+  ha_ch:{d:.7,st:0,nc:1,j:[[.25,.8,.6,1.75,-.45,.32,.22,-.2],[1,.8,.65,1.75,-.48,.34,.24,-.2]],
+    k:[[.25,-.55,-.35,1.5,-.06,.4,.5,-.06,-.08,'s'],[1,-.55,-.35,1.5,-.06,.42,.5,-.06,-.08,'s']]},   // one-hand kamehameha: side-on, fist cupped at the back hip (legs, crouch, lean back and head: js/72 hotArmLegs)
+  ha_3:{d:.75,st:0,nc:1,j:[[.12,.55,.1,.02,-.4,.2,.2,-.16],[.75,.55,.1,.02,-.4,.2,.2,-.16],[1,.2,.15,.6,-.12,.08,.12,-.12]],
+    k:[[.12,-.5,-.45,-1.55,.12,-1.0,1.6,.06,-.06,'i'],[.75,-.5,-.45,-1.55,.12,-1.0,1.6,.06,-.06,'s'],[1,-.75,-.2,-.05,.03,-.9,.3,0,-.02,'s']]}});   // straight out at the foe, full twist, hold
 Object.assign(SKANIM,{ha_1:'ha_1',ha_2:'ha_2',ha_ch:'ha_ch',ha_3:'ha_3'});
 Object.assign(SKFEET,{ha_ch:[0.45,-0.45,0.2,-0.2],ha_3:[-0.55,0.5,0.14,-0.14]});
 Object.assign(SKANIM,{pf_whirl:'pf_jab1',flamefist:'pf_summon',pf_up:'pf_up',pf_down:'pf_down',pf_spin:'pf_spin',pf_jab1:'pf_jab1',pf_jab2:'pf_jab2',pf_slam:'pf_slam',pf_dash:'pf_dash',pf_kp1:'pf_jab1',pf_kp2:'pf_jab2'});
