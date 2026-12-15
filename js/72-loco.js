@@ -451,19 +451,32 @@ function mcAimSafe(b,from,to,k){from.normalize();to.normalize();const s=_cs(clam
 // Fire Hot Arm stances (user 2026-12-15: legs + body placement like a one-hand kamehameha, reference picture): the code leg pose
 //  barely moves the file model's feet, so the feet are placed directly. Per pose: feet [toward the foe, sideways] m from the hips
 //  (R, L), knee push toward the foe, hips drop (m). Two-bone IK: thigh aims at the knee, shin at the foot.
+// round 6 (user 2026-12-15: legs look weak / wobbly): ONE stance held through the punch chain (no stepping back to idle between
+//  punches), stances blend at a fixed fast rate instead of following each pose's fade in/out
 const HA_LEGS={
-  ha_1:{R:[-.46,.15],L:[.48,-.08],drop:.06,lean:-.12},   // punches: long stagger, left foot driven in, back leg pushing, hips low, leaning into it
-  ha_2:{R:[-.48,.16],L:[.46,-.1],drop:.06,lean:-.14},
+  ha_1:{R:[-.55,.16],L:[.55,-.1],drop:.1,lean:-.1},   // punches: wide strong stagger, left foot in front, hips low
   ha_ch:{R:[.95,.04],L:[-.72,-.04],drop:.17,lean:.34},   // charge (ref): very low, front shin upright with the knee over the foot, back leg long and straight
   ha_3:{R:[-.78,.07],L:[.8,-.04],drop:.17,lean:-.2}};   // release: long lunge
-const _hlH=new THREE.Vector3(),_hlF=new THREE.Vector3(),_hlK=new THREE.Vector3(),_hlD=new THREE.Vector3(),_hlP=new THREE.Vector3(),_hlT=new THREE.Vector3(),_hlS=new THREE.Vector3();
-function hotArmLegs(o,p){const hips=o.fileModel&&stBone(o,'hips');if(!hips)return;
-  // (no undo needed: the hips position is rewritten every frame before this)   // undo last frame's drop (nothing else resets the hips while a code pose holds)
-  const E=o.caN&&HA_LEGS[o.caN],w=E?clamp(o.castPoseWeight||0,0,1):0;if(w<.01){o.fileModel.updateMatrixWorld(true);return;}const a=p.ang||0;_hlT.set(Math.cos(a),0,Math.sin(a));_hlS.set(-_hlT.z,0,_hlT.x);
-  {hips.parent.updateWorldMatrix(true,false);const W=hips.getWorldPosition(_hlD);W.y-=E.drop*w;const Lp=hips.parent.worldToLocal(W);   // world-down drop in the parent's space (the armature is rotated / scaled)
-    o.haDrop=Lp.sub(hips.position).clone();hips.position.add(o.haDrop);}o.fileModel.updateMatrixWorld(true);
+HA_LEGS.ha_2=HA_LEGS.ha_1;
+const HA_HOLD=.45;   // s the stance stays after the last Hot Arm pose (next punch / charge keeps it)
+const _hlH=new THREE.Vector3(),_hlF=new THREE.Vector3(),_hlK=new THREE.Vector3(),_hlD=new THREE.Vector3(),_hlP=new THREE.Vector3(),_hlT=new THREE.Vector3(),_hlS=new THREE.Vector3(),_hlI=new THREE.Matrix4();
+const HALEGS_Q=new Set();
+function hotArmLegsLate(){for(const o of HALEGS_Q)if(o.haP&&o.fileModel)hotArmLegs(o,o.haP,o.haNow);HALEGS_Q.clear();}
+function hotArmLegs(o,p,nowMs){const hips=o.fileModel&&stBone(o,'hips'),hd=hips&&stBone(o,'head');if(!hips||!hd)return;
+  const a=p.ang||0;_hlT.set(Math.cos(a),0,Math.sin(a));_hlS.set(-_hlT.z,0,_hlT.x);
+  const E=o.caN&&HA_LEGS[o.caN],now=(nowMs??performance.now())/1000,dt=Math.min(.05,Math.max(0,now-(o.haLT||now)));o.haLT=now;
+  // head facing calibration: while standing normally, remember which head-local direction is the face
+  if(!o.caN&&(o.mcMv||0)<.05&&!o.haHF){o.fileModel.updateMatrixWorld(true);_hlI.copy(hd.matrixWorld).invert();o.haHF=_hlT.clone().transformDirection(_hlI);}
+  if(E){o.haLegT=now;o.haLegE=E;}
+  const on=o.haLegE&&now-(o.haLegT||0)<HA_HOLD&&!p.dn&&p.al!==false;
+  o.haLegW=clamp((o.haLegW||0)+(on?dt/.06:-dt/.2),0,1);const w=_cs(o.haLegW);
+  if(w<.01){o.haLegE=on?o.haLegE:null;o.haS=null;o.fileModel.updateMatrixWorld(true);return;}
+  const T=o.haLegE,S=o.haS||(o.haS={R:[...T.R],L:[...T.L],drop:T.drop,lean:T.lean}),r=1-Math.exp(-dt*22);   // stance blends to the new one, firm and fast
+  for(const k of ['R','L'])for(let i=0;i<2;i++)S[k][i]+=(T[k][i]-S[k][i])*r;S.drop+=(T.drop-S.drop)*r;S.lean+=(T.lean-S.lean)*r;
+  {hips.parent.updateWorldMatrix(true,false);const W=hips.getWorldPosition(_hlD);W.y-=S.drop*w;const Lp=hips.parent.worldToLocal(W);   // world-down drop in the parent's space (armature rotated / scaled); hips are rewritten every frame, no undo
+    hips.position.copy(Lp);}o.fileModel.updateMatrixWorld(true);
   const gy=o.g.position.y+.07;
-  for(const [sd,F] of [['R',E.R],['L',E.L]]){const th=stBone(o,'thigh_'+sd),sh=stBone(o,'shin_'+sd),ft=stBone(o,'foot_'+sd);if(!th||!sh||!ft)continue;
+  for(const [sd,F] of [['R',S.R],['L',S.L]]){const th=stBone(o,'thigh_'+sd),sh=stBone(o,'shin_'+sd),ft=stBone(o,'foot_'+sd);if(!th||!sh||!ft)continue;
     mcPos(o,'thigh_'+sd,_hlH);const A=mcPos(o,'shin_'+sd,_hlK).distanceTo(_hlH),B=mcPos(o,'foot_'+sd,_hlF).distanceTo(_hlK);
     const hp=mcPos(o,'hips',_hlP);_hlF.copy(hp).addScaledVector(_hlT,F[0]).addScaledVector(_hlS,F[1]);_hlF.y=gy;   // foot target on the floor
     _hlD.subVectors(_hlF,_hlH);let d=_hlD.length();const dm=(A+B)*.995;if(d>dm){_hlD.multiplyScalar(dm/d);d=dm;_hlF.copy(_hlH).add(_hlD);}
@@ -473,11 +486,11 @@ function hotArmLegs(o,p){const hips=o.fileModel&&stBone(o,'hips');if(!hips)retur
     mcAim(th,mcPos(o,'shin_'+sd,_mcA).sub(mcPos(o,'thigh_'+sd,_mcB)),_mcC.subVectors(_hlK,_hlH),w);
     mcAim(sh,mcPos(o,'foot_'+sd,_mcA).sub(mcPos(o,'shin_'+sd,_mcB)),_mcC.subVectors(_hlF,_hlK),w);}
   // lean the spine toward the back (+) or into the punch (-): rotate it about the sideways axis
-  if(E.lean){const v=mcPos(o,'chest',_mcA).sub(mcPos(o,'spine',_mcB)),t=v.clone().applyAxisAngle(_hlS,E.lean);mcAim(stBone(o,'spine'),v,t,w);}
-  // head looks at the foe whatever the chest does (user: where is the head looking)
-  {const nk=stBone(o,'neck'),hd=stBone(o,'head');if(nk&&hd){const L=mcPos(o,'upper_arm_L',_mcA),R=mcPos(o,'upper_arm_R',_mcB),f=_hlD.subVectors(L,R).cross(_mcU);f.y=0;f.normalize();
-    const an=Math.atan2(f.x*_hlT.z-f.z*_hlT.x,f.dot(_hlT));   // signed turn chest facing -> foe (about +y)
-    const ry=(b,k)=>{const v=_hlP.copy(f),t=v.clone().applyAxisAngle(_mcU,-an*k);mcAim(b,v,t,w);};ry(nk,.4);ry(hd,.6);}}
+  if(Math.abs(S.lean)>.01){const v=mcPos(o,'chest',_mcA).sub(mcPos(o,'spine',_mcB)),t=v.clone().applyAxisAngle(_hlS,S.lean);mcAim(stBone(o,'spine'),v,t,w);}
+  // head (user: look ahead at the foe; the charge looks down at the fist, then up at the foe just before the punch)
+  if(o.haHF){const nk=stBone(o,'neck'),eye=mcPos(o,'head',_hlP),tgt=_hlK.copy(_hlT);
+    if(o.caN==='ha_ch'&&(o.caT||0)<.33){const hd2=mcPos(o,'hand_L',_hlH).sub(eye).normalize();tgt.lerp(hd2,.85).normalize();}
+    for(const [b,k] of [[nk,.45],[hd,1]]){if(!b)continue;const f=o.haHF.clone().transformDirection(hd.matrixWorld);mcAim(b,f,tgt.clone(),w*k);}}
   B_upd(o);}
 function mcAimReset(o){for(const n of ['upper_arm_R','forearm_R','hand_R','upper_arm_L','forearm_L']){const b=stBone(o,n);if(b&&b.userData.aimQ)b.userData.aimQ.identity();}}
 function mocapRunClip(st){return st.rev||st.side>MOCAP.sideAt?'jog':'run';}

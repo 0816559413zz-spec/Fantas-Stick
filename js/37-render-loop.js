@@ -124,6 +124,7 @@ function renderGame(v,P,E,me,dt,now){
   const shadowInterval=shCS>=2?12:shCS?6:qDyn(2)?4:shS>=4?1:shS>=2?2:4;
   gl.shadowMap.needsUpdate=gl.shadowMap.needsUpdate||QUAL.frame%shadowInterval===0;
   if(gl.shadowMap.needsUpdate)shadowFollow();if(QUAL.frame%30===1)shadowDepthSplit();cullTick(dt);
+  hotArmLegsLate();   // Fire Hot Arm feet / hips / head after everything else posed the body this frame (js/72-loco)
   if(FXSTUDIO.noDraw)return;
   instzTick();skyFollow();t0=performance.now();shReadyPre();pf('shready',t0);t0=performance.now();if(typeof photoPre==='function')photoPre();hallPre(dt);if(WX_READY)wxPre();taaBegin();composer.render();taaFinish();if(typeof photoPost==='function')photoPost();hallPost();pf('gpuSubmit',t0);pinPrograms();
   t0=performance.now();const spk=speakingIds();

@@ -127,10 +127,10 @@ Object.assign(CANIM,{
   // round 4 (user 2026-12-15): punches go straight out, fast; stop and hold a moment; no wind-up, no overshoot / wobble
   // round 5 (user 2026-12-15: much faster, much more twist): quick twist back first, then snap the whole body round into the punch
   //  (hit at 0.1 s = js/06 HOTARM hitT), hold. Punch 2 starts by unwinding punch 1's twist, twists back again, punches
-  ha_1:{d:.45,st:0,nc:1,j:[[.1,.35,.3,.9,-.2,.1,.12,-.12],[.22,.35,.3,.04,-.2,.1,.12,-.12],[.66,.35,.3,.04,-.2,.1,.12,-.12],[1,.2,.15,.6,-.12,.08,.12,-.12]],
-    k:[[.1,-.8,-.25,.55,-.04,-.85,.35,-.03,-.04,'s'],[.22,-.85,-.3,-1.05,.14,-1.3,1.05,.05,-.08,'i'],[.66,-.85,-.3,-1.0,.13,-1.3,1.0,.05,-.08,'s'],[1,-.75,-.2,-.05,.03,-.9,.3,0,-.02,'s']]},
-  ha_2:{d:.45,st:0,nc:1,j:[[.1,.4,.35,.9,-.22,.12,.12,-.12],[.22,.4,.35,.04,-.22,.12,.12,-.12],[.66,.4,.35,.04,-.22,.12,.12,-.12],[1,.2,.15,.6,-.12,.08,.12,-.12]],
-    k:[[.1,-.8,-.25,.6,-.05,-.8,.35,-.03,-.05,'s'],[.22,-.85,-.3,-1.1,.16,-1.28,1.1,.06,-.09,'i'],[.66,-.85,-.3,-1.05,.15,-1.28,1.05,.06,-.09,'s'],[1,-.75,-.2,-.05,.03,-.9,.3,0,-.02,'s']]},
+  ha_1:{d:.42,st:0,nc:1,j:[[.12,.35,.3,1.5,-.2,.1,.12,-.12],[.24,.35,.3,.02,-.2,.1,.12,-.12],[.7,.35,.3,.02,-.2,.1,.12,-.12],[1,.2,.15,.6,-.12,.08,.12,-.12]],
+    k:[[.12,-.8,-.25,.95,-.06,-.45,.3,-.03,-.04,'s'],[.24,-.85,-.3,-1.3,.1,-1.13,1.33,.04,-.06,'i'],[.7,-.85,-.3,-1.28,.1,-1.13,1.3,.04,-.06,'s'],[1,-.75,-.2,-.05,.03,-.9,.3,0,-.02,'s']]},   // big wind-up (shoulder and fist drawn back), snap round, arm thrown out full
+  ha_2:{d:.42,st:0,nc:1,j:[[.12,.35,.3,1.5,-.2,.1,.12,-.12],[.24,.35,.3,.02,-.2,.1,.12,-.12],[.7,.35,.3,.02,-.2,.1,.12,-.12],[1,.2,.15,.6,-.12,.08,.12,-.12]],
+    k:[[.12,-.8,-.25,1.0,-.06,-.4,.3,-.03,-.04,'s'],[.24,-.85,-.3,-1.35,.12,-1.1,1.36,.05,-.06,'i'],[.7,-.85,-.3,-1.32,.12,-1.1,1.33,.05,-.06,'s'],[1,-.75,-.2,-.05,.03,-.9,.3,0,-.02,'s']]},
   ha_ch:{d:.7,st:0,nc:1,j:[[.25,.8,.6,1.75,-.45,.32,.22,-.2],[1,.8,.65,1.75,-.48,.34,.24,-.2]],
     k:[[.25,-.55,-.35,1.5,-.06,.4,.5,-.06,-.08,'s'],[1,-.55,-.35,1.5,-.06,.42,.5,-.06,-.08,'s']]},   // one-hand kamehameha: side-on, fist cupped at the back hip (legs, crouch, lean back and head: js/72 hotArmLegs)
   ha_3:{d:.75,st:0,nc:1,j:[[.12,.55,.1,.02,-.4,.2,.2,-.16],[.75,.55,.1,.02,-.4,.2,.2,-.16],[1,.2,.15,.6,-.12,.08,.12,-.12]],
@@ -1184,7 +1184,7 @@ function syncPlayers(P,mode,now,dt){
       if(jumpArmWeight)jumpShoulders(o,jumpArmWeight);
       if(ready)readyHeadPose(o,ready,isMe,nature?activeWhip:null);
       mocapApply(o,ready,isMe,now);   // walk / run / jump = mocap clip over the code layers (js/72-loco)
-      hotArmLegs(o,p);   // Fire Hot Arm stances: feet placed in the world (js/72-loco)
+      o.haP=p;o.haNow=now;HALEGS_Q.add(o);   // Fire Hot Arm stances: feet placed in the world late in the frame (js/72-loco hotArmLegsLate)
     }
     jumpCloakPose(o,(o.clTuck||0)+(jumpWeight?(o.jumpLegs.p[6]*jumpWeight):0));o.clTuck=0;   // clTuck: roll / flip wrap the robe in (js/72)
     if(activeWhip||o.natureWhipView)natureWhipView(o,activeWhip);
