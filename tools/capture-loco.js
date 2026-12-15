@@ -37,7 +37,7 @@ for(const [nm,bk] of [['povf',-4.2],['povb',4.2]])if(ONLY.includes(nm)){place(22
 // head close-ups: front, 3/4, side, back (stills)
 if(ONLY.includes('heads')){place(220,540,0,0);HL.step(60);for(const [nm,sd,bk] of [['f',.01,-1.5],['q',.95,-1.15],['s',1.5,0],['b',.01,1.5]]){follow(sd,bk,1.78,1.76);clip('head_'+nm,1,i=>{});}}
 // basic attack of each class held 60 frames: &only=ba&skk=1,2
-if(ONLY.includes('ba'))for(const k of (q.get('skk')||'1').split(',')){WD.setKit(p,k);if(WD.KITS)WD.KITS[p.id]=k;HL.step(30);place(220,540,0,0);follow(2.6,-2.6,1.4,1.1);HL.step(10);
+if(ONLY.includes('ba'))for(const k of (q.get('skk')||'1').split(',')){WD.setKit(p,k);if(WD.KITS)WD.KITS[p.id]=k;HL.step(30);place(220,540,0,0);follow(+(q.get('cs')||2.6),+(q.get('cb')||-2.6),1.4,1.1);HL.step(10);
   clip('ba'+k,72,i=>{WD.INPUT.fire=i>=3&&i<63?1:0;});
   if(k==='3'){place(220,540,0,0);HL.step(10);clip('ba'+k+'t',72,i=>{WD.INPUT.fire=(i>=3&&i<6)||(i>=25&&i<28)||(i>=47&&i<50)?1:0;});}WD.INPUT.fire=0;HL.step(20);}
 // skills of one class: &only=skills&skk=1,2 (path ids) • each slot cast standing, 3/4 front camera, 52 frames
@@ -45,6 +45,14 @@ if(ONLY.includes('skills'))for(const k of (q.get('skk')||'1').split(',')){WD.set
   const SN=+(q.get('skn')||52);
   for(let s=0;s<4;s++){WD.setKit(p,k);HL.step(50);place(220,540,0,0);for(const c in p.cd)p.cd[c]=0;follow(2.6,-2.6,1.4,1.1);HL.step(10);
     clip('sk'+k+'_'+s,SN,i=>{if(i===3){try{WD.castSlot(p,s);}catch(e){}}});}}
+// whole-body state skills (MOCAP.full): &only=full (&fs=lunge,perma,ride,ov,tp)
+if(ONLY.includes('full')){const FS=(q.get('fs')||'lunge,perma,ride,ov,tp').split(',');
+  const go=(kit,nm,n,fn)=>{if(!FS.includes(nm))return;WD.setKit(p,kit);if(WD.KITS)WD.KITS[p.id]=kit;HL.step(50);place(+(q.get('fx')||220),+(q.get('fy')||540),0,+(q.get('fa')||0));for(const c in p.cd)p.cd[c]=0;follow(+(q.get('cs')||2.6),+(q.get('cb')||-2.6),1.4,1.1);HL.step(10);clip('f_'+nm,n,fn);key(0,0,0,0);HL.step(40);};
+  go('1','lunge',64,i=>{if(i===3)WD.castSlot(p,1);});
+  go('1','perma',70,i=>{key(1,0,0,0);if(i===3)WD.castSlot(p,2);});
+  go('6','ride',70,i=>{key(1,0,0,0);if(i===3)WD.castSlot(p,2);});
+  go('2','ov',50,i=>{if(i===3)WD.castSlot(p,1);});
+  go('2','tp',80,i=>{if(i===1)HL.aim(+(q.get('fa')||0),+(q.get('tpp')||0.3));if(i===2)WD.castSlot(p,0);if(i===30){for(const c in p.cd)p.cd[c]=0;WD.castSlot(p,1);}});}
 if(ONLY.includes('runshoot')){place(340,300,0,S);follow(4.2,0,1.2);clip('runshoot',44,i=>{key(i<36?1:0,0,0,0);I.fire=(i>=10&&i<12)||(i>=24&&i<26)?1:0;});I.fire=0;}
 if(ONLY.includes('hit')){place(340,380,0,S);follow(3.2,-2.4,1.4);clip('hit',30,i=>{if(i===4||i===18)HL.o().hitT=0.25;});}
 if(ONLY.includes('idle')){place(340,380,0,S);follow(3.2,-2.4,1.4);HL.step(500);clip('idle',40,i=>{HL.step(6);});}

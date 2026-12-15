@@ -3,6 +3,14 @@
 > เขียนอัตโนมัติจาก `review.html` (ผ่าน `tools/serve.py`) — อย่าแก้ไฟล์นี้ตรง ๆ, แก้ `review/reviews.json` แล้วรัน `python tools/serve.py --review-md`.
 > **Claude:** ทำเฉพาะหัวข้อสถานะ **✏️ ขอแก้** — อ่านความเห็นผู้ใช้ (`ความเห็นผู้ใช้`) + เปิดรูปด้วย Read → แก้ → ตั้ง `status:"wait"` + เขียน `reply` (ไทยสั้น ๆ ว่าแก้อะไร) เพื่อส่งกลับให้ผู้ใช้รีวิวใหม่. อย่าตั้ง `ok` เอง (ผู้ใช้เป็นคนกดผ่าน). งานที่ **⏳ รอ** = รอผู้ใช้ ไม่ต้องทำอะไร
 
+## #284 Student B: 5 ท่าที่เหลือเป็น Mixamo (Lunge, Permafrost, Rock Ride, Overload วาร์ป, ง้างธนู Nature)
+- สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Animation • สาย/ส่วน: claude
+
+**วิธีดู / อะไรรอรีวิว:**
+แถว 1 Frost Lunge (ฟันส่งดาบ → ลอยตามดาบ → หมุนฟัน), แถว 2 Permafrost, แถว 3 Rock Ride (ยืนข้างแบบโต้คลื่น), แถว 4 Storm Overload วาร์ป (ย่อเตรียม → โผล่ลงต่ำแล้วลุก), แถว 5 Nature ยิงธนู (ท่ายิงธนู Mixamo กลับซ้ายขวา แขนขวาชี้เป้า). วิดีโอ review-vids/2026-12-15/sb5_*.mp4 • ดูในเกม: เลือก Student B แล้วเล่นคลาสนั้น
+
+- รูป: `review/img/studentb_1215b_full.jpg`
+
 ## #283 Student B ท่าสกิล Mixamo: Storm / Earth / Frost / Nature (2026-12-15)
 - สถานะ: ⏳ รอผู้ใช้รีวิว • ชนิด: Animation • สาย/ส่วน: claude
 

@@ -5759,6 +5759,19 @@
     "img/studentb_1215_nature.jpg"
    ],
    "text": "ตามที่สั่ง (ทำสกิลทุกคลาสให้ดีแบบท่ายิง) • ใช้คลิป Mixamo จริงแทนท่าโค้ด: Storm ยิงปกติ = ท่ายิงสุ่ม 8 แบบ, Orb Shot = 2H ฟาดใหญ่, Aim = ยกไม้เล็ง • Earth ขว้างหิน = ท่ายิงสุ่ม, Stone Barrage = กวาดต่ำ (area 1), Terra Isle = ยกสองมือ (area 2), Boulder Shove = 2H ฟาด • Frost ดาบ 3 จังหวะ = ฟัน/ฟัน/ยกสับ (ไม้บังคับดาบลอย), Frostforge = ร่าย 2 มือ, Glacier Wall = กวาดกว้าง • Nature Thornrush/Leaf Veil = ร่าย 2 มือ, Timber Lance ขว้าง = กวาดข้าง • ยังเป็นท่าเดิม: ท่าง้างธนู Nature (Mixamo ชุดที่มีไม่มีท่าธนู), Frost Lunge / Permafrost slide, Storm Overload วาร์ป, Storm Aura วิ่งนารูโตะ, Earth Rock Ride • ท่าไหนชอบท่าเดิมมากกว่า บอกชื่อสกิล เอาคืนได้ทีละสกิล • ดู: branch student-b-move เปิดเกม Student B เลือกคลาสแล้วกดสกิล / วิดีโอ shots/sb_skills_*.mp4"
+  },
+  {
+   "id": 284,
+   "title": "Student B: 5 ท่าที่เหลือเป็น Mixamo (Lunge, Permafrost, Rock Ride, Overload วาร์ป, ง้างธนู Nature)",
+   "kind": "Animation",
+   "who": "claude",
+   "status": "wait",
+   "created": "2026-12-15",
+   "updated": "2026-12-15",
+   "imgs": [
+    "review/img/studentb_1215b_full.jpg"
+   ],
+   "text": "แถว 1 Frost Lunge (ฟันส่งดาบ → ลอยตามดาบ → หมุนฟัน), แถว 2 Permafrost, แถว 3 Rock Ride (ยืนข้างแบบโต้คลื่น), แถว 4 Storm Overload วาร์ป (ย่อเตรียม → โผล่ลงต่ำแล้วลุก), แถว 5 Nature ยิงธนู (ท่ายิงธนู Mixamo กลับซ้ายขวา แขนขวาชี้เป้า). วิดีโอ review-vids/2026-12-15/sb5_*.mp4 • ดูในเกม: เลือก Student B แล้วเล่นคลาสนั้น"
   }
  ]
 }

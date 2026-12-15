@@ -242,13 +242,23 @@ const MOCAP={on:true,lower:['hips','thigh_L','shin_L','foot_L','thigh_R','shin_R
     ebuff:{c:'mx_area1',at:1.27,rate:1.3,hold:.4,legs:1},
     islecast:{c:'mx_area2',at:1.82,rate:1.5,hold:.4,legs:1},
     bouldershove:{c:'mx_atk2h1',at:1.13,rate:1.1,hold:.5,legs:1},
-    nk_tl_throw:{c:'mx_area1',at:1.27,rate:1.15,hold:.5,legs:1},   // Timber Lance sidearm sweep = the clip's sideways sweep
+    nk_tl_throw:{c:'mx_area1',at:1.27,rate:1.15,hold:.5,legs:1},
+    so_ov:{c:'mx_area2',at:1.82,rate:1.4,hold:.45,legs:1},   // Overload with the orb: both arms up as the dome goes off   // Timber Lance sidearm sweep = the clip's sideways sweep
   },
   // Frost melee: the wand steers the floating sword, one clip per combo beat (o.swC 0/1/2), strike on the beat's contact time
   // Nature short casts (o.nkCast.k, js/68-nature-kit-view NK_CP): Thornrush = both arms up, Leaf Veil = gather then open
   nkSk:{tr:{c:'mx_area2',at:1.82,rate:1.6,hold:.3,legs:1,rel:.3},lv:{c:'mx_area1',at:1.27,rate:1.5,hold:.3,legs:1,rel:.38}},
   fwall:{c:'mx_area1',at:1.27,rate:1.1,hold:.4,legs:1},
   frostSw:[{c:'mx_atk1',at:.81,rate:1.6,hold:.25},{c:'mx_atk3',at:.81,rate:1.6,hold:.25},{c:'mx_atk2h1',at:1.13,rate:1.05,hold:.45,legs:1}],
+  // whole-body states (user 2026-12-15 'all of them on Mixamo'): clip owns arms + legs while the state lasts. from/to = clip seconds, loop:1 = repeat
+  full:{surf:{c:'mx_skate',from:0,to:1.03,rate:.8,loop:1,yaw:1.1,cyaw:.35,nyaw:.3},   // Rock Ride + Permafrost glide (p.gl)
+    flg1:{c:'mx_gs_jump',from:.6,to:1.0,rate:2.2},   // Frost Lunge throw: overhead strike that sends the sword
+    flg2:{c:'mx_gs_slide',from:.22,to:.36,rate:.6},   // pulled to the sword: airborne tuck
+    flg3:{c:'mx_gs_spin',from:.7,to:1.9,rate:1.05},   // spin slash on arrival
+    tpPrep:{c:'mx_gs_jump',from:0,to:.4,rate:.85},   // Overload teleport wind-up: crouch and coil
+    tpLand:{c:'mx_gs_jump',from:1.15,to:2.2,rate:1.3}},   // Overload teleport arrival: land low, rise
+  // Nature bow (floating bow, nobody holds it): Mixamo archer mirrored (m: = left/right swapped) so the right arm points at the target, left hand draws
+  bowMx:{aim:'m:mx_bow_aim',shot:'m:mx_bow_shot',shotFrom:.22,shotTo:.62,shotRate:1.5,draw:'m:mx_bow_draw',drawFrom:.6,drawTo:1.03,drawRate:1.6,on:.4},
   mxJump:{startAt:.25,landAt:.35,landHold:.4,landRun:.18},
   // layers over the main mix (user 2026-12-14: Mixamo casts, hits, turns, idles, roll). atk: [clip, release time]; play from release-lead
   // basic shots (user 2026-12-14: many shot poses, ball from the wand tip, low one lower, arm further forward, left hand varies — up to the face with a twist)
@@ -276,12 +286,16 @@ function mocapBones(o){let S=o.mcS;if(S&&S.m===o.fileModel)return S;const m=o.fi
 function mocapAir(p){return (p.z||0)>groundH(p.x,p.y,p.z)+.35;}
 function mocapCasting(o){return !!(o.caN||o.caJ||o.castT>0||o.cpT>0||o.castPoseWeight>.01);}
 // weight + snapshot; called right after locoPose (js/35)
+function mxFull(o,p){if(!MOCAP.dir||!o.anim)return null;const F=MOCAP.full,A=o.anim.acts;let k=null;
+  if(p.gl&&p.gl[0]>0)k='surf';else if(p.flg||o.flgT>0)k='flg'+(p.flg?p.flg[0]:3);else if(o.soTpP)k='tpPrep';else if(o.soTpA)k='tpLand';
+  const E=k&&F[k];return E&&A[E.c]?(E.k=k,E):null;}
 function mocapSnap(o,p,v,dt){
   if(!MOCAP.on||!o.rig||!o.fileModel||!o.anim||!o.anim.acts.jump_loop){o.mcW=0;return;}
   const air=mocapAir(p),busy=!!(o.d2s&&!(MOCAP.dir&&o.d2s.roll&&o.anim?.acts.mx_roll)||o.djs||p.ds||p.lgd||o.glP&&!(MOCAP.dir&&o.fwsT!==undefined&&o.anim?.acts.mx_area1)||o.ldp||o.dp||o.rag||o.nkLv&&o.nkLv.w>.02||p.ea&&(p.ea[1]||p.ea[4])||p.gl&&p.gl[0]>0||p.flg||o.caN==='pf_spin'||p.wn&&p.wn[5]>=1||p.fr&&(p.fr[3]&1));
-  const on=p.al&&!p.fl&&!p.dn&&!p.st&&!p.gh&&!busy&&o.posePath!==LIGHTP&&!(p.lt?.[0]&&p.lt[4]);
+  const FB=o.mcF=p.al&&!p.dn?mxFull(o,p):null;
+  const on=p.al&&!p.fl&&!p.dn&&!p.st&&!p.gh&&(!busy||!!FB)&&o.posePath!==LIGHTP&&!(p.lt?.[0]&&p.lt[4]);
   const mv=clamp((v.sp-.5)/2,0,1);o.mcMv=mv;
-  const sk=!!(o.caN||o.caJ)&&!mocapSkillOn(o),want=on?(air?1:MOCAP.dir?(sk?mv:1):Math.max(mv,mocapCasting(o)?0:1)):0;   // standing skill poses keep their own legs; basic shots use the clip layer
+  const sk=!!(o.caN||o.caJ)&&!mocapSkillOn(o),want=on?(air||FB?1:MOCAP.dir?(sk?mv:1):Math.max(mv,mocapCasting(o)?0:1)):0;   // standing skill poses keep their own legs; basic shots use the clip layer
   o.mcW=(o.mcW||0)+(want-(o.mcW||0))*Math.min(1,dt*MOCAP.k);if(o.mcW<.004)o.mcW=0;
   const S=mocapBones(o);if(o.mcW)for(const x of S.b)x.q.copy(x.b.quaternion);
 }
@@ -291,14 +305,21 @@ function mcAim(b,from,to,k){if(k<.002||from.lengthSq()<1e-8)return;
   // in the parent's space (the model is mirrored: world-quaternion math tipped bones the wrong way)
   b.parent.updateWorldMatrix(true,false);_mcM.copy(b.parent.matrixWorld).invert();from.transformDirection(_mcM);to.transformDirection(_mcM);
   _mcQ.setFromUnitVectors(from,to);if(k<1)_mcQ.slerp(_mcI,1-k);b.quaternion.premultiply(_mcQ);b.updateWorldMatrix(false,true);}
+const _mcD=new THREE.Vector3();
+function mcYaw(b,a){if(!b||Math.abs(a)<.002)return;b.parent.updateWorldMatrix(true,false);_mcM.copy(b.parent.matrixWorld).invert();_mcA.set(0,1,0).transformDirection(_mcM);b.quaternion.premultiply(_mcQ.setFromAxisAngle(_mcA,a));b.updateWorldMatrix(false,true);}
 function mcPos(o,n,out){return stBone(o,n).getWorldPosition(out);}
 function mcBody(out,v){return out.set(0,0,0).addScaledVector(_mcF,v[0]).addScaledVector(_mcU,v[1]).addScaledVector(_mcR,v[2]);}
 // put the clip pose back over every code layer (after readyHeadPose, js/35)
 function mocapApply(o,ready,isMe,now){
   const m=o.mcW||0;if(!m){mocapTip(o,false);return;}
-  const S=mocapBones(o),bow=o.nb&&o.nb.g.visible&&o.nkv?clamp(o.nkv.w*1.4,0,1):0,   // Nature bow aim: the bow draw pose (js/68) owns the arms
+  const S=mocapBones(o),bow=0,   // Nature bow aim: the bow draw pose (js/68) owns the arms
     mu=m*clamp(Math.max(ready,MOCAP.dir?(o.anim?.up?.w||0):0),0,1)*(1-bow);   // the cast/hit layer owns the arms while it plays
   for(const x of S.b){const w=x.up?mu:m;if(w>.001)x.b.quaternion.slerp(x.q,w);}
+  {const U=o.anim?.up;if(U&&U.bow&&U.w>.02){const k=U.w*m,pt=o.nkv?.pt||0;   // Nature bow: the right arm points along the aim (the mirrored archer clip holds it out to the side)
+    o.g.getWorldQuaternion(_mcQ2);const d=_mcD.set(0,Math.sin(pt),Math.cos(pt)).applyQuaternion(_mcQ2);
+    mcAim(stBone(o,'upper_arm_R'),mcPos(o,'hand_R',_mcA).sub(mcPos(o,'upper_arm_R',_mcB)),_mcC.copy(d),k);
+    mcAim(stBone(o,'forearm_R'),mcPos(o,'hand_R',_mcA).sub(mcPos(o,'forearm_R',_mcB)),_mcC.copy(d),k);}}
+  {const F=o.mcF;if(F&&F.yaw){mcYaw(stBone(o,'hips'),F.yaw*m);mcYaw(stBone(o,'chest'),-(F.cyaw||0)*m);mcYaw(stBone(o,'neck'),-(F.nyaw||0)*m);}}   // side-on stance (surf): hips turn, chest + head turn back toward the travel
   const B=o.b;B.rotation.x*=1-mu;B.rotation.y*=1-mu;B.rotation.z*=1-mu;B.position.multiplyScalar(1-mu);
   B.updateWorldMatrix(true,true);
   o.fileModel.getWorldQuaternion(_mcQ2);_mcF.set(0,0,1).applyQuaternion(_mcQ2);_mcR.set(-1,0,0).applyQuaternion(_mcQ2);_mcF.y=0;_mcF.normalize();_mcR.y=0;_mcR.normalize();   // model space: face +z, right -x
@@ -360,18 +381,22 @@ function mocapLocoTick(A,st,dt,on){
 // ---- Mixamo layers: upper body (cast / hit) and legs only (turn in place), each its own mixer on the same rig ----
 const MX_UP=['spine','chest','neck','head','upper_arm_L','forearm_L','hand_L','upper_arm_R','forearm_R','hand_R'],MX_LEG=['thigh_L','shin_L','foot_L','thigh_R','shin_R','foot_R'];
 function mxLayer(A,key,bones,names){let L=A[key];if(L)return L;const root=A.mixer.getRoot(),mixer=new THREE.AnimationMixer(root),acts={};
-  for(const n of names){const a0=A.acts[n];if(!a0)continue;const c=a0.getClip(),tr=c.tracks.filter(t=>bones.includes(t.name.split('.')[0])&&/quaternion$/.test(t.name));acts[n]=mixer.clipAction(new THREE.AnimationClip(n+'_'+key,c.duration,tr));}
+  for(const n of names){const a0=A.acts[n.replace(/^m:/,'')];if(!a0)continue;const c=/^m:/.test(n)?mxMirror(a0.getClip()):a0.getClip(),tr=c.tracks.filter(t=>bones.includes(t.name.split('.')[0])&&/quaternion$/.test(t.name));acts[n]=mixer.clipAction(new THREE.AnimationClip(n+'_'+key,c.duration,tr));}
   return A[key]={mixer,acts,w:0,cur:null,end:0,b:bones.map(n=>root.getObjectByName(n)).filter(Boolean),q:bones.map(()=>new THREE.Quaternion())};}
+// left/right mirrored copy of a clip (Student B rest pose is symmetric: q -> (x,-y,-z,w), position -> (-x,y,z), _L <-> _R)
+function mxMirror(c){return new THREE.AnimationClip('m:'+c.name,c.duration,c.tracks.map(t=>{const n=t.name.replace(/_L\./,'_#.').replace(/_R\./,'_L.').replace('_#.','_R.'),v=t.values.slice();
+  if(/quaternion$/.test(t.name))for(let i=0;i<v.length;i+=4){v[i+1]=-v[i+1];v[i+2]=-v[i+2];}else if(/position$/.test(t.name))for(let i=0;i<v.length;i+=3)v[i]=-v[i];
+  return new t.constructor(n,t.times,v);}));}
 // stop() makes three.js put the bones back to their bind pose (restoreOriginalState) = one-frame pop: keep the pose across it
 function mxStop(L,a){for(let i=0;i<L.b.length;i++)L.q[i].copy(L.b[i].quaternion);a.stop();for(let i=0;i<L.b.length;i++)L.b[i].quaternion.copy(L.q[i]);}
-function mxLayerPlay(L,n,from,to,rate){const a=L.acts[n];if(!a)return;if(L.cur&&L.cur!==a)mxStop(L,L.cur);a.reset();a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.timeScale=rate;a.play();a.time=from;L.cur=a;L.end=to;}
+function mxLayerPlay(L,n,from,to,rate,loop){const a=L.acts[n];if(!a)return;if(L.cur&&L.cur!==a)mxStop(L,L.cur);a.reset();a.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,loop?Infinity:1);a.clampWhenFinished=!loop;a.timeScale=rate;a.play();a.time=from;L.cur=a;L.end=loop?Infinity:to;}
 function mxLayerStep(L,dt,kIn,kOut,sc=1){if(!L||!L.cur&&L.w<.002)return;
   const live=L.cur&&L.cur.time<L.end;L.w+=((live?1:0)-L.w)*Math.min(1,dt*(live?kIn:kOut));
   if(L.w<.004&&!live){L.w=0;if(L.cur){mxStop(L,L.cur);L.cur=null;}return;}
   for(let i=0;i<L.b.length;i++)L.q[i].copy(L.b[i].quaternion);L.mixer.update(dt);
   const w=L.w*sc;for(let i=0;i<L.b.length;i++)L.b[i].quaternion.copy(L.q[i].slerp(L.b[i].quaternion,w));}
 // triggers (before the main mixer update)
-const MX_SKC=()=>[...new Set([...Object.values(MOCAP.sk),...Object.values(MOCAP.nkSk),...MOCAP.frostSw,MOCAP.fwall].map(e=>e.c).filter(Boolean))];
+const MX_SKC=()=>[...new Set([...Object.values(MOCAP.sk),...Object.values(MOCAP.nkSk),...MOCAP.frostSw,MOCAP.fwall,...Object.values(MOCAP.full),{c:MOCAP.bowMx.aim},{c:MOCAP.bowMx.shot},{c:MOCAP.bowMx.draw}].map(e=>e.c).filter(Boolean))];
 function mxClip(A,U,SL,E,rel){const r=E.rate||1;if(U.w>.05)mxEase(A,.1);const from=Math.max(0,E.at-rel*r),to=E.at+(E.hold||.3)*r;mxLayerPlay(U,E.c,from,to,r);U.shot=false;U.rel=0;if(E.legs)mxLayerPlay(SL,E.c,from,to,r);}
 // random wand shot, never one of the last two; lead = clip seconds before the release
 function mxShot(A,U,rate,lead){const N=MOCAP.atk.length,h=A.mxAtkH||(A.mxAtkH=[]);let k;do k=Math.floor(Math.random()*N);while(h.includes(k)&&N>2);h.push(k);if(h.length>2)h.shift();
@@ -383,7 +408,15 @@ function mocapSkillOn(o){const E=o.caN&&MOCAP.dir&&MOCAP.sk[o.caN];return !!(E&&
 function mocapLayers(o,A,st,dt){
   const U=mxLayer(A,'up',MX_UP,[...MOCAP.atk.map(a=>a.c),MOCAP.hit.f,...MX_SKC()]);
   const SL=mxLayer(A,'skl',['hips',...MX_LEG],MX_SKC());
-  if(st.castN!==A.mxCastN){if(A.mxCastN!==undefined&&st.castT>0)mxShot(A,U,MOCAP.atkRate,MOCAP.atkLead);A.mxCastN=st.castN;}
+  const BM=MOCAP.bowMx,V=o.nkv,bowOn=MOCAP.dir&&!!(V&&o.nb&&o.nb.g.visible)&&!o.mcF&&!o.nkCast,aimOn=bowOn&&V.w>BM.on;
+  if(st.castN!==A.mxCastN){if(A.mxCastN!==undefined&&st.castT>0&&!bowOn)mxShot(A,U,MOCAP.atkRate,MOCAP.atkLead);A.mxCastN=st.castN;}
+  // Nature bow: draw in, hold the aim loop, recoil clip on every arrow, back to the hold
+  if(aimOn){const shotNew=V.shotT!==A.mxBowS;A.mxBowS=V.shotT;
+    if(!U.bow||shotNew&&U.bow){if(U.w>.05)mxEase(A,.08);
+      if(shotNew&&U.bow)mxLayerPlay(U,BM.shot,BM.shotFrom,BM.shotTo,BM.shotRate);else mxLayerPlay(U,BM.draw,BM.drawFrom,BM.drawTo,BM.drawRate);
+      mxLayerPlay(SL,BM.aim,0,9,1,1);U.bow=1;U.shot=false;U.rel=0;}
+    else if(U.cur&&U.cur.time>=U.end&&U.cur!==U.acts[BM.aim])mxLayerPlay(U,BM.aim,0,9,1,1);}
+  else if(U.bow){U.bow=0;U.end=0;if(SL.cur===SL.acts[BM.aim])SL.end=0;}
   {const E=mocapSkillOn(o)&&MOCAP.sk[o.caN],fresh=E&&(o.caN!==A.mxSkN||(o.caT||0)<(A.mxSkT||0));A.mxSkN=E?o.caN:null;A.mxSkT=o.caT||0;
     if(fresh){const rel=E.rel??mxSkillRel(o.caN),r=E.rate||1;
       if(E.shot)mxShot(A,U,MOCAP.atkRate*(E.rate||1),Math.min(MOCAP.atkLead*1.6,rel*MOCAP.atkRate*r));
@@ -392,11 +425,14 @@ function mocapLayers(o,A,st,dt){
   {const on=MOCAP.dir&&o.fwsT!==undefined;if(on&&!A.mxFws)mxClip(A,U,SL,MOCAP.fwall,FWSL.wind-(o.fwsT||0));A.mxFws=on;}
   if(MOCAP.dir&&o.nkCast&&o.nkCast!==A.mxNk){A.mxNk=o.nkCast;const E=MOCAP.nkSk[o.nkCast.k];if(E&&A.acts[E.c])mxClip(A,U,SL,E,E.rel);}
   if(MOCAP.dir&&o.fw&&o.swN!==A.mxSwN){if(A.mxSwN!==undefined&&o.swT>0&&o.fMel){const E=MOCAP.frostSw[o.swC&3];if(E&&A.acts[E.c])mxClip(A,U,SL,E,frostContactTime(o.swC&3,!!(o.swC&4)));}A.mxSwN=o.swN;}
-  if(st.hitT>0&&!A.mxHit&&!(U.cur&&U.w>.5&&U.shot)){const H=MOCAP.hit;if(U.w>.05)mxEase(A,.1);mxLayerPlay(U,H.f,H.from,H.to,H.rate);U.shot=false;}A.mxHit=st.hitT>0;
+  {const F=o.mcF,k=F?F.k:null;if(k!==A.mxFk){A.mxFk=k;   // whole-body state clip (mxFull): starts on the state change, fades out when it ends
+    if(F){if(U.w>.05)mxEase(A,.1);mxLayerPlay(U,F.c,F.from,F.to,F.rate,F.loop);mxLayerPlay(SL,F.c,F.from,F.to,F.rate,F.loop);U.shot=false;U.rel=0;U.full=1;}
+    else if(U.full){U.end=SL.end=0;U.full=0;}}}
+  if(st.hitT>0&&!A.mxHit&&!U.full&&!(U.cur&&U.w>.5&&U.shot)){const H=MOCAP.hit;if(U.w>.05)mxEase(A,.1);mxLayerPlay(U,H.f,H.from,H.to,H.rate);U.shot=false;}A.mxHit=st.hitT>0;
   const T=mxLayer(A,'leg',MX_LEG,['mx_turn_l','mx_turn_r']);
   if(st.turn&&!A.mxTurn){const t=MOCAP.turn;mxLayerPlay(T,st.turn>0?'mx_turn_l':'mx_turn_r',t.from,t.to,t.rate);}A.mxTurn=st.turn;
 }
-function mocapLayersAfter(A,dt,o){mxLayerStep(A.up,dt,14,7);mxLayerStep(A.skl,dt,12,7,1-(o?.mcMv||0));mxLayerStep(A.leg,dt,16,8);mxEaseStep(A,dt);}
+function mocapLayersAfter(A,dt,o){mxLayerStep(A.up,dt,14,7);mxLayerStep(A.skl,dt,12,7,o?.mcF?1:1-(o?.mcMv||0));mxLayerStep(A.leg,dt,16,8);mxEaseStep(A,dt);}
 // ease out of a hard switch (roll in/out, shot to shot): bones start at last frame's shown pose and blend into the new one
 const MX_ALL=['hips','spine','chest','neck','head',...MX_UP.slice(4),...MX_LEG];
 function mxEase(A,T){const root=A.mixer.getRoot(),E=A.ez||(A.ez={b:MX_ALL.map(n=>root.getObjectByName(n)).filter(Boolean),t:0,T:1});E.q=E.b.map(b=>b.quaternion.clone());E.p=E.b[0].position.clone();E.t=T;E.T=T;}

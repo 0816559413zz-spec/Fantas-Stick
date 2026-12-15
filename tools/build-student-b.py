@@ -196,3 +196,10 @@ for f,n in [('Standing_1H_Magic_Attack_01','mx_atk1'),('Standing_1H_Magic_Attack
   ('standing_idle_02','mx_idle2'),('Standing_Idle_03','mx_idle3'),('Standing_Idle_04','mx_idle4'),('Standing_Turn_Left_90','mx_turn_l'),('Standing_Turn_Right_90','mx_turn_r'),('Quick_Roll_To_Run','mx_roll')]:
     if (MX2/(f+'.glb')).exists():
         subprocess.run([sys.executable,str(Path(__file__).parent/'retarget-ual.py'),str(MX2/(f+'.glb')),str(folder/'student-b.glb'),str(folder/'student-b.glb'),f.replace('_',' ')+'='+n],check=True)
+# Mixamo Pro Longbow Pack + Great Sword Pack + Skateboarding (user 2026-12-15: bow draw, Frost Lunge/Permafrost, Overload dash, Rock Ride); converted into assets/source/mixamo/glb3
+MX3=folder.parent/'source'/'mixamo'/'glb3'
+for f,n in [('standing_draw_arrow','mx_bow_draw'),('standing_aim_overdraw','mx_bow_aim'),('standing_aim_recoil','mx_bow_shot'),('standing_dodge_forward','mx_dodge_f'),
+  ('great_sword_slide_attack','mx_gs_slide'),('great_sword_attack','mx_gs_atk'),('great_sword_jump_attack','mx_gs_jump'),('great_sword_slash','mx_gs_slash'),('great_sword_high_spin_attack','mx_gs_spin'),('great_sword_casting','mx_gs_cast'),('great_sword_power_up','mx_gs_power'),
+  ('Skateboarding','mx_skate')]:
+    if (MX3/(f+'.glb')).exists():
+        subprocess.run([sys.executable,str(Path(__file__).parent/'retarget-ual.py'),str(MX3/(f+'.glb')),str(folder/'student-b.glb'),str(folder/'student-b.glb'),f.replace('_',' ')+'='+n],check=True)

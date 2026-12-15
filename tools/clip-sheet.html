@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><title>clip sheet</title>
+<!-- Dev tool: contact sheet of Student B clips (side + front view per frame).
+     node tools/headless.js --url "tools/clip-sheet.html" --eval "return await SHEET(['mx_gs_spin'],8)" -->
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.min.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body style="margin:0;background:#222">
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(200,260);
+const S=new THREE.Scene();S.background=new THREE.Color(0x30343c);S.add(new THREE.HemisphereLight(0xffffff,0x445566,2.2));
+const D=new THREE.DirectionalLight(0xffffff,1.5);D.position.set(2,4,3);S.add(D);
+const grid=new THREE.GridHelper(4,8,0x666666,0x444444);S.add(grid);
+const g=await new GLTFLoader().loadAsync('../assets/chars/student-b.glb');const M=g.scene;S.add(M);
+const mixer=new THREE.AnimationMixer(M);
+const cam=new THREE.PerspectiveCamera(32,200/260,.1,50);
+// mirrored copy (left <-> right): name 'm:' + clip. Rig rest poses are left/right symmetric, so q -> (x,-y,-z,w), p -> (-x,y,z)
+window.MIRROR=c=>new THREE.AnimationClip('m:'+c.name,c.duration,c.tracks.map(t=>{const n=t.name.replace(/_L\./,'_#.').replace(/_R\./,'_L.').replace('_#.','_R.'),v=t.values.slice();
+  if(/quaternion$/.test(t.name))for(let i=0;i<v.length;i+=4){v[i+1]=-v[i+1];v[i+2]=-v[i+2];}else if(/position$/.test(t.name))for(let i=0;i<v.length;i+=3)v[i]=-v[i];
+  return new t.constructor(n,t.times,v);}));
+window.CLIPS=g.animations.map(a=>a.name+':'+a.duration.toFixed(2));
+window.SHEET=async(names,n=8,views=['side','front'])=>{
+  const rows=[];for(const nm of names){let c=g.animations.find(a=>a.name.toLowerCase()===nm.replace(/^m:/,'').toLowerCase());if(c&&/^m:/.test(nm))c=MIRROR(c);if(!c){rows.push(null);continue;}
+    const tr=c.tracks.filter(t=>!/\.position$/.test(t.name)||/hips/i.test(t.name));const cl=new THREE.AnimationClip(c.name,c.duration,tr);
+    mixer.stopAllAction();const a=mixer.clipAction(cl);a.play();const row=[];
+    for(const v of views)for(let i=0;i<n;i++){const t=c.duration*i/(n-1);a.time=t;mixer.update(0);M.updateMatrixWorld(true);
+      const h=new THREE.Box3().setFromObject(M);const cy=(h.min.y+h.max.y)/2;
+      if(v==='side')cam.position.set(5.2,cy+.4,0);else cam.position.set(0,cy+.4,5.2);cam.lookAt(0,cy,0);
+      R.render(S,cam);row.push({u:R.domElement.toDataURL(),t,v});}
+    rows.push({nm:c.name,d:c.duration,row});}
+  const W=200,H=260,cols=n*views.length,cv=document.createElement('canvas');cv.width=W*cols;cv.height=(H+18)*rows.length;const x=cv.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,cv.width,cv.height);x.font='14px sans-serif';
+  for(let r=0;r<rows.length;r++){const Rw=rows[r];if(!Rw)continue;x.fillStyle='#fff';x.fillText(Rw.nm+' '+Rw.d.toFixed(2)+'s',4,r*(H+18)+14);
+    for(let i=0;i<Rw.row.length;i++){const im=new Image();im.src=Rw.row[i].u;await im.decode();x.drawImage(im,i*W,r*(H+18)+18);x.fillStyle='#ff0';x.fillText(Rw.row[i].v[0]+' '+Rw.row[i].t.toFixed(2),i*W+4,r*(H+18)+34);}}
+  return cv.toDataURL('image/jpeg',.8);};
+window.READY=1;
+</script></body></html>
