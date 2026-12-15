@@ -124,10 +124,10 @@ Object.assign(CANIM,{
 //  these code poses are the fallback for models without them. ha_ch = 0.4 s charge: body pulled back and turned side-on, left fist
 //  drawn back; ha_3 = the special punch: arm thrown out full length, body twisted as far left as it goes
 Object.assign(CANIM,{
-  ha_1:{d:.3,st:0,nc:1,k:[[.2,-.75,-.2,.25,.05,-.8,.4,0,-.05,'s'],[.36,-.8,-.25,-.45,.18,-1.6,-.12,.03,-.08,'o'],[.62,-.8,-.25,-.42,.16,-1.56,-.1,.03,-.08,'s'],[1,-.75,-.2,-.05,.08,-.9,.3,0,-.05,'s']]},
+  ha_1:{d:.34,st:0,nc:1,j:[[.16,.3,.25,.9,-.2,.1,.12,-.12],[.32,.3,.25,.06,-.2,.1,.12,-.12],[.6,.3,.25,.06,-.2,.1,.12,-.12],[1,.2,.15,.6,-.12,.08,.12,-.12]],k:[[.16,-.75,-.25,.5,-.03,-.95,.4,-.03,-.04,'s'],[.32,-.85,-.3,-.8,.24,-1.4,.8,.06,-.08,'o'],[.6,-.85,-.3,-.75,.22,-1.4,.75,.06,-.08,'s'],[1,-.75,-.2,-.05,.05,-.9,.3,0,-.02,'s']]},   // straight: shoulder pulled back, then the whole body drives the left fist out
   ha_2:{d:.38,st:0,nc:1,j:[[.2,.3,.25,.35,-.2,.12,.12,-.1],[.45,.35,.2,.3,-.22,.1,.12,-.1],[1,.2,.15,.6,-.12,.08,.12,-.12]],
-    k:[[.22,-.7,-.3,.65,.05,-1.35,1.35,-.04,-.04,'s'],[.44,-.8,-.3,-.75,.16,-1.45,-.35,.06,-.05,'o'],[.66,-.8,-.3,-.7,.15,-1.42,-.3,.06,-.05,'s'],[1,-.75,-.2,-.05,.05,-.9,.3,0,-.02,'s']]},   // wide hook: left arm out to the side, then swept round across the body
-  ha_ch:{d:.52,st:0,nc:1,tm:[.25,1],tmA:.025,tmL:1,j:[[.3,.75,.6,1.7,-.45,.32,.22,-.2],[1,.8,.65,1.75,-.48,.34,.24,-.2]],
+    k:[[.22,-.7,-.3,.75,.02,-1.35,1.4,-.05,-.05,'s'],[.42,-.85,-.3,-.95,.22,-1.45,-.4,.08,-.09,'o'],[.66,-.8,-.3,-.7,.15,-1.42,-.3,.06,-.05,'s'],[1,-.75,-.2,-.05,.05,-.9,.3,0,-.02,'s']]},   // wide hook: left arm out to the side, then swept round across the body
+  ha_ch:{d:.85,st:0,nc:1,tm:[.25,1],tmA:.025,tmL:1,j:[[.3,.75,.6,1.7,-.45,.32,.22,-.2],[1,.8,.65,1.75,-.48,.34,.24,-.2]],
     k:[[.3,-.55,-.35,1.45,-.06,.35,.45,-.09,-.08,'s'],[1,-.55,-.35,1.5,-.07,.4,.5,-.1,-.09,'s']]},   // kamehameha, one hand: fully side-on, low wide stance, body rocked toward the cupped left fist at the hip, trembling
   ha_3:{d:.7,st:0,nc:1,j:[[.1,.55,.1,.02,-.4,.2,.2,-.16],[.62,.55,.1,.02,-.4,.2,.2,-.16],[1,.2,.15,.6,-.12,.08,.12,-.12]],
     k:[[.1,-.5,-.45,-1.55,.22,-1.0,1.6,.16,-.08,'o'],[.62,-.5,-.45,-1.5,.2,-1.0,1.6,.15,-.08,'s'],[1,-.75,-.2,-.05,.05,-.9,.3,0,-.02,'s']]}});   // max twist left, body stretched toward the foe, arm straight out from the left shoulder at the target
@@ -1180,6 +1180,7 @@ function syncPlayers(P,mode,now,dt){
       if(jumpArmWeight)jumpShoulders(o,jumpArmWeight);
       if(ready)readyHeadPose(o,ready,isMe,nature?activeWhip:null);
       mocapApply(o,ready,isMe,now);   // walk / run / jump = mocap clip over the code layers (js/72-loco)
+      hotArmLegs(o,p);   // Fire Hot Arm stances: feet placed in the world (js/72-loco)
     }
     jumpCloakPose(o,(o.clTuck||0)+(jumpWeight?(o.jumpLegs.p[6]*jumpWeight):0));o.clTuck=0;   // clTuck: roll / flip wrap the robe in (js/72)
     if(activeWhip||o.natureWhipView)natureWhipView(o,activeWhip);

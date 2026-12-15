@@ -525,14 +525,15 @@ function hotArmFistFX(ev){const big=!!ev.b,a=ev.a||0,d=new THREE.Vector3(Math.co
   if(big)hotArmConeFX(P0,d,L,a);
   else{const g=new THREE.Group(),fist=makeFireBall({flow:[0,0,-1]}),tail=makeFireTail({speed:9,heat:0.2,int:1.4});   // normal: a big fire fist flies 3 m
     g.add(fist);g.add(tail);tail.quaternion.setFromUnitVectors(_wzZ,d.clone().negate());const mats=[...fist.userData.mats,tail.userData.mat];
-    shockRing(P0.clone().addScaledVector(d,0.25),d,0.25,1.6,0.2);
+    shockRing(P0.clone().addScaledVector(d,0.25),d,0.25,1.9,0.2);shockRing(P0.clone().addScaledVector(d,0.8),d,0.15,1.3,0.18,0.04);
+    {const q=simOf(P0);fireBlast(q.x,q.y,q.h,0.7,0.18);for(let i=0;i<12;i++){const sp=rnd(200,360),sx=rnd(-0.4,0.4);flame(q.x,q.y,q.h,{vx:(Math.cos(a)-Math.sin(a)*sx)*sp,vy:(Math.sin(a)+Math.cos(a)*sx)*sp,vh:rnd(-1,1.5),life:rnd(0.14,0.22),size:rnd(8,12),g:0,drag:5});}}   // muzzle burst off the fist
     let burst=false;const end=P0.clone().addScaledVector(d,L);
-    fireTemp(g,mats,T+0.16,(v)=>{const u=Math.min(1,v.age/T),e=1-(1-u)*(1-u),sc=0.9*(0.45+0.55*e);
+    fireTemp(g,mats,T+0.16,(v)=>{const u=Math.min(1,v.age/T),e=1-(1-u)*(1-u),sc=1.15*(0.45+0.55*e);
       g.position.copy(P0).addScaledVector(d,L*e);fist.scale.set(sc,sc,sc*1.25);tail.scale.set(sc*0.7,sc*0.7,Math.max(0.2,L*e*0.8));
       const f=Math.max(0,(v.age-T)/0.16);for(const m of mats)if(m.uniforms.uOp)m.uniforms.uOp.value=1-f;
-      if(u>=1&&!burst){burst=true;const q=simOf(end);fireBlast(q.x,q.y,q.h,1.0,0.24);
-        for(let i=0;i<14;i++){const an=a+rnd(-0.9,0.9),sp=rnd(140,300);flame(q.x,q.y,q.h,{vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-0.5,2.5),life:rnd(0.18,0.3),size:rnd(8,12),g:0,drag:5});}
-        FX.flashLight(q.x,q.y,q.h,'#ff8a3a',2.8,9,0.16);}
+      if(u>=1&&!burst){burst=true;const q=simOf(end);fireBlast(q.x,q.y,q.h,1.35,0.26);
+        for(let i=0;i<22;i++){const an=a+rnd(-0.9,0.9),sp=rnd(140,300);flame(q.x,q.y,q.h,{vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-0.5,2.5),life:rnd(0.18,0.3),size:rnd(8,12),g:0,drag:5});}
+        FX.flashLight(q.x,q.y,q.h,'#ff8a3a',3.4,10,0.16);}
       if(Math.random()<0.9){const q=simOf(g.position);flame(q.x,q.y,q.h,{vx:rnd(-30,30),vy:rnd(-30,30),vh:rnd(0,1),life:0.18,size:rnd(6,9),g:-1,drag:4});}});
     for(let i=0;i<3;i++){const o=new THREE.Vector3(rnd(-0.35,0.35),rnd(-0.3,0.3),rnd(-0.35,0.35));o.addScaledVector(d,-o.dot(d));
       wzLine(P0.clone().add(o),P0.clone().add(o).addScaledVector(d,L*0.8),rnd(0.01,0.016),i%2?'#ffd27a':'#fff2c0',0,0.12);}}

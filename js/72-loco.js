@@ -242,7 +242,6 @@ const MOCAP={on:true,lower:['hips','thigh_L','shin_L','foot_L','thigh_R','shin_R
     ebuff:{c:'mx_area1',at:1.27,rate:1.3,hold:.4,legs:1},
     islecast:{c:'mx_area2',at:1.82,rate:1.5,hold:.4,legs:1},
     bouldershove:{c:'mx_atk2h1',at:1.13,rate:1.1,hold:.5,legs:1},
-    ha_1:{c:'ha_jab',at:.22,rate:1.5,hold:.18,rel:.1},   // Fire Hot Arm punch 1: left jab (UAL CC0)
     nk_tl_throw:{c:'mx_area1',at:1.27,rate:1.15,hold:.5,legs:1},   // Timber Lance sidearm sweep = the clip's sideways sweep
   },
   // Frost melee: the wand steers the floating sword, one clip per combo beat (o.swC 0/1/2), strike on the beat's contact time
@@ -449,6 +448,30 @@ function mcAimSafe(b,from,to,k){from.normalize();to.normalize();const s=_cs(clam
   if(from.lengthSq()<1e-8)return;b.parent.updateWorldMatrix(true,false);_mcM.copy(b.parent.matrixWorld).invert();from.transformDirection(_mcM);to.transformDirection(_mcM);
   _mcQ.setFromUnitVectors(from,to);if(k<1)_mcQ.slerp(_mcI,1-k);const P=b.userData.aimQ||(b.userData.aimQ=new THREE.Quaternion());P.rotateTowards(_mcQ,AIM_STEP);
   b.quaternion.premultiply(P);b.updateWorldMatrix(false,true);}
+// Fire Hot Arm stances (user 2026-12-15: legs + body placement like a one-hand kamehameha, reference picture): the code leg pose
+//  barely moves the file model's feet, so the feet are placed directly. Per pose: feet [toward the foe, sideways] m from the hips
+//  (R, L), knee push toward the foe, hips drop (m). Two-bone IK: thigh aims at the knee, shin at the foot.
+const HA_LEGS={
+  ha_1:{R:[-.32,.12],L:[.36,-.1],drop:.07},   // straight: left foot steps in, back leg pushes
+  ha_2:{R:[-.36,.14],L:[.32,-.14],drop:.09},   // hook: wider, lower
+  ha_ch:{R:[.6,.04],L:[-.62,-.04],drop:.2},   // charge: side-on, right foot far toward the foe (knee bent), left leg stretched back
+  ha_3:{R:[-.62,.06],L:[.62,-.04],drop:.18}};   // release: lunge, left foot far forward, right leg stretched back
+const _hlH=new THREE.Vector3(),_hlF=new THREE.Vector3(),_hlK=new THREE.Vector3(),_hlD=new THREE.Vector3(),_hlP=new THREE.Vector3(),_hlT=new THREE.Vector3(),_hlS=new THREE.Vector3();
+function hotArmLegs(o,p){const hips=o.fileModel&&stBone(o,'hips');if(!hips)return;
+  if(o.haDrop){hips.position.y+=o.haDrop;o.haDrop=0;}   // undo last frame's drop (nothing else resets the hips while a code pose holds)
+  const E=o.caN&&HA_LEGS[o.caN],w=E?clamp(o.castPoseWeight||0,0,1):0;if(w<.01){o.fileModel.updateMatrixWorld(true);return;}const a=p.ang||0;_hlT.set(Math.cos(a),0,Math.sin(a));_hlS.set(-_hlT.z,0,_hlT.x);
+  o.haDrop=E.drop*w/(hips.parent?hips.parent.getWorldScale(_hlD).y:1);hips.position.y-=o.haDrop;o.fileModel.updateMatrixWorld(true);
+  const gy=o.g.position.y+.07;
+  for(const [sd,F] of [['R',E.R],['L',E.L]]){const th=stBone(o,'thigh_'+sd),sh=stBone(o,'shin_'+sd),ft=stBone(o,'foot_'+sd);if(!th||!sh||!ft)continue;
+    mcPos(o,'thigh_'+sd,_hlH);const A=mcPos(o,'shin_'+sd,_hlK).distanceTo(_hlH),B=mcPos(o,'foot_'+sd,_hlF).distanceTo(_hlK);
+    const hp=mcPos(o,'hips',_hlP);_hlF.copy(hp).addScaledVector(_hlT,F[0]).addScaledVector(_hlS,F[1]);_hlF.y=gy;   // foot target on the floor
+    _hlD.subVectors(_hlF,_hlH);let d=_hlD.length();const dm=(A+B)*.995;if(d>dm){_hlD.multiplyScalar(dm/d);d=dm;_hlF.copy(_hlH).add(_hlD);}
+    _hlD.normalize();const x=(A*A-B*B+d*d)/(2*d),h=Math.sqrt(Math.max(0,A*A-x*x));
+    const pole=_hlP.copy(_hlT).multiplyScalar(F[0]>0?1:.4);pole.addScaledVector(_hlD,-pole.dot(_hlD));if(pole.lengthSq()<1e-6)pole.copy(_hlT);pole.normalize();   // knees bend toward the foe
+    _hlK.copy(_hlH).addScaledVector(_hlD,x).addScaledVector(pole,h);
+    mcAim(th,mcPos(o,'shin_'+sd,_mcA).sub(mcPos(o,'thigh_'+sd,_mcB)),_mcC.subVectors(_hlK,_hlH),w);
+    mcAim(sh,mcPos(o,'foot_'+sd,_mcA).sub(mcPos(o,'shin_'+sd,_mcB)),_mcC.subVectors(_hlF,_hlK),w);}
+  B_upd(o);}
 function mcAimReset(o){for(const n of ['upper_arm_R','forearm_R','hand_R','upper_arm_L','forearm_L']){const b=stBone(o,n);if(b&&b.userData.aimQ)b.userData.aimQ.identity();}}
 function mocapRunClip(st){return st.rev||st.side>MOCAP.sideAt?'jog':'run';}
 function mocapJumpClip(A,st,dt){const J=MOCAP.jumpSet==='mx_jump'?MOCAP.mxJump:MOCAP.jump,n=MOCAP.jumpSet&&A.acts[MOCAP.jumpSet+'_loop']?MOCAP.jumpSet:'jump',S=n+'_start',Lp=n+'_loop',Ld=n+'_land';

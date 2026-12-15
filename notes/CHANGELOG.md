@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-15 — Fire Hot Arm round 3: longer 0.7 s charge in a low kamehameha-style stance, punches step in with the legs and hit harder, the special punch lunges with a straight arm.
 - 2026-12-15 — Fire Hot Arm round 2: new punch and charge poses, bigger and longer fire, the special punch is a real fire stream and lunges forward, stacks shown as bars under the crosshair.
 - 2026-12-15 — Fire (new kit, round 1): weaker, slower basic fireball with no burning; right click Hot Arm fire punches with stacks, the third (special) one charges and hits much harder.
 - 2026-12-15 — Docs: Castle Strike is no longer a design target in this repo.

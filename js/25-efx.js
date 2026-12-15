@@ -342,7 +342,7 @@ const an=a+rnd(-1.05,1.05),rr=R*rnd(0.55,1.05);PARTS.push({x:px+Math.cos(an)*rr,
     case 'pfzon':{const o=PM3.get(ev.id);if(o)o.pfZT=ev.t||1.5;}pyroWhirlFX(ev);if(near){snd('cast_fire',ev);snd('whoosh',ev);}break;   // Fire Whirl (fist form Kindle slot)
     case 'pfzhit':pyroWhirlHitFX(ev);if(near){snd('whoosh',ev);snd('boom',{x,y,vol:0.25});}break;
     case 'pfzoff':{const o=PM3.get(ev.id);if(o)o.pfZT=0;}fireBlast(x,y,(ev.h||0)+1,0.8,0.3);break;
-    case 'hafist':hotArmFistFX(ev);if(near){snd(ev.b?'boom':'whoosh',{x,y,vol:ev.b?0.4:0.3});}if(ev.b&&ev.id===NET.myId){shake(8);screenKick(0.9);}break;   // Fire v2 Hot Arm punch
+    case 'hafist':hotArmFistFX(ev);if(near){snd(ev.b?'boom':'whoosh',{x,y,vol:ev.b?0.4:0.3});}if(ev.id===NET.myId){if(ev.b){shake(8);screenKick(0.9);}else{shake(3);screenKick(0.35);}}break;   // Fire v2 Hot Arm punch
     case 'hach':hotArmChargeFX(ev);if(near)snd('cast_fire',ev);break;   // Hot Arm special: charge
     case 'pfspin':pyroSpinFX(ev);if(near)snd('whoosh',ev);break;   // punch 3: fire swirls round the body while spinning
     case 'pfslam':pyroSlamFX(ev);if(near)snd('boom',{x,y,vol:0.5});break;

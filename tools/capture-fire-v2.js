@@ -16,7 +16,7 @@ const LK={};for(const k of ['ax','ay','ah','gx','gy']){LK['_'+k]=I[k];Object.def
 const f0=foes[1],aimAt=(x,y,h)=>{LK.ax=x;LK.ay=y;LK.ah=h;LK.gx=x;LK.gy=y;};
 const reset=()=>{for(const f of foes){f.hp=f.maxHp;f.brn=0;f.brnN=0;}for(const k in me.cd)me.cd[k]=0;I.fire=0;I.sh=0;};
 const place=(f,d,l)=>{f.x=me.x+c*d+(-s)*l;f.y=me.y+s*d+c*l;};
-{const Q=new URLSearchParams(location.search);if(Q.has('lz')){const K=WD.CANIM.ha_3.k;for(const r of [K[0],K[1]]){r[6]=+Q.get('lz');r[5]=+(Q.get('lx')||r[5]);r[3]=+(Q.get('yaw')||r[3]);}}}   // tuning
+{const Q=new URLSearchParams(location.search);for(const nm of ['ha_1','ha_2','ha_ch','ha_3'])if(Q.has('j'+nm)){const v=Q.get('j'+nm).split(',').map(Number);for(const r of WD.CANIM[nm].j)if(r[0]<1)for(let i=0;i<7;i++)r[i+1]=v[i];}if(Q.has('lz')){const K=WD.CANIM.ha_3.k;for(const r of [K[0],K[1]]){r[6]=+Q.get('lz');r[5]=+(Q.get('lx')||r[5]);r[3]=+(Q.get('yaw')||r[3]);}}}   // tuning
 const res={},PART=new URLSearchParams(location.search).get('part')||'12',on=n=>PART.includes(String(n));
 // 1) basic fireball: hold left click 3 s at a foe 8 m away
 if(on(1)){
@@ -32,8 +32,10 @@ for(let i=0;i<4;i++){HL.step(2);shot();}
 const hud=nm=>{const cs=[...document.querySelectorAll('canvas')].filter(c=>c.width>300);const W=cs[0].width,H=cs[0].height,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');for(const c of cs)g.drawImage(c,0,0,W,H);
   const z=document.createElement('canvas');z.width=360;z.height=240;z.getContext('2d').drawImage(cv,W/2-180,H/2-90,360,240,0,0,360,240);out['hud_'+nm]=z.toDataURL('image/png');};
 hud('3sp');
+const feet=()=>{const o=HL.o(),T=WD.THREE,b=n=>o.fileModel.getObjectByName(n).getWorldPosition(new T.Vector3());const hp=b('hips'),t=new T.Vector3(WD.tx(f0.x)-hp.x,0,WD.tz(f0.y)-hp.z).normalize(),sd=new T.Vector3(-t.z,0,t.x),r={};
+  for(const n of ['foot_L','foot_R']){const v=b(n).sub(hp);r[n]=[+v.dot(t).toFixed(2),+v.dot(sd).toFixed(2)];}r.hipY=+hp.y.toFixed(2);r.mcW=+(o.mcW||0).toFixed(2);r.l0=[+o.legs[0].rotation.x.toFixed(2),+o.legs[0].rotation.z.toFixed(2)];r.l1=[+o.legs[1].rotation.x.toFixed(2),+o.legs[1].rotation.z.toFixed(2)];r.caN=o.caN;return r;};   // feet: [toward foe, sideways] m from the hips
 const T3=WD.THREE,arm=()=>{const o=HL.o(),b=n=>o.fileModel.getObjectByName(n).getWorldPosition(new T3.Vector3());const sh=b('upper_arm_L'),h=b('hand_L'),v=h.clone().sub(sh);v.y=0;const t=new T3.Vector3(WD.tx(f0.x),0,WD.tz(f0.y)).sub(new T3.Vector3(sh.x,0,sh.z));return {deg:Math.round(v.angleTo(t)*57.3*Math.sign(v.x*t.z-v.z*t.x||1)),reach:+h.distanceTo(sh).toFixed(2)};};
-for(let k=0;k<3;k++){I.sh=1;HL.step(2);shot();I.sh=0;for(let i=0;i<(k<2?12:26);i++){HL.step(2);shot();if(k<2&&i===2||k===2&&(i===8||i===16))log.push(arm());if(k===2&&i===5)hud('ch');}log.push(st());if(k<2)hud('n'+(2-k));}
+for(let k=0;k<3;k++){I.sh=1;HL.step(2);shot();I.sh=0;for(let i=0;i<(k<2?12:36);i++){HL.step(2);shot();if(k<2&&i===4){log.push(arm());log.push(feet());}if(k===2&&i===18)log.push(feet());if(k===2&&i===25){log.push(arm());log.push(feet());}if(k===2&&i===5)hud('ch');}log.push(st());if(k<2)hud('n'+(2-k));}
 for(let i=0;i<8;i++){HL.step(2);shot();}
 res.ha=log;
 }

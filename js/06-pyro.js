@@ -50,7 +50,7 @@ function pyroTdmReset(p){p.chg=0;p.slW=0;pyroFistReset(p);hotArmReset(p);}
 // is punched out and is always used last (full chain 25 -> 25 -> 40). Special punch: 0.4 s charge standing still (pulled back,
 // side-on), then a long wide fist (5 m, 2x wide) that pushes back (no ragdoll). Normal punches: 2.5 m, no ragdoll.
 // Stacks will come from a mid-range skill (not designed yet): until then every life starts with 3 (startFull).
-const HOTARM={v:{dmg:25,dmg3:40,max:3,gap:0.35,hitT:0.1,reach:60,w:12,reach3:120,w3:24,lunge:24,lungeT:.12,charge:0.4,push3:320,startFull:1}};
+const HOTARM={v:{dmg:25,dmg3:40,max:3,gap:0.35,hitT:0.1,reach:60,w:12,reach3:120,w3:24,lunge:24,lungeT:.12,charge:0.7,push3:320,startFull:1}};
 function hotArmReset(p){const V=HOTARM.v;p.haN=V.startFull?V.max:0;p.haSp=V.startFull?1:0;p.haC=0;p.haHit=0;p.haK=0;p.haNext=0;p.haPrv=false;}
 function hotArmGain(p,n){if(p.pathIdx!==0)return;const V=HOTARM.v;p.haN=Math.min(V.max,(p.haN|0)+(n||1));if(p.haN>=V.max)p.haSp=1;}
 function hotArmInput(p,inp){const e=inp.sh&&!p.haPrv;p.haPrv=!!inp.sh;const V=HOTARM.v;
