@@ -27,6 +27,26 @@ A strong move has beats. Use them by default:
 Put FX on the beats: impact FX on the strike frame, travelling FX during the hold (ease-in so it starts slow and
 rips to the target), the big result on the release.
 
+## 2b. Mistakes that kept coming back (Fire Hot Arm, user 2026-12-15, 7 rounds) — check these BEFORE showing a pose
+
+Student B (file model + Mixamo layers):
+- **Code leg values (CANIM `j`, `SKFEET`, `st`) barely move the file model's feet.** For a real stance place the feet
+  in the world with IK (`hotArmLegs` / `HA_LEGS` in `js/72-loco.js`): foot offsets toward the target / sideways, hips drop, knees toward the target.
+- **Knees are hinges (shin local X).** Twist the thigh so the hinge lies across the leg plane before bending, or the knee bends sideways ("legs bent wrong").
+- **Hips drop = world-down converted to the parent's space** (the armature is rotated/scaled). Hips are rewritten every frame: no undo.
+- **Apply stance IK late in the frame** (`hotArmLegsLate`, js/37 before draw): other per-player code moved the legs after it.
+- **One stance held through a combo** (no return to idle between hits) and stances blend at a fixed fast rate: otherwise it looks soft / wobbly.
+- **Pose duration `d` must cover the whole hold** (a 0.7 s charge with `d` 0.52 simply ended early).
+- **A twisted torso aims the arm off target.** Compensate with `Lz` and *measure* the arm angle in headless (`tools/capture-fire-v2.js` `arm()`), never eyeball it.
+- **Re-wind between quick hits needs a fast key** (`'f'` = linear + tight follow); a `'s'` key does not get back in 0.05 s.
+- **Head looks at the target** (calibrated face direction `o.haHF`); a side-on chest must not drag the head sideways.
+
+What the user wants for punches (keep unless told otherwise):
+- Big wind-up twist first, then a very fast snap with a big twist; arm fully out; **stop and hold**, no overshoot wobble.
+- No camera shake on normal hits (shake only on the big finisher); impact = burst on the foe + short hit-stop.
+- Straight punches, not hooks. A finisher stretches the body **forward along the punch**, it does not spin the whole body away.
+- Charge poses follow the reference picture: very low, front shin upright with the knee over the foot, back leg long and straight, fist at the side, body leaning toward the fist, look at the fist then up at the target.
+
 ## 3. Where it lives in code
 
 - Cast poses: `CANIM` in `js/35-sync.js`. Key = `[u, armR.x, armR.z, body twist, body lean(+fwd), armL.x, armL.z,

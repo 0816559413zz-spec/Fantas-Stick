@@ -63,7 +63,8 @@ function hotArmHit(p,big){const V=HOTARM.v,R=big?V.reach3:V.reach,W=big?V.w3:V.w
   emit({k:'efx',z:'hafist',x:Math.round(p.x),y:Math.round(p.y),h:Math.round(z*10)/10,a:Math.round(p.ang*1000)/1000,b:big?1:0,id:p.id});
   for(const t of foesOf(p.team)){if(t.dead||t.alive===false||t.downed)continue;const dx=t.x-p.x,dy=t.y-p.y,f=dx*ca+dy*sa,s=Math.abs(-dx*sa+dy*ca),r=t.r||PR;
     if(f<-r||f>R+r||s>W+r)continue;const th=t.isE?(t.h||0):(t.z||0);if(th-z>2.5||z-th>2.5)continue;if(aimClip(p.x,p.y,z+1.2,{x:t.x,y:t.y},0).hit)continue;
-    aoeHit(p,t,big?V.dmg3:V.dmg,big?(u=>knock(u,p.x,p.y,V.push3)):null);}}
+    aoeHit(p,t,big?V.dmg3:V.dmg,big?(u=>knock(u,p.x,p.y,V.push3)):null);
+    emit({k:'efx',z:'hahit',x:Math.round(t.x),y:Math.round(t.y),h:Math.round(th*10)/10,a:Math.round(p.ang*1000)/1000,b:big?1:0,id:p.id});}}   // impact on each foe hit (js/42 hotArmImpactFX)
 function hotArmTick(p,dt){if(!(p.haC>0||p.haHit>0))return;
   if(!p.alive||p.downed||p.stun>0||p.frz>0){p.haC=0;p.haHit=0;return;}
   if(p.haHit>0){p.haHit-=dt;if(p.haHit<=0){p.haHit=0;hotArmHit(p,0);}}

@@ -565,6 +565,13 @@ function drawHotArmHud(x,y,ha){const n=ha&3,sp=!!(ha&4),ch=!!(ha&8),t=performanc
       cx.globalAlpha=ch?0.6+0.4*Math.sin(t*30):1;cx.fillStyle=g;cx.shadowColor=spec?'#ffe9a0':'#ff7a2a';cx.shadowBlur=spec?10:6;cx.fillRect(-w/2,-h/2,w,h);}
     else{cx.fillStyle='rgba(255,140,60,0.15)';cx.fillRect(-w/2,-h/2,w,h);}
     cx.restore();}}
+// efx hahit: the fist lands (user 2026-12-15: more impact): a hot flash, a flat shock ring facing the puncher, fire and sparks thrown
+//  out the far side of the foe
+function hotArmImpactFX(ev){const big=!!ev.b,a=ev.a||0,x=ev.x,y=ev.y,H=(ev.h||0)+1.15,d=new THREE.Vector3(Math.cos(a),0,Math.sin(a)),P=new THREE.Vector3(tx(x),GY(x,y)+H,tz(y));
+  fireBlast(x,y,H,big?1.1:0.75,0.2);shockRing(P.clone().addScaledVector(d,-0.15),d,0.1,big?1.3:0.9,0.16);
+  for(let i=0;i<(big?24:14);i++){const an=a+rnd(-0.8,0.8),sp=rnd(180,big?460:360);flame(x,y,H,{vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-1,2),life:rnd(0.14,0.24),size:rnd(7,big?13:10),g:0,drag:5});}
+  for(let i=0;i<(big?18:10);i++){const an=a+rnd(-1.3,1.3),sp=rnd(250,520);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-1,3),life:rnd(0.15,0.3),max:0.3,col:i%2?'#fff0b0':'#ffd27a',size:2.2,g:4,drag:1.5});}
+  FX.flashLight(x,y,H,'#ffd08a',big?4.5:3.2,9,0.1);}
 // efx hach: special punch charge (ev.t s): fire is pulled into the left hand, the hand ball swells (the ball itself: hotArmGlow)
 const _haRing=new THREE.RingGeometry(0.9,1,56);_haRing.userData.keep=true;
 function hotArmChargeFX(ev){const T=Math.max(0.1,ev.t||0.55),g=new THREE.Group(),P=new THREE.Vector3();   // user 2026-12-15: particles gathering + circles growing

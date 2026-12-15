@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-15 — Fire Hot Arm round 7: the second punch snaps back to a bigger wind-up and hits harder, hits now burst on the target with a short hit-stop, the charge sits lower with properly bending knees, the finisher stretches forward instead of spinning away.
 - 2026-12-15 — Fire Hot Arm round 6: one firm stance through the whole punch chain, bigger wind-up and faster, harder twisting punches, the head looks at the target (the charge looks down at the fist first).
 - 2026-12-15 — Fire Hot Arm round 5: punches twist back then snap round hard and fast with the legs driving; the charge and special punch sit really low in a strong wide stance.
 - 2026-12-15 — Fire Hot Arm round 4: punches fire straight out and hold, no shaking; quicker 0.55 s charge, lower stance that leans toward the fist with the head on the target; charging gathers particles and circles of light into the fist.

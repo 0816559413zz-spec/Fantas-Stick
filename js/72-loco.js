@@ -455,8 +455,8 @@ function mcAimSafe(b,from,to,k){from.normalize();to.normalize();const s=_cs(clam
 //  punches), stances blend at a fixed fast rate instead of following each pose's fade in/out
 const HA_LEGS={
   ha_1:{R:[-.55,.16],L:[.55,-.1],drop:.1,lean:-.1},   // punches: wide strong stagger, left foot in front, hips low
-  ha_ch:{R:[.95,.04],L:[-.72,-.04],drop:.17,lean:.34},   // charge (ref): very low, front shin upright with the knee over the foot, back leg long and straight
-  ha_3:{R:[-.78,.07],L:[.8,-.04],drop:.17,lean:-.2}};   // release: long lunge
+  ha_ch:{R:[.95,.04],L:[-.72,-.04],drop:.22,lean:.34},   // charge (ref): very low, front shin upright with the knee over the foot, back leg long and straight
+  ha_3:{R:[-.78,.07],L:[.8,-.04],drop:.17,lean:-.38}};   // release: long lunge, body stretched forward into the punch   // release: long lunge
 HA_LEGS.ha_2=HA_LEGS.ha_1;
 const HA_HOLD=.45;   // s the stance stays after the last Hot Arm pose (next punch / charge keeps it)
 const _hlH=new THREE.Vector3(),_hlF=new THREE.Vector3(),_hlK=new THREE.Vector3(),_hlD=new THREE.Vector3(),_hlP=new THREE.Vector3(),_hlT=new THREE.Vector3(),_hlS=new THREE.Vector3(),_hlI=new THREE.Matrix4();
@@ -484,6 +484,9 @@ function hotArmLegs(o,p,nowMs){const hips=o.fileModel&&stBone(o,'hips'),hd=hips&
     const pole=_hlP.copy(_hlT).multiplyScalar(F[0]>0?1:.4);pole.addScaledVector(_hlD,-pole.dot(_hlD));if(pole.lengthSq()<1e-6)pole.copy(_hlT);pole.normalize();   // knees bend toward the foe
     _hlK.copy(_hlH).addScaledVector(_hlD,x).addScaledVector(pole,h);
     mcAim(th,mcPos(o,'shin_'+sd,_mcA).sub(mcPos(o,'thigh_'+sd,_mcB)),_mcC.subVectors(_hlK,_hlH),w);
+    {const ax=_mcC.subVectors(_hlK,_hlH).normalize(),n=_mcA.subVectors(_hlK,_hlH).cross(_mcB.subVectors(_hlF,_hlK)).normalize();   // the knee is a hinge (shin local X, measured: X = (knee-hip)x(foot-knee)):
+      const hx=new THREE.Vector3().setFromMatrixColumn(sh.matrixWorld,0).normalize();hx.addScaledVector(ax,-hx.dot(ax));n.addScaledVector(ax,-n.dot(ax));   // twist the thigh so the hinge lies across the leg plane = knee bends straight, not sideways
+      if(hx.lengthSq()>1e-6&&n.lengthSq()>1e-6)mcAim(th,hx,n,w);}
     mcAim(sh,mcPos(o,'foot_'+sd,_mcA).sub(mcPos(o,'shin_'+sd,_mcB)),_mcC.subVectors(_hlF,_hlK),w);}
   // lean the spine toward the back (+) or into the punch (-): rotate it about the sideways axis
   if(Math.abs(S.lean)>.01){const v=mcPos(o,'chest',_mcA).sub(mcPos(o,'spine',_mcB)),t=v.clone().applyAxisAngle(_hlS,S.lean);mcAim(stBone(o,'spine'),v,t,w);}

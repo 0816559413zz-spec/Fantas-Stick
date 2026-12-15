@@ -127,14 +127,15 @@ Object.assign(CANIM,{
   // round 4 (user 2026-12-15): punches go straight out, fast; stop and hold a moment; no wind-up, no overshoot / wobble
   // round 5 (user 2026-12-15: much faster, much more twist): quick twist back first, then snap the whole body round into the punch
   //  (hit at 0.1 s = js/06 HOTARM hitT), hold. Punch 2 starts by unwinding punch 1's twist, twists back again, punches
+  // round 7: 'f' key = fast linear move with a tight follow, so punch 2 gets all the way back to its wind-up in 0.05 s
   ha_1:{d:.42,st:0,nc:1,j:[[.12,.35,.3,1.5,-.2,.1,.12,-.12],[.24,.35,.3,.02,-.2,.1,.12,-.12],[.7,.35,.3,.02,-.2,.1,.12,-.12],[1,.2,.15,.6,-.12,.08,.12,-.12]],
-    k:[[.12,-.8,-.25,.95,-.06,-.45,.3,-.03,-.04,'s'],[.24,-.85,-.3,-1.3,.1,-1.13,1.33,.04,-.06,'i'],[.7,-.85,-.3,-1.28,.1,-1.13,1.3,.04,-.06,'s'],[1,-.75,-.2,-.05,.03,-.9,.3,0,-.02,'s']]},   // big wind-up (shoulder and fist drawn back), snap round, arm thrown out full
-  ha_2:{d:.42,st:0,nc:1,j:[[.12,.35,.3,1.5,-.2,.1,.12,-.12],[.24,.35,.3,.02,-.2,.1,.12,-.12],[.7,.35,.3,.02,-.2,.1,.12,-.12],[1,.2,.15,.6,-.12,.08,.12,-.12]],
-    k:[[.12,-.8,-.25,1.0,-.06,-.4,.3,-.03,-.04,'s'],[.24,-.85,-.3,-1.35,.12,-1.1,1.36,.05,-.06,'i'],[.7,-.85,-.3,-1.32,.12,-1.1,1.33,.05,-.06,'s'],[1,-.75,-.2,-.05,.03,-.9,.3,0,-.02,'s']]},
+    k:[[.12,-.8,-.25,.95,-.06,-.45,.3,-.03,-.04,'f'],[.24,-.85,-.3,-1.3,.1,-1.13,1.33,.04,-.06,'i'],[.7,-.85,-.3,-1.28,.1,-1.13,1.3,.04,-.06,'s'],[1,-.75,-.2,-.05,.03,-.9,.3,0,-.02,'s']]},   // big wind-up (shoulder and fist drawn back), snap round, arm thrown out full
+  ha_2:{d:.42,st:0,nc:1,j:[[.12,.35,.3,1.6,-.2,.1,.12,-.12],[.24,.35,.3,.02,-.2,.1,.12,-.12],[.7,.35,.3,.02,-.2,.1,.12,-.12],[1,.2,.15,.6,-.12,.08,.12,-.12]],
+    k:[[.12,-.8,-.25,1.1,-.08,-.3,.3,-.04,-.05,'f'],[.24,-.85,-.3,-1.45,.16,-1.05,1.5,.06,-.08,'i'],[.7,-.85,-.3,-1.42,.16,-1.05,1.47,.06,-.08,'s'],[1,-.75,-.2,-.05,.03,-.9,.3,0,-.02,'s']]},   // punch 2: snaps back to a bigger wind-up, hits harder
   ha_ch:{d:.7,st:0,nc:1,j:[[.25,.8,.6,1.75,-.45,.32,.22,-.2],[1,.8,.65,1.75,-.48,.34,.24,-.2]],
     k:[[.25,-.55,-.35,1.5,-.06,.4,.5,-.06,-.08,'s'],[1,-.55,-.35,1.5,-.06,.42,.5,-.06,-.08,'s']]},   // one-hand kamehameha: side-on, fist cupped at the back hip (legs, crouch, lean back and head: js/72 hotArmLegs)
   ha_3:{d:.75,st:0,nc:1,j:[[.12,.55,.1,.02,-.4,.2,.2,-.16],[.75,.55,.1,.02,-.4,.2,.2,-.16],[1,.2,.15,.6,-.12,.08,.12,-.12]],
-    k:[[.12,-.5,-.45,-1.55,.12,-1.0,1.6,.06,-.06,'i'],[.75,-.5,-.45,-1.55,.12,-1.0,1.6,.06,-.06,'s'],[1,-.75,-.2,-.05,.03,-.9,.3,0,-.02,'s']]}});   // straight out at the foe, full twist, hold
+    k:[[.12,-.5,-.45,-.4,.2,-1.53,.08,.04,-.06,'i'],[.75,-.5,-.45,-.4,.2,-1.53,.08,.04,-.06,'s'],[1,-.75,-.2,-.05,.03,-.9,.3,0,-.02,'s']]}});   // round 7 (user): the body stretches forward along the punch, it does not twist round to the other side
 Object.assign(SKANIM,{ha_1:'ha_1',ha_2:'ha_2',ha_ch:'ha_ch',ha_3:'ha_3'});
 Object.assign(SKFEET,{ha_ch:[0.45,-0.45,0.2,-0.2],ha_3:[-0.55,0.5,0.14,-0.14]});
 Object.assign(SKANIM,{pf_whirl:'pf_jab1',flamefist:'pf_summon',pf_up:'pf_up',pf_down:'pf_down',pf_spin:'pf_spin',pf_jab1:'pf_jab1',pf_jab2:'pf_jab2',pf_slam:'pf_slam',pf_dash:'pf_dash',pf_kp1:'pf_jab1',pf_kp2:'pf_jab2'});
@@ -224,13 +225,13 @@ function skillPose(o,p,dt,now){
   const w=_cs(Math.min(1,u/0.06))*settle;
   o.castPoseWeight=_cs(Math.min(1,o.caT/.075))*settle;
   let j=0;while(j<A.k.length-1&&u>A.k[j][0])j++;
-  const K=A.k[j],P=j?A.k[j-1]:null,u0=P?P[0]:0,f=Math.min(1,(u-u0)/Math.max(0.001,K[0]-u0)),e=K[9]==='o'?_cb(f):K[9]==='i'?f*f*f:_cs(f);
+  const K=A.k[j],P=j?A.k[j-1]:null,u0=P?P[0]:0,f=Math.min(1,(u-u0)/Math.max(0.001,K[0]-u0)),e=K[9]==='o'?_cb(f):K[9]==='i'?f*f*f:K[9]==='f'?f:_cs(f);
   for(let i=0;i<8;i++){const a=lerp(P?P[i+1]:rest[i],K[i+1],e);_caT[i]=lerp(rest[i],rest[i]+(a-rest[i])*AMP_S[i],w);}
   counterArm(o,_caT,rest,w,!!A.two||!!A.nc||/^nat/.test(o.caN));
   _caT[0]=Math.max(-3.35,_caT[0]);_caT[4]=Math.max(-3.35,_caT[4]);
   if(A.ci&&u>A.ci[0]&&u<A.ci[1]){const q=(u-A.ci[0])/(A.ci[1]-A.ci[0])*Math.PI*2;_caT[0]+=0.32*Math.sin(q)*w;_caT[1]+=0.32*(Math.cos(q)-1)*w;}   // วนไม้เป็นวง
   if(A.tm&&u>A.tm[0]&&u<A.tm[1]){const tr=(Math.sin(now/23)+Math.sin(now/37))*(A.tmA||0.03)*w;if(!A.tmL){_caT[0]+=tr;_caT[3]+=tr*0.3;}_caT[4]+=tr;}   // เกร็งสั่น (ออกแรง)
-  const r=1-Math.exp(-dt*(K[9]==='o'?60:K[9]==='i'?90:34));for(let i=0;i<8;i++)c[i]+=(_caT[i]-c[i])*r;
+  const r=1-Math.exp(-dt*(K[9]==='o'?60:K[9]==='i'||K[9]==='f'?90:34));for(let i=0;i<8;i++)c[i]+=(_caT[i]-c[i])*r;
   const freeLive=!A.two&&!A.nc&&!/^nat/.test(o.caN)&&o.posePath!==NATUREP;
   if(freeLive){const fs=freeArmSpring(o,'faS',_caT,dt);c[4]=Math.max(-3.35,fs.x);c[5]=Math.max(FARM.zMin,fs.z);}
   R.x=c[0];R.z=c[1];o.b.rotation.y=c[2];o.b.rotation.x+=c[3];L.x=c[4];L.z=c[5];o.b.rotation.z=c[6];o.b.position.y+=c[7];
