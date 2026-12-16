@@ -138,9 +138,9 @@ Object.assign(CANIM,{
     k:[[.12,-.5,-.45,-.4,.2,-1.53,.08,.04,-.06,'i'],[.75,-.5,-.45,-.4,.2,-1.53,.08,.04,-.06,'s'],[1,-.75,-.2,-.05,.03,-.3,.3,0,-.02,'s']]}});   // round 7 (user): the body stretches forward along the punch, it does not twist round to the other side
 // Fire v2 Q Seeker Ember (user 2026-12-16): left hand draws in, flicks the wisp out at 0.1 s, then stays out ~1 s (any other
 //  left-arm move replaces it at once: a new pose overrides this one); legs free, the player keeps walking
-CANIM.se_flick={d:1.35,st:0,nc:1,j:[[.05,.15,.13,1.7,-.2,.1,.12,-.12],[.075,.15,.13,.15,-.2,.1,.12,-.12],[.8,.15,.13,.15,-.2,.1,.12,-.12],[1,.15,.13,.6,-.2,.1,.12,-.12]],   // legs = the normal relaxed stance (zeros pulled the feet together)
-  
-  k:[[.05,.5,-.3,.35,-.02,-.3,.9,0,-.01,'f'],[.075,.5,-.3,-.35,.04,-.8,.4,.02,-.02,'f'],[.8,.5,-.3,-.33,.04,-.8,.4,.02,-.02,'s'],[1,.5,-.3,-.05,.02,-.3,.3,0,0,'s']]};
+CANIM.se_flick={d:1.5,st:0,nc:1,j:[[.04,.15,.13,1.8,-.2,.1,.12,-.12],[.07,.15,.13,0,-.2,.1,.12,-.12],[.13,.15,.13,.12,-.2,.1,.12,-.12],[.8,.15,.13,.15,-.2,.1,.12,-.12],[1,.15,.13,.6,-.2,.1,.12,-.12]],   // legs = the normal relaxed stance (zeros pulled the feet together)
+  // user 2026-12-16 r2: hand coils low-left, snaps hard out to the RIGHT and UP (overshoot), holds ~1 s, then returns
+  k:[[.04,.5,-.3,.5,-.02,-.2,1.0,0,-.01,'f'],[.07,.5,-.3,-.4,.06,-1.3,-.2,.02,-.03,'f'],[.13,.5,-.3,-.32,.05,-1.15,-.12,.02,-.02,'s'],[.8,.5,-.3,-.3,.04,-1.12,-.1,.02,-.02,'s'],[1,.5,-.3,-.05,.02,-.3,.3,0,0,'s']]};
 Object.assign(SKANIM,{ha_1:'ha_1',ha_2:'ha_2',ha_ch:'ha_ch',ha_3:'ha_3',se_flick:'se_flick'});
 Object.assign(SKFEET,{ha_ch:[0.45,-0.45,0.2,-0.2],ha_3:[-0.55,0.5,0.14,-0.14]});
 Object.assign(SKANIM,{pf_whirl:'pf_jab1',flamefist:'pf_summon',pf_up:'pf_up',pf_down:'pf_down',pf_spin:'pf_spin',pf_jab1:'pf_jab1',pf_jab2:'pf_jab2',pf_slam:'pf_slam',pf_dash:'pf_dash',pf_kp1:'pf_jab1',pf_kp2:'pf_jab2'});
@@ -1275,6 +1275,7 @@ function makeProj(col,t,left=false){
   if(t==='erspike')rspProjMesh(o);
   if(t==='eboulder')ebProjMesh(o);   // Boulder Shove (js/47-earth2-view)   // Rock Spikes (js/47-earth2-view)
    // Nature arrows (js/68-nature-kit-view) • Frostforge slash wave: fswaveMesh in syncProj (needs the swing side)
+  if(t==='swisp'){o.ft=makeFireTail({speed:5,heat:0.35,op:0.85});g.add(o.ft);const hm=new THREE.Mesh(projGeo,new THREE.MeshBasicMaterial({color:hdr('#ff6a12',1.2)})),hc=new THREE.Mesh(projGeo,new THREE.MeshBasicMaterial({color:hdr('#ffe9a0',1.7)}));hc.position.z=0.15;g.add(hm,hc);o.wh=[hm,hc];}   // Seeker Ember wisp: solid teardrop head (reads on the white floor) + flowing flame tail
   if(t==='pfire'||t==='pfireb'){o.fb=makeFireBall({flow:[0,0,-1]});g.add(o.fb);o.ft=makeFireTail({speed:3.6});g.add(o.ft);}
   if(t==='stun'||t==='zap')for(let i=0;i<2;i++){
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9*3),3));
@@ -1344,14 +1345,15 @@ function syncProj(v,now){
         for(let i=0;i<2;i++)PARTS.push({x:x+rnd(-8,8),y:y+rnd(-8,8),h:H+rnd(-0.2,0.2),vx:-j.vx*0.08+rnd(-30,30),vy:-j.vy*0.08+rnd(-30,30),vh:rnd(-0.5,0.5),life:0.45,max:0.45,col:i?'#ffffff':'#9fe0ff',size:2.6,g:2});
         // ไม่มีควัน/หมอกตามหลัง (ผู้ใช้ 2026-11-16)
         break;
-      case 'swisp':{   // Fire v2 Seeker Ember: a little fire spirit (user 2026-12-16: not a fireball): a flame head + a wavy flame tail that wiggles like it is alive
-        o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.scale.setScalar(r*0.8*fl);
-        const sp=Math.hypot(j.vx,j.vy)||1,ux=j.vx/sp,uy=j.vy/sp,nx=-uy,ny=ux,ph=now/45+j.id;
-        flame(x,y,H,{vx:j.vx*0.3,vy:j.vy*0.3,vh:0.3,life:0.07,size:7.5,g:0,drag:0});
-        PARTS.push({x,y,h:H+0.02,vx:j.vx*0.5,vy:j.vy*0.5,vh:0,life:0.04,max:0.04,col:'#fff0b0',size:3.2,g:0});
-        for(let k=1;k<10;k++){const w=Math.sin(ph-k*.7)*(1+k*.9),d=k*3.2;
-          flame(x-ux*d+nx*w,y-uy*d+ny*w,H+Math.cos(ph*.8-k)*0.03*k,{vx:-ux*30,vy:-uy*30,vh:0.4,life:0.06+k*0.008,size:6-k*0.48,g:-1,drag:2});}
-        if(Math.random()<0.5)PARTS.push({x:x+rnd(-3,3),y:y+rnd(-3,3),h:H,vx:-ux*60+rnd(-40,40),vy:-uy*60+rnd(-40,40),vh:rnd(0.5,2),life:rnd(0.2,0.35),max:0.35,col:'#ffcf7a',size:1.2,g:2,drag:2});
+      case 'swisp':{   // Fire v2 Seeker Ember: a little fire spirit (user 2026-12-16: not a fireball; r2: easy to see): solid teardrop head + flowing flame tail + a wavy ember trail that wiggles like it is alive
+        o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.scale.setScalar(r*0.9*fl);
+        const sp=Math.hypot(j.vx,j.vy)||1,ux=j.vx/sp,uy=j.vy/sp,nx=-uy,ny=ux,ph=now/45+j.id,wb=1+Math.sin(now/40+j.id)*0.12;
+        o.wh[0].scale.set(r*0.17*wb,r*0.17/wb,r*0.36);o.wh[1].scale.set(r*0.1,r*0.1,r*0.2);
+        o.ft.scale.set(r*0.2*wb,r*0.2/wb,1.5);
+        flame(x,y,H,{vx:j.vx*0.3,vy:j.vy*0.3,vh:0.3,life:0.06,size:7,g:0,drag:0});
+        for(let k=2;k<12;k++){const w=Math.sin(ph-k*.65)*(1.5+k*1.1),d=k*4;
+          flame(x-ux*d+nx*w,y-uy*d+ny*w,H+Math.cos(ph*.8-k)*0.03*k,{vx:-ux*30,vy:-uy*30,vh:0.4,life:0.06+k*0.008,size:7-k*0.5,g:-1,drag:2});}
+        if(Math.random()<0.7)PARTS.push({x:x+rnd(-4,4),y:y+rnd(-4,4),h:H,vx:-ux*60+rnd(-50,50),vy:-uy*60+rnd(-50,50),vh:rnd(0.5,2.5),life:rnd(0.25,0.45),max:0.45,col:'#ff8a2a',size:1.6,g:2,drag:2});
         o.lp=[x,y,H];break;}
       case 'spark':
         if(o.fx){o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.scale.setScalar(r*1.3*fl);o.lp=[x,y,H];break;}   // แบบ C: ก้อนถ่านไฟจากไฟล์ fx

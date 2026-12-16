@@ -30,10 +30,10 @@ Started 2026-12-15 (user). Design only: nothing is built yet.
 
 ## 3. Q: Seeker Ember (user 2026-12-16)
 - Spammable single-target throw that builds Hot Arm stacks. **10 damage, 1.2 s cooldown, 8 m range.** No ragdoll, no burn.
-- Looks like a little **fire spirit (wisp)**, not a fireball: flame head + wavy flickering tail; pops on hit.
+- Looks like a little **fire spirit (wisp)**, not a fireball: small solid orange teardrop head + flowing flame tail + wavy ember trail; pops on hit.
 - **Light homing:** locks the foe nearest the aim line when thrown and bends a little toward it; a clear miss stays a miss.
 - Each hit = **+1 Hot Arm stack** (3 = the special stack). Hot Arm now **starts every life at 0** stacks.
-- Animation: the **left hand** draws in and flicks out (release at 0.1 s), then the arm **stays out ~1 s**. Any other left-arm move replaces it at once. Legs stay free (walking keeps its clip).
+- Animation (r2): the **left hand** coils low on the left, then snaps hard out to the **right and up** (small overshoot, release at 0.1 s), then the arm **stays out ~1 s** before it returns. Any other left-arm move replaces it at once. Legs stay free (walking keeps its clip).
 - Replaces Kindle on Q in the Fire kit (fist form still turns this slot into Fire Whirl).
 
 ## Next

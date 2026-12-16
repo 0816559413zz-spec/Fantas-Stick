@@ -540,7 +540,7 @@ iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
 makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 FW12:146 FW3R:147 FW3:148 _io3:150 fwSwing:151 FWL_N:172 fwLink:173 fwMat:176 SLIDE_POSE:179 SLIDE_LEAN:179 _slQ:181 frostSlideHead:182 SLHL:191 slHeadRestore:192 _slAx:193 frostWandLink:194 frostFX:202 frostChopImpact:439
 
-## js/35-sync.js (1637) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
+## js/35-sync.js (1639) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
 CPOSE_T:7 _ce:7 _cs:7 _cb:7 _caJ:9 _caJ0:9 CTWIST:12 counterArm:13 FARM:17 freeArmSpring:18 freeElbow:21 AMP_B:22 AMP_S:22 CP_BEND:23 CPOSE:25 _cpT:34 _cpR:34 CP_STEP:35 CPCOL:36 castStyle:37 castStart:38
 §40 ท่าร่ายสกิล / อัลติ / โล่ (ผู้ใช้ 2026-10-22: "เกือบทุกสกิลควรมีการเห…
@@ -554,11 +554,11 @@ STANCE_STYLE:438 STANCES:439 STANCE_PICK:468 stanceOf:469 _stQ:470 _stX:470 _stZ
 §512 Class look (always-on small VFX that tell the class, STANCES[..].fx)
 stBone:514 stLoc:515 stArmPt:516 ST_TEX:519 stTex:520 ST_MAT:528 stMat:529 stMatNew:533 stRibbon:547 stRibbonSet:549 FIRE_TONGUES:550 ST_ARC:553 _stArG:556 stArcBatch:558 stArcWrite:579 stArcFinish:589
 §597 Storm gold hands (user 2026-11-25)
-ST_GOLD:599 _stGT:600 stGoldMat:604 _sgGA:606 _sgGB:606 _sgGC:606 _sgY:606 stTube:607 stormGold:608 _stArA:634 _stArB:634 _stArC:634 _stArD:634 _stArE:634 ST_GEO:635 FCOAT:640 fireCoatMat:641 fireCoatMesh:660 _fcA:665 _fcB:665 _fcD:665 _fcN:665 _fcM:665 _fcUp:665 fireCoatBend:666 stBuild:675 _stF:713 _stH:713 stCyc:714 stanceFX:715 classStance:843 natureReadyEuler:865 natureReadyArm:865 readyStance:866 jumpShoulders:909 CBLOCK:925 CBLOCK_PATH:926 blockPose:927 poseMirror:935 CAIM:943 _caA:943 _caB:943 _caP:943 _caQ:943 _caU:943 armYawAim:944 castPose:950 lateSkillPose:956 castPose0:957 clearCharacterCast:988 hitRecoilPose:993 syncPlayers:1002 syncEnemies:1219 projGeo:1259 tailGeo:1260 _t1:1261 makeProj:1262 _a:1288 _b:1288 PJFX:1290 syncProj:1291 _awT:1414 animateWorld:1415
-§1456 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
-_v:1457 toScreen:1458 BURNC:1466 burnNum:1467 NAMETAG:1481 nameTag:1482 _hsO:1488 _hsQ:1488 _hsLo:1488 _hsHi:1488 hudSight:1489 SIGHT:1503 sightA:1504 drawLabels:1508 TEXTAG:1545 textTag:1546 drawTexts:1550 HITM:1562 DIRI:1562 drawXh:1564 drawCrosshair:1574
-§1613 red rim on opponents (user 2026-12-09: hard to tell who is on the oth…
-FOE_ALL:1615 foeOlMat:1616 foeOlPatch:1620 foeOlMake:1624 foeOutline:1626
+ST_GOLD:599 _stGT:600 stGoldMat:604 _sgGA:606 _sgGB:606 _sgGC:606 _sgY:606 stTube:607 stormGold:608 _stArA:634 _stArB:634 _stArC:634 _stArD:634 _stArE:634 ST_GEO:635 FCOAT:640 fireCoatMat:641 fireCoatMesh:660 _fcA:665 _fcB:665 _fcD:665 _fcN:665 _fcM:665 _fcUp:665 fireCoatBend:666 stBuild:675 _stF:713 _stH:713 stCyc:714 stanceFX:715 classStance:843 natureReadyEuler:865 natureReadyArm:865 readyStance:866 jumpShoulders:909 CBLOCK:925 CBLOCK_PATH:926 blockPose:927 poseMirror:935 CAIM:943 _caA:943 _caB:943 _caP:943 _caQ:943 _caU:943 armYawAim:944 castPose:950 lateSkillPose:956 castPose0:957 clearCharacterCast:988 hitRecoilPose:993 syncPlayers:1002 syncEnemies:1219 projGeo:1259 tailGeo:1260 _t1:1261 makeProj:1262 _a:1289 _b:1289 PJFX:1291 syncProj:1292 _awT:1416 animateWorld:1417
+§1458 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
+_v:1459 toScreen:1460 BURNC:1468 burnNum:1469 NAMETAG:1483 nameTag:1484 _hsO:1490 _hsQ:1490 _hsLo:1490 _hsHi:1490 hudSight:1491 SIGHT:1505 sightA:1506 drawLabels:1510 TEXTAG:1547 textTag:1548 drawTexts:1552 HITM:1564 DIRI:1564 drawXh:1566 drawCrosshair:1576
+§1615 red rim on opponents (user 2026-12-09: hard to tell who is on the oth…
+FOE_ALL:1617 foeOlMat:1618 foeOlPatch:1622 foeOlMake:1626 foeOutline:1628
 
 ## js/36-modes-view.js (175) — 
 ROLE:4 KC:4 roleShowT:4 onPriv:5 MO:10 BREATHS:11 PFTR:11 clearModeObjs:12 ITEMC:21 healTex:22 makeItem:23 syncModeObjs:39
@@ -1202,4 +1202,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(143 files, 46621 lines)
+(143 files, 46623 lines)
