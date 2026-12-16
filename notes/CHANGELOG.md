@@ -1,5 +1,7 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-16 — Updated basic attack HUD art for Frost, Storm, Earth and Nature. Nature shows separate bow and charged arrow panels. Frost keeps its guard icon. Removed unused shield slots for Storm and Earth.
+
 - 2026-12-16 — Fire Seeker Ember: the arm curls back toward the body after the flick and returns sooner; the wisp is now a real flame that is easy to see.
 - 2026-12-16 — Fire Seeker Ember: harder flick out to the right and up with a hold, and a clearer wisp (orange teardrop head with a flame tail).
 - 2026-12-16 — Fire: new Q skill Seeker Ember. The left hand flicks a little fire spirit that bends toward the nearest foe near your aim (10 damage, 1.2 s cooldown, 8 m); each hit adds a Hot Arm stack. Hot Arm now starts each life empty.

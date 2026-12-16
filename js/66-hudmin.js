@@ -35,11 +35,10 @@ const HM_BA={
   wind:'<path class="a" d="M18 32C46 8 100 8 132 22 104 30 62 42 18 32z"/><path d="M18 32L132 22" stroke="#fff" stroke-width="2"/><path d="M50 26l-6-10M70 24l-6-12M90 22l-5-10M50 30l-4 7M70 29l-3 8M90 27l-3 7" stroke="rgba(255,255,255,.55)" stroke-width="1.3"/>',
   light:'<path class="a" d="M46 25l86-7v20l-86-7z" opacity=".55"/><path d="M46 28h86" stroke="#fff" stroke-width="2.2"/><path class="w" d="M14 44l17-32 17 32z"/><path d="M31 12v32M14 44l17-12 17 12" stroke="var(--ac)" stroke-width="1.3" fill="none"/>',
   darkness:'<path class="a" d="M100 28c-18-3-44-3-82-10 30 10 30 10 30 10s0 0-30 10c38-7 64-7 82-10z" opacity=".5"/><circle class="a" cx="104" cy="28" r="15"/><path class="w" d="M110 16a12 12 0 1 0 6 21 10 10 0 0 1-6-21z" opacity=".9"/>'};
-// BA weapon panel v2 (user 2026-12-10): grey pictures rendered from the real in-game weapon models (tools/probes/hud-weapon-shot.js -> assets/hud/ba/),
-// spell classes get a small live canvas instead: ball/drops fly right -> left with a tail made of the game's own VFX Studio flipbooks (assets/fx/tex)
-const HM_BAIMG={frost:1,earth:1,nature:1,darkness:1},HM_BACV={pyro:1,storm:1,water:1,light:1};
-function hmBaPic(P,me){const id=P.id==='frost'&&me.fr&&me.fr[0]===1?'frostbolt':P.id;
-  if(HM_BAIMG[id])return `<img class="wp" src="assets/hud/ba/${id}.png" width="140" height="56" alt="">`;
+// Weapon art in assets/hud/ba. Remaining animated icons use VFX Studio flipbooks.
+const HM_BAIMG={frost:'svg',earth:'svg',nature:'svg','nature-draw':'svg',storm:'svg',darkness:'png'},HM_BACV={pyro:1,water:1,light:1};
+function hmBaPic(id){
+  if(HM_BAIMG[id])return `<img class="wp" src="assets/hud/ba/${id}.${HM_BAIMG[id]}" width="140" height="56" alt="">`;
   if(HM_BACV[id])return `<canvas class="wp hmBaCv" data-c="${id}" width="280" height="112" style="width:140px;height:56px"></canvas>`;
   const s=HM_BA[id];
   return s?`<svg class="wp" viewBox="0 0 140 56" width="140" height="56">${s}</svg>`:`<div class="ic">${icoHTML('b_'+P.id,'#fff',30)}</div>`;}
@@ -122,8 +121,12 @@ function hmBuild(me,v){
   root.style.setProperty('--ac',E.c1);root.style.setProperty('--ac2',E.c2);
   const slot=(key,ic,ci,cls,sz)=>`<div class="hmS ${cls}" data-ci="${ci}"><div class="ic">${h4Ico(ic,sz)}</div><i class="cd"></i><b class="n"></b><span class="k">${esc(h4Key(key))}</span><div class="rc" hidden></div></div>`;
   const cards=MYS.filter(s=>s[3]>=1&&s[3]<=4).sort((a,b)=>SKORD.indexOf(a[3])-SKORD.indexOf(b[3]));
-  const ba=MYS.find(s=>s[3]===0),gems=MYS.filter(s=>(s[3]<0&&s[3]!==-2)||s[3]===5);
-  const wp=ba?`<div class="hmS hmW" data-ci="0">${hmBaPic(P,me)}<i class="cd"></i><b class="n"></b><span class="k">${esc(h4Key(ba[0]))}</span><em class="wn">${esc(ba[2]||'')}</em></div>`:'';
+  const ba=MYS.find(s=>s[3]===0),rmb=MYS.find(s=>s[3]===-1);
+  const gems=MYS.filter(s=>((s[3]<0&&s[3]!==-2)||s[3]===5)&&!(s[3]===-1&&['nature','earth','storm'].includes(P.id)));
+  const weapon=(id,s,name)=>`<div class="hmS hmW${HM_BAIMG[id]==='svg'?' hmArt':''}" data-ci="${s[3]}">${hmBaPic(id)}<i class="cd"></i><b class="n"></b><span class="k">${esc(h4Key(s[0]))}</span><em class="wn">${esc(name)}</em></div>`;
+  const main=P.id==='frost'&&me.fr?.[0]===1?'frostbolt':P.id;
+  let wp=ba?weapon(main,ba,P.id==='nature'?'ยิงรัว':ba[2]||''):'';
+  if(P.id==='nature'&&ba&&rmb)wp=`<div class="hmPair">${wp}${weapon('nature-draw',rmb,'ง้างธนู')}</div>`;
   const R=`<div class="hmSk">${cards.map(s=>slot(slotKey('QERF'[SKORD.indexOf(s[3])]),s[1],s[3],'sk',30)).join('')}</div>`
     +`<div class="hmGm">${gems.map(s=>slot(s[0],s[1],s[3],'sm',18)).join('')}</div>`+wp;
   const ult=k.arc||!U||NO_ULT?'':`<div class="hmU" data-ci="-2"><svg class="ring" viewBox="0 0 72 72"><path class="bg" d="M36 3L69 36 36 69 3 36z"/><path class="fg" pathLength="100" d="M36 3L69 36 36 69 3 36z"/></svg><div class="ic">${icoHTML(U.id,'#fff',30)}</div><b class="pct">0%</b><span class="k">${esc(h4Key(slotKey('X')))}</span></div>`;

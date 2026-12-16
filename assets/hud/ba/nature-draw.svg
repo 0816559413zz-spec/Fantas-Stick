@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="56" viewBox="0 0 140 56">
+<title>nature-B2</title>
+<path fill="#dce0e5" opacity="0.12" d="M16 28 C39 17 73 4 97 7 C119 9 134 18 137 28 C134 39 114 48 92 49 Q56 49 16 28Z"/>
+<path fill="#adb5be" opacity="1" d="M25 26 Q55 7 100 7 Q40 20 25 26Z M30 31 Q77 56 115 43 Q87 58 30 31Z"/>
+<path fill="#717b87" opacity="1" d="M18 27 C46 21 72 2 88 12 Q98 21 66 37 Q90 18 82 14 C73 9 45 25 18 27Z M86 46 C137 24 108 9 75 21 Q115 2 119 19 Q123 35 86 46Z"/>
+<path fill="#252d36" opacity="1" d="M31 28 H107 L104 19 L129 28 L104 37 L107 28Z"/>
+<path fill="#fff" opacity="1" d="M32 26.4 H107 L104 20.5 L123 28 L104 35.5 L107 29.6 H32Z"/>
+<path fill="#adb5be" opacity="1" d="M107 28 L123 28 L104 35.5Z"/>
+<path fill="#adb5be" d="M1 31 C18 18 27 37 49 29 C30 43 17 24 1 31Z"/>
+<path fill="#dce0e5" d="M4 17 Q20 26 51 15 Q26 31 4 17Z M9 42 C21 34 32 46 53 34 Q36 50 9 42Z"/>
+<path fill="#fff" d="M14 25 Q35 24 44 28 Q32 33 14 25Z M18 13 Q22 8 30 12 Q24 15 18 13Z M4 35 Q12 33 15 37 Q7 39 4 35Z"/>
+<path fill="#252d36" opacity="0.7" d="M33 34 C60 42 48 12 84 8 C56 16 65 45 33 34Z M68 43 C92 43 78 10 112 12 C90 13 99 46 68 43Z"/>
+<path fill="#dce0e5" opacity="0.76" d="M29 34 C57 42 48 12 84 8 C53 14 62 44 29 34Z M64 42 C90 42 77 9 112 12 C85 13 96 46 64 42Z"/>
+<path fill="#fff" opacity="1" d="M80 46 C113 49 135 31 129 22 Q124 13 105 10 C125 11 144 22 135 33 Q122 48 80 46Z"/>
+<path fill="#adb5be" opacity="1" d="M108 41 Q138 27 112 17 Q142 26 108 41Z"/>
+<g transform="translate(52 13) rotate(-17) scale(1.55)">
+<path fill="#fff" opacity="1" d="M0 0 Q5 -3 12 0 Q6 3 0 0Z"/>
+</g>
+<g transform="translate(65 46) rotate(8) scale(2)">
+<path fill="#fff" opacity="1" d="M0 0 Q5 -3 12 0 Q6 3 0 0Z"/>
+</g>
+
+<g transform="translate(36 11) rotate(-13) scale(0.72)">
+<path fill="#dce0e5" opacity="1" d="M0 0 Q5 -3 12 0 Q6 3 0 0Z"/>
+</g>
+
+<g transform="translate(46 45) rotate(18) scale(0.9)">
+<path fill="#dce0e5" opacity="1" d="M0 0 Q5 -3 12 0 Q6 3 0 0Z"/>
+</g>
+<g transform="translate(109 6) rotate(25) scale(0.7)">
+<path fill="#fff" opacity="1" d="M0 0 Q5 -3 12 0 Q6 3 0 0Z"/>
+</g>
+</svg>

@@ -90,6 +90,8 @@
 @keyframes hmRcIn{0%{opacity:0;translate:0 6px}100%{opacity:1;translate:0 0}}
 
 /* ---- weapon panel (Overwatch-style basic attack picture) ---- */
+#hm .hmPair{display:flex;gap:4px}
+@media(max-width:1100px){#hm .hmPair{flex-direction:column-reverse}}
 #hm .hmW{width:168px;height:64px;border:0;background:linear-gradient(90deg,transparent,var(--bk) 22%);clip-path:polygon(10px 0,100% 0,100% 100%,0 100%)}
 #hm .hmW .wp{position:absolute;left:18px;top:4px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 #hm .hmW canvas.wp{filter:grayscale(1) contrast(.4) brightness(1.75) drop-shadow(0 1px 2px rgba(0,0,0,.6))}   /* spell balls light grey + white only, no dark tones (user 2026-12-10) */
@@ -99,6 +101,8 @@
 #hm .hmW .k{left:auto;right:6px;bottom:4px;transform:none;font-size:9px}
 #hm .hmW .wn{position:absolute;left:24px;bottom:3px;font-size:9px;font-style:normal;letter-spacing:.12em;opacity:.5;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
 #hm .hmW .cd{background:rgba(4,6,10,.45)}
+#hm .hmArt .wp{top:0}
+#hm .hmArt .wn,#hm .hmArt .k{bottom:0;line-height:12px;letter-spacing:.04em;opacity:.9;text-shadow:0 1px 2px #000}
 #hm .hmW .wp .zap{stroke-dasharray:14 6;animation:hmZap .5s linear infinite}
 #hm .hmW .wp .zap2{stroke-dasharray:9 11;animation:hmZap .35s linear infinite}
 @keyframes hmZap{to{stroke-dashoffset:-20}}

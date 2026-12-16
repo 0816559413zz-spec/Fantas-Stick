@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="56" viewBox="0 0 140 56">
+<title>Earth</title>
+<path fill="#b9c2cd" d="M29 8 L61 9 L29 10Z M23 46 L62 47 L23 48Z M68 8 L104 9 L68 10Z M79 45 L118 46 L79 47Z M104 19 L131 20 L104 21Z"/>
+<g transform="translate(28 28) rotate(-9) scale(0.94)">
+<path fill="#ffffff" d="M-25 1 L-15 -16 L5 -21 L20 -14 L25 5 L12 18 L-8 21 L-20 13Z"/>
+<path fill="#aaadb2" d="M5 -21 L20 -14 L25 5 L12 18 L-8 21 L-20 13 L-3 11 L10 0 L-2 -7Z"/>
+<path fill="#676b72" d="M-8 21 L10 5 L25 5 L12 18Z"/>
+<path fill="#dedfe1" d="M-25 1 L-15 -16 L5 -21 L-10 -11 L-9 -4 L-15 -7Z"/>
+<path fill="#676b72" d="M20 -14 L25 5 L10 0 L4 -7Z"/>
+<path fill="#aaadb2" d="M-20 13 L-3 11 L10 0 L3 10 L-8 21Z"/>
+</g>
+<g transform="translate(67 18) rotate(6) scale(0.65)">
+<path fill="#ffffff" d="M-25 1 L-15 -16 L5 -21 L20 -14 L25 5 L12 18 L-8 21 L-20 13Z"/>
+<path fill="#aaadb2" d="M5 -21 L20 -14 L25 5 L12 18 L-8 21 L-20 13 L-3 11 L10 0 L-2 -7Z"/>
+<path fill="#676b72" d="M-8 21 L10 5 L25 5 L12 18Z"/>
+<path fill="#dedfe1" d="M-25 1 L-15 -16 L5 -21 L-10 -11 L-9 -4 L-15 -7Z"/>
+<path fill="#676b72" d="M20 -14 L25 5 L10 0 L4 -7Z"/>
+<path fill="#aaadb2" d="M-20 13 L-3 11 L10 0 L3 10 L-8 21Z"/>
+</g>
+<g transform="translate(77 40) rotate(-3) scale(0.51)">
+<path fill="#ffffff" d="M-25 1 L-15 -16 L5 -21 L20 -14 L25 5 L12 18 L-8 21 L-20 13Z"/>
+<path fill="#aaadb2" d="M5 -21 L20 -14 L25 5 L12 18 L-8 21 L-20 13 L-3 11 L10 0 L-2 -7Z"/>
+<path fill="#676b72" d="M-8 21 L10 5 L25 5 L12 18Z"/>
+<path fill="#dedfe1" d="M-25 1 L-15 -16 L5 -21 L-10 -11 L-9 -4 L-15 -7Z"/>
+<path fill="#676b72" d="M20 -14 L25 5 L10 0 L4 -7Z"/>
+<path fill="#aaadb2" d="M-20 13 L-3 11 L10 0 L3 10 L-8 21Z"/>
+</g>
+<g transform="translate(105 25) rotate(18) scale(0.46)">
+<path fill="#ffffff" d="M-25 1 L-15 -16 L5 -21 L20 -14 L25 5 L12 18 L-8 21 L-20 13Z"/>
+<path fill="#aaadb2" d="M5 -21 L20 -14 L25 5 L12 18 L-8 21 L-20 13 L-3 11 L10 0 L-2 -7Z"/>
+<path fill="#676b72" d="M-8 21 L10 5 L25 5 L12 18Z"/>
+<path fill="#dedfe1" d="M-25 1 L-15 -16 L5 -21 L-10 -11 L-9 -4 L-15 -7Z"/>
+<path fill="#676b72" d="M20 -14 L25 5 L10 0 L4 -7Z"/>
+<path fill="#aaadb2" d="M-20 13 L-3 11 L10 0 L3 10 L-8 21Z"/>
+</g>
+<path fill="#f6f8fc" d="M38 31 L69 32 L38 33Z M74 19 L92 20 L74 21Z M84 39 L109 40 L84 41Z M109 28 L135 29 L109 30Z"/>
+</svg>
