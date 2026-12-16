@@ -28,8 +28,15 @@ Started 2026-12-15 (user). Design only: nothing is built yet.
   - **No ragdoll**: the enemy is **pushed back** (proposed 2–3 m, still standing).
 - Still open: the minimum time between punches (proposed 0.35 s).
 
+## 3. Q: Seeker Ember (user 2026-12-16)
+- Spammable single-target throw that builds Hot Arm stacks. **10 damage, 1.2 s cooldown, 8 m range.** No ragdoll, no burn.
+- Looks like a little **fire spirit (wisp)**, not a fireball: flame head + wavy flickering tail; pops on hit.
+- **Light homing:** locks the foe nearest the aim line when thrown and bends a little toward it; a clear miss stays a miss.
+- Each hit = **+1 Hot Arm stack** (3 = the special stack). Hot Arm now **starts every life at 0** stacks.
+- Animation: the **left hand** draws in and flicks out (release at 0.1 s), then the arm **stays out ~1 s**. Any other left-arm move replaces it at once. Legs stay free (walking keeps its clip).
+- Replaces Kindle on Q in the Fire kit (fist form still turns this slot into Fire Whirl).
+
 ## Next
-- Mid-range skill that gives Hot Arm stacks.
 - Fire Dash (Shift) details.
 
 ## Status

@@ -136,7 +136,12 @@ Object.assign(CANIM,{
     k:[[.05,.3,-.3,.3,-.03,.5,.1,-.03,-.04,'f'],[.13,.9,-.3,1.2,-.06,.9,.6,-.06,-.08,'f'],[.25,.9,-.3,1.5,-.06,.9,.9,-.06,-.08,'s'],[1,.9,-.3,1.5,-.06,.92,.9,-.06,-.08,'s']]},   // one-hand kamehameha (round 8): fist swung down first, then held low behind the hip with the elbow pulled back and out from the body (round 10: elbow 0.41 m behind / 0.24 m out, fist 0.26 m above the hips); wand arm lowered out in front (it crossed the face, measured hand_R-head 0.25 -> 0.53 m)
   ha_3:{d:.75,st:0,nc:1,j:[[.12,.55,.1,.02,-.4,.2,.2,-.16],[.75,.55,.1,.02,-.4,.2,.2,-.16],[1,.2,.15,.6,-.12,.08,.12,-.12]],
     k:[[.12,-.5,-.45,-.4,.2,-1.53,.08,.04,-.06,'i'],[.75,-.5,-.45,-.4,.2,-1.53,.08,.04,-.06,'s'],[1,-.75,-.2,-.05,.03,-.3,.3,0,-.02,'s']]}});   // round 7 (user): the body stretches forward along the punch, it does not twist round to the other side
-Object.assign(SKANIM,{ha_1:'ha_1',ha_2:'ha_2',ha_ch:'ha_ch',ha_3:'ha_3'});
+// Fire v2 Q Seeker Ember (user 2026-12-16): left hand draws in, flicks the wisp out at 0.1 s, then stays out ~1 s (any other
+//  left-arm move replaces it at once: a new pose overrides this one); legs free, the player keeps walking
+CANIM.se_flick={d:1.35,st:0,nc:1,j:[[.05,.15,.13,1.7,-.2,.1,.12,-.12],[.075,.15,.13,.15,-.2,.1,.12,-.12],[.8,.15,.13,.15,-.2,.1,.12,-.12],[1,.15,.13,.6,-.2,.1,.12,-.12]],   // legs = the normal relaxed stance (zeros pulled the feet together)
+  
+  k:[[.05,.5,-.3,.35,-.02,-.3,.9,0,-.01,'f'],[.075,.5,-.3,-.35,.04,-.8,.4,.02,-.02,'f'],[.8,.5,-.3,-.33,.04,-.8,.4,.02,-.02,'s'],[1,.5,-.3,-.05,.02,-.3,.3,0,0,'s']]};
+Object.assign(SKANIM,{ha_1:'ha_1',ha_2:'ha_2',ha_ch:'ha_ch',ha_3:'ha_3',se_flick:'se_flick'});
 Object.assign(SKFEET,{ha_ch:[0.45,-0.45,0.2,-0.2],ha_3:[-0.55,0.5,0.14,-0.14]});
 Object.assign(SKANIM,{pf_whirl:'pf_jab1',flamefist:'pf_summon',pf_up:'pf_up',pf_down:'pf_down',pf_spin:'pf_spin',pf_jab1:'pf_jab1',pf_jab2:'pf_jab2',pf_slam:'pf_slam',pf_dash:'pf_dash',pf_kp1:'pf_jab1',pf_kp2:'pf_jab2'});
 // Storm orb kit (js/09-storm-orb, 2026-12-05): BA flick / lightning line, overhand Orb Shot, both arms up for Overload, Aim Mode raise + laser recoil
@@ -1339,6 +1344,15 @@ function syncProj(v,now){
         for(let i=0;i<2;i++)PARTS.push({x:x+rnd(-8,8),y:y+rnd(-8,8),h:H+rnd(-0.2,0.2),vx:-j.vx*0.08+rnd(-30,30),vy:-j.vy*0.08+rnd(-30,30),vh:rnd(-0.5,0.5),life:0.45,max:0.45,col:i?'#ffffff':'#9fe0ff',size:2.6,g:2});
         // ไม่มีควัน/หมอกตามหลัง (ผู้ใช้ 2026-11-16)
         break;
+      case 'swisp':{   // Fire v2 Seeker Ember: a little fire spirit (user 2026-12-16: not a fireball): a flame head + a wavy flame tail that wiggles like it is alive
+        o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.scale.setScalar(r*0.8*fl);
+        const sp=Math.hypot(j.vx,j.vy)||1,ux=j.vx/sp,uy=j.vy/sp,nx=-uy,ny=ux,ph=now/45+j.id;
+        flame(x,y,H,{vx:j.vx*0.3,vy:j.vy*0.3,vh:0.3,life:0.07,size:7.5,g:0,drag:0});
+        PARTS.push({x,y,h:H+0.02,vx:j.vx*0.5,vy:j.vy*0.5,vh:0,life:0.04,max:0.04,col:'#fff0b0',size:3.2,g:0});
+        for(let k=1;k<10;k++){const w=Math.sin(ph-k*.7)*(1+k*.9),d=k*3.2;
+          flame(x-ux*d+nx*w,y-uy*d+ny*w,H+Math.cos(ph*.8-k)*0.03*k,{vx:-ux*30,vy:-uy*30,vh:0.4,life:0.06+k*0.008,size:6-k*0.48,g:-1,drag:2});}
+        if(Math.random()<0.5)PARTS.push({x:x+rnd(-3,3),y:y+rnd(-3,3),h:H,vx:-ux*60+rnd(-40,40),vy:-uy*60+rnd(-40,40),vh:rnd(0.5,2),life:rnd(0.2,0.35),max:0.35,col:'#ffcf7a',size:1.2,g:2,drag:2});
+        o.lp=[x,y,H];break;}
       case 'spark':
         if(o.fx){o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.scale.setScalar(r*1.3*fl);o.lp=[x,y,H];break;}   // แบบ C: ก้อนถ่านไฟจากไฟล์ fx
         // ประกายไฟพุ่งเร็ว: แกนเหลืองสว่าง + หางส้มแดง + ถ่านไฟเล็ก ๆ
@@ -1388,6 +1402,7 @@ function syncProj(v,now){
     if(o.fx&&o.pt==='wshp'){fxKill(o.fx);o.fx=null;}   // โล่ลมที่ปาไป: ชั้นโมเดลยาว 3 วิ ถ้าแค่ stop จะค้างกลางอากาศ (บั๊กผู้ใช้ 2026-11-15)
     if(o.fx){fxStop(o.fx);const hf=PJFX[o.pt]&&PJFX[o.pt][1];if(hf&&o.lp)fxPlay(hf,{x:o.lp[0],y:o.lp[1],h:o.lp[2],a:o.fx.a,s:o.pt==='spark'?(o.lp[2]<0.8?0.5:0.8):1});}   // ประกายไฟชนพื้น: กระเซ็นเล็กลง (ผู้ใช้ 2026-11-11)
     if(o.lp&&o.pt==='icicle'&&!o.fx){const [x,y,H]=o.lp;playFx('ice_hit',x,y,H,{s:0.8});for(let i=0;i<8;i++){const an=rnd(0,6.283),sp=rnd(100,220);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-1,2.5),life:rnd(0.15,0.3),max:0.3,col:i%2?'#ffffff':'#bfeaff',size:1.4,g:6,drag:4});}FX.flashSprite(x,y,H,'#dff6ff',0.25,1.3,0.25,1.6);}
+    if(o.lp&&o.pt==='swisp'){const [x,y,H]=o.lp;fireBlast(x,y,H,0.45,0.14);for(let i=0;i<12;i++){const an=rnd(0,6.283),sp=rnd(90,220);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-0.5,2.5),life:rnd(0.2,0.4),max:0.4,col:i%3?'#ffb347':'#fff0b0',size:1.6,g:3,drag:2});}}   // Seeker Ember pops
     if(o.lp&&o.pt==='spark'){const [x,y,H]=o.lp;for(let i=0;i<9;i++){const an=rnd(0,6.283),sp=rnd(120,260);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-1,3),life:rnd(0.12,0.22),max:0.22,col:i%3?'#ffc04a':'#fff6c0',size:1.3,g:6,drag:5});}}
     if(o.lp&&o.pt==='pfire'){const [x,y,H]=o.lp;ring(x,y,'#ff9a3a',70,0.28,Math.max(0.15,H-1));for(let i=0;i<14;i++){const an=i/14*6.283;flame(x+Math.cos(an)*10,y+Math.sin(an)*10,Math.max(0.1,H-0.5),{vx:Math.cos(an)*260,vy:Math.sin(an)*260,vh:rnd(1,3),life:0.3,size:rnd(6,9),drag:5});}
       for(let i=0;i<14;i++){const an=rnd(0,6.283),sp=rnd(150,340);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0,5),life:rnd(0.2,0.4),max:0.4,col:i%2?'#ffb347':'#fff0b0',size:1.6,g:7,drag:3});}}

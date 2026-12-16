@@ -50,7 +50,7 @@ function pyroTdmReset(p){p.chg=0;p.slW=0;pyroFistReset(p);hotArmReset(p);}
 // is punched out and is always used last (full chain 25 -> 25 -> 40). Special punch: 0.4 s charge standing still (pulled back,
 // side-on), then a long wide fist (5 m, 2x wide) that pushes back (no ragdoll). Normal punches: 2.5 m, no ragdoll.
 // Stacks will come from a mid-range skill (not designed yet): until then every life starts with 3 (startFull).
-const HOTARM={v:{dmg:25,dmg3:40,max:3,gap:0.35,hitT:0.1,hitT2:0.17,reach:60,w:12,reach3:120,w3:24,lunge:24,lungeT:.12,charge:0.55,push3:320,startFull:1}};
+const HOTARM={v:{dmg:25,dmg3:40,max:3,gap:0.35,hitT:0.1,hitT2:0.17,reach:60,w:12,reach3:120,w3:24,lunge:24,lungeT:.12,charge:0.55,push3:320,startFull:0}};   // startFull 0 (user 2026-12-16): stacks come from Seeker Ember hits
 function hotArmReset(p){const V=HOTARM.v;p.haN=V.startFull?V.max:0;p.haSp=V.startFull?1:0;p.haC=0;p.haHit=0;p.haK=0;p.haNext=0;p.haPrv=false;}
 function hotArmGain(p,n){if(p.pathIdx!==0)return;const V=HOTARM.v;p.haN=Math.min(V.max,(p.haN|0)+(n||1));if(p.haN>=V.max)p.haSp=1;}
 function hotArmInput(p,inp){const e=inp.sh&&!p.haPrv;p.haPrv=!!inp.sh;const V=HOTARM.v;
@@ -65,7 +65,8 @@ function hotArmHit(p,big){const V=HOTARM.v,R=big?V.reach3:V.reach,W=big?V.w3:V.w
     if(f<-r||f>R+r||s>W+r)continue;const th=t.isE?(t.h||0):(t.z||0);if(th-z>2.5||z-th>2.5)continue;if(aimClip(p.x,p.y,z+1.2,{x:t.x,y:t.y},0).hit)continue;
     aoeHit(p,t,big?V.dmg3:V.dmg,big?(u=>knock(u,p.x,p.y,V.push3)):null);
     emit({k:'efx',z:'hahit',x:Math.round(t.x),y:Math.round(t.y),h:Math.round(th*10)/10,a:Math.round(p.ang*1000)/1000,b:big?1:0,id:p.id});}}   // impact on each foe hit (js/42 hotArmImpactFX)
-function hotArmTick(p,dt){if(!(p.haC>0||p.haHit>0))return;
+function hotArmTick(p,dt){if(p.seD>0){p.seD-=dt;if(p.seD<=0){p.seD=0;if(p.alive!==false&&!p.downed&&!(p.stun>0)&&!(p.frz>0))seekerFire(p);}}   // Seeker Ember release (Q)
+  if(!(p.haC>0||p.haHit>0))return;
   if(!p.alive||p.downed||p.stun>0||p.frz>0){p.haC=0;p.haHit=0;return;}
   if(p.haHit>0){p.haHit-=dt;if(p.haHit<=0){p.haHit=0;hotArmHit(p,0);}}
   if(p.haC>0){p.haC-=dt;if(p.haC<=0){p.haC=0;p.haNext=G.time+HOTARM.v.gap;emit({k:'sk',id:p.id,s:'ha_3'});hotArmHit(p,1);pyroFistStep(p,HOTARM.v.lunge,HOTARM.v.lungeT);}}}   // special punch drives the body ~1.2 m forward (user 2026-12-15: needs follow-through)   // respawn / match start: no lance wind-up or fist form carried over
@@ -163,6 +164,24 @@ function pyroKindleVolley(p){const V=KINDLE.v,m=shoot(p,'pfireb',{sp:'pyrobig',d
     kc:{x0:m.x,y0:m.y,ca,sa,side,A:V.bow,L:V.meet,s:0,SP:SP*V.sideSpd}});}}
 function pyroKindleCurve(pr,dt){const K=pr.kc;K.s+=K.SP*dt;const lat=K.s<K.L?K.side*K.A*Math.sin(Math.PI*K.s/K.L):0,
   x=K.x0+K.ca*K.s-K.sa*lat,y=K.y0+K.sa*K.s+K.ca*lat;pr.vx=(x-pr.x)/dt;pr.vy=(y-pr.y)/dt;if(K.s>=K.L){pr.vx=K.ca*K.SP;pr.vy=K.sa*K.SP;pr.x=x-pr.vx*dt;pr.y=y-pr.vy*dt;pr.kc=null;}}
+// ---------- Fire v2 Q: Seeker Ember (user 2026-12-16) ----------
+// left hand flicks a small fire wisp: 10 dmg, 8 m, 1.2 s cooldown, single target, no ragdoll / no burn. It locks the foe
+//  nearest the aim line when thrown and bends a little toward it (a clear miss stays a miss). Each hit = +1 Hot Arm stack.
+const SEEKE=defSpell(0,{id:'seekerember',v:{dmg:10,range:160,spd:420,cone:0.35,turn:2.6,side:9,rel:0.1},vn:{dmg:'ดาเมจ',range:'ระยะ (หน่วย, 20 = 1 ม.)',spd:'ความเร็ว',cone:'มุมล็อกเป้า (rad)',turn:'เลี้ยวได้ (rad/วิ)',side:'ออกจากมือซ้าย (หน่วย)',rel:'ดีดออกหลังกด (วิ)'},
+  role:'builder',n:'Seeker Ember',ic:'🔥',cd:1.2,d:'ดีดวิญญาณไฟจากมือซ้าย ระยะ 8 ม. เลี้ยวหาเป้าใกล้จุดเล็งเบาๆ ดาเมจ 10 โดน = +1 stack ให้ Hot Arm',
+  cdOf:p=>p.pfZ?FISTF.v.zCd:SEEKE.cd,skOf:p=>p.pfZ?'pf_whirl':'se_flick',   // fist form keeps Fire Whirl on this slot
+  cast(p,S){if(p.pfist>0)return pyroFistWhirl(p);p.seD=SEEKE.v.rel;emit({k:'sk',id:p.id,s:'se_flick'});}});   // the wisp leaves the hand on the flick (rel s)
+function seekerFire(p){const V=SEEKE.v,pr=shoot(p,'swisp',{sp:'seekerember',dmg:V.dmg,spd:V.spd,life:V.range/V.spd});if(!pr)return;
+  const l=p.ang-Math.PI/2;pr.x+=Math.cos(l)*V.side;pr.y+=Math.sin(l)*V.side;   // from the left hand side
+  let best=null,bs=V.cone;for(const t of foesOf(p.team)){if(t.dead||t.alive===false||t.downed)continue;const dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy);if(d>V.range+60||d<5)continue;
+    const da=Math.abs(angDiff(Math.atan2(dy,dx),Math.atan2(pr.vy,pr.vx)));if(da<bs){bs=da;best=t;}}
+  if(best)pr.seT=best.id;}
+function seekerHome(pr,dt){const t=G.players[pr.seT]||(G.en||[]).find(e=>e.id===pr.seT);if(!t||t.dead||t.alive===false){pr.seT=0;return;}
+  const sp=Math.hypot(pr.vx,pr.vy);if(sp<1)return;const a=Math.atan2(pr.vy,pr.vx),da=angDiff(Math.atan2(t.y-pr.y,t.x-pr.x),a);
+  if(Math.abs(da)>.9){pr.seT=0;return;}   // passed it: fly straight on
+  const T=SEEKE.v.turn*dt,na=a+clamp(da,-T,T);pr.vx=Math.cos(na)*sp;pr.vy=Math.sin(na)*sp;
+  const d=Math.max(20,Math.hypot(t.x-pr.x,t.y-pr.y));pr.vh=clamp((cH(t)-0.3+terrT(t.x,t.y)-terrT(pr.x,pr.y)-pr.h)*sp/d,-8,8);}
+SPELLS.seekerember.hit=function(pr,t){damage(t,pr.dmg,pr.owner,'proj');const o=G.players[pr.owner];if(o&&!t.natKind)hotArmGain(o,1);};
 const KINDLE=defSpell(0,{id:'kindle',v:{shots:1,sideDmg:10,sideSpd:0.82,bow:70,meet:520,time:3,jump:15,push:1000,dmg:20,r:90,env:40},vn:{shots:'ยิงได้กี่ครั้ง',sideDmg:'ลูกไฟข้าง • ดาเมจ',sideSpd:'ลูกไฟข้าง • ความเร็ว (เท่าของลูกกลาง)',bow:'ลูกไฟข้าง • โค้งออกกว้าง',meet:'ลูกไฟข้าง • ระยะที่โค้งเข้ากลาง',time:'ลอยนาน (วิ)',jump:'แรงกระโดด',push:'แรงพุ่งไปข้าง',dmg:'ลูกไฟใหญ่ • ดาเมจ',r:'ลูกไฟใหญ่ • รัศมีระเบิด',env:'ลูกไฟใหญ่ • ดาเมจใส่บ้าน/ของ'},role:'builder',n:'Kindle',ic:'🔥',cd:8,d:'กระโดดสูงไปทางที่กด WASD (ไม่กด = ถอยหลัง) ขึ้นกลางอากาศ แล้วลอยตกช้าๆ 3 วิ (แบบฟาราห์/เฟรย่า) • คลิก 1 ครั้ง = ลูกไฟ 3 ลูก: ลูกใหญ่ตรงกลาง 20 ดาเมจ ระเบิดวง ~90 • ลูกข้างซ้ายขวา ลูกละ 10 โค้งออกแล้วเข้ากลางแล้วพุ่งต่อ • โดนแล้วติดไฟ (รวม 40 ดาเมจ) • ร่างหมัดไฟ: ช่องนี้ = พายุไฟ (Fire Whirl) ตัวกลายเป็นพายุเพลิง 1.5 วิ โดนตีไม่ได้ พุ่งวนตีศัตรูในระยะ 8 ม. 5 ครั้ง ครั้งละ 10 (มีคนเดียวโดนครบ 5) คูลดาวน์ 12 วิ',fx:'ยิงครบ 2 ลูกหรือครบ 3 วิ = ตกลงพื้นตามปกติ • ไฟพุ่งจากใต้เท้าตอนลอย',
   cdOf:p=>p.pfZ?FISTF.v.zCd:KINDLE.cd,skOf:p=>p.pfZ?'pf_whirl':'kindle',   // fist form: this slot = Fire Whirl (own cooldown)
   cast(p,S){if(p.pfist>0)return pyroFistWhirl(p);const V=S.v,fist=p.pfist>0;p.kindle=fist?FISTF.v.kShots:V.shots;p.kindleF=fist?1:0;p.kindleN=0;p.kindleT=V.time;p.hover=V.time;p.vz=V.jump;{const i=p.inp||{};let dx=i.mx||0,dy=i.my||0;const l=Math.hypot(dx,dy);if(l>0.1){dx/=l;dy/=l;}else{dx=-Math.cos(p.ang);dy=-Math.sin(p.ang);}p.vx+=dx*V.push;p.vy+=dy*V.push;}p.shieldOn=false;emit({k:'efx',z:'kindle',x:p.x,y:p.y,h:p.z,id:p.id});}});

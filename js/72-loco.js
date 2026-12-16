@@ -274,14 +274,15 @@ function mocapBones(o){let S=o.mcS;if(S&&S.m===o.fileModel)return S;const m=o.fi
   if(sb&&sk){const k=sk.bones.indexOf(sb);if(k>=0){sk.boneInverses[k].decompose(_mcA,_mcQ,_mcB);S.scarf={b:sb,d:new THREE.Vector3(0,-1,0).applyQuaternion(_mcQ)};}}
   return S;}
 function mocapAir(p){return (p.z||0)>groundH(p.x,p.y,p.z)+.35;}
-function mocapCasting(o){return !!(o.caN||o.caJ||o.castT>0||o.cpT>0||o.castPoseWeight>.01);}
+const MC_FREE_LEGS={se_flick:1};   // arm-only skill poses: the clip keeps the legs (idle / walk), the code pose owns the arms (Fire v2 Seeker Ember, user 2026-12-16)
+function mocapCasting(o){return !!(!MC_FREE_LEGS[o.caN]&&(o.caN||o.caJ||o.castT>0||o.cpT>0||o.castPoseWeight>.01));}
 // weight + snapshot; called right after locoPose (js/35)
 function mocapSnap(o,p,v,dt){
   if(!MOCAP.on||!o.rig||!o.fileModel||!o.anim||!o.anim.acts.jump_loop){o.mcW=0;return;}
   const air=mocapAir(p),busy=!!(o.d2s&&!(MOCAP.dir&&o.d2s.roll&&o.anim?.acts.mx_roll)||o.djs||p.ds||p.lgd||o.glP&&!(MOCAP.dir&&o.fwsT!==undefined&&o.anim?.acts.mx_area1)||o.ldp||o.dp||o.rag||o.nkLv&&o.nkLv.w>.02||p.ea&&(p.ea[1]||p.ea[4])||p.gl&&p.gl[0]>0||p.flg||o.caN==='pf_spin'||p.wn&&p.wn[5]>=1||p.fr&&(p.fr[3]&1));
   const on=p.al&&!p.fl&&!p.dn&&!p.st&&!p.gh&&!busy&&o.posePath!==LIGHTP&&!(p.lt?.[0]&&p.lt[4]);
   const mv=clamp((v.sp-.5)/2,0,1);o.mcMv=mv;
-  const sk=!!(o.caN||o.caJ)&&!mocapSkillOn(o),want=on?(air?1:MOCAP.dir?(sk?mv:1):Math.max(mv,mocapCasting(o)?0:1)):0;   // standing skill poses keep their own legs; basic shots use the clip layer
+  const sk=!!(o.caN||o.caJ)&&!mocapSkillOn(o)&&!MC_FREE_LEGS[o.caN],want=on?(air?1:MOCAP.dir?(sk?mv:1):Math.max(mv,mocapCasting(o)?0:1)):0;   // standing skill poses keep their own legs; basic shots use the clip layer
   o.mcW=(o.mcW||0)+(want-(o.mcW||0))*Math.min(1,dt*MOCAP.k);if(o.mcW<.004)o.mcW=0;
   const S=mocapBones(o);if(o.mcW)for(const x of S.b)x.q.copy(x.b.quaternion);
 }
