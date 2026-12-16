@@ -19,6 +19,7 @@
 > Older notes: `notes/HANDOFF-LOG.md` (session log), `notes/CHANGELOG.md` (changelog), `notes/HANDOFF-CHANGELOG-OLD.md`. After a task: add the new note at the top of "Latest notes" below; when it passes ~25 lines move the oldest entries to the top of `notes/HANDOFF-LOG.md`.
 
 ## Latest notes (newest first)
+- 2026-12-16 **Seeker Ember r4 VFX** (review 285): wisp head `makeFireBall` r*.19 + 2 dark eye meshes `o.we` + 3 circling sparks + thin swaying `makeFireTail`; pop = fireBlast .35 + 20 sparks + 6 rising flames. Slow VFX-only capture: `part=5` in tools/capture-fire-v2.js (camera beside the wisp), pack frames 6-31 at 160 ms.
 
 **Earth HUD (2026-12-16)** — Installed Stone Barrage Q3 and set B for Terra Isle, Rock Ride and Boulder Shove. Registered the three missing SVGs in js/03-spells-core.js. Icons follow the skill IDs if the player reorders slots.
 

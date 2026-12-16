@@ -47,9 +47,9 @@ res.ha=log;res.tw=tw.join(',');res.fh=fh.join(',');
 // 5) Seeker Ember VFX only: one throw, camera rides beside the wisp, every frame (pack slow: --fps 6)
 if(on(5)){
 tag='fv2sev';reset();WD.hotArmReset(me);place(foes[0],900,-700);place(foes[1],120,20);place(foes[2],900,700);HL.step(6);aimAt(me.x+c*300,me.y+s*300,1.2);
-const T3=WD.THREE,wp=new T3.Vector3();let last=null;const prev=WD.camHook;
+const T3=WD.THREE,wp=new T3.Vector3(),vd=new T3.Vector3(1,0,0);let last=null,last0=null;const prev=WD.camHook;
 WD.camHook=(cam)=>{let w=null;for(const o of WD.JM3.values())if(o.pt==='swisp'){w=o;break;}if(w){wp.copy(w.g.position);last=wp.clone();}const P=last||new T3.Vector3(WD.tx(me.x),WD.groundH(me.x,me.y,me.z)+1.3,WD.tz(me.y));
-  cam.position.set(P.x+s*2.2-c*0.6,P.y+0.35,P.z-c*2.2-s*0.6);cam.lookAt(P.x,P.y,P.z);};
+  if(w&&last0){vd.copy(wp).sub(last0);vd.y=0;if(vd.lengthSq()>1e-6)vd.normalize();else vd.set(1,0,0);}if(w)last0=wp.clone();cam.position.set(P.x-vd.z*3.0+vd.x*0.5,P.y+0.45,P.z+vd.x*3.0+vd.z*0.5);cam.lookAt(P.x,P.y,P.z);};
 I.c.q=(I.c.q|0)+1;for(let i=0;i<40;i++){HL.step(1);shot();}WD.camHook=prev;
 }
 // 4) Seeker Ember (Q): foe 6 m ahead and 1 m to the side, aim straight ahead (the wisp must bend in); 3 throws = 3 stacks

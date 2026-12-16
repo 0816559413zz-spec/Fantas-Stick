@@ -1275,7 +1275,7 @@ function makeProj(col,t,left=false){
   if(t==='erspike')rspProjMesh(o);
   if(t==='eboulder')ebProjMesh(o);   // Boulder Shove (js/47-earth2-view)   // Rock Spikes (js/47-earth2-view)
    // Nature arrows (js/68-nature-kit-view) • Frostforge slash wave: fswaveMesh in syncProj (needs the swing side)
-  if(t==='swisp'){o.fb=makeFireBall({flow:[0,0,-1]});g.add(o.fb);o.ft=makeFireTail({speed:5,heat:-0.15});g.add(o.ft);}   // Seeker Ember wisp: a small stretched living flame (shader fire reads on the white floor; additive glow did not) + flame tail
+  if(t==='swisp'){o.fb=makeFireBall({flow:[0,0,-1]});g.add(o.fb);o.ft=makeFireTail({speed:6,heat:-0.15});g.add(o.ft);const em=new THREE.MeshBasicMaterial({color:'#2a0802'});o.we=[0,1].map(()=>{const e=new THREE.Mesh(projGeo,em);g.add(e);return e;});}   // Seeker Ember wisp (r4): small round flame head with two dark eyes + thin wavy tail = a little fire spirit
   if(t==='pfire'||t==='pfireb'){o.fb=makeFireBall({flow:[0,0,-1]});g.add(o.fb);o.ft=makeFireTail({speed:3.6});g.add(o.ft);}
   if(t==='stun'||t==='zap')for(let i=0;i<2;i++){
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9*3),3));
@@ -1345,15 +1345,16 @@ function syncProj(v,now){
         for(let i=0;i<2;i++)PARTS.push({x:x+rnd(-8,8),y:y+rnd(-8,8),h:H+rnd(-0.2,0.2),vx:-j.vx*0.08+rnd(-30,30),vy:-j.vy*0.08+rnd(-30,30),vh:rnd(-0.5,0.5),life:0.45,max:0.45,col:i?'#ffffff':'#9fe0ff',size:2.6,g:2});
         // ไม่มีควัน/หมอกตามหลัง (ผู้ใช้ 2026-11-16)
         break;
-      case 'swisp':{   // Fire v2 Seeker Ember: a little fire spirit (user 2026-12-16: not a fireball; r2: easy to see): solid teardrop head + flowing flame tail + a wavy ember trail that wiggles like it is alive
-        o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.scale.setScalar(r*0.9*fl);
-        const sp=Math.hypot(j.vx,j.vy)||1,ux=j.vx/sp,uy=j.vy/sp,nx=-uy,ny=ux,ph=now/45+j.id,wb=1+Math.sin(now/40+j.id)*0.12;
-        o.fb.scale.set(r*0.3*wb,r*0.3/wb,r*0.48);o.fb.userData.shell.rotation.z+=0.2;
-        o.ft.scale.set(r*0.26*wb,r*0.26/wb,2.0);
-        flame(x,y,H,{vx:j.vx*0.3,vy:j.vy*0.3,vh:0.3,life:0.06,size:7,g:0,drag:0});
-        for(let k=2;k<12;k++){const w=Math.sin(ph-k*.65)*(1.5+k*1.1),d=k*4;
-          flame(x-ux*d+nx*w,y-uy*d+ny*w,H+Math.cos(ph*.8-k)*0.03*k,{vx:-ux*30,vy:-uy*30,vh:0.4,life:0.06+k*0.008,size:7-k*0.5,g:-1,drag:2});}
-        if(Math.random()<0.7)PARTS.push({x:x+rnd(-4,4),y:y+rnd(-4,4),h:H,vx:-ux*60+rnd(-50,50),vy:-uy*60+rnd(-50,50),vh:rnd(0.5,2.5),life:rnd(0.25,0.45),max:0.45,col:'#d8380c',size:2.4,g:2,drag:2});
+      case 'swisp':{   // Fire v2 Seeker Ember: a little fire spirit (user 2026-12-16 r4: more spirit-like, smaller/thinner, orange): round flame head + 2 dark eyes + a thin tail that wiggles like a tadpole
+        o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.scale.setScalar(r*0.6*fl);
+        const sp=Math.hypot(j.vx,j.vy)||1,ux=j.vx/sp,uy=j.vy/sp,nx=-uy,ny=ux,ph=now/38+j.id,wb=1+Math.sin(now/40+j.id)*0.1,hs=r*0.19;
+        o.fb.scale.set(hs*wb,hs/wb,hs*1.15);o.fb.userData.shell.rotation.z+=0.2;
+        o.ft.scale.set(r*0.09,r*0.09,0.9);o.ft.rotation.y=Math.sin(ph)*0.35;
+        for(let e=0;e<2;e++){o.we[e].scale.set(hs*0.2,hs*0.32,hs*0.12);o.we[e].position.set((e?1:-1)*hs*0.4,hs*0.2,hs*1.12);}
+        for(let k=1;k<9;k++){const w=Math.sin(ph-k*.8)*(1+k*0.9),d=4+k*3.2;
+          flame(x-ux*d+nx*w,y-uy*d+ny*w,H+0.02,{vx:-ux*20,vy:-uy*20,vh:0.3,life:0.05+k*0.006,size:4.2-k*0.38,g:-1,drag:2});}
+        for(let e=0;e<3;e++){const q=now/90+e*2.094+j.id;PARTS.push({x:x+nx*Math.cos(q)*7,y:y+ny*Math.cos(q)*7,h:H+Math.sin(q)*0.32,vx:j.vx*0.9,vy:j.vy*0.9,vh:0,life:0.05,max:0.05,col:'#ffe08a',size:1.8,g:0});}   // 3 sparks circling the head (will-o-wisp)
+        if(Math.random()<0.5)PARTS.push({x:x+rnd(-3,3),y:y+rnd(-3,3),h:H,vx:-ux*50+rnd(-40,40),vy:-uy*50+rnd(-40,40),vh:rnd(0.5,2.2),life:rnd(0.25,0.4),max:0.4,col:'#ff7a1a',size:1.4,g:2,drag:2});
         o.lp=[x,y,H];break;}
       case 'spark':
         if(o.fx){o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.scale.setScalar(r*1.3*fl);o.lp=[x,y,H];break;}   // แบบ C: ก้อนถ่านไฟจากไฟล์ fx
@@ -1404,7 +1405,8 @@ function syncProj(v,now){
     if(o.fx&&o.pt==='wshp'){fxKill(o.fx);o.fx=null;}   // โล่ลมที่ปาไป: ชั้นโมเดลยาว 3 วิ ถ้าแค่ stop จะค้างกลางอากาศ (บั๊กผู้ใช้ 2026-11-15)
     if(o.fx){fxStop(o.fx);const hf=PJFX[o.pt]&&PJFX[o.pt][1];if(hf&&o.lp)fxPlay(hf,{x:o.lp[0],y:o.lp[1],h:o.lp[2],a:o.fx.a,s:o.pt==='spark'?(o.lp[2]<0.8?0.5:0.8):1});}   // ประกายไฟชนพื้น: กระเซ็นเล็กลง (ผู้ใช้ 2026-11-11)
     if(o.lp&&o.pt==='icicle'&&!o.fx){const [x,y,H]=o.lp;playFx('ice_hit',x,y,H,{s:0.8});for(let i=0;i<8;i++){const an=rnd(0,6.283),sp=rnd(100,220);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-1,2.5),life:rnd(0.15,0.3),max:0.3,col:i%2?'#ffffff':'#bfeaff',size:1.4,g:6,drag:4});}FX.flashSprite(x,y,H,'#dff6ff',0.25,1.3,0.25,1.6);}
-    if(o.lp&&o.pt==='swisp'){const [x,y,H]=o.lp;fireBlast(x,y,H,0.45,0.14);for(let i=0;i<12;i++){const an=rnd(0,6.283),sp=rnd(90,220);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-0.5,2.5),life:rnd(0.2,0.4),max:0.4,col:i%3?'#ffb347':'#fff0b0',size:1.6,g:3,drag:2});}}   // Seeker Ember pops
+    if(o.lp&&o.pt==='swisp'){const [x,y,H]=o.lp;fireBlast(x,y,H,0.35,0.2);for(let i=0;i<20;i++){const an=rnd(0,6.283),sp=rnd(120,300);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0,3.5),life:rnd(0.3,0.55),max:0.55,col:i%3?'#ff8a1a':'#ffd27a',size:2.2,g:3,drag:2});}   // Seeker Ember pops (r4: bigger burst + the spirit's flame wisps rise away)
+      for(let i=0;i<6;i++)flame(x+rnd(-6,6),y+rnd(-6,6),H+0.1,{vx:rnd(-20,20),vy:rnd(-20,20),vh:rnd(2.5,4),life:rnd(0.35,0.55),size:rnd(5,8),g:-2,drag:1});}
     if(o.lp&&o.pt==='spark'){const [x,y,H]=o.lp;for(let i=0;i<9;i++){const an=rnd(0,6.283),sp=rnd(120,260);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-1,3),life:rnd(0.12,0.22),max:0.22,col:i%3?'#ffc04a':'#fff6c0',size:1.3,g:6,drag:5});}}
     if(o.lp&&o.pt==='pfire'){const [x,y,H]=o.lp;ring(x,y,'#ff9a3a',70,0.28,Math.max(0.15,H-1));for(let i=0;i<14;i++){const an=i/14*6.283;flame(x+Math.cos(an)*10,y+Math.sin(an)*10,Math.max(0.1,H-0.5),{vx:Math.cos(an)*260,vy:Math.sin(an)*260,vh:rnd(1,3),life:0.3,size:rnd(6,9),drag:5});}
       for(let i=0;i<14;i++){const an=rnd(0,6.283),sp=rnd(150,340);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0,5),life:rnd(0.2,0.4),max:0.4,col:i%2?'#ffb347':'#fff0b0',size:1.6,g:7,drag:3});}}

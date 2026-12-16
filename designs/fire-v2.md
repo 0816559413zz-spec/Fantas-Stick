@@ -30,7 +30,7 @@ Started 2026-12-15 (user). Design only: nothing is built yet.
 
 ## 3. Q: Seeker Ember (user 2026-12-16)
 - Spammable single-target throw that builds Hot Arm stacks. **10 damage, 1.2 s cooldown, 8 m range.** No ragdoll, no burn.
-- Looks like a little **fire spirit (wisp)**, not a fireball: small stretched shader flame (same fire as the rest of the kit) + orange flame tail + wavy red ember trail; pops on hit.
+- Looks like a little **fire spirit (wisp)**, not a fireball: small round shader flame head with two dark eyes, 3 sparks circling the head, and a thin tadpole-like wiggling tail (orange); the hit pops into a burst of sparks and rising flame wisps; pops on hit.
 - **Light homing:** locks the foe nearest the aim line when thrown and bends a little toward it; a clear miss stays a miss.
 - Each hit = **+1 Hot Arm stack** (3 = the special stack). Hot Arm now **starts every life at 0** stacks.
 - Animation (r3): the **left hand** coils low on the left, snaps hard out to the **right and up** (release at 0.1 s), then the forearm **curls back in toward the body**, holds briefly (~0.2 s) and eases back slowly (whole move 1.15 s). Any other left-arm move replaces it at once. Legs stay free (walking keeps its clip).
