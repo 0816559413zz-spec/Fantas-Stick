@@ -44,6 +44,14 @@ for(let k=0;k<3;k++){I.sh=1;HL.step(2);shot();twist();I.sh=0;for(let i=0;i<(k<2?
 for(let i=0;i<8;i++){HL.step(2);shot();}
 res.ha=log;res.tw=tw.join(',');res.fh=fh.join(',');
 }
+// 5) Seeker Ember VFX only: one throw, camera rides beside the wisp, every frame (pack slow: --fps 6)
+if(on(5)){
+tag='fv2sev';reset();WD.hotArmReset(me);place(foes[0],900,-700);place(foes[1],120,20);place(foes[2],900,700);HL.step(6);aimAt(me.x+c*300,me.y+s*300,1.2);
+const T3=WD.THREE,wp=new T3.Vector3();let last=null;const prev=WD.camHook;
+WD.camHook=(cam)=>{let w=null;for(const o of WD.JM3.values())if(o.pt==='swisp'){w=o;break;}if(w){wp.copy(w.g.position);last=wp.clone();}const P=last||new T3.Vector3(WD.tx(me.x),WD.groundH(me.x,me.y,me.z)+1.3,WD.tz(me.y));
+  cam.position.set(P.x+s*2.2-c*0.6,P.y+0.35,P.z-c*2.2-s*0.6);cam.lookAt(P.x,P.y,P.z);};
+I.c.q=(I.c.q|0)+1;for(let i=0;i<40;i++){HL.step(1);shot();}WD.camHook=prev;
+}
 // 4) Seeker Ember (Q): foe 6 m ahead and 1 m to the side, aim straight ahead (the wisp must bend in); 3 throws = 3 stacks
 if(on(4)){
 tag='fv2se';reset();WD.hotArmReset(me);place(foes[0],900,-700);place(foes[1],120,20);place(foes[2],900,700);HL.step(6);aimAt(me.x+c*300,me.y+s*300,1.2);
