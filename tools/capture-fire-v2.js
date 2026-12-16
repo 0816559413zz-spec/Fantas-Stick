@@ -16,7 +16,8 @@ const LK={};for(const k of ['ax','ay','ah','gx','gy']){LK['_'+k]=I[k];Object.def
 const f0=foes[1],aimAt=(x,y,h)=>{LK.ax=x;LK.ay=y;LK.ah=h;LK.gx=x;LK.gy=y;};
 const reset=()=>{for(const f of foes){f.hp=f.maxHp;f.brn=0;f.brnN=0;}for(const k in me.cd)me.cd[k]=0;I.fire=0;I.sh=0;};
 const place=(f,d,l)=>{f.x=me.x+c*d+(-s)*l;f.y=me.y+s*d+c*l;};
-{const Q=new URLSearchParams(location.search);for(const nm of ['ha_1','ha_2','ha_ch','ha_3'])if(Q.has('j'+nm)){const v=Q.get('j'+nm).split(',').map(Number);for(const r of WD.CANIM[nm].j)if(r[0]<1)for(let i=0;i<7;i++)r[i+1]=v[i];}if(Q.has('lz')){const K=WD.CANIM.ha_3.k;for(const r of [K[0],K[1]]){r[6]=+Q.get('lz');r[5]=+(Q.get('lx')||r[5]);r[3]=+(Q.get('yaw')||r[3]);}}}   // tuning
+{const Q=new URLSearchParams(location.search);for(const nm of ['ha_1','ha_2','ha_ch','ha_3'])if(Q.has('j'+nm)){const v=Q.get('j'+nm).split(',').map(Number);for(const r of WD.CANIM[nm].j)if(r[0]<1)for(let i=0;i<7;i++)r[i+1]=v[i];}if(Q.has('lz')){const K=WD.CANIM.ha_3.k;for(const r of [K[0],K[1]]){r[6]=+Q.get('lz');r[5]=+(Q.get('lx')||r[5]);r[3]=+(Q.get('yaw')||r[3]);}}
+  for(const nm of ['ha_1','ha_2','ha_ch','ha_3'])if(Q.has('k'+nm)){const v=Q.get('k'+nm).split(',');for(const r of (nm==='ha_ch'?WD.CANIM[nm].k.slice(1):WD.CANIM[nm].k.slice(0,1)))if(r[0]<1)v.forEach((x,i)=>{if(x!=='')r[i+1]=+x;});}}   // tuning; kha_X=Rx,Rz,yaw,lean,Lx,Lz,bodyZ,dip (empty = keep)
 const res={},PART=new URLSearchParams(location.search).get('part')||'12',on=n=>PART.includes(String(n));
 // 1) basic fireball: hold left click 3 s at a foe 8 m away
 if(on(1)){
@@ -27,7 +28,7 @@ res.ba={dmg:1000-Math.round(f0.hp),burn:f0.brn|0};
 // 2) Hot Arm: three right clicks at a foe 1.5 m away (25, 25, then the special 40 with a 0.4 s charge and a push)
 if(on(2)){
 tag='fv2ha';reset();WD.hotArmReset(me);place(foes[0],900,-700);place(foes[1],32,0);place(foes[2],900,700);HL.step(6);aimAt(f0.x,f0.y,(f0.z||0)+1.2);
-sideCam=0.5;cx=me.x+c*12;cy=me.y+s*12;const log=[];const st=()=>({hp:Math.round(f0.hp),d:Math.round(Math.hypot(f0.x-me.x,f0.y-me.y)),n:me.haN,sp:me.haSp});
+sideCam=+(new URLSearchParams(location.search).get('sc')||0.5);cx=me.x+c*12;cy=me.y+s*12;const log=[];const st=()=>({hp:Math.round(f0.hp),d:Math.round(Math.hypot(f0.x-me.x,f0.y-me.y)),n:me.haN,sp:me.haSp});
 for(let i=0;i<4;i++){HL.step(2);shot();}
 const hud=nm=>{const cs=[...document.querySelectorAll('canvas')].filter(c=>c.width>300);const W=cs[0].width,H=cs[0].height,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');for(const c of cs)g.drawImage(c,0,0,W,H);
   const z=document.createElement('canvas');z.width=360;z.height=240;z.getContext('2d').drawImage(cv,W/2-180,H/2-90,360,240,0,0,360,240);out['hud_'+nm]=z.toDataURL('image/png');};
@@ -35,8 +36,11 @@ hud('3sp');
 const feet=()=>{const o=HL.o(),T=WD.THREE,b=n=>o.fileModel.getObjectByName(n).getWorldPosition(new T.Vector3());const hp=b('hips'),t=new T.Vector3(WD.tx(f0.x)-hp.x,0,WD.tz(f0.y)-hp.z).normalize(),sd=new T.Vector3(-t.z,0,t.x),r={};
   for(const n of ['foot_L','foot_R']){const v=b(n).sub(hp);r[n]=[+v.dot(t).toFixed(2),+v.dot(sd).toFixed(2)];}r.hipY=+hp.y.toFixed(2);r.mcW=+(o.mcW||0).toFixed(2);r.l0=[+o.legs[0].rotation.x.toFixed(2),+o.legs[0].rotation.z.toFixed(2)];r.l1=[+o.legs[1].rotation.x.toFixed(2),+o.legs[1].rotation.z.toFixed(2)];r.caN=o.caN;r.S=o.haS&&[o.haS.R[0].toFixed(2),o.haS.L[0].toFixed(2)].join();r.w=+(o.haLegW||0).toFixed(2);r.dbg=JSON.stringify(o.haDbg);r.fl=b("foot_L").toArray().map(v=>+v.toFixed(2)).join();if(o.haHF){const f=o.haHF.clone().transformDirection(o.fileModel.getObjectByName("head").matrixWorld);r.headDeg=Math.round(Math.atan2(f.x*t.z-f.z*t.x,f.x*t.x+f.z*t.z)*57.3);r.headDown=+f.y.toFixed(2);}return r;};   // feet: [toward foe, sideways] m from the hips
 const T3=WD.THREE,arm=()=>{const o=HL.o(),b=n=>o.fileModel.getObjectByName(n).getWorldPosition(new T3.Vector3());const sh=b('upper_arm_L'),h=b('hand_L'),v=h.clone().sub(sh);v.y=0;const t=new T3.Vector3(WD.tx(f0.x),0,WD.tz(f0.y)).sub(new T3.Vector3(sh.x,0,sh.z));return {deg:Math.round(v.angleTo(t)*57.3*Math.sign(v.x*t.z-v.z*t.x||1)),reach:+h.distanceTo(sh).toFixed(2)};};
-for(let k=0;k<3;k++){I.sh=1;HL.step(2);shot();I.sh=0;for(let i=0;i<(k<2?12:36);i++){HL.step(2);shot();if(k<2&&i===4){log.push(arm());log.push(feet());}if(k===2&&i===12)log.push(feet());if(k===2&&i===21){log.push(arm());log.push(feet());}if(k===2&&i===8)hud('ch');}log.push(st());if(k<2)hud('n'+(2-k));}
+// timeline: shoulder-line twist vs target (deg, + = wound back) and fist-to-head distance (m), every 2 frames
+const tw=[],fh=[],twist=()=>{const o=HL.o(),b=n=>o.fileModel.getObjectByName(n).getWorldPosition(new T3.Vector3());const L=b('upper_arm_L'),R=b('upper_arm_R'),v=L.clone().sub(R);v.y=0;const t=new T3.Vector3(WD.tx(f0.x)-R.x,0,WD.tz(f0.y)-R.z);
+  tw.push(Math.round(v.angleTo(t)*57.3));{const hd=b('hand_L'),hp=b('hips'),he=b('head');fh.push((hd.y-hp.y).toFixed(2)+'/'+(he.y-hd.y).toFixed(2)+'/'+b('hand_R').distanceTo(he).toFixed(2));}};
+for(let k=0;k<3;k++){I.sh=1;HL.step(2);shot();twist();I.sh=0;for(let i=0;i<(k<2?12:36);i++){HL.step(2);shot();twist();if(k<2&&i===(k?8:4)){log.push(arm());log.push(feet());}if(k===2&&i===12)log.push(feet());if(k===2&&i===21){log.push(arm());log.push(feet());}if(k===2&&i===8)hud('ch');}log.push(st());if(k<2)hud('n'+(2-k));}
 for(let i=0;i<8;i++){HL.step(2);shot();}
-res.ha=log;
+res.ha=log;res.tw=tw.join(',');res.fh=fh.join(',');
 }
 return {res,images:out};

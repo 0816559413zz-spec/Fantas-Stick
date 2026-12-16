@@ -455,7 +455,7 @@ function mcAimSafe(b,from,to,k){from.normalize();to.normalize();const s=_cs(clam
 //  punches), stances blend at a fixed fast rate instead of following each pose's fade in/out
 const HA_LEGS={
   ha_1:{R:[-.55,.16],L:[.55,-.1],drop:.1,lean:-.1},   // punches: wide strong stagger, left foot in front, hips low
-  ha_ch:{R:[.95,.04],L:[-.72,-.04],drop:.22,lean:.34},   // charge (ref): very low, front shin upright with the knee over the foot, back leg long and straight
+  ha_ch:{R:[1.05,.04],L:[-.8,-.04],drop:.3,lean:.34},   // round 8: lower, wider   // charge (ref): very low, front shin upright with the knee over the foot, back leg long and straight
   ha_3:{R:[-.78,.07],L:[.8,-.04],drop:.17,lean:-.38}};   // release: long lunge, body stretched forward into the punch   // release: long lunge
 HA_LEGS.ha_2=HA_LEGS.ha_1;
 const HA_HOLD=.45;   // s the stance stays after the last Hot Arm pose (next punch / charge keeps it)

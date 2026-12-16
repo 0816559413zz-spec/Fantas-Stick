@@ -1,5 +1,7 @@
 # Fire v2 Hot Arm: where it stands and what is left (2026-12-15, after round 7)
 
+**2026-12-16: round 8 done (both items below), waiting for the user's review.** See HANDOFF Latest notes.
+
 Branch `fire-v2` (not merged to main). Spec: `designs/fire-v2.md`. Review entry: review/reviews.json id 284.
 Read `guides/ANIMATION.md` §2b (recurring pose mistakes) BEFORE touching any of this.
 

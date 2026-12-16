@@ -50,14 +50,14 @@ function pyroTdmReset(p){p.chg=0;p.slW=0;pyroFistReset(p);hotArmReset(p);}
 // is punched out and is always used last (full chain 25 -> 25 -> 40). Special punch: 0.4 s charge standing still (pulled back,
 // side-on), then a long wide fist (5 m, 2x wide) that pushes back (no ragdoll). Normal punches: 2.5 m, no ragdoll.
 // Stacks will come from a mid-range skill (not designed yet): until then every life starts with 3 (startFull).
-const HOTARM={v:{dmg:25,dmg3:40,max:3,gap:0.35,hitT:0.1,reach:60,w:12,reach3:120,w3:24,lunge:24,lungeT:.12,charge:0.55,push3:320,startFull:1}};
+const HOTARM={v:{dmg:25,dmg3:40,max:3,gap:0.35,hitT:0.1,hitT2:0.17,reach:60,w:12,reach3:120,w3:24,lunge:24,lungeT:.12,charge:0.55,push3:320,startFull:1}};
 function hotArmReset(p){const V=HOTARM.v;p.haN=V.startFull?V.max:0;p.haSp=V.startFull?1:0;p.haC=0;p.haHit=0;p.haK=0;p.haNext=0;p.haPrv=false;}
 function hotArmGain(p,n){if(p.pathIdx!==0)return;const V=HOTARM.v;p.haN=Math.min(V.max,(p.haN|0)+(n||1));if(p.haN>=V.max)p.haSp=1;}
 function hotArmInput(p,inp){const e=inp.sh&&!p.haPrv;p.haPrv=!!inp.sh;const V=HOTARM.v;
   if(!e||p.haC>0||p.haHit>0||G.time<(p.haNext||0)||!(p.haN>0)||!p.alive||p.downed||p.stun>0||p.frz>0||p.pfist>0||p.pfW>0||p.slW>0||p.dfall||p.dchgOn)return;
   if(p.haN===1&&p.haSp){p.haC=V.charge;p.haSp=0;p.haN=0;p.shieldOn=false;emit({k:'sk',id:p.id,s:'ha_ch'});
     emit({k:'efx',z:'hach',x:Math.round(p.x),y:Math.round(p.y),h:Math.round((p.z||0)*10)/10,t:V.charge,id:p.id});return;}
-  p.haN--;p.haK=(p.haK|0)%2+1;p.haHit=V.hitT;p.haNext=G.time+V.gap;emit({k:'sk',id:p.id,s:'ha_'+p.haK});}
+  p.haN--;p.haK=(p.haK|0)%2+1;p.haHit=p.haK===2?V.hitT2:V.hitT;p.haNext=G.time+V.gap;emit({k:'sk',id:p.id,s:'ha_'+p.haK});}
 // fist hit: a box along the facing (length reach, half width w) from the chest
 function hotArmHit(p,big){const V=HOTARM.v,R=big?V.reach3:V.reach,W=big?V.w3:V.w,ca=Math.cos(p.ang),sa=Math.sin(p.ang),z=p.z||0;
   emit({k:'efx',z:'hafist',x:Math.round(p.x),y:Math.round(p.y),h:Math.round(z*10)/10,a:Math.round(p.ang*1000)/1000,b:big?1:0,id:p.id});

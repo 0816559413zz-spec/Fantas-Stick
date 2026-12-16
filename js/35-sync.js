@@ -129,13 +129,13 @@ Object.assign(CANIM,{
   //  (hit at 0.1 s = js/06 HOTARM hitT), hold. Punch 2 starts by unwinding punch 1's twist, twists back again, punches
   // round 7: 'f' key = fast linear move with a tight follow, so punch 2 gets all the way back to its wind-up in 0.05 s
   ha_1:{d:.42,st:0,nc:1,j:[[.12,.35,.3,1.5,-.2,.1,.12,-.12],[.24,.35,.3,.02,-.2,.1,.12,-.12],[.7,.35,.3,.02,-.2,.1,.12,-.12],[1,.2,.15,.6,-.12,.08,.12,-.12]],
-    k:[[.12,-.8,-.25,.95,-.06,-.45,.3,-.03,-.04,'f'],[.24,-.85,-.3,-1.3,.1,-1.13,1.33,.04,-.06,'i'],[.7,-.85,-.3,-1.28,.1,-1.13,1.3,.04,-.06,'s'],[1,-.75,-.2,-.05,.03,-.9,.3,0,-.02,'s']]},   // big wind-up (shoulder and fist drawn back), snap round, arm thrown out full
-  ha_2:{d:.42,st:0,nc:1,j:[[.12,.35,.3,1.6,-.2,.1,.12,-.12],[.24,.35,.3,.02,-.2,.1,.12,-.12],[.7,.35,.3,.02,-.2,.1,.12,-.12],[1,.2,.15,.6,-.12,.08,.12,-.12]],
-    k:[[.12,-.8,-.25,1.1,-.08,-.3,.3,-.04,-.05,'f'],[.24,-.85,-.3,-1.45,.16,-1.05,1.5,.06,-.08,'i'],[.7,-.85,-.3,-1.42,.16,-1.05,1.47,.06,-.08,'s'],[1,-.75,-.2,-.05,.03,-.9,.3,0,-.02,'s']]},   // punch 2: snaps back to a bigger wind-up, hits harder
-  ha_ch:{d:.7,st:0,nc:1,j:[[.25,.8,.6,1.75,-.45,.32,.22,-.2],[1,.8,.65,1.75,-.48,.34,.24,-.2]],
-    k:[[.25,-.55,-.35,1.5,-.06,.4,.5,-.06,-.08,'s'],[1,-.55,-.35,1.5,-.06,.42,.5,-.06,-.08,'s']]},   // one-hand kamehameha: side-on, fist cupped at the back hip (legs, crouch, lean back and head: js/72 hotArmLegs)
+    k:[[.12,-.8,-.25,.95,-.06,-.45,.3,-.03,-.04,'f'],[.24,-.85,-.3,-1.3,.1,-1.13,1.33,.04,-.06,'i'],[.7,-.85,-.3,-1.28,.1,-1.13,1.3,.04,-.06,'s'],[1,-.75,-.2,-.05,.03,-.3,.3,0,-.02,'s']]},   // big wind-up (shoulder and fist drawn back), snap round, arm thrown out full
+  ha_2:{d:.5,st:0,nc:1,j:[[.26,.35,.3,1.7,-.2,.1,.12,-.12],[.34,.35,.3,.02,-.2,.1,.12,-.12],[.75,.35,.3,.02,-.2,.1,.12,-.12],[1,.2,.15,.6,-.12,.08,.12,-.12]],
+    k:[[.26,-.8,-.25,1.9,-.1,0,.3,-.05,-.06,'f'],[.34,-.85,-.3,-1.45,.16,-1.05,1.5,.06,-.08,'f'],[.75,-.85,-.3,-1.42,.16,-1.05,1.47,.06,-.08,'s'],[1,-.75,-.2,-.05,.03,-.3,.3,0,-.02,'s']]},   // punch 2 (round 8): 0.12 s to wind all the way back (bigger than punch 1), 0.13 s to wind further back than punch 1 (twist measured 132 vs 116 deg), snaps in 0.04 s; hit at 0.17 s (HOTARM.v.hitT2)
+  ha_ch:{d:.7,st:0,nc:1,j:[[.05,.5,.4,.2,-.3,.2,.15,-.15],[.13,.8,.6,.8,-.45,.32,.22,-.2],[.25,.8,.6,1.1,-.45,.32,.22,-.2],[1,.8,.65,1.1,-.48,.34,.24,-.2]],
+    k:[[.05,.3,-.3,.3,-.03,.5,.1,-.03,-.04,'f'],[.13,.9,-.3,1.2,-.06,1.4,.2,-.06,-.08,'f'],[.25,.9,-.3,1.5,-.06,1.2,.35,-.06,-.08,'s'],[1,.9,-.3,1.5,-.06,1.22,.35,-.06,-.08,'s']]},   // one-hand kamehameha (round 8): fist swung down first, then held at the back hip; wand arm lowered out in front (it crossed the face, measured hand_R-head 0.25 -> 0.53 m)
   ha_3:{d:.75,st:0,nc:1,j:[[.12,.55,.1,.02,-.4,.2,.2,-.16],[.75,.55,.1,.02,-.4,.2,.2,-.16],[1,.2,.15,.6,-.12,.08,.12,-.12]],
-    k:[[.12,-.5,-.45,-.4,.2,-1.53,.08,.04,-.06,'i'],[.75,-.5,-.45,-.4,.2,-1.53,.08,.04,-.06,'s'],[1,-.75,-.2,-.05,.03,-.9,.3,0,-.02,'s']]}});   // round 7 (user): the body stretches forward along the punch, it does not twist round to the other side
+    k:[[.12,-.5,-.45,-.4,.2,-1.53,.08,.04,-.06,'i'],[.75,-.5,-.45,-.4,.2,-1.53,.08,.04,-.06,'s'],[1,-.75,-.2,-.05,.03,-.3,.3,0,-.02,'s']]}});   // round 7 (user): the body stretches forward along the punch, it does not twist round to the other side
 Object.assign(SKANIM,{ha_1:'ha_1',ha_2:'ha_2',ha_ch:'ha_ch',ha_3:'ha_3'});
 Object.assign(SKFEET,{ha_ch:[0.45,-0.45,0.2,-0.2],ha_3:[-0.55,0.5,0.14,-0.14]});
 Object.assign(SKANIM,{pf_whirl:'pf_jab1',flamefist:'pf_summon',pf_up:'pf_up',pf_down:'pf_down',pf_spin:'pf_spin',pf_jab1:'pf_jab1',pf_jab2:'pf_jab2',pf_slam:'pf_slam',pf_dash:'pf_dash',pf_kp1:'pf_jab1',pf_kp2:'pf_jab2'});

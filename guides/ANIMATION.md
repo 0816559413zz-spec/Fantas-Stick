@@ -41,6 +41,9 @@ Student B (file model + Mixamo layers):
 - **Re-wind between quick hits needs a fast key** (`'f'` = linear + tight follow); a `'s'` key does not get back in 0.05 s.
 - **Head looks at the target** (calibrated face direction `o.haHF`); a side-on chest must not drag the head sideways.
 
+- **Check the other arm too.** The wand arm (Rx/Rz) crossed the face in the charge while only the punching arm was being checked. Log hand_R to head distance.
+- **Measure the wind-up of a follow-up hit** (shoulder-twist timeline `tw` in tools/capture-fire-v2.js): a second punch starts from the first punch's end pose, so it needs its own re-wind time and its own hit time.
+
 What the user wants for punches (keep unless told otherwise):
 - Big wind-up twist first, then a very fast snap with a big twist; arm fully out; **stop and hold**, no overshoot wobble.
 - No camera shake on normal hits (shake only on the big finisher); impact = burst on the foe + short hit-stop.
