@@ -6,6 +6,7 @@
 
 - 2026-12-16 — Updated basic attack HUD art for Frost, Storm, Earth and Nature. Nature shows separate bow and charged arrow panels. Frost keeps its guard icon. Removed unused shield slots for Storm and Earth.
 
+- 2026-12-16 — Fire: Q is now Flame Chakram instead of Seeker Ember. The left hand throws a fire ring that flies 8 m out and comes back to you, hitting foes both ways for 10 damage each. Hot Arm stacks arrive when the ring is caught (one per hit). 4 s cooldown after the catch.
 - 2026-12-16 — Fire Seeker Ember: the wisp now looks like a little fire spirit (small flame with eyes, circling sparks, wiggling tail) and pops more clearly on hit.
 - 2026-12-16 — Fire Seeker Ember: the arm curls back toward the body after the flick and returns sooner; the wisp is now a real flame that is easy to see.
 - 2026-12-16 — Fire Seeker Ember: harder flick out to the right and up with a hold, and a clearer wisp (orange teardrop head with a flame tail).

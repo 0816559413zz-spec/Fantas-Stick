@@ -20,6 +20,7 @@
 
 ## Latest notes (newest first)
 
+- 2026-12-16 Fire v2 Q = **Flame Chakram** (replaces Seeker Ember, branch fire-v2, review #285 wait): left-hand frisbee throw, 8 m out then homes back to the thrower, pierces, 10 dmg per hit both ways, Hot Arm stacks only on the catch (+1 per hit), cd 4 s from the catch. Code js/06-pyro.js CHAKR (chakramStep hooked in projStep js/12), view fchak js/35 + efx ckh/ckc js/25, poses ck_throw/ck_catch. Test: capture-fire-v2.js part 4 (logic) / 5 (VFX). Not merged to main.
 **Storm HUD (2026-12-16)** — Orb Shot B, Overload E6, Storm Aura R4, Aim Mode B and Dash B in `icons/`. Storm hides the broom shortcut in the bottom-right HUD only. Other classes and broom controls are unchanged.
 - 2026-12-16 **Seeker Ember r4 VFX** (review 285): wisp head `makeFireBall` r*.19 + 2 dark eye meshes `o.we` + 3 circling sparks + thin swaying `makeFireTail`; pop = fireBlast .35 + 20 sparks + 6 rising flames. Slow VFX-only capture: `part=5` in tools/capture-fire-v2.js (camera beside the wisp), pack frames 6-31 at 160 ms.
 

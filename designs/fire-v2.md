@@ -28,13 +28,16 @@ Started 2026-12-15 (user). Design only: nothing is built yet.
   - **No ragdoll**: the enemy is **pushed back** (proposed 2–3 m, still standing).
 - Still open: the minimum time between punches (proposed 0.35 s).
 
-## 3. Q: Seeker Ember (user 2026-12-16)
-- Spammable single-target throw that builds Hot Arm stacks. **10 damage, 1.2 s cooldown, 8 m range.** No ragdoll, no burn.
-- Looks like a little **fire spirit (wisp)**, not a fireball: small round shader flame head with two dark eyes, 3 sparks circling the head, and a thin tadpole-like wiggling tail (orange); the hit pops into a burst of sparks and rising flame wisps; pops on hit.
-- **Light homing:** locks the foe nearest the aim line when thrown and bends a little toward it; a clear miss stays a miss.
-- Each hit = **+1 Hot Arm stack** (3 = the special stack). Hot Arm now **starts every life at 0** stacks.
-- Animation (r3): the **left hand** coils low on the left, snaps hard out to the **right and up** (release at 0.1 s), then the forearm **curls back in toward the body**, holds briefly (~0.2 s) and eases back slowly (whole move 1.15 s). Any other left-arm move replaces it at once. Legs stay free (walking keeps its clip).
-- Replaces Kindle on Q in the Fire kit (fist form still turns this slot into Fire Whirl).
+## 3. Q: Flame Chakram (user 2026-12-16, replaces Seeker Ember)
+- Seeker Ember was dropped (user: too close to the basic fireball, wanted more mechanic).
+- The **left hand** throws a **flat fire chakram** like a frisbee (backhand: arm cocked across the chest, whips out forward-left, release ~0.12 s). Legs stay free.
+- Flies **8 m** out, then **always flies back to the thrower** (follows you wherever you move).
+- **Pierces.** Every hit, on the way out and on the way back, = **10 damage** and counts 1 hit (2 foes in a line = 4 hits).
+- **Hot Arm stacks are given only when the chakram reaches you**: +1 per hit (cap 3, 3 = the special stack). The hand reaches out and pulls it in (ck_catch), with a flare that grows with the stacks gained.
+- **Cooldown 4 s, counted from the catch.** No ragdoll, no burn.
+- Walls/ground on the way out turn it back early; the way back flies through everything. If it is lost (blocked by a dark shield, owner dies) no stacks, cooldown starts.
+- Looks: orange toothed fire ring (6 flame teeth), fast spin, fire licking off the rim, sparks behind; each slice through a foe = small spark burst.
+- Fist form still turns this slot into Fire Whirl.
 
 ## Next
 - Fire Dash (Shift) details.

@@ -136,12 +136,14 @@ Object.assign(CANIM,{
     k:[[.05,.3,-.3,.3,-.03,.5,.1,-.03,-.04,'f'],[.13,.9,-.3,1.2,-.06,.9,.6,-.06,-.08,'f'],[.25,.9,-.3,1.5,-.06,.9,.9,-.06,-.08,'s'],[1,.9,-.3,1.5,-.06,.92,.9,-.06,-.08,'s']]},   // one-hand kamehameha (round 8): fist swung down first, then held low behind the hip with the elbow pulled back and out from the body (round 10: elbow 0.41 m behind / 0.24 m out, fist 0.26 m above the hips); wand arm lowered out in front (it crossed the face, measured hand_R-head 0.25 -> 0.53 m)
   ha_3:{d:.75,st:0,nc:1,j:[[.12,.55,.1,.02,-.4,.2,.2,-.16],[.75,.55,.1,.02,-.4,.2,.2,-.16],[1,.2,.15,.6,-.12,.08,.12,-.12]],
     k:[[.12,-.5,-.45,-.4,.2,-1.53,.08,.04,-.06,'i'],[.75,-.5,-.45,-.4,.2,-1.53,.08,.04,-.06,'s'],[1,-.75,-.2,-.05,.03,-.3,.3,0,-.02,'s']]}});   // round 7 (user): the body stretches forward along the punch, it does not twist round to the other side
-// Fire v2 Q Seeker Ember (user 2026-12-16): left hand draws in, flicks the wisp out at 0.1 s, then stays out ~1 s (any other
-//  left-arm move replaces it at once: a new pose overrides this one); legs free, the player keeps walking
-CANIM.se_flick={d:1.15,st:0,nc:1,j:[[.05,.15,.13,1.8,-.2,.1,.12,-.12],[.085,.15,.13,0,-.2,.1,.12,-.12],[.2,.15,.13,1.5,-.2,.1,.12,-.12],[.36,.15,.13,1.45,-.2,.1,.12,-.12],[1,.15,.13,.6,-.2,.1,.12,-.12]],   // legs = the normal relaxed stance (zeros pulled the feet together)
-  // user 2026-12-16 r3: coil low-left, snap out right + up, then the forearm curls back in toward the body, short hold, slow return
-  k:[[.05,.5,-.3,.5,-.02,-.2,1.0,0,-.01,'f'],[.085,.5,-.3,-.4,.06,-1.3,-.2,.02,-.03,'f'],[.2,.5,-.3,-.25,.04,-1.15,.05,.02,-.02,'s'],[.36,.5,-.3,-.22,.03,-1.12,.08,.01,-.01,'s'],[1,.5,-.3,-.05,.02,-.3,.3,0,0,'s']]};
-Object.assign(SKANIM,{ha_1:'ha_1',ha_2:'ha_2',ha_ch:'ha_ch',ha_3:'ha_3',se_flick:'se_flick'});
+// Fire v2 Q Flame Chakram (user 2026-12-16): left hand throws the ring flat like a frisbee (backhand): arm cocked across the
+//  chest to the right, whips out forward-left, releases at ~0.12 s, follows through out to the left. ck_catch = hand reaches out
+//  and pulls the ring back in to the chest when it returns. Legs free (MC_FREE_LEGS), the player keeps walking.
+CANIM.ck_throw={d:.9,st:0,nc:1,j:[[.08,.15,.13,1.5,-.2,.1,.12,-.12],[.14,.15,.13,0.15,-.2,.1,.12,-.12],[.32,.15,.13,0.3,-.2,.1,.12,-.12],[1,.15,.13,0.6,-.2,.1,.12,-.12]],
+  k:[[.08,.5,-.3,-.5,.04,-1.1,-.75,0,-.02,'f'],[.14,.5,-.3,.2,.02,-1.45,.4,.02,-.03,'f'],[.32,.5,-.3,.38,.0,-1.3,1.0,.01,-.02,'s'],[1,.5,-.3,-.05,.02,-.3,.3,0,0,'s']]};
+CANIM.ck_catch={d:.55,st:0,nc:1,j:[[.18,.15,.13,0.2,-.2,.1,.12,-.12],[.42,.15,.13,1.7,-.2,.1,.12,-.12],[1,.15,.13,0.6,-.2,.1,.12,-.12]],
+  k:[[.18,.5,-.3,.15,.02,-1.35,.25,0,-.01,'f'],[.42,.5,-.3,-.1,.02,-.8,-.3,0,-.02,'s'],[1,.5,-.3,-.05,.02,-.3,.3,0,0,'s']]};
+Object.assign(SKANIM,{ha_1:'ha_1',ha_2:'ha_2',ha_ch:'ha_ch',ha_3:'ha_3',ck_throw:'ck_throw',ck_catch:'ck_catch'});
 Object.assign(SKFEET,{ha_ch:[0.45,-0.45,0.2,-0.2],ha_3:[-0.55,0.5,0.14,-0.14]});
 Object.assign(SKANIM,{pf_whirl:'pf_jab1',flamefist:'pf_summon',pf_up:'pf_up',pf_down:'pf_down',pf_spin:'pf_spin',pf_jab1:'pf_jab1',pf_jab2:'pf_jab2',pf_slam:'pf_slam',pf_dash:'pf_dash',pf_kp1:'pf_jab1',pf_kp2:'pf_jab2'});
 // Storm orb kit (js/09-storm-orb, 2026-12-05): BA flick / lightning line, overhand Orb Shot, both arms up for Overload, Aim Mode raise + laser recoil
@@ -1275,7 +1277,11 @@ function makeProj(col,t,left=false){
   if(t==='erspike')rspProjMesh(o);
   if(t==='eboulder')ebProjMesh(o);   // Boulder Shove (js/47-earth2-view)   // Rock Spikes (js/47-earth2-view)
    // Nature arrows (js/68-nature-kit-view) • Frostforge slash wave: fswaveMesh in syncProj (needs the swing side)
-  if(t==='swisp'){o.fb=makeFireBall({flow:[0,0,-1]});g.add(o.fb);o.ft=makeFireTail({speed:6,heat:-0.15});g.add(o.ft);const em=new THREE.MeshBasicMaterial({color:'#2a0802'});o.we=[0,1].map(()=>{const e=new THREE.Mesh(projGeo,em);g.add(e);return e;});}   // Seeker Ember wisp (r4): small round flame head with two dark eyes + thin wavy tail = a little fire spirit
+  if(t==='fchak'){const sp=new THREE.Group();sp.rotation.x=-Math.PI/2;g.add(sp);o.ckS=sp;   // Flame Chakram: flat toothed fire ring (spins round the up axis)
+    const mo=new THREE.MeshBasicMaterial({color:'#ff6a14'}),mi=new THREE.MeshBasicMaterial({color:'#ffd27a'}),md=new THREE.MeshBasicMaterial({color:'#c22a08'});
+    sp.add(new THREE.Mesh(new THREE.TorusGeometry(1,0.13,8,28),mo));sp.add(new THREE.Mesh(new THREE.TorusGeometry(1,0.05,6,28),mi));
+    const cg=new THREE.ConeGeometry(0.2,0.8,6);for(let k=0;k<6;k++){const a=k/6*Math.PI*2,c=new THREE.Mesh(cg,k%2?mo:md);   // 6 curved flame teeth, pointing along the spin
+      c.position.set(Math.cos(a)*1.15,Math.sin(a)*1.15,0);c.rotation.z=a+Math.PI*0.2;sp.add(c);}}
   if(t==='pfire'||t==='pfireb'){o.fb=makeFireBall({flow:[0,0,-1]});g.add(o.fb);o.ft=makeFireTail({speed:3.6});g.add(o.ft);}
   if(t==='stun'||t==='zap')for(let i=0;i<2;i++){
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9*3),3));
@@ -1345,17 +1351,12 @@ function syncProj(v,now){
         for(let i=0;i<2;i++)PARTS.push({x:x+rnd(-8,8),y:y+rnd(-8,8),h:H+rnd(-0.2,0.2),vx:-j.vx*0.08+rnd(-30,30),vy:-j.vy*0.08+rnd(-30,30),vh:rnd(-0.5,0.5),life:0.45,max:0.45,col:i?'#ffffff':'#9fe0ff',size:2.6,g:2});
         // ไม่มีควัน/หมอกตามหลัง (ผู้ใช้ 2026-11-16)
         break;
-      case 'swisp':{   // Fire v2 Seeker Ember: a little fire spirit (user 2026-12-16 r4: more spirit-like, smaller/thinner, orange): round flame head + 2 dark eyes + a thin tail that wiggles like a tadpole
-        o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.scale.setScalar(r*0.6*fl);
-        const sp=Math.hypot(j.vx,j.vy)||1,ux=j.vx/sp,uy=j.vy/sp,nx=-uy,ny=ux,ph=now/38+j.id,wb=1+Math.sin(now/40+j.id)*0.1,hs=r*0.19;
-        o.fb.scale.set(hs*wb,hs/wb,hs*1.15);o.fb.userData.shell.rotation.z+=0.2;
-        o.ft.scale.set(r*0.09,r*0.09,0.9);o.ft.rotation.y=Math.sin(ph)*0.35;
-        for(let e=0;e<2;e++){o.we[e].scale.set(hs*0.2,hs*0.32,hs*0.12);o.we[e].position.set((e?1:-1)*hs*0.4,hs*0.2,hs*1.12);}
-        for(let k=1;k<9;k++){const w=Math.sin(ph-k*.8)*(1+k*0.9),d=4+k*3.2;
-          flame(x-ux*d+nx*w,y-uy*d+ny*w,H+0.02,{vx:-ux*20,vy:-uy*20,vh:0.3,life:0.05+k*0.006,size:4.2-k*0.38,g:-1,drag:2});}
-        for(let e=0;e<3;e++){const q=now/90+e*2.094+j.id;PARTS.push({x:x+nx*Math.cos(q)*7,y:y+ny*Math.cos(q)*7,h:H+Math.sin(q)*0.32,vx:j.vx*0.9,vy:j.vy*0.9,vh:0,life:0.05,max:0.05,col:'#ffe08a',size:1.8,g:0});}   // 3 sparks circling the head (will-o-wisp)
-        if(Math.random()<0.5)PARTS.push({x:x+rnd(-3,3),y:y+rnd(-3,3),h:H,vx:-ux*50+rnd(-40,40),vy:-uy*50+rnd(-40,40),vh:rnd(0.5,2.2),life:rnd(0.25,0.4),max:0.4,col:'#ff7a1a',size:1.4,g:2,drag:2});
-        o.lp=[x,y,H];break;}
+      case 'fchak':{   // Fire v2 Flame Chakram (user 2026-12-16): flat ring with 6 flame teeth, fast spin, fire licking off the rim, sparks behind
+        o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.scale.setScalar(r*0.45*fl);const R=r*0.5;o.ckS.scale.setScalar(R);o.ckS.rotation.z=now/45;
+        const sp=Math.hypot(j.vx,j.vy)||1,ux=j.vx/sp,uy=j.vy/sp;
+        for(let k=0;k<10;k++){const a=now/45+k*0.628,px=Math.cos(a)*R*21,py=Math.sin(a)*R*21;flame(x+px,y+py,H+0.05,{vx:-ux*40-py*5,vy:-uy*40+px*5,vh:1,life:0.11,size:k%2?5:3.8,g:-3,drag:2});}
+        if(Math.random()<0.7)PARTS.push({x:x+rnd(-6,6),y:y+rnd(-6,6),h:H,vx:-ux*60+rnd(-50,50),vy:-uy*60+rnd(-50,50),vh:rnd(0.5,2.5),life:rnd(0.25,0.45),max:0.45,col:Math.random()<0.5?'#ffd27a':'#ff7a1a',size:1.6,g:2,drag:2});
+        break;}
       case 'spark':
         if(o.fx){o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.scale.setScalar(r*1.3*fl);o.lp=[x,y,H];break;}   // แบบ C: ก้อนถ่านไฟจากไฟล์ fx
         // ประกายไฟพุ่งเร็ว: แกนเหลืองสว่าง + หางส้มแดง + ถ่านไฟเล็ก ๆ
@@ -1405,8 +1406,6 @@ function syncProj(v,now){
     if(o.fx&&o.pt==='wshp'){fxKill(o.fx);o.fx=null;}   // โล่ลมที่ปาไป: ชั้นโมเดลยาว 3 วิ ถ้าแค่ stop จะค้างกลางอากาศ (บั๊กผู้ใช้ 2026-11-15)
     if(o.fx){fxStop(o.fx);const hf=PJFX[o.pt]&&PJFX[o.pt][1];if(hf&&o.lp)fxPlay(hf,{x:o.lp[0],y:o.lp[1],h:o.lp[2],a:o.fx.a,s:o.pt==='spark'?(o.lp[2]<0.8?0.5:0.8):1});}   // ประกายไฟชนพื้น: กระเซ็นเล็กลง (ผู้ใช้ 2026-11-11)
     if(o.lp&&o.pt==='icicle'&&!o.fx){const [x,y,H]=o.lp;playFx('ice_hit',x,y,H,{s:0.8});for(let i=0;i<8;i++){const an=rnd(0,6.283),sp=rnd(100,220);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-1,2.5),life:rnd(0.15,0.3),max:0.3,col:i%2?'#ffffff':'#bfeaff',size:1.4,g:6,drag:4});}FX.flashSprite(x,y,H,'#dff6ff',0.25,1.3,0.25,1.6);}
-    if(o.lp&&o.pt==='swisp'){const [x,y,H]=o.lp;fireBlast(x,y,H,0.35,0.2);for(let i=0;i<20;i++){const an=rnd(0,6.283),sp=rnd(120,300);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0,3.5),life:rnd(0.3,0.55),max:0.55,col:i%3?'#ff8a1a':'#ffd27a',size:2.2,g:3,drag:2});}   // Seeker Ember pops (r4: bigger burst + the spirit's flame wisps rise away)
-      for(let i=0;i<6;i++)flame(x+rnd(-6,6),y+rnd(-6,6),H+0.1,{vx:rnd(-20,20),vy:rnd(-20,20),vh:rnd(2.5,4),life:rnd(0.35,0.55),size:rnd(5,8),g:-2,drag:1});}
     if(o.lp&&o.pt==='spark'){const [x,y,H]=o.lp;for(let i=0;i<9;i++){const an=rnd(0,6.283),sp=rnd(120,260);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(-1,3),life:rnd(0.12,0.22),max:0.22,col:i%3?'#ffc04a':'#fff6c0',size:1.3,g:6,drag:5});}}
     if(o.lp&&o.pt==='pfire'){const [x,y,H]=o.lp;ring(x,y,'#ff9a3a',70,0.28,Math.max(0.15,H-1));for(let i=0;i<14;i++){const an=i/14*6.283;flame(x+Math.cos(an)*10,y+Math.sin(an)*10,Math.max(0.1,H-0.5),{vx:Math.cos(an)*260,vy:Math.sin(an)*260,vh:rnd(1,3),life:0.3,size:rnd(6,9),drag:5});}
       for(let i=0;i<14;i++){const an=rnd(0,6.283),sp=rnd(150,340);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0,5),life:rnd(0.2,0.4),max:0.4,col:i%2?'#ffb347':'#fff0b0',size:1.6,g:7,drag:3});}}

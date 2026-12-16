@@ -61,14 +61,14 @@ FROSTV:3 FROST_SWING3_HIT:9 frostContactTime:11 frostShieldPitch:12 frostBoom:17
 ## js/05-terrain.js (45) — พื้นสูงต่ำ (แผนที่จากไฟล์ Blender — กติกาฝั่งคนปั้นใน guides/MAP-DESI…
 TERR:5 TSTEP:6 TSLOPE:6 terrT:7 floorAt:12 terrSolid:14 terrMove:21 updateGlaciers:30
 
-## js/06-pyro.js (432) — สายไฟ: ร่างปกติ (ระยะกลาง) / ร่างหมัดไฟ (ระยะใกล้, Flame Fist) • ไม่ม…
+## js/06-pyro.js (436) — สายไฟ: ร่างปกติ (ระยะกลาง) / ร่างหมัดไฟ (ระยะใกล้, Flame Fist) • ไม่ม…
 PYV:3 pyroBigBoom:11 pyroBall:17
 §18 Pyro two forms (user 2026-12-09 round 2, notes/pyro-tdm.md "Two forms…
 SPKA:27 sparkPick:28 sparkHome:42 pyroSpark:46 pyroTdmReset:47
 §48 Fire v2 (user 2026-12-15, designs/fire-v2.md): right click = Hot Arm
-HOTARM:53 hotArmReset:54 hotArmGain:55 hotArmInput:56 hotArmHit:62 hotArmTick:68 pyroBasic:73 PHEAT:93 PHEAT_ON:94 pyroHeatLv:95 pyroHeatGain:96 pyroHeatTick:97 pyroHeatDmg:98 pyroHeatSpd:99 pyroDash:102 pyroPathEnd:122 updateFirePaths:127 pyroKindlePunch:153 pyroAimAt:159 pyroKindleVolley:162 pyroKindleCurve:165
-§167 Fire v2 Q: Seeker Ember (user 2026-12-16)
-SEEKE:170 seekerFire:174 seekerHome:179 KINDLE:185 DRAGONF:188 dragonfallDiveT:197 dragonfallDive:198 dragonfallTick:199 dragonfallBoom:215 LANCE:224 pyroLance:227 pyroLanceGrp:239 pyroLanceTick:242 FISTF:262 pyroFistReset:272 pyroFistEnd:273 pyroFistTick:277 pyroFistBasic:292 pyroFistFoesNear:303 pyroFistWhirl:305 pyroFistWhirlTick:308 pyroFistWhirlEnd:319 pyroFistStep:321 pyroFistLand:323 pyroFistFoe:325 pyroFistPunch:326 pyroFistSlam:331 pyroFistDash:336 pyroFistDashTick:340 pyroFistDashHit:346 RINGE:358 BLAZEF:366 SNAP:368 COLOS:375 pyroNova:378 pyroSnap:383 colossusTick:396 updateERings:415
+HOTARM:53 hotArmReset:54 hotArmGain:55 hotArmInput:56 hotArmHit:62 hotArmTick:68 pyroBasic:74 PHEAT:94 PHEAT_ON:95 pyroHeatLv:96 pyroHeatGain:97 pyroHeatTick:98 pyroHeatDmg:99 pyroHeatSpd:100 pyroDash:103 pyroPathEnd:123 updateFirePaths:128 pyroKindlePunch:154 pyroAimAt:160 pyroKindleVolley:163 pyroKindleCurve:166
+§168 Fire v2 Q: Flame Chakram (user 2026-12-16, replaces Seeker Ember)
+CHAKR:172 chakramThrow:177 chakramBack:180 chakramDone:181 chakramStep:182 KINDLE:189 DRAGONF:192 dragonfallDiveT:201 dragonfallDive:202 dragonfallTick:203 dragonfallBoom:219 LANCE:228 pyroLance:231 pyroLanceGrp:243 pyroLanceTick:246 FISTF:266 pyroFistReset:276 pyroFistEnd:277 pyroFistTick:281 pyroFistBasic:296 pyroFistFoesNear:307 pyroFistWhirl:309 pyroFistWhirlTick:312 pyroFistWhirlEnd:323 pyroFistStep:325 pyroFistLand:327 pyroFistFoe:329 pyroFistPunch:330 pyroFistSlam:335 pyroFistDash:340 pyroFistDashTick:344 pyroFistDashHit:350 RINGE:362 BLAZEF:370 SNAP:372 COLOS:379 pyroNova:382 pyroSnap:387 colossusTick:400 updateERings:419
 
 ## js/07-frost-spells.js (64) — 
 FROSTF:4 GREND:6 frostGlacier:11 FWALL:21 fwallTick:27 fwallH:30 fwallR:32 fwallPt:33 fwallLen:34 fwallBuild:35 PERMA:45 CRYO:48 FAURA:55 MIRROR:57 mirrorStart:60
@@ -275,7 +275,7 @@ SQ_NAMES:548 sqSize:549 sqCount:550 sqMembers:551 sqLeader:552 sqPut:553 sqFix:5
 §592 Arcade loadout (Castle Strike, notes/arcade-strike.md)
 arcMode:594 kitFor:595 kitModeFix:598
 
-## js/12-buildings.js (476) — environment damage / rays / collision shared by breakable things
+## js/12-buildings.js (477) — environment damage / rays / collision shared by breakable things
 BLDON:4 bldMoundH:5 damageEnv:7 bldRay:16 aimClip:21 aimLineH:29 aimRay3:30 projEl:57 bldPush:62 updateBldg:68
 §69 ของบังในแผนที่ไฟล์ที่พังได้ (หิน เสา รูปปั้น ต้นไม้ โคมไฟ ลัง ...) — …
 BRKDEF:73 BRK_M:73 BRK_MCOL:73 BRK:74 genBrk:75 brkApply:82 brkStage:87 hitBrk:88 damageBrkIn:96 brkSnap:102 brkParse:103
@@ -412,7 +412,7 @@ BRKV:221 BRK_COL:221 brkSetup:222 BRK_CM:241 brkCrackMat:242 brkClip:258 brkYc:2
 ## js/24-minions-view.js (68) — สัตว์เวท: โมเดลโปร่งแสง + ซิงก์จาก snapshot (MN)
 MM3:2 makeMinion:3 syncMins:36 drawMinBars:58
 
-## js/25-efx.js (474) — efxFX: ภาพของ event "efx" ทุกคาถา (หนึ่ง case ต่อหนึ่งเอฟเฟกต์)
+## js/25-efx.js (476) — efxFX: ภาพของ event "efx" ทุกคาถา (หนึ่ง case ต่อหนึ่งเอฟเฟกต์)
 efxState:4 efxFX:21 an:47 rr:47
 
 ## js/26-fx-events.js (286) — fx(ev): เอฟเฟกต์+เสียงของทุก event จากโฮสต์ • statusFX (สถานะบนตัว) •…
@@ -540,25 +540,25 @@ iceMat:10 iceRim:11 makeIceSword:12 makeIceAxe:31 makeKiteShield:47
 §59 อาวุธน้ำแข็งลอย (ผู้ใช้ 2026-10-22: "ร่ายคาถาให้ดาบฟันเอง ระยะเท่าเดิ…
 makeIceCrown:63 frostCrown:68 FW_MID:75 FSW:77 _fsV:79 _fsW:79 _fsC:79 _fsD:79 _fsEase:80 frostSwapPose:82 fsShards:102 frostSwapLate:107 FWS:128 FWA:128 _fwM:129 _fwM2:129 _fwX:129 _fwY:129 _fwZ:129 _fwP:129 _fwS:129 _fwQ:129 _eo:130 _ei:130 _ss:130 fwAim:132 fwWeapons:133 FWP:135 FWT:135 fwChop:136 fwSweep:137 FF_RISE:138 fwIdle:139 FW12:146 FW3R:147 FW3:148 _io3:150 fwSwing:151 FWL_N:172 fwLink:173 fwMat:176 SLIDE_POSE:179 SLIDE_LEAN:179 _slQ:181 frostSlideHead:182 SLHL:191 slHeadRestore:192 _slAx:193 frostWandLink:194 frostFX:202 frostChopImpact:439
 
-## js/35-sync.js (1641) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
+## js/35-sync.js (1640) — ซิงก์ผู้เล่น/ศัตรู/ลูกเวทจาก snapshot + ฉายตำแหน่งลงจอ (ป้ายชื่อ/ตัวเ…
 §2 ท่าร่ายคาถาแบบนักเวทในหนัง Harry Potter (ผู้ใช้ 2026-10-22: "ยิงปกติท…
 CPOSE_T:7 _ce:7 _cs:7 _cb:7 _caJ:9 _caJ0:9 CTWIST:12 counterArm:13 FARM:17 freeArmSpring:18 freeElbow:21 AMP_B:22 AMP_S:22 CP_BEND:23 CPOSE:25 _cpT:34 _cpR:34 CP_STEP:35 CPCOL:36 castStyle:37 castStart:38
 §40 ท่าร่ายสกิล / อัลติ / โล่ (ผู้ใช้ 2026-10-22: "เกือบทุกสกิลควรมีการเห…
-CANIM:45 SKFEET:101 SKANIM:103 skAnim:168
-§169 Storm skill animations, 3 to pick per skill (user 2026-11-25): bigger…
-STORM_ANIM_V:187 STORM_ANIM_PICK:218 _caT:219 _caR:219 CASPIN:221 CAFLIP:221 caSpinRestore:222 skillPose:223 _g2:269 wandTwoHand:270 characterPoseMix:277 characterStance:278 JUMP_LEGS:285 jumpLegPose:295 jumpCloakTurn:331 jumpCloakEuler:331 jumpCloakPose:332 readyBaseR:351 readyBaseL:351 castBaseR:352 castBaseL:352 jumpElbowPivot:353 clearJumpArms:354 jumpArmPose:360 _caEQ:368 _caEX:368 caElbowL:369 _caRQ:374 caElbowR:375 HEAD_DOWN:385 readyHeadTurn:386 readyHeadParent:386 readyHeadEuler:386
-§387 Pose smoother (user 2026-12-07: every class, every move smoother, no …
-PSM:392 poseSmoothBegin:393 poseSmoothEnd:396 readyHeadPose:410 readyAllowed:426
-§431 Class stances (designs/class-stances.md, user 2026-11-24)
-STANCE_STYLE:438 STANCES:439 STANCE_PICK:468 stanceOf:469 _stQ:470 _stX:470 _stZ:470 stanceSpine:472 stanceSpineOff:476 STANCE_WAND:478 stanceWand:479 _swA:491 _swB:491 _swD:491 _swQ:491 _swQ2:491 _swP:491 _swE:494 _swH:494 stanceWandTip:495 _stV:511 _stV2:511 _stV3:511
-§512 Class look (always-on small VFX that tell the class, STANCES[..].fx)
-stBone:514 stLoc:515 stArmPt:516 ST_TEX:519 stTex:520 ST_MAT:528 stMat:529 stMatNew:533 stRibbon:547 stRibbonSet:549 FIRE_TONGUES:550 ST_ARC:553 _stArG:556 stArcBatch:558 stArcWrite:579 stArcFinish:589
-§597 Storm gold hands (user 2026-11-25)
-ST_GOLD:599 _stGT:600 stGoldMat:604 _sgGA:606 _sgGB:606 _sgGC:606 _sgY:606 stTube:607 stormGold:608 _stArA:634 _stArB:634 _stArC:634 _stArD:634 _stArE:634 ST_GEO:635 FCOAT:640 fireCoatMat:641 fireCoatMesh:660 _fcA:665 _fcB:665 _fcD:665 _fcN:665 _fcM:665 _fcUp:665 fireCoatBend:666 stBuild:675 _stF:713 _stH:713 stCyc:714 stanceFX:715 classStance:843 natureReadyEuler:865 natureReadyArm:865 readyStance:866 jumpShoulders:909 CBLOCK:925 CBLOCK_PATH:926 blockPose:927 poseMirror:935 CAIM:943 _caA:943 _caB:943 _caP:943 _caQ:943 _caU:943 armYawAim:944 castPose:950 lateSkillPose:956 castPose0:957 clearCharacterCast:988 hitRecoilPose:993 syncPlayers:1002 syncEnemies:1219 projGeo:1259 tailGeo:1260 _t1:1261 makeProj:1262 _a:1289 _b:1289 PJFX:1291 syncProj:1292 _awT:1418 animateWorld:1419
-§1460 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
-_v:1461 toScreen:1462 BURNC:1470 burnNum:1471 NAMETAG:1485 nameTag:1486 _hsO:1492 _hsQ:1492 _hsLo:1492 _hsHi:1492 hudSight:1493 SIGHT:1507 sightA:1508 drawLabels:1512 TEXTAG:1549 textTag:1550 drawTexts:1554 HITM:1566 DIRI:1566 drawXh:1568 drawCrosshair:1578
-§1617 red rim on opponents (user 2026-12-09: hard to tell who is on the oth…
-FOE_ALL:1619 foeOlMat:1620 foeOlPatch:1624 foeOlMake:1628 foeOutline:1630
+CANIM:45 SKFEET:101 SKANIM:103 skAnim:170
+§171 Storm skill animations, 3 to pick per skill (user 2026-11-25): bigger…
+STORM_ANIM_V:189 STORM_ANIM_PICK:220 _caT:221 _caR:221 CASPIN:223 CAFLIP:223 caSpinRestore:224 skillPose:225 _g2:271 wandTwoHand:272 characterPoseMix:279 characterStance:280 JUMP_LEGS:287 jumpLegPose:297 jumpCloakTurn:333 jumpCloakEuler:333 jumpCloakPose:334 readyBaseR:353 readyBaseL:353 castBaseR:354 castBaseL:354 jumpElbowPivot:355 clearJumpArms:356 jumpArmPose:362 _caEQ:370 _caEX:370 caElbowL:371 _caRQ:376 caElbowR:377 HEAD_DOWN:387 readyHeadTurn:388 readyHeadParent:388 readyHeadEuler:388
+§389 Pose smoother (user 2026-12-07: every class, every move smoother, no …
+PSM:394 poseSmoothBegin:395 poseSmoothEnd:398 readyHeadPose:412 readyAllowed:428
+§433 Class stances (designs/class-stances.md, user 2026-11-24)
+STANCE_STYLE:440 STANCES:441 STANCE_PICK:470 stanceOf:471 _stQ:472 _stX:472 _stZ:472 stanceSpine:474 stanceSpineOff:478 STANCE_WAND:480 stanceWand:481 _swA:493 _swB:493 _swD:493 _swQ:493 _swQ2:493 _swP:493 _swE:496 _swH:496 stanceWandTip:497 _stV:513 _stV2:513 _stV3:513
+§514 Class look (always-on small VFX that tell the class, STANCES[..].fx)
+stBone:516 stLoc:517 stArmPt:518 ST_TEX:521 stTex:522 ST_MAT:530 stMat:531 stMatNew:535 stRibbon:549 stRibbonSet:551 FIRE_TONGUES:552 ST_ARC:555 _stArG:558 stArcBatch:560 stArcWrite:581 stArcFinish:591
+§599 Storm gold hands (user 2026-11-25)
+ST_GOLD:601 _stGT:602 stGoldMat:606 _sgGA:608 _sgGB:608 _sgGC:608 _sgY:608 stTube:609 stormGold:610 _stArA:636 _stArB:636 _stArC:636 _stArD:636 _stArE:636 ST_GEO:637 FCOAT:642 fireCoatMat:643 fireCoatMesh:662 _fcA:667 _fcB:667 _fcD:667 _fcN:667 _fcM:667 _fcUp:667 fireCoatBend:668 stBuild:677 _stF:715 _stH:715 stCyc:716 stanceFX:717 classStance:845 natureReadyEuler:867 natureReadyArm:867 readyStance:868 jumpShoulders:911 CBLOCK:927 CBLOCK_PATH:928 blockPose:929 poseMirror:937 CAIM:945 _caA:945 _caB:945 _caP:945 _caQ:945 _caU:945 armYawAim:946 castPose:952 lateSkillPose:958 castPose0:959 clearCharacterCast:990 hitRecoilPose:995 syncPlayers:1004 syncEnemies:1221 projGeo:1261 tailGeo:1262 _t1:1263 makeProj:1264 _a:1295 _b:1295 PJFX:1297 syncProj:1298 _awT:1417 animateWorld:1418
+§1459 ฉายตำแหน่ง 3D ลงจอ (ป้ายชื่อ / ตัวเลขดาเมจ)
+_v:1460 toScreen:1461 BURNC:1469 burnNum:1470 NAMETAG:1484 nameTag:1485 _hsO:1491 _hsQ:1491 _hsLo:1491 _hsHi:1491 hudSight:1492 SIGHT:1506 sightA:1507 drawLabels:1511 TEXTAG:1548 textTag:1549 drawTexts:1553 HITM:1565 DIRI:1565 drawXh:1567 drawCrosshair:1577
+§1616 red rim on opponents (user 2026-12-09: hard to tell who is on the oth…
+FOE_ALL:1618 foeOlMat:1619 foeOlPatch:1623 foeOlMake:1627 foeOutline:1629
 
 ## js/36-modes-view.js (175) — 
 ROLE:4 KC:4 roleShowT:4 onPriv:5 MO:10 BREATHS:11 PFTR:11 clearModeObjs:12 ITEMC:21 healTex:22 makeItem:23 syncModeObjs:39
@@ -1202,4 +1202,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(143 files, 46634 lines)
+(143 files, 46640 lines)

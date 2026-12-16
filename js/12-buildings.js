@@ -405,7 +405,7 @@ function updateProjectiles(dt){
 function projStep(pr,dt,ps){
   if(pr.bz)windCurveStep(pr,dt);
   if(pr.kc)pyroKindleCurve(pr,dt);
-  if(pr.grav)pr.vh-=pr.grav*dt;if(pr.hm)cardHome(pr,dt);if(pr.nkHm)nkHome(pr,dt);if(pr.shm)sparkHome(pr,dt);if(pr.seT)seekerHome(pr,dt);   // basic cards: grenade arc / seeker orbs (js/09-cards)   // Kindle side fireballs   // ขนนกสายลม: วิ่งตามเส้นโค้ง
+  if(pr.grav)pr.vh-=pr.grav*dt;if(pr.hm)cardHome(pr,dt);if(pr.nkHm)nkHome(pr,dt);if(pr.shm)sparkHome(pr,dt);if(pr.ck&&chakramStep(pr,dt))return;   // basic cards: grenade arc / seeker orbs (js/09-cards)   // Kindle side fireballs   // ขนนกสายลม: วิ่งตามเส้นโค้ง
     if(pr.type==='wcage'){
       waterCageSteer(pr,dt);
       if(pr.cageWait>0){pr.life-=dt;return;}
@@ -415,10 +415,11 @@ function projStep(pr,dt,ps){
     if(pr.wob){pr.wt=(pr.wt||0)+dt;const s=Math.cos(pr.wt*pr.wf+pr.wp)*pr.wob*dt,c=Math.cos(s),n=Math.sin(s),vx=pr.vx;pr.vx=vx*c-pr.vy*n;pr.vy=vx*n+pr.vy*c;}   // Stone Barrage: rocks sway a little in flight
     {const t0=TERR?terrT(pr.x,pr.y):0;pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;pr.h+=pr.vh*dt;if(TERR)pr.h-=terrT(pr.x,pr.y)-t0;}pr.life-=dt;
     if(pr.flak&&broomFlak(pr))return;   // Flak บนไม้กวาด: ใกล้ศัตรู = แตกเป็นกรวย (js/69)
-    if(pr.life<=0||pr.x<20||pr.x>MW-20||pr.y<20||pr.y>MH-20||pr.h>40){killProj(pr);return;}
-    if(pr.h<(pr.big&&pr.type==='fswave'?0.6:0.05)||(TERR&&terrSolid(pr.x,pr.y,pr.h))||(PNL.length&&pr.h<bldMoundH(pr.x,pr.y))){pr.h=Math.max(pr.h,0.1);killProj(pr);return;}   // + ชนเนินซากบ้าน
-    let hp=false;
-    for(const c of sgNear(sgObs(),pr.x,pr.y,pr.r,_sgPO))if(c.bi===undefined&&!(c.bot!==undefined&&pr.h<c.bot)&&(c.top!==undefined?terrT(pr.x,pr.y)+pr.h<c.top:pr.h<c.hgt)&&obsD2(c,pr.x,pr.y)<(c.r+pr.r)**2){hp=true;if(c.cb!==undefined||c.ci!==undefined)cityHitObs(c,pr);if(c.sgw!==undefined)sgWallHit(c,pr);if(c.efs!==undefined)efsProj(c,pr);break;}
+    if(pr.ck){if(pr.life<=0){pr.dead=true;chakramDone(G.players[pr.owner],pr.ck.n);return;}if(!pr.ck.b&&(pr.x<20||pr.x>MW-20||pr.y<20||pr.y>MH-20||pr.h<0.3||(TERR&&terrSolid(pr.x,pr.y,pr.h))))chakramBack(pr);if(pr.h<0.3)pr.h=0.3;}   // Flame Chakram: never dies on walls/ground, turns back (js/06)
+    else if(pr.life<=0||pr.x<20||pr.x>MW-20||pr.y<20||pr.y>MH-20||pr.h>40){killProj(pr);return;}
+    if(!pr.ck&&(pr.h<(pr.big&&pr.type==='fswave'?0.6:0.05)||(TERR&&terrSolid(pr.x,pr.y,pr.h))||(PNL.length&&pr.h<bldMoundH(pr.x,pr.y)))){pr.h=Math.max(pr.h,0.1);killProj(pr);return;}   // + ชนเนินซากบ้าน
+    let hp=!!(pr.ck&&pr.ck.b);   // chakram on the way back flies through everything
+    if(!hp)for(const c of sgNear(sgObs(),pr.x,pr.y,pr.r,_sgPO))if(c.bi===undefined&&!(c.bot!==undefined&&pr.h<c.bot)&&(c.top!==undefined?terrT(pr.x,pr.y)+pr.h<c.top:pr.h<c.hgt)&&obsD2(c,pr.x,pr.y)<(c.r+pr.r)**2){hp=true;if(c.cb!==undefined||c.ci!==undefined)cityHitObs(c,pr);if(c.sgw!==undefined)sgWallHit(c,pr);if(c.efs!==undefined)efsProj(c,pr);break;}
     if(!hp&&PROPON)for(const c of sgNear(sgProps(),pr.x,pr.y,pr.r,_sgPP))if(c.st!==1&&pr.h<c.hgt&&(pr.x-c.x)**2+(pr.y-c.y)**2<(c.r+pr.r)**2){hitProp(c,pr.dmg||5,pr.owner);hp=true;break;}
     if(!hp)for(const w of G.walls)if(w.hp>0&&pr.team!==w.team&&natureWallContains(w,pr.x,pr.y,pr.h,pr.r)){
       if(w.wood)natureWallDamage(w,pr.dmg||5,pr.x,pr.y,pr.owner,projEl(pr));else w.hp-=pr.dmg||5;
@@ -431,7 +432,7 @@ function projStep(pr,dt,ps){
     if(!hp&&pnlProj(pr,dt))hp=true;   // breakable panels (js/12-pnl)
     if(!hp&&cityProjIn(pr,dt))hp=true;
     if(!hp&&pfIceProj(pr,prevH))hp=true;   // Permafrost ice strip (js/04)   // ตึกกลวงในเมือง: ผนังนอกทีละแผ่น / พื้นชั้นบน / ทางลาด
-    if(hp){killProj(pr);return;}
+    if(hp){if(pr.ck){if(!pr.ck.b)chakramBack(pr);}else{killProj(pr);return;}}
     for(const p of ps){
       if(!p.alive||p.downed||p.id===pr.owner||p.team===pr.team||(pr.hs&&pr.hs.has(p)))continue;
       if(darkShieldCross(p,prevX,prevY,prevH,pr.x,pr.y,pr.h)){

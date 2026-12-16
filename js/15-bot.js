@@ -130,13 +130,13 @@ function botPlay(p,dt,tg,c0){
     if(p.pfist>0){   // Flame Fist form: walk in, hold punches, dash punch when close (js/06)
       if(!p.gl&&!p.pfD){inp.mx=Math.cos(ang);inp.my=Math.sin(ang);}if(!(p.kindle>0))inp.fire=d<FISTF.v.reach+30?1:0;   // Kindle shots still need clicks (pulse above)
       if(rdy('ringofembers')&&d>40&&d<FISTF.v.dash)go('ringofembers');   // skill 4 slot = dash punch
-      else if((rdy('kindle')||rdy('seekerember'))&&d<FISTF.v.zR)go(rdy('kindle')?'kindle':'seekerember');   // Fire Whirl when someone is in reach
+      else if((rdy('kindle')||rdy('flamechakram'))&&d<FISTF.v.zR)go(rdy('kindle')?'kindle':'flamechakram');   // Fire Whirl when someone is in reach
       return;}
     if(rdy('flamefist')&&d<320&&hpR>0.35)go('flamefist');                                  // close enough: go fist form
     else if(rdy('firedash')&&d>650&&!p.gl)go('firedash');
     else if(rdy('ringofembers')&&d>120&&d<380)go('ringofembers');   // fire ring round the foe
     else if(rdy('kindle')&&d>200&&d<650&&!(p.kindle>0))go('kindle');
-    else if(rdy('seekerember')&&d<190)go('seekerember');   // Fire v2 Q: wisp at a foe within 8 m (Hot Arm stacks)
+    else if(rdy('flamechakram')&&d<190)go('flamechakram');   // Fire v2 Q: chakram at a foe within 8 m (Hot Arm stacks)
     return;
   }
   // ---------- ❄️ น้ำแข็ง ----------
