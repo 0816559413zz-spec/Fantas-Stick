@@ -17,7 +17,7 @@ const f0=foes[1],aimAt=(x,y,h)=>{LK.ax=x;LK.ay=y;LK.ah=h;LK.gx=x;LK.gy=y;};
 const reset=()=>{for(const f of foes){f.hp=f.maxHp;f.brn=0;f.brnN=0;}for(const k in me.cd)me.cd[k]=0;I.fire=0;I.sh=0;};
 const place=(f,d,l)=>{f.x=me.x+c*d+(-s)*l;f.y=me.y+s*d+c*l;};
 {const Q=new URLSearchParams(location.search);for(const nm of ['ha_1','ha_2','ha_ch','ha_3'])if(Q.has('j'+nm)){const v=Q.get('j'+nm).split(',').map(Number);for(const r of WD.CANIM[nm].j)if(r[0]<1)for(let i=0;i<7;i++)r[i+1]=v[i];}if(Q.has('lz')){const K=WD.CANIM.ha_3.k;for(const r of [K[0],K[1]]){r[6]=+Q.get('lz');r[5]=+(Q.get('lx')||r[5]);r[3]=+(Q.get('yaw')||r[3]);}}
-  if(Q.has('hl')){const v=Q.get('hl').split(',').map(Number),E=WD.HA_LEGS.ha_ch;E.drop=v[0];E.lean=v[1];if(v.length>2){E.R[0]=v[2];E.L[0]=v[3];}}
+  if(Q.has('hl')){const v=Q.get('hl').split(',').map(Number),E=WD.HA_LEGS.ha_ch;E.drop=v[0];E.lean=v[1];if(v.length>2){E.R[0]=v[2];E.L[0]=v[3];}if(v.length>4)E.toF=v[4];if(v.length>5)E.bp=v[5];if(v.length>6){E.R[1]=v[6];E.L[1]=v[7];}}
   for(const nm of ['ha_1','ha_2','ha_ch','ha_3'])if(Q.has('k'+nm)){const v=Q.get('k'+nm).split(',');for(const r of (nm==='ha_ch'?WD.CANIM[nm].k.slice(1):WD.CANIM[nm].k.slice(0,1)))if(r[0]<1)v.forEach((x,i)=>{if(x!=='')r[i+1]=+x;});}}   // tuning; kha_X=Rx,Rz,yaw,lean,Lx,Lz,bodyZ,dip (empty = keep)
 const res={},PART=new URLSearchParams(location.search).get('part')||'12',on=n=>PART.includes(String(n));
 // 1) basic fireball: hold left click 3 s at a foe 8 m away
@@ -52,7 +52,7 @@ I.sh=1;HL.step(2);I.sh=0;HL.step(+(new URLSearchParams(location.search).get('cht
 for(const o of [0,0.8,1.57,2.4,3.14,-1.57]){orb=o;HL.step(1);shot();}
 {const T3=WD.THREE,o=HL.o(),b=n=>o.fileModel.getObjectByName(n).getWorldPosition(new T3.Vector3()),t=new T3.Vector3(Math.cos(me.ang),0,Math.sin(me.ang));t.set(WD.tx(me.x+Math.cos(me.ang))-WD.tx(me.x),0,WD.tz(me.y+Math.sin(me.ang))-WD.tz(me.y)).normalize();const sd=new T3.Vector3(-t.z,0,t.x);
   const tilt=(a,c)=>{const v=b(c).sub(b(a));return [Math.round(Math.atan2(v.dot(t),v.y)*57.3),Math.round(Math.atan2(v.dot(sd),v.y)*57.3)];};const hp=b('hips'),rel=n=>{const v=b(n).sub(hp);return [+v.dot(t).toFixed(2),+v.dot(sd).toFixed(2),+v.y.toFixed(2)];};
-  res.chs={spine:tilt('spine','chest'),chest:tilt('chest','neck'),neck:tilt('neck','head'),handL:rel('hand_L'),handR:rel('hand_R'),head:rel('head'),kneeR:rel('shin_R'),kneeL:rel('shin_L'),footR:rel('foot_R'),footL:rel('foot_L'),hipY:+hp.y.toFixed(2)};}
+  res.chs={spine:tilt('spine','chest'),chest:tilt('chest','neck'),neck:tilt('neck','head'),handL:rel('hand_L'),elbL:rel('forearm_L'),handR:rel('hand_R'),head:rel('head'),kneeR:rel('shin_R'),kneeL:rel('shin_L'),footR:rel('foot_R'),footL:rel('foot_L'),hipY:+hp.y.toFixed(2)};}
 orb=null;WD.camHook=prev;HL.step(40);
 }
 return {res,images:out};
