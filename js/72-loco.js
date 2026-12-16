@@ -455,7 +455,7 @@ function mcAimSafe(b,from,to,k){from.normalize();to.normalize();const s=_cs(clam
 //  punches), stances blend at a fixed fast rate instead of following each pose's fade in/out
 const HA_LEGS={
   ha_1:{R:[-.55,.16],L:[.55,-.1],drop:.1,lean:-.1},   // punches: wide strong stagger, left foot in front, hips low
-  ha_ch:{R:[1.05,.04],L:[-.8,-.04],drop:.3,lean:.34},   // round 8: lower, wider   // charge (ref): very low, front shin upright with the knee over the foot, back leg long and straight
+  ha_ch:{R:[1.05,.04],L:[-.8,-.04],drop:.3,lean:0,up:.15},   // round 9: torso held upright, tipped 0.15 rad back (it folded 30-40 deg and the neck looked broken)   // round 8: lower, wider   // charge (ref): very low, front shin upright with the knee over the foot, back leg long and straight
   ha_3:{R:[-.78,.07],L:[.8,-.04],drop:.17,lean:-.38}};   // release: long lunge, body stretched forward into the punch   // release: long lunge
 HA_LEGS.ha_2=HA_LEGS.ha_1;
 const HA_HOLD=.45;   // s the stance stays after the last Hot Arm pose (next punch / charge keeps it)
@@ -471,8 +471,8 @@ function hotArmLegs(o,p,nowMs){const hips=o.fileModel&&stBone(o,'hips'),hd=hips&
   const on=o.haLegE&&now-(o.haLegT||0)<HA_HOLD&&!p.dn&&p.al!==false;
   o.haLegW=clamp((o.haLegW||0)+(on?dt/.06:-dt/.2),0,1);const w=_cs(o.haLegW);
   if(w<.01){o.haLegE=on?o.haLegE:null;o.haS=null;o.fileModel.updateMatrixWorld(true);return;}
-  const T=o.haLegE,S=o.haS||(o.haS={R:[...T.R],L:[...T.L],drop:T.drop,lean:T.lean}),r=1-Math.exp(-dt*22);   // stance blends to the new one, firm and fast
-  for(const k of ['R','L'])for(let i=0;i<2;i++)S[k][i]+=(T[k][i]-S[k][i])*r;S.drop+=(T.drop-S.drop)*r;S.lean+=(T.lean-S.lean)*r;
+  const T=o.haLegE,S=o.haS||(o.haS={R:[...T.R],L:[...T.L],drop:T.drop,lean:T.lean,up:T.up??null}),r=1-Math.exp(-dt*22);   // stance blends to the new one, firm and fast
+  for(const k of ['R','L'])for(let i=0;i<2;i++)S[k][i]+=(T[k][i]-S[k][i])*r;S.drop+=(T.drop-S.drop)*r;S.lean+=(T.lean-S.lean)*r;S.up=T.up??null;
   {hips.parent.updateWorldMatrix(true,false);const W=hips.getWorldPosition(_hlD);W.y-=S.drop*w;const Lp=hips.parent.worldToLocal(W);   // world-down drop in the parent's space (armature rotated / scaled); hips are rewritten every frame, no undo
     hips.position.copy(Lp);}o.fileModel.updateMatrixWorld(true);
   const gy=o.g.position.y+.07;
@@ -490,10 +490,13 @@ function hotArmLegs(o,p,nowMs){const hips=o.fileModel&&stBone(o,'hips'),hd=hips&
     mcAim(sh,mcPos(o,'foot_'+sd,_mcA).sub(mcPos(o,'shin_'+sd,_mcB)),_mcC.subVectors(_hlF,_hlK),w);}
   // lean the spine toward the back (+) or into the punch (-): rotate it about the sideways axis
   if(Math.abs(S.lean)>.01){const v=mcPos(o,'chest',_mcA).sub(mcPos(o,'spine',_mcB)),t=v.clone().applyAxisAngle(_hlS,S.lean);mcAim(stBone(o,'spine'),v,t,w);}
+  // upright torso (charge): spine and chest point straight up, tipped back by S.up about the sideways axis
+  if(S.up!==null){const U=_hlD.set(0,1,0).applyAxisAngle(_hlS,S.up);
+    for(const [n0,n1,k] of [['spine','chest',.6],['chest','neck',1]]){const b=stBone(o,n0);if(!b)continue;mcAim(b,mcPos(o,n1,_mcA).sub(mcPos(o,n0,_mcB)),U.clone(),w*k);}}
   // head (user: look ahead at the foe; the charge looks down at the fist, then up at the foe just before the punch)
   if(o.haHF){const nk=stBone(o,'neck'),eye=mcPos(o,'head',_hlP),tgt=_hlK.copy(_hlT);
-    if(o.caN==='ha_ch'&&(o.caT||0)<.33){const hd2=mcPos(o,'hand_L',_hlH).sub(eye).normalize();tgt.lerp(hd2,.85).normalize();}
-    for(const [b,k] of [[nk,.45],[hd,1]]){if(!b)continue;const f=o.haHF.clone().transformDirection(hd.matrixWorld);mcAim(b,f,tgt.clone(),w*k);}}
+    if(o.caN==='ha_ch'&&(o.caT||0)<.33){const hd2=mcPos(o,'hand_L',_hlH).sub(eye).normalize();hd2.y=Math.max(hd2.y,-.35);tgt.lerp(hd2,.35).normalize();}
+    for(const [b,k] of [[nk,.6],[hd,1]]){if(!b)continue;const f=o.haHF.clone().transformDirection(hd.matrixWorld),g=tgt.clone();if(b===nk){f.y=0;g.y=0;if(f.lengthSq()<1e-6||g.lengthSq()<1e-6)continue;f.normalize();g.normalize();}mcAim(b,f,g,w*k);}}   // neck only turns (no bend: it looked broken), the head does the rest
   B_upd(o);}
 function mcAimReset(o){for(const n of ['upper_arm_R','forearm_R','hand_R','upper_arm_L','forearm_L']){const b=stBone(o,n);if(b&&b.userData.aimQ)b.userData.aimQ.identity();}}
 function mocapRunClip(st){return st.rev||st.side>MOCAP.sideAt?'jog':'run';}

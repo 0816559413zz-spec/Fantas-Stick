@@ -44,6 +44,9 @@ Student B (file model + Mixamo layers):
 - **Check the other arm too.** The wand arm (Rx/Rz) crossed the face in the charge while only the punching arm was being checked. Log hand_R to head distance.
 - **Measure the wind-up of a follow-up hit** (shoulder-twist timeline `tw` in tools/capture-fire-v2.js): a second punch starts from the first punch's end pose, so it needs its own re-wind time and its own hit time.
 
+- **Measure torso and neck tilt, don't eyeball** (`part=3` charge stills in tools/capture-fire-v2.js log spine/chest/neck tilt in the target frame). On a side-on body a forward lean shows up as a sideways tilt; set the torso upright directly in IK (`up`) instead of fighting pose lean/bodyZ values.
+- **Aim the neck by turning only** (horizontal), let the head do the pitch; a full neck aim bent it 40° and looked broken.
+
 What the user wants for punches (keep unless told otherwise):
 - Big wind-up twist first, then a very fast snap with a big twist; arm fully out; **stop and hold**, no overshoot wobble.
 - No camera shake on normal hits (shake only on the big finisher); impact = burst on the foe + short hit-stop.
