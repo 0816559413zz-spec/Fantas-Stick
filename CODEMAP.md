@@ -570,12 +570,12 @@ lastFrame:2 HSTOP:5 hitStop:6 FXSTUDIO:8
 §9 เก็บ shader ที่ compile แล้วไว้ตลอดเกม (ผู้ใช้ 2026-11-02 "เล่นกับบอท…
 PINMAX:13 PINNED:13 KEEPSRC:16 pinPrograms:22 frame:25 _fpsAcc:42 _fpsN:42 _fpsLast:42 render:43 detailCull:92 viewDetailAt:95 renderGame:102
 
-## js/38-hud.js (527) — 
+## js/38-hud.js (529) — 
 hudPips:2 hudArc:6 drawReticleTimer:8
 §17 HUD
 rr:18 SLOTS:19 fmtTime:20
 §21 ชิ้นส่วน HUD ธีมทอง-น้ำเงิน
-HG:22 HG2:22 HUDF:24 hudTick:26 readyPulse:28 diaPath:30 plate:32 frameBox:38 bossTrail:46 drawBossBar:47 spellDia:67 thinBar:96 HUDAUTO:104 hudAutoStill:105 drawHUD:115 raceRankClient:210 drawModeHUD:214 MM:252 MMB:253 _mmO:253 drawMinimap:254 slotKey:333 mySlots:334 STATUS_ICO:346 SLOTS_IMP:347 BR_LOCK:348 CLUSTER:350 E_NEEDSTAND:351 slotState:352 drawBottom:380 drawBoard:395 FHUD:420 FHTEX:421 fhFrame:422 FH_EDGE:425 FH_CORE:425 fhMix:426 FHC:428 fhLayer:429 drawFireHeat:432 SNAPB:516 snapBanner:517 drawSnapBanner:518
+HG:22 HG2:22 HUDF:24 hudTick:26 readyPulse:28 diaPath:30 plate:32 frameBox:38 bossTrail:46 drawBossBar:47 spellDia:67 thinBar:96 HUDAUTO:104 hudAutoStill:105 drawHUD:115 raceRankClient:210 drawModeHUD:214 MM:252 MMB:253 _mmO:253 drawMinimap:254 slotKey:333 mySlots:334 STATUS_ICO:346 SLOTS_IMP:347 BR_LOCK:348 CLUSTER:350 E_NEEDSTAND:351 slotState:352 drawBottom:382 drawBoard:397 FHUD:422 FHTEX:423 fhFrame:424 FH_EDGE:427 FH_CORE:427 fhMix:428 FHC:430 fhLayer:431 drawFireHeat:434 SNAPB:518 snapBanner:519 drawSnapBanner:520
 
 ## js/39-menu.js (355) — 
 myLook:5 myColor:5 myKit:5 myLd:5 myName:6 renderMyHouse:9
@@ -934,8 +934,8 @@ H4PF:234 h4PfMode:235 h4PfAvatar:237 h4Portrait:239 h4PfRead:251 h4MapBox:258
 ## js/66-hudlay.js (35) — HUD layout (HUD Editor, user 2026-11-24)
 HUDL_DEF:5 HUDL:11 HL0:12 hlGet:13 hudHs:14 hlSet:16 hlJson:20 hlApplyDom:22 hlBegin:26 hlEnd:28 hlBox:30 HL_DEMO_FEED:31
 
-## js/66-hudmin.js (239) — Minimal HUD = the only in-game HUD (user 2026-11-25, redesign 2026-12…
-HM:8 hudMin:9 hmSet:10 hmHs:11 hmMapBox:13 HM_GLYPH:15 hmGlyph:25 HM_BA:27 HM_BAIMG:40 HM_BACV:40 hmBaPic:41 HMB_TX:47 HMB:48 hmbTex:50 hmbDraw:52 hmbTint:55 hmbGlow:57 hmbPart:58 hmbWaterFill:60 hmBaAnim:63 HM_RC_IC:100 hmRecast:105 hmBuild:118 hmPortrait:146 HMF:156 hmFaceShot:157 hmFaces:172 hmTopBar:176 hmTopOn:199 hudMinDraw:200 hudMinFrame:238
+## js/66-hudmin.js (243) — Minimal HUD = the only in-game HUD (user 2026-11-25, redesign 2026-12…
+HM:8 hudMin:9 hmSet:10 hmHs:11 hmMapBox:13 HM_GLYPH:15 hmGlyph:25 HM_BA:27 HM_BAIMG:40 HM_BACV:40 hmBaPic:41 HMB_TX:47 HMB:48 hmbTex:50 hmbDraw:52 hmbTint:55 hmbGlow:57 hmbPart:58 hmbWaterFill:60 hmBaAnim:63 HM_RC_IC:100 hmRecast:105 hmBuild:118 hmPortrait:150 HMF:160 hmFaceShot:161 hmFaces:176 hmTopBar:180 hmTopOn:203 hudMinDraw:204 hudMinFrame:242
 
 ## js/67-backdrop.js (141) — 
 BACKDROP:8
@@ -1202,4 +1202,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(143 files, 46623 lines)
+(143 files, 46629 lines)
