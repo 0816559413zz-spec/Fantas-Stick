@@ -280,13 +280,63 @@ function nkArrowModel(len,col,onBow){const g=new THREE.Group();
   const T=nkTex(),fins=[];for(const s of [-1,1]){const f=new THREE.Mesh(T.geo,T.M.neon);f.scale.set(.55,.55,.55);f.position.set(s*.03,0,.08);f.rotation.set(Math.PI/2,0,s*.9);g.add(f);fins.push(f);}
   const glow=nkGlow('#b6ffbf',.2,.6);glow.position.z=len+.04;g.add(glow);
   g.userData={head,glow,shaft,fins,len};g.traverse(q=>q.frustumCulled=false);return g;}
+// Charged-arrow sheath (user 2026-12-14): leaf-wind cocoon flying with stage 1-3 draw arrows; its widest ring = the body hit radius (pr.hw, snapshot j.hw).
+//   Built at radius 1 m and scaled by j.hw/20 • head at +z (o.g looks along the flight) • strokes = 4 brush blades in a slow twist, shell = soft fresnel rim, crown = leaf blades on the widest ring
+const NKSH={Z0:-4.6,Z1:.1,SM:.72,spin:7,grow:.06,M:null};
+function nkShRp(s){const SM=NKSH.SM;return s>SM?Math.pow(Math.max(0,1-(s-SM)/(1-SM)),.55):Math.pow(s/SM,.7);}
+function nkShPt(s,a,out){const r=nkShRp(s);return out.set(r*Math.cos(a),r*Math.sin(a),NKSH.Z0+s*(NKSH.Z1-NKSH.Z0));}
+function nkShMats(){if(NKSH.M)return NKSH.M;
+  const VS=`varying vec2 vU;varying vec3 vN;varying vec3 vV;void main(){vU=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`;
+  const NZ=`float nkh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float nkn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(nkh(i),nkh(i+vec2(1,0)),f.x),mix(nkh(i+vec2(0,1)),nkh(i+vec2(1,1)),f.x),f.y);}`;
+  const uT={value:0};
+  const stroke=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uT},vertexShader:VS,
+    fragmentShader:NZ+`uniform float uT;varying vec2 vU;void main(){float s=vU.x,v=vU.y;
+     float n=nkn(vec2(s*10.-uT*9.,v*3.));float edge=smoothstep(0.,.18+.25*n,v)*smoothstep(1.,.6-.2*n,v);
+     float ends=smoothstep(0.,.55,s)*smoothstep(1.,.9,s);float streak=smoothstep(.25,.75,nkn(vec2(s*6.-uT*14.,v*9.)))*.6+.4*smoothstep(0.,.6,s);
+     vec3 c=mix(vec3(.01,.2,.06),vec3(.16,.7,.14),smoothstep(.15,.8,v));c=mix(c,vec3(.7,1.,.45),smoothstep(.86,1.,v)*.9);
+     float a=min(1.,edge*ends*streak*1.25);if(a<.02)discard;gl_FragColor=vec4(c,a);}`});
+  const shell=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uT},vertexShader:VS,
+    fragmentShader:NZ+`uniform float uT;varying vec2 vU;varying vec3 vN;varying vec3 vV;void main(){float f=1.-abs(dot(normalize(vN),normalize(vV)));
+     float ends=smoothstep(.15,.75,vU.y)*smoothstep(1.,.9,vU.y);float w=smoothstep(.3,.8,nkn(vec2(vU.x*18.,vU.y*4.-uT*8.)));
+     gl_FragColor=vec4(vec3(.35,1.,.45)*pow(f,2.6)*ends*w*.45,1.);}`});
+  const basic=(c,o,tm)=>new THREE.MeshBasicMaterial({color:new THREE.Color(...c),side:THREE.DoubleSide,transparent:true,opacity:o,depthWrite:false,toneMapped:tm});
+  const crown=[basic([.03,.36,.1],.95,true),basic([.55,1.25,.4],.85,false)],leaf=[basic([.35,1.2,.3],1,false),basic([1.3,1.15,.45],1,false)];
+  // geometry (radius 1): 4 twisting blades, lathe shell, crown blade, small leaf
+  const v0=new THREE.Vector3(),v1=new THREE.Vector3(),blades=[];
+  for(let k=0;k<4;k++){const N=60,P=[],U=[],I=[];for(let i=0;i<=N;i++){const s=i/N,tp=Math.sin(Math.PI*s),a=k*1.571+s*1.5*Math.PI;
+      nkShPt(s,a,v0);nkShPt(Math.max(0,s-.13*tp),a+.85*tp,v1);const ox=(v0.x+v1.x)/2,oy=(v0.y+v1.y)/2,ol=Math.hypot(ox,oy)||1;
+      for(const [e,v] of [[v1,0],[v0,1]]){P.push(e.x+ox/ol*.04,e.y+oy/ol*.04,e.z);U.push(s,v);}}
+    for(let i=0;i<N;i++){const q=i*2;I.push(q,q+2,q+1,q+1,q+2,q+3);}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();blades.push(g);}
+  const pts=[];for(let i=0;i<=40;i++){const s=i/40;pts.push(new THREE.Vector2(Math.max(.001,nkShRp(s)),NKSH.Z0+s*(NKSH.Z1-NKSH.Z0)));}
+  const shellG=new THREE.LatheGeometry(pts,40);shellG.rotateX(Math.PI/2);
+  const bS=new THREE.Shape();bS.moveTo(0,0);bS.quadraticCurveTo(.16,.35,0,1);bS.quadraticCurveTo(-.16,.35,0,0);const crownG=new THREE.ShapeGeometry(bS,8);
+  const lS=new THREE.Shape();lS.moveTo(0,-.12);lS.quadraticCurveTo(.07,0,0,.12);lS.quadraticCurveTo(-.07,0,0,-.12);const leafG=new THREE.ShapeGeometry(lS,6);
+  for(const m of [stroke,shell,...crown,...leaf])m.userData.keep=true;
+  for(const g of [...blades,shellG,crownG,leafG])g.userData.keep=true;
+  return NKSH.M={uT,stroke,shell,crown,leaf,blades,shellG,crownG,leafG};}
+function nkSheathMake(){const M=nkShMats(),g=new THREE.Group(),spin=new THREE.Group();g.add(spin);
+  for(const b of M.blades){const m=new THREE.Mesh(b,M.stroke);m.renderOrder=6;spin.add(m);}
+  const sh=new THREE.Mesh(M.shellG,M.shell);sh.renderOrder=5;spin.add(sh);
+  const zc=NKSH.Z0+NKSH.SM*(NKSH.Z1-NKSH.Z0),_l=new THREE.Vector3();
+  for(let i=0;i<10;i++){const a=i/10*6.283,piv=new THREE.Group(),b=new THREE.Mesh(M.crownG,M.crown[i%2]);piv.position.set(Math.cos(a)*.98,Math.sin(a)*.98,zc+.25);
+    piv.lookAt(_l.set(Math.cos(a)*1.25,Math.sin(a)*1.25,zc-1.4));b.rotation.x=Math.PI/2;b.scale.set(1.1,1.25,1.1);b.renderOrder=7;piv.add(b);spin.add(piv);}
+  const leaves=[];for(let i=0;i<16;i++){const l=new THREE.Mesh(M.leafG,M.leaf[i%4===0?1:0]);l.userData.ph=i/16;spin.add(l);leaves.push(l);}
+  g.userData={spin,leaves,t0:performance.now()/1000};g.traverse(q=>q.frustumCulled=false);return g;}
+const _nkShV=new THREE.Vector3();
+function nkSheathTick(o,j){const S=o.nkSh;if(!S)return;const t=performance.now()/1000,u=S.userData,age=t-u.t0;NKSH.M.uT.value=t%1000;
+  const R=(j.hw||(j.t==='nkca'?20:14))/20;S.scale.setScalar(R*(.35+.65*Math.min(1,age/NKSH.grow)));
+  u.spin.rotation.z=t*NKSH.spin;
+  for(const l of u.leaves){const s=(l.userData.ph+t*1.6)%1,a=l.userData.ph*18.85+s*1.5*Math.PI;nkShPt(s,a,_nkShV).multiplyScalar(1.02);l.position.copy(_nkShV);l.rotation.set(a*2,s*9,a);l.scale.setScalar(.6+Math.sin(Math.PI*s)*.9);}}
+preloadReg('nature',()=>nkSheathMake());   // compile the sheath shaders at entry, not on the first draw shot
 // makeProj hook (js/35): arrow types
 function nkArrowMesh(o,t){const big=t==='nkca',mid=t==='nkcp',L=big?1.5:mid?1.2:.95;
   const a=nkArrowModel(L,big?'#d8ffb0':'#8dff9e');a.position.z=-L*.5;a.scale.setScalar(big?2.3:mid?1.6:1.45);o.g.add(a);o.nkA=a;o.fileModel=a;
   if(big){o.nkSp=[];for(let i=0;i<3;i++){const l=new THREE.Mesh(nkTex().geo,nkTex().M.gold);l.frustumCulled=false;o.g.add(l);o.nkSp.push(l);}
-    const g=nkGlow('#fff2b0',1.4,.85);g.position.z=L*.5;o.g.add(g);o.nkG=g;}}
+    const g=nkGlow('#fff2b0',1.4,.85);g.position.z=L*.5;o.g.add(g);o.nkG=g;}
+  if(big||mid){const sc=big?2.3:1.6;o.nkSh=nkSheathMake();o.nkSh.position.z=-L*.5+(L+.06)*sc;o.g.add(o.nkSh);}}   // sheath head at the arrow head
 // syncProj hook: per-frame look of arrows
-function nkArrowTick(o,j,x,y,H){o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.visible=true;o.halo.scale.setScalar(j.t==='nkca'?1.6:j.t==='nkcp'?.7:.45);o.lp=[x,y,H];
+function nkArrowTick(o,j,x,y,H){o.core.visible=o.inner.visible=o.tail.visible=false;nkSheathTick(o,j);o.halo.visible=true;o.halo.scale.setScalar(j.t==='nkca'?1.6:j.t==='nkcp'?.7:.45);o.lp=[x,y,H];
   if(o.nkSp){const t=performance.now()/1000;o.nkSp.forEach((l,i)=>{const a=t*24+i*2.09;l.position.set(Math.cos(a)*.32,Math.sin(a)*.32,-.6+((t*3+i*.33)%1)*-1.2);l.rotation.set(a,a*.5,0);});
     if(Math.random()<.6)PARTS.push({x:x+rnd(-4,4),y:y+rnd(-4,4),h:H+rnd(-.12,.12),vx:-j.vx*.03+rnd(-20,20),vy:-j.vy*.03+rnd(-20,20),vh:rnd(-.3,.5),life:.35,max:.35,col:Math.random()<.5?'#fff2b0':'#9dff8a',size:1.6,g:.4});}}
 function nkImpact(x,y,t,onTarget,H){const big=t==='nkca',mid=t==='nkcp',P=nkW(x,y,H),near=nkNear({x,y});

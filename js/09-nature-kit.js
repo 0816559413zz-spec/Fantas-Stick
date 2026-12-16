@@ -22,7 +22,7 @@ const NK=PATHS[NATUREP].nk={hp:200,   // user 2026-12-13: 200 like everyone (was
   // Charge ease (2026-12-10, notes/NATURE-CHARGE-EASE.md; ease:false = old binary draw): the draw passes 3 stages, each one a real shot —
   //   stage 1 quick shot, stage 2 adds a Mark, stage 3 = the old full shot (pierce + push + Mark) • faster, flatter, wider arrows •
   //   every basic-arrow hit banks draw time for the next draw (spam feeds the charge)
-  ease:true,eT:1.2,eSt:[.35,.7,1],eDmg:[15,22,30],eSp:[2300,2800,3300],eG:[4,1.5,0],eHw:[8,11,14],eRange:1540,bankHit:.18,bankMax:.54,bankT:3};                                                            // arrow start: units right of the body, metres above the feet
+  ease:true,eT:1.2,eSt:[.35,.7,1],eDmg:[15,22,30],eSp:[2300,2800,3300],eG:[4,1.5,0],eHw:[12,16,20],eRange:1540,bankHit:.18,bankMax:.54,bankT:3};                                                            // arrow start: units right of the body, metres above the feet
 PDEF.nkarr={spd:1800,r:4,dmg:6,life:2.1,col:'#8dff9e'};PDEF.nkcp={spd:1600,r:5,dmg:20,life:.7,col:'#b6ffbf'};PDEF.nkca={spd:2200,r:6,dmg:30,life:.7,col:'#d8ffb0'};   // arrows (view js/68-nature-kit-view)
 PATHS[NATUREP].n='สายธรรมชาติ';
 PATHS[NATUREP].d='นักธนูยิงรัว ตัวบาง — ดาเมจระยะกลาง–ไกล ต้องเล็งดักทางและเลือกตำแหน่ง ลูกธนูตกตามแรงโน้มถ่วง';
@@ -55,7 +55,7 @@ function nkShoot(p,full,k){
   const pr=shoot(p,full?'nkca':ca?'nkcp':'nkarr',{quiet:1,spd:SP,dmg,life:st?NK.eRange/SP:ca?NK.caLife:NK.baLife,grav:g,sp:'nkarrow',nkF:full?1:0,pierce:full?1:0,hs:full?new Set():undefined});
   if(!pr)return null;
   if(ca)nkHomeLock(p,pr,A,s);   // charged arrows curve a little toward a foe near the aim line
-  if(st){pr.hw=NK.eHw[st-1];if(st===2)pr.nkM=1;}   // wider hit vs bodies (walls still use r) • stage 2 = Mark without pierce/push
+  if(st){pr.hw=NK.eHw[st-1];pr.hv=pr.hw/20;if(st===2)pr.nkM=1;}   // hit radius 0.6/0.8/1.0 m round the arrow, sideways (hw) and up/down (hv, m) = the leaf sheath (user 2026-12-14; walls still use r) • stage 2 = Mark without pierce/push
   pr.x=s.x;pr.y=s.y;pr.h=s.h;pr.vx=Math.cos(A)*SP;pr.vy=Math.sin(A)*SP;pr.vh=vh;
   emit({k:'efx',z:'nkshot',x:NK_R(s.x),y:NK_R(s.y),h:NK_R1(s.h),f:full?2:ca?1:0,tr:tr?1:0,id:p.id});
   return pr;}
