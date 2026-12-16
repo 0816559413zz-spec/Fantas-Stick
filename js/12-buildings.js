@@ -415,7 +415,7 @@ function projStep(pr,dt,ps){
     if(pr.wob){pr.wt=(pr.wt||0)+dt;const s=Math.cos(pr.wt*pr.wf+pr.wp)*pr.wob*dt,c=Math.cos(s),n=Math.sin(s),vx=pr.vx;pr.vx=vx*c-pr.vy*n;pr.vy=vx*n+pr.vy*c;}   // Stone Barrage: rocks sway a little in flight
     {const t0=TERR?terrT(pr.x,pr.y):0;pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;pr.h+=pr.vh*dt;if(TERR)pr.h-=terrT(pr.x,pr.y)-t0;}pr.life-=dt;
     if(pr.flak&&broomFlak(pr))return;   // Flak บนไม้กวาด: ใกล้ศัตรู = แตกเป็นกรวย (js/69)
-    if(pr.ck){if(pr.life<=0){pr.dead=true;chakramDone(G.players[pr.owner],pr.ck.n);return;}if(!pr.ck.b&&(pr.x<20||pr.x>MW-20||pr.y<20||pr.y>MH-20||pr.h<0.3||(TERR&&terrSolid(pr.x,pr.y,pr.h))))chakramBack(pr);if(pr.h<0.3)pr.h=0.3;}   // Flame Chakram: never dies on walls/ground, turns back (js/06)
+    if(pr.ck){if(pr.life<=0){pr.dead=true;chakramDone(G.players[pr.owner],pr.ck.n);return;}if(!pr.ck.b&&(pr.x<20||pr.x>MW-20||pr.y<20||pr.y>MH-20||pr.h<0.3||(TERR&&terrSolid(pr.x,pr.y,pr.h)))){chakramBack(pr);pr.ck.home=1;}if(pr.h<0.3)pr.h=0.3;}   // Flame Chakram: never dies on walls/ground, turns back (js/06)
     else if(pr.life<=0||pr.x<20||pr.x>MW-20||pr.y<20||pr.y>MH-20||pr.h>40){killProj(pr);return;}
     if(!pr.ck&&(pr.h<(pr.big&&pr.type==='fswave'?0.6:0.05)||(TERR&&terrSolid(pr.x,pr.y,pr.h))||(PNL.length&&pr.h<bldMoundH(pr.x,pr.y)))){pr.h=Math.max(pr.h,0.1);killProj(pr);return;}   // + ชนเนินซากบ้าน
     let hp=!!(pr.ck&&pr.ck.b);   // chakram on the way back flies through everything
@@ -432,7 +432,7 @@ function projStep(pr,dt,ps){
     if(!hp&&pnlProj(pr,dt))hp=true;   // breakable panels (js/12-pnl)
     if(!hp&&cityProjIn(pr,dt))hp=true;
     if(!hp&&pfIceProj(pr,prevH))hp=true;   // Permafrost ice strip (js/04)   // ตึกกลวงในเมือง: ผนังนอกทีละแผ่น / พื้นชั้นบน / ทางลาด
-    if(hp){if(pr.ck){if(!pr.ck.b)chakramBack(pr);}else{killProj(pr);return;}}
+    if(hp){if(pr.ck){if(!pr.ck.b){chakramBack(pr);pr.ck.home=1;}}else{killProj(pr);return;}}
     for(const p of ps){
       if(!p.alive||p.downed||p.id===pr.owner||p.team===pr.team||(pr.hs&&pr.hs.has(p)))continue;
       if(darkShieldCross(p,prevX,prevY,prevH,pr.x,pr.y,pr.h)){

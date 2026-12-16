@@ -30,13 +30,13 @@ Started 2026-12-15 (user). Design only: nothing is built yet.
 
 ## 3. Q: Flame Chakram (user 2026-12-16, replaces Seeker Ember)
 - Seeker Ember was dropped (user: too close to the basic fireball, wanted more mechanic).
-- The **left hand** throws a **flat fire chakram** like a frisbee (backhand: arm cocked across the chest, whips out forward-left, release ~0.12 s). Legs stay free.
-- Flies **8 m** out, then **always flies back to the thrower** (follows you wherever you move).
+- r2 (user): the **left hand** throws **sidearm from the left side**, harder with more body twist (arm swings back out left with the torso wound, whips flat across the front, release ~0.16 s, follows through to the right). The ring shows **in the hand** during the wind-up. Legs stay free.
+- r2: flies a **boomerang loop**: out along the aim to **8 m**, a wide swing round at the far end, back along the aim line; the way back moves with the thrower (follows you). Out and back ~0.7 s.
 - **Pierces.** Every hit, on the way out and on the way back, = **10 damage** and counts 1 hit (2 foes in a line = 4 hits).
-- **Hot Arm stacks are given only when the chakram reaches you**: +1 per hit (cap 3, 3 = the special stack). The hand reaches out and pulls it in (ck_catch), with a flare that grows with the stacks gained.
+- **Hot Arm stacks are given only when the chakram reaches you**: +1 per hit (cap 3, 3 = the special stack). r2: the hand reaches out, the ring spins in the hand a moment, then its **fire runs up the left arm** (more with more stacks).
 - **Cooldown 4 s, counted from the catch.** No ragdoll, no burn.
 - Walls/ground on the way out turn it back early; the way back flies through everything. If it is lost (blocked by a dark shield, owner dies) no stacks, cooldown starts.
-- Looks: orange toothed fire ring (6 flame teeth), fast spin, fire licking off the rim, sparks behind; each slice through a foe = small spark burst.
+- Looks (r2): bigger (~1.5 m) ring of real shader fire with 7 sharp hooked blade teeth, fast spin, sparks behind; each slice through a foe leaves a **diagonal fire cut** across the body.
 - Fist form still turns this slot into Fire Whirl.
 
 ## Next

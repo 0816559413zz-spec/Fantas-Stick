@@ -341,8 +341,13 @@ const an=a+rnd(-1.05,1.05),rr=R*rnd(0.55,1.05);PARTS.push({x:px+Math.cos(an)*rr,
     case 'pfpunch':pyroPunchFX(ev);if(near)snd(ev.f?'boom':'whoosh',{x,y,vol:ev.f?0.22:0.3});break;
     case 'pfzon':{const o=PM3.get(ev.id);if(o)o.pfZT=ev.t||1.5;}pyroWhirlFX(ev);if(near){snd('cast_fire',ev);snd('whoosh',ev);}break;   // Fire Whirl (fist form Kindle slot)
     case 'pfzhit':pyroWhirlHitFX(ev);if(near){snd('whoosh',ev);snd('boom',{x,y,vol:0.25});}break;
-    case 'ckh':{fireBlast(x,y,(ev.h||1),0.3,0.18);for(let i=0;i<16;i++){const an=rnd(0,6.283),sp=rnd(120,280);PARTS.push({x,y,h:ev.h||1,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0,3),life:rnd(0.25,0.45),max:0.45,col:i%3?'#ff8a1a':'#ffd27a',size:2,g:3,drag:2});}if(near)snd('boom',{x,y,vol:0.18});break;}   // Flame Chakram slices through a foe (js/06)
-    case 'ckc':{const H=(ev.h||0)+1.2;fireBlast(x,y,H,0.25+0.08*(ev.n|0),0.2);for(let i=0;i<8+6*(ev.n|0);i++){const an=rnd(0,6.283),sp=rnd(30,90);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(1.5,4),life:rnd(0.3,0.5),max:0.5,col:i%2?'#ffd27a':'#ff7a1a',size:1.8,g:-1,drag:2});}break;}   // ring caught: flare at the hand, bigger with more stacks gained
+    case 'ckh':{const H=ev.h||1,a=ev.a||0,nx=-Math.sin(a),ny=Math.cos(a);fireBlast(x,y,H,0.25,0.15);   // Flame Chakram slices a foe: a diagonal fire cut across the body (js/06)
+      for(let i=0;i<=16;i++){const u=i/8-1,bw=Math.sin((u+1)*Math.PI/2)*4;PARTS.push({x:x+nx*u*16-Math.cos(a)*bw,y:y+ny*u*16-Math.sin(a)*bw,h:H+u*0.55,vx:0,vy:0,vh:0,life:0.32,max:0.32,col:i%3?'#ffd27a':'#fff4d0',size:3.2-Math.abs(u)*1.6,g:0});
+        if(i%2===0)flame(x+nx*u*16,y+ny*u*16,H+u*0.55,{vx:Math.cos(a)*40,vy:Math.sin(a)*40,vh:0.8,life:0.25,size:4-Math.abs(u)*2,g:-2,drag:2});}
+      for(let i=0;i<10;i++){const an=a+rnd(-0.6,0.6),sp=rnd(120,260);PARTS.push({x,y,h:H,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,vh:rnd(0,3),life:rnd(0.25,0.4),max:0.4,col:i%3?'#ff8a1a':'#ffd27a',size:1.8,g:3,drag:2});}
+      if(near)snd('boom',{x,y,vol:0.18});break;}
+    case 'ckhold':{const o=PM3.get(ev.id);if(o)o.ckH=ev.t||0.16;break;}   // ring in the hand during the throw wind-up (js/33)
+    case 'ckc':{const o=PM3.get(ev.id);if(o){o.ckC=0.28;o.ckF=0.5;o.ckN=ev.n|0;}break;}   // caught: ring spins in the hand, then its fire runs up the arm (js/33)
     case 'pfzoff':{const o=PM3.get(ev.id);if(o)o.pfZT=0;}fireBlast(x,y,(ev.h||0)+1,0.8,0.3);break;
     case 'hafist':hotArmFistFX(ev);if(near){snd(ev.b?'boom':'whoosh',{x,y,vol:ev.b?0.4:0.3});}if(ev.b&&ev.id===NET.myId){shake(8);screenKick(0.9);}break;   // Fire v2 Hot Arm punch
     case 'hahit':hotArmImpactFX(ev);if(near)snd('boom',{x,y,vol:ev.b?0.45:0.28});if(ev.id===NET.myId)hitStop(ev.b?0.08:0.045);break;   // Hot Arm hit: impact burst + short hit-stop for the puncher

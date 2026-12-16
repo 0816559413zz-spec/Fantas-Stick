@@ -316,6 +316,7 @@ function pyroFX(o,p,pz,now,dt){
     if(Math.random()<0.5)LREQ.push({x:tx(p.x),y:pz+1.2,z:tz(p.y),col:'#ff7a2a',int:1.8,dist:9});
   }else{o.blzLast=null;if(o.blzF)o.blzF.forEach(t=>t.visible=false);if(o.blzH)o.blzH.visible=false;}
   if(o.pfZT>0)o.pfZT-=dt;   // Fire Whirl timer (efx pfzon/pfzoff)
+  chakramHandView(o,dt,now);
   // Flame Fist form (snapshot pff: -1 summoning, >0 = tenths of a second left, js/06): glowing outline (blazeLinks) + both fists burning
   //  (flame cones up off the hands), embers off the body, a warm light that is easy to spot from far (user: "ร่างหมัดเรืองไฟเห็นชัด")
   if((p.pff|0)>0&&o.pyroOn){
@@ -453,3 +454,16 @@ function kindleAimLate(o){const P=o.kdP,m=o.fileModel;if(!P||!m)return;
   up.getWorldQuaternion(_kdW);up.parent.getWorldQuaternion(_kdP);
   up.quaternion.copy(_kdP.invert().multiply(_kdQ.multiply(_kdW)));up.updateWorldMatrix(false,true);
   if(o.fball&&o.fball.visible){hd.getWorldPosition(_kdH);o.fball.position.copy(_kdH).addScaledVector(_kdD,.12);o.fball.position.y+=.05;}}
+
+// Flame Chakram in the hand (Fire v2 Q, user 2026-12-16 r2): shown during the wind-up (o.ckH s, efx ckhold) and on the catch
+//  (o.ckC s spinning in the hand), then the fire runs up the left arm from hand to shoulder (o.ckF s, more with more stacks o.ckN).
+const _ckq=new THREE.Vector3(),_ckq2=new THREE.Vector3();
+function chakramHandView(o,dt,now){const m=o.fileModel,hd=m&&m.getObjectByName('hand_L');
+  if(o.ckH>0)o.ckH-=dt;if(o.ckC>0)o.ckC-=dt;
+  const on=hd&&(o.ckH>0||o.ckC>0);
+  if(on){if(!o.ckR){o.ckR=makeChakram({keep:true});scene.add(o.ckR);}hd.getWorldPosition(_ckq);const R=o.ckR;R.visible=true;R.position.copy(_ckq);
+    R.scale.setScalar(o.ckC>0?0.26*Math.min(1,o.ckC/0.12+0.3):0.26);R.rotation.set(-Math.PI/2+0.25,0,now/45);}
+  else if(o.ckR)o.ckR.visible=false;
+  if(o.ckF>0&&!(o.ckC>0)&&hd){o.ckF-=dt;const ua=m.getObjectByName('upper_arm_L');if(ua){hd.getWorldPosition(_ckq);ua.getWorldPosition(_ckq2);
+    const n=1+Math.min(3,o.ckN|0);for(let i=0;i<n;i++){const u=Math.random(),q=simOf(_ckq.clone().lerp(_ckq2,u));flame(q.x+rnd(-2,2),q.y+rnd(-2,2),q.h,{vh:rnd(0.8,1.6),life:0.2,size:rnd(3.5,5.5),g:-2,drag:2});}
+    if(Math.random()<0.6){const q=simOf(_ckq2);PARTS.push({x:q.x,y:q.y,h:q.h,vx:rnd(-30,30),vy:rnd(-30,30),vh:rnd(1,2.5),life:0.35,max:0.35,col:'#ffd27a',size:1.8,g:-1,drag:2});}}}}

@@ -139,10 +139,13 @@ Object.assign(CANIM,{
 // Fire v2 Q Flame Chakram (user 2026-12-16): left hand throws the ring flat like a frisbee (backhand): arm cocked across the
 //  chest to the right, whips out forward-left, releases at ~0.12 s, follows through out to the left. ck_catch = hand reaches out
 //  and pulls the ring back in to the chest when it returns. Legs free (MC_FREE_LEGS), the player keeps walking.
-CANIM.ck_throw={d:.9,st:0,nc:1,j:[[.08,.15,.13,1.5,-.2,.1,.12,-.12],[.14,.15,.13,0.15,-.2,.1,.12,-.12],[.32,.15,.13,0.3,-.2,.1,.12,-.12],[1,.15,.13,0.6,-.2,.1,.12,-.12]],
-  k:[[.08,.5,-.3,-.5,.04,-1.1,-.75,0,-.02,'f'],[.14,.5,-.3,.2,.02,-1.45,.4,.02,-.03,'f'],[.32,.5,-.3,.38,.0,-1.3,1.0,.01,-.02,'s'],[1,.5,-.3,-.05,.02,-.3,.3,0,0,'s']]};
-CANIM.ck_catch={d:.55,st:0,nc:1,j:[[.18,.15,.13,0.2,-.2,.1,.12,-.12],[.42,.15,.13,1.7,-.2,.1,.12,-.12],[1,.15,.13,0.6,-.2,.1,.12,-.12]],
-  k:[[.18,.5,-.3,.15,.02,-1.35,.25,0,-.01,'f'],[.42,.5,-.3,-.1,.02,-.8,-.3,0,-.02,'s'],[1,.5,-.3,-.05,.02,-.3,.3,0,0,'s']]};
+// r2 (user 2026-12-16): sidearm throw from the left side, harder with more body twist: arm swings back out to the left with the
+//  torso wound left, whips flat across the front (release ~0.16 s) and follows through across to the right. The ring shows in the
+//  hand during the wind-up (efx ckhold, js/33). ck_catch: hand reaches out, holds the spinning ring, fire runs up the arm.
+CANIM.ck_throw={d:1.0,st:0,nc:1,j:[[.1,.15,.13,0.7,-.2,.1,.12,-.12],[.14,.15,.13,0.6,-.2,.1,.12,-.12],[.17,.15,.13,0.1,-.2,.1,.12,-.12],[.36,.15,.13,0.5,-.2,.1,.12,-.12],[1,.15,.13,0.6,-.2,.1,.12,-.12]],
+  k:[[.1,.5,-.3,.85,-.03,.35,1.25,0,-.03,'f'],[.14,.5,-.3,.9,-.04,.4,1.3,0,-.04,'s'],[.17,.5,-.3,0,.08,-1.35,.45,.02,-.05,'f'],[.36,.5,-.3,-.65,.06,-1.2,-.75,.01,-.03,'s'],[1,.5,-.3,-.05,.02,-.3,.3,0,0,'s']]};
+CANIM.ck_catch={d:.75,st:0,nc:1,j:[[.12,.15,.13,0.2,-.2,.1,.12,-.12],[.4,.15,.13,1.1,-.2,.1,.12,-.12],[1,.15,.13,0.6,-.2,.1,.12,-.12]],
+  k:[[.12,.5,-.3,.2,.02,-1.35,.5,0,-.01,'f'],[.4,.5,-.3,.05,.02,-1.05,.15,0,-.02,'s'],[1,.5,-.3,-.05,.02,-.3,.3,0,0,'s']]};
 Object.assign(SKANIM,{ha_1:'ha_1',ha_2:'ha_2',ha_ch:'ha_ch',ha_3:'ha_3',ck_throw:'ck_throw',ck_catch:'ck_catch'});
 Object.assign(SKFEET,{ha_ch:[0.45,-0.45,0.2,-0.2],ha_3:[-0.55,0.5,0.14,-0.14]});
 Object.assign(SKANIM,{pf_whirl:'pf_jab1',flamefist:'pf_summon',pf_up:'pf_up',pf_down:'pf_down',pf_spin:'pf_spin',pf_jab1:'pf_jab1',pf_jab2:'pf_jab2',pf_slam:'pf_slam',pf_dash:'pf_dash',pf_kp1:'pf_jab1',pf_kp2:'pf_jab2'});
@@ -1277,11 +1280,7 @@ function makeProj(col,t,left=false){
   if(t==='erspike')rspProjMesh(o);
   if(t==='eboulder')ebProjMesh(o);   // Boulder Shove (js/47-earth2-view)   // Rock Spikes (js/47-earth2-view)
    // Nature arrows (js/68-nature-kit-view) • Frostforge slash wave: fswaveMesh in syncProj (needs the swing side)
-  if(t==='fchak'){const sp=new THREE.Group();sp.rotation.x=-Math.PI/2;g.add(sp);o.ckS=sp;   // Flame Chakram: flat toothed fire ring (spins round the up axis)
-    const mo=new THREE.MeshBasicMaterial({color:'#ff6a14'}),mi=new THREE.MeshBasicMaterial({color:'#ffd27a'}),md=new THREE.MeshBasicMaterial({color:'#c22a08'});
-    sp.add(new THREE.Mesh(new THREE.TorusGeometry(1,0.13,8,28),mo));sp.add(new THREE.Mesh(new THREE.TorusGeometry(1,0.05,6,28),mi));
-    const cg=new THREE.ConeGeometry(0.2,0.8,6);for(let k=0;k<6;k++){const a=k/6*Math.PI*2,c=new THREE.Mesh(cg,k%2?mo:md);   // 6 curved flame teeth, pointing along the spin
-      c.position.set(Math.cos(a)*1.15,Math.sin(a)*1.15,0);c.rotation.z=a+Math.PI*0.2;sp.add(c);}}
+  if(t==='fchak'){const sp=makeChakram();sp.rotation.x=-Math.PI/2;g.add(sp);o.ckS=sp;}   // Flame Chakram: flat fire ring with hooked blade teeth (js/42 makeChakram)
   if(t==='pfire'||t==='pfireb'){o.fb=makeFireBall({flow:[0,0,-1]});g.add(o.fb);o.ft=makeFireTail({speed:3.6});g.add(o.ft);}
   if(t==='stun'||t==='zap')for(let i=0;i<2;i++){
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9*3),3));
@@ -1351,11 +1350,11 @@ function syncProj(v,now){
         for(let i=0;i<2;i++)PARTS.push({x:x+rnd(-8,8),y:y+rnd(-8,8),h:H+rnd(-0.2,0.2),vx:-j.vx*0.08+rnd(-30,30),vy:-j.vy*0.08+rnd(-30,30),vh:rnd(-0.5,0.5),life:0.45,max:0.45,col:i?'#ffffff':'#9fe0ff',size:2.6,g:2});
         // ไม่มีควัน/หมอกตามหลัง (ผู้ใช้ 2026-11-16)
         break;
-      case 'fchak':{   // Fire v2 Flame Chakram (user 2026-12-16): flat ring with 6 flame teeth, fast spin, fire licking off the rim, sparks behind
-        o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.scale.setScalar(r*0.45*fl);const R=r*0.5;o.ckS.scale.setScalar(R);o.ckS.rotation.z=now/45;
+      case 'fchak':{   // Fire v2 Flame Chakram (user 2026-12-16 r2): bigger (~1.5 m), real shader fire, sharp hooked teeth, fast spin; flies a boomerang loop
+        o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.visible=false;const R=r*0.55;o.ckS.scale.setScalar(R);o.ckS.rotation.z=now/40;o.ckS.rotation.y=Math.sin(now/300+j.id)*0.12;
         const sp=Math.hypot(j.vx,j.vy)||1,ux=j.vx/sp,uy=j.vy/sp;
-        for(let k=0;k<10;k++){const a=now/45+k*0.628,px=Math.cos(a)*R*21,py=Math.sin(a)*R*21;flame(x+px,y+py,H+0.05,{vx:-ux*40-py*5,vy:-uy*40+px*5,vh:1,life:0.11,size:k%2?5:3.8,g:-3,drag:2});}
-        if(Math.random()<0.7)PARTS.push({x:x+rnd(-6,6),y:y+rnd(-6,6),h:H,vx:-ux*60+rnd(-50,50),vy:-uy*60+rnd(-50,50),vh:rnd(0.5,2.5),life:rnd(0.25,0.45),max:0.45,col:Math.random()<0.5?'#ffd27a':'#ff7a1a',size:1.6,g:2,drag:2});
+        for(let k=0;k<8;k++){const a=now/40+k*0.785,px=Math.cos(a)*R*24,py=Math.sin(a)*R*24;flame(x+px,y+py,H+0.05,{vx:-ux*60-py*6,vy:-uy*60+px*6,vh:1.2,life:0.08,size:k%2?4:3,g:-3,drag:2});}
+        if(Math.random()<0.8)PARTS.push({x:x+rnd(-10,10),y:y+rnd(-10,10),h:H,vx:-ux*70+rnd(-60,60),vy:-uy*70+rnd(-60,60),vh:rnd(0.5,2.5),life:rnd(0.25,0.45),max:0.45,col:Math.random()<0.5?'#ffd27a':'#ff7a1a',size:1.8,g:2,drag:2});
         break;}
       case 'spark':
         if(o.fx){o.core.visible=o.inner.visible=o.tail.visible=false;o.halo.scale.setScalar(r*1.3*fl);o.lp=[x,y,H];break;}   // แบบ C: ก้อนถ่านไฟจากไฟล์ fx

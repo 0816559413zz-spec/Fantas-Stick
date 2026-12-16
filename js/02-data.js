@@ -364,7 +364,7 @@ const PDEF={
   ember:{spd:720,r:6,dmg:6,life:1.2,col:'#ff9a4a'},
   spike:{spd:780,r:11,dmg:16,life:1.2,col:'#d8f4ff'},
   pb0:{spd:950,r:7,dmg:10,life:1.1,col:'#ff8a3a'},
-  fchak:{spd:360,r:18,dmg:10,life:5,col:'#ff8a2a'},   // Fire v2 Flame Chakram (Q): toothed fire ring, 8 m out then back to the thrower, pierces (js/06 CHAKR)
+  fchak:{spd:460,r:24,dmg:10,life:5,col:'#ff8a2a'},   // Fire v2 Flame Chakram (Q): toothed fire ring, 8 m out then back to the thrower, pierces (js/06 CHAKR)
   spark:{spd:1000,r:16,dmg:6,life:0.4,col:'#ff4a2a'},   // ~20 m, r 16 = a little more forgiving (user 2026-12-08 aim help round 2; back to one shot 2026-12-09)   // hitbox ใหญ่ขึ้น โดนคนบินง่ายขึ้น (ผู้ใช้ 2026-11-11) ภาพเท่าเดิม
   icicle:{spd:1150,r:7,dmg:7,life:0.61,col:'#bfeaff'},
   iceboulder:{spd:850,r:14,dmg:20,life:0.82,col:'#9fe0ff'},
