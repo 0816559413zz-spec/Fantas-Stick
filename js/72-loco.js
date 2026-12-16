@@ -461,7 +461,7 @@ HA_LEGS.ha_2=HA_LEGS.ha_1;
 const HA_HOLD=.45;   // s the stance stays after the last Hot Arm pose (next punch / charge keeps it)
 const _hlH=new THREE.Vector3(),_hlF=new THREE.Vector3(),_hlK=new THREE.Vector3(),_hlD=new THREE.Vector3(),_hlP=new THREE.Vector3(),_hlT=new THREE.Vector3(),_hlS=new THREE.Vector3(),_hlI=new THREE.Matrix4();
 const HALEGS_Q=new Set();
-function hotArmLegsLate(){for(const o of HALEGS_Q)if(o.haP&&o.fileModel)hotArmLegs(o,o.haP,o.haNow);HALEGS_Q.clear();}
+function hotArmLegsLate(){for(const o of HALEGS_Q){if(o.haP&&o.fileModel)hotArmLegs(o,o.haP,o.haNow);if(o.haSFX){const f=o.haSFX;o.haSFX=null;stanceFX(o,o.haP,f[0],f[1],f[2]);}}HALEGS_Q.clear();}   // stance FX (fire arm) placed on the final bones
 function hotArmLegs(o,p,nowMs){const hips=o.fileModel&&stBone(o,'hips'),hd=hips&&stBone(o,'head');if(!hips||!hd)return;
   const a=p.ang||0;_hlT.set(Math.cos(a),0,Math.sin(a));_hlS.set(-_hlT.z,0,_hlT.x);
   const E=o.caN&&HA_LEGS[o.caN],now=(nowMs??performance.now())/1000,dt=Math.min(.05,Math.max(0,now-(o.haLT||now)));o.haLT=now;

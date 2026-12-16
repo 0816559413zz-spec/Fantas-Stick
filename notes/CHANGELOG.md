@@ -1,5 +1,6 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-16 — Fire Hot Arm: the fire on the arm now stays on the arm during punches and the charge (it used to slide off).
 - 2026-12-16 — Fire Hot Arm round 10: the charge stance is narrower with both knees properly bent, the body leans a little toward the charging fist, and the elbow pulls further back and away from the body.
 - 2026-12-16 — Fire Hot Arm round 9: the charge stands upright with the head up looking at the target (no more broken-neck look), and the charging fist sits low behind the hip instead of by the head.
 - 2026-12-16 — Fire Hot Arm round 8: the second punch winds back further than the first and snaps out fast, the charge sits lower with a wider stance, and the wand arm no longer crosses the face.

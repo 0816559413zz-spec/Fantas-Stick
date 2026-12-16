@@ -1191,7 +1191,7 @@ function syncPlayers(P,mode,now,dt){
     if(activeWhip||o.natureWhipView)natureWhipView(o,activeWhip);
     natureCharacter(o,p,now,dt,detail);
     darknessCharacter(o,p,myP,now);
-    stanceFX(o,p,now,dt,detail);
+    if(HALEGS_Q.has(o))o.haSFX=[now,dt,detail];else stanceFX(o,p,now,dt,detail);   // body FX that sit on the bones (fire arm) run after the late Hot Arm IK, or they trail off the arm (js/72 hotArmLegsLate)
     frostSwapLate(o,dt);
     windPalmLate(o,p,dt,now);
     if(o.wandLM!==o.fileModel){o.wandL=false;o.wandLM=o.fileModel;}stanceWand(o,stanceOf(o)?.wandL);stanceWandTip(o,stanceOf(o),dt);
