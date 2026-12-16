@@ -122,7 +122,11 @@ function hmBuild(me,v){
   const slot=(key,ic,ci,cls,sz)=>`<div class="hmS ${cls}" data-ci="${ci}"><div class="ic">${h4Ico(ic,sz)}</div><i class="cd"></i><b class="n"></b><span class="k">${esc(h4Key(key))}</span><div class="rc" hidden></div></div>`;
   const cards=MYS.filter(s=>s[3]>=1&&s[3]<=4).sort((a,b)=>SKORD.indexOf(a[3])-SKORD.indexOf(b[3]));
   const ba=MYS.find(s=>s[3]===0),rmb=MYS.find(s=>s[3]===-1);
-  const gems=MYS.filter(s=>((s[3]<0&&s[3]!==-2)||s[3]===5)&&!(s[3]===-1&&['nature','earth','storm'].includes(P.id)));
+  const gems=MYS.filter(([, , ,ci])=>{
+    if(ci===-1)return !['nature','earth','storm'].includes(P.id);
+    if(ci===-3)return P.id!=='storm';
+    return ci===5||(ci<0&&ci!==-2);
+  });
   const weapon=(id,s,name)=>`<div class="hmS hmW${HM_BAIMG[id]==='svg'?' hmArt':''}" data-ci="${s[3]}">${hmBaPic(id)}<i class="cd"></i><b class="n"></b><span class="k">${esc(h4Key(s[0]))}</span><em class="wn">${esc(name)}</em></div>`;
   const main=P.id==='frost'&&me.fr?.[0]===1?'frostbolt':P.id;
   let wp=ba?weapon(main,ba,P.id==='nature'?'ยิงรัว':ba[2]||''):'';

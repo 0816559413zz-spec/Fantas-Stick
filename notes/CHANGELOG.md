@@ -1,5 +1,7 @@
 # Changelog (newest first in the 2026-10-19+ entries, then oldest → newest)
 
+- 2026-12-16 — Updated all four Storm skill icons and Shift Dash. Hid the broom slot on Storm’s HUD.
+
 - 2026-12-16 — Updated Earth’s Stone Barrage icon and filled the missing Terra Isle, Rock Ride and Boulder Shove cards.
 
 - 2026-12-16 — Updated basic attack HUD art for Frost, Storm, Earth and Nature. Nature shows separate bow and charged arrow panels. Frost keeps its guard icon. Removed unused shield slots for Storm and Earth.

@@ -934,8 +934,8 @@ H4PF:234 h4PfMode:235 h4PfAvatar:237 h4Portrait:239 h4PfRead:251 h4MapBox:258
 ## js/66-hudlay.js (35) — HUD layout (HUD Editor, user 2026-11-24)
 HUDL_DEF:5 HUDL:11 HL0:12 hlGet:13 hudHs:14 hlSet:16 hlJson:20 hlApplyDom:22 hlBegin:26 hlEnd:28 hlBox:30 HL_DEMO_FEED:31
 
-## js/66-hudmin.js (242) — Minimal HUD = the only in-game HUD (user 2026-11-25, redesign 2026-12…
-HM:8 hudMin:9 hmSet:10 hmHs:11 hmMapBox:13 HM_GLYPH:15 hmGlyph:25 HM_BA:27 HM_BAIMG:39 HM_BACV:39 hmBaPic:40 HMB_TX:46 HMB:47 hmbTex:49 hmbDraw:51 hmbTint:54 hmbGlow:56 hmbPart:57 hmbWaterFill:59 hmBaAnim:62 HM_RC_IC:99 hmRecast:104 hmBuild:117 hmPortrait:149 HMF:159 hmFaceShot:160 hmFaces:175 hmTopBar:179 hmTopOn:202 hudMinDraw:203 hudMinFrame:241
+## js/66-hudmin.js (246) — Minimal HUD = the only in-game HUD (user 2026-11-25, redesign 2026-12…
+HM:8 hudMin:9 hmSet:10 hmHs:11 hmMapBox:13 HM_GLYPH:15 hmGlyph:25 HM_BA:27 HM_BAIMG:39 HM_BACV:39 hmBaPic:40 HMB_TX:46 HMB:47 hmbTex:49 hmbDraw:51 hmbTint:54 hmbGlow:56 hmbPart:57 hmbWaterFill:59 hmBaAnim:62 HM_RC_IC:99 hmRecast:104 hmBuild:117 hmPortrait:153 HMF:163 hmFaceShot:164 hmFaces:179 hmTopBar:183 hmTopOn:206 hudMinDraw:207 hudMinFrame:245
 
 ## js/67-backdrop.js (141) — 
 BACKDROP:8
@@ -1202,4 +1202,4 @@ CPV:95 capClearView:96 capBuildView:97 capSync:112
 §126 HUD
 CPH:127 capFlash:128 capHud:129
 
-(143 files, 46630 lines)
+(143 files, 46634 lines)
