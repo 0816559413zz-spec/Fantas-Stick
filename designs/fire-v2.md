@@ -30,13 +30,15 @@ Started 2026-12-15 (user). Design only: nothing is built yet.
 
 ## 3. Q: Flame Chakram (user 2026-12-16, replaces Seeker Ember)
 - Seeker Ember was dropped (user: too close to the basic fireball, wanted more mechanic).
-- r2 (user): the **left hand** throws **sidearm from the left side**, harder with more body twist (arm swings back out left with the torso wound, whips flat across the front, release ~0.16 s, follows through to the right). The ring shows **in the hand** during the wind-up. Legs stay free.
-- r2: flies a **boomerang loop**: out along the aim to **8 m**, a wide swing round at the far end, back along the aim line; the way back moves with the thrower (follows you). Out and back ~0.7 s.
+- r3 (user 2026-12-17): still **left hand, sidearm from the left**, but readable: arm stretches out left (wind-up) -> **holds a beat** -> accelerates through (release ~0.33 s) -> **hand stays out** after the throw -> flows slowly back. Legs braced by the pose (right foot forward, knees bent). The ring shows in the hand during the wind-up.
+- r3: flies **straight out 10 m and straight back** (slows at the tip, ~0.85 s out and back plus hit-stops); the way back moves with the thrower.
+- r3: each hit **freezes the ring in the foe ~0.1 s** (hit-stop) before it flies on.
 - **Pierces.** Every hit, on the way out and on the way back, = **10 damage** and counts 1 hit (2 foes in a line = 4 hits).
-- **Hot Arm stacks are given only when the chakram reaches you**: +1 per hit (cap 3, 3 = the special stack). r2: the hand reaches out, the ring spins in the hand a moment, then its **fire runs up the left arm** (more with more stacks).
+- **Hot Arm stacks are given only when the chakram reaches you**: +1 per hit (cap 3, 3 = the special stack). Catch: the hand snaps out, the ring hits the palm with a small recoil, then its **fire runs up the left arm**.
 - **Cooldown 4 s, counted from the catch.** No ragdoll, no burn.
 - Walls/ground on the way out turn it back early; the way back flies through everything. If it is lost (blocked by a dark shield, owner dies) no stacks, cooldown starts.
-- Looks (r2): bigger (~1.5 m) ring of real shader fire with 7 sharp hooked blade teeth, fast spin, sparks behind; each slice through a foe leaves a **diagonal fire cut** across the body.
+- Looks (r3): **pure spinning fire ring ~1 m** (no solid core or teeth): hot inner ring + wider outer flame ring, flame tongues trailing the spin. Each slice leaves a **big diagonal fire cut** (dark-orange + hot slash arcs, fire line, sparks).
+- Old r2 (rejected 2026-12-17): boomerang loop, 1.5 m ring with hooked teeth, mocap legs.
 - Fist form still turns this slot into Fire Whirl.
 
 ## Next

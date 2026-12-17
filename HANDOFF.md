@@ -20,6 +20,7 @@
 
 ## Latest notes (newest first)
 
+- 2026-12-17 **Flame Chakram r3** (review 285, r2 rejected): pure fire ring ~1 m (makeChakram js/42: two shader-fire tori, no teeth), straight out 10 m and back (`wide:0`, range 200, time 0.85), hit-stop `stop:0.1` (C.hold in chakramStep), bigger fire cut with makeSlash arcs (efx ckh), ck_throw/ck_catch r3 (wind-hold-snap-hold-ease, release rel 0.33) and legs braced by the pose (removed from MC_FREE_LEGS). capture part 4 loop 62 steps.
 - 2026-12-16 **Flame Chakram r2** (review 285): boomerang loop flight (chakramStep: ellipse-ish path, swing at the tip `wide`, back leg pulled along with the thrower, falls back to straight homing), shared mesh `makeChakram` (js/42), ring in hand + fire up the arm `chakramHandView` (js/33, efx ckhold/ckc), fire cut efx ckh, sidearm ck_throw. capture part 5 `&top=1` = overview cam.
 - 2026-12-16 Fire v2 Q = **Flame Chakram** (replaces Seeker Ember, branch fire-v2, review #285 wait): left-hand frisbee throw, 8 m out then homes back to the thrower, pierces, 10 dmg per hit both ways, Hot Arm stacks only on the catch (+1 per hit), cd 4 s from the catch. Code js/06-pyro.js CHAKR (chakramStep hooked in projStep js/12), view fchak js/35 + efx ckh/ckc js/25, poses ck_throw/ck_catch. Test: capture-fire-v2.js part 4 (logic) / 5 (VFX). Not merged to main.
 **Storm HUD (2026-12-16)** — Orb Shot B, Overload E6, Storm Aura R4, Aim Mode B and Dash B in `icons/`. Storm hides the broom shortcut in the bottom-right HUD only. Other classes and broom controls are unchanged.

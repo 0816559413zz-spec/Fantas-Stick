@@ -274,7 +274,7 @@ function mocapBones(o){let S=o.mcS;if(S&&S.m===o.fileModel)return S;const m=o.fi
   if(sb&&sk){const k=sk.bones.indexOf(sb);if(k>=0){sk.boneInverses[k].decompose(_mcA,_mcQ,_mcB);S.scarf={b:sb,d:new THREE.Vector3(0,-1,0).applyQuaternion(_mcQ)};}}
   return S;}
 function mocapAir(p){return (p.z||0)>groundH(p.x,p.y,p.z)+.35;}
-const MC_FREE_LEGS={ck_throw:1,ck_catch:1};   // arm-only skill poses: the clip keeps the legs (idle / walk), the code pose owns the arms (Fire v2 Flame Chakram, user 2026-12-16)
+const MC_FREE_LEGS={};   // arm-only skill poses: the clip keeps the legs (idle / walk), the code pose owns the arms. Flame Chakram left it in r3 (user 2026-12-17: legs looked odd, now braced by the pose)
 function mocapCasting(o){return !!(!MC_FREE_LEGS[o.caN]&&(o.caN||o.caJ||o.castT>0||o.cpT>0||o.castPoseWeight>.01));}
 // weight + snapshot; called right after locoPose (js/35)
 function mocapSnap(o,p,v,dt){

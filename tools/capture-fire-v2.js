@@ -49,10 +49,10 @@ if(on(5)){
 tag='fv2ckv';reset();WD.hotArmReset(me);place(foes[0],900,-700);place(foes[1],100,0);place(foes[2],900,700);HL.step(6);aimAt(me.x+c*300,me.y+s*300,1.2);
 const T3=WD.THREE,wp=new T3.Vector3();let last=null;const prev=WD.camHook;
 const top=new URLSearchParams(location.search).get('top');
-WD.camHook=(cam)=>{if(top){const mx=me.x+c*80,my=me.y+s*80,gy=WD.groundH(mx,my,0);cam.position.set(WD.tx(mx-c*150-s*90),gy+6.5,WD.tz(my-s*150+c*90));cam.lookAt(WD.tx(mx),gy+0.8,WD.tz(my));return;}
+WD.camHook=(cam)=>{if(top){const mx=me.x+c*105,my=me.y+s*105,gy=WD.groundH(mx,my,0);cam.position.set(WD.tx(mx-c*190-s*110),gy+8,WD.tz(my-s*190+c*110));cam.lookAt(WD.tx(mx),gy+0.8,WD.tz(my));return;}
   let w=null;for(const o of WD.JM3.values())if(o.pt==='fchak'){w=o;break;}if(w){wp.copy(w.g.position);last=wp.clone();}const P=last||new T3.Vector3(WD.tx(me.x),WD.groundH(me.x,me.y,me.z)+1.3,WD.tz(me.y));
   cam.position.set(P.x-s*3.6-c*0.6,P.y+2.2,P.z+c*3.6-s*0.6);cam.lookAt(P.x,P.y-0.1,P.z);};
-I.c.q=(I.c.q|0)+1;for(let i=0;i<60;i++){HL.step(1);shot();}WD.camHook=prev;
+I.c.q=(I.c.q|0)+1;for(let i=0;i<100;i++){HL.step(1);shot();}WD.camHook=prev;
 }
 // 4) Flame Chakram (Q): 2 foes in a line 4 m and 6 m ahead. One throw = out hits 2 + back hits 2. Stacks only on the catch.
 //    The player walks sideways while the ring comes back (it must follow). Then cooldown 4 s counted from the catch.
@@ -60,7 +60,7 @@ if(on(4)){
 tag='fv2ck';reset();WD.hotArmReset(me);place(foes[0],80,0);place(foes[1],120,4);place(foes[2],900,700);HL.step(6);aimAt(me.x+c*300,me.y+s*300,1.2);
 sideCam=+(new URLSearchParams(location.search).get('sc')||0.5);cx=me.x+c*(+(new URLSearchParams(location.search).get('cxo')||50));cy=me.y+s*(+(new URLSearchParams(location.search).get('cxo')||50));const lg=[];
 const L=()=>{const pr=G.proj.find(q=>q.ck);return {t:+G.time.toFixed(2),hp:[Math.round(foes[0].hp),Math.round(f0.hp)],n:me.haN|0,cd:+(me.cd.q||0).toFixed(2),fly:pr?(pr.ck.b?'back':'out')+pr.ck.n:'-'};};
-I.c.q=(I.c.q|0)+1;for(let i=0;i<45;i++){HL.step(2);shot();if(i===12)I.mx=1;if(i%5===0)lg.push(L());}I.mx=0;lg.push(L());
+I.c.q=(I.c.q|0)+1;for(let i=0;i<62;i++){HL.step(2);shot();if(i===12)I.mx=1;if(i%5===0)lg.push(L());}I.mx=0;lg.push(L());
 const cd0=me.cd.q;I.c.q=(I.c.q|0)+1;HL.step(2);lg.push({again:me.cd.q>=cd0-0.1?'blocked':'cast'});
 res.ck=lg;sideCam=0;
 {tag='fv2ckp';for(const k in me.cd)me.cd[k]=0;HL.step(30);let orb=null;const prev=WD.camHook;WD.camHook=(cam)=>{if(orb===null)return prev(cam);const fx=WD.tx(me.x),fz=WD.tz(me.y),gy=WD.groundH(me.x,me.y,me.z),a=Math.atan2(s,c)+orb;cam.position.set(fx+Math.cos(a)*3.2,gy+1.4,fz+Math.sin(a)*3.2);cam.lookAt(fx,gy+1.0,fz);};

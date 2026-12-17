@@ -70,16 +70,12 @@ function makeFireBall(o){o=o||{};const g=new THREE.Group(),flow=o.flow||[0,0,-1]
   g.userData.mats=[m1,m2];g.userData.core=core;g.userData.shell=b;return g;}
 // Flame Chakram ring (Fire v2 Q, user 2026-12-16 r2): ring in the XY plane (axis z), radius 1. Bright core + shader fire
 //  shell + 7 sharp hooked blade teeth (curved like a saw blade, pointing along the spin = +angle).
-const _ckTooth=(()=>{const S=new THREE.Shape();S.moveTo(0.95,-0.22);S.quadraticCurveTo(1.45,-0.14,1.78,0.48);S.quadraticCurveTo(1.32,0.14,0.95,0.2);S.lineTo(0.95,-0.22);return new THREE.ShapeGeometry(S,6);})(),
-  _ckToothI=(()=>{const S=new THREE.Shape();S.moveTo(1.0,-0.1);S.quadraticCurveTo(1.36,-0.05,1.58,0.34);S.quadraticCurveTo(1.26,0.1,1.0,0.12);S.lineTo(1.0,-0.1);return new THREE.ShapeGeometry(S,6);})(),
-  _ckCore=new THREE.TorusGeometry(1,0.1,8,40),_ckShell=new THREE.TorusGeometry(1,0.17,12,48);
+// Flame Chakram r3 (user 2026-12-17): pure fire ring, no solid core or teeth. Hot inner ring + wider outer flame ring (shader fire).
+const _ckIn=new THREE.TorusGeometry(1,0.16,10,48),_ckOut=new THREE.TorusGeometry(1,0.34,12,56);
 function makeChakram(o){o=o||{};const g=new THREE.Group(),keep=!!o.keep;
-  const mc=new THREE.MeshBasicMaterial({color:'#fff0b8'}),mo=new THREE.MeshBasicMaterial({color:'#e8460a',side:THREE.DoubleSide}),mi=new THREE.MeshBasicMaterial({color:'#ffc24a',side:THREE.DoubleSide});
-  const mf=fireMat({mode:'ball',flow:[0,0,1],scale:[3.2,3.2,3.2],speed:2.6,int:0.85,heat:-0.08,disp:0.2,keep});
-  for(const m of [mc,mo,mi])m.userData.keep=keep;
-  g.add(new THREE.Mesh(_ckCore,mc));const sh=new THREE.Mesh(_ckShell,mf);g.add(sh);
-  for(let k=0;k<7;k++){const a=k/7*Math.PI*2,t=new THREE.Mesh(_ckTooth,mo),u=new THREE.Mesh(_ckToothI,mi);t.rotation.z=u.rotation.z=a;u.position.z=0.02;t.renderOrder=u.renderOrder=5;g.add(t,u);}
-  g.userData.shell=sh;return g;}
+  const mi=fireMat({mode:'ball',flow:[0,0,1],scale:[4,4,4],speed:3.4,int:0.95,heat:0.12,disp:0.12,keep}),
+    mo=fireMat({mode:'ball',flow:[0,0,1],scale:[3,3,3],speed:2.8,int:0.9,heat:-0.16,disp:0.32,op:0.92,keep});
+  const a=new THREE.Mesh(_ckIn,mi),b=new THREE.Mesh(_ckOut,mo);a.renderOrder=6;g.add(b,a);g.userData.shell=b;return g;}
 // กรวยหางไฟ (ฐานอยู่ที่ z=0 ปลายแหลมไปทาง -z ยาว 1) — ใช้กับลูกไฟ / หางพุ่ง
 // uv.y ของ CylinderGeometry: 0 = ฐาน (ติดลูกไฟ) → 1 = ปลายแหลม (ตรงกับที่ shader sheet ต้องการอยู่แล้ว)
 const _ftGeo=(()=>{const g=new THREE.CylinderGeometry(0,1,1,20,8,true);g.rotateX(-Math.PI/2);g.translate(0,0,-0.5);return g;})();

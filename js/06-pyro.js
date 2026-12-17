@@ -169,13 +169,13 @@ function pyroKindleCurve(pr,dt){const K=pr.kc;K.s+=K.SP*dt;const lat=K.s<K.L?K.s
 // left hand throws a toothed fire ring flat: flies 8 m out, then always flies back to the thrower. Pierces: every foe hit
 //  (out and back, each one counts) = 10 dmg and +1 hit. Hot Arm stacks are only given when the ring reaches the thrower.
 //  4 s cooldown starts on the catch. No ragdoll, no burn. Walls on the way out turn it back early; the way back goes through.
-const CHAKR=defSpell(0,{id:'flamechakram',v:{dmg:10,range:160,wide:100,time:0.7,back:520,catchR:34,rel:0.16,side:9,cd:4,maxT:4},vn:{dmg:'ดาเมจต่อครั้ง',range:'ระยะไกลสุด (หน่วย, 20 = 1 ม.)',wide:'โค้งออกข้าง (หน่วย)',time:'ไป-กลับ (วิ)',back:'ความเร็วตามตัว (ตอนวงโค้งพลาด)',catchR:'รัศมีรับคืน',rel:'ขว้างออกหลังกด (วิ)',side:'ออกจากมือซ้าย (หน่วย)',cd:'คูลดาวน์หลังรับคืน (วิ)',maxT:'บินนานสุด (วิ)'},
-  role:'builder',n:'Flame Chakram',ic:'🔥',cd:4,cdLater:1,d:'ขว้างกงจักรไฟจากมือซ้าย บินโค้งเป็นวงแบบบูมเมอแรง ไกล 8 ม. แล้ววนกลับหาตัวเรา ทะลุศัตรู โดนครั้งละ 10 ทั้งขาไปและขากลับ ได้ stack ให้ Hot Arm ตามจำนวนครั้งที่โดน ตอนกงจักรกลับถึงตัว คูลดาวน์ 4 วิ นับตอนรับคืน',
+const CHAKR=defSpell(0,{id:'flamechakram',v:{dmg:10,range:200,wide:0,time:0.85,stop:0.1,back:520,catchR:34,rel:0.33,side:9,cd:4,maxT:4},vn:{dmg:'ดาเมจต่อครั้ง',range:'ระยะไกลสุด (หน่วย, 20 = 1 ม.)',wide:'โค้งออกข้าง (หน่วย, 0 = ไป-กลับเส้นตรง)',stop:'หยุดค้างตอนโดน (วิ)',time:'ไป-กลับ (วิ)',back:'ความเร็วตามตัว (ตอนวงโค้งพลาด)',catchR:'รัศมีรับคืน',rel:'ขว้างออกหลังกด (วิ)',side:'ออกจากมือซ้าย (หน่วย)',cd:'คูลดาวน์หลังรับคืน (วิ)',maxT:'บินนานสุด (วิ)'},
+  role:'builder',n:'Flame Chakram',ic:'🔥',cd:4,cdLater:1,d:'ขว้างกงจักรไฟจากมือซ้าย บินตรงออกไป 10 ม. แล้วบินกลับหาตัวเรา ทะลุศัตรู (สะดุดค้างนิดนึงตอนโดน) โดนครั้งละ 10 ทั้งขาไปและขากลับ ได้ stack ให้ Hot Arm ตามจำนวนครั้งที่โดน ตอนกงจักรกลับถึงตัว คูลดาวน์ 4 วิ นับตอนรับคืน',
   skOf:p=>p.pfZ?'pf_whirl':'ck_throw',   // fist form keeps Fire Whirl on this slot
   cast(p,S,i){const k=SLOTK[i];if(p.pfist>0){const r=pyroFistWhirl(p);if(r!==false){p.cd[k]=p.cdMax[k]=FISTF.v.zCd;}return r;}
     p.ckD=CHAKR.v.rel;p.ckK=k;p.cd[k]=p.cdMax[k]=99;emit({k:'efx',z:'ckhold',id:p.id,t:CHAKR.v.rel});}});   // busy until caught; ring shows in the hand during the wind-up
-// Flight = a boomerang loop: out along the aim, a wide swing round at the far end (left going out, right coming in), back along
-//  the aim line (so the aimed foe can be hit both ways). On the way
+// Flight (r3, user 2026-12-17): straight out along the aim and straight back (wide 0; wide>0 = old boomerang loop), slowing at the tip.
+//  Each hit freezes the ring for v.stop (hit-stop). On the way
 //  back the loop is pulled along with the thrower (moves with you); if the loop ends away from you it homes straight in.
 function chakramThrow(p){const V=CHAKR.v,pr=shoot(p,'fchak',{sp:'flamechakram',dmg:V.dmg,life:V.maxT,quiet:1});if(!pr){chakramDone(p,0);return;}
   const l=p.ang-Math.PI/2;pr.x+=Math.cos(l)*V.side;pr.y+=Math.sin(l)*V.side;const A=Math.atan2(pr.vy,pr.vx);
@@ -188,12 +188,13 @@ function chakramStep(pr,dt){const C=pr.ck,V=CHAKR.v,o=G.players[pr.owner];
   if(C.b&&d<V.catchR&&Math.abs(oh-pr.h)<1.6){pr.dead=true;chakramDone(o,C.n);emit({k:'sk',id:o.id,s:'ck_catch'});
     emit({k:'efx',z:'ckc',x:Math.round(o.x),y:Math.round(o.y),h:Math.round((o.z||0)*10)/10,id:o.id,n:C.n});return true;}
   if(dt<=0)return false;
+  if(C.hold>0){C.hold-=dt;pr.vx=pr.vy=pr.vh=0;return false;}   // hit-stop: the ring catches in the foe for a beat
   if(C.home||C.th>=Math.PI*2){C.home=1;chakramBack(pr);const dd=Math.max(d,1);pr.vx=dx/dd*V.back;pr.vy=dy/dd*V.back;pr.vh=clamp((oh-pr.h)*V.back/Math.max(dd,40),-25,25);return false;}
   C.th=Math.min(Math.PI*2,C.th+Math.PI*2/V.time*dt);if(C.th>=Math.PI)chakramBack(pr);
   const f=V.range*(1-Math.cos(C.th))/2,sd=V.wide*Math.sin(C.th)*Math.pow((1-Math.cos(C.th))/2,4),k=C.th>Math.PI?(C.th-Math.PI)/Math.PI:0;   // sd>0 = to the thrower's left
   const tx=C.x0+C.ca*f+C.sa*sd+(o.x-C.px)*k,ty=C.y0+C.sa*f-C.ca*sd+(o.y-C.py)*k,th=C.h0+(o.z-C.pz)*k;
   pr.vx=(tx-pr.x)/dt;pr.vy=(ty-pr.y)/dt;pr.vh=clamp((th-pr.h)/dt,-25,25);return false;}
-SPELLS.flamechakram.hit=function(pr,t){damage(t,pr.dmg,pr.owner,'proj');if(pr.ck&&!t.natKind)pr.ck.n++;emit({k:'efx',z:'ckh',x:Math.round(t.x),y:Math.round(t.y),h:Math.round((cH(t)||1)*10)/10,a:Math.round(Math.atan2(pr.vy,pr.vx)*100)/100});};
+SPELLS.flamechakram.hit=function(pr,t){damage(t,pr.dmg,pr.owner,'proj');if(pr.ck){if(!t.natKind)pr.ck.n++;pr.ck.hold=CHAKR.v.stop;}emit({k:'efx',z:'ckh',x:Math.round(t.x),y:Math.round(t.y),h:Math.round((cH(t)||1)*10)/10,a:Math.round(Math.atan2(pr.vy,pr.vx)*100)/100});};
 const KINDLE=defSpell(0,{id:'kindle',v:{shots:1,sideDmg:10,sideSpd:0.82,bow:70,meet:520,time:3,jump:15,push:1000,dmg:20,r:90,env:40},vn:{shots:'ยิงได้กี่ครั้ง',sideDmg:'ลูกไฟข้าง • ดาเมจ',sideSpd:'ลูกไฟข้าง • ความเร็ว (เท่าของลูกกลาง)',bow:'ลูกไฟข้าง • โค้งออกกว้าง',meet:'ลูกไฟข้าง • ระยะที่โค้งเข้ากลาง',time:'ลอยนาน (วิ)',jump:'แรงกระโดด',push:'แรงพุ่งไปข้าง',dmg:'ลูกไฟใหญ่ • ดาเมจ',r:'ลูกไฟใหญ่ • รัศมีระเบิด',env:'ลูกไฟใหญ่ • ดาเมจใส่บ้าน/ของ'},role:'builder',n:'Kindle',ic:'🔥',cd:8,d:'กระโดดสูงไปทางที่กด WASD (ไม่กด = ถอยหลัง) ขึ้นกลางอากาศ แล้วลอยตกช้าๆ 3 วิ (แบบฟาราห์/เฟรย่า) • คลิก 1 ครั้ง = ลูกไฟ 3 ลูก: ลูกใหญ่ตรงกลาง 20 ดาเมจ ระเบิดวง ~90 • ลูกข้างซ้ายขวา ลูกละ 10 โค้งออกแล้วเข้ากลางแล้วพุ่งต่อ • โดนแล้วติดไฟ (รวม 40 ดาเมจ) • ร่างหมัดไฟ: ช่องนี้ = พายุไฟ (Fire Whirl) ตัวกลายเป็นพายุเพลิง 1.5 วิ โดนตีไม่ได้ พุ่งวนตีศัตรูในระยะ 8 ม. 5 ครั้ง ครั้งละ 10 (มีคนเดียวโดนครบ 5) คูลดาวน์ 12 วิ',fx:'ยิงครบ 2 ลูกหรือครบ 3 วิ = ตกลงพื้นตามปกติ • ไฟพุ่งจากใต้เท้าตอนลอย',
   cdOf:p=>p.pfZ?FISTF.v.zCd:KINDLE.cd,skOf:p=>p.pfZ?'pf_whirl':'kindle',   // fist form: this slot = Fire Whirl (own cooldown)
   cast(p,S){if(p.pfist>0)return pyroFistWhirl(p);const V=S.v,fist=p.pfist>0;p.kindle=fist?FISTF.v.kShots:V.shots;p.kindleF=fist?1:0;p.kindleN=0;p.kindleT=V.time;p.hover=V.time;p.vz=V.jump;{const i=p.inp||{};let dx=i.mx||0,dy=i.my||0;const l=Math.hypot(dx,dy);if(l>0.1){dx/=l;dy/=l;}else{dx=-Math.cos(p.ang);dy=-Math.sin(p.ang);}p.vx+=dx*V.push;p.vy+=dy*V.push;}p.shieldOn=false;emit({k:'efx',z:'kindle',x:p.x,y:p.y,h:p.z,id:p.id});}});
